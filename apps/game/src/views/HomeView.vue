@@ -1,10 +1,80 @@
 <script setup lang="ts">
-import { decks, phrases, subjects, viSegment, type Subject } from '@study/content';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { decks, phrases, regionsOf, subjects, tiersOf, viSegment, type Subject } from '@study/content';
 import { speaker } from '../audio';
+import { avatarOf } from '../components/avatars';
+import MissionCard from '../components/MissionCard.vue';
+import StreakBadge from '../components/StreakBadge.vue';
+import { readLabel } from '../components/readLabel';
+import { activeDoc, progress } from '../progress/store';
+import { settings } from '../settings';
 
-defineEmits<{ open: [subject: Subject]; settings: [] }>();
+const emit = defineEmits<{
+  open: [subject: Subject];
+  settings: [];
+  switchProfile: [];
+  playLevel: [levelId: string];
+  playReview: [itemIds: string[], day: string];
+}>();
 
 const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡' };
+
+const profile = computed(() => {
+  const found = progress.profiles.find((p) => p.id === progress.activeProfileId);
+  if (!found) return null;
+  const avatar = avatarOf(found.avatar);
+  return { emoji: avatar.emoji, name: found.nickname || avatar.label };
+});
+
+/** Sao đã lấy / sao có thể lấy của mỗi đảo, chỉ tính màn của các vùng người chơi thấy (vùng `reviewed`, Yêu cầu 3.1). */
+const stars = computed(() => {
+  const levels = activeDoc.value?.levels ?? {};
+  return Object.fromEntries(
+    subjects.map((s) => {
+      const ids = tiersOf(s).flatMap((tier) => regionsOf(s, tier).flatMap((r) => r.levels.map((l) => l.id)));
+      const earned = ids.reduce((sum, id) => sum + (levels[id]?.bestStars ?? 0), 0);
+      return [s, { earned, total: ids.length * 3 }];
+    }),
+  ) as Record<Subject, { earned: number; total: number }>;
+});
+
+const streak = ref<InstanceType<typeof StreakBadge> | null>(null);
+const mission = ref<InstanceType<typeof MissionCard> | null>(null);
+
+/** Mầm bấm nút rời trang chủ: đọc tên nút (Yêu cầu 11.2) rồi mới chuyển, chờ tối đa chừng này để giọng hỏng không giữ bé. */
+const MAM_LABEL_MAX_MS = 1500;
+let leaving = false;
+let alive = true;
+
+/**
+ * Nhóm Mầm nghe `label` rồi mới `act`; bấm lại trong lúc đọc thì bỏ qua, bấm nút biết nói khác (vd. "Chơi" của nhiệm vụ)
+ * thì lần bấm sau thắng, việc đang chờ bỏ. Nhóm khác làm ngay.
+ */
+async function readThen(label: string, act: () => void): Promise<void> {
+  if (settings.ageGroup !== 'mam') {
+    act();
+    return;
+  }
+  if (leaving) return;
+  leaving = true;
+  const heard = await readLabel(() => speaker.say([viSegment(label)]), MAM_LABEL_MAX_MS);
+  leaving = false;
+  if (alive && heard) act();
+}
+
+const openIsland = (s: Subject) => readThen(decks[s].titleVi, () => emit('open', s));
+const switchProfile = () => readThen(phrases.buttonSwitchProfile, () => emit('switchProfile'));
+const openSettings = () => readThen(phrases.buttonSettings, () => emit('settings'));
+
+// Lời báo chuỗi và lời của thẻ nhiệm vụ đọc một lượt để câu sau không cắt câu trước.
+onMounted(() => {
+  const segments = [...(streak.value?.opening() ?? []), ...(mission.value?.opening() ?? [])];
+  if (segments.length > 0) void speaker.say(segments);
+});
+onBeforeUnmount(() => {
+  alive = false;
+  speaker.stop();
+});
 </script>
 
 <template>
@@ -17,16 +87,38 @@ const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡'
         <h1 tabindex="-1">Tomo và Quần đảo Tri Thức</h1>
         <p class="lead">Chọn một hòn đảo để bắt đầu.</p>
       </div>
-      <button
-        class="settings"
-        type="button"
-        aria-label="Cài đặt"
-        data-testid="open-settings"
-        @click="$emit('settings')"
-      >
-        ⚙️
-      </button>
+      <div class="tools">
+        <button
+          v-if="profile"
+          class="profile"
+          type="button"
+          data-testid="switch-profile"
+          :aria-label="`${phrases.buttonSwitchProfile}, đang chơi: ${profile.name}`"
+          @click="switchProfile"
+        >
+          <span class="avatar" aria-hidden="true">{{ profile.emoji }}</span>
+          <span class="nickname">{{ profile.name }}</span>
+        </button>
+        <button
+          class="settings"
+          type="button"
+          :aria-label="phrases.buttonSettings"
+          data-testid="open-settings"
+          @click="openSettings"
+        >
+          ⚙️
+        </button>
+      </div>
     </header>
+
+    <div v-if="activeDoc" class="today">
+      <StreakBadge ref="streak" />
+      <MissionCard
+        ref="mission"
+        @play-level="(id: string) => $emit('playLevel', id)"
+        @play-review="(ids: string[], day: string) => $emit('playReview', ids, day)"
+      />
+    </div>
 
     <nav class="islands" aria-label="Các hòn đảo">
       <button
@@ -36,12 +128,15 @@ const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡'
         class="island"
         :class="`island-${s}`"
         :data-testid="`island-${s}`"
-        @click="$emit('open', s)"
+        :aria-label="`${decks[s].titleVi}, ${stars[s].earned} trên ${stars[s].total} sao`"
+        @click="openIsland(s)"
       >
         <span class="icon" aria-hidden="true">{{ islandIcon[s] }}</span>
         <span class="name">{{ decks[s].titleVi }}</span>
         <span class="target" :lang="decks[s].termLang">{{ decks[s].titleTarget }}</span>
-        <span class="count">{{ decks[s].items.length }} từ</span>
+        <span class="count" :data-testid="`island-stars-${s}`">
+          <span aria-hidden="true">★</span> {{ stars[s].earned }} / {{ stars[s].total }}
+        </span>
       </button>
     </nav>
   </main>
@@ -79,6 +174,33 @@ h1 {
   background: var(--sun-soft);
   cursor: pointer;
 }
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  max-width: 180px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 26px;
+  border: 2px solid var(--sea-200);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.avatar {
+  font-size: 1.8rem;
+}
+.nickname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .settings {
   font-size: 1.6rem;
   width: 52px;
@@ -87,6 +209,10 @@ h1 {
   border: 2px solid var(--sea-200);
   background: var(--paper);
   cursor: pointer;
+}
+.today {
+  display: grid;
+  gap: 14px;
 }
 .islands {
   display: grid;
@@ -134,5 +260,14 @@ h1 {
 .target,
 .count {
   color: rgba(23, 59, 77, 0.75);
+}
+@media (max-width: 560px) {
+  .hero {
+    grid-template-columns: auto 1fr;
+  }
+  .tools {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
 }
 </style>

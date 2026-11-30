@@ -19,6 +19,56 @@ export const sentenceDecks: Partial<Record<Subject, SentenceDeck>> = {
   ja: jaSentences as SentenceDeck,
 };
 
+/** Thứ tự tầng của mỗi đảo, tên theo spec `content-sources` (CEFR, JLPT, cấp IT tự đặt). MVP: một tầng mỗi đảo. */
+export const TIERS: Record<Subject, string[]> = {
+  en: ['A1'],
+  ja: ['N5'],
+  it: ['kids'],
+};
+
+/**
+ * Tên tiếng Việt của mọi tầng dự kiến (CC-25), kể cả tầng chưa có trong `TIERS`. Tomo đọc tên này; nút tầng của đảo
+ * tiếng Anh / tiếng Nhật ghép thêm mã (`tierLabel`).
+ */
+export const TIER_NAMES_VI: Record<string, string> = {
+  A1: 'Khởi đầu',
+  A2: 'Sơ cấp',
+  B1: 'Trung cấp',
+  B2: 'Trung cao cấp',
+  N5: 'Khởi đầu',
+  N4: 'Sơ cấp',
+  N3: 'Trung cấp',
+  kids: 'Trẻ em',
+  school: 'Phổ thông',
+  intro: 'Nhập môn',
+  pro: 'Chuyên nghiệp',
+};
+
+/** Tên tiếng Việt của tầng (lời Tomo, nhãn đọc màn hình); tầng chưa có tên thì giữ mã. */
+export function tierNameVi(tier: string): string {
+  return TIER_NAMES_VI[tier] ?? tier;
+}
+
+/** Chữ trên nút tầng (CC-25): "A1 · Khởi đầu" ở đảo tiếng Anh / tiếng Nhật; đảo IT chỉ có tên tiếng Việt. */
+export function tierLabel(subject: Subject, tier: string): string {
+  const name = tierNameVi(tier);
+  return subject === 'it' || name === tier ? name : `${tier} · ${name}`;
+}
+
+export function tiersOf(subject: Subject): string[] {
+  return TIERS[subject];
+}
+
+/** Tầng của vùng; thiếu `tier` là tầng đầu của đảo. */
+export function regionTier(region: Region): string {
+  return region.tier ?? TIERS[region.subject][0]!;
+}
+
+/** Các vùng người chơi thấy ở một tầng: bỏ vùng `draft` (thiếu `status` là `reviewed`). */
+export function regionsOf(subject: Subject, tier: string, list: Region[] = regions[subject]): Region[] {
+  return list.filter((r) => regionTier(r) === tier && (r.status ?? 'reviewed') === 'reviewed');
+}
+
 export const mazes: MazeLevel[] = (mazeData as { mazes: MazeLevel[] }).mazes;
 
 /** Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà chỉ IT, Xếp Câu không có ở IT). */
@@ -64,20 +114,52 @@ export function levelMaze(level: Level): MazeLevel | undefined {
 /** Đuôi id của màn gộp cả đảo (`en-match-all`): kết quả chơi màn này không gắn với màn thật nào. */
 export const ISLAND_LEVEL_SUFFIX = '-all';
 
-/** Toàn bộ nội dung một trò của đảo (lối vào tạm khi chưa có bản đồ vùng): gộp mọi màn cùng trò, không trùng. */
-export function islandContent(subject: Subject, game: GameKind, list: Region[] = regions[subject]): Level {
-  const levels = list.flatMap((r) => r.levels).filter((l) => l.game === game);
+/** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung lấy cái đầu tiên. */
+function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana') => [...new Set(levels.flatMap((l) => l[key] ?? []))];
-  const all: Level = { id: `${subject}-${game}${ISLAND_LEVEL_SUFFIX}`, game };
+  const all: Level = { id, game };
   if (levels.some((l) => l.items)) all.items = uniq('items');
   if (levels.some((l) => l.newWords)) all.newWords = uniq('newWords');
   if (levels.some((l) => l.sentences)) all.sentences = uniq('sentences');
   if (levels.some((l) => l.kana)) all.kana = uniq('kana');
-  const maze = islandMazes(subject, list)[0];
+  const maze = levels.find((l) => l.maze)?.maze;
   if (maze) all.maze = maze;
+  return all;
+}
+
+/** Toàn bộ nội dung một trò của đảo (lối vào tạm khi chưa có bản đồ vùng): gộp mọi màn cùng trò, không trùng. */
+export function islandContent(subject: Subject, game: GameKind, list: Region[] = regions[subject]): Level {
+  const levels = list.flatMap((r) => r.levels).filter((l) => l.game === game);
+  const all = mergeLevels(`${subject}-${game}${ISLAND_LEVEL_SUFFIX}`, game, levels);
   // Trò dùng từ vựng mà đảo chưa có màn nào: dùng cả bộ từ của đảo.
   if (levels.length === 0 && ITEM_GAMES.includes(game)) all.items = decks[subject].items.map((i) => i.id);
   return all;
+}
+
+/** Đuôi id của màn Chơi tự do (`en-match-free`): không ghi sao cho màn thật nào (CC-22). */
+export const FREE_PLAY_SUFFIX = '-free';
+
+/**
+ * Nội dung Chơi tự do của một trò (CC-22): gộp các màn đã mở của đảo có trò này. Chưa mở màn nào thì coi như đã mở màn 1.
+ * Không có màn đã mở nào cùng trò: trò từ vựng dùng mọi từ của các màn đã mở; trò cần nội dung riêng (câu, kana, mê cung)
+ * trả `null` = trò hiện nhưng khoá, không lấy nội dung của màn chưa mở (CC-24). Không có gì để chơi cũng trả `null`.
+ */
+export function freePlayContent(
+  subject: Subject,
+  game: GameKind,
+  openLevelIds: Iterable<string>,
+  list: Region[] = regions[subject],
+): Level | null {
+  const id = `${subject}-${game}${FREE_PLAY_SUFFIX}`;
+  const island = list.flatMap((r) => r.levels);
+  const open = new Set(openLevelIds);
+  const opened = island.filter((l) => open.has(l.id));
+  if (opened.length === 0) opened.push(...island.slice(0, 1));
+  const same = opened.filter((l) => l.game === game);
+  if (same.length > 0) return mergeLevels(id, game, same);
+  if (!ITEM_GAMES.includes(game)) return null;
+  const words = [...new Set(opened.flatMap((l) => [...(l.items ?? []), ...(l.newWords ?? [])]))];
+  return words.length > 0 ? { id, game, items: words } : null;
 }
 
 /** Mọi mê cung của đảo theo thứ tự màn: lối vào tạm chơi lần lượt từng mê cung (CC-25). */

@@ -52,13 +52,21 @@ export interface Region {
   order: number;
   titleVi: string;
   titleTarget: string;
+  /** Tầng của đảo (`TIERS[subject]`); thiếu = tầng đầu. */
+  tier?: string;
+  /** Thiếu = `reviewed`; vùng `draft` không hiện cho người chơi (CC-23). */
+  status?: RegionStatus;
   levels: Level[];
 }
+
+export type RegionStatus = 'draft' | 'reviewed';
 
 /** Một màn: một trò với một tập nội dung, mã `<vùng>-l<số>`. */
 export interface Level {
   id: string;
   game: GameKind;
+  /** Màn trùm cuối vùng: chỉ được là màn cuối của vùng (CC-9, dùng từ giai đoạn 2). */
+  kind?: 'boss';
   /** Id `LearnItem` (Ghép Đôi, Mưa Chữ, Hứng Sao, Nghe Chọn, Lật Thẻ, Viết Lại Từ). */
   items?: string[];
   /** Id `Sentence` (Xếp Câu, Nghe Chọn bằng câu). */

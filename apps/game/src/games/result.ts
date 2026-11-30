@@ -28,7 +28,11 @@ export function capForHint(stars: number, usedHint: boolean): number {
   return usedHint ? Math.min(stars, 2) : stars;
 }
 
-/** `levelId` cho `LevelResult`: bỏ trống khi đang chơi nội dung cả đảo (lối vào tạm, `islandContent`). */
+/**
+ * `levelId` cho `LevelResult`. Giữ cả mã Chơi tự do (`-free`) và trận ôn tập (`review-…`) để `recordLevel` nhận ra lượt
+ * không ghi sao màn (`isStarLevel`) mà vẫn ghi ngày học, kết quả từng từ, nhiệm vụ ôn tập. Chỉ bỏ trống khi chơi nội dung
+ * gộp cả đảo (`islandContent`, mã `-all`), vì lượt đó không thuộc màn nào.
+ */
 export function levelIdOf(level: Level | undefined): { levelId?: string } {
   return level && !level.id.endsWith(ISLAND_LEVEL_SUFFIX) ? { levelId: level.id } : {};
 }

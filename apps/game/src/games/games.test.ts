@@ -265,6 +265,8 @@ describe('RainView', () => {
     const w = await startGame();
     expect(scene.started).toBe(1);
     const ctl = scene.ctl!;
+    // Cảnh đọc cờ tạm dừng chung (lớp nghỉ / cổng phụ huynh của playTime); lúc thường không dừng.
+    expect(ctl.paused()).toBe(false);
     ctl.onEvents(ctl.game.tick(0.01));
     await w.vm.$nextTick();
     const drop = ctl.game.drops[0]!;

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { decks, phrases } from '@study/content';
+import { phrases } from '@study/content';
 import { defaultSettings, settings } from '../settings';
 
 const audio = vi.hoisted(() => ({
@@ -12,8 +12,6 @@ vi.mock('../audio', async () => {
   return audio.mock;
 });
 
-const { default: HomeView } = await import('./HomeView.vue');
-const { default: IslandView } = await import('./IslandView.vue');
 const { default: SettingsView } = await import('./SettingsView.vue');
 
 beforeEach(() => {
@@ -22,41 +20,31 @@ beforeEach(() => {
   audio.mock!.manifest.value = { voices: [], clips: {} };
 });
 
-describe('HomeView', () => {
-  it('liệt kê 3 đảo, mở đảo, mở cài đặt, Tomo chào', async () => {
-    const w = mount(HomeView);
-    expect(w.findAll('.island')).toHaveLength(3);
-    expect(w.text()).toContain(decks.ja.titleVi);
-    await w.get('[data-testid="island-it"]').trigger('click');
-    await w.get('[data-testid="open-settings"]').trigger('click');
-    await w.get('.tomo').trigger('click');
-    expect(w.emitted('open')).toEqual([['it']]);
-    expect(w.emitted('settings')).toHaveLength(1);
-    expect(audio.mock!.said[0]).toEqual([{ lang: 'vi', text: phrases.welcome }]);
-  });
-});
-
-describe('IslandView', () => {
-  it('chọn trò và quay lại', async () => {
-    const w = mount(IslandView, { props: { deck: decks.en } });
-    expect(w.text()).toContain(decks.en.titleVi);
-    await w.get('[data-testid="play-match"]').trigger('click');
-    await w.get('[data-testid="play-rain"]').trigger('click');
-    await w.get('.back').trigger('click');
-    expect(w.emitted('play')).toEqual([['match'], ['rain']]);
-    expect(w.emitted('back')).toHaveLength(1);
-  });
-});
-
 describe('SettingsView', () => {
-  it('chọn nhóm tuổi đặt luôn tốc độ đọc mặc định của nhóm', async () => {
-    const w = mount(SettingsView);
+  it('đổi nhóm tuổi phải qua cổng phụ huynh (CC-27), qua cổng thì đặt luôn tốc độ đọc mặc định của nhóm', async () => {
+    const w = mount(SettingsView, { attachTo: document.body });
+    const before = settings.ageGroup;
+    // Bấm nhóm đang chọn: không mở cổng.
+    await w.get(`[data-testid="age-${before}"]`).trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    // "Thôi": giữ nhóm cũ.
     await w.get('[data-testid="age-mam"]').trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    await w.get('[data-testid="gate-cancel"]').trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(settings.ageGroup).toBe(before);
+    // Qua cổng: đổi nhóm.
+    await w.get('[data-testid="age-mam"]').trigger('click');
+    const [, x, op, y] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+    await w.get('[data-testid="gate-answer"]').setValue(String(op === '+' ? +x! + +y! : +x! * +y!));
+    await w.get('[data-testid="parent-gate"] form').trigger('submit');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
     expect(settings.ageGroup).toBe('mam');
     expect(settings.rate).toBe(0.8);
     expect(w.get('[data-testid="age-mam"]').attributes('aria-pressed')).toBe('true');
     await w.get('.back').trigger('click');
     expect(w.emitted('back')).toHaveLength(1);
+    w.unmount();
   });
 
   it('chưa có giọng tạo sẵn thì ghi "Giọng của máy"; có thì cho chọn và hiện ghi công', async () => {

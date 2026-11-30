@@ -1,0 +1,197 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { phrases, regions, type AgeGroup, type Mission } from '@study/content';
+import { useDatabase } from '../db';
+import { defaultSettings, settings } from '../settings';
+import { memoryDb, memoryStorage } from '../test/progress';
+import { setClock } from '../progress/clock';
+
+const audio = vi.hoisted(() => ({
+  mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
+}));
+vi.mock('../audio', async () => {
+  const { createAudioMock } = await import('../test/audioMock');
+  audio.mock = createAudioMock();
+  return audio.mock;
+});
+
+const { activeDoc, createProfile, disposeProgress, flushProgress, initProgress, setLastSubject, updateActiveDoc } =
+  await import('../progress/store');
+const { default: MissionCard, resetMissionPraise } = await import('./MissionCard.vue');
+
+const DAY = '2026-11-19';
+const enL1 = regions.en[0]!.levels[0]!;
+
+async function start(ageGroup: AgeGroup | null = 'choi') {
+  let n = 0;
+  await initProgress({
+    db: await memoryDb(),
+    flush: async () => {},
+    onSaveError: () => () => {},
+    storage: memoryStorage(),
+    channel: null,
+    openSavedFile: async () => null,
+    persist: async () => {},
+    newId: () => `id-${++n}`,
+  });
+  if (ageGroup) await createProfile({ ageGroup, avatar: 'cat' });
+}
+
+/** Đặt nhiệm vụ hôm nay sẵn trong gói. */
+const setMission = (mission: Mission) =>
+  updateActiveDoc((doc) => ({ ...doc, missions: { ...doc.missions, [DAY]: mission } }));
+
+const markDone = (...ids: string[]) =>
+  updateActiveDoc((doc) => {
+    const m = doc.missions[DAY]!;
+    return { ...doc, missions: { ...doc.missions, [DAY]: { ...m, done: [...m.done, ...ids].sort() } } };
+  });
+
+type Card = { opening: () => { text: string }[] };
+const texts = (w: { vm: unknown }) => (w.vm as Card).opening().map((s) => s.text);
+
+beforeEach(() => {
+  setClock(() => new Date(2026, 10, 19, 9, 0));
+  Object.assign(settings, defaultSettings());
+  audio.mock!.said.length = 0;
+  resetMissionPraise();
+});
+
+afterEach(async () => {
+  await flushProgress();
+  disposeProgress();
+  setClock(null);
+  useDatabase(null);
+});
+
+describe('MissionCard', () => {
+  it('lần đầu trong ngày tạo nhiệm vụ (3 màn + 1 ôn tập) và lưu vào gói; "Chơi" mở việc kế tiếp', async () => {
+    await start();
+    const w = mount(MissionCard);
+    await flushProgress();
+    const mission = activeDoc.value!.missions[DAY]!;
+    expect(mission.tasks.map((t) => t.kind)).toEqual(['level', 'level', 'level', 'review']);
+    expect(mission.tasks[0]).toMatchObject({ levelId: enL1.id });
+    expect(w.findAll('.task')).toHaveLength(4);
+    expect(w.text()).toContain(`${regions.en[0]!.titleVi} · Màn 1`);
+    expect(w.text()).toContain('Mưa Chữ ôn tập');
+    expect(w.text()).toContain('Chưa xong');
+
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    await markDone(mission.tasks[0]!.id);
+    expect(w.get(`[data-testid="mission-task-${mission.tasks[0]!.id}"]`).classes()).toContain('done');
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    const levelIds = mission.tasks.slice(0, 2).map((t) => (t.kind === 'level' ? t.levelId : ''));
+    expect(w.emitted('playLevel')).toEqual([[levelIds[0]], [levelIds[1]]]);
+
+    await markDone(mission.tasks[1]!.id, mission.tasks[2]!.id);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    const review = mission.tasks[3]!;
+    expect(w.emitted('playReview')).toEqual([[review.kind === 'review' ? review.itemIds : [], DAY]]);
+  });
+
+  it('nhiệm vụ đã có trong ngày thì giữ nguyên; ưu tiên đảo chơi gần nhất khi tạo', async () => {
+    await start();
+    await setLastSubject('ja');
+    const w = mount(MissionCard);
+    await flushProgress();
+    const first = activeDoc.value!.missions[DAY]!;
+    expect(first.tasks[0]).toMatchObject({ levelId: regions.ja[0]!.levels[0]!.id });
+    w.unmount();
+    await setLastSubject('it');
+    const before = activeDoc.value;
+    mount(MissionCard);
+    expect(activeDoc.value).toBe(before);
+  });
+
+  it('màn không còn trong nội dung vẫn hiện bằng mã màn', async () => {
+    await start();
+    await setMission({ createdAt: '', tasks: [{ id: 'level:x-old', kind: 'level', levelId: 'x-old' }], done: [] });
+    const w = mount(MissionCard);
+    expect(w.text()).toContain('x-old');
+  });
+
+  it('xong hết: hiện "Đã xong hôm nay", Tomo khen một lần trong lần mở app, nút nghe đọc "đã xong"', async () => {
+    await start();
+    await setMission({
+      createdAt: '',
+      tasks: [
+        { id: `level:${enL1.id}`, kind: 'level', levelId: enL1.id },
+        { id: `review:${DAY}`, kind: 'review', itemIds: ['en-apple'] },
+      ],
+      done: [`level:${enL1.id}`, `review:${DAY}`],
+    });
+    const w = mount(MissionCard);
+    expect(w.find('[data-testid="mission-play"]').exists()).toBe(false);
+    expect(w.get('[data-testid="mission-finished"]').text()).toContain('Đã xong hôm nay');
+    expect(texts(w)).toEqual([phrases.missionAllDone]);
+    await w.vm.$nextTick();
+    expect(w.get('[data-testid="mission"]').classes()).toContain('celebrate');
+    expect(texts(w)).toEqual([]);
+    expect(texts(mount(MissionCard))).toEqual([]);
+
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.missionDoneToday }]);
+  });
+
+  it('nhóm Mầm: Tomo tự đọc nhiệm vụ khi mở; Chồi chỉ đọc khi bấm nghe', async () => {
+    await start('mam');
+    settings.ageGroup = 'mam';
+    const w = mount(MissionCard);
+    expect(texts(w)).toEqual([phrases.missionIntro, phrases.missionLeft, '4', phrases.missionPlay]);
+    settings.autoRead = false;
+    expect(texts(w)).toEqual([]);
+
+    settings.ageGroup = 'choi';
+    expect(texts(w)).toEqual([]);
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([
+      phrases.missionIntro,
+      phrases.missionLeft,
+      '4',
+      phrases.missionPlay,
+    ]);
+  });
+
+  it('nhóm Mầm: nút Chơi đọc tên nút rồi mới mở việc; bấm hai lần chỉ mở một lần', async () => {
+    await start('mam');
+    settings.ageGroup = 'mam';
+    const w = mount(MissionCard);
+    await flushProgress();
+    const play = w.get('[data-testid="mission-play"]');
+    expect(play.text()).toBe(phrases.buttonPlay);
+    void play.trigger('click');
+    await play.trigger('click');
+    await flushPromises();
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.buttonPlay }]);
+    expect(w.emitted('playLevel')).toHaveLength(1);
+  });
+
+  it('nhóm Mầm: giọng không đọc xong thì sau 1,5 giây vẫn mở việc; gỡ thẻ khi đang đọc thì không mở', async () => {
+    await start('mam');
+    settings.ageGroup = 'mam';
+    const w = mount(MissionCard);
+    await flushProgress();
+    vi.useFakeTimers();
+    const hang = () => new Promise<void>(() => {});
+    audio.mock!.speaker.say.mockImplementationOnce(hang).mockImplementationOnce(hang);
+    const onPlayLevel = vi.fn();
+    await w.setProps({ onPlayLevel });
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playLevel')).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(w.emitted('playLevel')).toHaveLength(1);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    w.unmount();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(onPlayLevel).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('chưa có hồ sơ thì không hiện gì', async () => {
+    await start(null);
+    const w = mount(MissionCard);
+    expect(w.find('[data-testid="mission"]').exists()).toBe(false);
+    expect(texts(w)).toEqual([]);
+  });
+});

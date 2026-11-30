@@ -25,26 +25,24 @@ Về **ôn tập thông minh**: dòng MVP ở kịch bản mục 11 không có m
 này **không** làm lịch lặp lại ngắt quãng. Chỉ đề xuất ghi sẵn số lần đúng / sai của từng từ để giai đoạn 2 có dữ liệu
 (CC-16).
 
-### Hiện trạng đã rà trong code (2026-11-18)
+### Hiện trạng đã rà trong code (cập nhật 2026-11-19, sau PR #5 `feat/mvp-games`)
 
-- **Không có hồ sơ, không lưu tiến độ.** Chỉ có cài đặt chung một bộ cho cả máy: `localStorage` khoá `tomo.settings.v1`
-  (`apps/game/src/settings.ts:16`), gồm nhóm tuổi, tự đọc, tốc độ, hiện tiếng Việt, giọng (`settings.ts:4-14`). Đọc có
-  kiểm hợp lệ, lỗi thì về mặc định (`settings.ts:24-36`); ghi mỗi khi đổi bằng `watch` sâu (`settings.ts:42-43`).
-  Mặc định nhóm `choi` (`settings.ts:20-22`), đổi nhóm tuổi ở Cài đặt (`apps/game/src/views/SettingsView.vue:9-23`).
-- **Không có vùng, không có màn.** Nội dung là ba bộ bài phẳng, mỗi môn một danh sách từ
-  (`packages/content/src/decks.ts:6-10`, kiểu `Deck` ở `packages/content/src/types.ts:28-36`): en 16, ja 16, it 20 từ
-  (`docs/feature-checklist.md`, mục Nội dung).
-- **Luồng màn:** `App.vue` giữ biến `screen` (`apps/game/src/App.vue:12-13`), không router: `home` → `island` → `match` |
-  `rain`, và `settings` (`App.vue:36-40`). Trang chủ hiện 3 đảo, đếm số từ (`apps/game/src/views/HomeView.vue:31-46`).
-  Màn đảo chỉ có hai nút Ghép Đôi / Mưa Chữ (`apps/game/src/views/IslandView.vue:16-26`), không khoá gì.
-- **Sao đã tính nhưng bị bỏ đi khi thoát.** Ghép Đôi: 3 sao khi không sai, 2 sao khi sai ≤ 2 lần, còn lại 1
-  (`apps/game/src/games/match/MatchGame.ts:23-27`). Mưa Chữ: tỉ lệ trúng ≥ 0,9 → 3, ≥ 0,6 → 2, còn lại 1
-  (`apps/game/src/games/rain/RainView.vue:51-60`), nghĩa là **trúng 0 hạt vẫn được 1 sao**. Màn chơi chỉ phát `exit`
-  (`MatchView.vue:12`, `RainView.vue:20`); `ResultPanel` chỉ có "Chơi lại" và "Về đảo"
-  (`apps/game/src/components/ResultPanel.vue:4-5`, `:20-21`). Không có sự kiện trả kết quả ra ngoài.
-- **Độ khó theo nhóm tuổi** ở `apps/game/src/games/ageConfig.ts:23-33`; câu cố định của Tomo ở
-  `packages/content/src/phrases.ts:2-12` (mọi câu phải tạo sẵn âm thanh).
-- **Offline:** E2E đã kiểm mở lại và chơi khi mất mạng (`apps/game/e2e/offline.spec.ts:4-34`), chưa kiểm dữ liệu tiến độ.
+- **Không có hồ sơ, không lưu tiến độ.** Cài đặt chung một bộ cho cả máy: `localStorage` khoá `tomo.settings.v1`
+  (`apps/game/src/settings.ts`), gồm nhóm tuổi, tự đọc, tốc độ, hiện tiếng Việt, giọng; đổi nhóm tuổi ở Cài đặt
+  (`apps/game/src/views/SettingsView.vue`).
+- **Đã có vùng và màn** (mvp-games CC-1…3): `packages/content/data/regions/{en,ja,it}.json`, kiểu `Region` / `Level`
+  (`packages/content/src/types.ts`), tra cứu `findLevel`, `levelItems`, `islandContent`, `islandMazes`
+  (`packages/content/src/regions.ts`), kiểm `validateRegions`, `validateRegionShape` (`packages/content/src/validate.ts`).
+  Mỗi đảo 2 vùng × 6 màn; mỗi màn là một `GameKind` (`match`, `rain`, `star`, `listen`, `memory`, `sentence`, `write`,
+  `kana`, `maze`) với `items` / `newWords` / `sentences` / `kana` / `maze`.
+- **Lối vào tạm** (mvp-games CC-25): màn đảo liệt kê các trò của đảo (`apps/game/src/views/IslandView.vue`, `gamesFor`),
+  mỗi trò chơi nội dung gộp cả đảo (`islandContent`, id đuôi `-all`); mê cung chơi lần lượt (`App.vue`, `mazeIndex`).
+- **Trò đã phát kết quả:** mọi trò phát `finish` với `LevelResult` (`apps/game/src/games/result.ts`: `levelId?`, `game`,
+  `stars`, `firstTry`, `wrong`, `usedHint`, `hinted?`); màn có từ mới nối Viết Lại Từ và gộp kết quả (`App.vue`, `onFinish`);
+  `lastResult` là chỗ spec này lưu. Bảng kết quả có cơ chế "bước tiếp" (`components/nextStep.ts`, `provide` từ `App.vue`).
+- **Đèn Pin** dùng ở mọi trò (`apps/game/src/games/hints.ts`: `START_HINTS = 3`, `hints` chỉ giữ trong bộ nhớ, mất khi tải
+  lại), nút `components/HintButton.vue`.
+- **Offline:** E2E kiểm chơi khi mất mạng (`apps/game/e2e/offline.spec.ts`), chưa kiểm dữ liệu tiến độ.
 
 ### Tra cứu bên ngoài (2026-11-18)
 
@@ -92,6 +90,32 @@ và lý do giữ lại để biết vì sao). Điểm nào gắn nhãn **Còn m�
 - **Chốt thêm 2026-11-18 (thay cho dòng `@capacitor/preferences` ở trên) — Dữ liệu offline trên máy dùng SQLite**, theo mẫu bản offline của medicine-management (`frontend/src/offline/db/`): một lớp `Db` chung; app Android dùng `@capacitor-community/sqlite` (bản 8.x, hợp Capacitor 8); trình duyệt dùng `sql.js` (WASM) và lưu cả file DB vào IndexedDB (gom ghi sau một khoảng trễ ngắn); test dùng `sql.js` trong bộ nhớ. Có bảng `schema_version` + hàm `migrate()` chạy khi mở DB. Lần đầu mở bản có SQLite thì chép dữ liệu cũ (`localStorage`: cài đặt, tiến độ nếu có) vào DB. `ProgressDocV1` vẫn là gói dữ liệu khi đồng bộ với máy chủ (đọc ra từ / ghi vào SQLite). File `.wasm` của sql.js phải nằm trong precache để chơi offline.
 - **Chốt thêm 2026-11-18 (từ `mvp-accounts` CC-13):** `SyncResponseV1` có thêm trường tuỳ chọn `deletedProfileIds?: string[]` — hồ sơ đã bị xoá ở máy khác; máy nhận **hỏi người chơi**, không tự xoá.
 
+- **Chốt thêm 2026-11-19 — CC-22 Giữ "Chơi tự do"** (người dùng chọn): màn đảo có nút "Chơi tự do" mở danh sách trò, chơi
+  với từ của các màn **đã mở**; không ghi sao màn, nhưng **xong một lượt vẫn tính là ngày học** (chuỗi ngày) và ghi kết quả từng
+  từ (CC-16). Thay cho lối vào tạm của mvp-games (CC-25).
+- **Chốt thêm 2026-11-19 — CC-23 Tầng trên bản đồ** (người dùng chọn; liên quan spec `content-sources` D-2, CS-12): đầu màn
+  đảo có hàng nút tầng (A1, A2… / N5, N4… / các cấp IT); mặc định mở tầng đang học, chỉ hiện vùng của tầng đó; tầng chưa mở có
+  🔒 và lời nhắc "Xong tầng … để mở". Tầng sau mở khi xong màn cuối của vùng cuối tầng trước. Vùng `status: 'draft'` không hiện.
+  MVP chỉ có một tầng mỗi đảo (2 vùng hiện có) nhưng bản đồ đọc theo tầng ngay từ đầu.
+- **Chốt thêm 2026-11-19 — CC-24 Trò chưa mở trong Chơi tự do** (người dùng chọn): trò cần nội dung riêng (Xếp Câu, Vẽ
+  Kana, Đưa Bit Về Nhà) mà chưa mở màn nào của trò đó thì **vẫn hiện nhưng khoá**, chạm thì Tomo nhắc; không lấy nội dung của
+  màn chưa mở. Trò từ vựng dùng từ của các màn đã mở (chưa mở màn nào thì màn 1 của đảo). Không có gì để chơi cũng khoá.
+- **Chốt thêm 2026-11-20 — CC-25 Tên tầng** (người dùng chọn): nút tầng hiện **mã + tên tiếng Việt** (vd. "A1 · Khởi đầu",
+  "N5 · Khởi đầu"); tầng IT chỉ có tên tiếng Việt ("Trẻ em", "Phổ thông", "Nhập môn", "Chuyên nghiệp"). Tomo đọc tên tiếng Việt.
+- **Chốt thêm 2026-11-20 — CC-26 Phút thêm của nhóm Mầm** (người dùng chọn): 20 phút thêm sau cổng phụ huynh **nhớ trong ngày**
+  theo hồ sơ (tải lại app vẫn còn, sang ngày mới thì hết); lưu trên máy, không đồng bộ.
+- **Chốt thêm 2026-11-20 — CC-27 Chặn vượt giới hạn giờ của nhóm Mầm** (người dùng chọn, sau review): hết giờ thì **mọi trò
+  khoá tới hết ngày**, chạm vào trò là hiện lại cổng phụ huynh ("Thôi" chỉ đóng cổng); **đổi nhóm tuổi trong Cài đặt phải qua
+  cổng phụ huynh**.
+- **Chốt thêm 2026-11-20 — CC-28 Chơi tự do không nối Viết Lại Từ** (người dùng chọn, sau review): xong trò là ghi ngay ngày học
+  và kết quả từng từ; không có bước Viết Lại Từ trong Chơi tự do.
+- **Chốt thêm 2026-11-20 — CC-29 "Thêm hồ sơ" không qua cổng phụ huynh** (người dùng chọn, sau review vòng 2): giữ thêm hồ sơ
+  tự do. Biết và chấp nhận: bé Mầm đang bị khoá giờ có thể tạo hồ sơ mới để chơi tiếp.
+- **Đồng bộ với code sau PR #5 (2026-11-19, không cần chọn):** bản đồ dùng `Region` / `Level` / `GameKind` hiện có (không
+  tạo `MapRegion` / `map-<môn>.json` như bản đầu của design); hợp đồng trò chơi là `LevelResult` hiện có; nút "Màn tiếp" dùng
+  cơ chế `nextStep` hiện có, sau bước Viết Lại Từ (màn chỉ tính xong sau Viết Lại Từ, mvp-games CK-6); kho lưu là SQLite theo
+  dòng chốt ở trên (thay CC-5); kho Đèn Pin thành Yêu cầu 12.
+
 **CC-1. Phạm vi MVP.** Dòng "1. MVP" của kịch bản mục 11 (tiêu đề còn ghi "đề xuất") có phải là phạm vi đã chốt không?
 - **Đề xuất:** có. MVP gồm hồ sơ 3 nhóm tuổi, sao, chuỗi ngày, 2 vùng mỗi đảo; ôn tập thông minh, Nhà của Tomo, Góc phụ
   huynh, màn trùm để giai đoạn 2.
@@ -115,7 +139,7 @@ và lý do giữ lại để biết vì sao). Điểm nào gắn nhãn **Còn m�
   `tomo.settings.v1` vào hồ sơ đầu tiên (giữ nhóm tuổi đã chọn), không hỏi lại.
 - Lý do: tốc độ đọc và nhóm tuổi gắn với người học (Mầm mặc định 0,8×, `settings.ts:18`). Chặn: việc 5.
 
-**CC-5. Lưu ở đâu trên máy.**
+**CC-5. Lưu ở đâu trên máy.** *(Đã thay bằng dòng "Chốt thêm — SQLite" ở trên; giữ phần dưới để biết lý do ban đầu.)*
 - Lựa chọn: (A) `localStorage` như hiện trạng (`settings.ts:16`); (B) IndexedDB; (C) Capacitor Preferences trong app.
 - **Đề xuất:** (A) cho web và PWA, đi qua một lớp `KeyValueStore` để đổi được; gọi `navigator.storage.persist()` sau khi
   xong màn đầu tiên. Bản app Android sau này đổi lớp này sang Capacitor Preferences; đây là **thư viện mới**
@@ -136,7 +160,7 @@ duyệt thì mất tiến độ (bảng tra cứu). Có nhắc không?
 - Lý do: mở đầu cho trẻ biết vì sao đi qua các đảo; bản hình tĩnh rẻ, chạy offline. Hình phụ thuộc **Q-6** (phong cách hình):
   trước khi có hình thì dùng emoji / khung màu như màn hiện tại. Chặn: việc 7.
 
-**CC-8. Số màn mỗi vùng ở MVP và ai soạn danh sách màn.**
+**CC-8. Số màn mỗi vùng ở MVP và ai soạn danh sách màn.** *(Nội dung 2 vùng × 6 màn đã làm ở mvp-games; spec này không soạn lại.)*
 - **Đề xuất:** spec này làm **định dạng** vùng / màn + bộ kiểm hợp lệ + **2 vùng mẫu mỗi đảo, mỗi vùng 6 màn** dựng từ từ
   đã có (en 16, ja 16, it 20). Danh sách màn thật soạn theo Q-4 (ai soạn nội dung), ở việc nội dung riêng.
 - Lý do: mục 3 yêu cầu 6–10 màn mỗi vùng, 6 là mức thấp nhất; số từ hiện có chỉ đủ cho mẫu. Chặn: việc 3.
@@ -265,6 +289,10 @@ phút". Góc phụ huynh (nơi đặt giới hạn) là giai đoạn 2.
 5. Vùng xong hết màn thì vùng đó "có màu trở lại" (quyết định 7).
 6. Nhóm Mầm: tên vùng, tên màn và trạng thái được đọc to khi chạm (quyết định 11). Bố cục dọc trên điện thoại, ngang trên máy
    tính (kịch bản 10.6); nút chạm ≥ 48px.
+7. Tầng (CC-23): hàng nút tầng ở đầu màn đảo, mặc định tầng đang học; tầng khoá có 🔒 + nhãn cho trình đọc màn hình, chạm thì
+   Tomo nhắc; chỉ hiện vùng `reviewed` của tầng đang chọn.
+8. Nút "Chơi tự do" (CC-22) mở danh sách trò của đảo với từ của các màn đã mở; chưa mở màn nào thì dùng từ của màn 1. Trò
+   chưa chơi được theo CC-24 hiện khoá (🔒 + nhãn), chạm thì Tomo nhắc.
 
 ### Yêu cầu 4 — Luật mở màn và mở vùng
 
@@ -281,7 +309,7 @@ phút". Góc phụ huynh (nơi đặt giới hạn) là giai đoạn 2.
    giảm), lần xong đầu tiên, số lần chơi, ngày học hôm nay, kết quả từng từ (CC-16), phần nhiệm vụ hôm nay đã xong.
 2. Bảng kết quả có thêm nút "Màn tiếp" khi màn sau vừa mở hoặc đã mở; "Về đảo" quay lại bản đồ, cuộn tới màn vừa chơi.
 3. Ghi xong trước khi hiện bảng kết quả; tắt app ngay sau đó vẫn còn kết quả.
-4. Trò chơi tự do ngoài bản đồ (nếu `mvp-games` giữ) không ghi sao màn.
+4. Chơi tự do (CC-22) không ghi sao màn, nhưng xong một lượt vẫn là ngày học và ghi kết quả từng từ.
 
 ### Yêu cầu 6 — Nhiệm vụ hôm nay
 
@@ -333,11 +361,19 @@ phút". Góc phụ huynh (nơi đặt giới hạn) là giai đoạn 2.
 2. Nhóm Mầm: đọc tên nút và hướng dẫn trên màn hồ sơ, bản đồ, nhiệm vụ, chuỗi. Chồi / Cây: đọc lời Tomo, không đọc tên nút.
 3. Chữ giao diện tiếng Việt, câu ngắn; chữ ngoại ngữ có `lang`.
 
+### Yêu cầu 12 — Kho Đèn Pin (chốt thêm 2026-11-18)
+
+1. Mỗi hồ sơ có kho Đèn Pin lưu trên máy: khởi đầu 3; nhóm Mầm được tặng 1 vào ngày học đầu tiên của mỗi ngày; quảng cáo có
+   thưởng +3 (gọi từ spec quảng cáo, tối đa 3 lần / ngày); dùng một lần trừ 1.
+2. Kho còn đúng sau khi tải lại, đổi hồ sơ, gộp đồng bộ giữa các máy (không nhân đôi quà, không mất lượt đã dùng).
+3. Hết Đèn Pin thì nút vẫn bấm được và Tomo báo "hết Đèn Pin" (như hiện nay, `HintButton.vue`).
+
 ### Yêu cầu phi chức năng
 
 1. Logic (luật mở, chuỗi, vé, nhiệm vụ, gộp, chuyển phiên bản, kiểm hợp lệ danh sách màn) là hàm TS thuần, có unit test;
    file bị đổi đạt 100% dòng (`pnpm coverage:changed`).
 2. E2E Playwright trên khổ máy tính và điện thoại: tạo hồ sơ, chơi màn, sao còn sau khi tải lại, mở màn tiếp, nhiệm vụ, chuỗi
    (giả lập ngày), nhiều hồ sơ, và **toàn bộ luồng khi mất mạng** (tạo hồ sơ, chơi, tải lại vẫn còn sao).
-3. Không thêm thư viện mới.
+3. Thư viện mới chỉ có `sql.js` (web) và `@capacitor-community/sqlite` (Android, thêm khi làm spec `mvp-android`) theo dòng chốt
+   SQLite; không thêm thư viện nào khác.
 4. Không gửi gì ra mạng trong spec này.

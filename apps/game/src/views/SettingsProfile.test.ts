@@ -1,0 +1,113 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { useDatabase } from '../db';
+import { createProfile, disposeProgress, flushProgress, initProgress, progress } from '../progress/store';
+import { memoryDb } from '../test/progress';
+
+const audio = vi.hoisted(() => ({
+  mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
+}));
+vi.mock('../audio', async () => {
+  const { createAudioMock } = await import('../test/audioMock');
+  audio.mock = createAudioMock();
+  return audio.mock;
+});
+
+const { default: SettingsView } = await import('./SettingsView.vue');
+
+/** Trả lời đúng phép tính đang hiện ở cổng phụ huynh. */
+async function passGate(w: VueWrapper) {
+  const [, a, op, b] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+  const answer = op === '+' ? Number(a) + Number(b) : Number(a) * Number(b);
+  await w.get('[data-testid="gate-answer"]').setValue(String(answer));
+  await w.get('[data-testid="parent-gate"] form').trigger('submit');
+  await flushPromises();
+}
+
+beforeEach(async () => {
+  audio.mock!.said.length = 0;
+  let n = 0;
+  await initProgress({
+    db: await memoryDb(),
+    flush: async () => {},
+    onSaveError: () => () => {},
+    storage: null,
+    channel: null,
+    openSavedFile: async () => null,
+    persist: async () => {},
+    newId: () => `id-${++n}`,
+  });
+});
+
+afterEach(async () => {
+  await flushProgress();
+  disposeProgress();
+  useDatabase(null);
+  document.body.innerHTML = '';
+});
+
+describe('SettingsView — hồ sơ', () => {
+  it('chưa có hồ sơ thì không hiện phần hồ sơ', () => {
+    expect(mount(SettingsView).find('[data-testid="settings-profile"]').exists()).toBe(false);
+  });
+
+  it('hiện hình và biệt danh (không có thì tên hình); nút sửa hồ sơ và xem lại phim mở đầu phát sự kiện', async () => {
+    await createProfile({ ageGroup: 'mam', avatar: 'cat', nickname: 'Na' });
+    const w = mount(SettingsView);
+    const box = w.get('[data-testid="settings-profile"]');
+    expect(box.text()).toContain('🐱');
+    expect(box.text()).toContain('Na');
+    await w.get('[data-testid="edit-profile"]').trigger('click');
+    await w.get('[data-testid="replay-intro"]').trigger('click');
+    expect(w.emitted('editProfile')).toHaveLength(1);
+    expect(w.emitted('intro')).toHaveLength(1);
+
+    await createProfile({ ageGroup: 'cay', avatar: 'fox' });
+    await w.vm.$nextTick();
+    expect(w.get('[data-testid="settings-profile"]').text()).toContain('Cáo');
+  });
+
+  it('Xoá hồ sơ: qua cổng phụ huynh rồi xác nhận hai lần; huỷ ở bước nào cũng không xoá', async () => {
+    const keep = await createProfile({ ageGroup: 'choi', avatar: 'dog' });
+    const gone = await createProfile({ ageGroup: 'mam', avatar: 'cat', nickname: 'Na' });
+    const w = mount(SettingsView, { attachTo: document.body });
+    const deleteButton = w.get('[data-testid="delete-profile"]');
+
+    // Huỷ ở cổng: focus về nút Xoá
+    await deleteButton.trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    await w.get('[data-testid="gate-cancel"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(deleteButton.element);
+
+    // Qua cổng, huỷ ở xác nhận lần 1
+    await deleteButton.trigger('click');
+    await flushPromises();
+    await passGate(w);
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    const confirm = w.get('[data-testid="delete-confirm-box"]');
+    expect(confirm.text()).toContain('Xoá hồ sơ này?');
+    expect(document.activeElement).toBe(confirm.element);
+    await w.get('[data-testid="delete-cancel"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="delete-confirm-box"]').exists()).toBe(false);
+
+    // Xác nhận hai lần thì xoá hồ sơ đang chơi
+    await deleteButton.trigger('click');
+    await flushPromises();
+    await passGate(w);
+    await w.get('[data-testid="delete-confirm"]').trigger('click');
+    await flushPromises();
+    expect(w.get('[data-testid="delete-confirm-box"]').text()).toContain('Chắc chắn chưa?');
+    expect(w.get('[data-testid="delete-confirm"]').text()).toBe('Xoá hẳn');
+    expect(progress.profiles).toHaveLength(2);
+    await w.get('[data-testid="delete-confirm"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('deleted')).toHaveLength(1);
+    expect(progress.profiles.map((p) => p.id)).toEqual([keep]);
+    expect(progress.profiles.some((p) => p.id === gone)).toBe(false);
+    w.unmount();
+  });
+});

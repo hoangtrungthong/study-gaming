@@ -1,9 +1,12 @@
 import { phrases } from './phrases';
+import { tierNameVi } from './regions';
 import type {
   Deck,
+  GameKind,
   KanaStrokes,
   LearnItem,
   MazeLevel,
+  Region,
   SentenceDeck,
   Sentence,
   SpeechLang,
@@ -71,11 +74,67 @@ export function termLetters(deck: Deck): string[] {
   return [...letters].sort();
 }
 
+/** Câu chào ba thứ tiếng của cảnh mở đầu (kịch bản mục 3), đọc giữa hai câu tiếng Việt của Tomo. */
+export const introGreetings: SpeechSegment[] = [
+  { lang: 'en', text: 'Hello?' },
+  { lang: 'ja', text: 'こんにちは?' },
+];
+
+/** Tên vùng như màn đảo đọc: tên tiếng Việt rồi tên bằng ngôn ngữ của đảo. */
+export function regionTitleSegments(deck: Deck, region: Region): SpeechSegment[] {
+  return [viSegment(region.titleVi), { lang: deck.termLang, text: region.titleTarget }];
+}
+
+/**
+ * Tên tiếng Việt của các trò (giống `nameVi` trong `apps/game/src/games/registry.ts`, test bên game giữ hai nơi khớp nhau).
+ * Tomo đọc tên trò khi nhóm Mầm chạm trò còn khoá ở Chơi tự do.
+ */
+export const gameNamesVi: Record<GameKind, string> = {
+  match: 'Ghép Đôi',
+  rain: 'Mưa Chữ',
+  star: 'Hứng Sao',
+  listen: 'Nghe Chọn',
+  memory: 'Lật Thẻ Nhớ',
+  sentence: 'Xếp Câu',
+  write: 'Viết Lại Từ',
+  kana: 'Vẽ Kana',
+  maze: 'Đưa Bit Về Nhà',
+};
+
+/** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
+export const SPOKEN_NUMBER_MAX = 100;
+
+/**
+ * Đoạn đọc một số nguyên không âm, chỉ dùng các file tạo sẵn: 0…100 một đoạn; 101…999 ghép "N trăm" + phần lẻ (lẻ dưới 10
+ * thì thêm "linh"), vd. 205 → "200", "linh", "5". Từ 1000 trở lên (chuỗi ngày gần 3 năm) đọc cả số bằng giọng của máy.
+ */
+export function numberSegments(n: number): SpeechSegment[] {
+  if (n <= SPOKEN_NUMBER_MAX || n >= 1000) return [viSegment(String(n))];
+  const hundreds = Math.floor(n / 100) * 100;
+  const rest = n % 100;
+  if (rest === 0) return [viSegment(String(hundreds))];
+  const tail = viSegment(String(rest));
+  return rest < 10
+    ? [viSegment(String(hundreds)), viSegment(phrases.numberZeroTens), tail]
+    : [viSegment(String(hundreds)), tail];
+}
+
+/** Mọi số `numberSegments` có thể đọc bằng file tạo sẵn: 0…100 và 200…900. */
+export function spokenNumbers(): number[] {
+  const out = Array.from({ length: SPOKEN_NUMBER_MAX + 1 }, (_, i) => i);
+  for (let h = 200; h < 1000; h += 100) out.push(h);
+  return out;
+}
+
 /** Nội dung thêm ngoài bộ từ cần tạo sẵn âm thanh. */
 export interface ExtraSpeech {
   sentenceDecks?: { deck: Deck; sentences: SentenceDeck }[];
   mazes?: MazeLevel[];
   kana?: KanaStrokes[];
+  /** Vùng của từng đảo (tên vùng trên bản đồ). */
+  regions?: { deck: Deck; regions: Region[] }[];
+  /** Mã tầng (A1, N5…): gom tên tiếng Việt của tầng (`tierNameVi`), như Tomo đọc ở nút tầng (CC-25). */
+  tiers?: string[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -87,7 +146,12 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const text of Object.values(phrases)) {
     if (text !== phrases.hanVietPrefix) add(viSegment(text));
   }
+  introGreetings.forEach(add);
+  Object.values(gameNamesVi).forEach((name) => add(viSegment(name)));
+  spokenNumbers().forEach((n) => add(viSegment(String(n))));
   for (const deck of decks) {
+    // Tên đảo: nhóm Mầm nghe khi chạm đảo ở trang chủ (Yêu cầu 11.2).
+    add(viSegment(deck.titleVi));
     for (const item of deck.items) cardSegments(deck, item).forEach(add);
   }
   // Đèn Pin của Viết Lại Từ đọc riêng chữ cái vừa hiện.
@@ -101,6 +165,10 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   }
   for (const maze of extra.mazes ?? []) add(viSegment(maze.hintVi));
   for (const k of extra.kana ?? []) add(kanaSegment(k.char));
+  for (const { deck, regions } of extra.regions ?? []) {
+    for (const region of regions) regionTitleSegments(deck, region).forEach(add);
+  }
+  for (const tier of extra.tiers ?? []) add(viSegment(tierNameVi(tier)));
   return [...seen.values()];
 }
 

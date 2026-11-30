@@ -72,6 +72,8 @@ describe('StarView', () => {
     await w.get('[data-testid="star-start"]').trigger('click');
     await flushPromises();
     expect(scene.started).toBe(1);
+    // Cảnh đọc cờ tạm dừng chung (lớp nghỉ / cổng phụ huynh của playTime); lúc thường không dừng.
+    expect(ctl().paused()).toBe(false);
     const prompt = ctl().game.prompt!;
     expect(realLevel.items).toContain(prompt.id);
     expect(w.get('[data-testid="star-prompt"]').text()).toContain(prompt.meaningVi);

@@ -17,16 +17,19 @@ pnpm workspace (`pnpm-workspace.yaml`), Node 22, TypeScript 6 strict (`tsconfig.
 
 ## 2. Luồng màn hình
 
-`apps/game/src/App.vue` giữ biến `screen` (không dùng router): `home` → `island` → `game`, và `settings`.
-Đổi màn thì focus về tiêu đề màn mới (`App.vue`, `watch(screen)`).
+`apps/game/src/App.vue` giữ biến `screen` (không dùng router). Mở app: chưa có hồ sơ → tạo hồ sơ; ≥ 2 hồ sơ mà chưa chọn →
+chọn hồ sơ; chưa xem → cảnh mở đầu; rồi `home` → `island` (bản đồ) → `game`, và `settings`. Đổi màn thì focus về tiêu đề
+màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 
 | Màn | File | Việc chính |
 |---|---|---|
-| Trang chủ (3 đảo) | `src/views/HomeView.vue` | Chọn đảo, mở cài đặt, Tomo chào |
-| Đảo | `src/views/IslandView.vue` | Lối vào tạm (CC-25): các trò của đảo (`gamesFor`), mỗi trò chơi với nội dung gộp mọi màn của đảo (`islandContent`) |
+| Hồ sơ | `src/views/ProfilePickerView.vue`, `ProfileFormView.vue` | Chọn / tạo / sửa hồ sơ (tối đa 4); nhóm tuổi, hình đại diện (`components/avatars.ts`), biệt danh chỉ trên máy |
+| Cảnh mở đầu | `src/views/IntroView.vue` | 4 khung, Tomo đọc, "Bỏ qua"; ghi `introSeen` |
+| Trang chủ (3 đảo) | `src/views/HomeView.vue` | Tổng sao mỗi đảo, chip hồ sơ, `components/MissionCard.vue` (nhiệm vụ hôm nay), `components/StreakBadge.vue` (chuỗi ngày, vé nghỉ) |
+| Đảo (bản đồ) | `src/views/IslandView.vue` | Hàng nút tầng (`tierLabel`), vùng / màn của tầng (`levelStates`), màn khoá / mở / xong + sao; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
 | Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 9 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`) |
-| Cài đặt | `src/views/SettingsView.vue` | Nhóm tuổi, tự đọc, tốc độ, ẩn tiếng Việt, chọn giọng, ghi công giọng và KanjiVG |
-| Kết quả | `src/components/ResultPanel.vue` | Sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" khi App `provide` bước tiếp (`components/nextStep.ts`) |
+| Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng và KanjiVG |
+| Kết quả | `src/components/ResultPanel.vue` | Sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" / "Màn tiếp" khi App `provide` bước tiếp (`components/nextStep.ts`) |
 
 Hợp đồng chung của màn trò chơi: nhận `deck` + `level` (`Level` của `@study/content`), phát `exit` và `finish` với
 `LevelResult` (`src/games/result.ts`: `stars`, `firstTry`, `wrong`, `usedHint`, `hinted?`; `levelId` bỏ trống khi id màn kết thúc
@@ -34,7 +37,12 @@ bằng `-all`, tức đang chơi cả đảo — `levelIdOf`). Sao dùng chung: 
 (`src/games/hints.ts`, `useHint`, nút `components/HintButton.vue`) thì tối đa 2 sao.
 
 Màn có `newWords`: xong trò chính, bảng kết quả có nút "Tiếp: Viết Lại Từ" (CK-6). Kết quả màn giữ sao trò chính, gộp
-thêm từ còn sai và `usedHint` của Viết Lại Từ (`App.vue`, `onFinish`). `lastResult` là chỗ `mvp-progress` sẽ lưu.
+thêm từ còn sai và `usedHint` của Viết Lại Từ (`App.vue`, `onFinish`), rồi ghi tiến độ (`recordLevelResult`) trước khi hiện
+"Màn tiếp". Chơi tự do (`<môn>-<trò>-free`) và trận ôn tập (`review-<ngày>`) chỉ ghi ngày học + kết quả từng từ.
+
+Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
+`mergeProgress`, `migrateProgress`, kho Đèn Pin `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
+`repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 
 | Mã | Trò | Thư mục `src/games/` | Ghi chú |
 |---|---|---|---|
@@ -87,7 +95,7 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 ## 6. Chơi không cần mạng
 
 `apps/game/vite.config.ts`:
-- Precache Workbox: js, css, html, svg, png, woff2, json (`:26`). Phông Noto Sans + Noto Sans JP đóng gói qua `@fontsource`.
+- Precache Workbox: js, css, html, svg, png, woff2, json, wasm (file `.wasm` của sql.js). Phông Noto Sans + Noto Sans JP đóng gói qua `@fontsource`.
 - Âm thanh: **không** precache; `runtimeCaching` CacheFirst có `rangeRequests` (`:29`) vì Safari tải `<audio>` bằng Range.
   `warmAudioCache` (`src/audio/offlineCache.ts`) tải sẵn mọi file trong manifest khi có mạng.
 - Cập nhật: chế độ hỏi trước (`registerType: 'prompt'`), banner "Đã có bản mới" (`src/pwa.ts`, `App.vue`);
@@ -96,8 +104,9 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
 ## 7. Cài đặt người chơi
 
-`apps/game/src/settings.ts`: lưu `localStorage` khoá `tomo.settings.v1`; nhóm tuổi, tự đọc, tốc độ (0.75–1.5),
-hiện tiếng Việt, giọng theo ngôn ngữ. Tốc độ mặc định theo nhóm: `DEFAULT_RATE` (`:18`).
+`apps/game/src/settings.ts`: cài đặt của **hồ sơ đang chơi** (nhóm tuổi, tự đọc, tốc độ 0.75–1.5, hiện tiếng Việt, giọng),
+lưu trong gói tiến độ của hồ sơ (SQLite, `src/progress/store.ts`). Khoá cũ `tomo.settings.v1` được chép vào hồ sơ đầu một
+lần rồi xoá. Tốc độ mặc định theo nhóm: `DEFAULT_RATE`. Nhóm tuổi chỉ một nguồn: `profile.ageGroup`.
 
 ## 8. Gotchas
 
@@ -109,3 +118,6 @@ hiện tiếng Việt, giọng theo ngôn ngữ. Tốc độ mặc định theo 
 - Import JSON trong `packages/content` phải có `with { type: 'json' }` vì Playwright chạy file theo ESM của Node.
 - Ổ C của máy dev gần đầy: cài mô hình giọng (VieNeu, Kokoro + PyTorch, VOICEVOX) cần khoảng 5 GB trống.
 - `tools/tts/speech-list.json` là file sinh ra (`pnpm speech-list`), không commit.
+- Test cần kho tiến độ: dùng `src/test/progress.ts` (`memoryDb()`: sql.js trong bộ nhớ + `useDatabase`).
+- Mỗi tab có bản SQLite riêng trong bộ nhớ: lưu xong thì báo `BroadcastChannel('tomo-progress')`, tab kia đọc lại và gộp
+  (`mergeProgress`).

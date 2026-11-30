@@ -56,8 +56,14 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Yêu cầu | Trạng thái |
 |---|---|
 | Sao 1–3 mỗi màn | ✅ (cả 9 trò; dùng Đèn Pin thì tối đa 2 sao) |
-| Đèn Pin (gợi ý) trong mọi trò | ⚠️ | Nút và hành vi từng trò xong (`games/hints.ts`); kho Đèn Pin chưa lưu (chờ `mvp-progress`) |
-| Lưu tiến độ, chuỗi ngày, ôn tập lặp lại ngắt quãng | ⏳ MVP / giai đoạn 2 |
+| Đèn Pin (gợi ý) trong mọi trò | ✅ | Nút và hành vi từng trò (`games/hints.ts`); kho lưu theo hồ sơ (`packages/content/src/progress/hints.ts`), Mầm được tặng 1 / ngày học |
+| Hồ sơ (tối đa 4), nhóm tuổi theo hồ sơ, cảnh mở đầu | ✅ | `ProfilePickerView`, `ProfileFormView`, `IntroView`, `progress/store.ts` |
+| Bản đồ đảo → tầng → vùng → màn, luật mở màn | ✅ | `IslandView.vue`, `packages/content/src/progress/unlock.ts`; MVP một tầng mỗi đảo |
+| Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay | ✅ | `progress/record.ts`, `streak.ts`, `mission.ts`; `MissionCard`, `StreakBadge`; lưu SQLite (`src/db/`) |
+| Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
+| Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
+| Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
+| Ôn tập lặp lại ngắt quãng | ⏳ giai đoạn 2 | Đã ghi số lần gặp / sai từng từ (CC-16) |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |
 | Góc phụ huynh | ⏳ giai đoạn 2 |
 

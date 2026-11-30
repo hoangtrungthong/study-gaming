@@ -102,6 +102,13 @@ Mỗi đảo một file `packages/content/data/regions/<môn>.json`. Một vùng
 | `kana` | Chữ kana, cho màn `kana`; phải có dữ liệu nét (mục 9) |
 | `maze` | Id mê cung, cho màn `maze` |
 
+Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
+(`draft` | `reviewed`; thiếu = `reviewed`). Vùng `draft` không hiện cho người chơi. **Không đổi `id` của màn đã phát hành**
+(tiến độ khoá theo id): `data/released-level-ids.json` liệt kê mọi id đã phát hành, test đỏ khi một id biến mất; đổi tên
+màn thì chỉ đổi chữ hiển thị.
+Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắp xếp lại: luật mở vùng / tầng dựa vào thứ tự phát hành
+để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
+
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó.
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 

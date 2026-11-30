@@ -11,7 +11,7 @@ vi.mock('../audio', async () => {
   return audio.mock;
 });
 
-const { starsByMistakes } = await import('./result');
+const { levelIdOf, starsByMistakes } = await import('./result');
 const { hints, useHint, START_HINTS } = await import('./hints');
 const { useDrag } = await import('./drag');
 const { games, gameInfo, gamesFor } = await import('./registry');
@@ -30,6 +30,16 @@ describe('starsByMistakes', () => {
   it('dùng gợi ý thì tối đa 2 sao', () => {
     expect(starsByMistakes(0, 5, true)).toBe(2);
     expect(starsByMistakes(4, 5, true)).toBe(1);
+  });
+});
+
+describe('levelIdOf', () => {
+  it('giữ mã màn thật, mã Chơi tự do và mã ôn tập; bỏ mã nội dung gộp cả đảo hoặc khi không có màn', () => {
+    expect(levelIdOf({ id: 'en-r1-l1', game: 'match' })).toEqual({ levelId: 'en-r1-l1' });
+    expect(levelIdOf({ id: 'en-match-free', game: 'match' })).toEqual({ levelId: 'en-match-free' });
+    expect(levelIdOf({ id: 'review-2026-11-20', game: 'rain' })).toEqual({ levelId: 'review-2026-11-20' });
+    expect(levelIdOf({ id: 'en-match-all', game: 'match' })).toEqual({});
+    expect(levelIdOf(undefined)).toEqual({});
   });
 });
 
@@ -180,11 +190,15 @@ describe('registry và lối vào tạm', () => {
     expect(kinds('en')).toContain('sentence');
   });
 
-  it('IslandView liệt kê trò của đảo và phát play theo loại', async () => {
+  it('IslandView: Chơi tự do liệt kê trò của đảo và phát freePlay theo loại', async () => {
     const w = mount(IslandView, { props: { deck: decks.it } });
+    expect(w.find('[data-testid="play-memory"]').exists()).toBe(false);
+    await w.get('[data-testid="free-play"]').trigger('click');
     expect(w.find('[data-testid="play-maze"]').exists()).toBe(true);
     expect(w.find('[data-testid="play-kana"]').exists()).toBe(false);
     await w.get('[data-testid="play-memory"]').trigger('click');
-    expect(w.emitted('play')).toEqual([['memory']]);
+    expect(w.emitted('freePlay')).toEqual([['memory']]);
+    expect(w.emitted('play')).toBeUndefined();
+    w.unmount();
   });
 });

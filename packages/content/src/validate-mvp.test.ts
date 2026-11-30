@@ -217,4 +217,30 @@ describe('validateRegions', () => {
     ]);
     expect(validateRegions('ja', [ja], content)).toEqual([]);
   });
+
+  it('tầng, trạng thái và màn trùm ở cuối vùng hợp lệ', () => {
+    const levels: Region['levels'] = [
+      { id: 'en-r1-l1', game: 'match', items: ['en-apple'] },
+      { id: 'en-r1-l2', game: 'match', items: ['en-apple'], kind: 'boss' },
+    ];
+    expect(validateRegions('en', [region({ tier: 'A1', status: 'draft', levels })], content)).toEqual([]);
+    expect(validateRegions('en', [region({ status: 'reviewed' })], content)).toEqual([]);
+  });
+
+  it('báo lỗi tầng ngoài TIERS, status sai, kind sai, màn trùm không ở cuối vùng', () => {
+    const bad = region({
+      tier: 'N5',
+      status: 'done' as Region['status'],
+      levels: [
+        { id: 'en-r1-l1', game: 'match', items: ['en-apple'], kind: 'boss' },
+        { id: 'en-r1-l2', game: 'match', items: ['en-apple'], kind: 'mini' as 'boss' },
+      ],
+    });
+    expect(validateRegions('en', [bad], content)).toEqual([
+      'en/en-r1: tầng "N5" không có trong A1',
+      'en/en-r1: status phải là draft hoặc reviewed',
+      'en/en-r1-l1: màn trùm phải là màn cuối vùng',
+      'en/en-r1-l2: kind chỉ được là boss',
+    ]);
+  });
 });

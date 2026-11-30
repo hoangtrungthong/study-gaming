@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { decks } from './decks';
 import { phrases } from './phrases';
-import { mazes, sentenceDecks } from './regions';
-import { chunkSegment, collectSpeech, kanaSegment, sentenceSegments, speechKey } from './speech';
+import { TIERS, mazes, regions, sentenceDecks } from './regions';
+import {
+  chunkSegment,
+  collectSpeech,
+  introGreetings,
+  kanaSegment,
+  regionTitleSegments,
+  sentenceSegments,
+  speechKey,
+} from './speech';
 
 const ja = sentenceDecks.ja!.sentences;
 const en = sentenceDecks.en!.sentences;
@@ -48,5 +56,26 @@ describe('câu đọc của các trò mới', () => {
 
   it('không có nội dung thêm thì chỉ gom bộ từ và câu cố định', () => {
     expect(collectSpeech([decks.en]).map(speechKey)).not.toContain('en|I like apples');
+  });
+});
+
+describe('câu đọc của bản đồ và cảnh mở đầu (mvp-progress)', () => {
+  it('gom tên vùng (tiếng Việt + ngôn ngữ đảo), tên tầng và câu chào ba thứ tiếng', () => {
+    const r = regions.ja[0]!;
+    const keys = collectSpeech([decks.ja], {
+      regions: [{ deck: decks.ja, regions: regions.ja }],
+      tiers: TIERS.ja,
+    }).map(speechKey);
+    expect(regionTitleSegments(decks.ja, r)).toEqual([
+      { lang: 'vi', text: r.titleVi },
+      { lang: 'ja', text: r.titleTarget },
+    ]);
+    expect(keys).toContain(`vi|${r.titleVi}`);
+    expect(keys).toContain(`ja|${r.titleTarget}`);
+    expect(keys).toContain('vi|Khởi đầu');
+    expect(keys).not.toContain(`vi|${TIERS.ja[0]}`);
+    for (const s of introGreetings) expect(keys).toContain(speechKey(s));
+    expect(keys).toContain(`vi|${phrases.saveQuota}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

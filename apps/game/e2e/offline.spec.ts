@@ -1,10 +1,19 @@
-import { expect, test } from '@playwright/test';
-import { muteSpeech } from './helpers';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import {
+  LEVEL_NEXT,
+  fillProfileForm,
+  finishWithWrite,
+  homeHeading,
+  muteSpeech,
+  openIsland,
+  playMatch,
+  waitSaved,
+} from './helpers';
 
-test('Chơi được khi mất mạng sau lần mở đầu tiên', async ({ page, context }) => {
+/** Mở app lần đầu khi có mạng, chờ service worker cài xong và nắm quyền trang, rồi tắt mạng và tải lại. */
+async function goOffline(page: Page, context: BrowserContext): Promise<void> {
   await muteSpeech(page);
   await page.goto('/');
-  // Chờ service worker cài xong và nắm quyền trang.
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {
@@ -13,13 +22,29 @@ test('Chơi được khi mất mạng sau lần mở đầu tiên', async ({ pag
       );
     }
   });
-
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Tomo và Quần đảo Tri Thức' })).toBeVisible();
+}
+
+/** Tạo hồ sơ khi mất mạng: kho tiến độ (sql.js + .wasm) phải mở được từ bộ nhớ đệm, nếu không app vào thẳng trang chủ. */
+async function createProfileOffline(page: Page): Promise<void> {
+  await expect(page.getByTestId('profile-question')).toBeVisible();
+  await fillProfileForm(page);
+  await page.getByTestId('intro-skip').click();
+  await expect(homeHeading(page)).toBeVisible();
+}
+
+test.afterEach(async ({ context }) => {
+  await context.setOffline(false);
+});
+
+test('Chơi được khi mất mạng sau lần mở đầu tiên', async ({ page, context }) => {
+  await goOffline(page, context);
+  await createProfileOffline(page);
 
   // Mưa Chữ tải cảnh Phaser theo kiểu lazy: phải có sẵn trong bộ nhớ đệm.
-  await page.getByTestId('island-ja').click();
+  await openIsland(page, 'ja');
+  await page.getByTestId('free-play').click();
   await page.getByTestId('play-rain').click();
   await page.getByTestId('rain-start').click();
   await expect(page.getByTestId('rain-sky').locator('canvas')).toBeVisible();
@@ -31,10 +56,35 @@ test('Chơi được khi mất mạng sau lần mở đầu tiên', async ({ pag
   });
   expect(fontsOk).toBe(true);
 
-  // Vẽ Kana: chunk của trò và dữ liệu nét (kana-strokes.json) đều tải lazy, phải có sẵn khi mất mạng.
+  // Vẽ Kana mở sau màn 1: chunk của trò và dữ liệu nét (kana-strokes.json) đều tải lazy, phải có sẵn khi mất mạng.
   await page.locator('.back').click();
-  await page.getByTestId('play-kana').click();
+  await page.getByTestId('level-ja-r1-l1').click();
+  await playMatch(page);
+  const result = await finishWithWrite(page, 'ja');
+  await result.getByTestId('result-next').click();
   await expect(page.getByTestId('kana-board')).toBeVisible();
   await expect(page.getByTestId('kana-char')).not.toBeEmpty();
-  await context.setOffline(false);
+});
+
+test('Mất mạng: tạo hồ sơ, chơi một màn, tải lại vẫn còn sao và chuỗi ngày', async ({ page, context }) => {
+  await goOffline(page, context);
+  await createProfileOffline(page);
+  await expect(page.getByTestId('streak-current')).toHaveText('0');
+
+  await openIsland(page, 'en');
+  await page.getByTestId('level-en-r1-l1').click();
+  await playMatch(page);
+  const result = await finishWithWrite(page, 'en');
+  await expect(result.getByLabel('3 trên 3 sao')).toBeVisible();
+  await expect(result.getByTestId('result-next')).toHaveText(LEVEL_NEXT);
+  await waitSaved(page, ([doc]) => doc?.levels['en-r1-l1']?.bestStars === 3 && doc.activeDays.length === 1);
+
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('streak-current')).toHaveText('1');
+  await expect(page.getByTestId('island-stars-en')).toContainText('3 /');
+  await openIsland(page, 'en');
+  await expect(page.getByTestId('level-en-r1-l1')).toHaveClass(/level-done/);
+  await expect(page.getByTestId('level-en-r1-l1').locator('.stars .on')).toHaveCount(3);
+  await expect(page.getByTestId('level-en-r1-l2')).not.toHaveClass(/level-locked/);
 });

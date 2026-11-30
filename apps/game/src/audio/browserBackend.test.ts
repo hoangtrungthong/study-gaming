@@ -99,6 +99,20 @@ describe('createBrowserBackend', () => {
     await expect(b.speakSystem({ lang: 'ja', text: 'x' }, 1)).resolves.toBe(false);
   });
 
+  it('chữ riêng tư (biệt danh) chỉ đọc bằng giọng chạy trên máy, kể cả khi có mạng (CC-3)', async () => {
+    const synth = installSynth([voice('vi-VN', false)]);
+    const b = createBrowserBackend();
+    await expect(b.speakSystem({ lang: 'vi', text: 'Bông' }, 1, true)).resolves.toBe(false);
+    expect(synth.speak).not.toHaveBeenCalled();
+
+    installSynth([voice('vi-VN', false), voice('vi-VN', true)]);
+    const local = createBrowserBackend();
+    const p = local.speakSystem({ lang: 'vi', text: 'Bông' }, 1, true);
+    expect((FakeUtterance.last!.voice as SpeechSynthesisVoice).localService).toBe(true);
+    FakeUtterance.last!.onend!();
+    await expect(p).resolves.toBe(true);
+  });
+
   it('stop dừng file đang phát, huỷ giọng máy và kết thúc lượt đang chờ', async () => {
     const synth = installSynth([voice('en-US', true)]);
     const b = createBrowserBackend();

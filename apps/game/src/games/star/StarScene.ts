@@ -14,6 +14,8 @@ export interface StarController {
   onEvents(events: readonly StarEvent[]): void;
   onStarTap(star: Star): void;
   onBasketMove(x: number): void;
+  /** Đang tạm dừng (lớp nghỉ / cổng phụ huynh phủ lên trò): sao đứng yên. */
+  paused(): boolean;
 }
 
 const FONT = '"Noto Sans JP", "Noto Sans", sans-serif';
@@ -62,7 +64,7 @@ export class StarScene extends Phaser.Scene {
 
   override update(_time: number, delta: number): void {
     const game = this.ctl.game;
-    if (!game.over) {
+    if (!game.over && !this.ctl.paused()) {
       // Giới hạn bước thời gian để khi chuyển tab quay lại sao không rơi một mạch.
       const events = game.tick(Math.min(delta, 100) / 1000);
       if (events.length > 0) {

@@ -1,22 +1,39 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import {
   decks,
   findKana,
+  findLevel,
   isWall,
   islandContent,
   levelMaze,
   levelSentences,
   loadKanaStrokes,
   parseMaze,
+  regions,
   runMaze,
   type Block,
   type BlockKind,
   type Dir,
   type LearnItem,
+  type Level,
   type MazeMap,
   type Subject,
 } from '@study/content';
-import { currentSpeech, findItem, muteSpeech, shot, typedAnswer } from './helpers';
+import {
+  LEVEL_NEXT,
+  WRITE_NEXT,
+  findItem,
+  finishWithWrite,
+  heardItem,
+  muteSpeech,
+  newProfileFreeGame,
+  openIsland,
+  playMatch,
+  playWrite,
+  shot,
+  startNewProfile,
+  testIds,
+} from './helpers';
 
 // Chặn service worker để bản kê âm thanh dưới đây luôn trống: mọi câu đọc đi qua giọng giả của `muteSpeech`.
 test.use({ serviceWorkers: 'block' });
@@ -26,33 +43,56 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/audio/manifest.json', (route) => route.fulfill({ json: { voices: [], clips: {} } }));
 });
 
-async function openGame(page: Page, subject: Subject, game: string): Promise<void> {
-  await page.goto('/');
-  await page.getByTestId(`island-${subject}`).click();
-  await page.getByTestId(`play-${game}`).click();
+// Hồ sơ mới chỉ mở màn 1 (Ghép Đôi) của mỗi đảo. Trò dùng từ vựng vào bằng Chơi tự do (từ của màn 1). Trò cần nội dung
+// riêng (Xếp Câu, Vẽ Kana, Đưa Bit Về Nhà) còn khoá trong Chơi tự do (CC-24), và trò cần bước Viết Lại Từ (màn có từ mới):
+// vào bằng bản đồ, chơi thắng lần lượt các màn trước nó (`playLevelsUntil`).
+
+const mapLevel = (levelId: string): Level => {
+  const found = findLevel(levelId);
+  if (!found) throw new Error(`Không có màn ${levelId}`);
+  return found.level;
+};
+
+/** Thắng trò chính của một màn bất kỳ (không lỗi, không Đèn Pin). */
+async function winGame(page: Page, info: TestInfo, subject: Subject, level: Level): Promise<void> {
+  switch (level.game) {
+    case 'match':
+      await playMatch(page);
+      return;
+    case 'listen':
+      return playListen(page, subject);
+    case 'memory':
+      return playMemory(page, subject);
+    case 'star':
+      return playStar(page, subject);
+    case 'kana':
+      await expect(page.locator('.kana')).toHaveAttribute('data-ready', 'true');
+      return playKana(page, level, !!info.project.use.hasTouch);
+    case 'sentence':
+      return playSentence(page, subject);
+    default:
+      throw new Error(`Chưa có cách thắng trò ${level.game}`);
+  }
 }
 
-/** Câu đọc của một từ (giống `termSegment`): tiếng Nhật đọc cách đọc かな. */
-const spokenOf = (item: LearnItem) => item.reading ?? item.term;
-
-/** Từ Tomo đang đọc làm đề, trong số `candidates` (đề chỉ cho nghe, không hiện chữ). */
-async function heardItem(page: Page, subject: Subject, candidates: readonly LearnItem[]): Promise<LearnItem> {
-  const lang = decks[subject].termLang;
-  let found: LearnItem | undefined;
-  await expect
-    .poll(async () => {
-      const said = (await currentSpeech(page)).filter((s) => s.lang === lang).map((s) => s.text);
-      found = candidates.find((item) => said.includes(spokenOf(item)));
-      return found?.id;
-    })
-    .toBeTruthy();
-  return found!;
-}
-
-async function testIds(page: Page, prefix: string): Promise<string[]> {
-  return page
-    .locator(`[data-testid^="${prefix}"]`)
-    .evaluateAll((els, p) => els.map((e) => e.getAttribute('data-testid')!.slice(p.length)), prefix);
+/**
+ * Hồ sơ mới (Chồi), mở bản đồ đảo, chơi thắng lần lượt các màn trước `levelId` (bấm màn 1, rồi "Màn tiếp" sau mỗi màn),
+ * dừng khi đã vào màn `levelId`.
+ */
+async function playLevelsUntil(page: Page, info: TestInfo, subject: Subject, levelId: string): Promise<void> {
+  await startNewProfile(page);
+  await openIsland(page, subject);
+  const order = regions[subject].flatMap((r) => r.levels);
+  await page.getByTestId(`level-${order[0]!.id}`).click();
+  for (const level of order) {
+    if (level.id === levelId) return;
+    await winGame(page, info, subject, level);
+    const result = await finishWithWrite(page, subject);
+    await expect(result.getByLabel('3 trên 3 sao')).toBeVisible();
+    await expect(result.getByTestId('result-next')).toHaveText(LEVEL_NEXT);
+    await result.getByTestId('result-next').click();
+  }
+  throw new Error(`Đảo ${subject} không có màn ${levelId}`);
 }
 
 // ---------- G2 Hứng Sao ----------
@@ -93,54 +133,26 @@ async function playStar(page: Page, subject: Subject, wrongInRound?: number): Pr
   }
 }
 
-// ---------- W1 Viết Lại Từ ----------
-
-/** Gõ đúng hết các từ của Viết Lại Từ; `mistakeAt`: gõ một từ khác trước ở lượt đó. */
-async function playWrite(page: Page, subject: Subject, mistakeAt?: number): Promise<void> {
-  // Số lượt: tối đa WRITE_ROUNDS của nhóm Chồi, ít hơn khi lượt chính chỉ gặp ít từ mới (App chỉ hỏi từ vừa gặp).
-  const progress = page.getByText(/^1\/\d+$/);
-  await expect(progress).toBeVisible();
-  const rounds = Number((await progress.textContent())!.split('/')[1]);
-  expect(rounds).toBeGreaterThan(0);
-  const input = page.getByTestId('write-input');
-  for (let round = 1; round <= rounds; round++) {
-    await expect(page.getByText(`${round}/${rounds}`, { exact: true })).toBeVisible();
-    const item = await heardItem(page, subject, decks[subject].items);
-    if (round === mistakeAt) {
-      const first = [...spokenOf(item)][0];
-      const other = decks[subject].items.find((i) => [...spokenOf(i)][0] !== first)!;
-      await input.pressSequentially(typedAnswer(subject, other), { delay: 10 });
-      await page.getByTestId('write-check').click();
-      // Gõ sai: ô chữ đầu báo đỏ, chưa được sang từ sau.
-      await expect(page.getByTestId('write-box').first()).toHaveClass(/bad/);
-      await expect(page.getByTestId('write-done')).toBeHidden();
-      await input.fill('');
-    }
-    await input.pressSequentially(typedAnswer(subject, item), { delay: 10 });
-    await page.getByTestId('write-check').click();
-    await expect(page.getByTestId('write-done')).toContainText(item.term);
-    await page.getByTestId('write-next').click();
-  }
-}
-
 test('Hứng Sao (en): hứng đúng mọi sao được 3 sao, rồi "Tiếp: Viết Lại Từ" gõ lại từ mới', async ({ page }, info) => {
-  await openGame(page, 'en', 'star');
+  test.setTimeout(90_000); // chơi 3 màn trước trên bản đồ
+  await playLevelsUntil(page, info, 'en', 'en-r1-l4');
   await playStar(page, 'en');
   const result = page.getByTestId('result');
   await expect(result.getByLabel('3 trên 3 sao')).toBeVisible();
   await shot(page, info, 'star-result');
 
+  await expect(result.getByTestId('result-next')).toHaveText(WRITE_NEXT);
   await result.getByTestId('result-next').click();
   await expect(page.getByRole('heading', { name: 'Viết Lại Từ' })).toBeVisible();
   await shot(page, info, 'write-en');
   await playWrite(page, 'en');
   await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();
-  // Viết Lại Từ là bước cuối của màn: không còn nút "Tiếp".
-  await expect(page.getByTestId('result-next')).toHaveCount(0);
+  // Viết Lại Từ là bước cuối của màn: nút tiếp theo là màn sau, không còn bước nào của màn này.
+  await expect(page.getByTestId('result-next')).toHaveText(LEVEL_NEXT);
 });
 
 test('Hứng Sao (ja): hứng nhầm sao sai thì sao đó biến mất, đề giữ nguyên và chỉ còn 2 sao', async ({ page }) => {
-  await openGame(page, 'ja', 'star');
+  await newProfileFreeGame(page, 'ja', 'star');
   await playStar(page, 'ja', 2);
   await expect(page.getByTestId('result').getByLabel('2 trên 3 sao')).toBeVisible();
 });
@@ -208,21 +220,24 @@ async function playSentence(page: Page, subject: Subject, mistakeAt?: number): P
 }
 
 test('Xếp Câu (en): xếp đúng mọi câu thì được 3 sao', async ({ page }, info) => {
-  await openGame(page, 'en', 'sentence');
+  test.setTimeout(90_000);
+  await playLevelsUntil(page, info, 'en', 'en-r1-l5');
   await expect(page.locator('[data-testid^="sentence-chunk-"]').first()).toBeVisible();
   await shot(page, info, 'sentence-en');
   await playSentence(page, 'en');
   await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();
-  // Màn Xếp Câu đảo Anh không có từ mới: không có bước Viết Lại Từ.
-  await expect(page.getByTestId('result-next')).toHaveCount(0);
+  // Màn Xếp Câu đảo Anh không có từ mới: không có bước Viết Lại Từ, nút tiếp theo là màn sau.
+  await expect(page.getByTestId('result-next')).toHaveText(LEVEL_NEXT);
 });
 
-test('Xếp Câu (ja): xếp sai thì khối sai về khay, được làm lại và còn 2 sao', async ({ page }) => {
-  await openGame(page, 'ja', 'sentence');
+test('Xếp Câu (ja): xếp sai thì khối sai về khay, được làm lại và còn 2 sao', async ({ page }, info) => {
+  test.setTimeout(120_000); // các màn trước có Vẽ Kana
+  await playLevelsUntil(page, info, 'ja', 'ja-r1-l4');
   await playSentence(page, 'ja', 1);
   const result = page.getByTestId('result');
   await expect(result.getByLabel('2 trên 3 sao')).toBeVisible();
-  await expect(result.getByTestId('result-next')).toHaveText('Tiếp: Viết Lại Từ');
+  // Màn Xếp Câu đầu của đảo Nhật không có từ mới: nút tiếp theo là màn sau.
+  await expect(result.getByTestId('result-next')).toHaveText(LEVEL_NEXT);
 });
 
 // ---------- G4 Nghe Chọn ----------
@@ -249,7 +264,7 @@ async function playListen(page: Page, subject: Subject, mistakeAt?: number): Pro
 }
 
 test('Nghe Chọn (en): chọn đúng từ vừa nghe ở mọi đề thì được 3 sao', async ({ page }, info) => {
-  await openGame(page, 'en', 'listen');
+  await newProfileFreeGame(page, 'en', 'listen');
   await expect(page.locator('[data-testid^="listen-option-"]')).toHaveCount(4);
   await shot(page, info, 'listen-en');
   await playListen(page, 'en');
@@ -257,7 +272,7 @@ test('Nghe Chọn (en): chọn đúng từ vừa nghe ở mọi đề thì đư�
 });
 
 test('Nghe Chọn (it): chọn sai thì lựa chọn bị loại và còn 2 sao', async ({ page }) => {
-  await openGame(page, 'it', 'listen');
+  await newProfileFreeGame(page, 'it', 'listen');
   await playListen(page, 'it', 3);
   await expect(page.getByTestId('result').getByLabel('2 trên 3 sao')).toBeVisible();
 });
@@ -304,12 +319,14 @@ async function playMemory(page: Page, subject: Subject, withMistake = false): Pr
 }
 
 test('Lật Thẻ Nhớ (ja): lật đúng mọi cặp được 3 sao, rồi Viết Lại Từ gõ romaji', async ({ page }, info) => {
-  await openGame(page, 'ja', 'memory');
+  test.setTimeout(120_000); // các màn trước có Vẽ Kana
+  await playLevelsUntil(page, info, 'ja', 'ja-r1-l3');
   await playMemory(page, 'ja');
   const result = page.getByTestId('result');
   await expect(result.getByLabel('3 trên 3 sao')).toBeVisible();
   await shot(page, info, 'memory-result');
 
+  await expect(result.getByTestId('result-next')).toHaveText(WRITE_NEXT);
   await result.getByTestId('result-next').click();
   await expect(page.getByRole('heading', { name: 'Viết Lại Từ' })).toBeVisible();
   await playWrite(page, 'ja');
@@ -318,26 +335,29 @@ test('Lật Thẻ Nhớ (ja): lật đúng mọi cặp được 3 sao, rồi Vi�
 });
 
 test('Lật Thẻ Nhớ (en): lật hai thẻ khác cặp thì cả hai úp lại và còn 2 sao', async ({ page }) => {
-  await openGame(page, 'en', 'memory');
+  await newProfileFreeGame(page, 'en', 'memory');
   await playMemory(page, 'en', true);
   await expect(page.getByTestId('result').getByLabel('2 trên 3 sao')).toBeVisible();
 });
 
-// ---------- W1 Viết Lại Từ (vào thẳng từ đảo) ----------
+// ---------- W1 Viết Lại Từ (vào thẳng từ Chơi tự do) ----------
 
 test('Viết Lại Từ (ja): gõ sai thì ô chữ báo đỏ, gõ lại đúng mới sang từ sau, còn 2 sao', async ({ page }) => {
-  await openGame(page, 'ja', 'write');
+  await newProfileFreeGame(page, 'ja', 'write');
   await playWrite(page, 'ja', 2);
   await expect(page.getByTestId('result').getByLabel('2 trên 3 sao')).toBeVisible();
 });
 
 test('Viết Lại Từ (en): gõ sai một từ thì còn 2 sao', async ({ page }) => {
-  await openGame(page, 'en', 'write');
+  await newProfileFreeGame(page, 'en', 'write');
   await playWrite(page, 'en', 1);
   await expect(page.getByTestId('result').getByLabel('2 trên 3 sao')).toBeVisible();
 });
 
 // ---------- J1 Vẽ Kana ----------
+
+/** Màn Vẽ Kana đầu của đảo Nhật (mở sau màn 1). */
+const KANA_LEVEL = 'ja-r1-l2';
 
 type Point = [number, number];
 const BOX = 109; // khung toạ độ nét của KanjiVG và của bảng vẽ
@@ -385,9 +405,9 @@ async function drawStroke(page: Page, points: readonly Point[], touch: boolean):
   await page.mouse.up();
 }
 
-async function playKana(page: Page, touch: boolean, mistake = false): Promise<void> {
+async function playKana(page: Page, level: Level, touch: boolean, mistake = false): Promise<void> {
   const all = await loadKanaStrokes();
-  const chars = islandContent('ja', 'kana').kana!;
+  const chars = level.kana!;
   const board = page.getByTestId('kana-board');
   // Màn Vẽ Kana vừa khít màn hình điện thoại: thêm chỗ cuộn để phép kiểm "vẽ không cuộn trang" có ý nghĩa
   // (bỏ `touch-action: none` của bảng vẽ thì vuốt trên bảng sẽ cuộn trang).
@@ -414,18 +434,18 @@ async function playKana(page: Page, touch: boolean, mistake = false): Promise<vo
 
 test('Vẽ Kana: tô đúng thứ tự nét của mọi chữ thì được 3 sao, trang không cuộn khi vẽ', async ({ page }, info) => {
   test.setTimeout(120_000);
-  await openGame(page, 'ja', 'kana');
+  await playLevelsUntil(page, info, 'ja', KANA_LEVEL);
   await expect(page.locator('.kana')).toHaveAttribute('data-ready', 'true');
   await shot(page, info, 'kana');
-  await playKana(page, !!info.project.use.hasTouch);
+  await playKana(page, mapLevel(KANA_LEVEL), !!info.project.use.hasTouch);
   await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();
 });
 
 test('Vẽ Kana: vẽ ngược chiều thì nét bị từ chối và còn 2 sao', async ({ page }, info) => {
   test.setTimeout(120_000);
-  await openGame(page, 'ja', 'kana');
+  await playLevelsUntil(page, info, 'ja', KANA_LEVEL);
   await expect(page.locator('.kana')).toHaveAttribute('data-ready', 'true');
-  await playKana(page, !!info.project.use.hasTouch, true);
+  await playKana(page, mapLevel(KANA_LEVEL), !!info.project.use.hasTouch, true);
   await expect(page.getByTestId('result').getByLabel('2 trên 3 sao')).toBeVisible();
 });
 
@@ -469,8 +489,11 @@ async function buildProgram(page: Page, kinds: BlockKind[]): Promise<void> {
   }
 }
 
+/** Màn Đưa Bit Về Nhà đầu của đảo IT (mở sau màn 1, 2). */
+const MAZE_LEVEL = 'it-r1-l3';
+
 function mazeData() {
-  const maze = levelMaze(islandContent('it', 'maze'))!;
+  const maze = levelMaze(mapLevel(MAZE_LEVEL))!;
   const map = parseMaze(maze);
   const solution = plainSolution(map, maze.blocks);
   expect(runMaze(map, asBlocks(solution)).outcome).toBe('home');
@@ -480,14 +503,14 @@ function mazeData() {
 test('Đưa Bit Về Nhà: xếp đúng chương trình ngắn nhất, Bit về nhà ngay lần đầu được 3 sao', async ({ page }, info) => {
   const { maze, solution } = mazeData();
   expect(solution.length).toBeLessThanOrEqual(maze.optimal);
-  await openGame(page, 'it', 'maze');
+  await playLevelsUntil(page, info, 'it', MAZE_LEVEL);
   await buildProgram(page, solution);
   await shot(page, info, 'maze-program');
   await page.getByTestId('maze-run').click();
   await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();
 });
 
-test('Đưa Bit Về Nhà: chương trình đâm vào tường thì khối lỗi bị tô đỏ, sửa xong còn 2 sao', async ({ page }) => {
+test('Đưa Bit Về Nhà: chương trình đâm vào tường thì khối lỗi bị tô đỏ, sửa xong còn 2 sao', async ({ page }, info) => {
   const { map, solution } = mazeData();
   // Đi thẳng tới khi đâm tường.
   const wrong: BlockKind[] = [];
@@ -496,7 +519,7 @@ test('Đưa Bit Về Nhà: chương trình đâm vào tường thì khối lỗi
     wrong.push('forward');
     run = runMaze(map, asBlocks(wrong));
   }
-  await openGame(page, 'it', 'maze');
+  await playLevelsUntil(page, info, 'it', MAZE_LEVEL);
   await buildProgram(page, wrong);
   await page.getByTestId('maze-run').click();
   await expect(page.getByTestId(`maze-block-${run.failedAt!.join('-')}`)).toHaveClass(/failed/);

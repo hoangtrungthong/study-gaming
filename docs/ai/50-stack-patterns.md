@@ -54,6 +54,16 @@
 - `muteSpeech(page)` thay `speechSynthesis` để test không phụ thuộc máy.
 - Kiểm offline: chờ `navigator.serviceWorker.ready` và có `controller`, rồi `context.setOffline(true)` và tải lại.
 
+## sql.js (SQLite trên web)
+
+- `apps/game/src/db/` theo mẫu medicine-management `frontend/src/offline/db/`: `openSqlJs` nạp WASM lazy; trình duyệt dùng
+  `import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'` để Vite đóng gói và Workbox precache (đuôi `wasm` trong `globPatterns`).
+- Cả file DB lưu vào IndexedDB (`tomo` / `files` / `progress.sqlite`), gom ghi 300 ms, lưu ngay khi `visibilitychange` ẩn và
+  `pagehide`; `QuotaExceededError` chỉ lộ khi transaction IndexedDB xong nên chờ `oncomplete`.
+- `migrate(db)`: bảng `schema_version` + danh sách bước chỉ thêm, mỗi bước một transaction; DB của bản mới hơn thì không đụng.
+- Test: sql.js chạy được trong Vitest jsdom từ `node_modules`; `useDatabase(db)` để tiêm DB trong bộ nhớ.
+- App Android: `@capacitor-community/sqlite` thêm ở spec `mvp-android` (chỗ nối: `openPlatformDb` trong `db/index.ts`).
+
 ## Python (tools/tts)
 
 - Chỉ dùng thư viện chuẩn trong phần lõi; bộ đọc nạp lazy trong `vieneu_engine` / `kokoro_engine` / `voicevox_engine`.

@@ -24,8 +24,8 @@ export default defineConfig({
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {
-        // Toàn bộ game và phông chữ được lưu sẵn để chơi không cần mạng.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        // Toàn bộ game và phông chữ được lưu sẵn để chơi không cần mạng; wasm là bộ máy SQLite (sql.js) giữ tiến độ.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,wasm}'],
         // Âm thanh: không precache (precache không trả lời được yêu cầu Range mà Safari/iOS dùng cho <audio>).
         // Phục vụ bằng CacheFirst có rangeRequests; src/audio/offlineCache.ts tải sẵn khi có mạng.
         runtimeCaching: [
@@ -35,6 +35,7 @@ export default defineConfig({
             options: { cacheName: 'tomo-audio-v1', rangeRequests: true },
           },
         ],
+        // Đủ cho file lớn nhất (Phaser ~1,4 MB, sql-wasm.wasm ~0,7 MB): file vượt mức bị bỏ khỏi precache mà không báo lỗi.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         // Lần cài đầu nắm quyền trang ngay để chơi offline được luôn; bản cập nhật vẫn chờ người chơi đồng ý (không skipWaiting).

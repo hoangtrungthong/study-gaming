@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { decks } from './decks';
 import {
+  FREE_PLAY_SUFFIX,
   findLevel,
+  freePlayContent,
   gameAllowed,
   ISLAND_LEVEL_SUFFIX,
   islandContent,
@@ -11,9 +13,17 @@ import {
   levelNewWords,
   levelSentences,
   mazes,
+  regionTier,
   regions,
+  regionsOf,
   sentenceDecks,
+  TIERS,
+  TIER_NAMES_VI,
+  tierLabel,
+  tierNameVi,
+  tiersOf,
 } from './regions';
+import type { Region } from './types';
 import { validateRegions } from './validate';
 import { loadKanaStrokes } from './kana';
 import { subjects } from './decks';
@@ -75,5 +85,128 @@ describe('tra cứu nội dung màn', () => {
     const kana = islandContent('en', 'kana');
     expect(kana.items).toBeUndefined();
     expect(kana.kana).toBeUndefined();
+  });
+});
+
+describe('tầng của đảo (CC-23)', () => {
+  const region = (order: number, over: Partial<Region> = {}): Region => ({
+    id: `en-r${order}`,
+    subject: 'en',
+    order,
+    titleVi: 'Vùng',
+    titleTarget: 'Region',
+    levels: [],
+    ...over,
+  });
+
+  it('mỗi đảo MVP có một tầng, tên theo spec content-sources', () => {
+    expect(tiersOf('en')).toEqual(['A1']);
+    expect(tiersOf('ja')).toEqual(['N5']);
+    expect(tiersOf('it')).toEqual(['kids']);
+    expect(TIERS.en).toBe(tiersOf('en'));
+  });
+
+  it('vùng thiếu tầng thuộc tầng đầu; dữ liệu thật hiện đủ 2 vùng ở tầng đầu', () => {
+    expect(regionTier(region(1))).toBe('A1');
+    expect(regionTier(region(1, { tier: 'A2' }))).toBe('A2');
+    for (const subject of subjects) expect(regionsOf(subject, tiersOf(subject)[0]!)).toEqual(regions[subject]);
+    expect(regionsOf('en', 'A2')).toEqual([]);
+  });
+
+  it('chỉ trả vùng đã duyệt của đúng tầng, thiếu status là đã duyệt', () => {
+    const list = [
+      region(1),
+      region(2, { status: 'reviewed' }),
+      region(3, { status: 'draft' }),
+      region(4, { tier: 'A2' }),
+      region(5, { tier: 'A2', status: 'draft' }),
+    ];
+    expect(regionsOf('en', 'A1', list).map((r) => r.id)).toEqual(['en-r1', 'en-r2']);
+    expect(regionsOf('en', 'A2', list).map((r) => r.id)).toEqual(['en-r4']);
+  });
+});
+
+describe('Chơi tự do (CC-22)', () => {
+  const level = (id: string) => findLevel(id)!.level;
+  const free = (game: string) => `${game}${FREE_PLAY_SUFFIX}`;
+
+  it('chỉ gộp nội dung các màn đã mở cùng trò, id đuôi -free', () => {
+    const got = freePlayContent('en', 'match', ['en-r1-l1', 'en-r2-l1', 'ja-r1-l1'])!;
+    expect(got.id).toBe(`en-${free('match')}`);
+    expect(got.items).toEqual([...new Set([...level('en-r1-l1').items!, ...level('en-r2-l1').items!])]);
+    expect(got.newWords).toEqual([...new Set([...level('en-r1-l1').newWords!, ...level('en-r2-l1').newWords!])]);
+    const locked = level('en-r2-l3').items!.filter((i) => !got.items!.includes(i));
+    expect(locked.length).toBeGreaterThan(0);
+  });
+
+  it('mở hết thì bằng nội dung cả đảo của trò đó', () => {
+    const all = regions.en.flatMap((r) => r.levels.map((l) => l.id));
+    const island = islandContent('en', 'match');
+    expect({ ...freePlayContent('en', 'match', new Set(all)), id: island.id }).toEqual(island);
+    expect(
+      freePlayContent(
+        'it',
+        'maze',
+        regions.it.flatMap((r) => r.levels.map((l) => l.id)),
+      )!.maze,
+    ).toBe('it-m-01');
+  });
+
+  it('chưa mở màn nào thì dùng từ của màn 1 của đảo, kể cả trò khác trò của màn 1', () => {
+    expect(freePlayContent('en', 'match', [])!.items).toEqual(level('en-r1-l1').items);
+    const rain = freePlayContent('en', 'rain', [])!;
+    expect(rain.items).toEqual(level('en-r1-l1').items);
+    expect(rain.newWords).toBeUndefined();
+  });
+
+  it('trò từ vựng chưa có màn đã mở cùng trò: dùng mọi từ (kể cả từ mới) của các màn đã mở', () => {
+    const got = freePlayContent('ja', 'star', ['ja-r1-l1', 'ja-r2-l5'])!;
+    expect(got.items).toEqual([...new Set([...level('ja-r1-l1').items!, ...level('ja-r2-l5').newWords!])]);
+    expect(got.sentences).toBeUndefined();
+  });
+
+  it('trò câu / kana / mê cung chưa có màn đã mở cùng trò: khoá (null), không lộ nội dung màn chưa mở (CC-24)', () => {
+    expect(freePlayContent('ja', 'kana', ['ja-r1-l1'])).toBeNull();
+    expect(freePlayContent('it', 'maze', [])).toBeNull();
+    expect(freePlayContent('en', 'sentence', ['en-r1-l1'])).toBeNull();
+    // Đã mở màn của trò đó thì chơi được đúng nội dung màn đó.
+    expect(freePlayContent('ja', 'kana', ['ja-r1-l1', 'ja-r1-l2'])!.kana).toEqual(level('ja-r1-l2').kana);
+  });
+
+  it('không có nội dung nào để chơi thì khoá (null)', () => {
+    expect(freePlayContent('en', 'kana', ['en-r1-l1'])).toBeNull();
+    expect(freePlayContent('it', 'listen', ['it-r1-l3'])).toBeNull();
+    expect(freePlayContent('en', 'match', [], [])).toBeNull();
+  });
+});
+
+describe('tên tầng (CC-25)', () => {
+  it('mọi tầng dự kiến có tên tiếng Việt, kể cả tầng đang dùng', () => {
+    expect(TIER_NAMES_VI).toEqual({
+      A1: 'Khởi đầu',
+      A2: 'Sơ cấp',
+      B1: 'Trung cấp',
+      B2: 'Trung cao cấp',
+      N5: 'Khởi đầu',
+      N4: 'Sơ cấp',
+      N3: 'Trung cấp',
+      kids: 'Trẻ em',
+      school: 'Phổ thông',
+      intro: 'Nhập môn',
+      pro: 'Chuyên nghiệp',
+    });
+    for (const subject of subjects) for (const tier of TIERS[subject]) expect(TIER_NAMES_VI[tier]).toBeDefined();
+  });
+
+  it('tierNameVi trả tên tiếng Việt, tầng chưa có tên thì giữ mã', () => {
+    expect(tierNameVi('B2')).toBe('Trung cao cấp');
+    expect(tierNameVi('C1')).toBe('C1');
+  });
+
+  it('tierLabel: mã + tên ở tiếng Anh / tiếng Nhật, chỉ tên ở IT, chỉ mã khi chưa có tên', () => {
+    expect(tierLabel('en', 'A1')).toBe('A1 · Khởi đầu');
+    expect(tierLabel('ja', 'N4')).toBe('N4 · Sơ cấp');
+    expect(tierLabel('it', 'pro')).toBe('Chuyên nghiệp');
+    expect(tierLabel('en', 'C1')).toBe('C1');
   });
 });

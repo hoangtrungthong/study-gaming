@@ -1,0 +1,183 @@
+import { expect, test, type Page } from '@playwright/test';
+import { phrases } from '@study/content';
+import {
+  LEVEL_NEXT,
+  fillProfileForm,
+  finishWithWrite,
+  hintsUsedOf,
+  homeHeading,
+  muteSpeech,
+  openIsland,
+  playMatch,
+  shot,
+  startNewProfile,
+  waitSaved,
+} from './helpers';
+
+// Tiến độ theo hồ sơ (spec mvp-progress): hồ sơ, bản đồ màn, sao, Đèn Pin, nhiệm vụ, chuỗi ngày, Chơi tự do.
+
+test.use({ serviceWorkers: 'block' });
+
+test.beforeEach(async ({ page }) => {
+  await muteSpeech(page);
+  await page.route('**/audio/manifest.json', (route) => route.fulfill({ json: { voices: [], clips: {} } }));
+});
+
+const LEVEL_1 = 'en-r1-l1';
+const LEVEL_2 = 'en-r1-l2';
+
+/** Bản đồ đảo Anh đang mở: chơi màn 1 (Ghép Đôi rồi Viết Lại Từ) được 3 sao, bảng kết quả còn mở. */
+async function playLevel1(page: Page): Promise<void> {
+  await page.getByTestId(`level-${LEVEL_1}`).click();
+  await playMatch(page);
+  const result = await finishWithWrite(page, 'en');
+  await expect(result.getByLabel('3 trên 3 sao')).toBeVisible();
+}
+
+/** Bảng kết quả → về đảo → về trang chủ. */
+async function backHome(page: Page): Promise<void> {
+  await page.getByTestId('result').getByRole('button', { name: 'Về đảo' }).click();
+  await page.getByRole('button', { name: '← Bản đồ' }).click();
+  await expect(homeHeading(page)).toBeVisible();
+}
+
+const hintButton = (page: Page, left: number) => page.getByRole('button', { name: `Đèn Pin, còn ${left}` });
+
+test('Màn 1 được sao thì màn 2 mở và "Màn tiếp" chạy; tải lại vẫn còn sao, màn đã mở và Đèn Pin', async ({
+  page,
+}, info) => {
+  await page.goto('/');
+  await expect(page.getByTestId('profile-question')).toBeVisible();
+  await shot(page, info, 'profile-form');
+  await fillProfileForm(page, { nickname: 'An' });
+  await page.getByTestId('intro-skip').click();
+  await expect(homeHeading(page)).toBeVisible();
+
+  await openIsland(page, 'en');
+  await expect(page.getByTestId(`level-${LEVEL_1}`)).toHaveClass(/next/);
+  await expect(page.getByTestId(`level-${LEVEL_2}`)).toHaveClass(/level-locked/);
+  await shot(page, info, 'map');
+
+  await playLevel1(page);
+  const next = page.getByTestId('result').getByTestId('result-next');
+  await expect(next).toHaveText(LEVEL_NEXT);
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'Nghe Chọn' })).toBeVisible();
+
+  // Về bản đồ: màn 1 xong 3 sao, màn 2 đã mở.
+  await page.getByRole('button', { name: '← Đảo' }).click();
+  await expect(page.getByTestId(`level-${LEVEL_1}`)).toHaveClass(/level-done/);
+  await expect(page.getByTestId(`level-${LEVEL_1}`).locator('.stars .on')).toHaveCount(3);
+  await expect(page.getByTestId(`level-${LEVEL_2}`)).toHaveClass(/level-open/);
+  await shot(page, info, 'map-level-done');
+
+  // Dùng một Đèn Pin (Chơi tự do không ghi sao cho màn nào).
+  await page.getByTestId('free-play').click();
+  await page.getByTestId('play-match').click();
+  await expect(hintButton(page, 3)).toBeVisible();
+  await playMatch(page, { hint: true }); // kiểm nút Đèn Pin từ 3 xuống 2
+  await waitSaved(page, ([doc]) => doc?.levels[LEVEL_1]?.bestStars === 3 && hintsUsedOf(doc) === 1);
+
+  await page.reload();
+  // Một hồ sơ, đã xem cảnh mở đầu: vào thẳng trang chủ.
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('island-stars-en')).toContainText('3 /');
+  await openIsland(page, 'en');
+  await expect(page.getByTestId(`level-${LEVEL_1}`).locator('.stars .on')).toHaveCount(3);
+  await expect(page.getByTestId(`level-${LEVEL_2}`)).toHaveClass(/level-open/);
+  await page.getByTestId('free-play').click();
+  await page.getByTestId('play-match').click();
+  await expect(hintButton(page, 2)).toBeVisible();
+});
+
+test('Hai hồ sơ có tiến độ riêng', async ({ page }, info) => {
+  await startNewProfile(page, { nickname: 'An' });
+  await openIsland(page, 'en');
+  await playLevel1(page);
+  await backHome(page);
+  await expect(page.getByTestId('island-stars-en')).toContainText('3 /');
+
+  // Thêm hồ sơ thứ hai từ màn chọn hồ sơ.
+  await page.getByTestId('switch-profile').click();
+  await page.getByTestId('profile-add').click();
+  await fillProfileForm(page, { age: 'cay', avatar: 'dog', nickname: 'Bi' });
+  await page.getByTestId('intro-skip').click();
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('switch-profile')).toContainText('Bi');
+  await expect(page.getByTestId('island-stars-en')).toContainText('0 /');
+  await expect(page.getByTestId('streak-current')).toHaveText('0');
+  await openIsland(page, 'en');
+  await expect(page.getByTestId(`level-${LEVEL_1}`)).not.toHaveClass(/level-done/);
+  await expect(page.getByTestId(`level-${LEVEL_2}`)).toHaveClass(/level-locked/);
+  await page.getByRole('button', { name: '← Bản đồ' }).click();
+
+  // Quay lại hồ sơ đầu: tiến độ còn nguyên.
+  await page.getByTestId('switch-profile').click();
+  await expect(page.locator('[data-testid^="profile-"][aria-label]')).toHaveCount(2);
+  await shot(page, info, 'profile-picker');
+  await page.getByRole('button', { name: /^An,/ }).click();
+  await expect(page.getByTestId('switch-profile')).toContainText('An');
+  await expect(page.getByTestId('island-stars-en')).toContainText('3 /');
+  await expect(page.getByTestId('streak-current')).toHaveText('1');
+});
+
+test('Nhiệm vụ hôm nay: chơi xong một màn thì việc đó xong, chuỗi ngày lên 1', async ({ page }, info) => {
+  await startNewProfile(page);
+  const mission = page.getByTestId('mission');
+  await expect(mission).toBeVisible();
+  // 3 màn cần chơi + 1 trận Mưa Chữ ôn tập (CC-13); hồ sơ mới: màn 1 của đảo Anh đứng đầu.
+  await expect(mission.locator('[data-testid^="mission-task-"]')).toHaveCount(4);
+  const task = page.getByTestId(`mission-task-level:${LEVEL_1}`);
+  await expect(task).not.toHaveClass(/done/);
+  await expect(page.getByTestId('streak-current')).toHaveText('0');
+  await shot(page, info, 'home-mission');
+
+  await page.getByTestId('mission-play').click();
+  await expect(page.getByRole('heading', { name: 'Ghép Đôi' })).toBeVisible();
+  await playMatch(page);
+  await expect((await finishWithWrite(page, 'en')).getByLabel('3 trên 3 sao')).toBeVisible();
+  await backHome(page);
+
+  await expect(task).toHaveClass(/done/);
+  await expect(mission.locator('[data-testid^="mission-task-"].done')).toHaveCount(1);
+  await expect(page.getByTestId('streak-current')).toHaveText('1');
+  await shot(page, info, 'home-mission-streak');
+});
+
+test('Chuỗi ngày: bỏ một ngày thì vé nghỉ giữ chuỗi và Tomo báo', async ({ page }) => {
+  // Giờ cố định giữa ngày: không đổi ngày dù múi giờ máy chạy test là gì.
+  await page.clock.setFixedTime(new Date('2026-03-02T12:00:00'));
+  await startNewProfile(page);
+  await expect(page.getByTestId('streak-tickets')).toContainText('1 vé');
+  await openIsland(page, 'en');
+  await playLevel1(page);
+  await backHome(page);
+  await expect(page.getByTestId('streak-current')).toHaveText('1');
+  await waitSaved(page, ([doc]) => doc?.activeDays.includes('2026-03-02') === true);
+
+  // Ngày 3: hôm qua (ngày 2) không chơi, vé nghỉ bù ngày đó.
+  await page.clock.setFixedTime(new Date('2026-03-04T12:00:00'));
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('streak-notice')).toHaveText(phrases.streakTicketSaved);
+  await expect(page.getByTestId('streak-current')).toHaveText('1');
+  await expect(page.getByTestId('streak-tickets')).toContainText('0 vé');
+});
+
+test('Chơi tự do: trò cần nội dung của màn chưa mở hiện khoá', async ({ page }, info) => {
+  await startNewProfile(page);
+  await openIsland(page, 'en');
+  await page.getByTestId('free-play').click();
+  await expect(page.getByTestId('free-play')).toHaveAttribute('aria-expanded', 'true');
+
+  // Hồ sơ mới chỉ mở màn 1 (Ghép Đôi): Xếp Câu chưa có câu nào để chơi (CC-24), trò từ vựng chơi được.
+  const sentence = page.getByTestId('play-sentence');
+  await expect(sentence).toHaveClass(/locked/);
+  await expect(sentence).toHaveAccessibleName(new RegExp(`${phrases.mapLocked}$`));
+  await expect(page.getByTestId('play-match')).not.toHaveClass(/locked/);
+  await shot(page, info, 'free-play');
+
+  await sentence.click();
+  await expect(page.getByTestId('tomo-says')).toContainText(phrases.mapGameLocked);
+  await expect(page.getByRole('heading', { name: 'Xếp Câu' })).toHaveCount(0);
+});
