@@ -1,34 +1,62 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, provide, ref, watch } from 'vue';
-import { decks, islandContent, islandMazes, type GameKind, type Level, type Subject } from '@study/content';
-import { loadManifest } from './audio';
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
+import {
+  REVIEW_PREFIX,
+  decks,
+  findLevel,
+  freePlayContent,
+  levelAfter,
+  openLevelIds,
+  phrases,
+  subjects,
+  viSegment,
+  type GameKind,
+  type Level,
+  type Subject,
+} from '@study/content';
+import { loadManifest, speaker } from './audio';
 import { reloadToUpdate, updateReady } from './pwa';
 import HomeView from './views/HomeView.vue';
 import IslandView from './views/IslandView.vue';
 import SettingsView from './views/SettingsView.vue';
+import ProfilePickerView from './views/ProfilePickerView.vue';
+import ProfileFormView from './views/ProfileFormView.vue';
+import IntroView from './views/IntroView.vue';
+import ParentGate from './components/ParentGate.vue';
+import SafariSavePrompt, { shouldShowSafariPrompt } from './components/SafariSavePrompt.vue';
 import { gameInfo } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
 import { nextStepKey, type NextStep } from './components/nextStep';
+import { activeDoc, progress, recordLevelResult, setLastSubject } from './progress/store';
+import { islandStates } from './progress/map';
+import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
 
-type Screen = 'home' | 'island' | 'game' | 'settings';
-const screen = ref<Screen>('home');
-const subject = ref<Subject>('en');
-const game = ref<GameKind>('match');
+type Screen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro';
+/** Lượt chơi: màn thật trên bản đồ, Chơi tự do (CC-22) hoặc trận ôn tập của nhiệm vụ (CC-13). */
+type PlayMode = 'level' | 'free' | 'review';
+
+const screen = ref<Screen>(firstScreen());
+const subject = ref<Subject>(progress.lastSubject ?? 'en');
 const deck = computed(() => decks[subject.value]);
-// Lối vào tạm (spec mvp-games CC-25): trò chơi với toàn bộ nội dung của đảo.
-// Mê cung thì chơi lần lượt từng cái theo thứ tự màn; thắng thì bảng kết quả có nút sang mê cung sau.
-const mazeIndex = ref(0);
-const mazeWon = ref(false);
-const mazes = computed(() => islandMazes(subject.value));
-const level = computed<Level>(() => {
-  const all = islandContent(subject.value, game.value);
-  const maze = game.value === 'maze' ? mazes.value[mazeIndex.value] : undefined;
-  return maze ? { ...all, maze } : all;
-});
+
+// Màn chọn / tạo hồ sơ: có nút quay lại không, xong thì về đâu.
+const pickerBack = ref(false);
+const formProfileId = ref<string | undefined>(undefined);
+const formCancelable = ref(false);
+const introFrom = ref<'settings' | 'profile'>('profile');
+/** Màn vừa chơi: về đảo thì cuộn tới màn này. */
+const focusLevelId = ref<string | undefined>(undefined);
+
+const level = ref<Level>({ id: '', game: 'match' });
+const mode = ref<PlayMode>('level');
+const game = computed<GameKind>(() => level.value.game);
+/** Tăng mỗi lượt mới để màn trò gắn lại, kể cả khi lượt sau cùng trò (vd. "Màn tiếp"). */
+const round = ref(0);
+
 // Màn có từ mới: xong trò chính thì gõ lại các từ đó (Viết Lại Từ) mới tính xong màn (CC-5).
 const writing = ref(false);
 const view = computed(() => gameInfo(writing.value ? 'write' : game.value).view);
-/** Kết quả màn gần nhất; mvp-progress sẽ lưu sao từ đây. */
+/** Kết quả của lượt đã xong hẳn (đã ghi tiến độ). */
 const lastResult = ref<LevelResult | null>(null);
 const mainResult = ref<LevelResult | null>(null);
 // Viết Lại Từ hỏi từ mới bé vừa gặp trong lượt chơi chính; lượt đó không gặp từ mới nào thì hỏi các từ mới của màn.
@@ -40,80 +68,278 @@ const writeLevel = computed<Level>(() => {
   return { ...level.value, game: 'write', newWords: met.length > 0 ? met : all };
 });
 const gameLevel = computed(() => (writing.value ? writeLevel.value : level.value));
-// Xong trò chính thì bảng kết quả hiện nút "Tiếp: …"; bé thấy sao trước rồi mới đi tiếp (CK-6).
+
+/** Màn sau trên bản đồ khi lượt vừa xong là màn thật và màn sau đã mở (Yêu cầu 5.2). */
+const nextLevel = computed(() =>
+  mode.value === 'level' && lastResult.value ? levelAfter(islandStates(subject.value), level.value.id) : null,
+);
+// Bé thấy sao trước rồi mới đi tiếp (CK-6): bảng kết quả hiện nút "Tiếp: Viết Lại Từ" hoặc "Màn tiếp".
 const nextStep = computed<NextStep | null>(() => {
-  if (writing.value) return null;
-  if (mainResult.value) return { label: 'Tiếp: Viết Lại Từ', go: () => (writing.value = true) };
-  if (mazeWon.value && mazeIndex.value < mazes.value.length - 1) {
-    return {
-      label: 'Tiếp: Mê cung sau',
-      go: () => {
-        mazeIndex.value++;
-        mazeWon.value = false;
-      },
-    };
-  }
-  return null;
+  if (mainResult.value && !writing.value) return { label: 'Tiếp: Viết Lại Từ', go: () => (writing.value = true) };
+  const id = nextLevel.value;
+  return id ? { label: 'Màn tiếp', go: () => playLevel(id) } : null;
 });
 provide(nextStepKey, nextStep);
 
-function play(kind: GameKind) {
-  game.value = kind;
+/**
+ * Khoá giờ chơi của Mầm (CC-18, CC-27). `rest`: lớp nghỉ, Tomo đọc lời nghỉ và lời đó hiện trên màn, có nút "Nhờ bố mẹ";
+ * `gate`: cổng phụ huynh. Giữa lượt chơi thì lớp phủ lên màn trò (trò vẫn gắn nhưng `inert`, không bấm được), qua cổng thì
+ * chơi tiếp đúng lượt đó. Trò Phaser (Mưa Chữ, Hứng Sao) chưa đọc cờ `playPaused` nên vẫn rơi dưới lớp phủ.
+ */
+const lock = ref<'rest' | 'gate' | null>(null);
+/** Lượt bé vừa chọn khi đã hết giờ: qua cổng thì vào lượt này; `null` khi khoá giữa lượt đang chơi. */
+let pendingStart: (() => void) | null = null;
+const restAsk = ref<HTMLButtonElement | null>(null);
+const safariPrompt = ref(false);
+// Đủ điều kiện nhắc nhưng chưa hiện: chờ bé rời bảng kết quả, để hộp nhắc không che sao và cắt lời khen.
+let safariPending = false;
+
+/** Màn đầu tiên khi mở app (design §7): tạo hồ sơ → cảnh mở đầu → trang chủ; từ 2 hồ sơ thì chọn hồ sơ trước. */
+function firstScreen(): Screen {
+  // Không mở được kho tiến độ: vẫn chơi được, chỉ không lưu.
+  if (!progress.ready) return 'home';
+  if (progress.profiles.length === 0) return 'profileForm';
+  if (progress.activeProfileId === null) return 'picker';
+  return activeDoc.value?.introSeen === false ? 'intro' : 'home';
+}
+
+/** Đã chọn / tạo xong hồ sơ: hồ sơ chưa xem cảnh mở đầu thì xem trước (Yêu cầu 2.1). */
+function enterProfile() {
+  introFrom.value = 'profile';
+  screen.value = activeDoc.value?.introSeen === false ? 'intro' : 'home';
+}
+
+function openPicker(back: boolean) {
+  pickerBack.value = back;
+  screen.value = 'picker';
+}
+
+function openForm(profileId: string | undefined, cancelable: boolean) {
+  formProfileId.value = profileId;
+  formCancelable.value = cancelable;
+  screen.value = 'profileForm';
+}
+
+function onFormDone() {
+  if (formProfileId.value) screen.value = 'settings';
+  else enterProfile();
+}
+
+function onFormCancel() {
+  if (formProfileId.value) screen.value = 'settings';
+  else openPicker(pickerBack.value);
+}
+
+function onIntroDone() {
+  screen.value = introFrom.value === 'settings' ? 'settings' : 'home';
+}
+
+function openIntroFromSettings() {
+  introFrom.value = 'settings';
+  screen.value = 'intro';
+}
+
+/** Hồ sơ đang chơi vừa bị xoá (store đã chọn sẵn hồ sơ còn lại nếu chỉ còn một). */
+function onProfileDeleted() {
+  if (progress.profiles.length === 0) openForm(undefined, false);
+  else if (progress.activeProfileId === null) openPicker(false);
+  else screen.value = 'home';
+}
+
+/** Ghi đảo vừa chơi của hồ sơ (nhiệm vụ ưu tiên đảo gần nhất, CC-13). */
+function rememberSubject(s: Subject) {
+  subject.value = s;
+  if (progress.activeProfileId !== null) void setLastSubject(s);
+}
+
+function openIsland(s: Subject) {
+  rememberSubject(s);
+  focusLevelId.value = undefined;
+  screen.value = 'island';
+}
+
+/** Hiện lớp nghỉ và để Tomo đọc lời nghỉ; cổng phụ huynh chỉ mở khi bấm "Nhờ bố mẹ" (và không đọc đè lên lời này). */
+function showRest(next: (() => void) | null) {
+  pendingStart = next;
+  lock.value = 'rest';
+  void speaker.say([viSegment(phrases.playRest)]);
+}
+
+function start(s: Subject, next: Level, kind: PlayMode) {
+  // Mầm đã hết giờ hôm nay (CC-27): vào màn, Chơi tự do hay ôn tập đều phải qua cổng phụ huynh trước.
+  if (playLocked()) {
+    showRest(() => start(s, next, kind));
+    return;
+  }
+  rememberSubject(s);
+  level.value = next;
+  mode.value = kind;
   writing.value = false;
   mainResult.value = null;
-  // Đã thắng mê cung cuối: lần sau chơi lại từ mê cung đầu.
-  if (mazeWon.value && mazeIndex.value === mazes.value.length - 1) mazeIndex.value = 0;
-  mazeWon.value = false;
-  // Màn mới: kết quả cũ không còn là của màn đang chơi (về đảo giữa chừng thì màn chưa tính xong).
+  // Lượt mới: kết quả cũ không còn là của lượt đang chơi (về đảo giữa chừng thì màn chưa tính xong).
   lastResult.value = null;
+  round.value++;
   screen.value = 'game';
+}
+
+/** Chơi một màn trên bản đồ (bấm nút màn, nhiệm vụ hôm nay, "Màn tiếp"). */
+function playLevel(levelId: string) {
+  const found = findLevel(levelId);
+  if (!found) return;
+  start(found.region.subject, found.level, 'level');
+}
+
+/** Chơi tự do một trò với từ của các màn đã mở (CC-22); trò khoá (CC-24) thì đảo không phát sự kiện này. */
+function playFree(kind: GameKind) {
+  const content = freePlayContent(subject.value, kind, openLevelIds(islandStates(subject.value)));
+  if (content) start(subject.value, content, 'free');
+}
+
+/** Trận ôn tập Mưa Chữ của nhiệm vụ hôm nay, mã `review-<ngày>` (CC-13). Từ ôn tập thuộc một đảo. */
+function playReview(itemIds: string[], day: string) {
+  const s =
+    subjects.find((x) => decks[x].items.some((i) => i.id === itemIds[0])) ?? progress.lastSubject ?? subject.value;
+  start(s, { id: `${REVIEW_PREFIX}${day}`, game: 'rain', items: itemIds }, 'review');
+}
+
+/** Lượt xong hẳn: ghi tiến độ rồi mới cho bảng kết quả hiện "Màn tiếp" (Yêu cầu 5.3). */
+async function complete(result: LevelResult) {
+  const id = level.value.id;
+  const playing = round.value;
+  const final: LevelResult = { ...result, levelId: id };
+  await recordLevelResult(final);
+  // Bé đã sang lượt khác trong lúc ghi (kể cả vào lại đúng màn đó): không gắn kết quả cũ vào lượt mới.
+  if (round.value !== playing || screen.value !== 'game') return;
+  lastResult.value = final;
+  if (shouldShowSafariPrompt(activeDoc.value, progress.safariSaveShown)) safariPending = true;
 }
 
 function onFinish(result: LevelResult) {
   if (writing.value && mainResult.value) {
     // Sao của màn là sao trò chính; Viết Lại Từ không trừ sao, chỉ ghi thêm từ còn sai. Dùng Đèn Pin thì tối đa 2 sao.
     const usedHint = mainResult.value.usedHint || result.usedHint;
-    lastResult.value = {
+    void complete({
       ...mainResult.value,
       stars: capForHint(mainResult.value.stars, usedHint),
       wrong: [...new Set([...mainResult.value.wrong, ...result.wrong])],
       usedHint,
-    };
+    });
     return;
   }
-  if (game.value !== 'write' && level.value.newWords?.length) {
+  // Chơi tự do không nối Viết Lại Từ (CC-28): ghi ngay ngày học và kết quả từng từ, rời từ bảng kết quả cũng không mất.
+  if (mode.value !== 'free' && level.value.newWords?.length) {
     mainResult.value = result;
     return;
   }
-  if (game.value === 'maze') mazeWon.value = true;
-  lastResult.value = result;
+  void complete(result);
 }
 
-defineExpose({ lastResult, nextStep, gameLevel });
-
-function openIsland(s: Subject) {
-  subject.value = s;
+function exitGame() {
+  focusLevelId.value = mode.value === 'level' ? level.value.id : undefined;
   screen.value = 'island';
+  if (safariPending) {
+    safariPending = false;
+    safariPrompt.value = true;
+  }
 }
+
+defineExpose({ lastResult, nextStep, gameLevel, mode });
+
+// Thời gian chơi (CC-18) chỉ đếm khi đang ở màn trò.
+watch(
+  screen,
+  (s) => {
+    if (s === 'game') startPlayTime();
+    else {
+      stopPlayTime();
+      lock.value = null;
+      pendingStart = null;
+    }
+  },
+  { immediate: true },
+);
+
+// Nhắc nghỉ (Chồi) do `playTime` đọc sẵn; Mầm hết giờ giữa lượt thì dừng trò dưới lớp nghỉ, qua cổng mới chơi tiếp.
+const stopLimit = onPlayLimit((kind) => {
+  if (kind === 'gate' && screen.value === 'game') showRest(null);
+});
+
+/** Nút phụ của lớp nghỉ: đang trong trò thì về đảo (trò vẫn khoá), ở ngoài thì chỉ đóng lớp nghỉ. */
+function onRestLeave() {
+  if (screen.value === 'game') exitGame();
+  else closeLock();
+}
+
+function closeLock() {
+  lock.value = null;
+  pendingStart = null;
+}
+
+function onGatePass() {
+  const next = pendingStart;
+  closeLock();
+  grantExtraTime();
+  next?.();
+}
+
+/** "Thôi" chỉ đóng cổng (CC-27): giữa lượt chơi thì về lớp nghỉ (trò vẫn dừng), ở ngoài thì ở lại màn đang xem. */
+function onGateCancel() {
+  if (screen.value === 'game') lock.value = 'rest';
+  else closeLock();
+}
+
+// Lời báo lưu (Yêu cầu 8.3, 9.5): Tomo đọc một lần khi trạng thái bật lên; dải báo ở đầu trang còn hiện tới khi hết.
+const saveNotice = computed(() => {
+  if (progress.storeOff) return phrases.saveOff;
+  if (progress.quotaError) return phrases.saveQuota;
+  if (progress.unsaved) return phrases.saveRetry;
+  if (progress.readOnly) return phrases.saveReadOnly;
+  return '';
+});
+watch(saveNotice, (text) => {
+  if (text) void speaker.say([viSegment(text)]);
+});
 
 // Đổi màn thì đưa focus về tiêu đề màn mới, để người dùng bàn phím / trình đọc màn hình không bị lạc.
 // Màn trò chơi tải lazy: chờ chunk tải xong (lần đầu mở trò) rồi mới tìm tiêu đề.
 watch(
-  // Sang mê cung sau: cùng màn MazeView nhưng gắn lại (đổi key), focus cũng phải về tiêu đề.
-  [screen, view, mazeIndex],
+  // Lượt mới / qua cổng phụ huynh: focus về tiêu đề màn (lớp nghỉ thì về nút "Nhờ bố mẹ").
+  [screen, view, round, lock],
   async () => {
+    if (lock.value === 'rest') {
+      restAsk.value?.focus();
+      return;
+    }
+    if (lock.value || safariPrompt.value) return;
     if (screen.value === 'game') {
       await gameInfo(writing.value ? 'write' : game.value).load();
       // Màn lazy tự gắn sau vài lượt microtask khi chunk về; chờ hết lượt đó (một macrotask) rồi mới tìm tiêu đề.
       await new Promise((resolve) => setTimeout(resolve));
     }
     await nextTick();
-    document.querySelector<HTMLElement>('main h1, main h2, .match h2, .rain h2, .game-view h2')?.focus();
+    focusHeading();
   },
   { flush: 'post' },
 );
 
+function focusHeading(): void {
+  document.querySelector<HTMLElement>('main h1, main h2, .match h2, .rain h2, .game-view h2')?.focus();
+}
+
+/** Đóng hộp nhắc Safari (mở khi vừa về đảo): focus về màn vừa chơi trên bản đồ, không có thì về tiêu đề đảo. */
+async function closeSafariPrompt() {
+  safariPrompt.value = false;
+  await nextTick();
+  const played = focusLevelId.value && document.querySelector<HTMLElement>(`[data-level-id="${focusLevelId.value}"]`);
+  if (played) played.focus();
+  else focusHeading();
+}
+
 onMounted(() => void loadManifest());
+onBeforeUnmount(() => {
+  stopLimit();
+  stopPlayTime();
+});
 </script>
 
 <template>
@@ -121,29 +347,144 @@ onMounted(() => void loadManifest());
     Đã có bản mới của game.
     <button type="button" class="primary" @click="reloadToUpdate">Tải lại</button>
   </div>
-  <HomeView v-if="screen === 'home'" @open="openIsland" @settings="screen = 'settings'" />
-  <IslandView v-else-if="screen === 'island'" :deck="deck" @back="screen = 'home'" @play="play" />
-  <component
-    :is="view"
-    v-else-if="screen === 'game'"
-    :key="`${subject}-${game}-${writing}-${mazeIndex}`"
-    class="game-view"
-    :deck="deck"
-    :level="gameLevel"
-    @finish="onFinish"
-    @exit="screen = 'island'"
-  />
-  <SettingsView v-else @back="screen = 'home'" />
+  <p v-if="saveNotice" class="save-notice" role="status" data-testid="save-notice">
+    <span aria-hidden="true">🤖</span> {{ saveNotice }}
+  </p>
+  <!-- Lớp nghỉ / cổng phụ huynh / hộp nhắc Safari đang mở: màn bên dưới vẫn gắn (giữ lượt chơi) nhưng không bấm, không focus được. -->
+  <div class="screens" :inert="lock !== null || safariPrompt || undefined">
+    <ProfileFormView
+      v-if="screen === 'profileForm'"
+      :key="formProfileId ?? 'new'"
+      :profile-id="formProfileId"
+      :cancelable="formCancelable"
+      @done="onFormDone"
+      @cancel="onFormCancel"
+    />
+    <ProfilePickerView
+      v-else-if="screen === 'picker'"
+      :show-back="pickerBack"
+      @pick="enterProfile"
+      @add="openForm(undefined, true)"
+      @back="screen = 'home'"
+    />
+    <IntroView v-else-if="screen === 'intro'" @done="onIntroDone" />
+    <HomeView
+      v-else-if="screen === 'home'"
+      @open="openIsland"
+      @settings="screen = 'settings'"
+      @switch-profile="openPicker(true)"
+      @play-level="playLevel"
+      @play-review="playReview"
+    />
+    <IslandView
+      v-else-if="screen === 'island'"
+      :key="subject"
+      :deck="deck"
+      :focus-level-id="focusLevelId"
+      @back="screen = 'home'"
+      @play="playLevel"
+      @free-play="playFree"
+    />
+    <component
+      :is="view"
+      v-else-if="screen === 'game'"
+      :key="`${round}-${writing}`"
+      class="game-view"
+      :deck="deck"
+      :level="gameLevel"
+      @finish="onFinish"
+      @exit="exitGame"
+    />
+    <SettingsView
+      v-else
+      @back="screen = 'home'"
+      @edit-profile="progress.activeProfileId && openForm(progress.activeProfileId, true)"
+      @intro="openIntroFromSettings"
+      @deleted="onProfileDeleted"
+    />
+  </div>
+  <div v-if="lock === 'rest'" class="backdrop">
+    <section
+      class="rest"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rest-title"
+      data-testid="play-rest"
+      @keydown.esc="onRestLeave"
+    >
+      <p class="moon" aria-hidden="true">🌙</p>
+      <h2 id="rest-title" data-testid="play-rest-text">{{ phrases.playRest }}</h2>
+      <div class="actions">
+        <button ref="restAsk" type="button" class="primary" data-testid="rest-ask" @click="lock = 'gate'">
+          👪 Nhờ bố mẹ
+        </button>
+        <button type="button" class="secondary" data-testid="rest-leave" @click="onRestLeave">
+          {{ screen === 'game' ? '← Về đảo' : 'Thôi' }}
+        </button>
+      </div>
+    </section>
+  </div>
+  <ParentGate v-else-if="lock === 'gate'" :ask="false" @pass="onGatePass" @cancel="onGateCancel" />
+  <SafariSavePrompt v-if="safariPrompt" @close="closeSafariPrompt" />
 </template>
 
 <style scoped>
-.update {
+.update,
+.save-notice {
   display: flex;
   gap: 12px;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
+  margin: 0;
   padding: 8px 16px;
   background: var(--sun-soft);
+}
+.screens {
+  display: contents;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(23, 59, 77, 0.45);
+}
+.rest {
+  width: min(420px, 100%);
+  background: var(--paper);
+  border-radius: 24px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(23, 59, 77, 0.25);
+}
+.moon {
+  margin: 0;
+  font-size: 3rem;
+}
+.rest h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.secondary {
+  font: inherit;
+  font-weight: 700;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  border: 2px solid var(--sea-200);
+  background: var(--paper);
+  cursor: pointer;
 }
 </style>

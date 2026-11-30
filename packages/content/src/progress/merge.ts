@@ -1,0 +1,96 @@
+import type { DeviceCounters, EditStamp, Iso, ItemCounter, LevelProgress, Mission, ProgressDocV1 } from './types';
+
+/** JSON với khoá sắp xếp, để so hai giá trị bằng nhau về nội dung mà khác thứ tự khoá. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([key, inner]) => `${JSON.stringify(key)}:${canonical(inner)}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** So hai thời điểm theo thời gian thật (múi giờ khác nhau vẫn đúng); bằng nhau hoặc không đọc được thì so chuỗi. */
+export function compareIso(a: Iso, b: Iso): number {
+  const diff = Date.parse(a) - Date.parse(b);
+  return diff ? Math.sign(diff) : compareText(a, b);
+}
+
+const earlier = (a: Iso, b: Iso) => (compareIso(a, b) <= 0 ? a : b);
+
+/**
+ * Bản sửa sau cùng; cùng thời điểm thì `updatedBy` lớn hơn; vẫn bằng thì so nội dung, để thứ tự gộp không đổi kết quả.
+ */
+function latest<T extends EditStamp>(a: T, b: T): T {
+  const order =
+    compareIso(a.updatedAt, b.updatedAt) ||
+    compareText(a.updatedBy, b.updatedBy) ||
+    compareText(canonical(a), canonical(b));
+  return order >= 0 ? a : b;
+}
+
+const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a, ...b])].sort();
+
+function mergeRecord<T>(a: Record<string, T>, b: Record<string, T>, both: (x: T, y: T) => T): Record<string, T> {
+  const out: Record<string, T> = { ...a };
+  for (const [key, value] of Object.entries(b)) {
+    const mine = out[key];
+    out[key] = mine === undefined ? value : both(mine, value);
+  }
+  return out;
+}
+
+const max = (a: number, b: number) => Math.max(a, b);
+
+const mergeLevel = (a: LevelProgress, b: LevelProgress): LevelProgress => ({
+  bestStars: max(a.bestStars, b.bestStars) as LevelProgress['bestStars'],
+  firstDoneAt: earlier(a.firstDoneAt, b.firstDoneAt),
+});
+
+const mergeItem = (a: ItemCounter, b: ItemCounter): ItemCounter => ({
+  seen: max(a.seen, b.seen),
+  wrong: max(a.wrong, b.wrong),
+  lastDay: a.lastDay > b.lastDay ? a.lastDay : b.lastDay,
+});
+
+const mergeCounters = (a: DeviceCounters, b: DeviceCounters): DeviceCounters => ({
+  plays: mergeRecord(a.plays, b.plays, max),
+  items: mergeRecord(a.items, b.items, mergeItem),
+  minutes: mergeRecord(a.minutes, b.minutes, max),
+  hintsUsed: max(a.hintsUsed, b.hintsUsed),
+  adHints: max(a.adHints, b.adHints),
+});
+
+/**
+ * `tasks` của nhiệm vụ tạo sớm hơn. `done` là hợp của cả hai và **không** lọc theo `tasks` đã chọn: lọc làm mất tính kết
+ * hợp (id bị bỏ ở lần gộp giữa có thể khớp `tasks` được chọn ở lần gộp sau). Chỗ đọc chỉ tính id có trong `tasks`.
+ */
+function mergeMission(a: Mission, b: Mission): Mission {
+  const order = compareIso(a.createdAt, b.createdAt) || compareText(canonical(a.tasks), canonical(b.tasks));
+  const chosen = order <= 0 ? a : b;
+  return { createdAt: chosen.createdAt, tasks: chosen.tasks, done: union(a.done, b.done) };
+}
+
+/**
+ * Gộp hai gói của cùng một hồ sơ theo từng trường (design §5.2, CC-20). Giao hoán, kết hợp, gộp lại chính nó không đổi
+ * (với gói đã chuẩn hoá: danh sách tăng dần, không trùng), nên máy và máy chủ gộp theo thứ tự nào cũng ra một kết quả.
+ * Không cắt dữ liệu cũ ở đây (cắt khi ghi, `recordLevel`).
+ */
+export function mergeProgress<S extends object>(a: ProgressDocV1<S>, b: ProgressDocV1<S>): ProgressDocV1<S> {
+  if (a.profileId !== b.profileId) throw new Error('mergeProgress: hai gói khác profileId');
+  return {
+    schema: 1,
+    profileId: a.profileId,
+    createdAt: earlier(a.createdAt, b.createdAt),
+    profile: latest(a.profile, b.profile),
+    settings: latest(a.settings, b.settings),
+    levels: mergeRecord(a.levels, b.levels, mergeLevel),
+    activeDays: union(a.activeDays, b.activeDays),
+    missions: mergeRecord(a.missions, b.missions, mergeMission),
+    introSeen: a.introSeen || b.introSeen,
+    hintGiftDays: union(a.hintGiftDays, b.hintGiftDays),
+    byDevice: mergeRecord(a.byDevice, b.byDevice, mergeCounters),
+  };
+}

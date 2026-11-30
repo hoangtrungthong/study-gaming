@@ -16,6 +16,9 @@
 | Cảnh Phaser | `apps/game/src/games/rain/RainScene.ts` | Chỉ vẽ theo trạng thái; canvas theo devicePixelRatio; `/* v8 ignore file -- lý do */` |
 | Cấu hình theo nhóm tuổi | `apps/game/src/games/ageConfig.ts` | `Record<AgeGroup, …>` |
 | Hàm nội dung dùng chung | `packages/content/src/answer.ts` | Hàm thuần, JSDoc tiếng Việt |
+| Luật tiến độ (hàm thuần, dùng chung với máy chủ) | `packages/content/src/progress/record.ts` + `record.test.ts` | Nhận `now` / `today` làm tham số, không `Date.now()` / `Math.random()` bên trong; trả gói mới, không sửa gói cũ |
+| Đọc / ghi SQLite | `apps/game/src/progress/repo.ts` + `src/db/` | Lớp `Db` (`all` / `get` / `run` / `transaction`), gói lưu dạng JSON; test bằng `memoryDb()` (`src/test/progress.ts`) |
+| Màn dùng kho tiến độ | `apps/game/src/views/IslandView.vue` | Đọc `activeDoc` từ `progress/store.ts`, phát sự kiện cho `App.vue` điều hướng |
 | Unit test logic | `apps/game/src/games/rain/RainGame.test.ts` | `seededRng`, tên test tiếng Việt mô tả hành vi |
 | Test màn Vue | `apps/game/src/games/listen/ListenView.test.ts` | `vi.mock('../../audio')` bằng `test/audioMock.ts`, kiểm lời đọc, `finish`, Đèn Pin; trò có Phaser thì mock cảnh như `star/StarView.test.ts` |
 | E2E | `apps/game/e2e/play.spec.ts` | `data-testid`, `muteSpeech`, ảnh chụp `shot()`, chạy khổ máy tính + điện thoại |

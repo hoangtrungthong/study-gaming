@@ -1,0 +1,206 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { decks, phrases, regions, regionsOf, tiersOf, type Subject } from '@study/content';
+import { useDatabase } from '../db';
+import { defaultSettings, settings } from '../settings';
+import { memoryDb, memoryStorage } from '../test/progress';
+import { setClock } from '../progress/clock';
+import { avatarOf } from '../components/avatars';
+
+const audio = vi.hoisted(() => ({
+  mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
+}));
+vi.mock('../audio', async () => {
+  const { createAudioMock } = await import('../test/audioMock');
+  audio.mock = createAudioMock();
+  return audio.mock;
+});
+
+const { activeDoc, createProfile, disposeProgress, flushProgress, initProgress, updateActiveDoc } =
+  await import('../progress/store');
+const { default: HomeView } = await import('./HomeView.vue');
+const { resetMissionPraise } = await import('../components/MissionCard.vue');
+const { resetStreakAnnounced } = await import('../components/StreakBadge.vue');
+
+const DAY = '2026-11-19';
+const total = (s: Subject) =>
+  tiersOf(s)
+    .flatMap((t) => regionsOf(s, t))
+    .reduce((sum, r) => sum + r.levels.length, 0) * 3;
+
+async function start() {
+  let n = 0;
+  await initProgress({
+    db: await memoryDb(),
+    flush: async () => {},
+    onSaveError: () => () => {},
+    storage: memoryStorage(),
+    channel: null,
+    openSavedFile: async () => null,
+    persist: async () => {},
+    newId: () => `id-${++n}`,
+  });
+}
+
+beforeEach(() => {
+  setClock(() => new Date(2026, 10, 19, 9, 0));
+  Object.assign(settings, defaultSettings());
+  audio.mock!.said.length = 0;
+  audio.mock!.speaker.stop.mockClear();
+  resetMissionPraise();
+  resetStreakAnnounced();
+});
+
+afterEach(async () => {
+  await flushProgress();
+  disposeProgress();
+  setClock(null);
+  useDatabase(null);
+});
+
+describe('HomeView', () => {
+  it('chưa có hồ sơ: liệt kê 3 đảo với 0 sao, mở đảo, mở cài đặt, Tomo chào; không có chip, nhiệm vụ, chuỗi', async () => {
+    const w = mount(HomeView);
+    expect(w.findAll('.island')).toHaveLength(3);
+    expect(w.text()).toContain(decks.ja.titleVi);
+    expect(w.get('[data-testid="island-stars-en"]').text()).toBe(`★ 0 / ${total('en')}`);
+    expect(w.find('[data-testid="switch-profile"]').exists()).toBe(false);
+    expect(w.find('[data-testid="mission"]').exists()).toBe(false);
+    expect(w.find('[data-testid="streak"]').exists()).toBe(false);
+    await w.get('[data-testid="island-it"]').trigger('click');
+    await w.get('[data-testid="open-settings"]').trigger('click');
+    await w.get('.tomo').trigger('click');
+    expect(w.emitted('open')).toEqual([['it']]);
+    expect(w.emitted('settings')).toHaveLength(1);
+    expect(audio.mock!.said).toEqual([[{ lang: 'vi', text: phrases.welcome }]]);
+    w.unmount();
+    expect(audio.mock!.speaker.stop).toHaveBeenCalled();
+  });
+
+  it('có hồ sơ: chip hồ sơ, tổng sao mỗi đảo, chuỗi, nhiệm vụ; chuyển tiếp các sự kiện chơi', async () => {
+    await start();
+    await createProfile({ ageGroup: 'choi', avatar: 'fox', nickname: 'Bin' });
+    const [l1, l2] = regions.ja[0]!.levels;
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      levels: { [l1!.id]: { bestStars: 3, firstDoneAt: '' }, [l2!.id]: { bestStars: 2, firstDoneAt: '' } },
+    }));
+    const w = mount(HomeView);
+    await flushProgress();
+
+    const chip = w.get('[data-testid="switch-profile"]');
+    expect(chip.text()).toContain('🦊');
+    expect(chip.text()).toContain('Bin');
+    await chip.trigger('click');
+    expect(w.emitted('switchProfile')).toHaveLength(1);
+
+    expect(w.get('[data-testid="island-stars-ja"]').text()).toBe(`★ 5 / ${total('ja')}`);
+    expect(w.get('[data-testid="island-ja"]').attributes('aria-label')).toBe(
+      `${decks.ja.titleVi}, 5 trên ${total('ja')} sao`,
+    );
+    expect(w.find('[data-testid="streak"]').exists()).toBe(true);
+
+    const mission = activeDoc.value!.missions[DAY]!;
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playLevel')).toEqual([[(mission.tasks[0] as { levelId: string }).levelId]]);
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      missions: {
+        [DAY]: {
+          ...mission,
+          done: mission.tasks
+            .slice(0, 3)
+            .map((t) => t.id)
+            .sort(),
+        },
+      },
+    }));
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playReview')).toEqual([[(mission.tasks[3] as { itemIds: string[] }).itemIds, DAY]]);
+    // Chồi, chuỗi chưa có gì để báo: mở trang chủ không đọc gì
+    expect(audio.mock!.said).toEqual([]);
+  });
+
+  it('khi mở: lời báo chuỗi và lời khen nhiệm vụ đọc một lượt; không biệt danh thì chip hiện tên hình', async () => {
+    await start();
+    await createProfile({ ageGroup: 'choi', avatar: 'dog' });
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      activeDays: ['2026-11-16', '2026-11-17'],
+      missions: {
+        [DAY]: { createdAt: '', tasks: [{ id: 'level:x', kind: 'level', levelId: 'x' }], done: ['level:x'] },
+      },
+    }));
+    const w = mount(HomeView);
+    expect(w.get('[data-testid="switch-profile"]').text()).toContain(avatarOf('dog').label);
+    expect(audio.mock!.said).toEqual([
+      [
+        { lang: 'vi', text: phrases.streakTicketSaved },
+        { lang: 'vi', text: phrases.missionAllDone },
+      ],
+    ]);
+  });
+
+  it('Mầm: đảo, Đổi hồ sơ, Cài đặt đọc tên rồi mới chuyển; bấm hai lần chỉ chuyển một lần', async () => {
+    await start();
+    await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: 'Bin' });
+    settings.ageGroup = 'mam';
+    settings.autoRead = false;
+    const w = mount(HomeView);
+    await flushProgress();
+    audio.mock!.said.length = 0;
+    const island = w.get('[data-testid="island-en"]');
+    void island.trigger('click');
+    await island.trigger('click');
+    await flushPromises();
+    expect(w.emitted('open')).toEqual([['en']]);
+    await w.get('[data-testid="switch-profile"]').trigger('click');
+    await flushPromises();
+    await w.get('[data-testid="open-settings"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('switchProfile')).toHaveLength(1);
+    expect(w.emitted('settings')).toHaveLength(1);
+    expect(audio.mock!.said.map((s) => s.map((seg) => seg.text))).toEqual([
+      [decks.en.titleVi],
+      [phrases.buttonSwitchProfile],
+      [phrases.buttonSettings],
+    ]);
+  });
+
+  it('Mầm: đang đọc tên đảo mà bấm nút biết nói khác thì lần bấm sau thắng, không mở đảo', async () => {
+    settings.ageGroup = 'mam';
+    const w = mount(HomeView);
+    vi.useFakeTimers();
+    try {
+      audio.mock!.speaker.say.mockImplementationOnce(async () => {
+        audio.mock!.speaker.turn++;
+        await new Promise<void>(() => {});
+      });
+      await w.get('[data-testid="island-en"]').trigger('click');
+      await w.get('[aria-label="Tomo chào bạn"]').trigger('click');
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(w.emitted('open')).toBeUndefined();
+      expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.welcome }]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Mầm: giọng không đọc xong thì sau 1,5 giây vẫn chuyển; rời trang khi đang đọc thì không chuyển', async () => {
+    settings.ageGroup = 'mam';
+    const onOpen = vi.fn();
+    const w = mount(HomeView, { attrs: { onOpen } });
+    vi.useFakeTimers();
+    const hang = () => new Promise<void>(() => {});
+    audio.mock!.speaker.say.mockImplementationOnce(hang).mockImplementationOnce(hang);
+    await w.get('[data-testid="open-settings"]').trigger('click');
+    expect(w.emitted('settings')).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(w.emitted('settings')).toHaveLength(1);
+    await w.get('[data-testid="island-ja"]').trigger('click');
+    w.unmount();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(onOpen).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+});

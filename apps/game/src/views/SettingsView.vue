@@ -1,23 +1,56 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { phrases, speechLangs, viSegment, type AgeGroup, type SpeechLang } from '@study/content';
 import { manifest, speaker } from '../audio';
 import { DEFAULT_RATE, settings } from '../settings';
+import { ageOptions as ages } from '../components/ageOptions';
+import { avatarOf } from '../components/avatars';
+import ParentGate from '../components/ParentGate.vue';
+import { deleteProfile, progress } from '../progress/store';
 
-defineEmits<{ back: [] }>();
+// `editProfile`: mở màn sửa hình / biệt danh; `intro`: xem lại cảnh mở đầu; `deleted`: hồ sơ đang chơi vừa bị xoá
+// (store đã chọn hồ sơ còn lại nếu chỉ còn một, App về màn chọn / tạo hồ sơ).
+const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: [] }>();
 
-const ages: { id: AgeGroup; label: string; hint: string }[] = [
-  { id: 'mam', label: '🌱 Mầm', hint: 'khoảng 5–8 tuổi' },
-  { id: 'choi', label: '🌿 Chồi', hint: 'khoảng 9–14 tuổi' },
-  { id: 'cay', label: '🌳 Cây', hint: '15 tuổi trở lên' },
-];
+const profile = computed(() => progress.profiles.find((p) => p.id === progress.activeProfileId) ?? null);
+// Xoá hồ sơ (CC-19): cổng phụ huynh, rồi hỏi xác nhận hai lần.
+const deleteStep = ref<0 | 'gate' | 1 | 2>(0);
+const deleteButton = ref<HTMLButtonElement | null>(null);
+const confirmBox = ref<HTMLElement | null>(null);
+
+async function setDeleteStep(next: typeof deleteStep.value) {
+  deleteStep.value = next;
+  await nextTick();
+  if (next === 1 || next === 2) confirmBox.value?.focus();
+  else if (next === 0) deleteButton.value?.focus();
+}
+
+async function confirmDelete() {
+  if (deleteStep.value === 1) {
+    void setDeleteStep(2);
+    return;
+  }
+  const id = profile.value!.id;
+  deleteStep.value = 0;
+  await deleteProfile(id);
+  emit('deleted');
+}
 const langName: Record<SpeechLang, string> = { vi: 'Tiếng Việt', en: 'Tiếng Anh', ja: 'Tiếng Nhật' };
 const sample: Record<SpeechLang, string> = { vi: phrases.correct, en: 'Hello, how are you?', ja: 'こんにちは' };
 
 const voicesFor = (lang: SpeechLang) => manifest.value.voices.filter((v) => v.lang === lang);
 const credits = computed(() => [...new Set(manifest.value.voices.map((v) => v.credit).filter(Boolean))]);
 
+// Đổi nhóm tuổi phải qua cổng phụ huynh (CC-27): nhóm tuổi quyết định giới hạn giờ chơi, bé tự đổi thì vượt được giới hạn.
+const ageGate = ref<AgeGroup | null>(null);
+
 function pickAge(age: AgeGroup) {
+  if (age !== settings.ageGroup) ageGate.value = age;
+}
+
+function applyAge() {
+  const age = ageGate.value!;
+  ageGate.value = null;
   settings.ageGroup = age;
   settings.rate = DEFAULT_RATE[age];
 }
@@ -34,10 +67,56 @@ function preview(lang: SpeechLang) {
 <template>
   <main class="settings">
     <header class="bar">
-      <button class="back" type="button" @click="$emit('back')">← Xong</button>
+      <button class="back" type="button" @click="emit('back')">← Xong</button>
       <h2 tabindex="-1">Cài đặt</h2>
       <span></span>
     </header>
+
+    <fieldset v-if="profile" data-testid="settings-profile">
+      <legend>Hồ sơ</legend>
+      <div class="who">
+        <span class="avatar" aria-hidden="true">{{ avatarOf(profile.avatar).emoji }}</span>
+        <b>{{ profile.nickname || avatarOf(profile.avatar).label }}</b>
+      </div>
+      <div class="row profile-actions">
+        <button type="button" data-testid="edit-profile" @click="emit('editProfile')">✏️ Đổi hình và biệt danh</button>
+        <button type="button" data-testid="replay-intro" @click="emit('intro')">🎬 Xem lại phim mở đầu</button>
+        <button
+          ref="deleteButton"
+          type="button"
+          class="danger"
+          data-testid="delete-profile"
+          @click="setDeleteStep('gate')"
+        >
+          🗑️ Xoá hồ sơ
+        </button>
+      </div>
+      <div
+        v-if="deleteStep === 1 || deleteStep === 2"
+        ref="confirmBox"
+        class="confirm"
+        role="alertdialog"
+        aria-labelledby="delete-question"
+        tabindex="-1"
+        data-testid="delete-confirm-box"
+      >
+        <p id="delete-question">
+          {{
+            deleteStep === 1
+              ? 'Xoá hồ sơ này? Sao, chuỗi ngày và tiến độ của hồ sơ sẽ mất.'
+              : 'Chắc chắn chưa? Xoá rồi không lấy lại được.'
+          }}
+        </p>
+        <div class="row">
+          <button type="button" class="danger" data-testid="delete-confirm" @click="confirmDelete">
+            {{ deleteStep === 1 ? 'Xoá' : 'Xoá hẳn' }}
+          </button>
+          <button type="button" data-testid="delete-cancel" @click="setDeleteStep(0)">Không xoá</button>
+        </div>
+      </div>
+    </fieldset>
+    <ParentGate v-if="deleteStep === 'gate'" @pass="setDeleteStep(1)" @cancel="setDeleteStep(0)" />
+    <ParentGate v-if="ageGate" @pass="applyAge" @cancel="ageGate = null" />
 
     <fieldset>
       <legend>Nhóm tuổi</legend>
@@ -51,7 +130,7 @@ function preview(lang: SpeechLang) {
           :data-testid="`age-${a.id}`"
           @click="pickAge(a.id)"
         >
-          <b>{{ a.label }}</b>
+          <b>{{ a.icon }} {{ a.name }}</b>
           <small>{{ a.hint }}</small>
         </button>
       </div>
@@ -155,6 +234,47 @@ select,
   border-radius: 10px;
   border: 1px solid var(--sea-200);
   background: white;
+}
+.who {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 1.2rem;
+}
+.who .avatar {
+  font-size: 2.6rem;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--sun-soft);
+  display: grid;
+  place-items: center;
+}
+.profile-actions button,
+.confirm button {
+  font: inherit;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--sea-200);
+  background: white;
+  cursor: pointer;
+}
+button.danger {
+  border-color: var(--coral);
+  color: #9e2f23;
+}
+.confirm {
+  border: 2px solid var(--coral);
+  border-radius: 16px;
+  padding: 12px;
+  background: #fdecea;
+  display: grid;
+  gap: 8px;
+}
+.confirm p {
+  margin: 0;
+  font-weight: 700;
 }
 input[type='checkbox'] {
   width: 22px;

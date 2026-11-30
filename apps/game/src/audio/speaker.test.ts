@@ -91,6 +91,19 @@ describe('Speaker', () => {
     expect(seen).toEqual([0, 1, -1]);
   });
 
+  it('localOnly: báo giọng của máy chỉ được dùng giọng chạy trên máy; mặc định không ép', async () => {
+    const backend = fakeBackend();
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      () => opts(),
+    );
+    await speaker.say([{ lang: 'vi', text: 'Bông' }], undefined, 1, { localOnly: true });
+    expect(backend.speakSystem).toHaveBeenLastCalledWith({ lang: 'vi', text: 'Bông' }, 1, true);
+    await speaker.say([{ lang: 'vi', text: 'chào' }]);
+    expect(backend.speakSystem).toHaveBeenLastCalledWith({ lang: 'vi', text: 'chào' }, 1, false);
+  });
+
   it('tắt tiếng Việt chỉ bỏ dòng dịch, lời hướng dẫn vẫn đọc', async () => {
     const backend = fakeBackend();
     const speaker = new Speaker(
@@ -141,6 +154,19 @@ describe('Speaker', () => {
     );
     await speaker.say([{ lang: 'vi', text: 'xin chào' }]);
     expect(backend.played).toEqual(['file:audio/vi-b/1.ogg']);
+  });
+
+  it('lượt đọc (turn) tăng mỗi lần say / stop', async () => {
+    const speaker = new Speaker(
+      fakeBackend(),
+      () => manifest,
+      () => opts(),
+    );
+    const start = speaker.turn;
+    await speaker.say([{ lang: 'vi', text: 'a' }]);
+    expect(speaker.turn).toBe(start + 1);
+    speaker.stop();
+    expect(speaker.turn).toBe(start + 2);
   });
 
   it('lần gọi mới huỷ lần đang đọc', async () => {

@@ -7,12 +7,17 @@ import { emptyManifest, type AudioManifest } from '../audio/speaker';
 export function createAudioMock() {
   const said: SpeechSegment[][] = [];
   const speaker = {
+    /** Như `Speaker.turn`: mỗi lần `say` / `stop` tăng một. */
+    turn: 0,
     // rateFactor giữ đúng chữ ký speaker.say để test kiểm được tốc độ đọc
     say: vi.fn(async (segments: SpeechSegment[], onSegment?: (i: number) => void, _rateFactor = 1) => {
+      speaker.turn++;
       said.push(segments);
       segments.forEach((_, i) => onSegment?.(i));
     }),
-    stop: vi.fn(),
+    stop: vi.fn(() => {
+      speaker.turn++;
+    }),
   };
   const manifest = ref<AudioManifest>(emptyManifest());
   return { said, speaker, manifest, loadManifest: vi.fn(async () => {}) };

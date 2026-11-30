@@ -1,6 +1,7 @@
-import type { Page, TestInfo } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import initSqlJs, { type SqlJsStatic } from 'sql.js';
 import { toRomaji } from 'wanakana';
-import { decks, type LearnItem, type Subject } from '@study/content';
+import { decks, type AgeGroup, type GameKind, type LearnItem, type Subject } from '@study/content';
 
 export function findItem(subject: Subject, id: string): LearnItem {
   const item = decks[subject].items.find((i) => i.id === id);
@@ -64,4 +65,234 @@ export async function muteSpeech(page: Page): Promise<void> {
 /** Các câu của lượt đọc hiện tại (xem `muteSpeech`). */
 export async function currentSpeech(page: Page): Promise<Spoken[]> {
   return page.evaluate(() => (window as unknown as { __speechRuns: Spoken[][] }).__speechRuns.at(-1)!);
+}
+
+// ---------- Luồng mở app: hồ sơ → cảnh mở đầu → trang chủ → đảo (bản đồ / Chơi tự do) ----------
+
+export interface NewProfile {
+  /** Nhóm tuổi, mặc định Chồi. */
+  age?: AgeGroup;
+  avatar?: string;
+  nickname?: string;
+}
+
+/** Điền màn tạo hồ sơ đang mở: nhóm tuổi → hình → biệt danh → Xong. */
+export async function fillProfileForm(page: Page, profile: NewProfile = {}): Promise<void> {
+  const next = page.getByTestId('profile-next');
+  await page.getByTestId(`profile-age-${profile.age ?? 'choi'}`).click();
+  await next.click();
+  await page.getByTestId(`profile-avatar-${profile.avatar ?? 'cat'}`).click();
+  await next.click();
+  await expect(page.getByTestId('profile-nickname')).toBeVisible();
+  if (profile.nickname) await page.getByTestId('profile-nickname').fill(profile.nickname);
+  await next.click();
+}
+
+export const homeHeading = (page: Page): Locator =>
+  page.getByRole('heading', { name: 'Tomo và Quần đảo Tri Thức', level: 1 });
+
+/** Mở app lần đầu: tạo hồ sơ, bỏ qua cảnh mở đầu, tới trang chủ. */
+export async function startNewProfile(page: Page, profile: NewProfile = {}): Promise<void> {
+  await page.goto('/');
+  await fillProfileForm(page, profile);
+  await page.getByTestId('intro-skip').click();
+  await expect(homeHeading(page)).toBeVisible();
+}
+
+/** Từ trang chủ mở bản đồ một đảo. */
+export async function openIsland(page: Page, subject: Subject): Promise<void> {
+  await page.getByTestId(`island-${subject}`).click();
+  await expect(page.getByTestId('free-play')).toBeVisible();
+}
+
+/** Từ trang chủ mở một trò trong Chơi tự do của đảo (trò phải đang mở). */
+export async function openFreeGame(page: Page, subject: Subject, game: GameKind): Promise<void> {
+  await openIsland(page, subject);
+  await page.getByTestId('free-play').click();
+  await page.getByTestId(`play-${game}`).click();
+}
+
+/** Hồ sơ mới (Chồi) rồi vào thẳng một trò Chơi tự do (chỉ màn 1 mở: trò dùng từ của màn 1). */
+export async function newProfileFreeGame(page: Page, subject: Subject, game: GameKind): Promise<void> {
+  await startNewProfile(page);
+  await openFreeGame(page, subject, game);
+}
+
+/** Câu đọc của một từ (giống `termSegment`): tiếng Nhật đọc cách đọc かな. */
+export const spokenOf = (item: LearnItem): string => item.reading ?? item.term;
+
+/** Từ Tomo đang đọc làm đề, trong số `candidates` (đề chỉ cho nghe, không hiện chữ). */
+export async function heardItem(page: Page, subject: Subject, candidates: readonly LearnItem[]): Promise<LearnItem> {
+  const lang = decks[subject].termLang;
+  let found: LearnItem | undefined;
+  await expect
+    .poll(async () => {
+      const said = (await currentSpeech(page)).filter((s) => s.lang === lang).map((s) => s.text);
+      found = candidates.find((item) => said.includes(spokenOf(item)));
+      return found?.id;
+    })
+    .toBeTruthy();
+  return found!;
+}
+
+/** Phần sau `prefix` của `data-testid` các phần tử có mã bắt đầu bằng `prefix`. */
+export async function testIds(page: Page, prefix: string): Promise<string[]> {
+  return page
+    .locator(`[data-testid^="${prefix}"]`)
+    .evaluateAll((els, p) => els.map((e) => e.getAttribute('data-testid')!.slice(p.length)), prefix);
+}
+
+export interface MatchPlay {
+  /** Số cặp phải thấy (nhóm Chồi: 4). */
+  pairs?: number;
+  /** Ghép sai cặp đầu một lần trước. */
+  mistake?: boolean;
+  /** Dùng một Đèn Pin ở cặp đầu. */
+  hint?: boolean;
+  /** Chạy sau khi ghép xong cặp đầu (vd. kiểm thẻ kiến thức). */
+  afterFirst?: (id: string) => Promise<void>;
+}
+
+/** Ghép Đôi: ghép hết các cặp, trả về mã các từ của trò. */
+export async function playMatch(page: Page, opts: MatchPlay = {}): Promise<string[]> {
+  const left = page.locator('[data-testid^="left-"]');
+  await expect(left).toHaveCount(opts.pairs ?? 4);
+  const ids = await testIds(page, 'left-');
+  await page.getByTestId(`left-${ids[0]}`).click();
+  if (opts.mistake) {
+    await page.getByTestId(`right-${ids[1]}`).click();
+    await expect(page.getByTestId(`right-${ids[1]}`)).toBeEnabled();
+    // Ghép sai không bỏ chọn bên trái: chạm tiếp nghĩa đúng là được.
+    await expect(page.getByTestId(`left-${ids[0]}`)).toHaveClass(/selected/);
+  }
+  if (opts.hint) {
+    const hint = page.getByTestId('match-hint');
+    const before = Number(await hint.locator('b').textContent());
+    await hint.click();
+    await expect(hint.locator('b')).toHaveText(String(before - 1));
+  }
+  await page.getByTestId(`right-${ids[0]}`).click();
+  await opts.afterFirst?.(ids[0]!);
+  for (const id of ids.slice(1)) {
+    await page.getByTestId(`left-${id}`).click();
+    await page.getByTestId(`right-${id}`).click();
+  }
+  return ids;
+}
+
+/** Viết Lại Từ: gõ đúng hết các từ; `mistakeAt`: gõ một từ khác trước ở lượt đó. */
+export async function playWrite(page: Page, subject: Subject, mistakeAt?: number): Promise<void> {
+  // Số lượt: tối đa WRITE_ROUNDS của nhóm, ít hơn khi lượt chính chỉ gặp ít từ mới (App chỉ hỏi từ vừa gặp).
+  const progress = page.getByText(/^1\/\d+$/);
+  await expect(progress).toBeVisible();
+  const rounds = Number((await progress.textContent())!.split('/')[1]);
+  expect(rounds).toBeGreaterThan(0);
+  const input = page.getByTestId('write-input');
+  for (let round = 1; round <= rounds; round++) {
+    await expect(page.getByText(`${round}/${rounds}`, { exact: true })).toBeVisible();
+    const item = await heardItem(page, subject, decks[subject].items);
+    if (round === mistakeAt) {
+      const first = [...spokenOf(item)][0];
+      const other = decks[subject].items.find((i) => [...spokenOf(i)][0] !== first)!;
+      await input.pressSequentially(typedAnswer(subject, other), { delay: 10 });
+      await page.getByTestId('write-check').click();
+      // Gõ sai: ô chữ đầu báo đỏ, chưa được sang từ sau.
+      await expect(page.getByTestId('write-box').first()).toHaveClass(/bad/);
+      await expect(page.getByTestId('write-done')).toBeHidden();
+      await input.fill('');
+    }
+    await input.pressSequentially(typedAnswer(subject, item), { delay: 10 });
+    await page.getByTestId('write-check').click();
+    await expect(page.getByTestId('write-done')).toContainText(item.term);
+    await page.getByTestId('write-next').click();
+  }
+}
+
+/** Nhãn nút của bảng kết quả khi màn còn bước Viết Lại Từ / khi màn sau đã mở. */
+export const WRITE_NEXT = 'Tiếp: Viết Lại Từ';
+export const LEVEL_NEXT = 'Màn tiếp';
+
+/** Bảng kết quả trò chính đang hiện: màn có từ mới thì làm nốt Viết Lại Từ. Trả về bảng kết quả cuối của màn. */
+export async function finishWithWrite(page: Page, subject: Subject): Promise<Locator> {
+  const result = page.getByTestId('result');
+  await expect(result).toBeVisible();
+  const next = result.getByTestId('result-next');
+  if ((await next.count()) > 0 && (await next.textContent())?.trim() === WRITE_NEXT) {
+    await next.click();
+    await expect(page.getByRole('heading', { name: 'Viết Lại Từ' })).toBeVisible();
+    await playWrite(page, subject);
+    await expect(result).toBeVisible();
+  }
+  return result;
+}
+
+// ---------- Đọc tiến độ app đã lưu xuống máy (file SQLite trong IndexedDB, chỉ đọc) ----------
+
+/** Phần gói tiến độ (`ProgressDocV1`) test cần đọc. */
+export interface SavedDoc {
+  profileId: string;
+  levels: Record<string, { bestStars: number }>;
+  activeDays: string[];
+  byDevice: Record<string, { hintsUsed: number }>;
+  missions: Record<string, { done: string[] }>;
+}
+
+let sqlJs: Promise<SqlJsStatic> | null = null;
+
+/**
+ * Các gói tiến độ trong file DB app đã lưu vào IndexedDB, theo thứ tự tạo hồ sơ (chưa có file thì `[]`). App ghi file sau
+ * mỗi thay đổi nhưng không chờ ghi xong, nên trước khi tải lại trang test chờ file có thay đổi cần kiểm (`waitSaved`).
+ */
+export async function savedDocs(page: Page): Promise<SavedDoc[]> {
+  const bytes = await page.evaluate(async () => {
+    // Chỉ mở khi app đã tạo DB: mở `tomo` khi chưa có sẽ tạo DB rỗng và làm hỏng lần mở của app.
+    if (!(await indexedDB.databases()).some((d) => d.name === 'tomo')) return null;
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open('tomo');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    try {
+      if (!db.objectStoreNames.contains('files')) return null;
+      const req = db.transaction('files', 'readonly').objectStore('files').get('progress.sqlite');
+      const data = await new Promise<Uint8Array | undefined>((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result as Uint8Array | undefined);
+        req.onerror = () => reject(req.error);
+      });
+      return data ? Array.from(data) : null;
+    } finally {
+      db.close();
+    }
+  });
+  if (!bytes) return [];
+  const SQL = await (sqlJs ??= initSqlJs());
+  const db = new SQL.Database(Uint8Array.from(bytes));
+  try {
+    const rows = db.exec('SELECT doc FROM progress ORDER BY rowid')[0]?.values ?? [];
+    return rows.map(([doc]) => JSON.parse(String(doc)) as SavedDoc);
+  } finally {
+    db.close();
+  }
+}
+
+/** Chờ tới khi file đã lưu thoả `check` (vd. đã có sao của màn vừa chơi). */
+export async function waitSaved(page: Page, check: (docs: SavedDoc[]) => boolean): Promise<void> {
+  await expect
+    .poll(async () => check(await savedDocs(page)), { message: 'tiến độ chưa được lưu xuống máy' })
+    .toBe(true);
+}
+
+/** Tổng Đèn Pin đã dùng của một gói (mọi máy). */
+export const hintsUsedOf = (doc: SavedDoc): number =>
+  Object.values(doc.byDevice).reduce((sum, c) => sum + c.hintsUsed, 0);
+
+/** Trả lời cổng phụ huynh đang mở: đọc phép tính trên màn hình và gõ kết quả (CC-19, CC-27). */
+export async function passParentGate(page: Page): Promise<void> {
+  const text = (await page.getByTestId('gate-question').textContent()) ?? '';
+  const m = /(\d+)\s*([+×])\s*(\d+)/.exec(text);
+  if (!m) throw new Error(`Không đọc được phép tính của cổng phụ huynh: ${text}`);
+  const [a, b] = [Number(m[1]), Number(m[3])];
+  await page.getByTestId('gate-answer').fill(String(m[2] === '+' ? a + b : a * b));
+  await page.getByTestId('gate-submit').click();
+  await page.getByTestId('parent-gate').waitFor({ state: 'detached' });
 }

@@ -1,7 +1,21 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { decks, islandContent, islandMazes } from '@study/content';
+import { dayKey, decks, findLevel, phrases, type GameKind, type LevelProgress } from '@study/content';
+import { useDatabase } from './db';
 import { defaultSettings, settings } from './settings';
+import {
+  activeDoc,
+  createProfile,
+  deleteProfile,
+  disposeProgress,
+  flushProgress,
+  initProgress,
+  progress,
+  updateActiveDoc,
+  type GameDoc,
+} from './progress/store';
+import { addPlayMinute, disposePlayTime } from './progress/playTime';
+import { memoryDb } from './test/progress';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('./test/audioMock').createAudioMock>,
@@ -16,155 +30,653 @@ vi.mock('./games/rain/RainScene', () => ({
 }));
 
 const { default: App } = await import('./App.vue');
+const { default: HomeView } = await import('./views/HomeView.vue');
+const { default: IslandView } = await import('./views/IslandView.vue');
+const { default: SettingsView } = await import('./views/SettingsView.vue');
+const { default: ProfileFormView } = await import('./views/ProfileFormView.vue');
+const { default: ProfilePickerView } = await import('./views/ProfilePickerView.vue');
 const { setupPwa, updateReady } = await import('./pwa');
+const { resetMissionPraise } = await import('./components/MissionCard.vue');
+const { resetStreakAnnounced } = await import('./components/StreakBadge.vue');
 
-beforeEach(() => Object.assign(settings, defaultSettings()));
+interface AppVm {
+  lastResult: { levelId?: string; stars: number; wrong: string[]; usedHint: boolean } | null;
+  nextStep: { label: string; go: () => void } | null;
+  gameLevel: { id: string; game: GameKind; newWords?: string[]; items?: string[] };
+  mode: 'level' | 'free' | 'review';
+}
 
-describe('App', () => {
-  it('nạp manifest khi mở và đi qua các màn: đảo → Ghép Đôi → đảo → Mưa Chữ → bản đồ → cài đặt', async () => {
-    const w = mount(App);
+const wrappers: VueWrapper[] = [];
+function mountApp(): VueWrapper {
+  const w = mount(App, { attachTo: document.body });
+  wrappers.push(w);
+  return w;
+}
+const vmOf = (w: VueWrapper) => w.vm as unknown as AppVm;
+const gameView = (w: VueWrapper) => w.findComponent('.game-view') as VueWrapper;
+
+async function settle() {
+  await vi.dynamicImportSettled();
+  await new Promise((resolve) => setTimeout(resolve));
+  await flushPromises();
+}
+
+/** Trò đang hiện phát `finish` với kết quả cho trước. */
+async function finish(w: VueWrapper, result: Record<string, unknown>) {
+  gameView(w).vm.$emit('finish', result);
+  await flushProgress();
+  await flushPromises();
+}
+
+const result = (game: GameKind, extra: Record<string, unknown> = {}) => ({
+  game,
+  stars: 3,
+  firstTry: [],
+  wrong: [],
+  usedHint: false,
+  ...extra,
+});
+
+/** Hồ sơ đã xem cảnh mở đầu (vào thẳng trang chủ). */
+async function profile(
+  ageGroup: 'mam' | 'choi' | 'cay' = 'choi',
+  done: Record<string, LevelProgress['bestStars']> = {},
+) {
+  const id = await createProfile({ ageGroup, avatar: 'cat' });
+  const levels = Object.fromEntries(Object.entries(done).map(([k, bestStars]) => [k, { bestStars, firstDoneAt: 'x' }]));
+  await updateActiveDoc((doc) => ({ ...doc, introSeen: true, levels }));
+  return id;
+}
+
+let n = 0;
+async function openStore() {
+  await initProgress({
+    db: await memoryDb(),
+    flush: async () => {},
+    onSaveError: () => () => {},
+    storage: null,
+    channel: null,
+    openSavedFile: async () => null,
+    persist: async () => {},
+    newId: () => `id-${++n}`,
+  });
+}
+
+beforeEach(async () => {
+  Object.assign(settings, defaultSettings());
+  audio.mock!.said.length = 0;
+  resetMissionPraise();
+  resetStreakAnnounced();
+  await openStore();
+});
+
+afterEach(async () => {
+  while (wrappers.length) wrappers.pop()!.unmount();
+  disposePlayTime();
+  await flushProgress();
+  disposeProgress();
+  useDatabase(null);
+  document.body.innerHTML = '';
+});
+
+describe('App — mở app và hồ sơ', () => {
+  it('chưa có hồ sơ: tạo hồ sơ (không có nút quay lại) → cảnh mở đầu → trang chủ; mở lại thì vào thẳng trang chủ', async () => {
+    const w = mountApp();
     expect(audio.mock!.loadManifest).toHaveBeenCalled();
-
-    await w.get('[data-testid="island-ja"]').trigger('click');
-    expect(w.text()).toContain(decks.ja.titleVi);
-
-    await w.get('[data-testid="play-match"]').trigger('click');
-    await vi.dynamicImportSettled();
+    expect(w.find('[data-testid="profile-back"]').exists()).toBe(false);
+    await w.get('[data-testid="profile-age-choi"]').trigger('click');
+    await w.get('[data-testid="profile-next"]').trigger('click');
+    await w.get('[data-testid="profile-avatar-fox"]').trigger('click');
+    await w.get('[data-testid="profile-next"]').trigger('click');
+    await w.get('[data-testid="profile-next"]').trigger('click');
     await flushPromises();
-    expect(w.find('[data-testid^="left-ja-"]').exists()).toBe(true);
-    await w.get('.back').trigger('click');
-
-    await w.get('[data-testid="play-rain"]').trigger('click');
-    await vi.dynamicImportSettled();
+    expect(progress.profiles).toHaveLength(1);
+    expect(w.find('[data-testid="intro-frame"]').exists()).toBe(true);
+    await w.get('[data-testid="intro-start"]').trigger('click');
     await flushPromises();
-    expect(w.find('[data-testid="rain-start"]').exists()).toBe(true);
-    await w.get('.back').trigger('click');
-    await w.get('.back').trigger('click');
-    expect(w.findAll('.island')).toHaveLength(3);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    expect(document.activeElement?.textContent).toBe('Tomo và Quần đảo Tri Thức');
 
-    await w.get('[data-testid="open-settings"]').trigger('click');
-    expect(w.find('[data-testid="age-mam"]').exists()).toBe(true);
-    await w.get('.back').trigger('click');
-    await flushPromises();
-    expect(w.findAll('.island')).toHaveLength(3);
+    w.unmount();
+    wrappers.pop();
+    expect(mountApp().findComponent(HomeView).exists()).toBe(true);
   });
 
-  it('màn có từ mới: bảng kết quả có nút sang Viết Lại Từ, kết quả giữ sao trò chính (CC-5, CK-6)', async () => {
-    const w = mount(App);
-    await w.get('[data-testid="island-en"]').trigger('click');
-    await w.get('[data-testid="play-match"]').trigger('click');
-    await vi.dynamicImportSettled();
-    await flushPromises();
-    const vm = w.vm as unknown as { lastResult: unknown; nextStep: { label: string; go: () => void } | null };
-    expect(vm.nextStep).toBeNull();
-    const main = {
-      game: 'match',
-      stars: 3,
-      firstTry: ['en-apple'],
-      wrong: ['en-cat'],
-      hinted: ['en-dog'],
-      usedHint: false,
-    };
-    (w.findComponent('.game-view') as VueWrapper).vm.$emit('finish', main);
-    await flushPromises();
-    // Chưa tự chuyển: bé còn đang xem bảng kết quả của trò chính.
-    expect(w.find('[data-testid^="left-en-"]').exists()).toBe(true);
-    expect(vm.nextStep?.label).toBe('Tiếp: Viết Lại Từ');
-    vm.nextStep!.go();
-    await vi.dynamicImportSettled();
-    await flushPromises();
-    expect(w.get('.game-view h2').text()).toBe('Viết Lại Từ');
-    expect(vm.nextStep).toBeNull();
-    // Chỉ hỏi từ mới bé vừa gặp trong lượt chính, kể cả từ làm đúng nhờ Đèn Pin (đều là từ mới của màn Ghép Đôi).
-    expect((w.vm as unknown as { gameLevel: { newWords: string[] } }).gameLevel.newWords).toEqual([
-      'en-apple',
-      'en-cat',
-      'en-dog',
-    ]);
-    const lastResult = () => vm.lastResult;
-    expect(lastResult()).toBeNull();
-
-    const write = { game: 'write', stars: 1, firstTry: [], wrong: ['en-dog', 'en-cat'], usedHint: true };
-    (w.findComponent('.game-view') as VueWrapper).vm.$emit('finish', write);
-    // Dùng Đèn Pin ở Viết Lại Từ: cả màn tối đa 2 sao.
-    expect(lastResult()).toEqual({ ...main, stars: 2, wrong: ['en-cat', 'en-dog'], usedHint: true });
-
-    // Chơi lại màn khác: kết quả cũ không còn; về đảo trước khi gõ lại thì màn chưa tính xong.
-    await w.get('.back').trigger('click');
-    await w.get('[data-testid="play-star"]').trigger('click');
-    await vi.dynamicImportSettled();
-    await flushPromises();
-    expect(lastResult()).toBeNull();
-    const star = { game: 'star', stars: 3, firstTry: ['khong-phai-tu-moi'], wrong: [], usedHint: false };
-    (w.findComponent('.game-view') as VueWrapper).vm.$emit('finish', star);
-    await flushPromises();
-    expect(vm.nextStep?.label).toBe('Tiếp: Viết Lại Từ');
-    vm.nextStep!.go();
-    await vi.dynamicImportSettled();
-    await flushPromises();
-    // Lượt chính không gặp từ mới nào: hỏi mọi từ mới của màn.
-    const starNew = (w.vm as unknown as { gameLevel: { newWords: string[] } }).gameLevel.newWords as string[];
-    expect(starNew).toEqual(islandContent('en', 'star').newWords);
-    await w.get('.back').trigger('click');
-    expect(lastResult()).toBeNull();
+  it('hồ sơ chưa xem cảnh mở đầu thì mở app vào cảnh mở đầu', async () => {
+    await createProfile({ ageGroup: 'cay', avatar: 'fox' });
+    const w = mountApp();
+    expect(w.find('[data-testid="intro-frame"]').exists()).toBe(true);
   });
 
-  it('trò không có từ mới thì kết quả là của chính trò đó', async () => {
-    const w = mount(App, { attachTo: document.body });
+  it('không mở được kho tiến độ: vào thẳng trang chủ, vẫn chơi được (không lưu)', async () => {
+    disposeProgress();
+    const w = mountApp();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
     await w.get('[data-testid="island-it"]').trigger('click');
-    await w.get('[data-testid="play-maze"]').trigger('click');
-    await vi.dynamicImportSettled();
-    await flushPromises();
-    const vm = w.vm as unknown as { lastResult: unknown; nextStep: { label: string; go: () => void } | null };
-    const level = () => (w.vm as unknown as { gameLevel: { maze?: string } }).gameLevel;
-    expect(level().maze).toBe(islandMazes('it')[0]);
-    expect(vm.nextStep).toBeNull();
-    const result = { game: 'maze', stars: 2, firstTry: [], wrong: [], usedHint: false };
-    (w.findComponent('.game-view') as VueWrapper).vm.$emit('finish', result);
-    expect(vm.lastResult).toEqual(result);
-
-    // Mê cung: thắng thì sang mê cung sau, lần lượt tới mê cung cuối của đảo (CC-25).
-    const all = islandMazes('it');
-    for (let i = 1; i < all.length; i++) {
-      await flushPromises();
-      expect(vm.nextStep?.label).toBe('Tiếp: Mê cung sau');
-      vm.nextStep!.go();
-      await vi.dynamicImportSettled();
-      await new Promise((resolve) => setTimeout(resolve));
-      await flushPromises();
-      expect(level().maze).toBe(all[i]);
-      expect(vm.nextStep).toBeNull();
-      // Mê cung mới gắn lại: focus về tiêu đề trò, không rơi xuống <body>.
-      expect(document.activeElement).toBe(w.get('.game-view h2').element);
-      (w.findComponent('.game-view') as VueWrapper).vm.$emit('finish', result);
-    }
-    await flushPromises();
-    expect(vm.nextStep).toBeNull();
-
-    // Đã thắng mê cung cuối: vào lại thì chơi từ mê cung đầu.
+    await w.get('[data-testid="level-it-r1-l1"]').trigger('click');
+    await settle();
+    expect(vmOf(w).gameLevel.id).toBe('it-r1-l1');
     await w.get('.back').trigger('click');
-    await w.get('[data-testid="play-maze"]').trigger('click');
-    await flushPromises();
-    expect(level().maze).toBe(all[0]);
-    w.unmount();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
   });
 
-  it('đổi màn thì focus về tiêu đề màn mới, kể cả trò tải lazy lần đầu', async () => {
-    const w = mount(App, { attachTo: document.body });
+  it('từ 2 hồ sơ chưa chọn: màn chọn hồ sơ trước; đổi hồ sơ từ trang chủ, thêm hồ sơ rồi huỷ', async () => {
+    const first = await profile();
+    await profile('cay');
+    // Xoá hồ sơ đang chơi khi còn 2 hồ sơ: chưa chọn ai (CC-2).
+    await deleteProfile(await profile());
+    expect(progress.activeProfileId).toBeNull();
+    const w = mountApp();
+    expect(w.find('[data-testid="picker-back"]').exists()).toBe(false);
+    await w.get(`[data-testid="profile-${first}"]`).trigger('click');
+    await flushPromises();
+    expect(progress.activeProfileId).toBe(first);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+
+    await w.get('[data-testid="switch-profile"]').trigger('click');
+    expect(w.find('[data-testid="picker-back"]').exists()).toBe(true);
+    await w.get('[data-testid="picker-back"]').trigger('click');
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+
+    await w.get('[data-testid="switch-profile"]').trigger('click');
+    await w.get('[data-testid="profile-add"]').trigger('click');
+    expect(w.find('[data-testid="profile-age-mam"]').exists()).toBe(true);
+    await w.get('[data-testid="profile-back"]').trigger('click');
+    expect(w.find('[data-testid="picker-back"]').exists()).toBe(true);
+  });
+});
+
+describe('App — Cài đặt', () => {
+  it('sửa hồ sơ và xem lại cảnh mở đầu rồi về Cài đặt', async () => {
+    await profile();
+    const w = mountApp();
+    await w.get('[data-testid="open-settings"]').trigger('click');
+    await w.get('[data-testid="edit-profile"]').trigger('click');
+    expect(w.find('[data-testid="profile-avatar-cat"]').exists()).toBe(true);
+    await w.get('[data-testid="profile-back"]').trigger('click');
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    await w.get('[data-testid="edit-profile"]').trigger('click');
+    await w.get('[data-testid="profile-avatar-dog"]').trigger('click');
+    await w.get('[data-testid="profile-next"]').trigger('click');
+    await w.get('[data-testid="profile-next"]').trigger('click');
+    await flushPromises();
+    expect(activeDoc.value!.profile.avatar).toBe('dog');
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+
+    await w.get('[data-testid="replay-intro"]').trigger('click');
+    await w.get('[data-testid="intro-skip"]').trigger('click');
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    await w.get('.back').trigger('click');
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('xoá hồ sơ: còn 0 → tạo hồ sơ; còn ≥ 2 → chọn hồ sơ; còn 1 → trang chủ', async () => {
+    const w = mountApp();
+    const deleteActive = async () => {
+      await w.get('[data-testid="open-settings"]').trigger('click');
+      await deleteProfile(progress.activeProfileId!);
+      w.getComponent(SettingsView).vm.$emit('deleted');
+      await flushPromises();
+    };
+    await profile();
+    w.getComponent(ProfileFormView).vm.$emit('done', progress.activeProfileId);
+    await flushPromises();
+    await deleteActive();
+    expect(w.find('[data-testid="profile-age-mam"]').exists()).toBe(true);
+    expect(w.find('[data-testid="profile-back"]').exists()).toBe(false);
+
+    const keep = await profile();
+    await profile();
+    await profile();
+    w.getComponent(ProfileFormView).vm.$emit('done', progress.activeProfileId);
+    await flushPromises();
+    await deleteActive();
+    expect(w.findComponent(ProfilePickerView).exists()).toBe(true);
+    expect(w.find('[data-testid="picker-back"]').exists()).toBe(false);
+    await w.get(`[data-testid="profile-${keep}"]`).trigger('click');
+    await flushPromises();
+    await deleteActive();
+    expect(progress.profiles).toHaveLength(1);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+});
+
+describe('App — chơi màn và ghi tiến độ', () => {
+  it('màn có từ mới: ghi sau Viết Lại Từ, rồi "Màn tiếp"; "Về đảo" cuộn tới màn vừa chơi', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    expect(progress.lastSubject).toBe('en');
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    await settle();
+    expect(vm.gameLevel).toEqual(findLevel('en-r1-l1')!.level);
+    expect(vm.mode).toBe('level');
+    expect(vm.nextStep).toBeNull();
+
+    const main = result('match', { firstTry: ['en-apple'], wrong: ['en-cat'], hinted: ['en-dog'] });
+    await finish(w, main);
+    // Chưa ghi: màn chỉ tính xong sau Viết Lại Từ (CK-6).
+    expect(activeDoc.value!.levels['en-r1-l1']).toBeUndefined();
+    expect(vm.nextStep?.label).toBe('Tiếp: Viết Lại Từ');
+    vm.nextStep!.go();
+    await settle();
+    expect(w.get('.game-view h2').text()).toBe('Viết Lại Từ');
+    expect(document.activeElement).toBe(w.get('.game-view h2').element);
+    const words = findLevel('en-r1-l1')!.level.newWords!;
+    const met = words.filter((id) => ['en-apple', 'en-cat', 'en-dog'].includes(id));
+    expect(vm.gameLevel.newWords).toEqual(met.length > 0 ? met : words);
+    expect(vm.nextStep).toBeNull();
+
+    await finish(w, result('write', { stars: 1, wrong: ['en-dog', 'en-cat'], usedHint: true }));
+    // Dùng Đèn Pin ở Viết Lại Từ: cả màn tối đa 2 sao; ghi xong rồi mới có "Màn tiếp".
+    expect(vm.lastResult).toEqual({
+      ...main,
+      levelId: 'en-r1-l1',
+      stars: 2,
+      wrong: ['en-cat', 'en-dog'],
+      usedHint: true,
+    });
+    expect(activeDoc.value!.levels['en-r1-l1']!.bestStars).toBe(2);
+    expect(activeDoc.value!.activeDays).toContain(dayKey(new Date()));
+    expect(vm.nextStep?.label).toBe('Màn tiếp');
+
+    vm.nextStep!.go();
+    await settle();
+    expect(vm.gameLevel.id).toBe('en-r1-l2');
+    expect(vm.lastResult).toBeNull();
+    expect(document.activeElement).toBe(w.get('.game-view h2').element);
+    await w.get('.back').trigger('click');
+    expect(w.getComponent(IslandView).props('focusLevelId')).toBe('en-r1-l2');
+  });
+
+  it('màn không có từ mới: ghi ngay khi trò xong; màn cuối đã mở hết thì không có "Màn tiếp"', async () => {
+    await profile('choi', { 'it-r1-l1': 3, 'it-r1-l2': 3 });
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-it"]').trigger('click');
+    await w.get('[data-testid="level-it-r1-l3"]').trigger('click');
+    await settle();
+    expect(vm.gameLevel.id).toBe('it-r1-l3');
+    await finish(w, result('maze', { stars: 2 }));
+    expect(activeDoc.value!.levels['it-r1-l3']!.bestStars).toBe(2);
+    expect(vm.lastResult?.levelId).toBe('it-r1-l3');
+    expect(vm.nextStep?.label).toBe('Màn tiếp');
+
+    // Màn sau còn khoá: không có "Màn tiếp".
+    await w.get('.back').trigger('click');
+    w.getComponent(IslandView).vm.$emit('play', 'it-r2-l6');
+    await settle();
+    await finish(w, result('maze'));
+    expect(vm.nextStep).toBeNull();
+    // Mã màn không có: không đổi màn.
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    w.getComponent(IslandView).vm.$emit('play', 'khong-co');
+    await flushPromises();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('rời màn trong lúc đang ghi: kết quả không gắn vào màn sau', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-it"]').trigger('click');
+    await w.get('[data-testid="level-it-r1-l1"]').trigger('click');
+    await settle();
+    await finish(w, result('match'));
+    vm.nextStep!.go();
+    await settle();
+    gameView(w).vm.$emit('finish', result('write'));
+    gameView(w).vm.$emit('exit');
+    await flushProgress();
+    await flushPromises();
+    expect(activeDoc.value!.levels['it-r1-l1']).toBeDefined();
+    expect(vm.lastResult).toBeNull();
+  });
+
+  it('Chơi tự do: nội dung các màn đã mở, mã `-free`, không ghi sao màn nhưng tính ngày học', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    await w.get('[data-testid="free-play"]').trigger('click');
+    await w.get('[data-testid="play-memory"]').trigger('click');
+    await settle();
+    expect(vm.mode).toBe('free');
+    expect(vm.gameLevel.id).toBe('en-memory-free');
+    await finish(w, result('memory', { firstTry: ['en-apple'] }));
+    expect(Object.keys(activeDoc.value!.levels)).toEqual([]);
+    expect(activeDoc.value!.activeDays).toContain(dayKey(new Date()));
+    expect(vm.lastResult?.levelId).toBe('en-memory-free');
+    expect(vm.nextStep).toBeNull();
+    await w.get('.back').trigger('click');
+    expect(w.getComponent(IslandView).props('focusLevelId')).toBeUndefined();
+
+    // Trò khoá (CC-24) không có nội dung: không vào trò.
+    w.getComponent(IslandView).vm.$emit('freePlay', 'kana');
+    await flushPromises();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('Chơi tự do không nối Viết Lại Từ: ghi ngay khi trò xong, rời từ bảng kết quả không mất ngày học (CC-28)', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    w.getComponent(IslandView).vm.$emit('freePlay', 'match');
+    await settle();
+    // Nội dung Chơi tự do gộp cả từ mới của các màn Ghép Đôi đã mở.
+    expect(vm.gameLevel.newWords?.length).toBeGreaterThan(0);
+    await finish(w, result('match', { firstTry: ['en-apple'] }));
+    expect(vm.nextStep).toBeNull();
+    expect(vm.lastResult?.levelId).toBe('en-match-free');
+    expect(activeDoc.value!.activeDays).toContain(dayKey(new Date()));
+    expect(activeDoc.value!.byDevice[progress.deviceId]!.items['en-apple']).toBeDefined();
+  });
+
+  it('nhiệm vụ: chơi màn và trận ôn tập Mưa Chữ `review-<ngày>` của đảo có các từ đó', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = vmOf(w);
+    w.getComponent(HomeView).vm.$emit('playLevel', 'ja-r1-l1');
+    await settle();
+    expect(vm.gameLevel.id).toBe('ja-r1-l1');
+    expect(progress.lastSubject).toBe('ja');
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    await w.get('.back').trigger('click');
+
+    const day = dayKey(new Date());
+    const ids = decks.it.items.slice(0, 2).map((i) => i.id);
+    w.getComponent(HomeView).vm.$emit('playReview', ids, day);
+    await settle();
+    expect(vm.mode).toBe('review');
+    expect(vm.gameLevel).toEqual({ id: `review-${day}`, game: 'rain', items: ids });
+    expect(progress.lastSubject).toBe('it');
+    await finish(w, result('rain', { firstTry: ids }));
+    expect(Object.keys(activeDoc.value!.levels)).toEqual([]);
+    expect(activeDoc.value!.byDevice[progress.deviceId]!.items[ids[0]!]!.seen).toBe(1);
+    expect(vm.nextStep).toBeNull();
+
+    // Từ không thuộc bộ nào: dùng đảo gần nhất.
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    await w.get('.back').trigger('click');
+    w.getComponent(HomeView).vm.$emit('playReview', ['khong-co'], day);
+    await settle();
+    expect(vm.gameLevel.items).toEqual(['khong-co']);
+    expect(progress.lastSubject).toBe('it');
+  });
+});
+
+describe('App — thời gian chơi, nhắc lưu, báo lưu', () => {
+  async function useMinutes(minutes: number) {
+    for (let i = 0; i < minutes; i++) {
+      await updateActiveDoc((doc: GameDoc) => addPlayMinute(doc, progress.deviceId, dayKey(new Date())));
+    }
+  }
+
+  /** Trả lời đúng phép tính của cổng phụ huynh đang mở. */
+  async function passGate(w: VueWrapper) {
+    const [, a, op, b] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+    await w.get('[data-testid="gate-answer"]').setValue(String(op === '+' ? +a! + +b! : +a! * +b!));
+    await w.get('[data-testid="parent-gate"] form').trigger('submit');
+    await settle();
+  }
+  const lastSaid = () => audio.mock!.said.at(-1)?.map((s) => s.text);
+  const screens = (w: VueWrapper) => w.get('.screens');
+
+  it('Mầm hết giờ: vào trò thì Tomo đọc và hiện lời nghỉ trước, "Nhờ bố mẹ" mới mở cổng; qua cổng thì vào đúng màn đã chọn', async () => {
+    await profile('mam');
+    await useMinutes(20);
+    const w = mountApp();
     await w.get('[data-testid="island-en"]').trigger('click');
     await flushPromises();
-    expect(document.activeElement?.textContent).toBe(decks.en.titleVi);
-    await w.get('[data-testid="play-memory"]').trigger('click');
-    await vi.dynamicImportSettled();
-    await flushPromises();
+    w.getComponent(IslandView).vm.$emit('play', 'en-r1-l1');
+    await settle();
+    // Chưa vào trò: lớp nghỉ phủ lên đảo, đảo không bấm được.
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    expect(w.find('.game-view').exists()).toBe(false);
+    expect(w.get('[data-testid="play-rest-text"]').text()).toBe(phrases.playRest);
+    expect(lastSaid()).toEqual([phrases.playRest]);
+    expect(screens(w).attributes('inert')).toBeDefined();
+    expect(document.activeElement).toBe(w.get('[data-testid="rest-ask"]').element);
+    expect(w.get('[data-testid="rest-leave"]').text()).toBe('Thôi');
+
+    await w.get('[data-testid="rest-ask"]').trigger('click');
+    await settle();
+    expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    // Cổng không đọc "Nhờ bố mẹ giúp nhé" đè lên lời nghỉ.
+    expect(lastSaid()).toEqual([phrases.playRest]);
+    await passGate(w);
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(screens(w).attributes('inert')).toBeUndefined();
+    expect(vmOf(w).gameLevel.id).toBe('en-r1-l1');
     expect(document.activeElement).toBe(w.get('.game-view h2').element);
-    w.unmount();
+  });
+
+  it('Mầm hết giờ mà chưa qua cổng: mọi trò khoá tới hết ngày, "Thôi" chỉ đóng lớp nghỉ / cổng (CC-27)', async () => {
+    await profile('mam');
+    await useMinutes(20);
+    const w = mountApp();
+    const day = dayKey(new Date());
+    const ids = decks.en.items.slice(0, 2).map((i) => i.id);
+    // Ôn tập từ trang chủ: lớp nghỉ, "Thôi" ở lại trang chủ.
+    w.getComponent(HomeView).vm.$emit('playReview', ids, day);
+    await settle();
+    await w.get('[data-testid="rest-leave"]').trigger('click');
+    await settle();
+    expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    expect(screens(w).attributes('inert')).toBeUndefined();
+
+    // Màn trên đảo: "Nhờ bố mẹ" rồi "Thôi" ở cổng: đóng hết, ở lại đảo.
+    await w.get('[data-testid="island-en"]').trigger('click');
+    await flushPromises();
+    w.getComponent(IslandView).vm.$emit('play', 'en-r1-l1');
+    await settle();
+    await w.get('[data-testid="rest-ask"]').trigger('click');
+    await w.get('[data-testid="gate-cancel"]').trigger('click');
+    await settle();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+
+    // Chơi tự do vẫn khoá; Esc ở lớp nghỉ cũng như "Thôi".
+    w.getComponent(IslandView).vm.$emit('freePlay', 'match');
+    await settle();
+    expect(w.find('[data-testid="play-rest"]').exists()).toBe(true);
+    await w.get('[data-testid="play-rest"]').trigger('keydown', { key: 'Escape' });
+    expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+    expect(w.find('.game-view').exists()).toBe(false);
+  });
+
+  it('Mầm hết giờ giữa lượt: trò dừng dưới lớp nghỉ (vẫn gắn), qua cổng thì chơi tiếp đúng lượt đó', async () => {
+    // Chỉ giả setInterval (đồng hồ đếm phút chơi); setTimeout thật cho phần tải màn trò.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      await profile('mam', { 'it-r1-l1': 3 });
+      await useMinutes(19);
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l2');
+      await settle();
+      const game = w.get('.game-view').element;
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+
+      vi.advanceTimersByTime(60_000);
+      await settle();
+      expect(w.get('[data-testid="play-rest-text"]').text()).toBe(phrases.playRest);
+      expect(lastSaid()).toEqual([phrases.playRest]);
+      expect(w.get('.game-view').element).toBe(game);
+      expect(screens(w).attributes('inert')).toBeDefined();
+      expect(w.get('[data-testid="rest-leave"]').text()).toBe('← Về đảo');
+
+      // "Thôi" ở cổng: về lớp nghỉ, trò vẫn dừng.
+      await w.get('[data-testid="rest-ask"]').trigger('click');
+      await w.get('[data-testid="gate-cancel"]').trigger('click');
+      await settle();
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(true);
+      expect(document.activeElement).toBe(w.get('[data-testid="rest-ask"]').element);
+
+      await w.get('[data-testid="rest-ask"]').trigger('click');
+      await passGate(w);
+      expect(w.get('.game-view').element).toBe(game);
+      expect(screens(w).attributes('inert')).toBeUndefined();
+      await finish(w, result('maze', { stars: 2 }));
+      expect(activeDoc.value!.levels['it-r1-l2']!.bestStars).toBe(2);
+
+      // Hết 20 phút thêm: lớp nghỉ lại; "← Về đảo" rời trò, đảo vẫn khoá.
+      vi.advanceTimersByTime(20 * 60_000);
+      await settle();
+      await w.get('[data-testid="rest-leave"]').trigger('click');
+      await settle();
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+      expect(w.getComponent(IslandView).props('focusLevelId')).toBe('it-r1-l2');
+      w.getComponent(IslandView).vm.$emit('play', 'it-r1-l1');
+      await settle();
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Chồi tới giờ: chỉ nhắc nghỉ (Tomo đọc), không chặn', async () => {
+    await profile('choi');
+    await useMinutes(30);
+    const w = mountApp();
+    await w.get('[data-testid="island-en"]').trigger('click');
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    await settle();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(audio.mock!.said.flat().map((s) => s.text)).toContain(phrases.playRemind);
+  });
+
+  it('trên Safari, xong màn thứ 3 thì nhắc thêm vào màn hình chính một lần', async () => {
+    const ua = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
+      );
+    await profile('choi', { 'it-r1-l1': 3, 'it-r1-l2': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l3');
+    await settle();
+    await finish(w, result('maze'));
+    // Chưa che bảng kết quả: chỉ hiện khi bé rời bảng kết quả.
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+    (w.findComponent('.game-view') as VueWrapper).vm.$emit('exit');
+    await settle();
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(true);
+    // Hộp nhắc giữ focus (App không kéo focus về tiêu đề đảo), đảo phía sau không bấm / focus được.
+    expect(document.activeElement).toBe(w.get('[data-testid="safari-prompt"]').element);
+    expect(w.get('.screens').attributes('inert')).toBeDefined();
+    await w.get('[data-testid="safari-later"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+    expect(progress.safariSaveShown).toBe(true);
+    // Đóng: focus về màn vừa chơi trên bản đồ.
+    expect(w.get('.screens').attributes('inert')).toBeUndefined();
+    expect(document.activeElement).toBe(w.get('[data-level-id="it-r1-l3"]').element);
+    // Đã nhắc một lần: chơi lại, rời bảng kết quả cũng không nhắc nữa.
+    await w.get('[data-testid="level-it-r1-l3"]').trigger('click');
+    await settle();
+    await finish(w, result('maze'));
+    (w.findComponent('.game-view') as VueWrapper).vm.$emit('exit');
+    await settle();
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+    ua.mockRestore();
+  });
+
+  it('trên Safari, nhắc sau lượt Chơi tự do: đóng hộp thì focus về tiêu đề đảo', async () => {
+    const ua = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
+      );
+    await profile('choi', { 'it-r1-l1': 3, 'it-r1-l2': 3, 'it-r1-l3': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('open', 'it');
+    await settle();
+    const kind = findLevel('it-r1-l1')!.level.game;
+    w.getComponent(IslandView).vm.$emit('freePlay', kind);
+    await settle();
+    expect(vmOf(w).mode).toBe('free');
+    await finish(w, result(kind));
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(document.activeElement).toBe(w.get('[data-testid="safari-prompt"]').element);
+    await w.get('[data-testid="safari-later"]').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(w.get('main h2').element);
+    ua.mockRestore();
+  });
+
+  it('lượt cũ ghi xong muộn khi bé đã vào lại đúng màn đó: không gắn kết quả cũ vào lượt mới', async () => {
+    disposeProgress();
+    const flush = vi.fn(async () => {});
+    await initProgress({
+      db: await memoryDb(),
+      flush,
+      storage: null,
+      channel: null,
+      openSavedFile: async () => null,
+      persist: async () => {},
+      newId: () => `id-${++n}`,
+    });
+    await profile('choi', { 'it-r1-l1': 3, 'it-r1-l2': 3 });
+    await flushProgress();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l3');
+    await settle();
+    let release!: () => void;
+    flush.mockImplementationOnce(() => new Promise<void>((resolve) => (release = resolve)));
+    gameView(w).vm.$emit('finish', result('maze'));
+    await flushPromises();
+    expect(flush).toHaveBeenCalled();
+    gameView(w).vm.$emit('exit');
+    await settle();
+    w.getComponent(IslandView).vm.$emit('play', 'it-r1-l3');
+    await settle();
+    release();
+    await flushProgress();
+    await flushPromises();
+    expect(vmOf(w).gameLevel.id).toBe('it-r1-l3');
+    expect(vmOf(w).lastResult).toBeNull();
+    expect(activeDoc.value!.levels['it-r1-l3']).toBeDefined();
+  });
+
+  it('không mở được kho tiến độ (main.ts bật storeOff trước khi dựng app): có dải báo "chưa lưu", không im lặng', async () => {
+    progress.storeOff = true;
+    const w = mountApp();
+    await flushPromises();
+    expect(w.get('[data-testid="save-notice"]').text()).toContain(phrases.saveOff);
+  });
+
+  it('báo lưu: hết chỗ, chưa lưu được, gói của bản mới hơn — hiện dải báo và Tomo đọc', async () => {
+    const w = mountApp();
+    expect(w.find('[data-testid="save-notice"]').exists()).toBe(false);
+    const said = () => audio.mock!.said.flat().map((s) => s.text);
+    progress.readOnly = true;
+    await flushPromises();
+    expect(w.get('[data-testid="save-notice"]').text()).toContain(phrases.saveReadOnly);
+    progress.unsaved = true;
+    await flushPromises();
+    expect(w.get('[data-testid="save-notice"]').text()).toContain(phrases.saveRetry);
+    progress.quotaError = true;
+    await flushPromises();
+    expect(w.get('[data-testid="save-notice"]').text()).toContain(phrases.saveQuota);
+    expect(said()).toEqual(expect.arrayContaining([phrases.saveReadOnly, phrases.saveRetry, phrases.saveQuota]));
+    Object.assign(progress, { readOnly: false, unsaved: false, quotaError: false });
+    await flushPromises();
+    expect(w.find('[data-testid="save-notice"]').exists()).toBe(false);
   });
 
   it('có bản mới thì hiện thông báo tải lại', async () => {
     const apply = vi.fn(async () => {});
     setupPwa(() => apply);
-    const w = mount(App);
+    const w = mountApp();
     expect(w.find('[data-testid="update-banner"]').exists()).toBe(false);
     updateReady.value = true;
     await w.vm.$nextTick();

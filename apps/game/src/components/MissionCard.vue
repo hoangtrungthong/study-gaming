@@ -1,0 +1,249 @@
+<script lang="ts">
+/** Hồ sơ + ngày đã được Tomo khen xong nhiệm vụ trong lần mở app này (khen một lần, Yêu cầu 6.3). */
+const praised = new Set<string>();
+
+/** Quên các lời khen đã nói (test; như mở lại app). */
+export function resetMissionPraise(): void {
+  praised.clear();
+}
+</script>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import {
+  dayKey,
+  findLevel,
+  makeMission,
+  numberSegments,
+  phrases,
+  subjects,
+  viSegment,
+  type Mission,
+  type MissionTask,
+  type SpeechSegment,
+} from '@study/content';
+import { speaker } from '../audio';
+import { games } from '../games/registry';
+import { now } from '../progress/clock';
+import { activeDoc, progress, updateActiveDoc } from '../progress/store';
+import { settings } from '../settings';
+import { readLabel } from './readLabel';
+
+const emit = defineEmits<{ playLevel: [levelId: string]; playReview: [itemIds: string[], day: string] }>();
+
+const today = dayKey(now());
+/** Vừa khen xong: bật hiệu ứng nhẹ. */
+const celebrate = ref(false);
+
+function newMission(): Mission | null {
+  const doc = activeDoc.value;
+  if (!doc) return null;
+  return makeMission(doc, today, progress.lastSubject ?? subjects[0]!, { now: now() });
+}
+
+// Chưa ghi xong thì hiện bản vừa tính; `makeMission` tất định nên hai bản giống nhau.
+const mission = computed(() => activeDoc.value?.missions[today] ?? newMission());
+const tasks = computed(() => mission.value?.tasks ?? []);
+const isDone = (task: MissionTask) => mission.value!.done.includes(task.id);
+const next = computed(() => tasks.value.find((t) => !isDone(t)) ?? null);
+const left = computed(() => tasks.value.filter((t) => !isDone(t)).length);
+const allDone = computed(() => tasks.value.length > 0 && next.value === null);
+
+interface TaskView {
+  icon: string;
+  label: string;
+}
+
+function taskView(task: MissionTask): TaskView {
+  if (task.kind === 'review') return { icon: '🌧️', label: `Mưa Chữ ôn tập · ${task.itemIds.length} từ` };
+  const found = findLevel(task.levelId);
+  if (!found) return { icon: '⭐', label: task.levelId };
+  const game = games.find((g) => g.kind === found.level.game);
+  const index = found.region.levels.indexOf(found.level) + 1;
+  return {
+    icon: game?.icon ?? '⭐',
+    label: `${found.region.titleVi} · Màn ${index}${game ? ` · ${game.nameVi}` : ''}`,
+  };
+}
+
+/** Mầm bấm Chơi: đọc tên nút (Yêu cầu 11.2) rồi mới mở trò, chờ tối đa chừng này để giọng hỏng không giữ bé. */
+const MAM_LABEL_MAX_MS = 1500;
+let starting = false;
+let alive = true;
+
+function start(): void {
+  const task = next.value;
+  if (!task) return;
+  if (task.kind === 'level') emit('playLevel', task.levelId);
+  else emit('playReview', task.itemIds, today);
+}
+
+async function play(): Promise<void> {
+  if (settings.ageGroup !== 'mam') {
+    start();
+    return;
+  }
+  if (starting) return;
+  starting = true;
+  const heard = await readLabel(() => speaker.say([viSegment(phrases.buttonPlay)]), MAM_LABEL_MAX_MS);
+  starting = false;
+  // Bấm nút biết nói khác trong lúc đọc (vd. một đảo): lần bấm sau thắng, không vào nhiệm vụ
+  if (alive && heard) start();
+}
+
+onBeforeUnmount(() => {
+  alive = false;
+});
+
+function readSegments(): SpeechSegment[] {
+  if (allDone.value) return [viSegment(phrases.missionDoneToday)];
+  return [
+    viSegment(phrases.missionIntro),
+    viSegment(phrases.missionLeft),
+    ...numberSegments(left.value),
+    viSegment(phrases.missionPlay),
+  ];
+}
+
+function read(): void {
+  void speaker.say(readSegments());
+}
+
+/**
+ * Lời đọc khi mở trang chủ: xong hết mà chưa khen thì khen (một lần mỗi ngày mỗi hồ sơ trong lần mở app); nhóm Mầm thì Tomo
+ * tự đọc nhiệm vụ (Yêu cầu 6.4). `HomeView` gom với lời của `StreakBadge` rồi đọc một lượt.
+ */
+function opening(): SpeechSegment[] {
+  const doc = activeDoc.value;
+  if (!doc) return [];
+  if (allDone.value) {
+    const key = `${doc.profileId}|${today}`;
+    if (praised.has(key)) return [];
+    praised.add(key);
+    celebrate.value = true;
+    return [viSegment(phrases.missionAllDone)];
+  }
+  return settings.ageGroup === 'mam' && settings.autoRead ? readSegments() : [];
+}
+
+// Nhiệm vụ tạo một lần khi mở hồ sơ lần đầu trong ngày, không đổi trong ngày (Yêu cầu 6.2).
+onMounted(() => {
+  const created = newMission();
+  if (!created || activeDoc.value!.missions[today]) return;
+  void updateActiveDoc((doc) =>
+    doc.missions[today] ? doc : { ...doc, missions: { ...doc.missions, [today]: created } },
+  );
+});
+
+defineExpose({ opening });
+</script>
+
+<template>
+  <section v-if="mission" class="mission" :class="{ celebrate }" data-testid="mission" aria-labelledby="mission-title">
+    <header class="head">
+      <h2 id="mission-title">Nhiệm vụ hôm nay</h2>
+      <button type="button" class="listen" aria-label="Nghe nhiệm vụ" data-testid="mission-read" @click="read">
+        🔊
+      </button>
+    </header>
+    <ul class="tasks">
+      <li
+        v-for="task in tasks"
+        :key="task.id"
+        class="task"
+        :class="{ done: isDone(task) }"
+        :data-testid="`mission-task-${task.id}`"
+      >
+        <span class="mark" aria-hidden="true">{{ isDone(task) ? '✅' : '⬜' }}</span>
+        <span class="icon" aria-hidden="true">{{ taskView(task).icon }}</span>
+        <span class="label">{{ taskView(task).label }}</span>
+        <span class="sr-only">{{ isDone(task) ? 'Đã xong' : 'Chưa xong' }}</span>
+      </li>
+    </ul>
+    <p v-if="allDone" class="finished" data-testid="mission-finished">🎉 Đã xong hôm nay</p>
+    <button v-else type="button" class="play" data-testid="mission-play" @click="play">{{ phrases.buttonPlay }}</button>
+  </section>
+</template>
+
+<style scoped>
+.mission {
+  background: var(--paper);
+  border: 2px solid var(--sea-200);
+  border-radius: 24px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.listen {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--sea-200);
+  background: var(--sea-50);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--sea-50);
+}
+.task.done {
+  background: var(--leaf-soft);
+}
+.task.done .label {
+  color: var(--ink-soft);
+}
+.play {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 24px;
+  border: none;
+  background: var(--sea);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.finished {
+  margin: 0;
+  font-weight: 700;
+  color: var(--leaf);
+}
+.celebrate {
+  animation: pop 0.6s ease;
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.03);
+    border-color: var(--sun);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrate {
+    animation: none;
+    border-color: var(--sun);
+  }
+}
+</style>

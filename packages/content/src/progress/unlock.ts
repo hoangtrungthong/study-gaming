@@ -1,0 +1,164 @@
+import releasedData from '../../data/released-level-ids.json' with { type: 'json' };
+import { regions as allRegions, regionsOf, tiersOf } from '../regions';
+import type { Level, Region, Subject } from '../types';
+import type { LevelProgress, ProgressDocV1 } from './types';
+
+/** Trạng thái một màn / vùng / tầng trên bản đồ. */
+export type UnlockState = 'locked' | 'open' | 'done';
+
+export interface LevelStateInfo {
+  levelId: string;
+  regionId: string;
+  tier: string;
+  state: UnlockState;
+  /** Chỉ có khi màn đã xong. */
+  bestStars?: LevelProgress['bestStars'];
+}
+
+export interface RegionStateInfo {
+  regionId: string;
+  tier: string;
+  /** `done` khi mọi màn của vùng đã xong. */
+  state: UnlockState;
+  levels: LevelStateInfo[];
+}
+
+export interface TierStateInfo {
+  tier: string;
+  /** `done` khi tầng có vùng và mọi vùng đã xong. */
+  state: UnlockState;
+  regions: RegionStateInfo[];
+}
+
+export interface IslandStates {
+  subject: Subject;
+  tiers: TierStateInfo[];
+  /** levelId → trạng thái, chỉ gồm màn của vùng người chơi thấy. */
+  levels: Record<string, LevelStateInfo>;
+  regions: Record<string, RegionStateInfo>;
+  /** Màn mở đầu tiên chưa xong theo thứ tự bản đồ (nút "chơi tiếp", "Màn tiếp"); hết thì `null`. */
+  nextLevelId: string | null;
+}
+
+type Done = ProgressDocV1['levels'];
+
+function regionState(region: Region, tier: string, reached: boolean, done: Done): RegionStateInfo {
+  // Vùng có màn đã xong luôn hiện mở: nội dung chèn vùng mới phía trước không được khoá lại tiến độ cũ (Yêu cầu 4.2).
+  const open = reached || region.levels.some((l) => done[l.id]);
+  let prevDone = false;
+  const levels = region.levels.map((level, i): LevelStateInfo => {
+    const progress = done[level.id];
+    const base = { levelId: level.id, regionId: region.id, tier };
+    const state: UnlockState = progress ? 'done' : (i === 0 ? open : prevDone) ? 'open' : 'locked';
+    prevDone = progress !== undefined;
+    return progress ? { ...base, state, bestStars: progress.bestStars } : { ...base, state };
+  });
+  const state: UnlockState = levels.every((l) => l.state === 'done') ? 'done' : open ? 'open' : 'locked';
+  return { regionId: region.id, tier, state, levels };
+}
+
+/** Thứ tự phát hành của các mã màn (`data/released-level-ids.json`, chỉ nối thêm vào cuối). */
+export const releasedLevelIds: readonly string[] = releasedData.levelIds;
+
+/**
+ * Điều kiện mở vùng / tầng sau: "màn cổng" của phần trước đã xong. Màn cổng là màn cuối (theo bản đồ) của `before` được phát
+ * hành trước màn đầu `first` của vùng / tầng sau; màn nối thêm vào cuối vùng / tầng trước ở bản sau không thành cổng mới, nên
+ * vùng / tầng sau đã mở không bị khoá lại (Yêu cầu 4.2). Không có màn nào như vậy (mã chưa phát hành) thì cổng là màn cuối.
+ */
+function gatePassed(
+  before: readonly Level[],
+  first: Level | undefined,
+  done: Done,
+  order: ReadonlyMap<string, number>,
+): boolean {
+  const at = (id: string) => order.get(id) ?? Infinity;
+  const limit = first ? at(first.id) : Infinity;
+  const gate = before.filter((l) => at(l.id) < limit).at(-1) ?? before.at(-1)!;
+  return done[gate.id] !== undefined;
+}
+
+/**
+ * Trạng thái các tầng của một đảo (CC-23, design §4.3). Tầng đầu mở; tầng `t` mở khi màn cuối của vùng cuối tầng `t − 1`
+ * đã xong. Trong tầng: vùng đầu mở khi tầng mở, vùng `k` mở khi màn cuối vùng `k − 1` xong; màn đầu mở khi vùng mở, màn `i`
+ * mở khi màn `i − 1` xong. Màn có trong `doc.levels` luôn là `done`. Bỏ vùng `draft` và vùng không có màn. Không đọc nhóm
+ * tuổi: đổi nhóm không đổi trạng thái (CC-12). Không lưu cờ "đã mở": luôn tính lại từ gói tiến độ.
+ *
+ * "Màn cuối" ở đây là màn cuối được phát hành trước màn đầu của vùng / tầng sau (`gatePassed`, theo thứ tự trong
+ * `released`): nội dung nối màn vào cuối vùng `k − 1` hoặc nối vùng vào cuối tầng `t − 1` không khoá lại vùng `k` / tầng
+ * `t` đã mở mà chưa chơi (Yêu cầu 4.2). Vì vậy `released-level-ids.json` chỉ được nối mã mới vào cuối, không sắp lại.
+ */
+export function tierStates<S extends object>(
+  doc: ProgressDocV1<S>,
+  subject: Subject,
+  list: Region[] = allRegions[subject],
+  released: readonly string[] = releasedLevelIds,
+): TierStateInfo[] {
+  const done = doc.levels;
+  const order = new Map(released.map((id, i) => [id, i]));
+  // Màn của tầng có vùng gần nhất phía trước (tầng đầu luôn tới được); tầng rỗng cho đi qua, không chặn tầng sau.
+  let prevTier: Level[] | null = null;
+  return tiersOf(subject).map((tier): TierStateInfo => {
+    const visible = [...regionsOf(subject, tier, list)]
+      .filter((r) => r.levels.length > 0)
+      .sort((a, b) => a.order - b.order);
+    const reached = prevTier === null || gatePassed(prevTier, visible[0]?.levels[0], done, order);
+    if (visible.length === 0) return { tier, state: reached ? 'open' : 'locked', regions: [] };
+    const tierOpen = reached || visible.some((r) => r.levels.some((l) => done[l.id]));
+    const regions = visible.map((region, k) => {
+      const before = visible.slice(0, k).flatMap((r) => r.levels);
+      return regionState(region, tier, k === 0 ? tierOpen : gatePassed(before, region.levels[0], done, order), done);
+    });
+    prevTier = visible.flatMap((r) => r.levels);
+    const state: UnlockState = regions.every((r) => r.state === 'done') ? 'done' : tierOpen ? 'open' : 'locked';
+    return { tier, state, regions };
+  });
+}
+
+/** Trạng thái từng màn, vùng, tầng của một đảo và màn nên chơi tiếp (design §4.3). */
+export function levelStates<S extends object>(
+  doc: ProgressDocV1<S>,
+  subject: Subject,
+  list: Region[] = allRegions[subject],
+  released: readonly string[] = releasedLevelIds,
+): IslandStates {
+  const tiers = tierStates(doc, subject, list, released);
+  const regions: Record<string, RegionStateInfo> = {};
+  const levels: Record<string, LevelStateInfo> = {};
+  let next: string | null = null;
+  for (const region of tiers.flatMap((t) => t.regions)) {
+    regions[region.regionId] = region;
+    for (const level of region.levels) {
+      levels[level.levelId] = level;
+      if (next === null && level.state === 'open') next = level.levelId;
+    }
+  }
+  return { subject, tiers, levels, regions, nextLevelId: next };
+}
+
+/** Màn mở đầu tiên chưa xong của đảo; hết màn thì `null`. */
+export function nextLevelId<S extends object>(
+  doc: ProgressDocV1<S>,
+  subject: Subject,
+  list: Region[] = allRegions[subject],
+  released: readonly string[] = releasedLevelIds,
+): string | null {
+  return levelStates(doc, subject, list, released).nextLevelId;
+}
+
+/** Mã các màn đã mở hoặc đã xong (nội dung Chơi tự do, CC-22). */
+export function openLevelIds(states: IslandStates): string[] {
+  return Object.values(states.levels)
+    .filter((l) => l.state !== 'locked')
+    .map((l) => l.levelId);
+}
+
+/**
+ * Màn ngay sau `levelId` theo thứ tự bản đồ (sang vùng sau khi hết vùng) nếu màn đó đã mở hoặc đã xong: nút "Màn tiếp"
+ * (Yêu cầu 5.2). Màn cuối, màn sau còn khoá, hoặc `levelId` không có trên bản đồ thì `null`.
+ */
+export function levelAfter(states: IslandStates, levelId: string): string | null {
+  const order = Object.values(states.levels);
+  const i = order.findIndex((l) => l.levelId === levelId);
+  const next = i < 0 ? undefined : order[i + 1];
+  return next && next.state !== 'locked' ? next.levelId : null;
+}

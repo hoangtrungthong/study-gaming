@@ -15,6 +15,7 @@ import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
+import { playPaused } from '../../progress/playTime';
 import { STAR_CONFIG } from '../ageConfig';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
@@ -122,6 +123,8 @@ async function start() {
     onEvents: handleEvents,
     onStarTap: (star) => void speaker.say([termSegment(props.deck, star.item)]),
     onBasketMove: (x) => g.moveBasket(x),
+    // Lớp nghỉ / cổng phụ huynh phủ lên trò (hết giờ của nhóm Mầm): sao đứng yên cho tới khi chơi tiếp.
+    paused: () => playPaused.value,
   });
   stopScene = handle.destroy;
 }

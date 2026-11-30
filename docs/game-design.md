@@ -582,6 +582,9 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Nối Viết Lại Từ (CC-5, CK-6) | Màn có từ mới: bảng kết quả trò chính có nút "Tiếp: Viết Lại Từ", sao của màn là sao trò chính |
 | Bit (CC-22, CK-9) | Bit là mèo 🐱; bỏ từ "robot" khỏi đảo IT để không lẫn |
 | Lối vào tạm (CC-25) | Màn đảo liệt kê các trò, mỗi trò chơi nội dung cả đảo, cho tới khi có bản đồ màn ở `mvp-progress` |
+| Chơi tự do (mvp-progress CC-22, 2026-11-19) | Giữ nút "Chơi tự do" trên màn đảo cạnh bản đồ: chơi với từ của các màn đã mở, không ghi sao màn, vẫn tính ngày học |
+| Tầng trên bản đồ (mvp-progress CC-23, 2026-11-19) | Hàng nút tầng (A1, N5…) ở đầu màn đảo, mặc định tầng đang học; tầng sau mở khi xong tầng trước |
+| Nguồn nội dung (spec `content-sources`, 2026-11-19) | Lấy từ vựng theo cấp từ nguồn mở có giấy phép thương mại (CEFR-J A1–B2, JLPT N5–N3, Tatoeba, JMdict…, IT 4 cấp); AI soạn tiếng Việt, chủ sản phẩm duyệt cả tầng |
 
 ### 12.2. Còn chờ trả lời
 

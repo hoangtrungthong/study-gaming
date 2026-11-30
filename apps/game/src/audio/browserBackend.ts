@@ -12,15 +12,16 @@ export function createBrowserBackend(): SpeakerBackend {
   // Chrome trả danh sách rỗng ở lần gọi đầu; gọi sớm để danh sách sẵn sàng khi cần đọc.
   synth?.getVoices();
 
-  function pickVoice(lang: SpeechLang): SpeechSynthesisVoice | undefined {
+  function pickVoice(lang: SpeechLang, localOnly: boolean): SpeechSynthesisVoice | undefined {
     const tag = BCP47[lang].toLowerCase();
     const voices = synth?.getVoices() ?? [];
     const matches = (v: SpeechSynthesisVoice) =>
       v.lang.toLowerCase() === tag || v.lang.toLowerCase().replace('_', '-').startsWith(`${lang}-`);
-    // Ưu tiên giọng chạy trên máy (không cần mạng). Giọng online chỉ dùng khi đang có mạng.
+    // Ưu tiên giọng chạy trên máy (không cần mạng). Giọng online chỉ dùng khi đang có mạng và chữ không riêng tư: giọng
+    // online gửi chữ lên máy chủ của hãng (biệt danh không được rời máy, CC-3).
     return (
       voices.find((v) => matches(v) && v.localService) ??
-      (navigator.onLine ? voices.find((v) => matches(v)) : undefined)
+      (navigator.onLine && !localOnly ? voices.find((v) => matches(v)) : undefined)
     );
   }
 
@@ -36,8 +37,8 @@ export function createBrowserBackend(): SpeakerBackend {
         audio.play().catch(() => resolve(false));
       });
     },
-    speakSystem(segment, rate) {
-      const voice = pickVoice(segment.lang);
+    speakSystem(segment, rate, localOnly = false) {
+      const voice = pickVoice(segment.lang, localOnly);
       if (!synth || !voice) return Promise.resolve(false);
       return new Promise<boolean>((resolve) => {
         const u = new SpeechSynthesisUtterance(segment.text);

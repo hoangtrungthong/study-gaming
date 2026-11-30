@@ -1,7 +1,7 @@
 import { isKanaOnly, primaryAnswer } from './answer';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze';
-import { gameAllowed } from './regions';
-import type { Deck, KanaStrokes, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types';
+import { gameAllowed, TIERS } from './regions';
+import type { Deck, KanaStrokes, MazeLevel, Region, RegionStatus, Sentence, SentenceDeck, Subject } from './types';
 
 const KANJI = /[一-龯㐀-䶿]/;
 
@@ -113,6 +113,8 @@ export interface RegionContent {
   kanaChars?: Set<string>;
 }
 
+const REGION_STATUSES: readonly string[] = ['draft', 'reviewed'] satisfies RegionStatus[];
+
 /** Kiểm các vùng của một môn và mọi màn trỏ tới nội dung có thật. */
 export function validateRegions(subject: Subject, list: Region[], content: RegionContent): string[] {
   const errors: string[] = [];
@@ -132,9 +134,15 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
     if (region.id !== `${subject}-r${region.order}`)
       errors.push(`${where}: id vùng phải là "${subject}-r${region.order}"`);
     if (!region.titleVi?.trim() || !region.titleTarget?.trim()) errors.push(`${where}: thiếu tên vùng`);
+    if (region.tier !== undefined && !TIERS[subject].includes(region.tier))
+      errors.push(`${where}: tầng "${region.tier}" không có trong ${TIERS[subject].join(', ')}`);
+    if (region.status !== undefined && !REGION_STATUSES.includes(region.status))
+      errors.push(`${where}: status phải là draft hoặc reviewed`);
 
-    for (const level of region.levels) {
+    region.levels.forEach((level, i) => {
       const lw = `${subject}/${level.id}`;
+      if (level.kind !== undefined && level.kind !== 'boss') errors.push(`${lw}: kind chỉ được là boss`);
+      if (level.kind === 'boss' && i !== region.levels.length - 1) errors.push(`${lw}: màn trùm phải là màn cuối vùng`);
       if (ids.has(level.id)) errors.push(`${lw}: trùng id`);
       ids.add(level.id);
       if (!level.id.startsWith(`${region.id}-l`)) errors.push(`${lw}: id màn phải bắt đầu bằng "${region.id}-l"`);
@@ -154,7 +162,7 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
         maze: !level.maze,
       };
       if (need[level.game] ?? !level.items?.length) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
-    }
+    });
   }
   return errors;
 }

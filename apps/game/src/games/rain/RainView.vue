@@ -17,6 +17,7 @@ import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
+import { playPaused } from '../../progress/playTime';
 import { RAIN_CONFIG } from '../ageConfig';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
@@ -147,7 +148,8 @@ async function start() {
   if (unmounted || phase.value !== 'playing' || !playArea.value) return;
   const handle = startRainScene(playArea.value, {
     game: g,
-    paused: () => false,
+    // Lớp nghỉ / cổng phụ huynh phủ lên trò (hết giờ của nhóm Mầm): hạt mưa đứng yên cho tới khi chơi tiếp.
+    paused: () => playPaused.value,
     fontScale: fontScale.value,
     label: (drop) => promptLabel(drop.item, mode.value),
     onEvents: handleEvents,

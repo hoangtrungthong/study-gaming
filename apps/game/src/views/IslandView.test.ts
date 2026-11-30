@@ -1,0 +1,404 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import {
+  TIERS,
+  decks,
+  emptyProgress,
+  gameNamesVi,
+  phrases,
+  regions,
+  type LevelProgress,
+  type Subject,
+} from '@study/content';
+import { games } from '../games/registry';
+import { defaultSettings, settings } from '../settings';
+import { activeDoc, type GameDoc } from '../progress/store';
+
+const audio = vi.hoisted(() => ({
+  mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
+}));
+vi.mock('../audio', async () => {
+  const { createAudioMock } = await import('../test/audioMock');
+  audio.mock = createAudioMock();
+  return audio.mock;
+});
+
+const { default: IslandView } = await import('./IslandView.vue');
+
+const said = () => audio.mock!.said;
+const lastText = () =>
+  said()
+    .at(-1)!
+    .map((s) => s.text);
+
+/** Gói tiến độ có các màn đã xong (`levelId → sao`). */
+function docWith(done: Record<string, LevelProgress['bestStars']>): GameDoc {
+  const doc = emptyProgress({
+    profileId: 'p1',
+    deviceId: 'd1',
+    now: new Date('2026-11-19T00:00:00Z'),
+    ageGroup: 'choi',
+    avatar: 'cat',
+    settings: defaultSettings(),
+  });
+  const levels: Record<string, LevelProgress> = {};
+  for (const [id, bestStars] of Object.entries(done)) levels[id] = { bestStars, firstDoneAt: '2026-11-19T00:00:00Z' };
+  return { ...doc, levels };
+}
+
+const allOf = (subject: Subject, stars: LevelProgress['bestStars'] = 3) =>
+  Object.fromEntries(regions[subject].flatMap((r) => r.levels).map((l) => [l.id, stars]));
+
+const r1Done = Object.fromEntries(regions.en[0]!.levels.map((l) => [l.id, 3 as const]));
+
+const r1MissingL3 = Object.fromEntries(Object.entries(r1Done).filter(([id]) => id !== 'en-r1-l3'));
+
+const mountMap = (props: Record<string, unknown> = {}) =>
+  mount(IslandView, { props: { deck: decks.en, ...props }, attachTo: document.body });
+
+const scrollIntoView = vi.fn();
+
+beforeEach(() => {
+  Object.assign(settings, defaultSettings());
+  activeDoc.value = null;
+  said().length = 0;
+  audio.mock!.speaker.stop.mockClear();
+  scrollIntoView.mockClear();
+  Element.prototype.scrollIntoView = scrollIntoView;
+});
+
+afterEach(() => {
+  document.body.innerHTML = '';
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('IslandView: bản đồ', () => {
+  it('chưa có hồ sơ: tầng A1, hai vùng song ngữ, màn 1 là "chơi tiếp", màn sau khoá có 🔒 và nhãn', async () => {
+    const w = mountMap();
+    expect(w.text()).toContain(decks.en.titleVi);
+    const tier = w.get('[data-testid="tier-A1"]');
+    expect(tier.attributes('aria-pressed')).toBe('true');
+    expect(tier.attributes('aria-label')).toBe('Tầng A1 · Khởi đầu');
+    expect(tier.text()).toBe('A1 · Khởi đầu');
+
+    expect(w.findAll('.region')).toHaveLength(2);
+    const r1 = w.get('[data-testid="region-en-r1"]');
+    expect(r1.text()).toContain('Bến Cảng ABC');
+    expect(r1.get('.target').text()).toBe('ABC Harbor');
+    expect(r1.get('.target').attributes('lang')).toBe('en');
+    expect(r1.classes()).toContain('region-open');
+    expect(w.get('[data-testid="region-en-r2"]').classes()).toContain('region-locked');
+
+    const l1 = w.get('[data-testid="level-en-r1-l1"]');
+    expect(l1.attributes('aria-label')).toBe('Màn 1, chơi tiếp');
+    expect(l1.classes()).toContain('next');
+    expect(l1.text()).toContain('Chơi tiếp');
+    const l2 = w.get('[data-testid="level-en-r1-l2"]');
+    expect(l2.attributes('aria-label')).toBe('Màn 2, đang khoá');
+    expect(l2.text()).toContain('🔒');
+
+    await flushPromises();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(l1.element);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', inline: 'center', behavior: 'auto' });
+  });
+
+  it('chạm màn đang mở thì chơi; chạm màn khoá thì Tomo nhắc, không chơi; nút quay lại', async () => {
+    const w = mountMap();
+    await w.get('[data-testid="level-en-r1-l2"]').trigger('click');
+    expect(lastText()).toEqual([phrases.mapLevelLocked]);
+    expect(w.get('[data-testid="tomo-says"]').text()).toContain(phrases.mapLevelLocked);
+    await w.get('[data-testid="level-en-r2-l1"]').trigger('click');
+    expect(lastText()).toEqual([phrases.mapRegionLocked]);
+    expect(w.emitted('play')).toBeUndefined();
+
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    expect(w.emitted('play')).toEqual([['en-r1-l1']]);
+    await w.get('.back').trigger('click');
+    expect(w.emitted('back')).toHaveLength(1);
+  });
+
+  it('có tiến độ: màn xong hiện sao, vùng xong "có màu", chơi tiếp ở vùng 2', async () => {
+    activeDoc.value = docWith({ ...r1Done, 'en-r1-l2': 1, 'en-r2-l1': 2 });
+    const w = mountMap();
+    const r1 = w.get('[data-testid="region-en-r1"]');
+    expect(r1.classes()).toContain('region-done');
+    expect(r1.get('h3').text()).toContain('đã xong');
+    expect(w.get('[data-testid="region-en-r2"]').classes()).toContain('region-open');
+
+    const done = w.get('[data-testid="level-en-r2-l1"]');
+    expect(done.attributes('aria-label')).toBe('Màn 1, 2 trên 3 sao');
+    expect(done.findAll('.stars .on')).toHaveLength(2);
+    expect(w.get('[data-testid="level-en-r1-l2"]').attributes('aria-label')).toBe('Màn 2, 1 trên 3 sao');
+    expect(w.get('[data-testid="level-en-r2-l2"]').attributes('aria-label')).toBe('Màn 2, chơi tiếp');
+
+    await flushPromises();
+    expect(scrollIntoView.mock.contexts[0]).toBe(w.get('[data-testid="level-en-r2-l2"]').element);
+  });
+
+  it('màn đã mở nhưng không phải "chơi tiếp" ghi "đang mở"', () => {
+    // Màn cuối vùng 1 xong nên vùng 2 mở, nhưng màn 3 vùng 1 còn thiếu nên nó mới là "chơi tiếp".
+    activeDoc.value = docWith(r1MissingL3);
+    const w = mountMap();
+    expect(w.get('[data-testid="level-en-r1-l3"]').attributes('aria-label')).toBe('Màn 3, chơi tiếp');
+    expect(w.get('[data-testid="level-en-r2-l1"]').attributes('aria-label')).toBe('Màn 1, đang mở');
+  });
+
+  it('focusLevelId: cuộn tới màn vừa chơi thay cho màn chơi tiếp; máy muốn chuyển động thì cuộn mượt', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    activeDoc.value = docWith(r1Done);
+    const w = mountMap({ focusLevelId: 'en-r1-l4' });
+    await flushPromises();
+    expect(scrollIntoView.mock.contexts[0]).toBe(w.get('[data-testid="level-en-r1-l4"]').element);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', inline: 'center', behavior: 'smooth' });
+  });
+
+  it('xong hết đảo: không có màn chơi tiếp, không cuộn, tầng ghi đã xong', async () => {
+    activeDoc.value = docWith(allOf('en'));
+    const w = mountMap();
+    await flushPromises();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(w.findAll('.level.next')).toHaveLength(0);
+    expect(w.get('[data-testid="tier-A1"]').attributes('aria-label')).toBe('Tầng A1 · Khởi đầu, đã xong');
+    expect(w.get('[data-testid="tier-A1"]').text()).toContain('✅');
+  });
+
+  it('đảo tiếng Nhật: tên vùng bằng tiếng Nhật có lang="ja"', () => {
+    const w = mount(IslandView, { props: { deck: decks.ja } });
+    expect(w.get('[data-testid="region-ja-r1"] .target').attributes('lang')).toBe('ja');
+    expect(w.get('[data-testid="tier-N5"]').text()).toBe('N5 · Khởi đầu');
+  });
+
+  it('đảo IT: nút tầng chỉ có tên tiếng Việt (CC-25)', () => {
+    const w = mount(IslandView, { props: { deck: decks.it } });
+    const kids = w.get('[data-testid="tier-kids"]');
+    expect(kids.text()).toBe('Trẻ em');
+    expect(kids.attributes('aria-label')).toBe('Tầng Trẻ em');
+  });
+
+  it('nút 🔊 đọc tên vùng tiếng Việt, tên bằng ngôn ngữ đảo và trạng thái', async () => {
+    const w = mountMap();
+    await w.get('[data-testid="listen-en-r2"]').trigger('click');
+    expect(said().at(-1)).toEqual([
+      { lang: 'vi', text: regions.en[1]!.titleVi },
+      { lang: 'en', text: 'Color Garden' },
+      { lang: 'vi', text: phrases.mapLocked },
+    ]);
+  });
+});
+
+describe('IslandView: tầng (CC-23)', () => {
+  afterEach(() => {
+    TIERS.en.splice(1);
+  });
+
+  it('tầng khoá có 🔒 + nhãn, chạm thì Tomo nhắc "Xong tầng … để mở"', async () => {
+    TIERS.en.push('A2');
+    const w = mountMap();
+    const a2 = w.get('[data-testid="tier-A2"]');
+    expect(a2.text()).toContain('🔒');
+    expect(a2.attributes('aria-label')).toBe('Tầng A2 · Sơ cấp, đang khoá');
+    expect(a2.attributes('aria-pressed')).toBe('false');
+    await a2.trigger('click');
+    expect(lastText()).toEqual([phrases.mapTierLockedBefore, 'Khởi đầu', phrases.mapTierLockedAfter]);
+    expect(w.get('[data-testid="tier-A1"]').attributes('aria-pressed')).toBe('true');
+  });
+
+  it('tầng đã mở thì chạm để xem vùng của tầng đó', async () => {
+    TIERS.en.push('A2');
+    activeDoc.value = docWith(allOf('en'));
+    const w = mountMap();
+    expect(w.get('[data-testid="tier-A1"]').attributes('aria-pressed')).toBe('true');
+    await w.get('[data-testid="tier-A2"]').trigger('click');
+    expect(w.get('[data-testid="tier-A2"]').attributes('aria-pressed')).toBe('true');
+    expect(w.findAll('.region')).toHaveLength(0);
+    expect(said()).toHaveLength(0);
+  });
+
+  it('Mầm: chạm tầng đọc tên tầng; tầng khoá đọc cả trạng thái', async () => {
+    TIERS.en.push('A2');
+    settings.ageGroup = 'mam';
+    const w = mountMap();
+    await w.get('[data-testid="tier-A1"]').trigger('click');
+    expect(lastText()).toEqual([phrases.mapTier, 'Khởi đầu']);
+    await w.get('[data-testid="tier-A2"]').trigger('click');
+    expect(lastText()).toEqual([
+      phrases.mapTier,
+      'Sơ cấp',
+      phrases.mapLocked,
+      phrases.mapTierLockedBefore,
+      'Khởi đầu',
+      phrases.mapTierLockedAfter,
+    ]);
+  });
+});
+
+describe('IslandView: nhóm Mầm', () => {
+  beforeEach(() => {
+    settings.ageGroup = 'mam';
+  });
+
+  it('chạm màn mở: đọc tên + trạng thái rồi mới chơi; chạm hai lần chỉ mở một lần', async () => {
+    const w = mountMap();
+    const l1 = w.get('[data-testid="level-en-r1-l1"]');
+    void l1.trigger('click');
+    void l1.trigger('click');
+    await flushPromises();
+    expect(said()).toHaveLength(1);
+    expect(lastText()).toEqual([phrases.mapLevel, '1', phrases.mapNext]);
+    expect(w.emitted('play')).toEqual([['en-r1-l1']]);
+  });
+
+  it('chạm màn xong đọc số sao; chạm màn khoá đọc tên, trạng thái và lời nhắc', async () => {
+    activeDoc.value = docWith({ 'en-r1-l1': 2 });
+    const w = mountMap();
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    await flushPromises();
+    expect(lastText()).toEqual([phrases.mapLevel, '1', '2', phrases.mapStarsOf3]);
+    await w.get('[data-testid="level-en-r1-l3"]').trigger('click');
+    expect(lastText()).toEqual([phrases.mapLevel, '3', phrases.mapLocked, phrases.mapLevelLocked]);
+    expect(w.emitted('play')).toEqual([['en-r1-l1']]);
+  });
+
+  it('màn mở nhưng không phải chơi tiếp thì đọc "đang mở"', async () => {
+    activeDoc.value = docWith(r1MissingL3);
+    const w = mountMap();
+    await w.get('[data-testid="level-en-r2-l1"]').trigger('click');
+    await flushPromises();
+    expect(lastText()).toEqual([phrases.mapLevel, '1', phrases.mapOpen]);
+  });
+
+  it('giọng không đọc xong thì sau 4 giây vẫn mở trò', async () => {
+    vi.useFakeTimers();
+    audio.mock!.speaker.say.mockImplementationOnce(() => new Promise<void>(() => {}));
+    const w = mountMap();
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    expect(w.emitted('play')).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(w.emitted('play')).toEqual([['en-r1-l1']]);
+  });
+
+  it('đang đọc tên màn mà bấm màn khoá: lần bấm sau thắng, không mở trò', async () => {
+    vi.useFakeTimers();
+    audio.mock!.speaker.say.mockImplementationOnce(async () => {
+      audio.mock!.speaker.turn++;
+      await new Promise<void>(() => {});
+    });
+    const w = mountMap();
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    await w.get('[data-testid="level-en-r1-l3"]').trigger('click');
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(w.emitted('play')).toBeUndefined();
+    expect(lastText()).toEqual([phrases.mapLevel, '3', phrases.mapLocked, phrases.mapLevelLocked]);
+  });
+
+  it('rời màn khi đang đọc thì không mở trò, dừng giọng', async () => {
+    const w = mountMap();
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    w.unmount();
+    await flushPromises();
+    expect(w.emitted('play')).toBeUndefined();
+    expect(audio.mock!.speaker.stop).toHaveBeenCalled();
+  });
+});
+
+describe('IslandView: Chơi tự do (CC-22, CC-24)', () => {
+  it('mở danh sách trò: trò có nội dung thì chơi, trò chưa mở thì khoá và Tomo nhắc', async () => {
+    const w = mountMap();
+    const toggle = w.get('[data-testid="free-play"]');
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    await toggle.trigger('click');
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(lastText()).toEqual([phrases.mapFreePlay]);
+    expect(w.find('.map').exists()).toBe(false);
+
+    const match = w.get('[data-testid="play-match"]');
+    expect(match.attributes('aria-label')).toBe('Ghép Đôi');
+    await match.trigger('click');
+    await w.get('[data-testid="play-rain"]').trigger('click');
+    expect(w.emitted('freePlay')).toEqual([['match'], ['rain']]);
+
+    const sentence = w.get('[data-testid="play-sentence"]');
+    expect(sentence.classes()).toContain('locked');
+    expect(sentence.attributes('aria-label')).toBe('Xếp Câu, đang khoá');
+    expect(sentence.text()).toContain('🔒');
+    await sentence.trigger('click');
+    expect(lastText()).toEqual([phrases.mapGameLocked]);
+    expect(w.emitted('freePlay')).toHaveLength(2);
+    expect(w.find('[data-testid="play-kana"]').exists()).toBe(false);
+
+    await toggle.trigger('click');
+    expect(w.find('.map').exists()).toBe(true);
+    expect(said()).toHaveLength(2);
+  });
+
+  it('mở màn Xếp Câu thì Xếp Câu chơi được; Mầm chạm trò khoá thì nghe cả tên trò', async () => {
+    activeDoc.value = docWith(Object.fromEntries(regions.en[0]!.levels.slice(0, 4).map((l) => [l.id, 3 as const])));
+    const w = mountMap();
+    await w.get('[data-testid="free-play"]').trigger('click');
+    expect(w.get('[data-testid="play-sentence"]').classes()).not.toContain('locked');
+
+    settings.ageGroup = 'mam';
+    const it = mount(IslandView, { props: { deck: decks.it } });
+    await it.get('[data-testid="free-play"]').trigger('click');
+    await it.get('[data-testid="play-maze"]').trigger('click');
+    expect(lastText()).toEqual(['Đưa Bit Về Nhà', phrases.mapLocked, phrases.mapGameLocked]);
+  });
+});
+
+describe('IslandView: Mầm nghe tên nút (Yêu cầu 11.2)', () => {
+  beforeEach(() => {
+    settings.ageGroup = 'mam';
+  });
+
+  it('nút Bản đồ: đọc tên nút rồi mới quay lại; bấm hai lần chỉ quay lại một lần', async () => {
+    const w = mountMap();
+    const back = w.get('[data-testid="island-back"]');
+    expect(back.text()).toBe('← Bản đồ');
+    void back.trigger('click');
+    await back.trigger('click');
+    await flushPromises();
+    expect(lastText()).toEqual([phrases.buttonMap]);
+    expect(w.emitted('back')).toHaveLength(1);
+  });
+
+  it('giọng không đọc xong thì sau 1,5 giây vẫn quay lại', async () => {
+    vi.useFakeTimers();
+    audio.mock!.speaker.say.mockImplementationOnce(() => new Promise(() => {}));
+    const w = mountMap();
+    await w.get('[data-testid="island-back"]').trigger('click');
+    expect(w.emitted('back')).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(w.emitted('back')).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  it('Chơi tự do / Xem bản đồ đọc tên nút; trò chơi được đọc tên trò rồi mới chơi', async () => {
+    const w = mountMap();
+    const toggle = w.get('[data-testid="free-play"]');
+    await toggle.trigger('click');
+    expect(lastText()).toEqual([phrases.buttonFreePlay, phrases.mapFreePlay]);
+    await w.get('[data-testid="play-match"]').trigger('click');
+    await flushPromises();
+    expect(lastText()).toEqual(['Ghép Đôi']);
+    expect(w.emitted('freePlay')).toEqual([['match']]);
+    await toggle.trigger('click');
+    expect(lastText()).toEqual([phrases.buttonSeeMap]);
+  });
+
+  it('số màn và số sao đọc bằng đoạn số tạo sẵn', async () => {
+    activeDoc.value = docWith({ 'en-r1-l1': 2 });
+    const w = mountMap();
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    await flushPromises();
+    expect(said()[0]!.map((s) => s.text)).toEqual([phrases.mapLevel, '1', '2', phrases.mapStarsOf3]);
+  });
+});
+
+describe('tên trò trong registry khớp danh sách đọc tạo sẵn', () => {
+  it('nameVi của mọi trò bằng gameNamesVi (collectSpeech)', () => {
+    for (const g of games) expect(g.nameVi).toBe(gameNamesVi[g.kind]);
+    expect(games).toHaveLength(Object.keys(gameNamesVi).length);
+  });
+});

@@ -26,9 +26,17 @@ export interface SpeakerOptions {
 export interface SpeakerBackend {
   /** Phát một file; trả false nếu không phát được (lỗi tải, không giải mã được, bị chặn tự phát). */
   playFile(url: string, rate: number): Promise<boolean>;
-  /** Đọc bằng giọng có sẵn trên máy; trả false nếu máy không có giọng cho ngôn ngữ đó. */
-  speakSystem(segment: SpeechSegment, rate: number): Promise<boolean>;
+  /**
+   * Đọc bằng giọng có sẵn trên máy; trả false nếu máy không có giọng cho ngôn ngữ đó. `localOnly`: chỉ dùng giọng chạy trên
+   * máy (`localService`), không bao giờ dùng giọng gửi chữ lên mạng (biệt danh, CC-3).
+   */
+  speakSystem(segment: SpeechSegment, rate: number, localOnly?: boolean): Promise<boolean>;
   stop(): void;
+}
+
+export interface SayOptions {
+  /** Chữ riêng tư (biệt danh, CC-3): chỉ đọc bằng file tạo sẵn hoặc giọng chạy trên máy; không có thì im lặng. */
+  localOnly?: boolean;
 }
 
 export const emptyManifest = (): AudioManifest => ({ voices: [], clips: {} });
@@ -51,6 +59,11 @@ export function resolveClip(manifest: AudioManifest, segment: SpeechSegment, cho
 export class Speaker {
   private run = 0;
 
+  /** Lượt đọc hiện tại: tăng mỗi lần `say` / `stop`, để biết lời mình vừa đọc đã bị lời khác cắt chưa. */
+  get turn(): number {
+    return this.run;
+  }
+
   constructor(
     private backend: SpeakerBackend,
     private getManifest: () => AudioManifest,
@@ -63,7 +76,12 @@ export class Speaker {
    * `onSegment(i)` báo đoạn đang đọc để tô sáng phụ đề; `-1` khi xong.
    * `rateFactor` nhân với tốc độ trong cài đặt cho riêng lượt này (ví dụ 0,8 để đọc chậm khi người học gõ sai).
    */
-  async say(segments: SpeechSegment[], onSegment?: (index: number) => void, rateFactor = 1): Promise<void> {
+  async say(
+    segments: SpeechSegment[],
+    onSegment?: (index: number) => void,
+    rateFactor = 1,
+    { localOnly = false }: SayOptions = {},
+  ): Promise<void> {
     const run = ++this.run;
     this.backend.stop();
     const base = this.getOptions();
@@ -75,7 +93,7 @@ export class Speaker {
       const clip = resolveClip(this.getManifest(), seg, opts.voices[seg.lang]);
       const played = clip ? await this.backend.playFile(this.baseUrl + clip, opts.rate) : false;
       // File hỏng hoặc trình duyệt không phát được: đọc bằng giọng của máy.
-      if (!played && run === this.run) await this.backend.speakSystem(seg, opts.rate);
+      if (!played && run === this.run) await this.backend.speakSystem(seg, opts.rate, localOnly);
     }
     // Báo xong cả khi bị lượt mới huỷ, để phụ đề không bị tô sáng mãi.
     onSegment?.(-1);
