@@ -1,0 +1,8 @@
+# Mẫu viết tay theo định dạng emoji-test.txt
+# group: Smileys & Emotion
+1F600                                                  ; fully-qualified     # 😀 E1.0 grinning face
+26F0 FE0F                                              ; fully-qualified     # ⛰️ E0.7 mountain
+26F0                                                   ; unqualified         # ⛰ E0.7 mountain
+1F9D1 200D 1F3EB                                       ; fully-qualified     # 🧑‍🏫 E12.1 teacher
+1F34E                                                  ; fully-qualified     # 🍎 E0.6 red apple
+1FAE0                                                  ; fully-qualified     # 🫠 E14.0 melting face

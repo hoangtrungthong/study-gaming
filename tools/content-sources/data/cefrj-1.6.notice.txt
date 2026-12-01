@@ -1,0 +1,15 @@
+cefrj-1.6.csv — nguồn và cách tạo (quyết định D-1, .kiro/specs/content-sources/design.md)
+
+Nguồn: The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies.
+Retrieved from https://www.cefr-j.org/download.html on 20/11/2026.
+Giấy phép (trang tải): "The copyright of this wordlist belongs to Tono Laboratory at TUFS, but the list can be used for
+both research and commercial purposes with a proper acknowledgement of the source."
+
+File gốc: https://www.cefr-j.org/data/CEFRJ_wordlist_ver1.6.zip
+  sha256 c837d2c00ab8954ed8db48e79afd8ef37099570295fec36950dbf9322303a37a (1 089 155 byte)
+  chứa "CEFR-J Wordlist Ver1.6.xlsx".
+
+Cách đổi (một lần, ngày 20/11/2026): Python 3.12 + openpyxl có sẵn trên máy (không thêm thư viện vào dự án), đọc trang
+"ALL" của bảng tính, chép nguyên 6 cột headword, pos, CEFR, CoreInventory 1, CoreInventory 2, Threshold, bỏ dòng trống,
+ghi CSV UTF-8 xuống dòng LF. Kết quả 7 801 mục (A1 1 166 · A2 1 411 · B1 2 445 · B2 2 779), không sửa nội dung.
+Cột headword có thể gồm nhiều dạng ngăn bằng "/" (vd. "a.m./A.M./am/AM"); bộ đọc src/parse/cefrj.ts tách các dạng này.

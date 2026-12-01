@@ -9,6 +9,7 @@
       "term": "apple",
       "emoji": "🍎",
       "meaningVi": "quả táo",
+      "cefr": "A1",
       "example": "I eat an apple.",
       "exampleVi": "Tôi ăn một quả táo.",
       "explainVi": "Trước apple ta dùng an, vì apple bắt đầu bằng nguyên âm a."
@@ -18,6 +19,7 @@
       "term": "cat",
       "emoji": "🐱",
       "meaningVi": "con mèo",
+      "cefr": "A1",
       "example": "The cat is sleeping.",
       "exampleVi": "Con mèo đang ngủ.",
       "explainVi": "Cat là con mèo, con vật kêu meo meo."
@@ -27,6 +29,7 @@
       "term": "dog",
       "emoji": "🐶",
       "meaningVi": "con chó",
+      "cefr": "A1",
       "example": "My dog likes to run.",
       "exampleVi": "Con chó của tôi thích chạy.",
       "explainVi": "Dog là con chó, con vật kêu gâu gâu."
@@ -36,6 +39,8 @@
       "term": "fish",
       "emoji": "🐟",
       "meaningVi": "con cá",
+      "cefr": "A1",
+      "pos": "noun",
       "example": "Fish live in water.",
       "exampleVi": "Cá sống ở dưới nước.",
       "explainVi": "Fish là con cá. Một con hay nhiều con cá đều nói là fish."
@@ -45,6 +50,7 @@
       "term": "bird",
       "emoji": "🐦",
       "meaningVi": "con chim",
+      "cefr": "A1",
       "example": "A bird can fly.",
       "exampleVi": "Con chim biết bay.",
       "explainVi": "Bird là con chim, con vật có cánh và biết bay."
@@ -54,6 +60,8 @@
       "term": "red",
       "emoji": "🔴",
       "meaningVi": "màu đỏ",
+      "cefr": "A1",
+      "pos": "adjective",
       "example": "The apple is red.",
       "exampleVi": "Quả táo màu đỏ.",
       "explainVi": "Red là màu đỏ, màu của quả táo chín."
@@ -63,6 +71,7 @@
       "term": "blue",
       "emoji": "🔵",
       "meaningVi": "màu xanh dương",
+      "cefr": "A1",
       "example": "The sky is blue.",
       "exampleVi": "Bầu trời màu xanh dương.",
       "explainVi": "Blue là màu xanh dương, màu của bầu trời."
@@ -72,6 +81,8 @@
       "term": "green",
       "emoji": "🟢",
       "meaningVi": "màu xanh lá",
+      "cefr": "A1",
+      "pos": "adjective",
       "example": "Leaves are green.",
       "exampleVi": "Lá cây màu xanh lá.",
       "explainVi": "Green là màu xanh lá, màu của lá cây."
@@ -81,6 +92,7 @@
       "term": "sun",
       "emoji": "☀️",
       "meaningVi": "mặt trời",
+      "cefr": "A1",
       "example": "The sun is hot.",
       "exampleVi": "Mặt trời nóng.",
       "explainVi": "Sun là mặt trời, chiếu sáng vào ban ngày."
@@ -90,6 +102,8 @@
       "term": "book",
       "emoji": "📖",
       "meaningVi": "quyển sách",
+      "cefr": "A1",
+      "pos": "noun",
       "example": "I read a book.",
       "exampleVi": "Tôi đọc một quyển sách.",
       "explainVi": "Book là quyển sách. Trước book ta dùng a."
@@ -99,6 +113,8 @@
       "term": "water",
       "emoji": "💧",
       "meaningVi": "nước",
+      "cefr": "A1",
+      "pos": "noun",
       "example": "Drink some water.",
       "exampleVi": "Hãy uống chút nước.",
       "explainVi": "Water là nước, thứ ta uống mỗi ngày."
@@ -108,6 +124,7 @@
       "term": "house",
       "emoji": "🏠",
       "meaningVi": "ngôi nhà",
+      "cefr": "A1",
       "example": "This is my house.",
       "exampleVi": "Đây là nhà của tôi.",
       "explainVi": "House là ngôi nhà, nơi cả nhà mình ở."
@@ -117,6 +134,7 @@
       "term": "school",
       "emoji": "🏫",
       "meaningVi": "trường học",
+      "cefr": "A1",
       "example": "I go to school.",
       "exampleVi": "Tôi đi học.",
       "explainVi": "School là trường học, nơi các bạn đến học."
@@ -126,6 +144,7 @@
       "term": "friend",
       "emoji": "🤝",
       "meaningVi": "người bạn",
+      "cefr": "A1",
       "example": "She is my friend.",
       "exampleVi": "Cô ấy là bạn của tôi.",
       "explainVi": "Friend là người bạn, người cùng chơi với mình."
@@ -135,6 +154,7 @@
       "term": "hello",
       "emoji": "👋",
       "meaningVi": "xin chào",
+      "cefr": "A1",
       "example": "Hello, how are you?",
       "exampleVi": "Xin chào, bạn khoẻ không?",
       "explainVi": "Hello dùng để chào bất kỳ ai, lúc nào cũng được."
@@ -154,6 +174,7 @@
       "term": "boat",
       "emoji": "⛵",
       "meaningVi": "con thuyền",
+      "cefr": "A1",
       "example": "The boat is on the sea.",
       "exampleVi": "Con thuyền ở trên biển.",
       "explainVi": "Boat là con thuyền, đi trên mặt nước."
@@ -163,6 +184,7 @@
       "term": "sea",
       "emoji": "🌊",
       "meaningVi": "biển",
+      "cefr": "A1",
       "example": "The sea is big.",
       "exampleVi": "Biển rất rộng.",
       "explainVi": "Sea là biển, nơi có rất nhiều nước và sóng."
@@ -172,6 +194,7 @@
       "term": "crab",
       "emoji": "🦀",
       "meaningVi": "con cua",
+      "cefr": "B2",
       "example": "The crab lives in the sea.",
       "exampleVi": "Con cua sống ở biển.",
       "explainVi": "Crab là con cua, có hai cái càng và bò ngang."
@@ -181,6 +204,7 @@
       "term": "duck",
       "emoji": "🦆",
       "meaningVi": "con vịt",
+      "cefr": "A2",
       "example": "The duck can swim.",
       "exampleVi": "Con vịt biết bơi.",
       "explainVi": "Duck là con vịt, con vật kêu cạp cạp."
@@ -190,6 +214,7 @@
       "term": "egg",
       "emoji": "🥚",
       "meaningVi": "quả trứng",
+      "cefr": "A1",
       "example": "I eat an egg.",
       "exampleVi": "Tôi ăn một quả trứng.",
       "explainVi": "Trước egg ta dùng an, vì egg bắt đầu bằng nguyên âm e."
@@ -199,6 +224,7 @@
       "term": "yellow",
       "emoji": "🟡",
       "meaningVi": "màu vàng",
+      "cefr": "A1",
       "example": "The sun is yellow.",
       "exampleVi": "Mặt trời màu vàng.",
       "explainVi": "Yellow là màu vàng, màu của quả chuối chín."
@@ -208,6 +234,8 @@
       "term": "pink",
       "emoji": "💗",
       "meaningVi": "màu hồng",
+      "cefr": "A2",
+      "pos": "noun",
       "example": "I like pink.",
       "exampleVi": "Tôi thích màu hồng.",
       "explainVi": "Pink là màu hồng, như màu hoa đào."
@@ -217,6 +245,8 @@
       "term": "purple",
       "emoji": "🟣",
       "meaningVi": "màu tím",
+      "cefr": "A2",
+      "pos": "adjective",
       "example": "The flower is purple.",
       "exampleVi": "Bông hoa màu tím.",
       "explainVi": "Purple là màu tím, như màu quả nho."
@@ -226,6 +256,7 @@
       "term": "orange",
       "emoji": "🟠",
       "meaningVi": "màu cam",
+      "cefr": "A1",
       "example": "The ball is orange.",
       "exampleVi": "Quả bóng màu cam.",
       "explainVi": "Orange là màu cam. Orange cũng là tên quả cam."
@@ -235,6 +266,7 @@
       "term": "black",
       "emoji": "⚫",
       "meaningVi": "màu đen",
+      "cefr": "A1",
       "example": "The cat is black.",
       "exampleVi": "Con mèo màu đen.",
       "explainVi": "Black là màu đen, màu của bầu trời ban đêm."
@@ -244,6 +276,7 @@
       "term": "white",
       "emoji": "⚪",
       "meaningVi": "màu trắng",
+      "cefr": "A1",
       "example": "Snow is white.",
       "exampleVi": "Tuyết màu trắng.",
       "explainVi": "White là màu trắng, màu của đám mây."
@@ -253,6 +286,8 @@
       "term": "brown",
       "emoji": "🟤",
       "meaningVi": "màu nâu",
+      "cefr": "A1",
+      "pos": "adjective",
       "example": "My dog is brown.",
       "exampleVi": "Con chó của tôi màu nâu.",
       "explainVi": "Brown là màu nâu, màu của thân cây."
@@ -262,6 +297,7 @@
       "term": "flower",
       "emoji": "🌸",
       "meaningVi": "bông hoa",
+      "cefr": "A1",
       "example": "This flower is pink.",
       "exampleVi": "Bông hoa này màu hồng.",
       "explainVi": "Flower là bông hoa, nở trong vườn."
@@ -271,6 +307,7 @@
       "term": "tree",
       "emoji": "🌳",
       "meaningVi": "cái cây",
+      "cefr": "A1",
       "example": "The tree is tall.",
       "exampleVi": "Cái cây rất cao.",
       "explainVi": "Tree là cái cây, có thân, cành và lá."
@@ -280,6 +317,7 @@
       "term": "leaf",
       "emoji": "🍁",
       "meaningVi": "chiếc lá",
+      "cefr": "A1",
       "example": "The leaf is red.",
       "exampleVi": "Chiếc lá màu đỏ.",
       "explainVi": "Leaf là chiếc lá. Nhiều chiếc lá thì nói là leaves."
@@ -289,6 +327,7 @@
       "term": "grass",
       "emoji": "🌿",
       "meaningVi": "cỏ",
+      "cefr": "A1",
       "example": "The grass is green.",
       "exampleVi": "Cỏ màu xanh lá.",
       "explainVi": "Grass là cỏ, mọc khắp mặt đất trong vườn."
@@ -298,6 +337,7 @@
       "term": "rainbow",
       "emoji": "🌈",
       "meaningVi": "cầu vồng",
+      "cefr": "B2",
       "example": "I see a rainbow.",
       "exampleVi": "Tôi nhìn thấy cầu vồng.",
       "explainVi": "Rainbow là cầu vồng, hay hiện ra sau cơn mưa."
@@ -307,6 +347,7 @@
       "term": "cloud",
       "emoji": "☁️",
       "meaningVi": "đám mây",
+      "cefr": "A1",
       "example": "The cloud is white.",
       "exampleVi": "Đám mây màu trắng.",
       "explainVi": "Cloud là đám mây, bay trên bầu trời."
@@ -316,6 +357,7 @@
       "term": "rain",
       "emoji": "🌧️",
       "meaningVi": "mưa",
+      "cefr": "A1",
       "example": "I like the rain.",
       "exampleVi": "Tôi thích mưa.",
       "explainVi": "Rain là mưa, nước rơi từ đám mây xuống."
@@ -325,6 +367,7 @@
       "term": "butterfly",
       "emoji": "🦋",
       "meaningVi": "con bướm",
+      "cefr": "A1",
       "example": "The butterfly can fly.",
       "exampleVi": "Con bướm biết bay.",
       "explainVi": "Butterfly là con bướm, có đôi cánh nhiều màu."
@@ -334,6 +377,7 @@
       "term": "bee",
       "emoji": "🐝",
       "meaningVi": "con ong",
+      "cefr": "A1",
       "example": "The bee likes flowers.",
       "exampleVi": "Con ong thích hoa.",
       "explainVi": "Bee là con ong, bay đến hoa để lấy mật."
@@ -343,6 +387,7 @@
       "term": "frog",
       "emoji": "🐸",
       "meaningVi": "con ếch",
+      "cefr": "A1",
       "example": "The frog is green.",
       "exampleVi": "Con ếch màu xanh lá.",
       "explainVi": "Frog là con ếch, nhảy rất giỏi và kêu ộp ộp."
@@ -352,6 +397,7 @@
       "term": "rabbit",
       "emoji": "🐰",
       "meaningVi": "con thỏ",
+      "cefr": "A1",
       "example": "The rabbit can jump.",
       "exampleVi": "Con thỏ biết nhảy.",
       "explainVi": "Rabbit là con thỏ, có đôi tai dài."
@@ -370,6 +416,8 @@
       "term": "one",
       "emoji": "1️⃣",
       "meaningVi": "số một",
+      "cefr": "A1",
+      "pos": "number",
       "example": "I have one cat.",
       "exampleVi": "Tôi có một con mèo.",
       "explainVi": "One là số một. Mình có một cái mũi."
@@ -379,6 +427,7 @@
       "term": "two",
       "emoji": "2️⃣",
       "meaningVi": "số hai",
+      "cefr": "A1",
       "example": "I see two birds.",
       "exampleVi": "Tôi nhìn thấy hai con chim.",
       "explainVi": "Two là số hai. Mình có hai con mắt."
@@ -388,6 +437,7 @@
       "term": "three",
       "emoji": "3️⃣",
       "meaningVi": "số ba",
+      "cefr": "A1",
       "example": "I have three books.",
       "exampleVi": "Tôi có ba quyển sách.",
       "explainVi": "Three là số ba, nhiều hơn hai một chút."
@@ -397,6 +447,7 @@
       "term": "four",
       "emoji": "4️⃣",
       "meaningVi": "số bốn",
+      "cefr": "A1",
       "example": "A dog has four legs.",
       "exampleVi": "Con chó có bốn chân.",
       "explainVi": "Four là số bốn. Con chó có bốn cái chân."
@@ -406,6 +457,7 @@
       "term": "five",
       "emoji": "5️⃣",
       "meaningVi": "số năm",
+      "cefr": "A1",
       "example": "My hand has five fingers.",
       "exampleVi": "Bàn tay của tôi có năm ngón.",
       "explainVi": "Five là số năm. Một bàn tay có năm ngón."

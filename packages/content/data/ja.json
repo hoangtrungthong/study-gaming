@@ -9,6 +9,7 @@
       "term": "ねこ",
       "emoji": "🐱",
       "meaningVi": "con mèo",
+      "jlpt": "N5",
       "example": "ねこが います。",
       "exampleVi": "Có một con mèo."
     },
@@ -17,6 +18,7 @@
       "term": "いぬ",
       "emoji": "🐶",
       "meaningVi": "con chó",
+      "jlpt": "N5",
       "example": "いぬが すきです。",
       "exampleVi": "Tôi thích chó."
     },
@@ -25,6 +27,7 @@
       "term": "さかな",
       "emoji": "🐟",
       "meaningVi": "con cá",
+      "jlpt": "N5",
       "example": "さかなを たべます。",
       "exampleVi": "Tôi ăn cá."
     },
@@ -44,6 +47,7 @@
       "hanViet": "THỦY",
       "emoji": "💧",
       "meaningVi": "nước",
+      "jlpt": "N5",
       "example": "水を のみます。",
       "exampleVi": "Tôi uống nước.",
       "explainVi": "Chữ này đọc Hán Việt là Thủy, như trong thủy triều."
@@ -55,6 +59,7 @@
       "hanViet": "SƠN",
       "emoji": "⛰️",
       "meaningVi": "núi",
+      "jlpt": "N5",
       "example": "山は たかいです。",
       "exampleVi": "Núi thì cao.",
       "explainVi": "Chữ núi trông giống ba đỉnh núi, Hán Việt là Sơn, như giang sơn."
@@ -66,6 +71,7 @@
       "hanViet": "BẢN",
       "emoji": "📖",
       "meaningVi": "quyển sách",
+      "jlpt": "N5",
       "example": "本を よみます。",
       "exampleVi": "Tôi đọc sách."
     },
@@ -76,6 +82,7 @@
       "hanViet": "THỰC",
       "emoji": "🍚",
       "meaningVi": "ăn",
+      "jlpt": "N5",
       "example": "りんごを 食べます。",
       "exampleVi": "Tôi ăn táo.",
       "explainVi": "Chữ wo đứng sau đồ vật bị tác động. Táo là thứ được ăn."
@@ -85,6 +92,7 @@
       "term": "ひとつ",
       "emoji": "1️⃣",
       "meaningVi": "một cái",
+      "jlpt": "N5",
       "example": "どらやきを ひとつ ください。",
       "exampleVi": "Cho tôi một cái bánh dorayaki."
     },
@@ -93,6 +101,7 @@
       "term": "ふたつ",
       "emoji": "2️⃣",
       "meaningVi": "hai cái",
+      "jlpt": "N5",
       "example": "どらやきを ふたつ ください。",
       "exampleVi": "Cho tôi hai cái bánh dorayaki."
     },
@@ -101,6 +110,7 @@
       "term": "ありがとう",
       "emoji": "🙏",
       "meaningVi": "cảm ơn",
+      "jlpt": "N3",
       "example": "どうも ありがとう。",
       "exampleVi": "Cảm ơn nhiều nhé."
     },
@@ -109,6 +119,7 @@
       "term": "こんにちは",
       "emoji": "👋",
       "meaningVi": "xin chào",
+      "jlpt": "N3",
       "explainVi": "Chữ cuối viết là ha nhưng đọc là wa.",
       "accept": ["こんにちわ"]
     },
@@ -117,6 +128,7 @@
       "term": "コーヒー",
       "emoji": "☕",
       "meaningVi": "cà phê",
+      "jlpt": "N5",
       "explainVi": "Từ mượn tiếng nước ngoài được viết bằng katakana. Dấu gạch dài kéo dài âm phía trước.",
       "example": "コーヒーを のみます。",
       "exampleVi": "Tôi uống cà phê."
@@ -126,6 +138,7 @@
       "term": "テレビ",
       "emoji": "📺",
       "meaningVi": "ti vi",
+      "jlpt": "N5",
       "example": "テレビを みます。",
       "exampleVi": "Tôi xem ti vi."
     },
@@ -134,8 +147,9 @@
       "term": "先生",
       "reading": "せんせい",
       "hanViet": "TIÊN SINH",
-      "emoji": "🧑‍🏫",
+      "emoji": "👨‍🏫",
       "meaningVi": "thầy cô giáo",
+      "jlpt": "N5",
       "example": "田中先生は やさしいです。",
       "exampleVi": "Thầy Tanaka hiền."
     },
@@ -146,6 +160,7 @@
       "hanViet": "HỮU ĐẠT",
       "emoji": "🤝",
       "meaningVi": "bạn bè",
+      "jlpt": "N5",
       "example": "友達と あそびます。",
       "exampleVi": "Tôi chơi với bạn."
     },
@@ -154,6 +169,7 @@
       "term": "とり",
       "emoji": "🐦",
       "meaningVi": "con chim",
+      "jlpt": "N5",
       "example": "とりが とびます。",
       "exampleVi": "Con chim bay."
     },
@@ -162,6 +178,7 @@
       "term": "うさぎ",
       "emoji": "🐰",
       "meaningVi": "con thỏ",
+      "jlpt": "N3",
       "example": "うさぎは かわいいです。",
       "exampleVi": "Con thỏ dễ thương."
     },
@@ -186,6 +203,7 @@
       "term": "さくら",
       "emoji": "🌸",
       "meaningVi": "hoa anh đào",
+      "jlpt": "N3",
       "example": "さくらが きれいです。",
       "exampleVi": "Hoa anh đào đẹp quá.",
       "explainVi": "Đảo của chúng ta tên là đảo Hoa Anh Đào, tiếng Nhật là Sa-ku-ra."
@@ -197,6 +215,7 @@
       "hanViet": "MỘC",
       "emoji": "🌳",
       "meaningVi": "cái cây",
+      "jlpt": "N5",
       "example": "木の したで やすみます。",
       "exampleVi": "Tôi nghỉ dưới gốc cây.",
       "explainVi": "Chữ cây trông như cái cây có cành và rễ. Hán Việt là Mộc, như thợ mộc."
@@ -206,6 +225,7 @@
       "term": "パン",
       "emoji": "🍞",
       "meaningVi": "bánh mì",
+      "jlpt": "N5",
       "example": "パンを たべます。",
       "exampleVi": "Tôi ăn bánh mì."
     },
@@ -214,6 +234,7 @@
       "term": "ケーキ",
       "emoji": "🍰",
       "meaningVi": "bánh kem",
+      "jlpt": "N4",
       "example": "ケーキは あまいです。",
       "exampleVi": "Bánh kem thì ngọt.",
       "explainVi": "Dấu gạch dài kéo dài âm phía trước, đọc là kê-ki."
@@ -223,6 +244,7 @@
       "term": "ジュース",
       "emoji": "🧃",
       "meaningVi": "nước trái cây",
+      "jlpt": "N3",
       "example": "ジュースを ください。",
       "exampleVi": "Cho tôi nước trái cây."
     },
@@ -231,6 +253,7 @@
       "term": "ミルク",
       "emoji": "🥛",
       "meaningVi": "sữa",
+      "jlpt": "N3",
       "example": "ミルクを のみます。",
       "exampleVi": "Tôi uống sữa."
     },
@@ -263,6 +286,7 @@
       "term": "ピアノ",
       "emoji": "🎹",
       "meaningVi": "đàn piano",
+      "jlpt": "N4",
       "example": "ピアノを ひきます。",
       "exampleVi": "Tôi chơi đàn piano.",
       "explainVi": "Chơi đàn thì dùng từ hi-ki-ma-su."
@@ -272,6 +296,7 @@
       "term": "ギター",
       "emoji": "🎸",
       "meaningVi": "đàn ghi-ta",
+      "jlpt": "N5",
       "example": "ギターを ひきます。",
       "exampleVi": "Tôi chơi đàn ghi-ta."
     },
@@ -280,6 +305,7 @@
       "term": "ボール",
       "emoji": "⚽",
       "meaningVi": "quả bóng",
+      "jlpt": "N3",
       "example": "ボールを なげます。",
       "exampleVi": "Tôi ném quả bóng."
     },
@@ -288,6 +314,7 @@
       "term": "カメラ",
       "emoji": "📷",
       "meaningVi": "máy ảnh",
+      "jlpt": "N5",
       "example": "カメラで しゃしんを とります。",
       "exampleVi": "Tôi chụp ảnh bằng máy ảnh."
     },
@@ -296,6 +323,7 @@
       "term": "バス",
       "emoji": "🚌",
       "meaningVi": "xe buýt",
+      "jlpt": "N5",
       "example": "バスに のります。",
       "exampleVi": "Tôi đi xe buýt.",
       "explainVi": "Lên xe thì nói ni no-ri-ma-su."
@@ -305,6 +333,7 @@
       "term": "タクシー",
       "emoji": "🚕",
       "meaningVi": "xe taxi",
+      "jlpt": "N5",
       "example": "タクシーを よびます。",
       "exampleVi": "Tôi gọi xe taxi."
     },
@@ -313,6 +342,7 @@
       "term": "ホテル",
       "emoji": "🏨",
       "meaningVi": "khách sạn",
+      "jlpt": "N5",
       "example": "ホテルに とまります。",
       "exampleVi": "Tôi ngủ lại ở khách sạn."
     },
@@ -321,6 +351,7 @@
       "term": "ペン",
       "emoji": "🖊️",
       "meaningVi": "cây bút",
+      "jlpt": "N5",
       "example": "ペンで かきます。",
       "exampleVi": "Tôi viết bằng bút."
     },
@@ -329,6 +360,7 @@
       "term": "ノート",
       "emoji": "📓",
       "meaningVi": "quyển vở",
+      "jlpt": "N5",
       "example": "ノートに かきます。",
       "exampleVi": "Tôi viết vào vở.",
       "explainVi": "Trong tiếng Nhật, nô-tô là quyển vở để viết bài."

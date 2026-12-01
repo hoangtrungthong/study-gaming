@@ -52,6 +52,8 @@ Chạy ở gốc repo, Node 22 + pnpm 11. Trên máy này Node mặc định là
 | E2E              | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)        |
 | Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest` |
 | Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)    |
+| Nguồn mở         | `pnpm content-sources fetch` (tải vào `tools/content-sources/.cache/`) · `tag-levels`     |
+| Đối chiếu        | `pnpm content-check` → `docs/content-review/<ngày>.md` (docs/content-authoring.md mục 10) |
 
 Không có lệnh nào khác được cấu hình. Đừng tự chạy lệnh dự án không khai báo.
 

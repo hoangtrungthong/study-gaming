@@ -97,7 +97,7 @@ Các câu CS-1…CS-10 chốt ngày 2026-11-19 (người dùng trả lời trự
   người viết và giấy phép; app có danh sách ghi công từng câu trong mục "Nguồn dữ liệu".
 - **CS-6 — Chủ sản phẩm duyệt nghĩa tiếng Việt** (hoặc người được giao, biết tiếng Nhật cho đảo Nhật), theo danh sách chỗ nghi
   sai mà công cụ đánh dấu.
-- **CS-7 — Script `pnpm content-check`:** tải nguồn về cache không commit (`tools/content-check/.cache/`), so với dữ liệu, ghi
+- **CS-7 — Script `pnpm content-check`:** tải nguồn về cache không commit (`tools/content-sources/.cache/`, theo `design.md`), so với dữ liệu, ghi
   báo cáo `docs/content-review/<yyyy-mm-dd>.md`; chạy tay khi thêm nội dung, không chạy trong CI.
 - **CS-8 — Thêm trường không bắt buộc `cefr` (en) / `jlpt` (ja) vào `LearnItem`**, dùng cho báo cáo và soạn vùng sau; chưa
   đổi cách chơi. Sửa quyết định Q-4 trong kịch bản ("chưa bám CEFR / JLPT") cùng commit với code.
@@ -124,6 +124,21 @@ Các câu CS-1…CS-10 chốt ngày 2026-11-19 (người dùng trả lời trự
   mục từ lấy từ chương trình GDPT 2018 môn Tin học (văn bản pháp quy, không lấy SGK) và Wikipedia glossary; bản dịch vi/ja từ
   Wiktionary (file BY-SA riêng); giải thích tự viết; Microsoft TBX chỉ tham khảo khi biên tập; không dùng Code.org / CSTA /
   đề cương IPA.
+
+- **CS-18 — Cấp CEFR cho từ tiếng Anh có nhiều từ loại (CS-Q1, chủ sản phẩm chọn 2026-12-01, theo đề xuất):** thêm trường
+  không bắt buộc `pos` (từ loại app dạy, đúng chữ cột `pos` của CEFR-J); gắn theo nghĩa câu ví dụ đang dạy rồi chạy
+  `pnpm content-sources tag-levels`. Đã gắn: fish, book, water noun → A1; red, green, brown adjective → A1; purple adjective
+  → A2; one number → A1; pink noun ("I like pink.") → A2 (CS-Q1b, chủ sản phẩm chọn 2026-12-01, theo đề xuất).
+- **CS-19 — Emoji của `ja-sensei` (CS-Q2, 2026-12-01, theo đề xuất):** 👨‍🏫 (Emoji 4.0), khớp câu "Thầy Tanaka hiền.";
+  giữ giới hạn emoji ≤ Unicode 12.
+- **CS-20 — Thuật ngữ chương trình GDPT 2018 môn Tin học (CS-Q3, 2026-12-01, theo đề xuất):** chép tay từ bản PDF vào
+  `tools/content-sources/data/gdpt-2018-informatics.csv` (`grade,strand,term,english,reference`, cột `reference` ghi lớp,
+  chủ đề, số trang), cách làm ghi ở `gdpt-2018-informatics.notice.txt`; không thêm thư viện. Đã chép lớp 3–5 (70 thuật
+  ngữ); lớp 6–12 còn lại (`tasks.md`).
+- **CS-21 — Chuẩn phát âm tiếng Anh (chủ sản phẩm chọn 2026-12-01):** theo Cambridge Dictionary
+  (https://dictionary.cambridge.org/), **UK (British) mặc định**, người chơi đổi được sang US (làm ở nhánh
+  `feat/english-accent`, không thuộc spec này). Nội dung Cambridge có bản quyền: chỉ dùng làm chuẩn tham chiếu khi duyệt
+  (người duyệt tra tay từng từ), **không** cào hay chép IPA, âm thanh hay định nghĩa của Cambridge vào dữ liệu hay công cụ.
 
 ## Chờ chốt
 

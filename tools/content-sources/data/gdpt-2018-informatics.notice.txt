@@ -1,0 +1,17 @@
+gdpt-2018-informatics.csv — nguồn và cách tạo (quyết định CS-Q3, .kiro/specs/content-sources/requirements.md)
+
+Nguồn: Chương trình giáo dục phổ thông môn Tin học, ban hành kèm theo Thông tư 32/2018/TT-BGDĐT ngày 26/12/2018
+của Bộ Giáo dục và Đào tạo (bản PDF 85 trang, "Hà Nội, 2018").
+Giấy phép: văn bản quy phạm pháp luật, không được bảo hộ quyền tác giả (Luật SHTT điều 15 khoản 2, đã kiểm bản hợp nhất
+160/2026/VBHN-VPQH — xem requirements.md). Không lấy gì từ sách giáo khoa Tin học (có bản quyền).
+
+Bản PDF dùng để chép (ngày 01/12/2026): bản sao do trường học đăng lại
+  https://quantri.quangich.com///data/thcsthanhxuan/thcsthanhxuan/attachments/2020_3/16_cttin_hoc_53202020.pdf
+  sha256 daeb8c4bb0b771068bdabf9a47d2bc831b1f905519a6a774a44e0e7b4deafa4a (785 887 byte)
+  Trang bìa ghi "Ban hành kèm theo Thông tư số 32/2018/TT-BGDĐT ngày 26 tháng 12 năm 2018". Chưa đối chiếu với bản
+  có dấu của Bộ; khi có, kiểm lại số trang ở cột reference.
+
+Cách làm: đọc chữ của PDF bằng pdftotext có sẵn trên máy (Git for Windows, không thêm thư viện vào dự án), rồi chép tay
+từng thuật ngữ đúng chữ trong mục "Yêu cầu cần đạt" / "Nội dung" của lớp 3, 4, 5 (trang 18–27). Cột english do người
+chép điền. Cột reference ghi lớp, chủ đề và số trang in trên văn bản.
+Còn lại: lớp 6–12 chưa chép (xem .kiro/specs/content-sources/tasks.md).
