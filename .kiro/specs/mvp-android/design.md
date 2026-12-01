@@ -84,7 +84,7 @@ const config: CapacitorConfig = {
   server: { androidScheme: 'https' },     // origin https://localhost: localStorage / Cache Storage bền qua các bản cập nhật
   android: { allowMixedContent: false },
   plugins: {
-    SystemBars: { insetsHandling: 'css', style: 'DARK' },   // CC-6, edge-to-edge
+    SystemBars: { insetsHandling: 'css', style: 'LIGHT' },  // CC-6, edge-to-edge; LIGHT = chữ tối trên nền sáng (DARK là chữ sáng)
     SplashScreen: { launchAutoHide: false, backgroundColor: '#f3f7fa' },  // CC-13
   },
 };
@@ -175,11 +175,12 @@ export async function resolveClipUrl(path: string, opts: { native: boolean; bund
 
   ```ts
   /** Bộ gõ đang soạn chữ có nên chặn chấm không. Chỉ tiếng Nhật: chữ đang soạn có thể còn đổi (かな → 漢字). */
-  export function blocksWhileComposing(termLang: SpeechLang, mode: RainMode): boolean
+  export function blocksWhileComposing(termLang: SpeechLang): boolean
   ```
 
-  Chế độ "Nghĩa tiếng Việt" gõ tiếng Việt (Telex của Gboard cũng dùng composition) → không chặn. Unit test đủ bảng
-  ngôn ngữ × chế độ.
+  (Sửa khi làm, 2026-11-30: mọi chế độ của Mưa Chữ, kể cả "Nghĩa tiếng Việt", đều gõ **từ** bằng ngôn ngữ của bộ bài —
+  `RainGame.submit` so với đáp án của từ (`apps/game/src/games/rain/RainGame.ts:117`) — nên chỉ cần ngôn ngữ, không cần chế
+  độ.) v-model của Vue không cập nhật khi đang soạn chữ, nên `RainView` đọc thẳng giá trị ô ở sự kiện `input`.
 - **Xoá ô sau khi trúng (Yêu cầu 4.4):** gán `typed = ''` giữa lúc bộ gõ đang soạn làm Gboard chèn lại chữ cũ. Cách làm: khi
   trúng trong lúc composing, `input.blur()` rồi `input.focus()` ở khung hình kế tiếp (kết thúc phiên soạn chữ), sau đó mới
   xoá. Không test được bằng jsdom → E2E web phủ luồng chung, checklist máy thật phủ Gboard.
@@ -196,11 +197,16 @@ export type BackAction = 'close-dialog' | 'confirm-quit-game' | 'go' | 'exit-app
 export function backAction(state: { screen: Screen; dialogOpen: boolean; inGame: boolean }): { action: BackAction; to?: Screen }
 ```
 
+(Cập nhật 2026-11-30: sau spec này, `mvp-progress` đổi `App.vue` thành các màn `home`, `island`, `game` (mọi trò), `settings`,
+`picker`, `profileForm`, `intro`. Back áp cho mọi trò ở màn `game`. Ba màn hồ sơ / cảnh mở đầu theo đề xuất **CC-21 (đã chốt 2026-12-01)**:
+làm như nút quay lại / huỷ của màn, không có nút thì thoát app. Hộp thoại dùng chung `components/GameHoldDialog.vue`; hàm
+xử lý gắn qua `setBackHandler` (`src/lifecycle.ts`) thay cho provide/inject.)
+
 | Màn | Back |
 |---|---|
 | Hộp thoại đang mở | Đóng hộp thoại |
-| `match`, `rain` đang chơi | Tạm dừng + hỏi "Thoát ván này?" (CC-11) |
-| `match`, `rain` đã xong | Về `island` |
+| `game` đang chơi | Tạm dừng + hỏi "Thoát ván này?" (CC-11) |
+| `game` đã xong | Về `island` |
 | `island`, `settings` | Về `home` |
 | `home` | `App.exitApp()` |
 
