@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import {
   levelItems,
   phrases,
@@ -15,6 +15,10 @@ import {
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
+import RewardOffer from '../../components/RewardOffer.vue';
+import { adActivity, pushAdScreen } from '../../ads/activity';
+import { adService } from '../../ads/adService';
+import { newId } from '../../progress/repo';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
 import { gamePaused } from '../pause';
@@ -32,7 +36,8 @@ const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 /** Đèn Pin làm mưa rơi chậm 5 giây (chốt 2026-11-18). */
 const SLOW_SECONDS = 5;
 
-type Phase = 'setup' | 'playing' | 'over';
+// `revive`: hết chậu hoa, đang mời hồi 1 chậu bằng quảng cáo có thưởng (spec mvp-ads, mỗi trận 1 lần).
+type Phase = 'setup' | 'playing' | 'revive' | 'over';
 const phase = ref<Phase>('setup');
 const mode = ref<PromptMode>(settings.ageGroup === 'mam' ? 'meaning' : 'term');
 const typed = ref('');
@@ -52,6 +57,13 @@ let stopScene: (() => void) | null = null;
 let sceneApi: { burst(id: number, kind: 'hit' | 'miss'): void } | null = null;
 let hudTimer: number | undefined;
 let unmounted = false;
+/** Mã trận cho luật "hồi chậu hoa mỗi trận 1 lần". */
+let matchId = '';
+/** Trận đã dừng (mời hồi chậu hoa / tổng kết): quảng cáo coi như không còn đang chơi. */
+let popStopped: (() => void) | null = null;
+
+// Đang gõ từ thì không bao giờ hiện quảng cáo (spec mvp-ads, quyết định 5).
+watch(phase, (p) => (adActivity.typing = p === 'playing'), { immediate: true });
 
 /** Từ bị lỡ, mỗi từ một lần (một từ có thể rơi nhiều lần trong một trận). */
 const missedOnce = computed(() => [...new Map((game.value?.missed ?? []).map((i) => [i.id, i])).values()]);
@@ -116,7 +128,7 @@ function handleEvents(events: RainEvent[]) {
   let speak = feedback.length > 0;
   for (const e of events) {
     if (e.type === 'over') {
-      void finish();
+      void onOver(e.reason);
       return;
     }
     if (e.type === 'miss') {
@@ -135,20 +147,32 @@ async function start() {
   // Gọi focus ngay trong lần chạm (trước mọi await): iOS chỉ bật bàn phím khi focus nằm trong cử chỉ người dùng.
   input.value?.focus();
   speaker.stop();
-  phase.value = 'playing';
+  resumePlaying();
   typed.value = '';
   usedHint.value = false;
+  matchId = newId();
   const items = props.level ? levelItems(props.deck.subject, props.level) : [];
   const pool = items.length > 0 ? items : props.deck.items;
   game.value = new RainGame(props.deck.subject, pool, RAIN_CONFIG[settings.ageGroup]);
   refreshHud();
+  await runScene();
+}
+
+function resumePlaying() {
+  popStopped?.();
+  popStopped = null;
+  phase.value = 'playing';
+}
+
+/** Dựng cảnh Phaser cho trận đang có (lần đầu, hoặc chơi tiếp sau khi hồi chậu hoa). */
+async function runScene() {
   await nextTick();
   const { startRainScene } = await import('./RainScene');
   const g = game.value;
   // Người chơi có thể đã thoát trong lúc cảnh Phaser đang tải.
   if (unmounted || phase.value !== 'playing' || !playArea.value) return;
   const handle = startRainScene(playArea.value, {
-    game: g,
+    game: g!,
     // Lớp nghỉ / cổng phụ huynh, "Thoát ván này?", "Chơi tiếp" phủ lên trò: hạt mưa đứng yên cho tới khi chơi tiếp.
     paused: () => gamePaused.value,
     fontScale: fontScale.value,
@@ -162,11 +186,39 @@ async function start() {
   input.value?.focus();
 }
 
-async function finish() {
-  phase.value = 'over';
+function stopPlaying() {
   stopScene?.();
   stopScene = null;
   window.clearInterval(hudTimer);
+  // Đặt ngay (không chờ `watch(phase)`): lời mời hồi chậu hoa hỏi bộ luật trong cùng lượt
+  adActivity.typing = false;
+  popStopped ??= pushAdScreen('result');
+}
+
+/** Trận kết thúc: hết chậu hoa thì mời hồi 1 chậu (nếu được mời), không thì tổng kết. Hết giờ thì không mời. */
+async function onOver(reason: 'time' | 'lives') {
+  stopPlaying();
+  if (reason === 'lives' && game.value!.canRevive && adService.rewardOffer('revive', 'result', matchId) !== 'none') {
+    phase.value = 'revive';
+    return;
+  }
+  await finish();
+}
+
+/** Xem xong quảng cáo (hoặc người đã mua nhận ngay): thêm 1 chậu hoa, chơi tiếp từ chỗ dừng. */
+async function onRevived() {
+  // Người chơi đã rời màn trong lúc xem quảng cáo: không chơi tiếp, không đọc
+  if (unmounted) return;
+  game.value!.revive();
+  refreshHud();
+  resumePlaying();
+  void speaker.say([viSegment(phrases.adRewardRevive)]);
+  await runScene();
+}
+
+async function finish() {
+  stopPlaying();
+  phase.value = 'over';
   emitResult();
   const recap = missedOnce.value.flatMap((item) => [termSegment(props.deck, item), translationSegment(item.meaningVi)]);
   await speaker.say([viSegment(phrases.rainOver), ...recap]);
@@ -266,6 +318,8 @@ onBeforeUnmount(() => {
   unmounted = true;
   stopScene?.();
   window.clearInterval(hudTimer);
+  popStopped?.();
+  adActivity.typing = false;
   speaker.stop();
 });
 </script>
@@ -311,6 +365,15 @@ onBeforeUnmount(() => {
         <li v-for="d in hud.drops" :key="d.id" :data-item-id="d.item.id">{{ promptLabel(d.item, mode).main }}</li>
       </ul>
     </template>
+
+    <RewardOffer
+      v-else-if="phase === 'revive'"
+      kind="revive"
+      screen="result"
+      :match-id="matchId"
+      @granted="onRevived"
+      @declined="finish"
+    />
 
     <ResultPanel v-else :stars="result.stars" :message="result.message" @again="start" @exit="$emit('exit')">
       <ul v-if="missedOnce.length" class="missed">

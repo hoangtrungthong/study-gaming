@@ -80,6 +80,8 @@ export interface NewProfile {
 export async function fillProfileForm(page: Page, profile: NewProfile = {}): Promise<void> {
   const next = page.getByTestId('profile-next');
   await page.getByTestId(`profile-age-${profile.age ?? 'choi'}`).click();
+  // Chọn Cây khi tạo hồ sơ phải qua cổng phụ huynh (spec mvp-ads CK-4)
+  if (profile.age === 'cay') await passParentGate(page);
   await next.click();
   await page.getByTestId(`profile-avatar-${profile.avatar ?? 'cat'}`).click();
   await next.click();

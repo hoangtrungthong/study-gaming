@@ -56,6 +56,12 @@
 - Gỡ một component đang đọc thì `speaker.stop()` trong `onBeforeUnmount`; câu đọc ngay sau khi đổi màn phải chờ `nextTick`
   (thẻ cũ gỡ sẽ gọi stop).
 
+## 4a. Quảng cáo
+
+- Màn hình không gọi SDK / script quảng cáo trực tiếp: luôn qua `adService` (`src/ads/adService.ts`), mọi quyết định qua
+  `decide()` (`src/ads/rules.ts`). Màn mới có chỗ không được có quảng cáo thì chồng lớp màn bằng `useAdScreen(...)`.
+- Mã chỉ dùng khi bật quảng cáo nằm sau hằng `__ADS_ENABLED__` (thay lúc build) để bản tắt không chứa nó; `pnpm ads:check`.
+
 ## 5. Comment và chữ
 
 - Comment tiếng Việt, chỉ ghi ràng buộc / lý do code không tự nói được. Không kể lại thay đổi.

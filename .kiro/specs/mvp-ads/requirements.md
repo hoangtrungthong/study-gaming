@@ -194,6 +194,22 @@ và lý do giữ lại để biết vì sao). Điểm nào gắn nhãn **Còn m�
   - **Đề xuất:** thêm `pnpm ads:check` (chạy `scripts/check-no-ads.mjs` trên `apps/game/dist`) và gọi trong CI sau `pnpm build`.
     Lý do: tầng 1 hứa "không đưa thư viện vào bản build", cần một kiểm tra tự động để không vô tình phá.
 
+## Chốt thêm (2026-12-01)
+
+Phát hiện khi làm; chủ sản phẩm chốt cả 5 điểm theo đề xuất ngày 2026-12-01.
+
+- **CK-1 Lời mời "+3 Đèn Pin" ở màn tổng kết.** MVP chưa có màn trùm, nút Đèn Pin trong trò chỉ bấm được lúc đang chơi (không
+  được quảng cáo). **Đã chốt (a):** mời ở màn tổng kết khi kho Đèn Pin còn ≤ 1, cùng chỗ với hồi chậu hoa, qua `RewardOffer` /
+  bộ luật như mọi lời mời (`REWARD_SCREEN.hint = 'result'`); chờ lời đọc kết quả xong mới mời. Mầm không có; trần 3 lần/ngày.
+- **CK-2 Hỏi tuổi.** **Đã chốt:** giữ màn chọn nhóm tuổi (không chọn sẵn) của hồ sơ làm màn hỏi tuổi trung lập theo chính sách
+  Families, không hỏi năm sinh (thay đề xuất gộp ở mục 2.2 của `mvp-open-questions.md`).
+- **CK-3 Banner khi Tomo đọc.** **Đã chốt:** luật "không quảng cáo lúc đang nghe" chỉ chặn việc **bắt đầu** hiện; banner bản đồ
+  đã hiện thì giữ khi Tomo đọc (banner không có tiếng, gỡ / gắn lại làm khung nhảy).
+- **CK-4 Tạo hồ sơ chọn Cây.** **Đã chốt:** chọn Cây khi tạo hồ sơ mới phải qua cổng phụ huynh, như khi đổi lên Cây ở Cài đặt
+  (`ProfileFormView.vue`).
+- **CK-5 Không cá nhân hoá cho Cây.** **Đã chốt:** `npa: true` cho cả Cây (Cây gồm trẻ 15–17 tuổi): mọi nhóm đều không cá nhân
+  hoá; Cây vẫn không gắn cờ trẻ em, mức nội dung T. Web báo AdSense `requestNonPersonalizedAds = 1`.
+
 ## Thuật ngữ
 
 - **Tầng 1 / tầng 2:** công tắc lúc build (`ADS_ENABLED`) / file cấu hình từ xa.

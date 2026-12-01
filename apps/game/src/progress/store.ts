@@ -14,6 +14,7 @@ import {
 import { isNativeApp } from '../platform';
 import { SAVE_DELAY_MS, database, flushDatabase, loadDbEngine, type Db, type SqlValue } from '../db';
 import { defaultSettings, parseSettings, settings, type Settings } from '../settings';
+import { ageAnswers } from './ageAnswer';
 import { now } from './clock';
 import {
   DEFAULT_AVATAR,
@@ -520,6 +521,8 @@ async function migrateLegacySettings(s: Session): Promise<void> {
       avatar: DEFAULT_AVATAR,
       settings: legacy,
     });
+    // Nhóm tuổi của bản cũ là mặc định, không phải câu trả lời: quảng cáo coi như Mầm tới khi chọn lại (mvp-ads CC-7)
+    ageAnswers.markUnanswered(doc.profileId);
     // Chưa lưu được xuống máy: giữ khoá cũ để lần mở sau chép lại
     if (!(await apply((view) => addProfile(view, doc, '', true), 'now'))) return;
   }

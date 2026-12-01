@@ -17,7 +17,8 @@
     "kana-strokes": "pnpm --filter @study/content kana-strokes",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "coverage:changed": "node scripts/coverage-changed.mjs"
+    "coverage:changed": "node scripts/coverage-changed.mjs",
+    "ads:check": "node scripts/check-no-ads.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

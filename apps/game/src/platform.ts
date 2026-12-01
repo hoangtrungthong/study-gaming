@@ -7,3 +7,10 @@ import { Capacitor } from '@capacitor/core';
 export function isNativeApp(): boolean {
   return Capacitor.isNativePlatform();
 }
+
+/** Tên nền tảng của app (`android` / `ios`); trên trình duyệt là `web`. */
+export function appPlatform(): 'android' | 'ios' | 'web' {
+  if (!isNativeApp()) return 'web';
+  const name = Capacitor.getPlatform();
+  return name === 'android' || name === 'ios' ? name : 'web';
+}

@@ -7,6 +7,7 @@ import { migrate } from '../db/schema';
 import { openSqlJs } from '../db/sqljs';
 import { defaultSettings, settings } from '../settings';
 import { channelHub, fakeDevice, memoryDb, memoryStorage, quotaError } from '../test/progress';
+import { ageAnswers } from './ageAnswer';
 import { setClock } from './clock';
 import {
   DEVICE_STATE_BACKUP_ID,
@@ -630,6 +631,18 @@ describe('cài đặt bản cũ tomo.settings.v1 (CC-4)', () => {
     expect(deps.flush).toHaveBeenCalled();
     expect(storage.items.has(LEGACY_SETTINGS_KEY)).toBe(false);
     expect((await storedDoc(db, progress.activeProfileId!)).profile.ageGroup).toBe('mam');
+  });
+
+  it('hồ sơ chép từ bản cũ đánh dấu chưa trả lời tuổi (nhóm tuổi của bản cũ là mặc định, mvp-ads CC-7)', async () => {
+    const storage = memoryStorage({ [LEGACY_SETTINGS_KEY]: legacy });
+    await start({ storage });
+    expect(ageAnswers.isUnanswered(progress.activeProfileId!)).toBe(true);
+    ageAnswers.markAnswered(progress.activeProfileId!);
+  });
+
+  it('tạo hồ sơ mới thì đã trả lời tuổi', async () => {
+    await start();
+    expect(ageAnswers.isUnanswered(progress.activeProfileId ?? 'none')).toBe(false);
   });
 
   it('lưu xuống máy lỗi thì giữ khoá cũ để lần sau chép lại', async () => {

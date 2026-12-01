@@ -49,6 +49,7 @@ Chạy ở gốc repo, Node 22 + pnpm 11. Trên máy này Node mặc định là
 | Kiểm kiểu        | `pnpm typecheck`                                                                                                                                                               |
 | Unit test        | `pnpm test` · độ phủ: `pnpm -r test:coverage`                                                                                                                                  |
 | Build            | `pnpm build`                                                                                                                                                                   |
+| Kiểm bản tắt QC  | `pnpm ads:check` (sau `pnpm build`: bản mặc định không có mã quảng cáo, `docs/ads.md`)                                                                                         |
 | E2E              | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)                                                                                             |
 | Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest`                                                                                      |
 | Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)                                                                                         |
