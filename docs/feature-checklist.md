@@ -46,9 +46,10 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 
 | Yêu cầu | Trạng thái | Ghi chú |
 |---|---|---|
-| Bộ mẫu 3 đảo | ✅ | en 45, ja 40, it 41 từ; câu en 23, ja 26; 6 mê cung (bản nháp AI, chờ chủ dự án duyệt — CC-3) |
+| Bộ mẫu 3 đảo | ✅ | en 45, ja 40, it 41 từ; câu en 24, ja 28; 6 mê cung (bản nháp AI, chờ chủ dự án duyệt — CC-3) |
 | 2 vùng × 6 màn mỗi đảo (MVP) | ✅ | `packages/content/data/regions/`; vào chơi tạm theo đảo (CC-25) cho tới `mvp-progress` |
-| Đủ vùng 1–8 mỗi đảo | ⏳ | Chờ Q-4 (ai soạn, có bám CEFR/JLPT) |
+| Đủ vùng 1–8 mỗi đảo | ⏳ | Q-4 đã chốt: vùng theo tầng CEFR / JLPT / IT (spec `content-sources`, đợt 2 trở đi) |
+| Gắn cấp CEFR / JLPT cho từ, đối chiếu nguồn mở | ⚠️ | `tools/content-sources/` (`pnpm content-sources`, `pnpm content-check`), báo cáo `docs/content-review/`; chờ chủ sản phẩm duyệt báo cáo (spec `content-sources` đợt 1, việc 4) |
 | Nhánh chứng chỉ AWS / Google Cloud (vùng 9, 10) | ⏳ chờ Q-30 | 4 thẻ đám mây mẫu trong `it.json` |
 
 ## Tiến độ và phần thưởng (mục 9)

@@ -6,6 +6,48 @@ export type SpeechLang = 'vi' | 'en' | 'ja';
 
 export type AgeGroup = 'mam' | 'choi' | 'cay';
 
+/** Cấp CEFR của từ tiếng Anh, theo CEFR-J 1.6 (CS-2). */
+export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2'] as const;
+export type CefrLevel = (typeof CEFR_LEVELS)[number];
+
+/** Cấp JLPT của từ tiếng Nhật, theo danh sách Waller: ước lượng, không chính thức (CS-3). */
+export const JLPT_LEVELS = ['N5', 'N4', 'N3'] as const;
+export type JlptLevel = (typeof JLPT_LEVELS)[number];
+
+/** Cấp tự đặt của đảo IT: trẻ em / phổ thông / nhập môn / chuyên nghiệp (CS-17). */
+export const IT_LEVELS = ['kids', 'school', 'intro', 'pro'] as const;
+export type ItLevel = (typeof IT_LEVELS)[number];
+
+/**
+ * Từ loại của từ tiếng Anh, đúng chữ cột `pos` của CEFR-J 1.6. Dùng khi một từ có nhiều từ loại ở nhiều cấp: cấp lấy
+ * theo từ loại app dạy (`pnpm content-sources tag-levels`).
+ */
+export const PARTS_OF_SPEECH = [
+  'noun',
+  'verb',
+  'adjective',
+  'adverb',
+  'pronoun',
+  'determiner',
+  'number',
+  'preposition',
+  'conjunction',
+  'interjection',
+] as const;
+export type PartOfSpeech = (typeof PARTS_OF_SPEECH)[number];
+
+/** Giấy phép câu Tatoeba được dùng (CS-5). */
+export const TATOEBA_LICENSES = ['CC BY 2.0 FR', 'CC0'] as const;
+
+/** Nguồn của câu ví dụ lấy từ Tatoeba: id câu, người viết, giấy phép, bản dịch tiếng Việt lấy từ đâu. */
+export interface ExampleSource {
+  tatoebaId: number;
+  author: string;
+  license: (typeof TATOEBA_LICENSES)[number];
+  /** `tatoeba`: bản dịch tiếng Việt có sẵn trên Tatoeba; `ai`: AI dịch (qua tiếng Anh). */
+  viFrom: 'tatoeba' | 'ai';
+}
+
 export interface LearnItem {
   /** Duy nhất trong toàn bộ nội dung, dạng `<môn>-<slug>`. */
   id: string;
@@ -23,6 +65,16 @@ export interface LearnItem {
   exampleVi?: string;
   /** Các cách gõ khác cũng được chấp nhận. */
   accept?: string[];
+  /** Tiếng Anh: cấp CEFR-J 1.6 khi nguồn có từ này. */
+  cefr?: CefrLevel;
+  /** Tiếng Anh: từ loại app dạy, để chọn cấp CEFR-J khi từ có nhiều từ loại (vd. book = noun). */
+  pos?: PartOfSpeech;
+  /** Tiếng Nhật: cấp JLPT theo Waller (ước lượng) khi nguồn có từ này. */
+  jlpt?: JlptLevel;
+  /** IT: cấp tự đặt (CS-17). */
+  itLevel?: ItLevel;
+  /** Có khi `example` lấy từ Tatoeba (ghi công từng câu, CS-5). */
+  exampleSource?: ExampleSource;
 }
 
 export interface Deck {

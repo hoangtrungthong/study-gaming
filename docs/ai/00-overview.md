@@ -12,6 +12,7 @@ pnpm workspace (`pnpm-workspace.yaml`), Node 22, TypeScript 6 strict (`tsconfig.
 | `apps/game/` | Game: Vue 3 + Phaser 4 + Vite 8, PWA (`vite-plugin-pwa`) | App Android bằng Capacitor 8 (`capacitor.config.ts`, `android/`, `src/native/`; [../mobile-app.md](../mobile-app.md)); iOS giai đoạn 2 |
 | `packages/content/` | `@study/content`: kiểu dữ liệu, bộ bài, chấm đáp án, danh sách câu đọc | Không build, import thẳng `src/index.ts` |
 | `tools/tts/` | Python: tạo sẵn file âm thanh, ghi `apps/game/public/audio/manifest.json` | Chạy trên máy nhóm, không chạy lúc chơi |
+| `tools/content-sources/` | `@study/content-sources` (Node 22 + tsx): tải nguồn mở, gắn cấp CEFR / JLPT, đối chiếu nội dung → `docs/content-review/` | Chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI; nguồn tải về ở `.cache/` (không commit) |
 | `docs/` | Kịch bản, tài liệu, báo cáo DoD | |
 | `apps/server/` | NestJS + PostgreSQL (giai đoạn 1) | **Chưa có** |
 

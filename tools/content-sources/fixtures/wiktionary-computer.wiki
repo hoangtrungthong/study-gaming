@@ -1,0 +1,14 @@
+==English==
+===Noun===
+{{en-noun}}
+# A programmable electronic device.
+
+====Translations====
+{{trans-top|programmable electronic device}}
+* French: {{t+|fr|ordinateur|m}}
+* Japanese: {{t+|ja|コンピューター|tr=konpyūtā}}, {{t|ja|計算機|tr=keisanki}}
+* Vietnamese: {{t+|vi|máy tính}}, {{tt|vi|[[máy]] [[vi tính]]}}, {{t+|vi|máy tính}}
+{{trans-bottom}}
+{{trans-top|id=person|person who computes}}
+* Vietnamese: {{t-check|vi|người tính toán}}
+{{trans-bottom}}

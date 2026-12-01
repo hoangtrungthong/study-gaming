@@ -1,7 +1,18 @@
 import { isKanaOnly, primaryAnswer } from './answer';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze';
 import { gameAllowed, TIERS } from './regions';
-import type { Deck, KanaStrokes, MazeLevel, Region, RegionStatus, Sentence, SentenceDeck, Subject } from './types';
+import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES } from './types';
+import type {
+  Deck,
+  KanaStrokes,
+  LearnItem,
+  MazeLevel,
+  Region,
+  RegionStatus,
+  Sentence,
+  SentenceDeck,
+  Subject,
+} from './types';
 
 const KANJI = /[一-龯㐀-䶿]/;
 
@@ -31,6 +42,43 @@ export function validateDeck(deck: Deck): string[] {
       if (!isKanaOnly(primaryAnswer(item))) errors.push(`${where}: đáp án phải chỉ gồm かな/カナ`);
     } else if (item.reading || item.hanViet) {
       errors.push(`${where}: reading/hanViet chỉ dùng cho tiếng Nhật`);
+    }
+    errors.push(...validateLevelFields(deck.subject, item, where));
+  }
+  return errors;
+}
+
+const LEVEL_FIELDS = [
+  { field: 'cefr', subject: 'en', values: CEFR_LEVELS },
+  { field: 'jlpt', subject: 'ja', values: JLPT_LEVELS },
+  { field: 'itLevel', subject: 'it', values: IT_LEVELS },
+  { field: 'pos', subject: 'en', values: PARTS_OF_SPEECH },
+] as const;
+
+/** Trường cấp (`cefr` / `jlpt` / `itLevel`) và từ loại (`pos`) đúng môn, đúng giá trị; `exampleSource` đủ thông tin ghi công (CS-5). */
+function validateLevelFields(subject: Subject, item: LearnItem, where: string): string[] {
+  const errors: string[] = [];
+  for (const { field, subject: owner, values } of LEVEL_FIELDS) {
+    const value = item[field];
+    if (value === undefined) continue;
+    if (subject !== owner) errors.push(`${where}: ${field} chỉ dùng cho môn ${owner}`);
+    else if (!(values as readonly string[]).includes(value)) {
+      errors.push(`${where}: ${field} phải là một trong ${values.join(', ')}`);
+    }
+  }
+
+  const source = item.exampleSource;
+  if (source) {
+    if (!item.example) errors.push(`${where}: exampleSource cần có example`);
+    if (!Number.isInteger(source.tatoebaId) || source.tatoebaId <= 0) {
+      errors.push(`${where}: exampleSource.tatoebaId phải là số nguyên dương`);
+    }
+    if (!source.author?.trim()) errors.push(`${where}: exampleSource thiếu author`);
+    if (!(TATOEBA_LICENSES as readonly string[]).includes(source.license)) {
+      errors.push(`${where}: exampleSource.license phải là ${TATOEBA_LICENSES.join(' hoặc ')}`);
+    }
+    if (source.viFrom !== 'tatoeba' && source.viFrom !== 'ai') {
+      errors.push(`${where}: exampleSource.viFrom phải là tatoeba hoặc ai`);
     }
   }
   return errors;

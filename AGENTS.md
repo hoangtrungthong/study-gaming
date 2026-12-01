@@ -54,6 +54,8 @@ Chạy ở gốc repo, Node 22 + pnpm 11. Trên máy này Node mặc định là
 | Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest`                                                                                      |
 | Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)                                                                                         |
 | App Android      | `pnpm --filter @study/game build:app` (mode `capacitor` + `cap sync android`) · `app:android` · `app:icons` · `app:size <file.aab>` — [docs/mobile-app.md](docs/mobile-app.md) |
+| Nguồn mở         | `pnpm content-sources fetch` (tải vào `tools/content-sources/.cache/`) · `tag-levels`                                                                                          |
+| Đối chiếu        | `pnpm content-check` → `docs/content-review/<ngày>.md` (docs/content-authoring.md mục 10)                                                                                      |
 
 Không có lệnh nào khác được cấu hình. Đừng tự chạy lệnh dự án không khai báo.
 

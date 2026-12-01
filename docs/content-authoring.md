@@ -32,10 +32,20 @@ nét kana (`kana-strokes.json`, mục 9). Kiểu dữ liệu: `packages/content/
 | `example` + `exampleVi` | Đi cùng nhau | Câu ví dụ bằng ngôn ngữ đang học và bản dịch |
 | `explainVi` | Không | Giải thích ngắn, được đọc to — tối đa khoảng 15 giây đọc, câu đơn, dễ nghe |
 | `accept` | Không | Cách gõ khác cũng được chấp nhận (`thanks`, `wi-fi`, `こんにちわ`) |
+| `cefr` | Không | Tiếng Anh: cấp `A1`–`B2` theo CEFR-J 1.6, gắn bằng `pnpm content-sources tag-levels` (mục 10) |
+| `jlpt` | Không | Tiếng Nhật: cấp `N5`–`N3` theo danh sách Waller — ước lượng, không chính thức |
+| `itLevel` | Không | IT: `kids`, `school`, `intro`, `pro` (cấp tự đặt) |
+| `pos` | Không | Tiếng Anh: từ loại app dạy (đúng chữ cột `pos` của CEFR-J), để chọn cấp khi từ có nhiều từ loại; gắn theo nghĩa câu ví dụ đang dạy (spec `content-sources` CS-18) |
+| `exampleSource` | Khi `example` lấy từ Tatoeba | `tatoebaId`, `author`, `license` (`CC BY 2.0 FR` / `CC0`), `viFrom` (`tatoeba` / `ai`) để ghi công từng câu |
 
 ## 2. Quy tắc từng môn
 
 **Tiếng Anh** — đáp án là `term`, không phân biệt hoa thường, bỏ dấu câu.
+
+- **Chuẩn phát âm:** theo [Cambridge Dictionary](https://dictionary.cambridge.org/), **UK (British) mặc định**; người chơi
+  đổi được sang US (nhánh `feat/english-accent`). Người duyệt tra tay từng từ trên Cambridge để kiểm cách đọc. Nội dung
+  Cambridge có bản quyền: **không** chép IPA, âm thanh hay định nghĩa của Cambridge vào dữ liệu, không viết công cụ cào
+  (spec `content-sources` CS-21).
 
 **Tiếng Nhật**
 - Đáp án là `reading ?? term`, phải **chỉ gồm かな/カナ** (kiểm bởi `validateDeck`).
@@ -94,6 +104,8 @@ Mỗi đảo một file `packages/content/data/regions/<môn>.json`. Một vùng
 | Trường | Ý nghĩa |
 |---|---|
 | `id` vùng | Đúng dạng `<môn>-r<order>` |
+| `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
+| `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
 | `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
@@ -185,3 +197,41 @@ Thêm chữ kana mới:
 3. Thêm chữ vào `kana` của màn trong `regions/ja.json`; test kiểm chữ đó có dữ liệu nét.
 
 Ghi công KanjiVG hiện ở màn Cài đặt, mục "Nguồn dữ liệu"; giữ nguyên khi thêm chữ.
+
+## 10. Đối chiếu với nguồn mở (spec `content-sources`)
+
+Công cụ ở `tools/content-sources/` (Node 22 + tsx), chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI.
+Nguồn tải về nằm ở `tools/content-sources/.cache/` (không commit); `tools/content-sources/sources.lock.json` (commit) ghi URL,
+phiên bản / ngày tải, giấy phép, sha256 từng nguồn.
+
+| Nguồn | Dùng để | Giấy phép |
+|---|---|---|
+| CEFR-J Wordlist 1.6 (`tools/content-sources/data/cefrj-1.6.csv`, đổi tay một lần từ bảng tính, D-1) | Cấp `cefr` của từ tiếng Anh | Dùng được cả thương mại, ghi nguồn |
+| Danh sách JLPT của Jonathan Waller (bản lưu trữ archive.org) | Cấp `jlpt` (ước lượng, không chính thức) | CC BY |
+| JMdict, KANJIDIC2 (EDRDG) | Cách đọc, nghĩa tiếng Anh, âm Hán Việt (`vietnam`) | CC BY-SA 4.0 |
+| Unihan `kVietnamese` | Âm Hán Việt (kiểm chéo) | Unicode License v3 |
+| Unicode `emoji-test.txt` | Phiên bản Unicode của emoji | Unicode License v3 |
+| Tatoeba (vie, jpn + liên kết dịch) | Câu ví dụ (đợt 2) | CC BY 2.0 FR / CC0 |
+| NGSL 1.2 | Tần suất (tham khảo khi từ không có trong CEFR-J) | CC BY-SA 4.0 |
+| Wikipedia "Glossary of computer science" | Thuật ngữ IT có trong glossary | CC BY-SA 4.0 |
+| Chương trình GDPT 2018 môn Tin học (`tools/content-sources/data/gdpt-2018-informatics.csv`, chép tay từ PDF) | Thuật ngữ IT theo lớp (đợt 2) | Văn bản quy phạm pháp luật, không được bảo hộ quyền tác giả; không lấy SGK |
+
+Chỉ **đối chiếu** với nguồn BY-SA để sửa lỗi; không chép mục từ nguồn BY-SA vào `{en,ja,it}.json` (xem spec, CS-1).
+
+Quy trình khi thêm hoặc sửa từ:
+
+1. `pnpm content-sources fetch check` — tải nhóm nguồn dùng cho đối chiếu (khoảng 22 MB). Bỏ qua file đã có và đúng
+   sha256; file trên mạng đổi thì lệnh báo `changed` và thoát mã 1, chạy lại với `--update` để nhận bản mới. Nhóm khác:
+   `examples` (Tatoeba), `it`, `frequency`; không ghi nhóm = mọi nguồn.
+2. `pnpm content-sources tag-levels` — gắn `cefr` (en) / `jlpt` (ja) khi nguồn ghi **đúng một cấp**. Từ có nhiều cấp
+   hoặc không có trong nguồn được giữ nguyên và in ra để chủ sản phẩm chọn. Cần đủ ba trang từ vựng Waller N5, N4, N3.
+3. `pnpm content-check` — ghi `docs/content-review/<ngày>.md`: nghĩa lệch nghĩa tiếng Anh của nguồn, cách đọc lệch JMdict,
+   Hán Việt lệch KANJIDIC2 / Unihan, từ không có trong nguồn, cấp cần chọn, emoji mới hơn Unicode 12, câu dùng từ chưa dạy.
+   Bước 2 và 3 kiểm sha256 file trong cache với `sources.lock.json`, lệch thì dừng (chạy lại bước 1).
+   Đây là **danh sách nghi vấn** tính bằng heuristic, không phải danh sách lỗi; công cụ không tự sửa dữ liệu.
+4. Chủ sản phẩm duyệt báo cáo (CS-6, D-3): trả lời trong chat hoặc sửa thẳng JSON. Chỉ sửa dữ liệu theo kết quả đã duyệt,
+   rồi chạy lại bước 3 và `pnpm --filter @study/content test`.
+
+Mỗi bản phát hành chạy lại `pnpm content-sources fetch check --update` rồi `pnpm content-check` (JMdict / KANJIDIC2 cập nhật
+thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src/sources.ts` (chỉ nguồn dùng được thương mại), viết bộ
+đọc ở `src/parse/` kèm file mẫu nhỏ tự viết trong `fixtures/` (test không tải mạng).

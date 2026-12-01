@@ -69,7 +69,7 @@
 
 ## 6. Test
 
-- Vitest (jsdom) cho `apps/game`, Vitest (node) cho `packages/content`, `unittest` cho `tools/tts`, Playwright cho E2E.
+- Vitest (jsdom) cho `apps/game`, Vitest (node) cho `packages/content` và `tools/content-sources` (file mẫu nhỏ ở `fixtures/`, không tải mạng), `unittest` cho `tools/tts`, Playwright cho E2E.
 - Độ phủ: `pnpm -r test:coverage`; file bị đổi phải 100% dòng.
 - Tên test tiếng Việt, mô tả hành vi ("gõ đúng từ trên hạt mưa thì được điểm").
 - Test thứ tự đọc dùng `mock.invocationCallOrder` (xem `games.test.ts`).

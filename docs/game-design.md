@@ -560,7 +560,8 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Đăng nhập (Q-3, sửa 2026-11-18) | MVP: Google + email OTP. Số điện thoại làm sau MVP |
 | Gửi mã OTP (Q-27) | Email: Resend. Số điện thoại (sau MVP): Zalo ZNS |
 | Tên game (Q-2) | Giữ "Tomo và Quần đảo Tri Thức", tên dưới icon "Tomo" |
-| Nội dung bài học (Q-4) | AI soạn nháp, chủ sản phẩm duyệt; chưa bám CEFR / JLPT |
+| Nội dung bài học (Q-4, sửa 2026-11-19) | AI soạn nháp, chủ sản phẩm duyệt; **bám cấp từ nguồn mở**: tiếng Anh CEFR-J 1.6 (A1–B2), tiếng Nhật danh sách JLPT của Waller (N5–N3, ước lượng), IT cấp tự đặt; đối chiếu bằng `pnpm content-check` (spec `content-sources`, `docs/content-authoring.md` mục 10) |
+| Đối chiếu nội dung MVP (spec `content-sources` CS-18…CS-20, 2026-12-01) | Từ tiếng Anh nhiều từ loại: gắn `pos` theo nghĩa câu ví dụ để chọn cấp CEFR (pink: noun, A2); emoji 先生 là 👨‍🏫 (≤ Unicode 12); thuật ngữ chương trình GDPT 2018 môn Tin học chép tay vào CSV, không thêm thư viện |
 | Dung lượng offline (Q-9) | App đóng gói sẵn toàn bộ âm thanh của giọng mặc định; chuyển Play Asset Delivery khi AAB vượt khoảng 150 MB |
 | Dữ liệu offline trên máy | SQLite: app Android `@capacitor-community/sqlite`, web `sql.js` lưu vào IndexedDB (như bản offline của medicine-management) |
 | Tài khoản cho trẻ em (liên quan Q-5) | Tài khoản là của người lớn: qua cổng phụ huynh + ô xác nhận đồng ý (lưu `consent_version`); hỏi người có chuyên môn pháp lý (Nghị định 13/2023, Luật 91/2025/QH15) trước khi phát hành |
@@ -601,3 +602,5 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Các câu còn lại:
 4. **Q-7 Chấm phát âm (E2):** có đưa vào không, và từ giai đoạn nào?
 5. **Q-13 Phạm vi IT cho người đi làm:** có muốn một nhánh riêng cho kỹ sư cầu nối (BrSE) / dev làm việc với Nhật (thuật ngữ, email, họp bằng tiếng Nhật) không?
 6. **Q-14 Chơi cùng nhau:** có cần chế độ nhiều người (thi Mưa Chữ với bạn, lớp học) ngay từ MVP không, hay để giai đoạn 3?
+7. **Q-31 Đối chiếu nội dung MVP với nguồn mở (spec `content-sources` đợt 1):** duyệt báo cáo `docs/content-review/2026-12-01.md`
+   (việc 4 của `.kiro/specs/content-sources/tasks.md`). CS-Q1…Q3 và CS-Q1b đã chốt 2026-12-01 (mục 12.1).
