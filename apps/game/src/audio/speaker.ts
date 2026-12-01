@@ -1,5 +1,6 @@
 import { ref } from 'vue';
 import { speechKey, type SpeechLang, type SpeechSegment } from '@study/content';
+import type { EnglishAccent } from './accent';
 
 export interface VoiceInfo {
   id: string;
@@ -9,6 +10,8 @@ export interface VoiceInfo {
   label: string;
   /** Dòng ghi công bắt buộc (VOICEVOX:<tên>), nếu có. */
   credit?: string;
+  /** Giọng tiếng Anh: `uk` / `us` (`tools/tts/voices.json`); thiếu là chưa xếp loại, chỉ dùng khi không có giọng đúng accent. */
+  accent?: EnglishAccent;
   /** Bản app: file của giọng này nằm sẵn trong app (giọng mặc định, CC-7); không có thì là giọng tải thêm (CC-9). */
   bundled?: boolean;
 }
@@ -24,6 +27,8 @@ export interface SpeakerOptions {
   voices: Partial<Record<SpeechLang, string>>;
   /** Bỏ các dòng dịch tiếng Việt (khi người học tắt tiếng Việt). Lời hướng dẫn vẫn đọc. */
   skipTranslations: boolean;
+  /** Giọng tiếng Anh đang chọn; thiếu thì không lọc theo accent. */
+  englishAccent?: EnglishAccent;
 }
 
 export interface SpeakerBackend {
@@ -58,14 +63,21 @@ export interface Clip {
 export type ClipUrlResolver = (clip: Clip) => string | null | Promise<string | null>;
 
 /**
- * Tìm file âm thanh tạo sẵn cho một đoạn: ưu tiên giọng người dùng chọn,
- * sau đó giọng đầu tiên của ngôn ngữ đó có file.
+ * Tìm file âm thanh tạo sẵn cho một đoạn: ưu tiên giọng người dùng chọn, sau đó giọng đầu tiên của ngôn ngữ đó có file.
+ * Tiếng Anh có `englishAccent`: giọng đúng accent đứng trước (giọng người chọn chỉ đứng đầu khi cùng accent), rồi tới giọng
+ * tiếng Anh khác; không giọng nào có file thì trả null để đọc bằng giọng máy.
  */
-export function findClip(manifest: AudioManifest, segment: SpeechSegment, chosen?: string): Clip | null {
+export function findClip(
+  manifest: AudioManifest,
+  segment: SpeechSegment,
+  chosen?: string,
+  englishAccent?: EnglishAccent,
+): Clip | null {
   const key = speechKey(segment);
-  const candidates = manifest.voices.filter((v) => v.lang === segment.lang).map((v) => v.id);
-  const order = chosen ? [chosen, ...candidates.filter((id) => id !== chosen)] : candidates;
-  for (const id of order) {
+  const otherAccent = (v: VoiceInfo) => segment.lang === 'en' && !!englishAccent && v.accent !== englishAccent;
+  const rank = (v: VoiceInfo) => (otherAccent(v) ? 2 : 0) + (v.id === chosen ? 0 : 1);
+  const order = manifest.voices.filter((v) => v.lang === segment.lang).sort((a, b) => rank(a) - rank(b));
+  for (const { id } of order) {
     const path = manifest.clips[id]?.[key];
     if (path) return { path, voice: manifest.voices.find((v) => v.id === id) };
   }
@@ -73,8 +85,13 @@ export function findClip(manifest: AudioManifest, segment: SpeechSegment, chosen
 }
 
 /** Như `findClip`, chỉ trả đường dẫn. */
-export function resolveClip(manifest: AudioManifest, segment: SpeechSegment, chosen?: string): string | null {
-  return findClip(manifest, segment, chosen)?.path ?? null;
+export function resolveClip(
+  manifest: AudioManifest,
+  segment: SpeechSegment,
+  chosen?: string,
+  englishAccent?: EnglishAccent,
+): string | null {
+  return findClip(manifest, segment, chosen, englishAccent)?.path ?? null;
 }
 
 export class Speaker {
@@ -117,7 +134,7 @@ export class Speaker {
         if (run !== this.run) break;
         if (opts.skipTranslations && seg.translation) continue;
         onSegment?.(i);
-        const clip = findClip(this.getManifest(), seg, opts.voices[seg.lang]);
+        const clip = findClip(this.getManifest(), seg, opts.voices[seg.lang], opts.englishAccent);
         const resolved = clip ? this.clipUrl(clip) : null;
         const url = resolved instanceof Promise ? await resolved : resolved;
         // Đọc Cache Storage có thể chậm: lượt mới đã cắt thì không phát nữa
