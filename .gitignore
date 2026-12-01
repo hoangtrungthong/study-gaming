@@ -20,3 +20,12 @@ tools/tts/speech-list.json
 # Cache của hook impeccable
 .impeccable/hook.cache.json
 **/.impeccable/hook.cache.json
+
+# App Android (docs/mobile-app.md): khoá ký, cấu hình máy, dịch vụ Google không bao giờ vào git
+*.jks
+*.keystore
+local.properties
+google-services.json
+apps/game/android/app/build/
+apps/game/android/.gradle/
+apps/game/android/build/

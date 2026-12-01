@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { backAction, type AppScreen, type BackState } from './backButton';
+
+const state = (screen: AppScreen, extra: Partial<BackState> = {}): BackState => ({
+  screen,
+  dialogOpen: false,
+  inGame: false,
+  hasScreenBack: false,
+  ...extra,
+});
+
+describe('backAction (CC-11)', () => {
+  it('hộp thoại đang mở thì đóng hộp thoại trước, ở mọi màn', () => {
+    for (const screen of ['home', 'island', 'game', 'settings', 'picker', 'profileForm', 'intro'] as const) {
+      expect(backAction(state(screen, { dialogOpen: true, inGame: true }))).toEqual({ action: 'close-dialog' });
+    }
+  });
+
+  it('đang chơi thì tạm dừng và hỏi "Thoát ván này?"', () => {
+    expect(backAction(state('game', { inGame: true }))).toEqual({ action: 'confirm-quit-game' });
+  });
+
+  it('ván đã xong thì về đảo', () => {
+    expect(backAction(state('game'))).toEqual({ action: 'go', to: 'island' });
+  });
+
+  it('Đảo, Cài đặt về trang chủ', () => {
+    expect(backAction(state('island'))).toEqual({ action: 'go', to: 'home' });
+    expect(backAction(state('settings'))).toEqual({ action: 'go', to: 'home' });
+  });
+
+  it('trang chủ thoát app, không hỏi', () => {
+    expect(backAction(state('home'))).toEqual({ action: 'exit-app' });
+  });
+
+  it('màn hồ sơ / cảnh mở đầu: có nút quay lại thì làm như nút đó, không có thì thoát app', () => {
+    for (const screen of ['picker', 'profileForm', 'intro'] as const) {
+      expect(backAction(state(screen, { hasScreenBack: true }))).toEqual({ action: 'screen-back' });
+      expect(backAction(state(screen))).toEqual({ action: 'exit-app' });
+    }
+  });
+});

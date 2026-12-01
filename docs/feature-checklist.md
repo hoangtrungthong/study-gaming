@@ -75,7 +75,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Web PWA, chơi offline | ✅ | `apps/game/vite.config.ts`, `e2e/offline.spec.ts` |
 | Âm thanh offline trên Safari (Range) | ⚠️ | Đã làm (`runtimeCaching` + `offlineCache.ts`); chưa thử trên iPhone thật |
 | Thông báo có bản mới | ✅ | `apps/game/src/pwa.ts` |
-| App Android / iOS (Capacitor) | ⏳ MVP (Android), giai đoạn 2 (iOS) | |
+| App Android / iOS (Capacitor) | ⚠️ Android: code + project + CI xong, chưa build / thử trên máy thật, chưa lên Google Play; iOS giai đoạn 2 | `apps/game/capacitor.config.ts`, `apps/game/android/`, `src/native/`, `.github/workflows/android.yml`, [mobile-app.md](mobile-app.md) |
 | Quảng cáo 2 tầng công tắc, theo nhóm tuổi | ⏳ MVP | Đã chốt Q-11, Q-12 |
 | Gói bỏ quảng cáo (Google Play, chuyển khoản web) | ⏳ MVP | Đã chốt Q-16, Q-19, Q-20, Q-22, Q-24 |
 | Tài khoản: Google + email OTP (Resend) | ⏳ MVP | Đã chốt Q-3, Q-26, Q-27 |

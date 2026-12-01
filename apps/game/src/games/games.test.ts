@@ -308,6 +308,65 @@ describe('RainView', () => {
     expect(ctl.game.score).toBe(1);
   });
 
+  it('tiếng Anh với Gboard (soạn cả chữ Latin): chấm ngay khi gõ xong, kết thúc phiên soạn rồi mới xoá ô', async () => {
+    const w = await startGame(decks.en);
+    const ctl = scene.ctl!;
+    ctl.onEvents(ctl.game.tick(0.01));
+    const drop = ctl.game.drops[0]!;
+    const input = w.get('[data-testid="rain-input"]');
+    const el = input.element as HTMLInputElement;
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+    const blur = vi.spyOn(el, 'blur');
+    await input.trigger('compositionstart');
+    // Như trình duyệt: giá trị ô đổi và có sự kiện input khi đang soạn chữ (v-model của Vue bỏ qua lúc này)
+    el.value = drop.item.term;
+    el.dispatchEvent(new Event('input'));
+    await w.vm.$nextTick();
+    expect(ctl.game.score).toBe(1);
+    expect(blur).toHaveBeenCalled();
+    // Bộ gõ trả lại chữ cũ lúc kết thúc phiên soạn: không chấm lần nữa
+    await input.setValue(drop.item.term);
+    await input.trigger('compositionend');
+    expect(ctl.game.score).toBe(1);
+    // Bộ gõ để lại chữ cũ trong ô mà v-model không biết (giá trị `typed` đã rỗng): khung hình kế tiếp phải xoá thẳng ô
+    el.value = drop.item.term;
+    frames.shift()!(0);
+    await w.vm.$nextTick();
+    expect(el.value).toBe('');
+    expect(document.activeElement).toBe(el);
+    raf.mockRestore();
+    w.unmount();
+  });
+
+  it('trúng lúc đang soạn chữ mà ván đã xong trước khung hình kế tiếp: không focus lại ô gõ', async () => {
+    const w = await startGame(decks.en);
+    const ctl = scene.ctl!;
+    ctl.onEvents(ctl.game.tick(0.01));
+    const input = w.get('[data-testid="rain-input"]');
+    const el = input.element as HTMLInputElement;
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+    await input.trigger('compositionstart');
+    await input.setValue(ctl.game.drops[0]!.item.term);
+    ctl.onEvents([{ type: 'over', reason: 'time' }]);
+    await flushPromises();
+    const focus = vi.spyOn(el, 'focus');
+    frames.shift()!(0);
+    expect(focus).not.toHaveBeenCalled();
+    raf.mockRestore();
+    w.unmount();
+  });
+
+  it('App giữ trò (hỏi "Thoát ván này?" / chờ "Chơi tiếp") thì mưa đứng yên', async () => {
+    const { holdGame } = await import('./pause');
+    await startGame(decks.en);
+    expect(scene.ctl!.paused()).toBe(false);
+    holdGame(true);
+    expect(scene.ctl!.paused()).toBe(true);
+    holdGame(false);
+  });
+
   it('nhấn Enter khi gõ sai thì báo sai rồi tự bỏ báo', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const w = await startGame(decks.en);

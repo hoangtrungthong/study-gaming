@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+import { Capacitor } from '@capacitor/core';
 import { emptyCounters, hintCount, recordLevel } from '@study/content';
 import { SAVE_DELAY_MS, useDatabase, type Db } from '../db';
 import { migrate } from '../db/schema';
@@ -207,6 +208,20 @@ describe('mở app', () => {
     await start({ db, channel: hub.open(), openSavedFile: opened });
     await flushProgress();
     expect(opened).toHaveBeenCalledOnce();
+  });
+
+  it('bản app: SQLite gốc là file duy nhất trên máy, lưu không đọc file của tab khác (IndexedDB)', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const idb = vi.fn();
+    vi.stubGlobal('indexedDB', { open: idb });
+    const { db } = await start({ openSavedFile: undefined });
+    await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await flushProgress();
+    expect(progress.unsaved).toBe(false);
+    expect(await db.all('SELECT profile_id FROM progress')).toHaveLength(1);
+    expect(idb).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('mở lỗi thì đóng kênh và báo lỗi', async () => {

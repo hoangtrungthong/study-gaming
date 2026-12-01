@@ -1,14 +1,48 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
+import { pickBundledVoices } from './src/audio/bundle.ts';
 
-export default defineConfig({
+/**
+ * Bản app (mode `capacitor`, CC-7): `dist/audio` chỉ giữ giọng mặc định của mỗi ngôn ngữ, manifest ghi `bundled: true`;
+ * giọng còn lại tải thêm khi có mạng (CC-9). Luật chọn giọng ở `pickBundledVoices` (có unit test).
+ */
+function bundleAudio(): Plugin {
+  let outDir = '';
+  return {
+    name: 'tomo-bundle-audio',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const file = join(outDir, 'audio', 'manifest.json');
+      if (!existsSync(file)) return;
+      const { manifest, dropped } = pickBundledVoices(JSON.parse(readFileSync(file, 'utf8')));
+      for (const id of dropped) rmSync(join(outDir, 'audio', id), { recursive: true, force: true });
+      writeFileSync(
+        file,
+        `${JSON.stringify(manifest, null, 2)}
+`,
+        'utf8',
+      );
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
   server: process.env.VITE_USE_POLLING ? { watch: { usePolling: true, interval: 300 } } : {},
   plugins: [
     vue(),
+    // Bản app không có service worker (design §2.1): mọi file đã nằm trong app; cập nhật qua Google Play (CC-12).
+    // `disable` vẫn cung cấp module ảo `virtual:pwa-register` (hàm rỗng) nên main.ts không vỡ.
+    ...(mode === 'capacitor' ? [bundleAudio()] : []),
     VitePWA({
+      disable: mode === 'capacitor',
       // Hỏi trước khi cập nhật (src/pwa.ts): không tự tải lại giữa ván chơi.
       registerType: 'prompt',
       injectRegister: false,
@@ -48,10 +82,10 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     coverage: {
       include: ['src/**/*.{ts,vue}'],
       exclude: ['src/**/*.test.ts', 'src/env.d.ts'],
     },
   },
-});
+}));
