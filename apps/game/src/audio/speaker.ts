@@ -1,4 +1,5 @@
 import { speechKey, type SpeechLang, type SpeechSegment } from '@study/content';
+import type { EnglishAccent } from './accent';
 
 export interface VoiceInfo {
   id: string;
@@ -8,6 +9,8 @@ export interface VoiceInfo {
   label: string;
   /** Dòng ghi công bắt buộc (VOICEVOX:<tên>), nếu có. */
   credit?: string;
+  /** Giọng tiếng Anh: `uk` / `us` (`tools/tts/voices.json`); thiếu là chưa xếp loại, chỉ dùng khi không có giọng đúng accent. */
+  accent?: EnglishAccent;
 }
 
 export interface AudioManifest {
@@ -21,6 +24,8 @@ export interface SpeakerOptions {
   voices: Partial<Record<SpeechLang, string>>;
   /** Bỏ các dòng dịch tiếng Việt (khi người học tắt tiếng Việt). Lời hướng dẫn vẫn đọc. */
   skipTranslations: boolean;
+  /** Giọng tiếng Anh đang chọn; thiếu thì không lọc theo accent. */
+  englishAccent?: EnglishAccent;
 }
 
 export interface SpeakerBackend {
@@ -42,14 +47,21 @@ export interface SayOptions {
 export const emptyManifest = (): AudioManifest => ({ voices: [], clips: {} });
 
 /**
- * Tìm file âm thanh tạo sẵn cho một đoạn: ưu tiên giọng người dùng chọn,
- * sau đó giọng đầu tiên của ngôn ngữ đó có file.
+ * Tìm file âm thanh tạo sẵn cho một đoạn: ưu tiên giọng người dùng chọn, sau đó giọng đầu tiên của ngôn ngữ đó có file.
+ * Tiếng Anh có `englishAccent`: giọng đúng accent đứng trước (giọng người chọn chỉ đứng đầu khi cùng accent), rồi tới giọng
+ * tiếng Anh khác; không giọng nào có file thì trả null để đọc bằng giọng máy.
  */
-export function resolveClip(manifest: AudioManifest, segment: SpeechSegment, chosen?: string): string | null {
+export function resolveClip(
+  manifest: AudioManifest,
+  segment: SpeechSegment,
+  chosen?: string,
+  englishAccent?: EnglishAccent,
+): string | null {
   const key = speechKey(segment);
-  const candidates = manifest.voices.filter((v) => v.lang === segment.lang).map((v) => v.id);
-  const order = chosen ? [chosen, ...candidates.filter((id) => id !== chosen)] : candidates;
-  for (const id of order) {
+  const otherAccent = (v: VoiceInfo) => segment.lang === 'en' && !!englishAccent && v.accent !== englishAccent;
+  const rank = (v: VoiceInfo) => (otherAccent(v) ? 2 : 0) + (v.id === chosen ? 0 : 1);
+  const order = manifest.voices.filter((v) => v.lang === segment.lang).sort((a, b) => rank(a) - rank(b));
+  for (const { id } of order) {
     const path = manifest.clips[id]?.[key];
     if (path) return path;
   }
@@ -90,7 +102,7 @@ export class Speaker {
       if (run !== this.run) break;
       if (opts.skipTranslations && seg.translation) continue;
       onSegment?.(i);
-      const clip = resolveClip(this.getManifest(), seg, opts.voices[seg.lang]);
+      const clip = resolveClip(this.getManifest(), seg, opts.voices[seg.lang], opts.englishAccent);
       const played = clip ? await this.backend.playFile(this.baseUrl + clip, opts.rate) : false;
       // File hỏng hoặc trình duyệt không phát được: đọc bằng giọng của máy.
       if (!played && run === this.run) await this.backend.speakSystem(seg, opts.rate, localOnly);

@@ -1,5 +1,5 @@
 {
-  "_comment": "Giọng dùng để tạo sẵn âm thanh. enabled=false thì bỏ qua. Mỗi ngôn ngữ nên có 1 giọng mặc định (đứng đầu) và 1–2 giọng thêm. Giọng VOICEVOX: kiểm điều khoản của từng nhân vật trước khi bật, ghi 'credit' đúng tên.",
+  "_comment": "Giọng dùng để tạo sẵn âm thanh. enabled=false thì bỏ qua. Mỗi ngôn ngữ nên có 1 giọng mặc định (đứng đầu) và 1–2 giọng thêm. Giọng VOICEVOX: kiểm điều khoản của từng nhân vật trước khi bật, ghi 'credit' đúng tên. Giọng tiếng Anh ghi 'accent': 'uk' (Anh) hoặc 'us' (Mỹ) để game chọn theo cài đặt; VieNeu tiếng Anh chưa xếp loại (chỉ dự phòng, xem lại sau Q-17).",
   "voices": [
     {
       "id": "vi-vieneu-1",
@@ -24,6 +24,17 @@
       "label": "English (Kokoro, Heart)",
       "voice": "af_heart",
       "langCode": "a",
+      "accent": "us",
+      "enabled": true
+    },
+    {
+      "id": "en-kokoro-emma",
+      "lang": "en",
+      "engine": "kokoro",
+      "label": "English UK (Kokoro, Emma)",
+      "voice": "bf_emma",
+      "langCode": "b",
+      "accent": "uk",
       "enabled": true
     },
     {

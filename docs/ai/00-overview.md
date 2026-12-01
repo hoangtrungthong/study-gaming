@@ -104,7 +104,7 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
 ## 7. Cài đặt người chơi
 
-`apps/game/src/settings.ts`: cài đặt của **hồ sơ đang chơi** (nhóm tuổi, tự đọc, tốc độ 0.75–1.5, hiện tiếng Việt, giọng),
+`apps/game/src/settings.ts`: cài đặt của **hồ sơ đang chơi** (nhóm tuổi, tự đọc, tốc độ 0.75–1.5, hiện tiếng Việt, giọng, giọng tiếng Anh Anh / Mỹ `englishAccent`),
 lưu trong gói tiến độ của hồ sơ (SQLite, `src/progress/store.ts`). Khoá cũ `tomo.settings.v1` được chép vào hồ sơ đầu một
 lần rồi xoá. Tốc độ mặc định theo nhóm: `DEFAULT_RATE`. Nhóm tuổi chỉ một nguồn: `profile.ageGroup`.
 

@@ -10,6 +10,7 @@ import {
   regionTitleSegments,
   sentenceSegments,
   speechKey,
+  voiceSamples,
 } from './speech';
 
 const ja = sentenceDecks.ja!.sentences;
@@ -75,6 +76,7 @@ describe('câu đọc của bản đồ và cảnh mở đầu (mvp-progress)', 
     expect(keys).toContain('vi|Khởi đầu');
     expect(keys).not.toContain(`vi|${TIERS.ja[0]}`);
     for (const s of introGreetings) expect(keys).toContain(speechKey(s));
+    for (const s of Object.values(voiceSamples)) expect(keys).toContain(speechKey(s));
     expect(keys).toContain(`vi|${phrases.saveQuota}`);
     expect(new Set(keys).size).toBe(keys.length);
   });

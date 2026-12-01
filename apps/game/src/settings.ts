@@ -1,5 +1,6 @@
 import { reactive } from 'vue';
 import type { AgeGroup, SpeechLang } from '@study/content';
+import { DEFAULT_ENGLISH_ACCENT, isEnglishAccent, type EnglishAccent } from './audio/accent';
 
 export interface Settings {
   ageGroup: AgeGroup;
@@ -11,6 +12,8 @@ export interface Settings {
   showVietnamese: boolean;
   /** Giọng chọn cho từng ngôn ngữ; rỗng là giọng mặc định. */
   voices: Partial<Record<SpeechLang, string>>;
+  /** Giọng tiếng Anh: Anh (mặc định) hoặc Mỹ. Chọn giọng tạo sẵn và giọng máy dự phòng theo trường này. */
+  englishAccent: EnglishAccent;
 }
 
 export const DEFAULT_RATE: Record<AgeGroup, number> = { mam: 0.8, choi: 1, cay: 1 };
@@ -19,12 +22,20 @@ const AGE_GROUPS: readonly AgeGroup[] = ['mam', 'choi', 'cay'];
 const SPEECH_LANGS: readonly SpeechLang[] = ['vi', 'en', 'ja'];
 
 export function defaultSettings(): Settings {
-  return { ageGroup: 'choi', autoRead: true, rate: 1, showVietnamese: true, voices: {} };
+  return {
+    ageGroup: 'choi',
+    autoRead: true,
+    rate: 1,
+    showVietnamese: true,
+    voices: {},
+    englishAccent: DEFAULT_ENGLISH_ACCENT,
+  };
 }
 
 /**
  * Đọc cài đặt từ dữ liệu đã lưu (gói tiến độ hoặc khoá `localStorage` cũ): trường thiếu / sai kiểu lấy mặc định, tốc độ
- * giới hạn 0,75–1,5, bỏ trường lạ. Thứ tự khoá cố định để so sánh bằng JSON được.
+ * giới hạn 0,75–1,5, bỏ trường lạ; cài đặt cũ chưa có `englishAccent` thì lấy giọng Anh (UK). Thứ tự khoá cố định để so
+ * sánh bằng JSON được.
  */
 export function parseSettings(raw: unknown): Settings {
   const base = defaultSettings();
@@ -43,6 +54,7 @@ export function parseSettings(raw: unknown): Settings {
     rate: Math.min(1.5, Math.max(0.75, Number(value.rate) || 1)),
     showVietnamese: typeof value.showVietnamese === 'boolean' ? value.showVietnamese : base.showVietnamese,
     voices,
+    englishAccent: isEnglishAccent(value.englishAccent) ? value.englishAccent : base.englishAccent,
   };
 }
 

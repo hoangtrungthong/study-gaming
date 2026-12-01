@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { settings } from '../settings';
 import { loadManifest, manifest, speaker } from './index';
 import { emptyManifest } from './speaker';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  settings.englishAccent = 'uk';
   manifest.value = emptyManifest();
 });
 
@@ -61,5 +63,21 @@ describe('audio/index', () => {
     };
     await speaker.say([{ lang: 'vi', text: 'xin chào' }]);
     expect(played).toEqual(['/audio/v/1.ogg']);
+
+    // Tiếng Anh theo giọng Anh / Mỹ trong cài đặt: file của giọng đúng accent; không có file thì giọng máy theo accent.
+    manifest.value = {
+      voices: [
+        { id: 'us', lang: 'en', engine: 'kokoro', label: 'US', accent: 'us' },
+        { id: 'uk', lang: 'en', engine: 'kokoro', label: 'UK', accent: 'uk' },
+      ],
+      clips: { us: { 'en|cat': 'audio/us/1.m4a' }, uk: { 'en|cat': 'audio/uk/1.m4a' } },
+    };
+    settings.englishAccent = 'uk';
+    await speaker.say([{ lang: 'en', text: 'cat' }]);
+    settings.englishAccent = 'us';
+    await speaker.say([{ lang: 'en', text: 'cat' }]);
+    expect(played.slice(1)).toEqual(['/audio/uk/1.m4a', '/audio/us/1.m4a']);
+    await speaker.say([{ lang: 'en', text: 'dog' }]);
+    expect(played).toHaveLength(3);
   });
 });

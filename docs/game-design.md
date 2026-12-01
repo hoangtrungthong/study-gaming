@@ -340,7 +340,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 |---|---|---|
 | Giải thích tiếng Việt (kể cả từ tiếng Anh/IT xen trong câu tiếng Việt, ví dụ "`Loop` là vòng lặp") | VieNeu-TTS | Đã chốt |
 | Từ, câu, hội thoại tiếng Nhật | VOICEVOX | Đã chốt |
-| Từ, câu, hội thoại **tiếng Anh dùng để học** | VieNeu-TTS **hoặc** một bộ đọc giọng bản xứ | Chờ chốt (Q-17, xem đánh giá bên dưới) |
+| Từ, câu, hội thoại **tiếng Anh dùng để học** | VieNeu-TTS **hoặc** một bộ đọc giọng bản xứ | Chờ chốt (Q-17, xem đánh giá bên dưới). Giọng Anh (UK, mặc định) / Mỹ (US) chọn trong Cài đặt — spec `english-accent` |
 
 #### Đánh giá: dùng VieNeu-TTS cho tiếng Anh có ổn không?
 
@@ -584,6 +584,7 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Lối vào tạm (CC-25) | Màn đảo liệt kê các trò, mỗi trò chơi nội dung cả đảo, cho tới khi có bản đồ màn ở `mvp-progress` |
 | Chơi tự do (mvp-progress CC-22, 2026-11-19) | Giữ nút "Chơi tự do" trên màn đảo cạnh bản đồ: chơi với từ của các màn đã mở, không ghi sao màn, vẫn tính ngày học |
 | Tầng trên bản đồ (mvp-progress CC-23, 2026-11-19) | Hàng nút tầng (A1, N5…) ở đầu màn đảo, mặc định tầng đang học; tầng sau mở khi xong tầng trước |
+| Giọng tiếng Anh Anh / Mỹ (spec `english-accent`, 2026-12-01) | Mặc định giọng Anh (UK), đổi sang Mỹ (US) trong Cài đặt; chuẩn phát âm tham chiếu Cambridge Dictionary. Giọng Kokoro UK ứng viên `bf_emma`; VieNeu tiếng Anh không gắn accent, chỉ dự phòng (xếp lại sau Q-17); mọi nhóm tuổi kể cả Mầm thấy tuỳ chọn, không cần cổng phụ huynh; giọng máy dự phòng ưu tiên giọng chạy trên máy trước đúng accent |
 | Nguồn nội dung (spec `content-sources`, 2026-11-19) | Lấy từ vựng theo cấp từ nguồn mở có giấy phép thương mại (CEFR-J A1–B2, JLPT N5–N3, Tatoeba, JMdict…, IT 4 cấp); AI soạn tiếng Việt, chủ sản phẩm duyệt cả tầng |
 
 ### 12.2. Còn chờ trả lời
