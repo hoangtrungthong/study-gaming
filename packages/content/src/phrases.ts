@@ -104,6 +104,9 @@ export const phrases = {
   adGrantFailed: 'Ôi, Tomo chưa cộng được quà. Lần sau bạn xem lại nhé, lượt hôm nay vẫn còn.',
   adRewardRevive: 'Thêm một chậu hoa rồi. Chơi tiếp nào!',
   adRewardHint: 'Bạn có thêm ba Đèn Pin rồi!',
+  // Nút Back của Android giữa ván (CC-11) và quay lại sau khi app / tab bị ẩn giữa ván (mvp-android, design §5)
+  quitAsk: 'Thoát ván này?',
+  resumeAsk: 'Trò chơi đang dừng. Bấm Chơi tiếp khi bạn sẵn sàng nhé.',
   // Tên nút đọc cho nhóm Mầm khi bấm (Yêu cầu 11.2); cũng là chữ hiện trên nút.
   buttonNext: 'Tiếp',
   buttonDone: 'Xong',
@@ -116,6 +119,9 @@ export const phrases = {
   buttonPlay: 'Chơi',
   buttonSwitchProfile: 'Đổi hồ sơ',
   buttonSettings: 'Cài đặt',
+  buttonStay: 'Ở lại',
+  buttonQuit: 'Thoát',
+  buttonResume: 'Chơi tiếp',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
 } as const;

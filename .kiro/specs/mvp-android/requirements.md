@@ -87,6 +87,13 @@ và lý do giữ lại để biết vì sao). Điểm nào gắn nhãn **Còn m�
 - ~~**Chốt thêm 2026-11-18 — Lưu tiến độ trên Android bằng `@capacitor/preferences`** (`mvp-open-questions.md` mục 6.2) qua lớp `KeyValueStore`; web vẫn dùng `localStorage`. Lần đầu mở bản app có Preferences thì chép dữ liệu cũ từ `localStorage` sang.~~ (đã thay, xem dòng dưới)
 - **Chốt thêm 2026-11-18 (thay cho dòng `@capacitor/preferences` ở trên) — Dữ liệu offline trên máy dùng SQLite**, theo mẫu bản offline của medicine-management (`frontend/src/offline/db/`): một lớp `Db` chung; app Android dùng `@capacitor-community/sqlite` (bản 8.x, hợp Capacitor 8); trình duyệt dùng `sql.js` (WASM) và lưu cả file DB vào IndexedDB (gom ghi sau một khoảng trễ ngắn); test dùng `sql.js` trong bộ nhớ. Có bảng `schema_version` + hàm `migrate()` chạy khi mở DB. Lần đầu mở bản có SQLite thì chép dữ liệu cũ (`localStorage`: cài đặt, tiến độ nếu có) vào DB. `ProgressDocV1` vẫn là gói dữ liệu khi đồng bộ với máy chủ (đọc ra từ / ghi vào SQLite). File `.wasm` của sql.js phải nằm trong precache để chơi offline.
 
+- **CC-21 Nút Back ở màn hồ sơ và cảnh mở đầu — Đã chốt 2026-12-01 theo đề xuất:** các màn này (do `mvp-progress` thêm sau
+  CC-11) làm như nút quay lại / huỷ của chính màn (chọn hồ sơ mở từ trang chủ → trang chủ, sửa hồ sơ → huỷ, cảnh mở đầu xem
+  lại từ Cài đặt → Cài đặt); màn không có nút (tạo hồ sơ lần đầu, chọn hồ sơ lúc mở app, cảnh mở đầu lần đầu) thì thoát app
+  như trang chủ (`apps/game/src/native/backButton.ts`).
+- **CC-22 Link ra ngoài app ở Cài đặt — Đã chốt 2026-12-01 theo đề xuất:** link KanjiVG, CC BY-SA… chỉ mở (trình duyệt) sau
+  cổng phụ huynh (`ParentGate.vue`), theo chính sách Gia đình của Google Play (`apps/game/src/views/SettingsView.vue`).
+
 - **CC-1 Mã app (`appId` / `applicationId`)** — không đổi được sau khi đăng lên Google Play.
   **Đề xuất:** `com.trungthong.tomo`. Lý do: cùng tiền tố với app anh em (`com.trungthong.pharmacy`), ngắn, không gắn với tên
   game tạm (Q-2 chưa chốt nên tránh đưa tên dài vào mã). Nếu có tên miền riêng cho game thì dùng tên miền đảo ngược.

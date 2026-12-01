@@ -1,3 +1,4 @@
+import { isNativeApp } from '../platform';
 import { migrate } from './schema';
 import type { Db } from './types';
 
@@ -11,6 +12,8 @@ export interface FileStore {
 }
 
 const IDB_NAME = 'tomo';
+/** Tên DB SQLite gốc của app Android (@capacitor-community/sqlite lưu thành `tomo-progressSQLite.db`). */
+export const NATIVE_DB_NAME = 'tomo-progress';
 const IDB_STORE = 'files';
 const DB_FILE = 'progress.sqlite';
 
@@ -137,9 +140,14 @@ let engine: Promise<string> | null = null;
 /**
  * Tải sql.js và file .wasm (~690 KB; lần mở đầu qua mạng, sau đó từ precache), không đụng IndexedDB; trả URL của .wasm.
  * `main.ts` chờ bước này trước khi tính giờ mở kho (`initProgressWithin`): mạng chậm không được tính là kho treo.
+ * Bản app không dùng sql.js: chỉ nạp driver SQLite gốc (nằm trong app), trả chuỗi rỗng.
  */
 export function loadDbEngine(): Promise<string> {
   return (engine ??= (async () => {
+    if (isNativeApp()) {
+      await import('./capacitor');
+      return '';
+    }
     // .wasm đóng gói thành tài nguyên của Vite, nằm trong precache (vite.config.ts) để mở được khi không có mạng
     const { default: wasmUrl } = await import('sql.js/dist/sql-wasm.wasm?url');
     const { loadSqlJs } = await import('./sqljs');
@@ -149,10 +157,14 @@ export function loadDbEngine(): Promise<string> {
 }
 
 /**
- * Chọn driver theo nền tảng. Hiện chỉ có trình duyệt (sql.js + IndexedDB);
- * spec mvp-android thêm nhánh @capacitor-community/sqlite cho app Android ở đây.
+ * Chọn driver theo nền tảng: app Android dùng SQLite gốc (@capacitor-community/sqlite, mỗi câu ghi chốt ngay nên
+ * `flushDatabase` không có gì để làm); trình duyệt dùng sql.js + IndexedDB.
  */
 async function openPlatformDb(): Promise<Db> {
+  if (isNativeApp()) {
+    const { openCapacitorSqlite } = await import('./capacitor');
+    return openCapacitorSqlite(NATIVE_DB_NAME);
+  }
   const wasmUrl = await loadDbEngine();
   browser = await openBrowserDb({ store: deviceFileStore(), wasmUrl });
   return browser.db;
@@ -170,7 +182,7 @@ export function database(): Promise<Db> {
   }));
 }
 
-/** Lưu ngay file DB (trình duyệt); không có gì chờ lưu thì xong luôn */
+/** Lưu ngay file DB (trình duyệt); không có gì chờ lưu (hoặc bản app: SQLite gốc đã ghi xong) thì xong luôn */
 export function flushDatabase(): Promise<void> {
   return browser?.flush() ?? Promise.resolve();
 }
@@ -180,4 +192,5 @@ export function useDatabase(db: Db | null): void {
   opening = db ? Promise.resolve(db) : null;
   browser = null;
   deviceStore = null;
+  engine = null;
 }

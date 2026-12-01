@@ -10,6 +10,7 @@ import { settings } from '../settings';
 import { adActivity, currentAdScreen } from './activity';
 import { createRemoteConfig, type RemoteConfig } from './remoteConfig';
 import { loadProvider } from './providers';
+import { appPlatform } from '../platform';
 import { rewards } from './rewards';
 import { safeLocalStorage } from './storage';
 import {
@@ -330,11 +331,15 @@ export function createAdService(deps: AdServiceDeps) {
 
 export type AdService = ReturnType<typeof createAdService>;
 
-/** Nền tảng đang chạy: app Capacitor (mvp-android) đặt `window.Capacitor`; không có thì là web. */
+/** Nền tảng đang chạy, qua `platform.ts` (mọi nhánh "app hay web" đi qua đó, mvp-android design §1). */
 export function detectPlatform(): Platform {
-  const cap = (globalThis as { Capacitor?: { getPlatform?: () => string } }).Capacitor;
-  const name = cap?.getPlatform?.();
-  return name === 'android' || name === 'ios' ? name : 'web';
+  // Chỉ bản E2E (`ADS_PROVIDER=fake`, không phát hành được): giả "app" để thử luật quảng cáo của app trên trình duyệt; giả
+  // `window.Capacitor` thì `@capacitor/core` chuyển DB / nút Back sang plugin native và app không chạy.
+  if (__ADS_FAKE__) {
+    const forced = (globalThis as { __adsFakePlatform?: unknown }).__adsFakePlatform;
+    if (forced === 'android' || forced === 'ios') return forced;
+  }
+  return appPlatform();
 }
 
 const storage = safeLocalStorage();

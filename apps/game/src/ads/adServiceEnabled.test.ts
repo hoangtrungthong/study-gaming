@@ -6,6 +6,7 @@ import { defaultConfig } from './remoteConfig';
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.doUnmock('../platform');
   vi.resetModules();
   document.body.innerHTML = '';
 });
@@ -14,7 +15,7 @@ describe('adService bật quảng cáo', () => {
   it('đọc cấu hình từ địa chỉ build, nhóm tuổi của hồ sơ; xem xong quảng cáo thì cộng thưởng', async () => {
     vi.stubGlobal('__ADS_ENABLED__', true);
     vi.stubGlobal('__ADS_FAKE__', true);
-    vi.stubGlobal('Capacitor', { getPlatform: () => 'android' });
+    vi.doMock('../platform', () => ({ isNativeApp: () => true, appPlatform: () => 'android' }));
     vi.stubEnv('VITE_ADS_CONFIG_URL', 'https://game.example/ads-config.json');
     const fetch = vi.fn(async () => new Response(JSON.stringify(defaultConfig())));
     vi.stubGlobal('fetch', fetch);

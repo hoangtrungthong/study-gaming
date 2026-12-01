@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { Capacitor } from '@capacitor/core';
 import {
   database,
   deviceFileStore,
@@ -10,6 +11,16 @@ import {
   type FileStore,
 } from './index';
 import { openSqlJs } from './sqljs';
+
+// Driver SQLite gốc của app (có test riêng ở capacitor.test.ts): ở đây thay bằng sql.js trong bộ nhớ
+const native = vi.hoisted(() => ({ names: [] as string[] }));
+vi.mock('./capacitor', () => ({
+  openCapacitorSqlite: async (name: string) => {
+    native.names.push(name);
+    const { openSqlJs: open } = await import('./sqljs');
+    return open();
+  },
+}));
 
 type Handler = (() => void) | null;
 interface FakeRequest {
@@ -297,6 +308,20 @@ describe('database', () => {
     fake.state.commit = 'quota';
     await db.run("INSERT INTO progress VALUES ('p1', '{}', 't')");
     await expect(flushDatabase()).rejects.toMatchObject({ name: 'QuotaExceededError' });
+  });
+
+  it('bản app: mở SQLite gốc của máy (không IndexedDB, không sql.js), đã chuyển phiên bản; flush không làm gì', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const idb = vi.fn();
+    vi.stubGlobal('indexedDB', { open: idb });
+    expect(await loadDbEngine()).toBe('');
+    const db = await database();
+    expect(native.names).toEqual(['tomo-progress']);
+    expect(await db.get('SELECT version FROM schema_version')).toEqual({ version: 1 });
+    await db.run("INSERT INTO progress VALUES ('p1', '{}', 't')");
+    await flushDatabase();
+    expect(idb).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it('test gắn DB riêng thì database() trả DB đó, flushDatabase không làm gì', async () => {

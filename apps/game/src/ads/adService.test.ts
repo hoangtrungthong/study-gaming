@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
+import { Capacitor } from '@capacitor/core';
 import type { AgeGroup } from '@study/content';
 import { pushAdScreen, adActivity, resetAdActivity } from './activity';
 import { COUNTERS_KEY, adService, createAdService, detectPlatform, type AdServiceDeps } from './adService';
@@ -110,6 +111,8 @@ afterEach(() => {
   warn.mockRestore();
   document.body.innerHTML = '';
   vi.unstubAllGlobals();
+  vi.mocked(Capacitor.isNativePlatform).mockRestore?.();
+  vi.mocked(Capacitor.getPlatform).mockRestore?.();
 });
 
 describe('tầng 1 tắt', () => {
@@ -486,15 +489,22 @@ describe('toàn màn hình và khối trong trang (Cây)', () => {
 });
 
 describe('detectPlatform', () => {
-  it('app Capacitor báo android / ios; không có thì web', () => {
+  it('lấy nền tảng từ platform.ts', () => {
     expect(detectPlatform()).toBe('web');
-    vi.stubGlobal('Capacitor', { getPlatform: () => 'android' });
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
     expect(detectPlatform()).toBe('android');
-    vi.stubGlobal('Capacitor', { getPlatform: () => 'ios' });
-    expect(detectPlatform()).toBe('ios');
-    vi.stubGlobal('Capacitor', { getPlatform: () => 'electron' });
+  });
+
+  it('bản E2E (fake) được giả app qua window.__adsFakePlatform; bản thường bỏ qua', () => {
+    vi.stubGlobal('__adsFakePlatform', 'ios');
+    vi.stubGlobal('__ADS_FAKE__', false);
     expect(detectPlatform()).toBe('web');
-    vi.stubGlobal('Capacitor', {});
+    vi.stubGlobal('__ADS_FAKE__', true);
+    expect(detectPlatform()).toBe('ios');
+    vi.stubGlobal('__adsFakePlatform', 'android');
+    expect(detectPlatform()).toBe('android');
+    vi.stubGlobal('__adsFakePlatform', 'electron');
     expect(detectPlatform()).toBe('web');
   });
 });

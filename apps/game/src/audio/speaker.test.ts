@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SpeechSegment } from '@study/content';
 import {
   emptyManifest,
+  findClip,
   resolveClip,
   Speaker,
   type AudioManifest,
@@ -35,6 +36,15 @@ describe('resolveClip', () => {
   it('không có file thì trả null', () => {
     expect(resolveClip(manifest, { lang: 'en', text: 'hello' })).toBeNull();
     expect(resolveClip(emptyManifest(), { lang: 'vi', text: 'xin chào' })).toBeNull();
+  });
+});
+
+describe('findClip', () => {
+  it('trả kèm giọng của file để biết giọng nằm sẵn trong app hay tải thêm', () => {
+    expect(findClip(manifest, { lang: 'ja', text: 'ねこ' })).toEqual({
+      path: 'audio/ja-z/1.ogg',
+      voice: manifest.voices[2],
+    });
   });
 });
 
@@ -239,5 +249,60 @@ describe('Speaker', () => {
     });
     await expect(speaker.say([{ lang: 'vi', text: 'xin chào' }])).rejects.toThrow('hỏng');
     expect(speaker.speaking.value).toBe(false);
+  });
+});
+
+describe('Speaker với URL clip giải riêng (bản app)', () => {
+  const opts = (): SpeakerOptions => ({ rate: 1, voices: {}, skipTranslations: false });
+  const seg = { lang: 'vi', text: 'xin chào' } as const;
+
+  it('phát URL đã giải, thu hồi URL blob sau khi phát', async () => {
+    const backend = fakeBackend();
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      opts,
+      '/',
+      async () => 'blob:tomo-1',
+    );
+    await speaker.say([seg]);
+    expect(backend.played).toEqual(['file:blob:tomo-1']);
+    expect(revoke).toHaveBeenCalledWith('blob:tomo-1');
+    revoke.mockRestore();
+  });
+
+  it('file chưa có trên máy (giọng tải thêm chưa tải): dùng giọng của máy', async () => {
+    const backend = fakeBackend();
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      opts,
+      '/',
+      async () => null,
+    );
+    await speaker.say([seg]);
+    expect(backend.played).toEqual(['tts:vi:xin chào']);
+  });
+
+  it('lượt mới cắt ngang trong lúc giải URL: không phát file cũ, vẫn thu hồi URL blob', async () => {
+    const backend = fakeBackend();
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    let resolve: (url: string) => void = () => {};
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      opts,
+      '/',
+      () => new Promise((r) => (resolve = r)),
+    );
+    const first = speaker.say([seg]);
+    await Promise.resolve();
+    speaker.stop();
+    resolve('blob:cu');
+    await first;
+    expect(backend.played).toEqual([]);
+    expect(revoke).toHaveBeenCalledWith('blob:cu');
+    revoke.mockRestore();
   });
 });

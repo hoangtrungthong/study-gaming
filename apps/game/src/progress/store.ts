@@ -11,6 +11,7 @@ import {
   type LevelRecordInput,
   type Subject,
 } from '@study/content';
+import { isNativeApp } from '../platform';
 import { SAVE_DELAY_MS, database, flushDatabase, loadDbEngine, type Db, type SqlValue } from '../db';
 import { defaultSettings, parseSettings, settings, type Settings } from '../settings';
 import { ageAnswers } from './ageAnswer';
@@ -623,7 +624,8 @@ export async function initProgress(deps: ProgressDeps = {}, options: InitOptions
       flush: deps.flush ?? flushDatabase,
       storage: deps.storage === undefined ? defaultStorage() : deps.storage,
       channel,
-      openSavedFile: deps.openSavedFile ?? (() => openSavedFile()),
+      // Bản app: một WebView, SQLite gốc là chính file trên máy, không có file của tab khác để gộp
+      openSavedFile: deps.openSavedFile ?? (isNativeApp() ? async () => null : () => openSavedFile()),
       persist: deps.persist ?? (() => requestPersist(globalThis.navigator?.storage)),
       newId: deps.newId ?? (() => newId()),
       lock: deps.lock ?? webLock(),

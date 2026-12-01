@@ -77,6 +77,27 @@ describe('SettingsView', () => {
     expect(credit.get('a').attributes('href')).toBe('https://kanjivg.tagaini.net');
   });
 
+  it('link ra ngoài app (KanjiVG, giấy phép) phải qua cổng phụ huynh (CC-22)', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const w = mount(SettingsView, { attachTo: document.body });
+    // Bé bấm link: không mở trình duyệt, hiện cổng; "Thôi" thì đóng, không mở gì
+    await w.get('[data-testid="link-kanjivg"]').trigger('click');
+    expect(open).not.toHaveBeenCalled();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    await w.get('[data-testid="gate-cancel"]').trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(open).not.toHaveBeenCalled();
+    // Bố mẹ qua cổng: mở đúng link vừa bấm
+    await w.get('[data-testid="link-cc-by-sa"]').trigger('click');
+    const [, x, op, y] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+    await w.get('[data-testid="gate-answer"]').setValue(String(op === '+' ? +x! + +y! : +x! * +y!));
+    await w.get('[data-testid="parent-gate"] form').trigger('submit');
+    expect(open).toHaveBeenCalledWith('https://creativecommons.org/licenses/by-sa/3.0/', '_blank', 'noopener');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    w.unmount();
+    open.mockRestore();
+  });
+
   it('nghe thử từng ngôn ngữ', async () => {
     const w = mount(SettingsView);
     const buttons = w.findAll('.voice button');

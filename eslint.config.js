@@ -13,6 +13,8 @@ export default defineConfigWithVueTs(
       '**/coverage/**',
       '**/playwright-report/**',
       '**/test-results/**',
+      // Project Android sinh bởi Capacitor: bản build web chép vào assets/public, thư mục build của Gradle
+      'apps/game/android/**',
       'tools/tts/.venv/**',
       '.agents/**',
       '.claude/**',

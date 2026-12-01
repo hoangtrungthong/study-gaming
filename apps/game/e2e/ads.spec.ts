@@ -3,7 +3,8 @@ import type { AgeGroup } from '@study/content';
 import { muteSpeech, openIsland, playMatch, shot, startNewProfile } from './helpers';
 
 // Bản build ADS_ENABLED=true ADS_PROVIDER=fake (playwright.config.ts, cổng 4174; spec mvp-ads Yêu cầu 8.3). Nhà cung cấp
-// giả vẽ lớp phủ `ad-fake-*` thay cho quảng cáo thật. "App" = giả `window.Capacitor` báo Android; không có thì là web.
+// giả vẽ lớp phủ `ad-fake-*` thay cho quảng cáo thật. "App" = `window.__adsFakePlatform = 'android'` (chỉ bản fake đọc,
+// `adService.detectPlatform`); không có thì là web.
 
 test.use({ serviceWorkers: 'block' });
 
@@ -45,7 +46,7 @@ async function open(
   );
   await page.addInitScript(
     ({ app, noAds, hintCapReached }) => {
-      if (app) Object.defineProperty(window, 'Capacitor', { value: { getPlatform: () => 'android' } });
+      if (app) (window as { __adsFakePlatform?: string }).__adsFakePlatform = 'android';
       if (noAds) localStorage.setItem('tomo.entitlement.v1', JSON.stringify({ noAds: true }));
       if (hintCapReached) {
         const d = new Date();
