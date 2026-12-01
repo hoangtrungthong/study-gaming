@@ -65,6 +65,17 @@ Dung lượng cần: khoảng 5 GB trống cho cả ba bộ đọc.
   không còn trong manifest.
 - Thêm định dạng mới vào `CLIP_EXTS` thì thêm vào `urlPattern`; test `test_every_clip_format_is_cached_for_offline` canh việc này.
 
+**Trong app Android** (spec `mvp-android`, CC-7, CC-9, CC-10):
+
+- App mang sẵn âm thanh của **giọng mặc định** mỗi ngôn ngữ (giọng đứng đầu ngôn ngữ đó trong `tools/tts/voices.json`).
+  Lúc build bản app, `vite.config.ts` (plugin `bundleAudio` + `pickBundledVoices` ở `src/audio/bundle.ts`) xoá thư mục giọng
+  khác khỏi `dist/audio/` và ghi `bundled: true` vào manifest. Không có service worker, không `warmAudioCache`.
+- Giọng tải thêm: file nằm trong Cache Storage `tomo-audio-v1` của WebView, phát bằng URL `blob:` (`src/audio/clipSource.ts`);
+  chưa tải thì coi như không có file. Màn tải gói giọng thuộc spec riêng (CC-9).
+- WebView Android không có giọng của máy (`speechSynthesis`): đoạn không có file sẽ im lặng. Test
+  `src/audio/bundle.test.ts` báo đỏ khi manifest thật có giọng mà một câu cố định / thẻ bài thiếu file trong giọng mặc định.
+- Dung lượng gói app kiểm bằng `pnpm --filter @study/game app:size <file.aab>` (ngưỡng 150 MB, [mobile-app.md](mobile-app.md)).
+
 ## 5. Ghi công
 
 Màn Cài đặt → "Ghi công giọng đọc" liệt kê `credit` của mọi giọng có trong manifest. Thêm cùng dòng đó vào mô tả trên

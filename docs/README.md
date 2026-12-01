@@ -10,6 +10,7 @@
 | [audio.md](audio.md) | Dev, người soạn bài | Cách game đọc to, công cụ tạo sẵn âm thanh, offline |
 | [voicevox-voices.md](voicevox-voices.md) | Dev, pháp lý | Điều khoản các giọng VOICEVOX, cách ghi công |
 | [testing.md](testing.md) | Dev | Các loại test, độ phủ, E2E, DoD |
+| [mobile-app.md](mobile-app.md) | Dev, chủ sản phẩm | App Android: build, chạy máy thật, khoá ký, CI, Google Play, checklist máy thật |
 | [deploy.md](deploy.md) | Dev, vận hành | Máy ảo Ubuntu + Docker Compose, HTTPS, cập nhật, sao lưu |
 | [workflow.md](workflow.md) | Dev | Nhánh, commit, PR, review, git hook, CI |
 | [ai/00-overview.md](ai/00-overview.md) | Dev, công cụ AI | Bản đồ code: cấu trúc, luồng màn, dữ liệu, giọng đọc, offline |

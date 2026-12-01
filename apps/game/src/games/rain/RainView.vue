@@ -17,12 +17,13 @@ import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
-import { playPaused } from '../../progress/playTime';
+import { gamePaused } from '../pause';
 import { RAIN_CONFIG } from '../ageConfig';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
 import { RainGame, type Drop, type RainEvent } from './RainGame';
 import { promptLabel, type PromptMode } from './labels';
+import { blocksWhileComposing } from './composition';
 
 // `level`: màn đang chơi; không có (hoặc màn không có từ) thì dùng toàn bộ từ của đảo.
 const props = defineProps<{ deck: Deck; level?: Level }>();
@@ -148,8 +149,8 @@ async function start() {
   if (unmounted || phase.value !== 'playing' || !playArea.value) return;
   const handle = startRainScene(playArea.value, {
     game: g,
-    // Lớp nghỉ / cổng phụ huynh phủ lên trò (hết giờ của nhóm Mầm): hạt mưa đứng yên cho tới khi chơi tiếp.
-    paused: () => playPaused.value,
+    // Lớp nghỉ / cổng phụ huynh, "Thoát ván này?", "Chơi tiếp" phủ lên trò: hạt mưa đứng yên cho tới khi chơi tiếp.
+    paused: () => gamePaused.value,
     fontScale: fontScale.value,
     label: (drop) => promptLabel(drop.item, mode.value),
     onEvents: handleEvents,
@@ -200,13 +201,37 @@ function backspace() {
   typed.value = [...typed.value].slice(0, -1).join('');
 }
 
+/** Đang xoá ô sau khi trúng giữa lúc bộ gõ soạn chữ: chữ bộ gõ trả lại lúc kết thúc phiên soạn không được chấm lần nữa. */
+let clearing = false;
+
+/**
+ * Trúng khi bộ gõ đang soạn chữ (Gboard với chữ Latin): gán `typed = ''` ngay thì bộ gõ chèn lại chữ cũ (Yêu cầu 4.4). Rời
+ * ô để kết thúc phiên soạn, xoá ô và focus lại ở khung hình kế tiếp (focus lại giữ bàn phím trên điện thoại).
+ */
+function clearAfterComposition() {
+  const el = input.value;
+  clearing = true;
+  composing.value = false;
+  el?.blur();
+  typed.value = '';
+  requestAnimationFrame(() => {
+    typed.value = '';
+    // v-model bỏ qua cập nhật ô khi Vue còn tưởng đang soạn chữ (bộ gõ chưa báo compositionend): xoá thẳng giá trị ô
+    if (el) el.value = '';
+    clearing = false;
+    if (phase.value === 'playing') el?.focus();
+  });
+}
+
 function check() {
   const g = game.value;
-  if (!g || composing.value || typed.value.trim() === '') return;
+  if (!g || clearing || typed.value.trim() === '') return;
+  if (composing.value && blocksWhileComposing(props.deck.termLang)) return;
   const hit = g.submit(typed.value);
   if (!hit) return;
   sceneApi?.burst(hit.id, 'hit');
-  typed.value = '';
+  if (composing.value) clearAfterComposition();
+  else typed.value = '';
   flash.value = 'ok';
   setTimeout(() => (flash.value = null), 300);
   // Đọc ở khung hình kế tiếp (handleEvents), cùng lượt với hạt mới sinh ra vào chỗ trống vừa có.
@@ -220,6 +245,15 @@ function onEnter() {
     flash.value = 'bad';
     setTimeout(() => (flash.value = null), 400);
   }
+}
+
+/**
+ * v-model của Vue không cập nhật `typed` khi bộ gõ đang soạn chữ; Gboard soạn cả chữ Latin, nên đọc thẳng giá trị ô gõ để
+ * chấm được ngay (Yêu cầu 4.3).
+ */
+function onInput(event: Event) {
+  typed.value = (event.target as HTMLInputElement).value;
+  check();
 }
 
 function onCompositionEnd() {
@@ -305,7 +339,7 @@ onBeforeUnmount(() => {
         :readonly="virtualKeyboard"
         :inputmode="virtualKeyboard ? 'none' : undefined"
         :placeholder="placeholder"
-        @input="check"
+        @input="onInput"
         @compositionstart="composing = true"
         @compositionend="onCompositionEnd"
       />
@@ -327,7 +361,8 @@ onBeforeUnmount(() => {
 .rain {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  /* Trừ vùng an toàn mà body đã chừa (style.css), để ô gõ / giỏ không bị thanh điều hướng che */
+  height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   padding: 12px 16px;
   gap: 10px;
   max-width: 980px;

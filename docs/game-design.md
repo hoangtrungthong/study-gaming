@@ -585,6 +585,8 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Chơi tự do (mvp-progress CC-22, 2026-11-19) | Giữ nút "Chơi tự do" trên màn đảo cạnh bản đồ: chơi với từ của các màn đã mở, không ghi sao màn, vẫn tính ngày học |
 | Tầng trên bản đồ (mvp-progress CC-23, 2026-11-19) | Hàng nút tầng (A1, N5…) ở đầu màn đảo, mặc định tầng đang học; tầng sau mở khi xong tầng trước |
 | Nguồn nội dung (spec `content-sources`, 2026-11-19) | Lấy từ vựng theo cấp từ nguồn mở có giấy phép thương mại (CEFR-J A1–B2, JLPT N5–N3, Tatoeba, JMdict…, IT 4 cấp); AI soạn tiếng Việt, chủ sản phẩm duyệt cả tầng |
+| App Android (spec `mvp-android`, CC-1..CC-20, 2026-11-18) | Mã app `com.trungthong.tomo`, Capacitor 8, minSdk 24 / target 36, khoá dọc trên điện thoại, app mang sẵn âm thanh giọng mặc định (Play Asset Delivery khi AAB > 150 MB), Play App Signing + upload key, CI build AAB, tải lên tay, internal testing; tiến độ trên máy lưu bằng SQLite (`@capacitor-community/sqlite`) |
+| Nút Back và link ra ngoài (mvp-android CC-21, CC-22, 2026-12-01) | Màn hồ sơ / cảnh mở đầu: Back làm như nút quay lại của màn, không có nút thì thoát app; link ra ngoài app (Cài đặt) chỉ mở sau cổng phụ huynh |
 
 ### 12.2. Còn chờ trả lời
 

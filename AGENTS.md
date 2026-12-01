@@ -41,17 +41,18 @@ Bản đồ code: [docs/ai/00-overview.md](docs/ai/00-overview.md).
 Chạy ở gốc repo, Node 22 + pnpm 11. Trên máy này Node mặc định là 16, phải dùng:
 `export PATH="/c/Users/thonght/AppData/Local/nvm/v22.22.2:$PATH"`.
 
-| Việc             | Lệnh                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| Cài              | `pnpm install`                                                                            |
-| Chạy thử         | `pnpm dev` (http://localhost:5173)                                                        |
-| Lint / format    | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                    |
-| Kiểm kiểu        | `pnpm typecheck`                                                                          |
-| Unit test        | `pnpm test` · độ phủ: `pnpm -r test:coverage`                                             |
-| Build            | `pnpm build`                                                                              |
-| E2E              | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)        |
-| Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest` |
-| Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)    |
+| Việc             | Lệnh                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cài              | `pnpm install`                                                                                                                                                                 |
+| Chạy thử         | `pnpm dev` (http://localhost:5173)                                                                                                                                             |
+| Lint / format    | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                                                                                                         |
+| Kiểm kiểu        | `pnpm typecheck`                                                                                                                                                               |
+| Unit test        | `pnpm test` · độ phủ: `pnpm -r test:coverage`                                                                                                                                  |
+| Build            | `pnpm build`                                                                                                                                                                   |
+| E2E              | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)                                                                                             |
+| Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest`                                                                                      |
+| Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)                                                                                         |
+| App Android      | `pnpm --filter @study/game build:app` (mode `capacitor` + `cap sync android`) · `app:android` · `app:icons` · `app:size <file.aab>` — [docs/mobile-app.md](docs/mobile-app.md) |
 
 Không có lệnh nào khác được cấu hình. Đừng tự chạy lệnh dự án không khai báo.
 
@@ -105,7 +106,8 @@ Theo quy trình của medicine-management:
 - **Commit / push chỉ khi người dùng bảo.** Công cụ AI làm tới bước tạo PR; PR không cần người duyệt, chủ repo tự merge.
 - Bật git hook một lần cho mỗi clone: `git config core.hooksPath .githooks`
   (chặn commit thẳng lên `main`, file bí mật, file > 5 MB, nội dung bài học sai, ESLint, định dạng commit message).
-- Không commit: `.env*` thật, khoá ký app, `google-services.json`, `tools/tts/speech-list.json` (sinh ra), `dist/`, `coverage/`.
+- Không commit: `.env*` thật, khoá ký app, `google-services.json`, `local.properties`, `tools/tts/speech-list.json` (sinh ra), `dist/`, `coverage/`,
+  thư mục build của Android (`apps/game/android/app/build/`, `.gradle/`). Thư mục `apps/game/android/` thì commit (CC-15).
 
 ## 9. Tài liệu
 

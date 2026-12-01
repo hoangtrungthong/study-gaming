@@ -37,16 +37,17 @@ pnpm dev                              # mở http://localhost:5173
 
 ## Lệnh
 
-| Việc                                                          | Lệnh                                                                               |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Chạy thử                                                      | `pnpm dev`                                                                         |
-| Lint · format                                                 | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                             |
-| Kiểm kiểu                                                     | `pnpm typecheck`                                                                   |
-| Unit test · độ phủ                                            | `pnpm test` · `pnpm -r test:coverage`                                              |
-| Build (web + service worker)                                  | `pnpm build` → `apps/game/dist`                                                    |
-| E2E (Playwright, máy tính + điện thoại, có kịch bản mất mạng) | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`) |
-| Xuất danh sách câu cần đọc                                    | `pnpm speech-list`                                                                 |
-| Tạo âm thanh                                                  | `cd tools/tts && python generate.py` — xem [docs/audio.md](docs/audio.md)          |
+| Việc                                                          | Lệnh                                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Chạy thử                                                      | `pnpm dev`                                                                           |
+| Lint · format                                                 | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                               |
+| Kiểm kiểu                                                     | `pnpm typecheck`                                                                     |
+| Unit test · độ phủ                                            | `pnpm test` · `pnpm -r test:coverage`                                                |
+| Build (web + service worker)                                  | `pnpm build` → `apps/game/dist`                                                      |
+| E2E (Playwright, máy tính + điện thoại, có kịch bản mất mạng) | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)   |
+| Xuất danh sách câu cần đọc                                    | `pnpm speech-list`                                                                   |
+| Tạo âm thanh                                                  | `cd tools/tts && python generate.py` — xem [docs/audio.md](docs/audio.md)            |
+| App Android (Capacitor)                                       | `pnpm --filter @study/game build:app` — xem [docs/mobile-app.md](docs/mobile-app.md) |
 
 ## Cấu trúc
 
@@ -72,6 +73,7 @@ Bản đồ code chi tiết: [docs/ai/00-overview.md](docs/ai/00-overview.md).
 | [docs/game-design.md](docs/game-design.md)             | Kịch bản, nhân vật, trò chơi, lộ trình, quyết định đã chốt và câu hỏi còn mở |
 | [docs/content-authoring.md](docs/content-authoring.md) | Cách thêm / sửa bài học                                                      |
 | [docs/audio.md](docs/audio.md)                         | Giọng đọc và công cụ tạo âm thanh                                            |
+| [docs/mobile-app.md](docs/mobile-app.md)               | App Android: build, khoá ký, CI, Google Play, thử máy thật                   |
 | [docs/testing.md](docs/testing.md)                     | Cách test và tiêu chuẩn xong việc                                            |
 | [docs/workflow.md](docs/workflow.md)                   | Nhánh, commit, PR, review                                                    |
 
