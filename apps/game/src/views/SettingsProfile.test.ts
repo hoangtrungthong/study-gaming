@@ -3,6 +3,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { useDatabase } from '../db';
 import { createProfile, disposeProgress, flushProgress, initProgress, progress } from '../progress/store';
 import { memoryDb } from '../test/progress';
+import { ageAnswers } from '../progress/ageAnswer';
+import { settings } from '../settings';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
@@ -44,6 +46,26 @@ afterEach(async () => {
   disposeProgress();
   useDatabase(null);
   document.body.innerHTML = '';
+});
+
+describe('SettingsView — hồ sơ chưa trả lời tuổi (mvp-ads CC-7)', () => {
+  it('không nút nhóm tuổi nào bật; chọn lại cả nhóm đang có phải qua cổng phụ huynh, xong thì đã trả lời', async () => {
+    const id = await createProfile({ ageGroup: 'choi', avatar: 'dog' });
+    ageAnswers.markUnanswered(id);
+    const w = mount(SettingsView, { attachTo: document.body });
+    expect(w.get('[data-testid="age-choi"]').attributes('aria-pressed')).toBe('false');
+    await w.get('[data-testid="age-choi"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    await passGate(w);
+    expect(ageAnswers.isUnanswered(id)).toBe(false);
+    expect(settings.ageGroup).toBe('choi');
+    expect(w.get('[data-testid="age-choi"]').attributes('aria-pressed')).toBe('true');
+    // Đã trả lời: bấm nhóm đang có thì không hỏi lại
+    await w.get('[data-testid="age-choi"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+  });
 });
 
 describe('SettingsView — hồ sơ', () => {

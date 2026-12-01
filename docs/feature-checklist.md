@@ -75,7 +75,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Âm thanh offline trên Safari (Range) | ⚠️ | Đã làm (`runtimeCaching` + `offlineCache.ts`); chưa thử trên iPhone thật |
 | Thông báo có bản mới | ✅ | `apps/game/src/pwa.ts` |
 | App Android / iOS (Capacitor) | ⏳ MVP (Android), giai đoạn 2 (iOS) | |
-| Quảng cáo 2 tầng công tắc, theo nhóm tuổi | ⏳ MVP | Đã chốt Q-11, Q-12 |
+| Quảng cáo 2 tầng công tắc, theo nhóm tuổi | ⚠️ | Spec `mvp-ads`: bộ luật, cấu hình từ xa, công tắc build (`pnpm ads:check`), web AdSense, hồi chậu hoa Mưa Chữ, banner bản đồ, toàn màn hình / khối tổng kết (`src/ads/`, [ads.md](ads.md)). Chưa: AdMob cho app (task 7, chờ `mvp-android`), chỗ hiện lời mời +3 Đèn Pin, nhân đôi đồ trang trí (chưa có đồ trang trí) |
 | Gói bỏ quảng cáo (Google Play, chuyển khoản web) | ⏳ MVP | Đã chốt Q-16, Q-19, Q-20, Q-22, Q-24 |
 | Tài khoản: Google + email OTP (Resend) | ⏳ MVP | Đã chốt Q-3, Q-26, Q-27 |
 | Đăng nhập số điện thoại (Zalo ZNS) | ⏳ sau MVP | |

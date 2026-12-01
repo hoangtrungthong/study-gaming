@@ -65,6 +65,31 @@ describe('RainGame', () => {
     expect(g.timeLeft).toBe(0);
   });
 
+  it('hồi chậu hoa: chỉ sau khi hết chậu hoa, mỗi trận 1 lần, chơi tiếp từ trạng thái cũ', () => {
+    const g = new RainGame('en', decks.en.items, { ...config, lives: 1 }, seededRng(5));
+    expect(g.canRevive).toBe(false);
+    expect(g.revive()).toBe(false);
+    for (let i = 0; i < 10 && !g.over; i++) g.tick(0.5);
+    expect(g.overReason).toBe('lives');
+    const { elapsed, missed } = { elapsed: g.elapsed, missed: g.missed.length };
+    expect(g.canRevive).toBe(true);
+    expect(g.revive()).toBe(true);
+    expect(g).toMatchObject({ over: false, overReason: null, lives: 1, revived: true, elapsed });
+    expect(g.missed).toHaveLength(missed);
+    expect(g.tick(0.01).map((e) => e.type)).toContain('spawn');
+    for (let i = 0; i < 10 && !g.over; i++) g.tick(0.5);
+    expect(g.overReason).toBe('lives');
+    expect(g.canRevive).toBe(false);
+    expect(g.revive()).toBe(false);
+  });
+
+  it('hết giờ thì không hồi chậu hoa', () => {
+    const g = new RainGame('en', decks.en.items, { ...config, lives: 99, duration: 1 }, seededRng(6));
+    g.tick(1.01);
+    expect(g.overReason).toBe('time');
+    expect(g.canRevive).toBe(false);
+  });
+
   it('tốc độ tăng theo thời gian chơi', () => {
     const g = new RainGame('en', decks.en.items, {
       ...config,

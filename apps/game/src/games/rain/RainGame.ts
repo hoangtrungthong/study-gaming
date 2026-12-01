@@ -25,6 +25,10 @@ export class RainGame {
   lives: number;
   elapsed = 0;
   over = false;
+  /** Vì sao trận kết thúc (`null` khi chưa kết thúc). */
+  overReason: 'time' | 'lives' | null = null;
+  /** Đã hồi chậu hoa trong trận này (quảng cáo có thưởng, mỗi trận 1 lần). */
+  revived = false;
   readonly missed: LearnItem[] = [];
   readonly hits: LearnItem[] = [];
 
@@ -81,6 +85,21 @@ export class RainGame {
     return Math.max(0, this.config.duration - this.elapsed);
   }
 
+  /** Hồi được chậu hoa không: chỉ khi trận vừa kết thúc vì hết chậu hoa (hết giờ thì không), mỗi trận 1 lần. */
+  get canRevive(): boolean {
+    return this.overReason === 'lives' && !this.revived;
+  }
+
+  /** Hồi 1 chậu hoa và chơi tiếp từ trạng thái lúc dừng (điểm, giờ, từ đã gặp giữ nguyên). */
+  revive(): boolean {
+    if (!this.canRevive) return false;
+    this.revived = true;
+    this.over = false;
+    this.overReason = null;
+    this.lives = 1;
+    return true;
+  }
+
   /** Tiến thời gian `dt` giây. */
   tick(dt: number): RainEvent[] {
     if (this.over) return [];
@@ -135,6 +154,7 @@ export class RainGame {
 
   private finish(events: RainEvent[], reason: 'time' | 'lives'): RainEvent[] {
     this.over = true;
+    this.overReason = reason;
     this.drops = [];
     events.push({ type: 'over', reason });
     return events;

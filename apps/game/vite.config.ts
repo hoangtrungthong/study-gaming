@@ -2,10 +2,14 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
+import { adsDefines } from './src/ads/buildFlags';
 
 export default defineConfig({
   // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
   server: process.env.VITE_USE_POLLING ? { watch: { usePolling: true, interval: 300 } } : {},
+  // Tầng 1 của quảng cáo (spec mvp-ads): hằng thay thẳng để Rollup bỏ hẳn mã quảng cáo khi tắt. Không đặt = tắt (CC-13).
+  // `ADS_PROVIDER=fake` thiếu `ADS_E2E=1` thì build lỗi (src/ads/buildFlags.ts).
+  define: adsDefines(process.env),
   plugins: [
     vue(),
     VitePWA({
@@ -33,6 +37,11 @@ export default defineConfig({
             urlPattern: ({ url }) => /\/audio\/.+\.(m4a|ogg|mp3|wav)$/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'tomo-audio-v1', rangeRequests: true },
+          },
+          {
+            // Cấu hình quảng cáo từ xa (mvp-ads CC-2): luôn đọc từ mạng, Workbox không được phục vụ bản cũ.
+            urlPattern: ({ url }) => url.pathname.endsWith('/ads-config.json'),
+            handler: 'NetworkOnly',
           },
         ],
         // Đủ cho file lớn nhất (Phaser ~1,4 MB, sql-wasm.wasm ~0,7 MB): file vượt mức bị bỏ khỏi precache mà không báo lỗi.

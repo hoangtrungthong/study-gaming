@@ -211,4 +211,33 @@ describe('Speaker', () => {
     expect(backend.played).toEqual(['file:audio/ja-z/1.ogg']);
     expect(backend.stop).toHaveBeenCalled();
   });
+
+  it('cờ speaking: bật khi đang đọc, tắt khi xong / stop / lỗi; lượt cũ bị huỷ không tắt cờ của lượt mới', async () => {
+    const backend = fakeBackend();
+    backend.hold = true;
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      () => opts(),
+      '',
+    );
+    expect(speaker.speaking.value).toBe(false);
+    const first = speaker.say([{ lang: 'ja', text: 'ねこ' }]);
+    expect(speaker.speaking.value).toBe(true);
+    const second = speaker.say([{ lang: 'ja', text: 'ねこ' }]);
+    await first;
+    expect(speaker.speaking.value).toBe(true);
+    speaker.stop();
+    expect(speaker.speaking.value).toBe(false);
+    await second;
+    backend.hold = false;
+    await speaker.say([{ lang: 'vi', text: 'xin chào' }]);
+    expect(speaker.speaking.value).toBe(false);
+    backend.failFiles = true;
+    backend.speakSystem = vi.fn(async () => {
+      throw new Error('hỏng');
+    });
+    await expect(speaker.say([{ lang: 'vi', text: 'xin chào' }])).rejects.toThrow('hỏng');
+    expect(speaker.speaking.value).toBe(false);
+  });
 });

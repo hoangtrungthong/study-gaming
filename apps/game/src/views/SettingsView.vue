@@ -6,6 +6,7 @@ import { DEFAULT_RATE, settings } from '../settings';
 import { ageOptions as ages } from '../components/ageOptions';
 import { avatarOf } from '../components/avatars';
 import ParentGate from '../components/ParentGate.vue';
+import { ageAnswers } from '../progress/ageAnswer';
 import { deleteProfile, progress } from '../progress/store';
 
 // `editProfile`: mở màn sửa hình / biệt danh; `intro`: xem lại cảnh mở đầu; `deleted`: hồ sơ đang chơi vừa bị xoá
@@ -44,13 +45,17 @@ const credits = computed(() => [...new Set(manifest.value.voices.map((v) => v.cr
 // Đổi nhóm tuổi phải qua cổng phụ huynh (CC-27): nhóm tuổi quyết định giới hạn giờ chơi, bé tự đổi thì vượt được giới hạn.
 const ageGate = ref<AgeGroup | null>(null);
 
+// Hồ sơ chép từ bản cũ chưa trả lời tuổi (mvp-ads CC-7): không nút nào bật, chọn cả nhóm đang có cũng qua cổng.
+const ageUnanswered = computed(() => profile.value !== null && ageAnswers.isUnanswered(profile.value.id));
+
 function pickAge(age: AgeGroup) {
-  if (age !== settings.ageGroup) ageGate.value = age;
+  if (age !== settings.ageGroup || ageUnanswered.value) ageGate.value = age;
 }
 
 function applyAge() {
   const age = ageGate.value!;
   ageGate.value = null;
+  if (profile.value) ageAnswers.markAnswered(profile.value.id);
   settings.ageGroup = age;
   settings.rate = DEFAULT_RATE[age];
 }
@@ -125,8 +130,8 @@ function preview(lang: SpeechLang) {
           v-for="a in ages"
           :key="a.id"
           type="button"
-          :class="{ on: settings.ageGroup === a.id }"
-          :aria-pressed="settings.ageGroup === a.id"
+          :class="{ on: !ageUnanswered && settings.ageGroup === a.id }"
+          :aria-pressed="!ageUnanswered && settings.ageGroup === a.id"
           :data-testid="`age-${a.id}`"
           @click="pickAge(a.id)"
         >

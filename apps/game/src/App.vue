@@ -15,6 +15,9 @@ import {
   type Subject,
 } from '@study/content';
 import { loadManifest, speaker } from './audio';
+import { adActivity } from './ads/activity';
+import { adService } from './ads/adService';
+import type { AdScreen } from './ads/types';
 import { reloadToUpdate, updateReady } from './pwa';
 import HomeView from './views/HomeView.vue';
 import IslandView from './views/IslandView.vue';
@@ -245,6 +248,18 @@ function exitGame() {
 
 defineExpose({ lastResult, nextStep, gameLevel, mode });
 
+/** Màn nền cho bộ luật quảng cáo (spec mvp-ads); bảng kết quả, lời mời thưởng, cổng phụ huynh chồng lớp riêng. */
+const AD_SCREEN: Record<Screen, AdScreen> = {
+  home: 'home',
+  island: 'island-map',
+  game: 'playing',
+  settings: 'settings',
+  picker: 'home',
+  profileForm: 'settings',
+  intro: 'home',
+};
+watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
+
 // Thời gian chơi (CC-18) chỉ đếm khi đang ở màn trò.
 watch(
   screen,
@@ -335,7 +350,11 @@ async function closeSafariPrompt() {
   else focusHeading();
 }
 
-onMounted(() => void loadManifest());
+onMounted(() => {
+  void loadManifest();
+  // Quảng cáo khởi tạo sau khi màn đầu đã hiện, không chặn việc chơi (tầng 1 tắt thì không làm gì).
+  void adService.init();
+});
 onBeforeUnmount(() => {
   stopLimit();
   stopPlayTime();

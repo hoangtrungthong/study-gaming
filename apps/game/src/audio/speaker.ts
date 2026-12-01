@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import { speechKey, type SpeechLang, type SpeechSegment } from '@study/content';
 
 export interface VoiceInfo {
@@ -59,6 +60,9 @@ export function resolveClip(manifest: AudioManifest, segment: SpeechSegment, cho
 export class Speaker {
   private run = 0;
 
+  /** Đang đọc (lời giải thích, hướng dẫn…): quảng cáo không được hiện lúc này (spec mvp-ads, quyết định 5). */
+  readonly speaking = ref(false);
+
   /** Lượt đọc hiện tại: tăng mỗi lần `say` / `stop`, để biết lời mình vừa đọc đã bị lời khác cắt chưa. */
   get turn(): number {
     return this.run;
@@ -84,16 +88,22 @@ export class Speaker {
   ): Promise<void> {
     const run = ++this.run;
     this.backend.stop();
+    this.speaking.value = true;
     const base = this.getOptions();
     const opts = { ...base, rate: base.rate * rateFactor };
-    for (const [i, seg] of segments.entries()) {
-      if (run !== this.run) break;
-      if (opts.skipTranslations && seg.translation) continue;
-      onSegment?.(i);
-      const clip = resolveClip(this.getManifest(), seg, opts.voices[seg.lang]);
-      const played = clip ? await this.backend.playFile(this.baseUrl + clip, opts.rate) : false;
-      // File hỏng hoặc trình duyệt không phát được: đọc bằng giọng của máy.
-      if (!played && run === this.run) await this.backend.speakSystem(seg, opts.rate, localOnly);
+    try {
+      for (const [i, seg] of segments.entries()) {
+        if (run !== this.run) break;
+        if (opts.skipTranslations && seg.translation) continue;
+        onSegment?.(i);
+        const clip = resolveClip(this.getManifest(), seg, opts.voices[seg.lang]);
+        const played = clip ? await this.backend.playFile(this.baseUrl + clip, opts.rate) : false;
+        // File hỏng hoặc trình duyệt không phát được: đọc bằng giọng của máy.
+        if (!played && run === this.run) await this.backend.speakSystem(seg, opts.rate, localOnly);
+      }
+    } finally {
+      // Lượt mới đã bắt đầu thì cờ là của lượt đó
+      if (run === this.run) this.speaking.value = false;
     }
     // Báo xong cả khi bị lượt mới huỷ, để phụ đề không bị tô sáng mãi.
     onSegment?.(-1);
@@ -101,6 +111,7 @@ export class Speaker {
 
   stop(): void {
     this.run++;
+    this.speaking.value = false;
     this.backend.stop();
   }
 }

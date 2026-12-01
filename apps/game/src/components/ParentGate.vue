@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { phrases, viSegment } from '@study/content';
 import { speaker } from '../audio';
+import { useAdScreen } from '../ads/activity';
 import type { Rng } from '../games/random';
 
 // Cổng phụ huynh (CC-18, CC-19): một phép tính trẻ nhỏ chưa tự làm được. Phép tính chỉ hiện chữ, không đọc to,
@@ -17,6 +18,8 @@ interface Question {
   answer: number;
 }
 
+// Cổng phụ huynh là chỗ của người lớn: không bao giờ có quảng cáo (spec mvp-ads, quyết định 3).
+useAdScreen('parent');
 const id = useId();
 const root = ref<HTMLElement | null>(null);
 const input = ref<HTMLInputElement | null>(null);

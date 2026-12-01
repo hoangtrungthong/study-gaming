@@ -1,0 +1,371 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { nextTick, ref } from 'vue';
+import { phrases } from '@study/content';
+import type { AdDecision } from '../ads/types';
+
+const audio = vi.hoisted(() => ({
+  mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
+}));
+vi.mock('../audio', async () => {
+  const { createAudioMock } = await import('../test/audioMock');
+  audio.mock = createAudioMock();
+  return audio.mock;
+});
+
+const { adService, INTERSTITIAL_MAX_MS } = await import('../ads/adService');
+const { hintsLeft } = await import('../progress/store');
+const { currentAdScreen, pushAdScreen, resetAdActivity } = await import('../ads/activity');
+const { treatmentFor } = await import('../ads/rules');
+const { default: RewardOffer } = await import('./RewardOffer.vue');
+const { default: AdBanner } = await import('./AdBanner.vue');
+const { default: ResultPanel } = await import('./ResultPanel.vue');
+
+const said = () => audio.mock!.said.map((s) => s[0]!.text);
+
+beforeEach(() => {
+  resetAdActivity();
+  audio.mock!.said.length = 0;
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+});
+
+describe('RewardOffer', () => {
+  const mountOffer = () =>
+    mount(RewardOffer, { props: { kind: 'revive', screen: 'result', matchId: 'm1' }, attachTo: document.body });
+
+  it('không được mời thì không hiện gì và báo "declined" ngay', () => {
+    const w = mountOffer();
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    expect(w.emitted('declined')).toHaveLength(1);
+  });
+
+  it('mời xem quảng cáo: đọc lời mời, focus nút chính, có "Thôi" ngang hàng; chồng màn tổng kết', async () => {
+    vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    const w = mountOffer();
+    expect(currentAdScreen()).toBe('result');
+    expect(said()).toEqual([phrases.adOfferRevive]);
+    expect(document.activeElement).toBe(w.get('[data-testid="reward-watch"]').element);
+    expect(w.get('[data-testid="reward-watch"]').text()).toContain('Xem quảng cáo');
+    await w.get('[data-testid="reward-decline"]').trigger('click');
+    expect(w.emitted('declined')).toHaveLength(1);
+    w.unmount();
+    expect(currentAdScreen()).toBe('home');
+  });
+
+  it('xem đủ thì "granted"; nút bị khoá trong lúc đang xem, bấm thêm không chạy lượt mới', async () => {
+    vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    let finish!: (r: 'granted') => void;
+    const show = vi.spyOn(adService, 'showRewarded').mockReturnValue(new Promise((r) => (finish = r)));
+    const w = mountOffer();
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    expect(w.get('[data-testid="reward-watch"]').attributes('disabled')).toBeDefined();
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    (w.vm as unknown as { $: { setupState: { accept: () => Promise<void> } } }).$.setupState.accept();
+    expect(show).toHaveBeenCalledTimes(1);
+    expect(show).toHaveBeenCalledWith('revive', 'result', 'm1');
+    finish('granted');
+    await flushPromises();
+    expect(w.emitted('granted')).toHaveLength(1);
+  });
+
+  it('đóng sớm thì "declined"; chưa có quảng cáo thì báo nhẹ rồi "declined"', async () => {
+    vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    const show = vi.spyOn(adService, 'showRewarded').mockResolvedValue('cancelled');
+    const w = mountOffer();
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('declined')).toHaveLength(1);
+    show.mockResolvedValue('unavailable');
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    await flushPromises();
+    expect(said()).toContain(phrases.adUnavailable);
+    expect(w.emitted('declined')).toHaveLength(2);
+    expect(w.emitted('granted')).toBeUndefined();
+  });
+
+  it('người đã mua thấy "Nhận ngay"; nhận được thì "granted", vượt trần thì "declined"', async () => {
+    vi.spyOn(adService, 'rewardOffer').mockReturnValue('free');
+    const claim = vi.spyOn(adService, 'claimFree').mockResolvedValue('granted');
+    const w = mount(RewardOffer, { props: { kind: 'hint', screen: 'boss-hint' } });
+    expect(said()).toEqual([phrases.adOfferHintFree]);
+    expect(w.get('[data-testid="reward-free"]').text()).toContain('Nhận ngay');
+    await w.get('[data-testid="reward-free"]').trigger('click');
+    await flushPromises();
+    expect(claim).toHaveBeenCalledWith('hint', 'boss-hint', undefined);
+    expect(w.emitted('granted')).toHaveLength(1);
+    claim.mockResolvedValue('unavailable');
+    await w.get('[data-testid="reward-free"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('declined')).toHaveLength(1);
+  });
+
+  it('xem xong mà chưa cộng được quà: đọc lời báo riêng (không phải "chưa có quảng cáo") rồi "declined"', async () => {
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    vi.spyOn(adService, 'showRewarded').mockResolvedValue('grant-failed');
+    const w = mountOffer();
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    await flushPromises();
+    expect(said()).toContain(phrases.adGrantFailed);
+    expect(said()).not.toContain(phrases.adUnavailable);
+    expect(w.emitted('declined')).toHaveLength(1);
+    offer.mockReturnValue('free');
+    vi.spyOn(adService, 'claimFree').mockResolvedValue('grant-failed');
+    audio.mock!.said.length = 0;
+    const f = mountOffer();
+    await f.get('[data-testid="reward-free"]').trigger('click');
+    await flushPromises();
+    expect(said()).toContain(phrases.adGrantFailed);
+    expect(f.emitted('declined')).toHaveLength(1);
+  });
+
+  it('lỗi bất ngờ khi xem / nhận thì không kẹt ở lời mời', async () => {
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    vi.spyOn(adService, 'showRewarded').mockRejectedValue(new Error('x'));
+    const w = mountOffer();
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('declined')).toHaveLength(1);
+    expect(w.get('[data-testid="reward-watch"]').attributes('disabled')).toBeUndefined();
+    offer.mockReturnValue('free');
+    vi.spyOn(adService, 'claimFree').mockRejectedValue(new Error('y'));
+    const f = mountOffer();
+    await f.get('[data-testid="reward-free"]').trigger('click');
+    await flushPromises();
+    expect(f.emitted('declined')).toHaveLength(1);
+  });
+
+  it('lời mời +3 Đèn Pin đọc đúng câu', () => {
+    vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    const w = mount(RewardOffer, { props: { kind: 'hint', screen: 'boss-hint' } });
+    expect(said()).toEqual([phrases.adOfferHint]);
+    expect(w.text()).toContain('+3 🔦');
+  });
+});
+
+describe('AdBanner', () => {
+  const ok: AdDecision = { allowed: true, reason: 'ok', treatment: treatmentFor('cay') };
+  const deny = (reason: AdDecision['reason']): AdDecision => ({ ...ok, allowed: false, reason });
+
+  // Bản test tắt quảng cáo nên `state.online` mặc định `false`: bật như máy đang có mạng
+  beforeEach(() => (adService.state.online = true));
+  afterEach(() => (adService.state.online = false));
+
+  function setup(initial: AdDecision) {
+    const decision = ref(initial);
+    vi.spyOn(adService, 'can').mockImplementation(() => decision.value);
+    const removed = vi.fn();
+    const mountBanner = vi.spyOn(adService, 'mountBanner').mockImplementation(async (el) => {
+      el.append(document.createElement('ins'));
+      return removed;
+    });
+    return { decision, removed, mountBanner };
+  }
+
+  it('không được phép thì không gắn, không chiếm chỗ, không có data-testid quảng cáo', async () => {
+    const { mountBanner } = setup(deny('age'));
+    const w = mount(AdBanner, { props: { placement: 'banner', screen: 'island-map' } });
+    await flushPromises();
+    expect(mountBanner).not.toHaveBeenCalled();
+    expect(w.find('[data-testid^="ad-"]').exists()).toBe(false);
+    expect(w.attributes('aria-hidden')).toBe('true');
+  });
+
+  it('chờ hết "đang nghe" rồi mới gắn; mất mạng thì gỡ; rời màn thì gỡ', async () => {
+    const { decision, removed, mountBanner } = setup(deny('busy'));
+    const w = mount(AdBanner, { props: { placement: 'banner', screen: 'island-map' } });
+    await flushPromises();
+    expect(mountBanner).not.toHaveBeenCalled();
+    decision.value = ok;
+    await flushPromises();
+    expect(mountBanner).toHaveBeenCalledWith(w.element, 'banner', 'island-map');
+    expect(w.attributes('data-testid')).toBe('ad-slot-banner');
+    expect(w.attributes('aria-label')).toBe('Quảng cáo');
+    decision.value = deny('offline');
+    await nextTick();
+    expect(removed).toHaveBeenCalledTimes(1);
+    expect(w.attributes('data-testid')).toBeUndefined();
+    decision.value = ok;
+    await flushPromises();
+    expect(mountBanner).toHaveBeenCalledTimes(2);
+    w.unmount();
+    expect(removed).toHaveBeenCalledTimes(2);
+  });
+
+  it('cổng phụ huynh / Cài đặt chồng lên, mất mạng, cấu hình tắt thì gỡ; đang đọc nhãn nút thì giữ', async () => {
+    const { decision, removed } = setup(ok);
+    const w = mount(AdBanner, { props: { placement: 'banner', screen: 'island-map' } });
+    await flushPromises();
+    expect(w.attributes('data-testid')).toBe('ad-slot-banner');
+    decision.value = deny('busy');
+    await nextTick();
+    expect(removed).not.toHaveBeenCalled();
+    decision.value = ok;
+    const pop = pushAdScreen('parent');
+    await nextTick();
+    expect(removed).toHaveBeenCalledTimes(1);
+    pop();
+    await flushPromises();
+    adService.state.online = false;
+    await nextTick();
+    expect(removed).toHaveBeenCalledTimes(2);
+    adService.state.online = true;
+    await flushPromises();
+    decision.value = deny('config-off');
+    await nextTick();
+    expect(removed).toHaveBeenCalledTimes(3);
+    w.unmount();
+  });
+
+  it('nhà cung cấp không vẽ được thì không chiếm chỗ; rời màn trong lúc đang gắn thì gỡ ngay', async () => {
+    const { mountBanner, removed } = setup(ok);
+    mountBanner.mockResolvedValueOnce(null);
+    const w = mount(AdBanner, { props: { placement: 'banner', screen: 'island-map' } });
+    await flushPromises();
+    expect(w.attributes('data-testid')).toBeUndefined();
+    let resolve!: (remove: () => void) => void;
+    mountBanner.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+    const late = mount(AdBanner, { props: { placement: 'banner', screen: 'island-map' } });
+    await nextTick();
+    late.unmount();
+    resolve(removed);
+    await flushPromises();
+    expect(removed).toHaveBeenCalledTimes(1);
+  });
+
+  it('khối tổng kết chỉ có trên web (app dùng toàn màn hình khi rời tổng kết)', async () => {
+    const { mountBanner } = setup(ok);
+    Object.defineProperty(adService, 'platform', { value: 'android', configurable: true });
+    mount(AdBanner, { props: { placement: 'interstitial', screen: 'result' } });
+    await flushPromises();
+    expect(mountBanner).not.toHaveBeenCalled();
+    Object.defineProperty(adService, 'platform', { value: 'web', configurable: true });
+    mount(AdBanner, { props: { placement: 'interstitial', screen: 'result' } });
+    await flushPromises();
+    expect(mountBanner).toHaveBeenCalledWith(expect.any(HTMLElement), 'interstitial', 'result');
+  });
+});
+
+describe('ResultPanel — lời mời +3 Đèn Pin (CK-1)', () => {
+  afterEach(() => {
+    hintsLeft.value = 3;
+    audio.mock!.speaker.speaking.value = false;
+  });
+
+  it('kho Đèn Pin còn ≤ 1: mời qua RewardOffer (kind hint, màn tổng kết) sau khi đọc xong; nhận xong thì báo và ẩn', async () => {
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    const show = vi.spyOn(adService, 'showRewarded').mockResolvedValue('granted');
+    hintsLeft.value = 1;
+    // Đang đọc kết quả: chưa mời (không cắt lời)
+    audio.mock!.speaker.speaking.value = true;
+    const w = mount(ResultPanel, { props: { stars: 3, message: 'x' }, attachTo: document.body });
+    await flushPromises();
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    audio.mock!.speaker.speaking.value = false;
+    await flushPromises();
+    expect(offer).toHaveBeenCalledWith('hint', 'result', undefined);
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(true);
+    expect(said()).toContain(phrases.adOfferHint);
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    await flushPromises();
+    expect(show).toHaveBeenCalledWith('hint', 'result', undefined);
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    expect(said().at(-1)).toBe(phrases.adRewardHint);
+    expect(currentAdScreen()).toBe('result');
+  });
+
+  it('còn ≥ 2 Đèn Pin thì không mời; "Thôi" thì ẩn lời mời, kết quả vẫn còn', async () => {
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    hintsLeft.value = 2;
+    const many = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
+    await flushPromises();
+    expect(many.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    expect(offer).not.toHaveBeenCalled();
+    hintsLeft.value = 0;
+    const w = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
+    await flushPromises();
+    await w.get('[data-testid="reward-decline"]').trigger('click');
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    expect(w.find('[data-testid="result"]').exists()).toBe(true);
+  });
+});
+
+describe('ResultPanel và quảng cáo', () => {
+  it('đếm một màn tổng kết khi hiện; không có quảng cáo thì "Chơi lại" / "Về đảo" đi tiếp ngay', async () => {
+    const shown = vi.spyOn(adService, 'onResultShown');
+    const w = mount(ResultPanel, { props: { stars: 2, message: 'x' } });
+    expect(shown).toHaveBeenCalledTimes(1);
+    expect(currentAdScreen()).toBe('result');
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Chơi lại')!
+      .trigger('click');
+    expect(w.emitted('again')).toHaveLength(1);
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Về đảo')!
+      .trigger('click');
+    expect(w.emitted('exit')).toHaveLength(1);
+  });
+
+  it('bấm hai lần trong lúc quảng cáo đang tải chỉ đi tiếp một lần, sau khi quảng cáo đóng', async () => {
+    let close!: () => void;
+    const inter = vi
+      .spyOn(adService, 'maybeInterstitial')
+      .mockReturnValueOnce(new Promise<void>((r) => (close = r)))
+      .mockReturnValue(null);
+    const w = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
+    const again = w.findAll('button').find((b) => b.text() === 'Chơi lại')!;
+    await again.trigger('click');
+    await again.trigger('click');
+    expect(inter).toHaveBeenCalledTimes(1);
+    expect(w.emitted('again')).toBeUndefined();
+    close();
+    await flushPromises();
+    expect(w.emitted('again')).toHaveLength(1);
+  });
+
+  it('toàn màn hình không bao giờ báo đóng: hết giờ an toàn thì vẫn đi tiếp, đúng một lần', async () => {
+    vi.useFakeTimers();
+    try {
+      let close!: () => void;
+      vi.spyOn(adService, 'maybeInterstitial').mockReturnValueOnce(new Promise<void>((r) => (close = r)));
+      const w = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
+      await w
+        .findAll('button')
+        .find((b) => b.text() === 'Về đảo')!
+        .trigger('click');
+      await vi.advanceTimersByTimeAsync(INTERSTITIAL_MAX_MS - 1);
+      expect(w.emitted('exit')).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(w.emitted('exit')).toHaveLength(1);
+      close();
+      await flushPromises();
+      expect(w.emitted('exit')).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('có toàn màn hình (app) thì đi tiếp sau khi quảng cáo đóng', async () => {
+    let close!: () => void;
+    const inter = vi.spyOn(adService, 'maybeInterstitial');
+    const w = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
+    for (const [label, event] of [
+      ['Chơi lại', 'again'],
+      ['Về đảo', 'exit'],
+    ] as const) {
+      inter.mockReturnValueOnce(new Promise<void>((r) => (close = r)));
+      await w
+        .findAll('button')
+        .find((b) => b.text() === label)!
+        .trigger('click');
+      expect(w.emitted(event)).toBeUndefined();
+      close();
+      await flushPromises();
+      expect(w.emitted(event)).toHaveLength(1);
+    }
+  });
+});

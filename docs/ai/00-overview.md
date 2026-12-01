@@ -44,6 +44,12 @@ Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`
 `mergeProgress`, `migrateProgress`, kho Đèn Pin `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 
+Quảng cáo (`src/ads/`, [docs/ads.md](../ads.md)): bộ luật thuần `rules.ts` (`decide`), cấu hình từ xa `remoteConfig.ts`, cổng
+duy nhất `adService.ts` (gom ngữ cảnh: nhóm tuổi của hồ sơ, màn `activity.ts`, `speaker.speaking`, mạng, quyền
+`billing/entitlement.ts`), nhà cung cấp `providers/` (`noop`, `adsense`, `fake` cho E2E; `admob` chưa có). Giao diện:
+`components/RewardOffer.vue` (lời mời thưởng), `components/AdBanner.vue` (banner bản đồ, khối web ở tổng kết). `App.vue` đặt màn
+nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdScreen`). Tầng 1 tắt (mặc định) thì không có mã nào.
+
 | Mã | Trò | Thư mục `src/games/` | Ghi chú |
 |---|---|---|---|
 | G1 | Ghép Đôi | `match/` | |

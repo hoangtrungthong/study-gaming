@@ -7,6 +7,8 @@ export default defineConfigWithVueTs(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
+      // Bản build E2E có quảng cáo giả (apps/game/playwright.config.ts)
+      '**/dist-*/**',
       '**/dev-dist/**',
       '**/coverage/**',
       '**/playwright-report/**',

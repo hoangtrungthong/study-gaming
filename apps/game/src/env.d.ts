@@ -5,3 +5,16 @@ declare module '*.vue' {
   const component: DefineComponent<object, object, unknown>;
   export default component;
 }
+
+/** Tầng 1 của quảng cáo: `ADS_ENABLED=true` lúc build (CC-13: không đặt = tắt). Hằng thay thẳng để Rollup bỏ mã. */
+declare const __ADS_ENABLED__: boolean;
+/** Bản build cho E2E dùng nhà cung cấp giả (`ADS_PROVIDER=fake`). */
+declare const __ADS_FAKE__: boolean;
+
+interface ImportMetaEnv {
+  /** Địa chỉ tuyệt đối của `ads-config.json` (CC-2). */
+  readonly VITE_ADS_CONFIG_URL?: string;
+  readonly VITE_ADSENSE_CLIENT?: string;
+  readonly VITE_ADSENSE_SLOT_MAP?: string;
+  readonly VITE_ADSENSE_SLOT_RESULT?: string;
+}
