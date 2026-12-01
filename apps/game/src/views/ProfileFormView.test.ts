@@ -41,6 +41,40 @@ afterEach(async () => {
   document.body.innerHTML = '';
 });
 
+/** Trả lời đúng phép tính đang hiện ở cổng phụ huynh. */
+async function passGate(w: ReturnType<typeof mount>) {
+  const [, a, op, b] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+  await w
+    .get('[data-testid="gate-answer"]')
+    .setValue(String(op === '+' ? Number(a) + Number(b) : Number(a) * Number(b)));
+  await w.get('[data-testid="parent-gate"] form').trigger('submit');
+  await flushPromises();
+}
+
+describe('ProfileFormView — chọn Cây khi tạo hồ sơ qua cổng phụ huynh (CK-4)', () => {
+  it('bấm Cây mở cổng; huỷ thì chưa chọn nhóm; qua cổng thì chọn Cây và đọc tên nhóm', async () => {
+    const w = mount(ProfileFormView, { attachTo: document.body });
+    await w.get('[data-testid="profile-age-cay"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    expect(w.get('[data-testid="profile-age-cay"]').attributes('aria-pressed')).toBe('false');
+    await w.get('[data-testid="gate-cancel"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(w.get('[data-testid="profile-next"]').attributes('disabled')).toBeDefined();
+    await w.get('[data-testid="profile-age-cay"]').trigger('click');
+    await flushPromises();
+    await passGate(w);
+    expect(w.get('[data-testid="profile-age-cay"]').attributes('aria-pressed')).toBe('true');
+    expect(said().at(-1)).toBe(phrases.profileAgeCay);
+    // Nhóm khác không qua cổng
+    await w.get('[data-testid="profile-age-choi"]').trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(w.get('[data-testid="profile-age-choi"]').attributes('aria-pressed')).toBe('true');
+    w.unmount();
+  });
+});
+
 describe('ProfileFormView — tạo hồ sơ', () => {
   it('ba bước: nhóm tuổi (đọc tên nhóm), hình (Mầm nghe tên hình), biệt danh; Xong thì tạo hồ sơ và phát done', async () => {
     const w = mount(ProfileFormView, { props: { cancelable: false }, attachTo: document.body });

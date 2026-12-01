@@ -1,0 +1,11 @@
+{{Short description|Mẫu viết tay}}
+{{glossary}}
+{{term|[[abstract data type]] (ADT)}}
+{{defn|Định nghĩa không được bộ đọc lấy.}}
+{{term|[[Abstraction (software engineering)|abstraction]]}}
+{{defn|no=1|x}}
+{{term|term=algorithm|content=''algorithm''}}
+{{term|1=[[bit]]{{anchor|binary digit}}}}
+{{term|[[abstract data type]] (ADT)}}
+{{term|}}
+{{glossary end}}

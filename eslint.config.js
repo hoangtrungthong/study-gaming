@@ -7,10 +7,14 @@ export default defineConfigWithVueTs(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
+      // Bản build E2E có quảng cáo giả (apps/game/playwright.config.ts)
+      '**/dist-*/**',
       '**/dev-dist/**',
       '**/coverage/**',
       '**/playwright-report/**',
       '**/test-results/**',
+      // Project Android sinh bởi Capacitor: bản build web chép vào assets/public, thư mục build của Gradle
+      'apps/game/android/**',
       'tools/tts/.venv/**',
       '.agents/**',
       '.claude/**',

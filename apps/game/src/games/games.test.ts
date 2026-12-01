@@ -308,6 +308,65 @@ describe('RainView', () => {
     expect(ctl.game.score).toBe(1);
   });
 
+  it('tiếng Anh với Gboard (soạn cả chữ Latin): chấm ngay khi gõ xong, kết thúc phiên soạn rồi mới xoá ô', async () => {
+    const w = await startGame(decks.en);
+    const ctl = scene.ctl!;
+    ctl.onEvents(ctl.game.tick(0.01));
+    const drop = ctl.game.drops[0]!;
+    const input = w.get('[data-testid="rain-input"]');
+    const el = input.element as HTMLInputElement;
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+    const blur = vi.spyOn(el, 'blur');
+    await input.trigger('compositionstart');
+    // Như trình duyệt: giá trị ô đổi và có sự kiện input khi đang soạn chữ (v-model của Vue bỏ qua lúc này)
+    el.value = drop.item.term;
+    el.dispatchEvent(new Event('input'));
+    await w.vm.$nextTick();
+    expect(ctl.game.score).toBe(1);
+    expect(blur).toHaveBeenCalled();
+    // Bộ gõ trả lại chữ cũ lúc kết thúc phiên soạn: không chấm lần nữa
+    await input.setValue(drop.item.term);
+    await input.trigger('compositionend');
+    expect(ctl.game.score).toBe(1);
+    // Bộ gõ để lại chữ cũ trong ô mà v-model không biết (giá trị `typed` đã rỗng): khung hình kế tiếp phải xoá thẳng ô
+    el.value = drop.item.term;
+    frames.shift()!(0);
+    await w.vm.$nextTick();
+    expect(el.value).toBe('');
+    expect(document.activeElement).toBe(el);
+    raf.mockRestore();
+    w.unmount();
+  });
+
+  it('trúng lúc đang soạn chữ mà ván đã xong trước khung hình kế tiếp: không focus lại ô gõ', async () => {
+    const w = await startGame(decks.en);
+    const ctl = scene.ctl!;
+    ctl.onEvents(ctl.game.tick(0.01));
+    const input = w.get('[data-testid="rain-input"]');
+    const el = input.element as HTMLInputElement;
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+    await input.trigger('compositionstart');
+    await input.setValue(ctl.game.drops[0]!.item.term);
+    ctl.onEvents([{ type: 'over', reason: 'time' }]);
+    await flushPromises();
+    const focus = vi.spyOn(el, 'focus');
+    frames.shift()!(0);
+    expect(focus).not.toHaveBeenCalled();
+    raf.mockRestore();
+    w.unmount();
+  });
+
+  it('App giữ trò (hỏi "Thoát ván này?" / chờ "Chơi tiếp") thì mưa đứng yên', async () => {
+    const { holdGame } = await import('./pause');
+    await startGame(decks.en);
+    expect(scene.ctl!.paused()).toBe(false);
+    holdGame(true);
+    expect(scene.ctl!.paused()).toBe(true);
+    holdGame(false);
+  });
+
   it('nhấn Enter khi gõ sai thì báo sai rồi tự bỏ báo', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const w = await startGame(decks.en);
@@ -586,5 +645,105 @@ describe('RainView', () => {
     expect(w.find('[aria-label="Thời gian còn lại"]').exists()).toBe(false);
     await w.get('.back').trigger('click');
     expect(w.emitted('exit')).toHaveLength(1);
+  });
+});
+
+const { adService } = await import('../ads/adService');
+const { currentAdScreen, adActivity, resetAdActivity } = await import('../ads/activity');
+
+describe('RainView — hồi chậu hoa bằng quảng cáo có thưởng (spec mvp-ads)', () => {
+  async function loseAllPots() {
+    const w = mount(RainView, { props: { deck: decks.en }, attachTo: document.body });
+    await w.get('[data-testid="rain-start"]').trigger('click');
+    await flushPromises();
+    expect(adActivity.typing).toBe(true);
+    const ctl = scene.ctl!;
+    ctl.onEvents(ctl.game.tick(0.01));
+    ctl.game.lives = 1;
+    ctl.onEvents(ctl.game.tick(30));
+    await flushPromises();
+    return { w, ctl };
+  }
+
+  // Các test trước có bảng kết quả chưa gỡ (lớp màn tổng kết còn chồng)
+  beforeEach(() => resetAdActivity());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('hết chậu hoa: mời hồi 1 chậu; xem xong thì chơi tiếp từ chỗ dừng với 1 chậu, mỗi trận 1 lần', async () => {
+    // Lúc hỏi lời mời, trận phải đã dừng hẳn với bộ luật: không còn "đang gõ", đang ở lớp tổng kết
+    const asked: { typing: boolean; screen: string }[] = [];
+    const offer = vi.spyOn(adService, 'rewardOffer').mockImplementation(() => {
+      asked.push({ typing: adActivity.typing, screen: currentAdScreen() });
+      return 'watch';
+    });
+    vi.spyOn(adService, 'showRewarded').mockResolvedValue('granted');
+    const { w, ctl } = await loseAllPots();
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(true);
+    expect(w.find('[data-testid="result"]').exists()).toBe(false);
+    expect(w.emitted('finish')).toBeUndefined();
+    expect(adActivity.typing).toBe(false);
+    expect(currentAdScreen()).toBe('result');
+    expect(offer).toHaveBeenCalledWith('revive', 'result', expect.any(String));
+    expect(asked[0]).toEqual({ typing: false, screen: 'result' });
+    const score = ctl.game.score;
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    await flushPromises();
+    expect(lastSaid()[0]!.text).toBe(phrases.adRewardRevive);
+    expect(scene.started).toBe(2);
+    const again = scene.ctl!;
+    expect(again.game).toBe(ctl.game);
+    expect(again.game).toMatchObject({ lives: 1, over: false, score });
+    expect(w.get('[data-testid="rain-hud"]').text()).toContain('🌼 1');
+    expect(currentAdScreen()).not.toBe('result');
+    // Hết chậu hoa lần nữa: không mời nữa, vào tổng kết
+    again.onEvents(again.game.tick(0.01));
+    again.onEvents(again.game.tick(30));
+    await flushPromises();
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    expect(w.find('[data-testid="result"]').exists()).toBe(true);
+    expect(w.emitted('finish')).toHaveLength(1);
+    w.unmount();
+    expect(currentAdScreen()).toBe('home');
+  });
+
+  it('bấm "Thôi" thì vào tổng kết như thường', async () => {
+    vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    const { w } = await loseAllPots();
+    await w.get('[data-testid="reward-decline"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="result"]').exists()).toBe(true);
+    expect(w.emitted('finish')).toHaveLength(1);
+    w.unmount();
+  });
+
+  it('không được mời (Mầm, offline, bản tắt quảng cáo…) hoặc hết giờ thì vào thẳng tổng kết', async () => {
+    const { w } = await loseAllPots();
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    expect(w.find('[data-testid="result"]').exists()).toBe(true);
+    w.unmount();
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    const t = mount(RainView, { props: { deck: decks.en } });
+    await t.get('[data-testid="rain-start"]').trigger('click');
+    await flushPromises();
+    scene.ctl!.onEvents(scene.ctl!.game.tick(999));
+    await flushPromises();
+    expect(scene.ctl!.game.overReason).toBe('time');
+    expect(offer).not.toHaveBeenCalled();
+    expect(t.find('[data-testid="result"]').exists()).toBe(true);
+    t.unmount();
+  });
+
+  it('thoát giữa lúc mời thì không dựng lại cảnh', async () => {
+    vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    let grant!: (r: 'granted') => void;
+    vi.spyOn(adService, 'showRewarded').mockReturnValue(new Promise((r) => (grant = r)));
+    const { w } = await loseAllPots();
+    await w.get('[data-testid="reward-watch"]').trigger('click');
+    w.unmount();
+    audio.mock!.said.length = 0;
+    grant('granted');
+    await flushPromises();
+    expect(scene.started).toBe(1);
+    expect(audio.mock!.said).toEqual([]);
   });
 });

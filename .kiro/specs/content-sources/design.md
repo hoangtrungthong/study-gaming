@@ -30,14 +30,15 @@ apps/game/                        đọc vùng theo tầng (lazy), ẩn vùng `d
 // packages/content/src/types.ts — thêm, đều không bắt buộc (dữ liệu MVP cũ vẫn hợp lệ)
 interface LearnItem {
   cefr?: 'A1' | 'A2' | 'B1' | 'B2';          // en, từ CEFR-J 1.6
+  pos?: 'noun' | 'verb' | 'adjective' | …;   // en, từ loại app dạy (chữ cột pos của CEFR-J), chọn cấp khi từ có nhiều từ loại (CS-18)
   jlpt?: 'N5' | 'N4' | 'N3';                 // ja, theo Waller (ước lượng, không chính thức)
   itLevel?: 'kids' | 'school' | 'intro' | 'pro'; // it, tự đặt (CS-17)
   example?: string; exampleVi?: string;      // như cũ
   exampleSource?: { tatoebaId: number; author: string; license: 'CC BY 2.0 FR' | 'CC0'; viFrom: 'tatoeba' | 'ai' };
 }
 interface Region {
-  tier: string;                              // 'A1' | … | 'N5' | … | 'kids' | … ; vùng MVP hiện có gắn tầng đầu
-  status: 'draft' | 'reviewed';              // vùng draft không hiện cho người chơi (CS-11)
+  tier?: string;                             // thiếu = tầng đầu (khớp mvp-progress); 'A1' | … | 'N5' | … | 'kids' | … ; vùng MVP hiện có gắn tầng đầu
+  status?: 'draft' | 'reviewed';             // thiếu = reviewed; vùng draft không hiện cho người chơi (CS-11)
 }
 ```
 

@@ -104,3 +104,16 @@ test('Cài đặt: chọn nhóm Mầm thì Ghép Đôi chỉ còn 3 cặp', asyn
   await openFreeGame(page, 'ja', 'match');
   await expect(page.locator('[data-testid^="left-"]')).toHaveCount(3);
 });
+
+test('Cài đặt: link nguồn dữ liệu (KanjiVG) chỉ mở sau cổng phụ huynh (CC-22)', async ({ page, context }) => {
+  // Không tải trang ngoài thật: chỉ cần biết tab mới mở đúng địa chỉ
+  await context.route('https://kanjivg.tagaini.net/**', (route) => route.fulfill({ body: 'ok' }));
+  await startNewProfile(page);
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('link-kanjivg').click();
+  await expect(page.getByTestId('parent-gate')).toBeVisible();
+  await expect.poll(() => context.pages().length).toBe(1);
+  const popup = context.waitForEvent('page');
+  await passParentGate(page);
+  expect((await popup).url()).toContain('kanjivg.tagaini.net');
+});

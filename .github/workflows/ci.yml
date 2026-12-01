@@ -37,6 +37,8 @@ jobs:
       - name: Độ phủ 100% file bị đổi
         run: node scripts/coverage-changed.mjs "$GATE_BASE"
       - run: pnpm build
+      # Tầng 1 quảng cáo (mvp-ads CC-17): bản build mặc định không có mã quảng cáo nào
+      - run: pnpm ads:check
 
   tts-tool:
     name: Công cụ tạo âm thanh (unittest)

@@ -56,6 +56,12 @@
 - Gỡ một component đang đọc thì `speaker.stop()` trong `onBeforeUnmount`; câu đọc ngay sau khi đổi màn phải chờ `nextTick`
   (thẻ cũ gỡ sẽ gọi stop).
 
+## 4a. Quảng cáo
+
+- Màn hình không gọi SDK / script quảng cáo trực tiếp: luôn qua `adService` (`src/ads/adService.ts`), mọi quyết định qua
+  `decide()` (`src/ads/rules.ts`). Màn mới có chỗ không được có quảng cáo thì chồng lớp màn bằng `useAdScreen(...)`.
+- Mã chỉ dùng khi bật quảng cáo nằm sau hằng `__ADS_ENABLED__` (thay lúc build) để bản tắt không chứa nó; `pnpm ads:check`.
+
 ## 5. Comment và chữ
 
 - Comment tiếng Việt, chỉ ghi ràng buộc / lý do code không tự nói được. Không kể lại thay đổi.
@@ -63,7 +69,7 @@
 
 ## 6. Test
 
-- Vitest (jsdom) cho `apps/game`, Vitest (node) cho `packages/content`, `unittest` cho `tools/tts`, Playwright cho E2E.
+- Vitest (jsdom) cho `apps/game`, Vitest (node) cho `packages/content` và `tools/content-sources` (file mẫu nhỏ ở `fixtures/`, không tải mạng), `unittest` cho `tools/tts`, Playwright cho E2E.
 - Độ phủ: `pnpm -r test:coverage`; file bị đổi phải 100% dòng.
 - Tên test tiếng Việt, mô tả hành vi ("gõ đúng từ trên hạt mưa thì được điểm").
 - Test thứ tự đọc dùng `mock.invocationCallOrder` (xem `games.test.ts`).

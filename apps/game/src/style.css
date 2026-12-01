@@ -11,6 +11,14 @@
   --leaf: #5aa469;
   --leaf-soft: #e1f2e3;
   --coral: #e86a5c;
+  /*
+   * Vùng an toàn (tai thỏ, thanh trạng thái / điều hướng). App Android vẽ tràn màn (edge-to-edge); plugin SystemBars đặt
+   * --safe-area-inset-* vì WebView < 140 không trả env() đúng (capacitor.config.ts). Trình duyệt chỉ có env().
+   */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
 
   font-family: 'Noto Sans', 'Noto Sans JP', system-ui, sans-serif;
   color: var(--ink);
@@ -25,6 +33,7 @@
 body {
   margin: 0;
   min-height: 100dvh;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
 :lang(ja) {

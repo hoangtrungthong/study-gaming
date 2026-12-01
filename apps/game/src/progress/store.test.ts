@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+import { Capacitor } from '@capacitor/core';
 import { emptyCounters, hintCount, recordLevel } from '@study/content';
 import { SAVE_DELAY_MS, useDatabase, type Db } from '../db';
 import { migrate } from '../db/schema';
 import { openSqlJs } from '../db/sqljs';
 import { defaultSettings, settings } from '../settings';
 import { channelHub, fakeDevice, memoryDb, memoryStorage, quotaError } from '../test/progress';
+import { ageAnswers } from './ageAnswer';
 import { setClock } from './clock';
 import {
   DEVICE_STATE_BACKUP_ID,
@@ -207,6 +209,20 @@ describe('mở app', () => {
     await start({ db, channel: hub.open(), openSavedFile: opened });
     await flushProgress();
     expect(opened).toHaveBeenCalledOnce();
+  });
+
+  it('bản app: SQLite gốc là file duy nhất trên máy, lưu không đọc file của tab khác (IndexedDB)', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    const idb = vi.fn();
+    vi.stubGlobal('indexedDB', { open: idb });
+    const { db } = await start({ openSavedFile: undefined });
+    await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await flushProgress();
+    expect(progress.unsaved).toBe(false);
+    expect(await db.all('SELECT profile_id FROM progress')).toHaveLength(1);
+    expect(idb).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('mở lỗi thì đóng kênh và báo lỗi', async () => {
@@ -615,6 +631,18 @@ describe('cài đặt bản cũ tomo.settings.v1 (CC-4)', () => {
     expect(deps.flush).toHaveBeenCalled();
     expect(storage.items.has(LEGACY_SETTINGS_KEY)).toBe(false);
     expect((await storedDoc(db, progress.activeProfileId!)).profile.ageGroup).toBe('mam');
+  });
+
+  it('hồ sơ chép từ bản cũ đánh dấu chưa trả lời tuổi (nhóm tuổi của bản cũ là mặc định, mvp-ads CC-7)', async () => {
+    const storage = memoryStorage({ [LEGACY_SETTINGS_KEY]: legacy });
+    await start({ storage });
+    expect(ageAnswers.isUnanswered(progress.activeProfileId!)).toBe(true);
+    ageAnswers.markAnswered(progress.activeProfileId!);
+  });
+
+  it('tạo hồ sơ mới thì đã trả lời tuổi', async () => {
+    await start();
+    expect(ageAnswers.isUnanswered(progress.activeProfileId ?? 'none')).toBe(false);
   });
 
   it('lưu xuống máy lỗi thì giữ khoá cũ để lần sau chép lại', async () => {

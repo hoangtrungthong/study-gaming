@@ -15,9 +15,12 @@
     "e2e": "pnpm --filter @study/game e2e",
     "speech-list": "pnpm --filter @study/content speech-list",
     "kana-strokes": "pnpm --filter @study/content kana-strokes",
+    "content-sources": "pnpm --filter @study/content-sources cli",
+    "content-check": "pnpm --filter @study/content-sources cli check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "coverage:changed": "node scripts/coverage-changed.mjs"
+    "coverage:changed": "node scripts/coverage-changed.mjs",
+    "ads:check": "node scripts/check-no-ads.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

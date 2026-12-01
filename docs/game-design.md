@@ -560,7 +560,8 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Đăng nhập (Q-3, sửa 2026-11-18) | MVP: Google + email OTP. Số điện thoại làm sau MVP |
 | Gửi mã OTP (Q-27) | Email: Resend. Số điện thoại (sau MVP): Zalo ZNS |
 | Tên game (Q-2) | Giữ "Tomo và Quần đảo Tri Thức", tên dưới icon "Tomo" |
-| Nội dung bài học (Q-4) | AI soạn nháp, chủ sản phẩm duyệt; chưa bám CEFR / JLPT |
+| Nội dung bài học (Q-4, sửa 2026-11-19) | AI soạn nháp, chủ sản phẩm duyệt; **bám cấp từ nguồn mở**: tiếng Anh CEFR-J 1.6 (A1–B2), tiếng Nhật danh sách JLPT của Waller (N5–N3, ước lượng), IT cấp tự đặt; đối chiếu bằng `pnpm content-check` (spec `content-sources`, `docs/content-authoring.md` mục 10) |
+| Đối chiếu nội dung MVP (spec `content-sources` CS-18…CS-20, 2026-12-01) | Từ tiếng Anh nhiều từ loại: gắn `pos` theo nghĩa câu ví dụ để chọn cấp CEFR (pink: noun, A2); emoji 先生 là 👨‍🏫 (≤ Unicode 12); thuật ngữ chương trình GDPT 2018 môn Tin học chép tay vào CSV, không thêm thư viện |
 | Dung lượng offline (Q-9) | App đóng gói sẵn toàn bộ âm thanh của giọng mặc định; chuyển Play Asset Delivery khi AAB vượt khoảng 150 MB |
 | Dữ liệu offline trên máy | SQLite: app Android `@capacitor-community/sqlite`, web `sql.js` lưu vào IndexedDB (như bản offline của medicine-management) |
 | Tài khoản cho trẻ em (liên quan Q-5) | Tài khoản là của người lớn: qua cổng phụ huynh + ô xác nhận đồng ý (lưu `consent_version`); hỏi người có chuyên môn pháp lý (Nghị định 13/2023, Luật 91/2025/QH15) trước khi phát hành |
@@ -586,6 +587,10 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Tầng trên bản đồ (mvp-progress CC-23, 2026-11-19) | Hàng nút tầng (A1, N5…) ở đầu màn đảo, mặc định tầng đang học; tầng sau mở khi xong tầng trước |
 | Giọng tiếng Anh Anh / Mỹ (spec `english-accent`, 2026-12-01) | Mặc định giọng Anh (UK), đổi sang Mỹ (US) trong Cài đặt; chuẩn phát âm tham chiếu Cambridge Dictionary. Giọng Kokoro UK ứng viên `bf_emma`; VieNeu tiếng Anh không gắn accent, chỉ dự phòng (xếp lại sau Q-17); mọi nhóm tuổi kể cả Mầm thấy tuỳ chọn, không cần cổng phụ huynh; giọng máy dự phòng ưu tiên giọng chạy trên máy trước đúng accent |
 | Nguồn nội dung (spec `content-sources`, 2026-11-19) | Lấy từ vựng theo cấp từ nguồn mở có giấy phép thương mại (CEFR-J A1–B2, JLPT N5–N3, Tatoeba, JMdict…, IT 4 cấp); AI soạn tiếng Việt, chủ sản phẩm duyệt cả tầng |
+| Quảng cáo chi tiết (spec `mvp-ads` CC-1..CC-17, 2026-11-18) | Chủ sản phẩm đồng ý toàn bộ đề xuất: file `ads-config.json` cùng tên miền bản web, ngoài `public/` (CC-2); đọc khi mở app và sau 6 giờ ở nền (CC-3); toàn màn hình 1/3 màn, cách ≥ 3 phút, không ở lần tổng kết đầu, cấu hình chỉ được chặt hơn (CC-4); banner đáy bản đồ (CC-5); Chồi cờ trẻ em + G + không cá nhân hoá (CC-8); web AdSense, khối trong trang ở tổng kết (CC-10); không AdSense trong app (CC-11); không đặt `ADS_ENABLED` = tắt (CC-13); không xác minh thưởng ở máy chủ (CC-14); người đã mua "Nhận ngay" (CC-15); toàn màn hình khi bấm rời tổng kết (CC-16); `pnpm ads:check` (CC-17). Tuổi theo nhóm tuổi của hồ sơ (`mvp-progress`) — `docs/ads.md` |
+| Quảng cáo, chốt thêm (spec `mvp-ads` CK-1..CK-5, 2026-12-01) | Lời mời "+3 Đèn Pin" ở màn tổng kết khi kho còn ≤ 1 (CK-1); giữ chọn nhóm tuổi, không hỏi năm sinh (CK-2); banner bản đồ đã hiện thì giữ khi Tomo đọc (CK-3); tạo hồ sơ chọn Cây qua cổng phụ huynh (CK-4); không cá nhân hoá cho mọi nhóm, kể cả Cây (CK-5) |
+| App Android (spec `mvp-android`, CC-1..CC-20, 2026-11-18) | Mã app `com.trungthong.tomo`, Capacitor 8, minSdk 24 / target 36, khoá dọc trên điện thoại, app mang sẵn âm thanh giọng mặc định (Play Asset Delivery khi AAB > 150 MB), Play App Signing + upload key, CI build AAB, tải lên tay, internal testing; tiến độ trên máy lưu bằng SQLite (`@capacitor-community/sqlite`) |
+| Nút Back và link ra ngoài (mvp-android CC-21, CC-22, 2026-12-01) | Màn hồ sơ / cảnh mở đầu: Back làm như nút quay lại của màn, không có nút thì thoát app; link ra ngoài app (Cài đặt) chỉ mở sau cổng phụ huynh |
 
 ### 12.2. Còn chờ trả lời
 
@@ -598,3 +603,5 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Các câu còn lại:
 4. **Q-7 Chấm phát âm (E2):** có đưa vào không, và từ giai đoạn nào?
 5. **Q-13 Phạm vi IT cho người đi làm:** có muốn một nhánh riêng cho kỹ sư cầu nối (BrSE) / dev làm việc với Nhật (thuật ngữ, email, họp bằng tiếng Nhật) không?
 6. **Q-14 Chơi cùng nhau:** có cần chế độ nhiều người (thi Mưa Chữ với bạn, lớp học) ngay từ MVP không, hay để giai đoạn 3?
+7. **Q-31 Đối chiếu nội dung MVP với nguồn mở (spec `content-sources` đợt 1):** duyệt báo cáo `docs/content-review/2026-12-01.md`
+   (việc 4 của `.kiro/specs/content-sources/tasks.md`). CS-Q1…Q3 và CS-Q1b đã chốt 2026-12-01 (mục 12.1).

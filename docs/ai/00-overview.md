@@ -9,9 +9,10 @@ pnpm workspace (`pnpm-workspace.yaml`), Node 22, TypeScript 6 strict (`tsconfig.
 
 | Thư mục | Vai trò | Ghi chú |
 |---|---|---|
-| `apps/game/` | Game: Vue 3 + Phaser 4 + Vite 8, PWA (`vite-plugin-pwa`) | Sau này đóng gói Android/iOS bằng Capacitor |
+| `apps/game/` | Game: Vue 3 + Phaser 4 + Vite 8, PWA (`vite-plugin-pwa`) | App Android bằng Capacitor 8 (`capacitor.config.ts`, `android/`, `src/native/`; [../mobile-app.md](../mobile-app.md)); iOS giai đoạn 2 |
 | `packages/content/` | `@study/content`: kiểu dữ liệu, bộ bài, chấm đáp án, danh sách câu đọc | Không build, import thẳng `src/index.ts` |
 | `tools/tts/` | Python: tạo sẵn file âm thanh, ghi `apps/game/public/audio/manifest.json` | Chạy trên máy nhóm, không chạy lúc chơi |
+| `tools/content-sources/` | `@study/content-sources` (Node 22 + tsx): tải nguồn mở, gắn cấp CEFR / JLPT, đối chiếu nội dung → `docs/content-review/` | Chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI; nguồn tải về ở `.cache/` (không commit) |
 | `docs/` | Kịch bản, tài liệu, báo cáo DoD | |
 | `apps/server/` | NestJS + PostgreSQL (giai đoạn 1) | **Chưa có** |
 
@@ -43,6 +44,12 @@ thêm từ còn sai và `usedHint` của Viết Lại Từ (`App.vue`, `onFinish
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
 `mergeProgress`, `migrateProgress`, kho Đèn Pin `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
+
+Quảng cáo (`src/ads/`, [docs/ads.md](../ads.md)): bộ luật thuần `rules.ts` (`decide`), cấu hình từ xa `remoteConfig.ts`, cổng
+duy nhất `adService.ts` (gom ngữ cảnh: nhóm tuổi của hồ sơ, màn `activity.ts`, `speaker.speaking`, mạng, quyền
+`billing/entitlement.ts`), nhà cung cấp `providers/` (`noop`, `adsense`, `fake` cho E2E; `admob` chưa có). Giao diện:
+`components/RewardOffer.vue` (lời mời thưởng), `components/AdBanner.vue` (banner bản đồ, khối web ở tổng kết). `App.vue` đặt màn
+nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdScreen`). Tầng 1 tắt (mặc định) thì không có mã nào.
 
 | Mã | Trò | Thư mục `src/games/` | Ghi chú |
 |---|---|---|---|
@@ -101,6 +108,13 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 - Cập nhật: chế độ hỏi trước (`registerType: 'prompt'`), banner "Đã có bản mới" (`src/pwa.ts`, `App.vue`);
   `clientsClaim: true` để lần cài đầu chơi offline được ngay.
 - E2E kiểm: `apps/game/e2e/offline.spec.ts`.
+
+**Bản app Android** (`vite build --mode capacitor`, spec `mvp-android`): không có service worker (`VitePWA({ disable })`),
+mọi file nằm trong app. `dist/audio` chỉ giữ giọng mặc định của mỗi ngôn ngữ (`src/audio/bundle.ts`, plugin `bundleAudio`
+trong `vite.config.ts`), không `warmAudioCache`; giọng tải thêm phát từ Cache Storage bằng URL `blob:` (`src/audio/clipSource.ts`).
+Tiến độ lưu bằng SQLite gốc (`src/db/capacitor.ts`). Mọi nhánh web / app đi qua `isNativeApp()` (`src/platform.ts`);
+khởi động ở `src/bootstrap.ts`, plugin (Back, vào nền, splash) ở `src/native/`. App / tab ẩn giữa Mưa Chữ, Hứng Sao thì
+trò dừng và chờ "Chơi tiếp" (`src/lifecycle.ts`, `App.vue`).
 
 ## 7. Cài đặt người chơi
 

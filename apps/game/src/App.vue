@@ -15,6 +15,9 @@ import {
   type Subject,
 } from '@study/content';
 import { loadManifest, speaker } from './audio';
+import { adActivity } from './ads/activity';
+import { adService } from './ads/adService';
+import type { AdScreen } from './ads/types';
 import { reloadToUpdate, updateReady } from './pwa';
 import HomeView from './views/HomeView.vue';
 import IslandView from './views/IslandView.vue';
@@ -24,6 +27,10 @@ import ProfileFormView from './views/ProfileFormView.vue';
 import IntroView from './views/IntroView.vue';
 import ParentGate from './components/ParentGate.vue';
 import SafariSavePrompt, { shouldShowSafariPrompt } from './components/SafariSavePrompt.vue';
+import GameHoldDialog from './components/GameHoldDialog.vue';
+import { holdGame } from './games/pause';
+import { onAppVisibility, setBackHandler, watchDocumentVisibility } from './lifecycle';
+import { backAction, type AppScreen } from './native/backButton';
 import { gameInfo } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
 import { nextStepKey, type NextStep } from './components/nextStep';
@@ -31,7 +38,7 @@ import { activeDoc, progress, recordLevelResult, setLastSubject } from './progre
 import { islandStates } from './progress/map';
 import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
 
-type Screen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro';
+type Screen = AppScreen;
 /** Lượt chơi: màn thật trên bản đồ, Chơi tự do (CC-22) hoặc trận ôn tập của nhiệm vụ (CC-13). */
 type PlayMode = 'level' | 'free' | 'review';
 
@@ -84,9 +91,11 @@ provide(nextStepKey, nextStep);
 /**
  * Khoá giờ chơi của Mầm (CC-18, CC-27). `rest`: lớp nghỉ, Tomo đọc lời nghỉ và lời đó hiện trên màn, có nút "Nhờ bố mẹ";
  * `gate`: cổng phụ huynh. Giữa lượt chơi thì lớp phủ lên màn trò (trò vẫn gắn nhưng `inert`, không bấm được), qua cổng thì
- * chơi tiếp đúng lượt đó. Trò Phaser (Mưa Chữ, Hứng Sao) chưa đọc cờ `playPaused` nên vẫn rơi dưới lớp phủ.
+ * chơi tiếp đúng lượt đó. Trò Phaser (Mưa Chữ, Hứng Sao) dừng rơi theo `gamePaused` (`games/pause.ts`).
  */
-const lock = ref<'rest' | 'gate' | null>(null);
+const lock = ref<'rest' | 'gate' | 'quit' | 'resume' | null>(null);
+/** Trò chạy theo thời gian: app / tab bị ẩn giữa ván thì dừng, hiện lại thì chờ bé bấm "Chơi tiếp" (design §5). */
+const TIMED_GAMES: readonly GameKind[] = ['rain', 'star'];
 /** Lượt bé vừa chọn khi đã hết giờ: qua cổng thì vào lượt này; `null` khi khoá giữa lượt đang chơi. */
 let pendingStart: (() => void) | null = null;
 const restAsk = ref<HTMLButtonElement | null>(null);
@@ -245,6 +254,18 @@ function exitGame() {
 
 defineExpose({ lastResult, nextStep, gameLevel, mode });
 
+/** Màn nền cho bộ luật quảng cáo (spec mvp-ads); bảng kết quả, lời mời thưởng, cổng phụ huynh chồng lớp riêng. */
+const AD_SCREEN: Record<Screen, AdScreen> = {
+  home: 'home',
+  island: 'island-map',
+  game: 'playing',
+  settings: 'settings',
+  picker: 'home',
+  profileForm: 'settings',
+  intro: 'home',
+};
+watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
+
 // Thời gian chơi (CC-18) chỉ đếm khi đang ở màn trò.
 watch(
   screen,
@@ -288,6 +309,98 @@ function onGateCancel() {
   else closeLock();
 }
 
+/**
+ * Đang ở giữa một lượt chơi: chưa có kết quả, và không đứng ở bảng kết quả của trò chính (chờ bấm "Tiếp: Viết Lại Từ").
+ * Thoát giữa chừng thì mất ván.
+ */
+const inRound = () =>
+  screen.value === 'game' && lastResult.value === null && !(mainResult.value !== null && !writing.value);
+
+/** Phần tử có focus (ô gõ Mưa Chữ) lúc App giữ trò: đóng hộp thì trả focus về đó để gõ tiếp ngay. */
+let heldFocus: HTMLElement | null = null;
+
+// "Thoát ván này?" / "Chơi tiếp" giữ trò đứng yên (Mưa Chữ, Hứng Sao đọc `gamePaused`)
+watch(
+  lock,
+  (l) => {
+    const holding = l === 'quit' || l === 'resume';
+    if (holding && !heldFocus)
+      heldFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    holdGame(holding);
+  },
+  { immediate: true },
+);
+
+/** Hộp thoại riêng của màn đang mở (vd. cổng phụ huynh trong Cài đặt): `role="dialog"` có `aria-modal`. */
+const screenDialog = () => document.querySelector<HTMLElement>('.screens [role="dialog"][aria-modal="true"]');
+
+/** App / tab ẩn: dừng đọc; giữa ván của trò chạy theo thời gian thì dừng trò. Hiện lại: Tomo nhắc bấm "Chơi tiếp". */
+function onVisibility(visible: boolean) {
+  if (!visible) {
+    speaker.stop();
+    const kind = writing.value ? 'write' : game.value;
+    if (inRound() && lock.value === null && TIMED_GAMES.includes(kind)) lock.value = 'resume';
+    return;
+  }
+  if (lock.value === 'resume') void speaker.say([viSegment(phrases.resumeAsk)]);
+}
+
+/** Đóng hộp thoại đang mở, như nút huỷ / Esc của chính hộp thoại đó. */
+function closeDialog() {
+  const own = screenDialog();
+  if (lock.value === null && !safariPrompt.value && own) {
+    // Hộp thoại của màn tự đóng khi nhấn Esc (như ParentGate)
+    own.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    return;
+  }
+  if (safariPrompt.value) void closeSafariPrompt();
+  else if (lock.value === 'rest') onRestLeave();
+  else if (lock.value === 'gate') onGateCancel();
+  else closeLock();
+}
+
+/** Nút Back của Android (CC-11, `native/backButton.ts`); `false` = thoát app. */
+function onBack(): boolean {
+  const hasScreenBack =
+    (screen.value === 'picker' && pickerBack.value) ||
+    (screen.value === 'profileForm' && formCancelable.value) ||
+    (screen.value === 'intro' && introFrom.value === 'settings');
+  const next = backAction({
+    screen: screen.value,
+    dialogOpen: lock.value !== null || safariPrompt.value || screenDialog() !== null,
+    inGame: inRound(),
+    hasScreenBack,
+  });
+  switch (next.action) {
+    case 'exit-app':
+      return false;
+    case 'close-dialog':
+      closeDialog();
+      break;
+    case 'confirm-quit-game':
+      speaker.stop();
+      lock.value = 'quit';
+      break;
+    case 'go':
+      if (next.to === 'island') exitGame();
+      else screen.value = 'home';
+      break;
+    case 'screen-back':
+      if (screen.value === 'picker') screen.value = 'home';
+      else if (screen.value === 'profileForm') onFormCancel();
+      else onIntroDone();
+      break;
+  }
+  return true;
+}
+
+function quitRound() {
+  closeLock();
+  exitGame();
+}
+
+const stopLifecycle = [onAppVisibility(onVisibility), watchDocumentVisibility(), setBackHandler(onBack)];
+
 // Lời báo lưu (Yêu cầu 8.3, 9.5): Tomo đọc một lần khi trạng thái bật lên; dải báo ở đầu trang còn hiện tới khi hết.
 const saveNotice = computed(() => {
   if (progress.storeOff) return phrases.saveOff;
@@ -305,7 +418,14 @@ watch(saveNotice, (text) => {
 watch(
   // Lượt mới / qua cổng phụ huynh: focus về tiêu đề màn (lớp nghỉ thì về nút "Nhờ bố mẹ").
   [screen, view, round, lock],
-  async () => {
+  async (_now, before) => {
+    const resumed = heldFocus;
+    if (lock.value === null) heldFocus = null;
+    // Đóng "Thoát ván này?" / "Chơi tiếp" mà vẫn ở lượt đó: trả focus về chỗ cũ (ô gõ), không về tiêu đề
+    if (lock.value === null && (before[3] === 'quit' || before[3] === 'resume') && resumed?.isConnected) {
+      resumed.focus();
+      return;
+    }
     if (lock.value === 'rest') {
       restAsk.value?.focus();
       return;
@@ -335,8 +455,14 @@ async function closeSafariPrompt() {
   else focusHeading();
 }
 
-onMounted(() => void loadManifest());
+onMounted(() => {
+  void loadManifest();
+  // Quảng cáo khởi tạo sau khi màn đầu đã hiện, không chặn việc chơi (tầng 1 tắt thì không làm gì).
+  void adService.init();
+});
 onBeforeUnmount(() => {
+  stopLifecycle.forEach((stop) => stop());
+  holdGame(false);
   stopLimit();
   stopPlayTime();
 });
@@ -425,6 +551,7 @@ onBeforeUnmount(() => {
     </section>
   </div>
   <ParentGate v-else-if="lock === 'gate'" :ask="false" @pass="onGatePass" @cancel="onGateCancel" />
+  <GameHoldDialog v-else-if="lock === 'quit' || lock === 'resume'" :kind="lock" @stay="closeLock" @quit="quitRound" />
   <SafariSavePrompt v-if="safariPrompt" @close="closeSafariPrompt" />
 </template>
 

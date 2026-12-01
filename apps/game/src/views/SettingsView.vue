@@ -7,6 +7,7 @@ import { DEFAULT_RATE, settings } from '../settings';
 import { ageOptions as ages } from '../components/ageOptions';
 import { avatarOf } from '../components/avatars';
 import ParentGate from '../components/ParentGate.vue';
+import { ageAnswers } from '../progress/ageAnswer';
 import { deleteProfile, progress } from '../progress/store';
 
 // `editProfile`: mở màn sửa hình / biệt danh; `intro`: xem lại cảnh mở đầu; `deleted`: hồ sơ đang chơi vừa bị xoá
@@ -50,13 +51,17 @@ const credits = computed(() => [...new Set(manifest.value.voices.map((v) => v.cr
 // Đổi nhóm tuổi phải qua cổng phụ huynh (CC-27): nhóm tuổi quyết định giới hạn giờ chơi, bé tự đổi thì vượt được giới hạn.
 const ageGate = ref<AgeGroup | null>(null);
 
+// Hồ sơ chép từ bản cũ chưa trả lời tuổi (mvp-ads CC-7): không nút nào bật, chọn cả nhóm đang có cũng qua cổng.
+const ageUnanswered = computed(() => profile.value !== null && ageAnswers.isUnanswered(profile.value.id));
+
 function pickAge(age: AgeGroup) {
-  if (age !== settings.ageGroup) ageGate.value = age;
+  if (age !== settings.ageGroup || ageUnanswered.value) ageGate.value = age;
 }
 
 function applyAge() {
   const age = ageGate.value!;
   ageGate.value = null;
+  if (profile.value) ageAnswers.markAnswered(profile.value.id);
   settings.ageGroup = age;
   settings.rate = DEFAULT_RATE[age];
 }
@@ -67,6 +72,14 @@ const selectedVoice = (lang: SpeechLang) => {
   const id = settings.voices[lang];
   return id && voicesFor(lang).some((v) => v.id === id) ? id : '';
 };
+// Link ra ngoài app (mở trình duyệt) phải qua cổng phụ huynh (CC-22, chính sách Gia đình của Google Play).
+const linkGate = ref<string | null>(null);
+
+function openLink() {
+  const url = linkGate.value!;
+  linkGate.value = null;
+  window.open(url, '_blank', 'noopener');
+}
 
 function setVoice(lang: SpeechLang, id: string) {
   settings.voices = { ...settings.voices, [lang]: id || undefined };
@@ -137,6 +150,7 @@ function preview(lang: SpeechLang) {
     </fieldset>
     <ParentGate v-if="deleteStep === 'gate'" @pass="setDeleteStep(1)" @cancel="setDeleteStep(0)" />
     <ParentGate v-if="ageGate" @pass="applyAge" @cancel="ageGate = null" />
+    <ParentGate v-if="linkGate" @pass="openLink" @cancel="linkGate = null" />
 
     <fieldset>
       <legend>Nhóm tuổi</legend>
@@ -145,8 +159,8 @@ function preview(lang: SpeechLang) {
           v-for="a in ages"
           :key="a.id"
           type="button"
-          :class="{ on: settings.ageGroup === a.id }"
-          :aria-pressed="settings.ageGroup === a.id"
+          :class="{ on: !ageUnanswered && settings.ageGroup === a.id }"
+          :aria-pressed="!ageUnanswered && settings.ageGroup === a.id"
           :data-testid="`age-${a.id}`"
           @click="pickAge(a.id)"
         >
@@ -201,9 +215,23 @@ function preview(lang: SpeechLang) {
       <!-- Giấy phép CC BY-SA 3.0 của KanjiVG bắt buộc ghi công kèm link (packages/content/vendor/kanjivg/README.md). -->
       <p data-testid="credit-kanjivg">
         Nguồn nét chữ:
-        <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>
+        <a
+          href="https://kanjivg.tagaini.net"
+          target="_blank"
+          rel="noopener"
+          data-testid="link-kanjivg"
+          @click.prevent="linkGate = 'https://kanjivg.tagaini.net'"
+          >KanjiVG</a
+        >
         của Ulrich Apel, giấy phép
-        <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
+        <a
+          href="https://creativecommons.org/licenses/by-sa/3.0/"
+          target="_blank"
+          rel="noopener"
+          data-testid="link-cc-by-sa"
+          @click.prevent="linkGate = 'https://creativecommons.org/licenses/by-sa/3.0/'"
+          >CC BY-SA 3.0</a
+        >
       </p>
     </fieldset>
   </main>

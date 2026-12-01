@@ -16,6 +16,8 @@ import {
 } from './progress/store';
 import { addPlayMinute, disposePlayTime } from './progress/playTime';
 import { memoryDb } from './test/progress';
+import { handleBack, notifyVisibility } from './lifecycle';
+import { gameHeld } from './games/pause';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('./test/audioMock').createAudioMock>,
@@ -685,5 +687,250 @@ describe('App — thời gian chơi, nhắc lưu, báo lưu', () => {
     await flushPromises();
     expect(apply).toHaveBeenCalledWith(true);
     expect(updateReady.value).toBe(false);
+  });
+});
+
+describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván', () => {
+  const lastText = () => audio.mock!.said.at(-1)?.map((s) => s.text);
+  const enIds = decks.en.items.slice(0, 3).map((i) => i.id);
+
+  async function playRain(w: VueWrapper) {
+    w.getComponent(HomeView).vm.$emit('playReview', enIds, dayKey(new Date()));
+    await settle();
+  }
+
+  async function useMinutes(minutes: number) {
+    for (let i = 0; i < minutes; i++) {
+      await updateActiveDoc((doc: GameDoc) => addPlayMinute(doc, progress.deviceId, dayKey(new Date())));
+    }
+  }
+
+  function setVisibility(state: DocumentVisibilityState) {
+    Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+
+  afterEach(() => setVisibility('visible'));
+
+  it('trang chủ: thoát app; Đảo, Cài đặt: về trang chủ', async () => {
+    await profile();
+    const w = mountApp();
+    expect(handleBack()).toBe(false);
+    w.getComponent(HomeView).vm.$emit('open', 'en');
+    await settle();
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('giữa ván: hỏi "Thoát ván này?" (trò đứng yên, Tomo đọc); Ở lại / Back đóng hộp; Thoát về đảo', async () => {
+    await profile();
+    const w = mountApp();
+    await playRain(w);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.find('[data-testid="game-hold-quit"]').exists()).toBe(true);
+    expect(lastText()).toEqual([phrases.quitAsk]);
+    expect(gameHeld.value).toBe(true);
+    expect(w.get('.screens').attributes('inert')).toBeDefined();
+
+    await w.get('[data-testid="hold-stay"]').trigger('click');
+    await settle();
+    expect(w.find('[data-testid="game-hold-quit"]').exists()).toBe(false);
+    expect(gameHeld.value).toBe(false);
+
+    handleBack();
+    await settle();
+    handleBack(); // Back lần nữa đóng hộp thoại
+    await settle();
+    expect(w.find('[data-testid="game-hold-quit"]').exists()).toBe(false);
+    expect(w.find('.game-view').exists()).toBe(true);
+
+    handleBack();
+    await settle();
+    await w.get('[data-testid="hold-quit"]').trigger('click');
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    expect(gameHeld.value).toBe(false);
+  });
+
+  it('ván đã xong (bảng kết quả): Back về đảo', async () => {
+    await profile('choi', { 'it-r1-l1': 3, 'it-r1-l2': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l3');
+    await settle();
+    await finish(w, result('maze'));
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.getComponent(IslandView).props('focusLevelId')).toBe('it-r1-l3');
+  });
+
+  it('Back đóng cổng phụ huynh và lớp nghỉ như nút huỷ của chúng', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      await profile('mam', { 'it-r1-l1': 3 });
+      await useMinutes(20);
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l2');
+      await settle();
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(true);
+      await w.get('[data-testid="rest-ask"]').trigger('click');
+      await settle();
+      handleBack(); // cổng, ngoài trò: đóng hẳn
+      await settle();
+      expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+      w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l2');
+      await settle();
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(true);
+      handleBack(); // lớp nghỉ, ngoài trò: đóng
+      await settle();
+      expect(w.find('[data-testid="play-rest"]').exists()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Back đóng hộp nhắc Safari', async () => {
+    const ua = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
+      );
+    await profile('choi', { 'it-r1-l1': 3, 'it-r1-l2': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l3');
+    await settle();
+    await finish(w, result('maze'));
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(true);
+    handleBack();
+    await settle();
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+    ua.mockRestore();
+  });
+
+  it('màn chọn / sửa hồ sơ, cảnh mở đầu xem lại: Back làm như nút quay lại của màn', async () => {
+    await profile();
+    await profile();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('switchProfile');
+    await settle();
+    expect(w.findComponent(ProfilePickerView).exists()).toBe(true);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    w.getComponent(SettingsView).vm.$emit('editProfile');
+    await settle();
+    expect(w.findComponent(ProfileFormView).exists()).toBe(true);
+    handleBack();
+    await settle();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+
+    w.getComponent(SettingsView).vm.$emit('intro');
+    await settle();
+    expect(w.find('[data-testid="intro-frame"]').exists()).toBe(true);
+    handleBack();
+    await settle();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+  });
+
+  it('bảng kết quả trò chính (chờ "Tiếp: Viết Lại Từ"): không còn giữa ván, Back về đảo', async () => {
+    await profile();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l1');
+    await settle();
+    await finish(w, result('match', { firstTry: ['en-apple'] }));
+    expect(vmOf(w).nextStep?.label).toBe('Tiếp: Viết Lại Từ');
+    handleBack();
+    await settle();
+    expect(w.find('[data-testid="game-hold-quit"]').exists()).toBe(false);
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('Back đóng cổng phụ huynh nằm trong màn Cài đặt trước khi rời màn', async () => {
+    await profile();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    await w.get('[data-testid="age-mam"]').trigger('click');
+    await settle();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+  });
+
+  it('đóng "Chơi tiếp": focus trở lại ô gõ Mưa Chữ để gõ ngay', async () => {
+    await profile();
+    const w = mountApp();
+    await playRain(w);
+    const input = w.get('[data-testid="rain-input"]').element as HTMLInputElement;
+    input.focus();
+    notifyVisibility(false);
+    await settle();
+    expect(document.activeElement).not.toBe(input);
+    await w.get('[data-testid="hold-stay"]').trigger('click');
+    await settle();
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('lần đầu mở app (tạo hồ sơ, không có nút quay lại): Back thoát app', async () => {
+    mountApp();
+    expect(handleBack()).toBe(false);
+  });
+
+  it('app / tab bị ẩn giữa Mưa Chữ: dừng đọc, trò đứng yên; hiện lại thì Tomo nhắc, bấm "Chơi tiếp" mới chơi', async () => {
+    await profile();
+    const w = mountApp();
+    await playRain(w);
+    audio.mock!.speaker.stop.mockClear();
+    notifyVisibility(false);
+    setVisibility('hidden'); // WebView báo thêm một lần: không sao
+    await settle();
+    expect(audio.mock!.speaker.stop).toHaveBeenCalled();
+    expect(w.find('[data-testid="game-hold-resume"]').exists()).toBe(true);
+    expect(gameHeld.value).toBe(true);
+    setVisibility('visible');
+    await settle();
+    expect(lastText()).toEqual([phrases.resumeAsk]);
+    await w.get('[data-testid="hold-stay"]').trigger('click');
+    await settle();
+    expect(w.find('[data-testid="game-hold-resume"]').exists()).toBe(false);
+    expect(gameHeld.value).toBe(false);
+  });
+
+  it('ẩn app ngoài trò chạy theo thời gian (trang chủ, trò bấm từng lượt): chỉ dừng đọc, không hiện "Chơi tiếp"', async () => {
+    await profile('choi', { 'it-r1-l1': 3, 'it-r1-l2': 3 });
+    const w = mountApp();
+    notifyVisibility(false);
+    notifyVisibility(true);
+    await settle();
+    expect(w.find('[data-testid="game-hold-resume"]').exists()).toBe(false);
+    w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l3');
+    await settle();
+    notifyVisibility(false);
+    await settle();
+    expect(w.find('[data-testid="game-hold-resume"]').exists()).toBe(false);
+  });
+
+  it('gỡ App thì thôi nghe nút Back', async () => {
+    await profile();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('open', 'en');
+    await settle();
+    wrappers.splice(wrappers.indexOf(w), 1);
+    w.unmount();
+    expect(handleBack()).toBe(false);
   });
 });

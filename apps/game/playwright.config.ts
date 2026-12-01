@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+/** Bản build có quảng cáo bằng nhà cung cấp giả (spec mvp-ads, `e2e/ads.spec.ts`). */
+const ADS_PORT = 4174;
+const ADS_SPEC = /ads\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -13,14 +16,44 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'desktop',
+      testIgnore: ADS_SPEC,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
+    { name: 'phone', testIgnore: ADS_SPEC, use: { ...devices['Pixel 7'] } },
+    {
+      name: 'ads-desktop',
+      testMatch: ADS_SPEC,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        baseURL: `http://localhost:${ADS_PORT}`,
+      },
+    },
+    { name: 'ads-phone', testMatch: ADS_SPEC, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${ADS_PORT}` } },
   ],
-  webServer: {
-    // Chạy bản build thật (có service worker) để kiểm được chế độ không có mạng.
-    command: 'npx vue-tsc --noEmit && npx vite build && npx vite preview --port 4173 --strictPort',
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      // Chạy bản build thật (có service worker) để kiểm được chế độ không có mạng. Bản mặc định: tắt quảng cáo.
+      command: 'npx vue-tsc --noEmit && npx vite build && npx vite preview --port 4173 --strictPort',
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      // Bản bật quảng cáo với nhà cung cấp giả; file cấu hình từ xa do test trả bằng `page.route`.
+      command: `npx vite build --outDir dist-ads-fake && npx vite preview --outDir dist-ads-fake --port ${ADS_PORT} --strictPort`,
+      url: `http://localhost:${ADS_PORT}`,
+      env: {
+        ADS_ENABLED: 'true',
+        ADS_PROVIDER: 'fake',
+        // Cờ riêng của E2E: thiếu thì vite.config.ts từ chối build nhà cung cấp giả
+        ADS_E2E: '1',
+        VITE_ADS_CONFIG_URL: `http://localhost:${ADS_PORT}/ads-config.json`,
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+  ],
 });

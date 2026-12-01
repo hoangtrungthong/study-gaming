@@ -62,7 +62,19 @@
   `pagehide`; `QuotaExceededError` chỉ lộ khi transaction IndexedDB xong nên chờ `oncomplete`.
 - `migrate(db)`: bảng `schema_version` + danh sách bước chỉ thêm, mỗi bước một transaction; DB của bản mới hơn thì không đụng.
 - Test: sql.js chạy được trong Vitest jsdom từ `node_modules`; `useDatabase(db)` để tiêm DB trong bộ nhớ.
-- App Android: `@capacitor-community/sqlite` thêm ở spec `mvp-android` (chỗ nối: `openPlatformDb` trong `db/index.ts`).
+- App Android: `@capacitor-community/sqlite` (`db/capacitor.ts`), chọn ở `openPlatformDb` (`db/index.ts`) theo `isNativeApp()`.
+  Câu lệnh gửi với `transaction = false` (giao dịch mở tường minh qua `Db.transaction`); mỗi câu ghi chốt ngay nên
+  `flushDatabase` không làm gì; không có file của tab khác để gộp (`openSavedFile` trả `null`). Test: plugin giả chạy sql.js
+  (`db/capacitor.test.ts`).
+
+## Capacitor (app Android)
+
+- Một điểm hỏi "đang trong app?": `isNativeApp()` (`src/platform.ts`); test mock `Capacitor.isNativePlatform`.
+- Code chỉ cho app ở `src/native/`, `main.ts` `import()` động trong `setupNative` để bản web không tải plugin. Plugin nhận qua
+  tham số (`setupNative({ app, splash })`) để unit test bằng bản giả.
+- Vòng đời dùng chung web / app ở `src/lifecycle.ts` (`onAppVisibility`, `setBackHandler`); trò chạy theo thời gian đọc
+  `gamePaused` (`games/pause.ts`).
+- Build `vite build --mode capacitor`: `VitePWA({ disable: true })` vẫn cung cấp `virtual:pwa-register` rỗng.
 
 ## Python (tools/tts)
 

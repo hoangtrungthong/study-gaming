@@ -20,6 +20,7 @@ import {
   type UnlockState,
 } from '@study/content';
 import { speaker } from '../audio';
+import AdBanner from '../components/AdBanner.vue';
 import { readLabel } from '../components/readLabel';
 import { gameInfo, gamesFor, type GameInfo } from '../games/registry';
 import { islandStates } from '../progress/map';
@@ -292,6 +293,8 @@ onBeforeUnmount(() => {
         </ol>
       </section>
     </div>
+    <!-- Banner nhỏ ở đáy bản đồ cho nhóm Cây (spec mvp-ads CC-5); không được phép thì không chiếm chỗ. -->
+    <AdBanner placement="banner" screen="island-map" />
   </main>
 </template>
 
