@@ -33,6 +33,11 @@ accent trước, rồi giọng tiếng Anh khác (kể cả giọng không ghi `
 (giọng chạy trên máy luôn đứng trước giọng online). Giọng Anh hiện là Kokoro `bf_emma` (`langCode: "b"`), giọng Mỹ là
 `af_heart` (`langCode: "a"`). Đổi giọng mặc định: `DEFAULT_ENGLISH_ACCENT` (`apps/game/src/audio/accent.ts`).
 
+**Giọng tiếng Anh được tạo (Q-17 / content-sources CS-Q21, 2026-12-02):** chỉ `en-kokoro-emma` (UK), đứng đầu tiếng Anh trong
+`voices.json` nên là giọng mặc định và là giọng bản app đóng gói. `en-kokoro-heart` (US) và `en-vieneu-1` để `enabled: false`
+(bật lại khi cần, mỗi giọng tiếng Anh thêm khoảng 50–75 MB ở tầng đầu). Người chơi chọn US: web đọc bằng giọng `en-US` của máy;
+app (WebView không có giọng máy) phát file UK.
+
 ## 3. Tạo sẵn âm thanh (tools/tts)
 
 `pnpm speech-list` gom mọi câu cần đọc (`collectSpeech`, `packages/content/src/speech.ts`): câu cố định của Tomo, thẻ từ của 3 đảo,
@@ -47,7 +52,7 @@ docker run --rm -p 50021:50021 voicevox/voicevox_engine:cpu-latest   # cho tiế
 python generate.py --dry-run                   # xem cần tạo bao nhiêu file
 python generate.py                             # tạo phần còn thiếu, ghi apps/game/public/audio/manifest.json
 python generate.py --lang en --limit 50        # 50 câu tiếng Anh đầu tiên, để nghe so sánh
-python generate.py --voice en-kokoro-heart     # chỉ một giọng (giọng Anh: --voice en-kokoro-emma)
+python generate.py --voice en-kokoro-emma      # chỉ một giọng
 python -m unittest                             # test của công cụ
 ```
 

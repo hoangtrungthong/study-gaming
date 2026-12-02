@@ -42,6 +42,7 @@ Kokoro (Q-17); đổi cách viết (colour / color) — nội dung giữ như hi
 | QĐ-4 | VieNeu tiếng Anh (2026-12-01) | Không gắn accent, chỉ dự phòng khi không có giọng đúng accent; xếp loại lại sau khi nghe so sánh Q-17 |
 | QĐ-5 | Ai thấy tuỳ chọn (2026-12-01) | Mọi nhóm tuổi, kể cả Mầm; không qua cổng phụ huynh (không ảnh hưởng giới hạn giờ chơi) |
 | QĐ-6 | Giọng máy dự phòng (2026-12-01) | Giọng chạy trên máy đứng trước đúng accent (chơi không mạng, không gửi chữ ra ngoài). Hệ quả đã chấp nhận: máy chỉ có giọng `en-US` chạy trên máy (hay gặp ở Chrome trên Windows) thì người chọn UK nghe giọng Mỹ ở phần đọc bằng giọng máy |
+| QĐ-7 | Giọng tiếng Anh được tạo (Q-17, content-sources CS-Q21, 2026-12-02) | Chỉ tạo và đóng gói `en-kokoro-emma` (UK), đứng đầu tiếng Anh trong `voices.json`; `en-kokoro-heart` (US) và `en-vieneu-1` để `enabled: false`. Chọn US: web đọc giọng `en-US` của máy, app phát file UK |
 
 ## Chờ chốt
 
