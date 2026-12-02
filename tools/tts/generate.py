@@ -6,7 +6,7 @@ File đã có thì bỏ qua, nên chạy lại chỉ tạo phần còn thiếu.
 
     python generate.py --dry-run                 # xem sẽ tạo bao nhiêu file
     python generate.py                           # tạo tất cả giọng đang bật
-    python generate.py --voice en-kokoro-heart   # chỉ một giọng
+    python generate.py --voice en-kokoro-emma    # chỉ một giọng
     python generate.py --lang en --limit 50      # 50 câu tiếng Anh đầu tiên (để nghe so sánh)
 """
 
