@@ -103,10 +103,15 @@ class GenerateTest(unittest.TestCase):
         self.assertEqual(len(g.load_voices(voices)), 1)
 
     def test_repo_voices_file_is_valid(self):
-        accents = {v["id"]: v.get("accent") for v in g.load_voices(g.DEFAULT_VOICES)}
-        self.assertEqual(accents["en-kokoro-emma"], "uk")
-        self.assertEqual(accents["en-kokoro-heart"], "us")
-        self.assertIsNone(accents["en-vieneu-1"])
+        # Q-17 / CS-Q21: chỉ tạo giọng UK en-kokoro-emma, đứng đầu tiếng Anh (giọng mặc định, được đóng gói trong app)
+        enabled_en = [v for v in g.load_voices(g.DEFAULT_VOICES) if v["lang"] == "en"]
+        self.assertEqual([(v["id"], v.get("accent")) for v in enabled_en], [("en-kokoro-emma", "uk")])
+        # Giọng tắt vẫn giữ trong file với accent đúng, để bật lại được
+        raw = {v["id"]: v for v in json.loads(g.DEFAULT_VOICES.read_text(encoding="utf-8"))["voices"]}
+        self.assertEqual(raw["en-kokoro-heart"]["accent"], "us")
+        self.assertFalse(raw["en-kokoro-heart"]["enabled"])
+        self.assertNotIn("accent", raw["en-vieneu-1"])
+        self.assertFalse(raw["en-vieneu-1"]["enabled"])
 
     def test_every_clip_format_is_cached_for_offline(self):
         config = (g.ROOT / "apps" / "game" / "vite.config.ts").read_text(encoding="utf-8")
