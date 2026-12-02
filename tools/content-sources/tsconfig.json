@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Đọc nguồn TS của @study/content (điều kiện `source` của `exports`), không cần build gói đó
+    "customConditions": ["source"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}

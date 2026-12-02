@@ -1,0 +1,7 @@
+# Mẫu viết tay theo định dạng Unihan_Readings.txt
+U+6C34	kMandarin	shuǐ
+U+6C34	kVietnamese	thuỷ
+U+672C	kVietnamese	bản bổn vốn
+U+5C71	kVietnamese	sơn
+U+5C71	kVietnamese	
+bad line

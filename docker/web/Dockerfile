@@ -16,6 +16,15 @@ COPY packages/content packages/content
 COPY apps/game apps/game
 ARG VITE_GOOGLE_WEB_CLIENT_ID=
 ENV VITE_GOOGLE_WEB_CLIENT_ID=${VITE_GOOGLE_WEB_CLIENT_ID}
+# Quảng cáo (spec mvp-ads, docs/ads.md): không đặt ADS_ENABLED=true thì bản build không có mã quảng cáo. Mã AdSense là
+# thông tin công khai (nằm trong trang), không phải bí mật.
+ARG ADS_ENABLED=
+ARG VITE_ADS_CONFIG_URL=
+ARG VITE_ADSENSE_CLIENT=
+ARG VITE_ADSENSE_SLOT_MAP=
+ARG VITE_ADSENSE_SLOT_RESULT=
+ENV ADS_ENABLED=${ADS_ENABLED} VITE_ADS_CONFIG_URL=${VITE_ADS_CONFIG_URL} VITE_ADSENSE_CLIENT=${VITE_ADSENSE_CLIENT} \
+    VITE_ADSENSE_SLOT_MAP=${VITE_ADSENSE_SLOT_MAP} VITE_ADSENSE_SLOT_RESULT=${VITE_ADSENSE_SLOT_RESULT}
 RUN pnpm --filter @study/game build
 # (mvp-purchases: build apps/admin với base '/admin/' rồi chép vào /srv/admin)
 

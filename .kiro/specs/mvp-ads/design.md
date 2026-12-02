@@ -139,7 +139,7 @@ Thứ tự kiểm (dừng ở điều đầu tiên sai, `reason` cho biết vì 
 
    | Vị trí | Chồi | Cây | Màn cho phép | Nền tảng |
    |---|---|---|---|---|
-   | `rewarded` | có | có | `result` (revive), `boss-hint`, `region-reward` | app (web: chưa, MVP) |
+   | `rewarded` | có | có | `result` (revive; hint khi kho Đèn Pin ≤ 1 — CK-1), `region-reward` | app (web: chưa, MVP) |
    | `interstitial` | không | có | `result` | app + web (web là khối trong trang, CC-10) |
    | `banner` | không | có | `island-map` | app + web |
 
@@ -149,7 +149,7 @@ Thứ tự kiểm (dừng ở điều đầu tiên sai, `reason` cho biết vì 
    `sessionResultCount > 1` (CC-4) → `frequency`. `rewarded`: `revive` đã dùng trong trận → `revive-used`; vượt `dailyCaps` →
    `daily-cap` (ngày khác `counters.day` thì coi như 0).
 
-`treatmentFor(ageGroup)` (CC-8): Chồi `{ childDirected: true, maxRating: 'G', npa: true }`; Cây `{ false, 'T', false }`.
+`treatmentFor(ageGroup)` (CC-8): Chồi `{ childDirected: true, maxRating: 'G', npa: true }`; Cây `{ false, 'T', true }` (CK-5: không cá nhân hoá cả Cây).
 
 Hàm phụ thuần: `recordResult(counters)`, `recordInterstitial(counters, now)`, `recordReward(counters, kind, matchId, today)`,
 `rollDay(counters, today)`. Riêng `canGrantWithoutAd(ctx)` cho người đã mua (CC-15): có quyền, nhóm Chồi/Cây, đúng màn, chưa vượt
@@ -252,6 +252,20 @@ Không có hiệu ứng nhấp nháy dụ bấm.
 - Không truyền email, tên, mã tài khoản vào yêu cầu quảng cáo, không đặt `keywords`/`contentUrl` chứa dữ liệu người chơi.
 - Chồi: `childDirected` + `npa` + `G`; không gọi UMP / ATT.
 - Không log mã quảng cáo cùng định danh người chơi.
+
+## Khác với bản thiết kế khi làm (2026-12-01)
+
+- `AdContext` thêm `today` ('YYYY-MM-DD' giờ máy, cho trần ngày) và `matchId` (hồi chậu hoa mỗi trận 1 lần).
+- `AdProvider.mountBanner(el, t, slot)` có thêm `slot: 'map' | 'result'` (mã AdSense riêng cho bản đồ và tổng kết).
+- `adService.mountBanner(el, placement, screen)`: `placement = 'interstitial'` là khối web ở tổng kết, tính như một lần toàn
+  màn hình. `maybeInterstitial()` trả `null` khi không hiện để `ResultPanel` đi tiếp ngay trong cùng lần chạm (iOS).
+- "Đang nghe" (`speaker.speaking`) không chặn **lời mời** thưởng và không chặn quảng cáo khi người chơi **vừa bấm** (xem quảng
+  cáo, rời tổng kết): lời đọc bị dừng ngay trước khi hiện. Khối trong trang (banner, khối tổng kết) thì chờ đọc xong mới gắn.
+- Màn cho bộ luật: `ads/activity.ts` (màn nền do `App.vue` đặt; `ResultPanel`, `RewardOffer`, `ParentGate`, Mưa Chữ khi dừng
+  chồng lớp bằng `useAdScreen` / `pushAdScreen`). Nền tảng: `window.Capacitor.getPlatform()`, không có thì `web`.
+- Quyền "đã bỏ quảng cáo": chỗ nối tạm `apps/game/src/billing/entitlement.ts` (`entitlement.value.noAds`, khoá
+  `tomo.entitlement.v1`), `mvp-purchases` thay phần thân.
+- App (Android / iOS) dùng `noop` cho tới task 7.
 
 ## Test
 

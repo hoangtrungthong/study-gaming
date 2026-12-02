@@ -10,7 +10,7 @@ import {
 } from '../progress/store';
 import { now } from '../progress/clock';
 import { apiFetch } from './api';
-import { isOnline } from './platform';
+import { isOnline } from '../platform';
 import { account, saveAccount } from './session';
 import { readOutbox, removeOutbox } from './state';
 

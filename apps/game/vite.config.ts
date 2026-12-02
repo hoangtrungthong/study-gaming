@@ -1,13 +1,44 @@
 /// <reference types="vitest/config" />
-import { defaultClientConditions, defaultServerConditions, defineConfig } from 'vite';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { defaultClientConditions, defaultServerConditions, defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
+import { adsDefines } from './src/ads/buildFlags.ts';
+import { pickBundledVoices } from './src/audio/bundle.ts';
 
 // Máy chủ API cho `/api` khi chạy dev / preview (cùng origin như bản thật để cookie phiên chạy được, mvp-accounts CC-20).
 // Compose dev: http://server:3000; chạy trên máy / E2E: http://localhost:3000.
 const apiProxy = { '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:3000', changeOrigin: false } };
 
-export default defineConfig({
+/**
+ * Bản app (mode `capacitor`, CC-7): `dist/audio` chỉ giữ giọng mặc định của mỗi ngôn ngữ, manifest ghi `bundled: true`;
+ * giọng còn lại tải thêm khi có mạng (CC-9). Luật chọn giọng ở `pickBundledVoices` (có unit test).
+ */
+function bundleAudio(): Plugin {
+  let outDir = '';
+  return {
+    name: 'tomo-bundle-audio',
+    apply: 'build',
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const file = join(outDir, 'audio', 'manifest.json');
+      if (!existsSync(file)) return;
+      const { manifest, dropped } = pickBundledVoices(JSON.parse(readFileSync(file, 'utf8')));
+      for (const id of dropped) rmSync(join(outDir, 'audio', id), { recursive: true, force: true });
+      writeFileSync(
+        file,
+        `${JSON.stringify(manifest, null, 2)}
+`,
+        'utf8',
+      );
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   // `@study/content` không cần build khi chạy game / test: đọc thẳng nguồn TS qua điều kiện `source` của `exports`.
   // Vitest (jsdom) giữ điều kiện của Node như trước: bản `browser` của sql.js không nạp được .wasm trong jsdom.
   resolve: { conditions: ['source', ...(process.env.VITEST ? defaultServerConditions : defaultClientConditions)] },
@@ -18,9 +49,16 @@ export default defineConfig({
     proxy: apiProxy,
   },
   preview: { proxy: apiProxy },
+  // Tầng 1 của quảng cáo (spec mvp-ads): hằng thay thẳng để Rollup bỏ hẳn mã quảng cáo khi tắt. Không đặt = tắt (CC-13).
+  // `ADS_PROVIDER=fake` thiếu `ADS_E2E=1` thì build lỗi (src/ads/buildFlags.ts).
+  define: adsDefines(process.env),
   plugins: [
     vue(),
+    // Bản app không có service worker (design §2.1): mọi file đã nằm trong app; cập nhật qua Google Play (CC-12).
+    // `disable` vẫn cung cấp module ảo `virtual:pwa-register` (hàm rỗng) nên main.ts không vỡ.
+    ...(mode === 'capacitor' ? [bundleAudio()] : []),
     VitePWA({
+      disable: mode === 'capacitor',
       // Hỏi trước khi cập nhật (src/pwa.ts): không tự tải lại giữa ván chơi.
       registerType: 'prompt',
       injectRegister: false,
@@ -46,6 +84,11 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'tomo-audio-v1', rangeRequests: true },
           },
+          {
+            // Cấu hình quảng cáo từ xa (mvp-ads CC-2): luôn đọc từ mạng, Workbox không được phục vụ bản cũ.
+            urlPattern: ({ url }) => url.pathname.endsWith('/ads-config.json'),
+            handler: 'NetworkOnly',
+          },
         ],
         // Đủ cho file lớn nhất (Phaser ~1,4 MB, sql-wasm.wasm ~0,7 MB): file vượt mức bị bỏ khỏi precache mà không báo lỗi.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
@@ -62,10 +105,10 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
     coverage: {
       include: ['src/**/*.{ts,vue}'],
       exclude: ['src/**/*.test.ts', 'src/env.d.ts'],
     },
   },
-});
+}));

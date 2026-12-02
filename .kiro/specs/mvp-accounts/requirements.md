@@ -141,7 +141,7 @@ Chỉ gồm điều đã chốt trong kịch bản mục 12.1, phần thân kị
 18. **Caddy đặt CSP và chống nhúng khung** (chốt 2026-12-01): `frame-ancestors 'none'`, `X-Frame-Options DENY`,
     `X-Content-Type-Options nosniff`; CSP chỉ cho cùng nguồn + Google Identity (`accounts.google.com/gsi/…`) + miền AdSense
     (`*.googlesyndication.com`, `*.doubleclick.net`, `*.google.com`, `*.gstatic.com`, `*.adtrafficquality.google`);
-    `'wasm-unsafe-eval'` cho sql.js. `mvp-ads` thử lại bằng `Content-Security-Policy-Report-Only` trước khi bật quảng cáo.
+    `'wasm-unsafe-eval'` cho sql.js. Đã thử với bản bật quảng cáo sau khi gộp `mvp-ads` (0 vi phạm); đổi miền thì thử lại bằng `Content-Security-Policy-Report-Only`.
 
 ### Điểm chốt thêm (2026-11-18)
 

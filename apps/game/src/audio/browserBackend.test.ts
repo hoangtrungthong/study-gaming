@@ -88,6 +88,34 @@ describe('createBrowserBackend', () => {
     await expect(vi_).resolves.toBe(true);
   });
 
+  it('tiếng Anh: giọng máy theo accent trong cài đặt, mặc định en-GB; giọng trên máy đứng trước accent', () => {
+    const lastVoice = () => (FakeUtterance.last!.voice as SpeechSynthesisVoice).lang;
+    const say = (b: ReturnType<typeof createBrowserBackend>) => void b.speakSystem({ lang: 'en', text: 'cat' }, 1);
+
+    installSynth([voice('en-US', true), voice('en-GB', true), voice('en-AU', false)]);
+    let accent: 'uk' | 'us' = 'us';
+    const b = createBrowserBackend(() => accent);
+    say(b);
+    expect(lastVoice()).toBe('en-US');
+    accent = 'uk';
+    say(b);
+    expect(lastVoice()).toBe('en-GB');
+    say(createBrowserBackend());
+    expect(lastVoice()).toBe('en-GB');
+
+    // Trên máy chỉ có giọng US: vẫn dùng giọng trên máy (không cần mạng), không dùng giọng UK online.
+    installSynth([voice('en-GB', false), voice('en-US', true)]);
+    say(createBrowserBackend(() => 'uk'));
+    expect(lastVoice()).toBe('en-US');
+
+    // Chỉ có giọng online: đúng accent (kể cả viết en_GB) đứng trước giọng tiếng Anh khác.
+    installSynth([voice('en-AU', false), voice('en_GB', false)]);
+    say(createBrowserBackend(() => 'uk'));
+    expect(lastVoice()).toBe('en_GB');
+    say(createBrowserBackend(() => 'us'));
+    expect(lastVoice()).toBe('en-AU');
+  });
+
   it('giọng online chỉ dùng khi có mạng; không có giọng thì báo false', async () => {
     installSynth([voice('en-US', false)]);
     const b = createBrowserBackend();

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Capacitor } from '@capacitor/core';
 import { emptyProgress } from '@study/content';
 import { memoryDb } from '../test/progress';
 import { setClock } from '../progress/clock';
@@ -77,11 +78,7 @@ async function openStore() {
 }
 
 const online = (on: boolean) => Object.defineProperty(navigator, 'onLine', { value: on, configurable: true });
-const native = (on: boolean) =>
-  Object.defineProperty(globalThis, 'Capacitor', {
-    value: on ? { isNativePlatform: () => true } : undefined,
-    configurable: true,
-  });
+const native = (on: boolean) => vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(on);
 
 function memoryTokens(): TokenStore & { value: string | null } {
   const store = {

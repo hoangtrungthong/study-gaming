@@ -111,6 +111,18 @@ export const phrases = {
   otpExpired: 'Mã đã hết hạn. Bố mẹ bấm gửi mã mới nhé.',
   otpWait: 'Chờ một lát rồi gửi lại mã nhé.',
   otpDailyCap: 'Hôm nay đã hết lượt gửi mã. Bố mẹ đăng nhập bằng Google hoặc thử lại ngày mai nhé.',
+  // Lời mời thưởng của quảng cáo có thưởng (spec mvp-ads); người chơi tự chọn, có nút "Thôi" ngang hàng.
+  adOfferRevive: 'Hết chậu hoa rồi. Bạn muốn xem quảng cáo để có thêm một chậu hoa và chơi tiếp không?',
+  adOfferReviveFree: 'Hết chậu hoa rồi. Bạn nhận thêm một chậu hoa để chơi tiếp nhé?',
+  adOfferHint: 'Bạn muốn xem quảng cáo để nhận thêm ba Đèn Pin không?',
+  adOfferHintFree: 'Bạn nhận thêm ba Đèn Pin nhé?',
+  adUnavailable: 'Chưa có quảng cáo, thử lại sau nhé.',
+  adGrantFailed: 'Ôi, Tomo chưa cộng được quà. Lần sau bạn xem lại nhé, lượt hôm nay vẫn còn.',
+  adRewardRevive: 'Thêm một chậu hoa rồi. Chơi tiếp nào!',
+  adRewardHint: 'Bạn có thêm ba Đèn Pin rồi!',
+  // Nút Back của Android giữa ván (CC-11) và quay lại sau khi app / tab bị ẩn giữa ván (mvp-android, design §5)
+  quitAsk: 'Thoát ván này?',
+  resumeAsk: 'Trò chơi đang dừng. Bấm Chơi tiếp khi bạn sẵn sàng nhé.',
   // Tên nút đọc cho nhóm Mầm khi bấm (Yêu cầu 11.2); cũng là chữ hiện trên nút.
   buttonNext: 'Tiếp',
   buttonDone: 'Xong',
@@ -127,6 +139,9 @@ export const phrases = {
   buttonKeepProgress: 'Đăng nhập để giữ tiến độ',
   buttonEmailSignIn: 'Đăng nhập bằng email',
   buttonSyncNow: 'Đồng bộ ngay',
+  buttonStay: 'Ở lại',
+  buttonQuit: 'Thoát',
+  buttonResume: 'Chơi tiếp',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
 } as const;

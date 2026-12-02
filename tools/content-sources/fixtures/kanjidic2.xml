@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mẫu viết tay theo định dạng KANJIDIC2 (EDRDG, CC BY-SA 4.0) -->
+<kanjidic2>
+<character>
+<literal>水</literal>
+<reading_meaning><rmgroup>
+<reading r_type="pinyin">shui3</reading>
+<reading r_type="vietnam">Thủy</reading>
+<reading r_type="ja_on">スイ</reading>
+<reading r_type="ja_kun">みず</reading>
+<meaning>water</meaning>
+<meaning m_lang="fr">eau</meaning>
+</rmgroup></reading_meaning>
+</character>
+<character>
+<literal>本</literal>
+<reading_meaning><rmgroup>
+<reading r_type="vietnam">Bản</reading>
+<reading r_type="vietnam">Bổn</reading>
+<reading r_type="ja_on">ホン</reading>
+<meaning>book</meaning>
+</rmgroup></reading_meaning>
+</character>
+<character>
+<literal>々</literal>
+</character>
+<character>
+<codepoint><cp_value cp_type="ucs">0</cp_value></codepoint>
+</character>
+</kanjidic2>

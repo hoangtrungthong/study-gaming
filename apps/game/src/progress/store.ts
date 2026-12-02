@@ -12,9 +12,11 @@ import {
   type LevelRecordInput,
   type Subject,
 } from '@study/content';
+import { isNativeApp } from '../platform';
 import { SAVE_DELAY_MS, database, flushDatabase, loadDbEngine, type Db, type SqlValue } from '../db';
 import { copyAccountTables } from '../account/state';
 import { defaultSettings, parseSettings, settings, type Settings } from '../settings';
+import { ageAnswers } from './ageAnswer';
 import { now } from './clock';
 import {
   DEFAULT_AVATAR,
@@ -524,6 +526,8 @@ async function migrateLegacySettings(s: Session): Promise<void> {
       avatar: DEFAULT_AVATAR,
       settings: legacy,
     });
+    // Nhóm tuổi của bản cũ là mặc định, không phải câu trả lời: quảng cáo coi như Mầm tới khi chọn lại (mvp-ads CC-7)
+    ageAnswers.markUnanswered(doc.profileId);
     // Chưa lưu được xuống máy: giữ khoá cũ để lần mở sau chép lại
     if (!(await apply((view) => addProfile(view, doc, '', true), 'now'))) return;
   }
@@ -625,7 +629,8 @@ export async function initProgress(deps: ProgressDeps = {}, options: InitOptions
       flush: deps.flush ?? flushDatabase,
       storage: deps.storage === undefined ? defaultStorage() : deps.storage,
       channel,
-      openSavedFile: deps.openSavedFile ?? (() => openSavedFile()),
+      // Bản app: một WebView, SQLite gốc là chính file trên máy, không có file của tab khác để gộp
+      openSavedFile: deps.openSavedFile ?? (isNativeApp() ? async () => null : () => openSavedFile()),
       persist: deps.persist ?? (() => requestPersist(globalThis.navigator?.storage)),
       newId: deps.newId ?? (() => newId()),
       lock: deps.lock ?? webLock(),

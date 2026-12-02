@@ -1,6 +1,8 @@
 # Tài khoản, máy chủ và đồng bộ MVP (mvp-accounts)
 
 > Sửa 2026-12-02: thêm quyết định 15–18 (giới hạn OTP theo IP, tách quyền migrate, nội dung trang chính sách, CSP), chạy lại đủ cổng.
+> Sửa 2026-12-02 (lần 2): gộp `origin/main` 59dc61d (mvp-android #8, mvp-ads #9, content-sources #10, english-accent #11) vào
+> `feat/mvp-accounts` (ff9fed1) — xem mục "Gộp main"; chưa commit (chủ sản phẩm tự commit bản merge).
 
 2026-12-01, feature. Nguồn: spec [`.kiro/specs/mvp-accounts/`](../../.kiro/specs/mvp-accounts/requirements.md), kịch bản
 `docs/game-design.md` mục 10.7, 12.1. Worktree `study-gaming-wt/mvp-accounts`, gốc `f3bba15` (trước khi `main` có mvp-android,
@@ -45,6 +47,33 @@ PR #8). **Chưa commit** (chờ duyệt; người điều phối gỡ xung độ
     hằng ngày (Max-Age = hạn tuyệt đối); hết giờ không áp lúc đọc thân, `keepalive` với thân > 64 KB (`api.ts`); `.dockerignore`
     `**/.env*`; xoá dữ liệu trên máy xong thì về màn tạo hồ sơ (`App.vue`).
 
+## Gộp main (2026-12-02)
+
+**14 file xung đột, giữ đủ hai phía:**
+- `.gitignore`, `apps/game/.env.example`: giữ cả khối `.env` và khối Android / quảng cáo. Bỏ qua `.cache` của content-sources nằm ở `tools/content-sources/.gitignore` (không đụng).
+- `AGENTS.md`, `README.md`, `docs/ai/00-overview.md`: gộp bảng lệnh / bảng thư mục; giữ đoạn tài khoản và đoạn quảng cáo.
+- `apps/game/tsconfig.json`: `customConditions: ["source"]` + `allowImportingTsExtensions`.
+- `apps/game/vite.config.ts`: `defineConfig(({ mode }) => …)` của main (bundleAudio, `define` quảng cáo) + `resolve` / `ssr` điều kiện `source` + proxy `/api` cho dev / preview.
+- `apps/game/playwright.config.ts`: hai webServer của main; thêm `env` client ID Google giả khi `E2E_API` vào server 4173.
+- `apps/game/src/App.vue`: `type Screen = AppScreen`, giữ code tài khoản; `onMounted` chạy cả `initAccount` và `adService.init`; giữ `GameHoldDialog` và nút tài khoản của hộp nhắc Safari.
+- `apps/game/src/App.test.ts`: git trộn hai describe; dựng lại đủ cả "App — tài khoản" và "App — nút Back của Android".
+- `packages/content/src/phrases.ts`: giữ câu tài khoản + câu quảng cáo / nút Back.
+- `packages/content/src/validate.ts`: bản của main, thêm đuôi `.js` cho import tương đối (máy chủ đọc `dist` bằng Node).
+- `scripts/coverage-changed.mjs`: đo cả `apps/server` và `tools/content-sources`; bỏ qua file đã xoá trong cây làm việc.
+- `pnpm-lock.yaml`: lấy bản của main rồi `pnpm install` sinh lại (gồm gói máy chủ và hai plugin mới).
+
+**Việc ghép:**
+- `'account'` vào `AppScreen`; Back trên màn Tài khoản = nút quay lại của màn (`closeAccount`); màn quảng cáo `account → 'parent'` (không quảng cáo); test `backButton.test.ts`, `App.test.ts`.
+- Bỏ `account/platform.ts`: mọi nhánh app / web qua `src/platform.ts` (`isNativeApp`, thêm `isOnline`); test giả app bằng `vi.spyOn(Capacitor, 'isNativePlatform')`.
+- Cài `@capgo/capacitor-social-login@^8.7.13`, `capacitor-secure-storage-plugin@~0.14.2` (bản 9 / 0.15 đòi Capacitor 9); import tĩnh (web không nạp gì khi chưa gọi, test xanh); `cap sync android` thêm hai plugin vào `capacitor.settings.gradle` / `capacitor.build.gradle`; `AndroidManifest.xml` bỏ quyền `USE_CREDENTIALS` của plugin (`tools:node="remove"`) để giữ "chỉ INTERNET" — **chưa kiểm manifest đã gộp** (máy không có Android SDK).
+- `docs/mobile-app.md` mục 11 (plugin, Web client ID, OAuth client Android + SHA-1 debug / upload / Play App Signing, Bearer + `CORS_ORIGINS`) và mục 8.3 Data safety (email, tiến độ, xoá: trong app + `/delete-account.html`). Task 12.3 xong.
+- `@study/content` giờ có `exports` điều kiện `source`: `tools/content-sources` thêm `customConditions` (tsconfig), `resolve.conditions` (vitest), `tsx --conditions=source` (cli).
+- Test của main `db/index.test.ts` so phiên bản schema với `SCHEMA_VERSION` (tài khoản thêm bước migrate 2).
+- `pnpm ads:check` báo nhầm chữ "AdMob" trong `privacy.html`: script chỉ xét thẻ `<script>` của file HTML; thử bản `ADS_ENABLED=true` vẫn bị bắt.
+- CSP Caddy với main: image web build có `ADS_ENABLED=true` (AdSense thật, mã giả) + nút Google: AdSense tải và gọi `pagead2.googlesyndication.com`, `googleads.g.doubleclick.net`, `ep1/ep2.adtrafficquality.google`, `www.google.com`, `ssl.gstatic.com`; 0 vi phạm CSP. Giọng UK là file âm thanh cùng nguồn. `docker/web/Dockerfile` + `docker-compose.prod.yml` nhận biến build quảng cáo (`ADS_ENABLED`, `VITE_ADS_CONFIG_URL`, `VITE_ADSENSE_*`), `.env.prod.example`, `docs/deploy.md`.
+
+**Cổng sau khi gộp:** `pnpm format:check`, `pnpm lint` sạch; `pnpm typecheck` 4 gói Done; `pnpm -r test:coverage`: content 338, content-sources 87, game 765, server 95 passed, không cảnh báo; `pnpm coverage:changed` (và so với `origin/main`): 100%; `pnpm build` sạch; `pnpm ads:check` đạt (39 file); `pnpm test:api` 63 passed; `CI=1 pnpm e2e` 88 passed, 4 skipped (account.spec không có `E2E_API`); `account.spec.ts` với compose 4 passed; `check-prod-compose.sh` đạt.
+
 ## Checklist
 
 | # | Mục | Kết quả | Bằng chứng / thiếu gì |
@@ -85,9 +114,8 @@ khoản / đồng bộ, `.dockerignore`, lần quên chạy lại xoá dấu m�
 - **Chờ chủ sản phẩm**: tên miền (CC-21), nhà cung cấp máy ảo (CC-22) → việc 11.5 (chạy `deploy-prod.sh` trên máy ảo thật);
   Google OAuth client ID, khoá Resend + xác minh tên miền gửi; email hỗ trợ và nhà cung cấp máy ảo trong `privacy.html` /
   `delete-account.html` (đang `[chờ chốt]`), và người có chuyên môn pháp lý xem chính sách (CC-12).
-- **Khi gộp với `main` (mvp-android)**: thêm `'account'` vào `AppScreen` / nút Back; gộp `account/platform.ts` với `src/platform.ts`;
-  cài `@capgo/capacitor-social-login`, `capacitor-secure-storage-plugin` rồi đổi `import()` động sang tĩnh; `docs/mobile-app.md`
-  (plugin Google, SHA-1, Data safety + link `/delete-account.html`).
+- **Sau khi gộp main**: kiểm manifest đã gộp (chỉ INTERNET) và thử đăng nhập Google trên máy Android thật (cần Android SDK, OAuth
+  client Android + SHA-1).
 - **Rủi ro chưa sửa (Medium)**:
   - Trần 90 mã / ngày toàn hệ thống vẫn có thể bị nhiều IP (5 IP × 20, hoặc xoay địa chỉ IPv6 — chưa gộp theo /64) làm cạn.
   - Nhiều tab: tin `saved{deleted}` tới muộn sau lần quên đóng dấu thời gian mới (store.ts `pull` `heardDeleted`), có thể làm hồ

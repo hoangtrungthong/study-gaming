@@ -16,6 +16,12 @@ services:
       dockerfile: docker/web/Dockerfile
       args:
         VITE_GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
+        # Quảng cáo web (spec mvp-ads, docs/ads.md); không đặt ADS_ENABLED=true = bản không có mã quảng cáo
+        ADS_ENABLED: ${ADS_ENABLED:-}
+        VITE_ADS_CONFIG_URL: ${VITE_ADS_CONFIG_URL:-}
+        VITE_ADSENSE_CLIENT: ${VITE_ADSENSE_CLIENT:-}
+        VITE_ADSENSE_SLOT_MAP: ${VITE_ADSENSE_SLOT_MAP:-}
+        VITE_ADSENSE_SLOT_RESULT: ${VITE_ADSENSE_SLOT_RESULT:-}
     image: tomo-web:prod
     ports:
       - '80:80'

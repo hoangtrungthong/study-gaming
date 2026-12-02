@@ -1,0 +1,40 @@
+/** Các màn của App.vue. */
+export type AppScreen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro' | 'account';
+
+export interface BackState {
+  screen: AppScreen;
+  /** Đang mở hộp thoại / lớp phủ (lớp nghỉ, cổng phụ huynh, "Thoát ván này?", "Chơi tiếp", nhắc Safari). */
+  dialogOpen: boolean;
+  /** Đang ở giữa một lượt chơi (chưa có kết quả). */
+  inGame: boolean;
+  /** Màn đang hiện có nút quay lại / huỷ của riêng nó (chọn hồ sơ mở từ trang chủ, sửa hồ sơ, cảnh mở đầu xem lại). */
+  hasScreenBack: boolean;
+}
+
+export type BackAction =
+  | { action: 'close-dialog' }
+  | { action: 'confirm-quit-game' }
+  | { action: 'go'; to: 'home' | 'island' }
+  | { action: 'screen-back' }
+  | { action: 'exit-app' };
+
+/**
+ * Luật nút Back của Android (CC-11, design §7). Hộp thoại đóng trước; đang chơi thì hỏi "Thoát ván này?" (trẻ hay bấm nhầm,
+ * không mất ván); ván xong thì về đảo; Đảo, Cài đặt về trang chủ; trang chủ thoát app. Màn chọn / tạo hồ sơ và cảnh mở đầu
+ * (thêm sau CC-11), màn Tài khoản (mvp-accounts, luôn có nút quay lại): làm như nút quay lại của chính màn đó, không có nút thì
+ * thoát app như trang chủ (CC-21).
+ */
+export function backAction(state: BackState): BackAction {
+  if (state.dialogOpen) return { action: 'close-dialog' };
+  switch (state.screen) {
+    case 'game':
+      return state.inGame ? { action: 'confirm-quit-game' } : { action: 'go', to: 'island' };
+    case 'island':
+    case 'settings':
+      return { action: 'go', to: 'home' };
+    case 'home':
+      return { action: 'exit-app' };
+    default:
+      return state.hasScreenBack ? { action: 'screen-back' } : { action: 'exit-app' };
+  }
+}

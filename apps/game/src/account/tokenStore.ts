@@ -1,4 +1,5 @@
-import { isNative } from './platform';
+import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
+import { isNativeApp } from '../platform';
 
 /**
  * Nơi giữ mã phiên trên máy (CC-29, chọn (C)): app Android dùng plugin lưu bảo mật trên Android Keystore (không vào sao lưu
@@ -53,20 +54,14 @@ export function nativeTokenStore(load: () => Promise<SecureStorage>): TokenStore
   };
 }
 
-/** Tên gói plugin; mvp-android cài gói này (CC-29) rồi đổi `loadSecureStorage` sang `import('capacitor-secure-storage-plugin')`. */
-const SECURE_STORAGE_MODULE = 'capacitor-secure-storage-plugin';
-
-/* v8 ignore next 4 -- chỉ chạy trong app Android (cần dự án Capacitor của mvp-android); unit test dùng bản giả. */
-async function loadSecureStorage(): Promise<SecureStorage> {
-  const mod = (await import(/* @vite-ignore */ SECURE_STORAGE_MODULE)) as { SecureStoragePlugin: SecureStorage };
-  return mod.SecureStoragePlugin;
-}
+/** Plugin thật (CC-29, import tĩnh: `registerPlugin` chỉ nạp phần web khi gọi). Trên app là Android Keystore. */
+const loadSecureStorage = async (): Promise<SecureStorage> => SecureStoragePlugin;
 
 let current: TokenStore | null = null;
 
 /** Nơi giữ mã phiên của nền tảng đang chạy. */
 export function tokenStore(): TokenStore {
-  return (current ??= isNative() ? nativeTokenStore(loadSecureStorage) : webTokenStore);
+  return (current ??= isNativeApp() ? nativeTokenStore(loadSecureStorage) : webTokenStore);
 }
 
 /** Test thay bằng bản giả; `null` để chọn lại theo nền tảng. */

@@ -94,7 +94,7 @@ lint / format / typecheck / build / test không cảnh báo. Test máy chủ ch�
   - [x] 12.2 `docs/ai/00-overview.md` (bảng `apps/server` "Có", luồng màn `account`, `@study/content` có build), `docs/ai/40-conventions.md`
         (file mẫu cho controller / service / test e2e máy chủ), `docs/ai/50-stack-patterns.md` (NestJS + SWC + Vitest, Drizzle, import giá trị
         cho DI, cookie / Bearer), thêm `docs/ai/20-api.md` và `docs/ai/30-data-model.md` nếu chủ sản phẩm đồng ý tạo
-  - [ ] 12.3 `docs/feature-checklist.md` (tài khoản, máy chủ, đồng bộ, xoá tài khoản); `docs/mobile-app.md` (plugin Google, SHA-1, Data
+  - [x] 12.3 `docs/feature-checklist.md` (tài khoản, máy chủ, đồng bộ, xoá tài khoản); `docs/mobile-app.md` (plugin Google, SHA-1, Data
         safety: email, mục xoá tài khoản + link `/delete-account.html`); `AGENTS.md` mục 4 thêm lệnh Docker (bảng lệnh); `README.md`
 - [ ] 13. DoD: lint, format, typecheck, `pnpm -r test:coverage`, `coverage:changed`, build, `pnpm e2e`, `account.spec.ts` qua compose, job
       `docker` đều sạch không cảnh báo; review bảo mật (log, giới hạn tần suất, CSRF/CORS, bí mật, container không root, DB không mở

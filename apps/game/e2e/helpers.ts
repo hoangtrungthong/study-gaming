@@ -32,7 +32,7 @@ export interface Spoken {
 export async function muteSpeech(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const runs: { lang: string; text: string }[][] = [[]];
-    const voices = ['vi-VN', 'en-US', 'ja-JP'].map((lang) => ({
+    const voices = ['vi-VN', 'en-US', 'en-GB', 'ja-JP'].map((lang) => ({
       lang,
       name: lang,
       voiceURI: lang,
@@ -54,6 +54,7 @@ export async function muteSpeech(page: Page): Promise<void> {
         getVoices: () => voices,
         speak: (u: Utterance) => {
           runs.at(-1)!.push({ lang: u.lang.slice(0, 2), text: u.text });
+          (window as unknown as { __lastVoice: string }).__lastVoice = u.lang;
           setTimeout(() => u.onend?.());
         },
         cancel: () => runs.push([]),
@@ -80,6 +81,8 @@ export interface NewProfile {
 export async function fillProfileForm(page: Page, profile: NewProfile = {}): Promise<void> {
   const next = page.getByTestId('profile-next');
   await page.getByTestId(`profile-age-${profile.age ?? 'choi'}`).click();
+  // Chọn Cây khi tạo hồ sơ phải qua cổng phụ huynh (spec mvp-ads CK-4)
+  if (profile.age === 'cay') await passParentGate(page);
   await next.click();
   await page.getByTestId(`profile-avatar-${profile.avatar ?? 'cat'}`).click();
   await next.click();
@@ -235,6 +238,7 @@ export interface SavedDoc {
   activeDays: string[];
   byDevice: Record<string, { hintsUsed: number }>;
   missions: Record<string, { done: string[] }>;
+  settings: { englishAccent?: string };
 }
 
 let sqlJs: Promise<SqlJsStatic> | null = null;

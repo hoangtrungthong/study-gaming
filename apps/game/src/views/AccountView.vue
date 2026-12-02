@@ -9,7 +9,7 @@ import { readLabel } from '../components/readLabel';
 import { progress } from '../progress/store';
 import { googleNative } from '../account/googleNative';
 import { renderGoogleButton } from '../account/googleWeb';
-import { isNative, isOnline } from '../account/platform';
+import { isNativeApp as isNative, isOnline } from '../platform';
 import {
   account,
   clearLocalProfiles,

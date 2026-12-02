@@ -10,6 +10,7 @@ import {
   startNewProfile,
   typedAnswer,
   passParentGate,
+  waitSaved,
 } from './helpers';
 
 // Hồ sơ mới chỉ mở màn 1 của mỗi đảo (Ghép Đôi): Chơi tự do dùng từ của màn 1.
@@ -58,6 +59,39 @@ for (const subject of ['ja', 'en'] as const) {
   });
 }
 
+test('Cài đặt: giọng tiếng Anh mặc định Anh (UK), đổi sang Mỹ (US) thì giọng đọc đổi và tải lại vẫn giữ', async ({
+  page,
+}, info) => {
+  await startNewProfile(page);
+  await page.getByTestId('open-settings').click();
+  const uk = page.getByTestId('accent-uk');
+  const us = page.getByTestId('accent-us');
+  await expect(uk).toHaveAttribute('aria-pressed', 'true');
+  const lastVoice = () => page.evaluate(() => (window as unknown as { __lastVoice?: string }).__lastVoice);
+  const previewEnglish = async () => {
+    // Xoá giọng của câu đọc trước (vd. câu chào "Hello?" ở cảnh mở đầu) để chắc giọng kiểm là của "Nghe thử".
+    await page.evaluate(() => ((window as unknown as { __lastVoice?: string }).__lastVoice = undefined));
+    await page
+      .locator('.voice', { has: page.locator('#voice-en') })
+      .getByRole('button', { name: /Nghe thử/ })
+      .click();
+  };
+  // Bản build test không có file tạo sẵn: giọng của máy đọc theo accent.
+  await previewEnglish();
+  await expect.poll(lastVoice).toBe('en-GB');
+
+  await us.click();
+  await expect(us).toHaveAttribute('aria-pressed', 'true');
+  await previewEnglish();
+  await expect.poll(lastVoice).toBe('en-US');
+  await shot(page, info, 'settings-accent');
+
+  await waitSaved(page, ([doc]) => doc?.settings.englishAccent === 'us');
+  await page.reload();
+  await page.getByTestId('open-settings').click();
+  await expect(page.getByTestId('accent-us')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('Cài đặt: chọn nhóm Mầm thì Ghép Đôi chỉ còn 3 cặp', async ({ page }, info) => {
   await startNewProfile(page);
   await page.getByTestId('open-settings').click();
@@ -69,4 +103,17 @@ test('Cài đặt: chọn nhóm Mầm thì Ghép Đôi chỉ còn 3 cặp', asyn
   await page.getByRole('button', { name: '← Xong' }).click();
   await openFreeGame(page, 'ja', 'match');
   await expect(page.locator('[data-testid^="left-"]')).toHaveCount(3);
+});
+
+test('Cài đặt: link nguồn dữ liệu (KanjiVG) chỉ mở sau cổng phụ huynh (CC-22)', async ({ page, context }) => {
+  // Không tải trang ngoài thật: chỉ cần biết tab mới mở đúng địa chỉ
+  await context.route('https://kanjivg.tagaini.net/**', (route) => route.fulfill({ body: 'ok' }));
+  await startNewProfile(page);
+  await page.getByTestId('open-settings').click();
+  await page.getByTestId('link-kanjivg').click();
+  await expect(page.getByTestId('parent-gate')).toBeVisible();
+  await expect.poll(() => context.pages().length).toBe(1);
+  const popup = context.waitForEvent('page');
+  await passParentGate(page);
+  expect((await popup).url()).toContain('kanjivg.tagaini.net');
 });

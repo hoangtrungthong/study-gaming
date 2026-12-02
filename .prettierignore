@@ -4,6 +4,7 @@ dev-dist
 coverage
 playwright-report
 test-results
+apps/game/android
 pnpm-lock.yaml
 .agents
 .claude
@@ -18,3 +19,8 @@ docs
 **/.impeccable
 # File sinh bởi pnpm kana-strokes (mỗi chữ một dòng)
 packages/content/data/kana-strokes.json
+
+# Nguồn tải về của tools/content-sources
+tools/content-sources/.cache
+# File mẫu giữ đúng định dạng gốc của nguồn
+tools/content-sources/fixtures

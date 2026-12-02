@@ -1,4 +1,6 @@
-/** Phần dùng của plugin `@capgo/capacitor-social-login` (CC-11; cài vào dự án Capacitor ở spec mvp-android). */
+import { SocialLogin as SocialLoginPlugin } from '@capgo/capacitor-social-login';
+
+/** Phần dùng của plugin `@capgo/capacitor-social-login` (CC-11). */
 export interface SocialLogin {
   initialize(options: { google: { webClientId: string } }): Promise<unknown>;
   login(options: { provider: 'google'; options: Record<string, unknown> }): Promise<{
@@ -6,14 +8,12 @@ export interface SocialLogin {
   }>;
 }
 
-/** Tên gói; mvp-android cài gói rồi đổi `loadPlugin` sang `import('@capgo/capacitor-social-login')`. */
-const PLUGIN_MODULE = '@capgo/capacitor-social-login';
-
-/* v8 ignore next 4 -- chỉ chạy trong app Android (cần dự án Capacitor của mvp-android); unit test dùng bản giả. */
-async function loadPlugin(): Promise<SocialLogin> {
-  const mod = (await import(/* @vite-ignore */ PLUGIN_MODULE)) as { SocialLogin: SocialLogin };
-  return mod.SocialLogin;
-}
+/**
+ * Plugin thật (import tĩnh: `registerPlugin` của Capacitor chỉ nạp phần web khi gọi, nên bản web không kéo thêm gì lúc mở).
+ * Chỉ gọi trên app Android; unit test dùng bản giả.
+ */
+/* v8 ignore next -- chỉ chạy trong app Android (Credential Manager); trên jsdom gọi thật sẽ nạp script Google */
+const loadPlugin = async (): Promise<SocialLogin> => SocialLoginPlugin as unknown as SocialLogin;
 
 /**
  * Đăng nhập Google gốc của Android (Credential Manager, design §5.2): khởi tạo bằng Web client ID một lần, trả ID token

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Capacitor } from '@capacitor/core';
 import { API_TIMEOUT_MS, KEEPALIVE_MAX_CHARS, apiBase, apiFetch, onSessionExpired } from './api';
 import { googleNative, type SocialLogin } from './googleNative';
 import { GIS_SRC, loadGis, renderGoogleButton, resetGis, type GisId } from './googleWeb';
-import { isNative, isOnline } from './platform';
 import {
   TOKEN_KEY,
   nativeTokenStore,
@@ -12,27 +12,13 @@ import {
   type SecureStorage,
 } from './tokenStore';
 
-const native = (on: boolean) =>
-  Object.defineProperty(globalThis, 'Capacitor', {
-    value: on ? { isNativePlatform: () => true } : undefined,
-    configurable: true,
-  });
+const native = (on: boolean) => vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(on);
 
 afterEach(() => {
   native(false);
   useTokenStore(null);
   vi.unstubAllGlobals();
   vi.useRealTimers();
-});
-
-describe('platform', () => {
-  it('app Capacitor / trình duyệt; có mạng / mất mạng', () => {
-    expect(isNative({})).toBe(false);
-    expect(isNative({ Capacitor: { isNativePlatform: () => true } })).toBe(true);
-    expect(isOnline({ onLine: false })).toBe(false);
-    expect(isOnline(undefined)).toBe(true);
-    expect(isOnline()).toBe(true);
-  });
 });
 
 describe('tokenStore', () => {

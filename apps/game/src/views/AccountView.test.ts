@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Capacitor } from '@capacitor/core';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { phrases } from '@study/content';
 
@@ -88,11 +89,7 @@ async function passGate(w: VueWrapper) {
 }
 
 const online = (on: boolean) => Object.defineProperty(navigator, 'onLine', { value: on, configurable: true });
-const native = (on: boolean) =>
-  Object.defineProperty(globalThis, 'Capacitor', {
-    value: on ? { isNativePlatform: () => true } : undefined,
-    configurable: true,
-  });
+const native = (on: boolean) => vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(on);
 
 function signedIn(extra: Record<string, unknown> = {}) {
   Object.assign(fake.account, { status: 'signedIn', userId: 'u1', emailMasked: 'a***@gmail.com', ...extra });

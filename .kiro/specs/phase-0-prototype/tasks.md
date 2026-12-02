@@ -15,4 +15,6 @@ Nhánh `feat/phase-0-prototype` (PR #1, đã merge). Thứ tự theo phụ thu�
 - [x] 8. E2E Playwright: Ghép Đôi, Mưa Chữ (en, ja), cài đặt, offline — máy tính + điện thoại
 - [x] 9. Tài liệu: README, `AGENTS.md`, `docs/ai/`, hướng dẫn, danh sách giọng VOICEVOX
 - [x] 10. DoD (`docs/dod/phase-0-prototype_2026-11-17.md`), review 3 vòng + phản biện, bảo mật
-- [ ] 11. Tạo âm thanh thật và nghe so sánh giọng tiếng Anh (Q-17) — chờ đủ dung lượng ổ đĩa (~5 GB)
+- [ ] 11. Tạo âm thanh thật và nghe so sánh giọng tiếng Anh (Q-17) — chờ đủ dung lượng ổ đĩa (~5 GB). Từ 2026-12-01
+      (spec `english-accent`): tạo thêm giọng Anh `en-kokoro-emma` (`bf_emma`), nghe so sánh cả giọng Anh và giọng Mỹ, rồi
+      xếp loại VieNeu tiếng Anh (`accent` trong `tools/tts/voices.json`)

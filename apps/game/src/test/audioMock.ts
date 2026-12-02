@@ -9,6 +9,8 @@ export function createAudioMock() {
   const speaker = {
     /** Như `Speaker.turn`: mỗi lần `say` / `stop` tăng một. */
     turn: 0,
+    /** Như `Speaker.speaking`; bản giả đọc xong ngay nên mặc định `false`, test tự bật khi cần. */
+    speaking: ref(false),
     // rateFactor giữ đúng chữ ký speaker.say để test kiểm được tốc độ đọc
     say: vi.fn(async (segments: SpeechSegment[], onSegment?: (i: number) => void, _rateFactor = 1) => {
       speaker.turn++;

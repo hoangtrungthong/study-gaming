@@ -1,4 +1,4 @@
-import { isNative } from './platform';
+import { isNativeApp } from '../platform';
 import { tokenStore } from './tokenStore';
 
 /** Hết giờ chờ máy chủ (design §10.1). */
@@ -20,7 +20,7 @@ export interface ApiOptions {
 }
 
 /** Gốc API: web gọi `/api` cùng origin (cookie phiên); app gọi `${VITE_WEB_ORIGIN}/api` (Bearer, mvp-android §4). */
-export function apiBase(native = isNative(), webOrigin: string = import.meta.env.VITE_WEB_ORIGIN ?? ''): string {
+export function apiBase(native = isNativeApp(), webOrigin: string = import.meta.env.VITE_WEB_ORIGIN ?? ''): string {
   return native ? `${webOrigin.replace(/\/$/, '')}/api` : '/api';
 }
 
@@ -37,7 +37,7 @@ export function onSessionExpired(listener: () => void): () => void {
  * cùng origin; app gửi `Authorization: Bearer` từ `tokenStore` (không bao giờ ghi mã ra log).
  */
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<ApiResult<T>> {
-  const native = isNative();
+  const native = isNativeApp();
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (native) {

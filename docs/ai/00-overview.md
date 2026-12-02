@@ -9,9 +9,10 @@ pnpm workspace (`pnpm-workspace.yaml`), Node 22, TypeScript 6 strict (`tsconfig.
 
 | Thư mục | Vai trò | Ghi chú |
 |---|---|---|
-| `apps/game/` | Game: Vue 3 + Phaser 4 + Vite 8, PWA (`vite-plugin-pwa`) | Sau này đóng gói Android/iOS bằng Capacitor |
+| `apps/game/` | Game: Vue 3 + Phaser 4 + Vite 8, PWA (`vite-plugin-pwa`) | App Android bằng Capacitor 8 (`capacitor.config.ts`, `android/`, `src/native/`; [../mobile-app.md](../mobile-app.md)); iOS giai đoạn 2 |
 | `packages/content/` | `@study/content`: kiểu dữ liệu, bộ bài, chấm đáp án, danh sách câu đọc, luật tiến độ | Game / Vitest đọc thẳng nguồn TS (điều kiện `source` của `exports`); máy chủ (Node) đọc `dist/` sau `pnpm --filter @study/content build`. Import tương đối phải có đuôi `.js` |
 | `tools/tts/` | Python: tạo sẵn file âm thanh, ghi `apps/game/public/audio/manifest.json` | Chạy trên máy nhóm, không chạy lúc chơi |
+| `tools/content-sources/` | `@study/content-sources` (Node 22 + tsx): tải nguồn mở, gắn cấp CEFR / JLPT, đối chiếu nội dung → `docs/content-review/` | Chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI; nguồn tải về ở `.cache/` (không commit) |
 | `docs/` | Kịch bản, tài liệu, báo cáo DoD | |
 | `apps/server/` | `@study/server`: NestJS 12 + Drizzle + PostgreSQL 17 — tài khoản (Google, email OTP), phiên, đồng bộ tiến độ, xoá tài khoản, CLI quản trị | Có (spec mvp-accounts). Chạy bằng compose (`docker compose up -d db mailpit server`) |
 | `docker/`, `docker-compose*.yml` | Dev: `db`, `mailpit`, `server`, `game`; chạy thật: Caddy + server + db + backup | `docs/deploy.md` |
@@ -51,6 +52,12 @@ Tài khoản phía game ở `src/account/`: `api.ts` (`apiFetch`: web cookie cù
 `onSessionExpired`), `session.ts` (trạng thái `account`, đăng nhập / đăng xuất / xoá, `onAuthChange` cho mvp-purchases),
 `sync.ts` (`syncNow`, lịch CC-14, hàng chờ xoá hồ sơ), `state.ts` (bảng SQLite `account_state`, `sync_outbox`),
 `tokenStore.ts` (mã phiên app trong Keystore). Máy chủ: `POST /api/sync/progress` gộp bằng `mergeProgress` của `@study/content`.
+
+Quảng cáo (`src/ads/`, [docs/ads.md](../ads.md)): bộ luật thuần `rules.ts` (`decide`), cấu hình từ xa `remoteConfig.ts`, cổng
+duy nhất `adService.ts` (gom ngữ cảnh: nhóm tuổi của hồ sơ, màn `activity.ts`, `speaker.speaking`, mạng, quyền
+`billing/entitlement.ts`), nhà cung cấp `providers/` (`noop`, `adsense`, `fake` cho E2E; `admob` chưa có). Giao diện:
+`components/RewardOffer.vue` (lời mời thưởng), `components/AdBanner.vue` (banner bản đồ, khối web ở tổng kết). `App.vue` đặt màn
+nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdScreen`). Tầng 1 tắt (mặc định) thì không có mã nào.
 
 | Mã | Trò | Thư mục `src/games/` | Ghi chú |
 |---|---|---|---|
@@ -110,9 +117,16 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
   `clientsClaim: true` để lần cài đầu chơi offline được ngay.
 - E2E kiểm: `apps/game/e2e/offline.spec.ts`.
 
+**Bản app Android** (`vite build --mode capacitor`, spec `mvp-android`): không có service worker (`VitePWA({ disable })`),
+mọi file nằm trong app. `dist/audio` chỉ giữ giọng mặc định của mỗi ngôn ngữ (`src/audio/bundle.ts`, plugin `bundleAudio`
+trong `vite.config.ts`), không `warmAudioCache`; giọng tải thêm phát từ Cache Storage bằng URL `blob:` (`src/audio/clipSource.ts`).
+Tiến độ lưu bằng SQLite gốc (`src/db/capacitor.ts`). Mọi nhánh web / app đi qua `isNativeApp()` (`src/platform.ts`);
+khởi động ở `src/bootstrap.ts`, plugin (Back, vào nền, splash) ở `src/native/`. App / tab ẩn giữa Mưa Chữ, Hứng Sao thì
+trò dừng và chờ "Chơi tiếp" (`src/lifecycle.ts`, `App.vue`).
+
 ## 7. Cài đặt người chơi
 
-`apps/game/src/settings.ts`: cài đặt của **hồ sơ đang chơi** (nhóm tuổi, tự đọc, tốc độ 0.75–1.5, hiện tiếng Việt, giọng),
+`apps/game/src/settings.ts`: cài đặt của **hồ sơ đang chơi** (nhóm tuổi, tự đọc, tốc độ 0.75–1.5, hiện tiếng Việt, giọng, giọng tiếng Anh Anh / Mỹ `englishAccent`),
 lưu trong gói tiến độ của hồ sơ (SQLite, `src/progress/store.ts`). Khoá cũ `tomo.settings.v1` được chép vào hồ sơ đầu một
 lần rồi xoá. Tốc độ mặc định theo nhóm: `DEFAULT_RATE`. Nhóm tuổi chỉ một nguồn: `profile.ageGroup`.
 

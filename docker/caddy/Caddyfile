@@ -5,8 +5,9 @@
 # - Game: mọi file cùng nguồn; sql.js cần 'wasm-unsafe-eval'; style-src 'unsafe-inline' vì Vue dựng phần tĩnh bằng innerHTML có
 #   thuộc tính style và hai trang chính sách có thẻ <style>; không có script nội tuyến nào.
 # - Đăng nhập Google (GIS): theo developers.google.com/identity/gsi/web/guides/get-google-api-clientid (mục Content Security Policy).
-# - Quảng cáo AdSense (mvp-ads, chưa có trong bản build): Google không công bố danh sách nguồn cố định (khuyên CSP nonce); các
-#   miền dưới là miền AdSense dùng hiện nay — mvp-ads phải thử lại bằng Content-Security-Policy-Report-Only trước khi bật.
+# - Quảng cáo AdSense (mvp-ads): Google không công bố danh sách nguồn cố định (khuyên CSP nonce); các miền dưới là miền
+#   AdSense dùng hiện nay (thử 2026-12-02 trên image web bật quảng cáo: 0 vi phạm). Google đổi miền thì quảng cáo bị chặn:
+#   theo dõi console / thử bằng Content-Security-Policy-Report-Only trước mỗi lần đổi.
 # - Chống nhúng khung: frame-ancestors 'none' + X-Frame-Options DENY (trình duyệt cũ).
 {
 	email {$ACME_EMAIL}

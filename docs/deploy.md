@@ -118,6 +118,7 @@ Khoá của `.env.prod` (mẫu và chú thích: `.env.prod.example`; ý nghĩa: 
 | Thư OTP          | `MAIL_DRIVER=resend`, `RESEND_API_KEY`, `MAIL_FROM`, `OTP_PEPPER`, `OTP_*`                               |
 | Đồng bộ, đồng ý  | `SYNC_*`, `CONSENT_VERSION`, `ADMIN_EMAILS`, `LOG_LEVEL`                                                 |
 | Sao lưu          | `BACKUP_AGE_RECIPIENT`, `RCLONE_REMOTE`, `BACKUP_KEEP`, `BACKUP_EVERY_HOURS`                             |
+| Quảng cáo web (lúc build image web, `docs/ads.md`) | `ADS_ENABLED`, `VITE_ADS_CONFIG_URL`, `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT_MAP`, `VITE_ADSENSE_SLOT_RESULT` |
 
 Bí mật (khoá Resend, mật khẩu DB, `OTP_PEPPER`; sau: khoá SePay, tài khoản dịch vụ Google Play) chỉ nằm trong `.env.prod` trên
 máy ảo. Không bao giờ commit. Máy chủ từ chối chạy khi `NODE_ENV=production` mà bật cờ chỉ dành cho test (`AUTH_GOOGLE_FAKE`,

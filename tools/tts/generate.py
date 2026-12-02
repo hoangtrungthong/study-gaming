@@ -67,8 +67,16 @@ def load_segments(path: Path) -> list[Segment]:
     return [Segment(s["lang"], s["text"]) for s in data["segments"]]
 
 
+ENGLISH_ACCENTS = ("uk", "us")
+
+
 def load_voices(path: Path) -> list[dict]:
-    return [v for v in json.loads(path.read_text(encoding="utf-8"))["voices"] if v.get("enabled", True)]
+    voices = [v for v in json.loads(path.read_text(encoding="utf-8"))["voices"] if v.get("enabled", True)]
+    for v in voices:
+        # Gõ sai (vd. "gb") thì giọng âm thầm thành giọng dự phòng: báo lỗi ngay.
+        if "accent" in v and (v.get("lang") != "en" or v["accent"] not in ENGLISH_ACCENTS):
+            raise ValueError(f"Giọng {v['id']}: 'accent' chỉ dùng cho tiếng Anh, giá trị 'uk' hoặc 'us'")
+    return voices
 
 
 def plan(
@@ -110,6 +118,9 @@ def build_manifest(segments: Iterable[Segment], voices: Iterable[dict], out_dir:
             entry = {k: voice[k] for k in ("id", "lang", "engine", "label") if k in voice}
             if voice.get("credit"):
                 entry["credit"] = voice["credit"]
+            # Giọng tiếng Anh: "uk" / "us" để game chọn theo giọng Anh/Mỹ trong cài đặt; thiếu là chưa xếp loại.
+            if voice.get("accent"):
+                entry["accent"] = voice["accent"]
             manifest["voices"].append(entry)
             manifest["clips"][voice["id"]] = clips
     return manifest

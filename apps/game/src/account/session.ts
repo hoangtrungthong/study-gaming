@@ -9,7 +9,7 @@ import {
 } from '../progress/store';
 import { now } from '../progress/clock';
 import { apiFetch, onSessionExpired, type ApiResult } from './api';
-import { isNative, isOnline } from './platform';
+import { isNativeApp, isOnline } from '../platform';
 import {
   EMPTY_ACCOUNT,
   addOutbox,
@@ -100,7 +100,7 @@ export function saveAccount(
   });
 }
 
-const client = () => (isNative() ? 'android' : 'web');
+const client = () => (isNativeApp() ? 'android' : 'web');
 
 interface SignInData {
   user: { id: string; email: string };

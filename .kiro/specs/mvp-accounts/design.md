@@ -490,8 +490,10 @@ CSP + chống nhúng khung (quyết định 18): `docker/caddy/Caddyfile` đặt
 Google Identity; miền AdSense; `'wasm-unsafe-eval'` cho sql.js; `style-src 'unsafe-inline'` vì Vue dựng phần tĩnh bằng
 innerHTML có thuộc tính style), `frame-ancestors 'none'`, `X-Frame-Options DENY`. Đã thử 2026-12-01: image web chạy cục bộ, đi
 qua tạo hồ sơ (sql.js), Mưa Chữ (Phaser), màn Tài khoản (nút GIS tải từ `accounts.google.com`), hai trang chính sách: 0 vi phạm CSP
-trên console. Google không công bố danh sách miền AdSense cố định (khuyên CSP nonce) → `mvp-ads` thử bằng
-`Content-Security-Policy-Report-Only` trước khi bật.
+trên console. Sau khi gộp `main` (mvp-ads), thử lại 2026-12-02 trên image web bật quảng cáo (`ADS_ENABLED=true`, AdSense thật với mã giả):
+script AdSense tải, gọi `pagead2.googlesyndication.com`, `googleads.g.doubleclick.net`, `ep*.adtrafficquality.google`,
+`www.google.com`, `ssl.gstatic.com`, cùng GIS → 0 vi phạm. Google không công bố danh sách miền AdSense cố định (khuyên CSP
+nonce): đổi miền thì thử lại bằng `Content-Security-Policy-Report-Only`.
 
 ### 11.4 `docker-compose.yml` (dev, CC-26)
 

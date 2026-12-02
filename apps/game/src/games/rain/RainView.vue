@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import {
   levelItems,
   phrases,
@@ -15,14 +15,19 @@ import {
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
+import RewardOffer from '../../components/RewardOffer.vue';
+import { adActivity, pushAdScreen } from '../../ads/activity';
+import { adService } from '../../ads/adService';
+import { newId } from '../../progress/repo';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
-import { playPaused } from '../../progress/playTime';
+import { gamePaused } from '../pause';
 import { RAIN_CONFIG } from '../ageConfig';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
 import { RainGame, type Drop, type RainEvent } from './RainGame';
 import { promptLabel, type PromptMode } from './labels';
+import { blocksWhileComposing } from './composition';
 
 // `level`: màn đang chơi; không có (hoặc màn không có từ) thì dùng toàn bộ từ của đảo.
 const props = defineProps<{ deck: Deck; level?: Level }>();
@@ -31,7 +36,8 @@ const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 /** Đèn Pin làm mưa rơi chậm 5 giây (chốt 2026-11-18). */
 const SLOW_SECONDS = 5;
 
-type Phase = 'setup' | 'playing' | 'over';
+// `revive`: hết chậu hoa, đang mời hồi 1 chậu bằng quảng cáo có thưởng (spec mvp-ads, mỗi trận 1 lần).
+type Phase = 'setup' | 'playing' | 'revive' | 'over';
 const phase = ref<Phase>('setup');
 const mode = ref<PromptMode>(settings.ageGroup === 'mam' ? 'meaning' : 'term');
 const typed = ref('');
@@ -51,6 +57,13 @@ let stopScene: (() => void) | null = null;
 let sceneApi: { burst(id: number, kind: 'hit' | 'miss'): void } | null = null;
 let hudTimer: number | undefined;
 let unmounted = false;
+/** Mã trận cho luật "hồi chậu hoa mỗi trận 1 lần". */
+let matchId = '';
+/** Trận đã dừng (mời hồi chậu hoa / tổng kết): quảng cáo coi như không còn đang chơi. */
+let popStopped: (() => void) | null = null;
+
+// Đang gõ từ thì không bao giờ hiện quảng cáo (spec mvp-ads, quyết định 5).
+watch(phase, (p) => (adActivity.typing = p === 'playing'), { immediate: true });
 
 /** Từ bị lỡ, mỗi từ một lần (một từ có thể rơi nhiều lần trong một trận). */
 const missedOnce = computed(() => [...new Map((game.value?.missed ?? []).map((i) => [i.id, i])).values()]);
@@ -115,7 +128,7 @@ function handleEvents(events: RainEvent[]) {
   let speak = feedback.length > 0;
   for (const e of events) {
     if (e.type === 'over') {
-      void finish();
+      void onOver(e.reason);
       return;
     }
     if (e.type === 'miss') {
@@ -134,22 +147,34 @@ async function start() {
   // Gọi focus ngay trong lần chạm (trước mọi await): iOS chỉ bật bàn phím khi focus nằm trong cử chỉ người dùng.
   input.value?.focus();
   speaker.stop();
-  phase.value = 'playing';
+  resumePlaying();
   typed.value = '';
   usedHint.value = false;
+  matchId = newId();
   const items = props.level ? levelItems(props.deck.subject, props.level) : [];
   const pool = items.length > 0 ? items : props.deck.items;
   game.value = new RainGame(props.deck.subject, pool, RAIN_CONFIG[settings.ageGroup]);
   refreshHud();
+  await runScene();
+}
+
+function resumePlaying() {
+  popStopped?.();
+  popStopped = null;
+  phase.value = 'playing';
+}
+
+/** Dựng cảnh Phaser cho trận đang có (lần đầu, hoặc chơi tiếp sau khi hồi chậu hoa). */
+async function runScene() {
   await nextTick();
   const { startRainScene } = await import('./RainScene');
   const g = game.value;
   // Người chơi có thể đã thoát trong lúc cảnh Phaser đang tải.
   if (unmounted || phase.value !== 'playing' || !playArea.value) return;
   const handle = startRainScene(playArea.value, {
-    game: g,
-    // Lớp nghỉ / cổng phụ huynh phủ lên trò (hết giờ của nhóm Mầm): hạt mưa đứng yên cho tới khi chơi tiếp.
-    paused: () => playPaused.value,
+    game: g!,
+    // Lớp nghỉ / cổng phụ huynh, "Thoát ván này?", "Chơi tiếp" phủ lên trò: hạt mưa đứng yên cho tới khi chơi tiếp.
+    paused: () => gamePaused.value,
     fontScale: fontScale.value,
     label: (drop) => promptLabel(drop.item, mode.value),
     onEvents: handleEvents,
@@ -161,11 +186,39 @@ async function start() {
   input.value?.focus();
 }
 
-async function finish() {
-  phase.value = 'over';
+function stopPlaying() {
   stopScene?.();
   stopScene = null;
   window.clearInterval(hudTimer);
+  // Đặt ngay (không chờ `watch(phase)`): lời mời hồi chậu hoa hỏi bộ luật trong cùng lượt
+  adActivity.typing = false;
+  popStopped ??= pushAdScreen('result');
+}
+
+/** Trận kết thúc: hết chậu hoa thì mời hồi 1 chậu (nếu được mời), không thì tổng kết. Hết giờ thì không mời. */
+async function onOver(reason: 'time' | 'lives') {
+  stopPlaying();
+  if (reason === 'lives' && game.value!.canRevive && adService.rewardOffer('revive', 'result', matchId) !== 'none') {
+    phase.value = 'revive';
+    return;
+  }
+  await finish();
+}
+
+/** Xem xong quảng cáo (hoặc người đã mua nhận ngay): thêm 1 chậu hoa, chơi tiếp từ chỗ dừng. */
+async function onRevived() {
+  // Người chơi đã rời màn trong lúc xem quảng cáo: không chơi tiếp, không đọc
+  if (unmounted) return;
+  game.value!.revive();
+  refreshHud();
+  resumePlaying();
+  void speaker.say([viSegment(phrases.adRewardRevive)]);
+  await runScene();
+}
+
+async function finish() {
+  stopPlaying();
+  phase.value = 'over';
   emitResult();
   const recap = missedOnce.value.flatMap((item) => [termSegment(props.deck, item), translationSegment(item.meaningVi)]);
   await speaker.say([viSegment(phrases.rainOver), ...recap]);
@@ -200,13 +253,37 @@ function backspace() {
   typed.value = [...typed.value].slice(0, -1).join('');
 }
 
+/** Đang xoá ô sau khi trúng giữa lúc bộ gõ soạn chữ: chữ bộ gõ trả lại lúc kết thúc phiên soạn không được chấm lần nữa. */
+let clearing = false;
+
+/**
+ * Trúng khi bộ gõ đang soạn chữ (Gboard với chữ Latin): gán `typed = ''` ngay thì bộ gõ chèn lại chữ cũ (Yêu cầu 4.4). Rời
+ * ô để kết thúc phiên soạn, xoá ô và focus lại ở khung hình kế tiếp (focus lại giữ bàn phím trên điện thoại).
+ */
+function clearAfterComposition() {
+  const el = input.value;
+  clearing = true;
+  composing.value = false;
+  el?.blur();
+  typed.value = '';
+  requestAnimationFrame(() => {
+    typed.value = '';
+    // v-model bỏ qua cập nhật ô khi Vue còn tưởng đang soạn chữ (bộ gõ chưa báo compositionend): xoá thẳng giá trị ô
+    if (el) el.value = '';
+    clearing = false;
+    if (phase.value === 'playing') el?.focus();
+  });
+}
+
 function check() {
   const g = game.value;
-  if (!g || composing.value || typed.value.trim() === '') return;
+  if (!g || clearing || typed.value.trim() === '') return;
+  if (composing.value && blocksWhileComposing(props.deck.termLang)) return;
   const hit = g.submit(typed.value);
   if (!hit) return;
   sceneApi?.burst(hit.id, 'hit');
-  typed.value = '';
+  if (composing.value) clearAfterComposition();
+  else typed.value = '';
   flash.value = 'ok';
   setTimeout(() => (flash.value = null), 300);
   // Đọc ở khung hình kế tiếp (handleEvents), cùng lượt với hạt mới sinh ra vào chỗ trống vừa có.
@@ -222,6 +299,15 @@ function onEnter() {
   }
 }
 
+/**
+ * v-model của Vue không cập nhật `typed` khi bộ gõ đang soạn chữ; Gboard soạn cả chữ Latin, nên đọc thẳng giá trị ô gõ để
+ * chấm được ngay (Yêu cầu 4.3).
+ */
+function onInput(event: Event) {
+  typed.value = (event.target as HTMLInputElement).value;
+  check();
+}
+
 function onCompositionEnd() {
   composing.value = false;
   check();
@@ -232,6 +318,8 @@ onBeforeUnmount(() => {
   unmounted = true;
   stopScene?.();
   window.clearInterval(hudTimer);
+  popStopped?.();
+  adActivity.typing = false;
   speaker.stop();
 });
 </script>
@@ -278,6 +366,15 @@ onBeforeUnmount(() => {
       </ul>
     </template>
 
+    <RewardOffer
+      v-else-if="phase === 'revive'"
+      kind="revive"
+      screen="result"
+      :match-id="matchId"
+      @granted="onRevived"
+      @declined="finish"
+    />
+
     <ResultPanel v-else :stars="result.stars" :message="result.message" @again="start" @exit="$emit('exit')">
       <ul v-if="missedOnce.length" class="missed">
         <li v-for="item in missedOnce" :key="item.id">
@@ -305,7 +402,7 @@ onBeforeUnmount(() => {
         :readonly="virtualKeyboard"
         :inputmode="virtualKeyboard ? 'none' : undefined"
         :placeholder="placeholder"
-        @input="check"
+        @input="onInput"
         @compositionstart="composing = true"
         @compositionend="onCompositionEnd"
       />
@@ -327,7 +424,8 @@ onBeforeUnmount(() => {
 .rain {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  /* Trừ vùng an toàn mà body đã chừa (style.css), để ô gõ / giỏ không bị thanh điều hướng che */
+  height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   padding: 12px 16px;
   gap: 10px;
   max-width: 980px;

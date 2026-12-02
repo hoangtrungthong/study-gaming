@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SpeechSegment } from '@study/content';
 import {
   emptyManifest,
+  findClip,
   resolveClip,
   Speaker,
   type AudioManifest,
@@ -35,6 +36,54 @@ describe('resolveClip', () => {
   it('không có file thì trả null', () => {
     expect(resolveClip(manifest, { lang: 'en', text: 'hello' })).toBeNull();
     expect(resolveClip(emptyManifest(), { lang: 'vi', text: 'xin chào' })).toBeNull();
+  });
+
+  describe('giọng tiếng Anh theo accent', () => {
+    const en: AudioManifest = {
+      voices: [
+        { id: 'en-vieneu', lang: 'en', engine: 'vieneu', label: 'VieNeu' },
+        { id: 'en-us', lang: 'en', engine: 'kokoro', label: 'US', accent: 'us' },
+        { id: 'en-uk-1', lang: 'en', engine: 'kokoro', label: 'UK 1', accent: 'uk' },
+        { id: 'en-uk-2', lang: 'en', engine: 'kokoro', label: 'UK 2', accent: 'uk' },
+      ],
+      clips: {
+        'en-vieneu': { 'en|cat': 'v/cat', 'en|only-v': 'v/only' },
+        'en-us': { 'en|cat': 'us/cat', 'en|dog': 'us/dog' },
+        'en-uk-1': { 'en|cat': 'uk1/cat' },
+        'en-uk-2': { 'en|cat': 'uk2/cat' },
+      },
+    };
+    const cat = { lang: 'en' as const, text: 'cat' };
+
+    it('UK: lấy giọng UK đầu tiên, không lấy giọng chưa xếp loại hay giọng US đứng trước', () => {
+      expect(resolveClip(en, cat, undefined, 'uk')).toBe('uk1/cat');
+      expect(resolveClip(en, cat, undefined, 'us')).toBe('us/cat');
+    });
+
+    it('giọng người chọn chỉ đứng đầu khi cùng accent', () => {
+      expect(resolveClip(en, cat, 'en-uk-2', 'uk')).toBe('uk2/cat');
+      expect(resolveClip(en, cat, 'en-us', 'uk')).toBe('uk1/cat');
+    });
+
+    it('không có giọng đúng accent thì lấy giọng tiếng Anh khác (giọng người chọn trước), cuối cùng là null', () => {
+      expect(resolveClip(en, { lang: 'en', text: 'dog' }, undefined, 'uk')).toBe('us/dog');
+      expect(resolveClip(en, { lang: 'en', text: 'only-v' }, 'en-us', 'uk')).toBe('v/only');
+      expect(resolveClip(en, { lang: 'en', text: 'mouse' }, undefined, 'uk')).toBeNull();
+    });
+
+    it('accent không ảnh hưởng ngôn ngữ khác; không truyền accent thì giữ thứ tự cũ', () => {
+      expect(resolveClip(manifest, { lang: 'vi', text: 'xin chào' }, undefined, 'uk')).toBe('audio/vi-a/1.ogg');
+      expect(resolveClip(en, cat)).toBe('v/cat');
+    });
+  });
+});
+
+describe('findClip', () => {
+  it('trả kèm giọng của file để biết giọng nằm sẵn trong app hay tải thêm', () => {
+    expect(findClip(manifest, { lang: 'ja', text: 'ねこ' })).toEqual({
+      path: 'audio/ja-z/1.ogg',
+      voice: manifest.voices[2],
+    });
   });
 });
 
@@ -71,6 +120,28 @@ const opts = (over: Partial<SpeakerOptions> = {}): SpeakerOptions => ({
 });
 
 describe('Speaker', () => {
+  it('phát file tiếng Anh theo giọng tiếng Anh trong cài đặt', async () => {
+    const backend = fakeBackend();
+    const en: AudioManifest = {
+      voices: [
+        { id: 'us', lang: 'en', engine: 'kokoro', label: 'US', accent: 'us' },
+        { id: 'uk', lang: 'en', engine: 'kokoro', label: 'UK', accent: 'uk' },
+      ],
+      clips: { us: { 'en|cat': 'us.m4a' }, uk: { 'en|cat': 'uk.m4a' } },
+    };
+    let accent: SpeakerOptions['englishAccent'] = 'uk';
+    const speaker = new Speaker(
+      backend,
+      () => en,
+      () => opts({ englishAccent: accent }),
+      '/',
+    );
+    await speaker.say([{ lang: 'en', text: 'cat' }]);
+    accent = 'us';
+    await speaker.say([{ lang: 'en', text: 'cat' }]);
+    expect(backend.played).toEqual(['file:/uk.m4a', 'file:/us.m4a']);
+  });
+
   it('đọc lần lượt: có file thì phát file, không thì dùng giọng của máy, báo chỉ số đoạn', async () => {
     const backend = fakeBackend();
     const speaker = new Speaker(
@@ -210,5 +281,89 @@ describe('Speaker', () => {
     await run;
     expect(backend.played).toEqual(['file:audio/ja-z/1.ogg']);
     expect(backend.stop).toHaveBeenCalled();
+  });
+
+  it('cờ speaking: bật khi đang đọc, tắt khi xong / stop / lỗi; lượt cũ bị huỷ không tắt cờ của lượt mới', async () => {
+    const backend = fakeBackend();
+    backend.hold = true;
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      () => opts(),
+      '',
+    );
+    expect(speaker.speaking.value).toBe(false);
+    const first = speaker.say([{ lang: 'ja', text: 'ねこ' }]);
+    expect(speaker.speaking.value).toBe(true);
+    const second = speaker.say([{ lang: 'ja', text: 'ねこ' }]);
+    await first;
+    expect(speaker.speaking.value).toBe(true);
+    speaker.stop();
+    expect(speaker.speaking.value).toBe(false);
+    await second;
+    backend.hold = false;
+    await speaker.say([{ lang: 'vi', text: 'xin chào' }]);
+    expect(speaker.speaking.value).toBe(false);
+    backend.failFiles = true;
+    backend.speakSystem = vi.fn(async () => {
+      throw new Error('hỏng');
+    });
+    await expect(speaker.say([{ lang: 'vi', text: 'xin chào' }])).rejects.toThrow('hỏng');
+    expect(speaker.speaking.value).toBe(false);
+  });
+});
+
+describe('Speaker với URL clip giải riêng (bản app)', () => {
+  const opts = (): SpeakerOptions => ({ rate: 1, voices: {}, skipTranslations: false });
+  const seg = { lang: 'vi', text: 'xin chào' } as const;
+
+  it('phát URL đã giải, thu hồi URL blob sau khi phát', async () => {
+    const backend = fakeBackend();
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      opts,
+      '/',
+      async () => 'blob:tomo-1',
+    );
+    await speaker.say([seg]);
+    expect(backend.played).toEqual(['file:blob:tomo-1']);
+    expect(revoke).toHaveBeenCalledWith('blob:tomo-1');
+    revoke.mockRestore();
+  });
+
+  it('file chưa có trên máy (giọng tải thêm chưa tải): dùng giọng của máy', async () => {
+    const backend = fakeBackend();
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      opts,
+      '/',
+      async () => null,
+    );
+    await speaker.say([seg]);
+    expect(backend.played).toEqual(['tts:vi:xin chào']);
+  });
+
+  it('lượt mới cắt ngang trong lúc giải URL: không phát file cũ, vẫn thu hồi URL blob', async () => {
+    const backend = fakeBackend();
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    let resolve: (url: string) => void = () => {};
+    const speaker = new Speaker(
+      backend,
+      () => manifest,
+      opts,
+      '/',
+      () => new Promise((r) => (resolve = r)),
+    );
+    const first = speaker.say([seg]);
+    await Promise.resolve();
+    speaker.stop();
+    resolve('blob:cu');
+    await first;
+    expect(backend.played).toEqual([]);
+    expect(revoke).toHaveBeenCalledWith('blob:cu');
+    revoke.mockRestore();
   });
 });

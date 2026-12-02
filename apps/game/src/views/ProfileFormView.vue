@@ -4,6 +4,7 @@ import { phrases, viSegment, type AgeGroup } from '@study/content';
 import { speaker } from '../audio';
 import { ageOptions, type AgeOption } from '../components/ageOptions';
 import { avatars, type Avatar } from '../components/avatars';
+import ParentGate from '../components/ParentGate.vue';
 import { readLabel } from '../components/readLabel';
 import { NICKNAME_MAX, createProfile, progress, updateProfile } from '../progress/store';
 
@@ -70,7 +71,25 @@ function sayInstruction() {
   void speaker.say([viSegment(instruction[step.value])]);
 }
 
+// Chọn Cây khi tạo hồ sơ phải qua cổng phụ huynh (spec mvp-ads CK-4), như khi đổi lên Cây ở Cài đặt: Cây có quảng cáo
+// toàn màn hình / banner và không giới hạn giờ chơi.
+const cayGate = ref<AgeOption | null>(null);
+
 function pickAge(option: AgeOption) {
+  if (option.id === 'cay' && age.value !== 'cay') {
+    cayGate.value = option;
+    return;
+  }
+  chooseAge(option);
+}
+
+function passCayGate() {
+  const option = cayGate.value!;
+  cayGate.value = null;
+  chooseAge(option);
+}
+
+function chooseAge(option: AgeOption) {
   age.value = option.id;
   // Tên nhóm luôn được đọc (Yêu cầu 1.1): lúc này chưa biết bé có đọc được chữ không.
   void speaker.say([viSegment(option.phrase)]);
@@ -143,6 +162,7 @@ onBeforeUnmount(() => {
     </header>
 
     <h2 ref="heading" tabindex="-1" data-testid="profile-question">{{ question[step] }}</h2>
+    <ParentGate v-if="cayGate" @pass="passCayGate" @cancel="cayGate = null" />
 
     <div v-if="step === 'age'" class="ages" role="group" :aria-label="question.age">
       <button
