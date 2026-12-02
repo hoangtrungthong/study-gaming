@@ -8,5 +8,5 @@
 tools/tts/.venv
 tools/tts/.cache
 .git
-.env*
+**/.env*
 *.log

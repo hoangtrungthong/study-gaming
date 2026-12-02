@@ -1,7 +1,7 @@
-import { isKanaOnly, primaryAnswer } from './answer';
-import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze';
-import { gameAllowed, TIERS } from './regions';
-import type { Deck, KanaStrokes, MazeLevel, Region, RegionStatus, Sentence, SentenceDeck, Subject } from './types';
+import { isKanaOnly, primaryAnswer } from './answer.js';
+import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze.js';
+import { gameAllowed, TIERS } from './regions.js';
+import type { Deck, KanaStrokes, MazeLevel, Region, RegionStatus, Sentence, SentenceDeck, Subject } from './types.js';
 
 const KANJI = /[一-龯㐀-䶿]/;
 

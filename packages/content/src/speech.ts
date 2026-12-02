@@ -1,5 +1,5 @@
-import { phrases } from './phrases';
-import { tierNameVi } from './regions';
+import { phrases } from './phrases.js';
+import { tierNameVi } from './regions.js';
 import type {
   Deck,
   GameKind,
@@ -11,7 +11,7 @@ import type {
   Sentence,
   SpeechLang,
   SpeechSegment,
-} from './types';
+} from './types.js';
 
 /** Đoạn đọc riêng từ đang học. Tiếng Nhật đọc theo かな để giọng máy không đọc sai kanji. */
 export function termSegment(deck: Deck, item: LearnItem): SpeechSegment {

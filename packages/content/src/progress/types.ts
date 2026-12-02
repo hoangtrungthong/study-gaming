@@ -1,4 +1,4 @@
-import type { AgeGroup } from '../types';
+import type { AgeGroup } from '../types.js';
 
 /** 'YYYY-MM-DD' theo lịch giờ máy, không theo UTC (CC-15). */
 export type DayKey = string;

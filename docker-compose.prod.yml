@@ -1,0 +1,162 @@
+# Chạy thật trên máy ảo (mvp-accounts design §11.5, Q-29, CC-19 … CC-27). Lệnh: scripts/deploy-prod.sh (docs/deploy.md).
+# Chỉ Caddy mở cổng 80/443; DB nằm trong mạng `internal` không ra Internet, không mở cổng. Bí mật ở .env.prod (không commit,
+# mẫu: .env.prod.example). Không chạy `docker compose down -v` (mất dữ liệu).
+name: tomo-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  caddy:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+      args:
+        VITE_GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
+    image: tomo-web:prod
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Thiếu SITE_ADDRESS trong .env.prod}
+      ACME_EMAIL: ${ACME_EMAIL:?Thiếu ACME_EMAIL trong .env.prod}
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+      - ./deploy/config:/srv/config:ro
+    networks: [edge]
+    depends_on: [server]
+    restart: unless-stopped
+    logging: *logging
+
+  server:
+    build:
+      context: .
+      dockerfile: docker/server/Dockerfile
+      target: runtime
+    image: tomo-server:prod
+    # Chỉ các biến máy chủ cần (chốt 2026-12-01): DB qua người dùng `tomo_app` (chỉ DML). Mật khẩu chủ sở hữu DB KHÔNG vào
+    # container chạy lâu này; migration chạy bằng service `migrate` bên dưới. Không dùng env_file (sẽ kéo cả .env.prod vào).
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://tomo_app:${DB_APP_PASSWORD:?}@db:5432/${POSTGRES_DB:-tomo}
+      BACKUP_STATUS_FILE: /backups/status.json
+      APP_ORIGIN: ${APP_ORIGIN:?Thiếu APP_ORIGIN trong .env.prod}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      SESSION_IDLE_DAYS: ${SESSION_IDLE_DAYS:-90}
+      SESSION_ABSOLUTE_DAYS: ${SESSION_ABSOLUTE_DAYS:-365}
+      SESSION_MAX_PER_USER: ${SESSION_MAX_PER_USER:-10}
+      ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-12}
+      GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
+      MAIL_DRIVER: ${MAIL_DRIVER:-resend}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      OTP_PEPPER: ${OTP_PEPPER:?Thiếu OTP_PEPPER trong .env.prod}
+      OTP_LENGTH: ${OTP_LENGTH:-6}
+      OTP_TTL_MINUTES: ${OTP_TTL_MINUTES:-10}
+      OTP_MAX_ATTEMPTS: ${OTP_MAX_ATTEMPTS:-5}
+      OTP_RESEND_SECONDS: ${OTP_RESEND_SECONDS:-60}
+      OTP_PER_EMAIL_HOUR: ${OTP_PER_EMAIL_HOUR:-5}
+      OTP_PER_EMAIL_DAY: ${OTP_PER_EMAIL_DAY:-10}
+      OTP_PER_IP_DAY: ${OTP_PER_IP_DAY:-20}
+      OTP_DAILY_CAP: ${OTP_DAILY_CAP:-90}
+      SYNC_MAX_DOC_BYTES: ${SYNC_MAX_DOC_BYTES:-524288}
+      SYNC_MAX_DOCS: ${SYNC_MAX_DOCS:-20}
+      SYNC_MAX_PROFILES: ${SYNC_MAX_PROFILES:-20}
+      SYNC_PER_10_MIN: ${SYNC_PER_10_MIN:-30}
+      CONSENT_VERSION: ${CONSENT_VERSION:?Thiếu CONSENT_VERSION trong .env.prod}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - backups:/backups:ro
+    # Không có "ports": chỉ Caddy gọi tới. `edge` có đường ra Internet (Google JWKS, Resend).
+    networks: [edge, internal]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+  # Áp migration bằng người dùng chủ sở hữu DB: chỉ chạy khi gọi `run --rm migrate` (scripts/deploy-prod.sh), không chạy lâu.
+  # Cùng image với server; chỉ nhận DATABASE_URL_MIGRATE. Dọn audit_logs quá 2 năm: `run --rm migrate node dist/cli.js audit:prune`.
+  migrate:
+    image: tomo-server:prod
+    profiles: [tools]
+    command: ['node', 'dist/cli.js', 'migrate']
+    environment:
+      DATABASE_URL_MIGRATE: postgres://${POSTGRES_USER:-tomo_owner}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-tomo}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+    logging: *logging
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tomo}
+      POSTGRES_USER: ${POSTGRES_USER:-tomo_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/initdb.sh:/docker-entrypoint-initdb.d/initdb.sh:ro
+    networks: [internal]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 10s
+      retries: 12
+    restart: unless-stopped
+    logging: *logging
+
+  backup:
+    build:
+      context: .
+      dockerfile: docker/backup/Dockerfile
+    image: tomo-backup:prod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tomo}
+      POSTGRES_USER: ${POSTGRES_USER:-tomo_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?Thiếu BACKUP_AGE_RECIPIENT trong .env.prod}
+      RCLONE_REMOTE: ${RCLONE_REMOTE:-}
+      RCLONE_CONFIG: /config/rclone/rclone.conf
+    volumes:
+      - backups:/backups
+      - ./docker/backup/backup.sh:/backup.sh:ro
+      - ./deploy/rclone.conf:/config/rclone/rclone.conf:ro
+    # `egress` chỉ để rclone chép bản sao lưu ra ngoài (R2)
+    networks: [internal, egress]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
+
+networks:
+  edge: {}
+  internal:
+    internal: true
+  egress: {}
+
+volumes:
+  pgdata: {}
+  backups: {}
+  caddy-data: {}
+  caddy-config: {}

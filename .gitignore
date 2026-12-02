@@ -20,3 +20,8 @@ tools/tts/speech-list.json
 # Cache của hook impeccable
 .impeccable/hook.cache.json
 **/.impeccable/hook.cache.json
+
+# Biến môi trường thật (chỉ commit file mẫu *.example)
+.env
+.env.*
+!.env*.example

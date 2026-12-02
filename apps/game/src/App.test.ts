@@ -38,6 +38,7 @@ const { default: ProfilePickerView } = await import('./views/ProfilePickerView.v
 const { setupPwa, updateReady } = await import('./pwa');
 const { resetMissionPraise } = await import('./components/MissionCard.vue');
 const { resetStreakAnnounced } = await import('./components/StreakBadge.vue');
+const { account } = await import('./account/session');
 
 interface AppVm {
   lastResult: { levelId?: string; stars: number; wrong: string[]; usedHint: boolean } | null;
@@ -685,5 +686,92 @@ describe('App — thời gian chơi, nhắc lưu, báo lưu', () => {
     await flushPromises();
     expect(apply).toHaveBeenCalledWith(true);
     expect(updateReady.value).toBe(false);
+  });
+});
+
+describe('App — tài khoản', () => {
+  afterEach(() => {
+    Object.assign(account, { status: 'guest', userId: null, emailMasked: null, syncError: null, deletedElsewhere: [] });
+  });
+
+  it('Cài đặt → Tài khoản → quay lại Cài đặt', async () => {
+    await profile('cay');
+    const w = mountApp();
+    await w.get('[data-testid="open-settings"]').trigger('click');
+    await w.get('[data-testid="settings-open-account"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="account-choose"]').exists()).toBe(true);
+    await w.get('[data-testid="account-back"]').trigger('click');
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+  });
+
+  it('lời báo đồng bộ: Tomo đọc một lần, bấm mở Tài khoản; ẩn trên màn Tài khoản', async () => {
+    await profile('cay');
+    const w = mountApp();
+    await flushPromises();
+    for (const [change, text] of [
+      [{ syncError: 'reauth' }, phrases.accountReauth],
+      [{ syncError: 'newer' }, phrases.accountUpdateGame],
+      [{ syncError: null, deletedElsewhere: ['p1'] }, phrases.accountDeletedElsewhere],
+    ] as const) {
+      Object.assign(account, change);
+      await flushPromises();
+      expect(w.get('[data-testid="sync-notice"]').text()).toContain(text);
+      expect(audio.mock!.said.flat().map((s) => s.text)).toContain(text);
+    }
+    await w.get('[data-testid="sync-notice-open"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="sync-notice"]').exists()).toBe(false);
+    expect(w.find('[data-testid="account-signed-in"], [data-testid="account-choose"]').exists()).toBe(true);
+    await w.get('[data-testid="account-back"]').trigger('click');
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('đăng xuất rồi xoá dữ liệu trên máy: không còn hồ sơ thì về màn tạo hồ sơ', async () => {
+    await profile('cay');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 204 })),
+    );
+    const w = mountApp();
+    await flushPromises();
+    Object.assign(account, { status: 'signedIn', userId: 'u1', emailMasked: 'a***@b.vn' });
+    await w.get('[data-testid="open-settings"]').trigger('click');
+    await w.get('[data-testid="settings-open-account"]').trigger('click');
+    await w.get('[data-testid="account-signout"]').trigger('click');
+    await flushPromises();
+    await w.get('[data-testid="account-clear-local"]').trigger('click');
+    const [, a, op, b] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+    await w
+      .get('[data-testid="gate-answer"]')
+      .setValue(String(op === '+' ? Number(a) + Number(b) : Number(a) * Number(b)));
+    await w.get('[data-testid="parent-gate"] form').trigger('submit');
+    await flushProgress();
+    await flushPromises();
+    expect(progress.profiles).toEqual([]);
+    expect(w.findComponent(ProfileFormView).exists()).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  it('hộp nhắc Safari: "Đăng nhập để giữ tiến độ" mở Tài khoản, xong về đảo', async () => {
+    const ua = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
+      );
+    await profile('cay', { 'it-r1-l1': 3, 'it-r1-l2': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l3');
+    await settle();
+    await finish(w, result('maze'));
+    (w.findComponent('.game-view') as VueWrapper).vm.$emit('exit');
+    await settle();
+    await w.get('[data-testid="safari-account"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+    expect(w.find('[data-testid="account-choose"]').exists()).toBe(true);
+    await w.get('[data-testid="account-back"]').trigger('click');
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    ua.mockRestore();
   });
 });

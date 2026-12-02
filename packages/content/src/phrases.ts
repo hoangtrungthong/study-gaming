@@ -95,6 +95,22 @@ export const phrases = {
   saveRetry: 'Tiến độ chưa lưu được. Tomo sẽ thử lưu lại sau nhé.',
   saveReadOnly: 'Cập nhật game để lưu và đồng bộ tiến độ của hồ sơ này nhé.',
   saveOff: 'Lần chơi này chưa lưu được tiến độ trên máy. Tải lại game để thử lại nhé.',
+  // Tài khoản và đồng bộ (mvp-accounts Yêu cầu 12)
+  accountIntro: 'Bố mẹ đăng nhập để giữ tiến độ và chơi tiếp trên máy khác nhé.',
+  accountNeedsNetwork: 'Cần có mạng để đăng nhập.',
+  accountConsent: 'Bố mẹ đọc và tích ô đồng ý rồi bấm Tiếp tục nhé.',
+  accountSaved: 'Đã lưu tiến độ vào tài khoản.',
+  accountReauth: 'Đăng nhập lại để đồng bộ tiến độ nhé.',
+  accountUpdateGame: 'Cập nhật game để đồng bộ tiến độ nhé.',
+  accountSignedOut: 'Đã đăng xuất. Tiến độ vẫn còn trên máy này.',
+  accountDeleted: 'Đã xoá tài khoản.',
+  accountDeletedElsewhere: 'Hồ sơ này đã bị xoá ở máy khác. Bố mẹ chọn xoá hay giữ trên máy này nhé.',
+  accountError: 'Chưa làm được. Bố mẹ thử lại sau ít phút nhé.',
+  otpSent: 'Tomo đã gửi mã vào email. Bố mẹ mở thư và nhập mã nhé.',
+  otpWrong: 'Mã chưa đúng. Bố mẹ xem lại thư nhé.',
+  otpExpired: 'Mã đã hết hạn. Bố mẹ bấm gửi mã mới nhé.',
+  otpWait: 'Chờ một lát rồi gửi lại mã nhé.',
+  otpDailyCap: 'Hôm nay đã hết lượt gửi mã. Bố mẹ đăng nhập bằng Google hoặc thử lại ngày mai nhé.',
   // Tên nút đọc cho nhóm Mầm khi bấm (Yêu cầu 11.2); cũng là chữ hiện trên nút.
   buttonNext: 'Tiếp',
   buttonDone: 'Xong',
@@ -107,6 +123,10 @@ export const phrases = {
   buttonPlay: 'Chơi',
   buttonSwitchProfile: 'Đổi hồ sơ',
   buttonSettings: 'Cài đặt',
+  buttonSignIn: 'Đăng nhập để lưu tiến độ',
+  buttonKeepProgress: 'Đăng nhập để giữ tiến độ',
+  buttonEmailSignIn: 'Đăng nhập bằng email',
+  buttonSyncNow: 'Đồng bộ ngay',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
 } as const;

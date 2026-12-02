@@ -10,15 +10,17 @@ pnpm workspace (`pnpm-workspace.yaml`), Node 22, TypeScript 6 strict (`tsconfig.
 | Thư mục | Vai trò | Ghi chú |
 |---|---|---|
 | `apps/game/` | Game: Vue 3 + Phaser 4 + Vite 8, PWA (`vite-plugin-pwa`) | Sau này đóng gói Android/iOS bằng Capacitor |
-| `packages/content/` | `@study/content`: kiểu dữ liệu, bộ bài, chấm đáp án, danh sách câu đọc | Không build, import thẳng `src/index.ts` |
+| `packages/content/` | `@study/content`: kiểu dữ liệu, bộ bài, chấm đáp án, danh sách câu đọc, luật tiến độ | Game / Vitest đọc thẳng nguồn TS (điều kiện `source` của `exports`); máy chủ (Node) đọc `dist/` sau `pnpm --filter @study/content build`. Import tương đối phải có đuôi `.js` |
 | `tools/tts/` | Python: tạo sẵn file âm thanh, ghi `apps/game/public/audio/manifest.json` | Chạy trên máy nhóm, không chạy lúc chơi |
 | `docs/` | Kịch bản, tài liệu, báo cáo DoD | |
-| `apps/server/` | NestJS + PostgreSQL (giai đoạn 1) | **Chưa có** |
+| `apps/server/` | `@study/server`: NestJS 12 + Drizzle + PostgreSQL 17 — tài khoản (Google, email OTP), phiên, đồng bộ tiến độ, xoá tài khoản, CLI quản trị | Có (spec mvp-accounts). Chạy bằng compose (`docker compose up -d db mailpit server`) |
+| `docker/`, `docker-compose*.yml` | Dev: `db`, `mailpit`, `server`, `game`; chạy thật: Caddy + server + db + backup | `docs/deploy.md` |
 
 ## 2. Luồng màn hình
 
 `apps/game/src/App.vue` giữ biến `screen` (không dùng router). Mở app: chưa có hồ sơ → tạo hồ sơ; ≥ 2 hồ sơ mà chưa chọn →
-chọn hồ sơ; chưa xem → cảnh mở đầu; rồi `home` → `island` (bản đồ) → `game`, và `settings`. Đổi màn thì focus về tiêu đề
+chọn hồ sơ; chưa xem → cảnh mở đầu; rồi `home` → `island` (bản đồ) → `game`, và `settings`, `account` (mở từ mọi nơi bằng
+`openAccount({ reason })`, xong quay lại màn đã gọi). Đổi màn thì focus về tiêu đề
 màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 
 | Màn | File | Việc chính |
@@ -29,6 +31,7 @@ màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 | Đảo (bản đồ) | `src/views/IslandView.vue` | Hàng nút tầng (`tierLabel`), vùng / màn của tầng (`levelStates`), màn khoá / mở / xong + sao; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
 | Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 9 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`) |
 | Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng và KanjiVG |
+| Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ Mầm/Chồi; đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
 | Kết quả | `src/components/ResultPanel.vue` | Sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" / "Màn tiếp" khi App `provide` bước tiếp (`components/nextStep.ts`) |
 
 Hợp đồng chung của màn trò chơi: nhận `deck` + `level` (`Level` của `@study/content`), phát `exit` và `finish` với
@@ -43,6 +46,11 @@ thêm từ còn sai và `usedHint` của Viết Lại Từ (`App.vue`, `onFinish
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
 `mergeProgress`, `migrateProgress`, kho Đèn Pin `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
+
+Tài khoản phía game ở `src/account/`: `api.ts` (`apiFetch`: web cookie cùng origin, app Bearer; mất mạng → `offline`, 401 →
+`onSessionExpired`), `session.ts` (trạng thái `account`, đăng nhập / đăng xuất / xoá, `onAuthChange` cho mvp-purchases),
+`sync.ts` (`syncNow`, lịch CC-14, hàng chờ xoá hồ sơ), `state.ts` (bảng SQLite `account_state`, `sync_outbox`),
+`tokenStore.ts` (mã phiên app trong Keystore). Máy chủ: `POST /api/sync/progress` gộp bằng `mergeProgress` của `@study/content`.
 
 | Mã | Trò | Thư mục `src/games/` | Ghi chú |
 |---|---|---|---|
@@ -118,6 +126,9 @@ lần rồi xoá. Tốc độ mặc định theo nhóm: `DEFAULT_RATE`. Nhóm tu
 - Import JSON trong `packages/content` phải có `with { type: 'json' }` vì Playwright chạy file theo ESM của Node.
 - Ổ C của máy dev gần đầy: cài mô hình giọng (VieNeu, Kokoro + PyTorch, VOICEVOX) cần khoảng 5 GB trống.
 - `tools/tts/speech-list.json` là file sinh ra (`pnpm speech-list`), không commit.
+- Máy chủ trong container không thấy file đổi trên ổ Windows: sửa `apps/server` xong thì `docker compose restart server`.
+- `pnpm test` không cần Docker; `pnpm test:api` và `pnpm -r test:coverage` cần `docker compose up -d db` (tệp môi trường chép từ `.env.example`).
+- Plugin Capacitor (Google gốc, lưu bảo mật) nạp bằng `import()` động theo tên gói; spec mvp-android cài gói và đổi sang import tĩnh.
 - Test cần kho tiến độ: dùng `src/test/progress.ts` (`memoryDb()`: sql.js trong bộ nhớ + `useDatabase`).
 - Mỗi tab có bản SQLite riêng trong bộ nhớ: lưu xong thì báo `BroadcastChannel('tomo-progress')`, tab kia đọc lại và gộp
   (`mergeProgress`).

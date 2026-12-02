@@ -1,5 +1,5 @@
-import { emptyCounters } from './record';
-import type { DeviceCounters, ProgressDocV1 } from './types';
+import { emptyCounters } from './record.js';
+import type { DeviceCounters, ProgressDocV1 } from './types.js';
 
 /** Đèn Pin của hồ sơ mới. */
 export const START_HINTS = 3;

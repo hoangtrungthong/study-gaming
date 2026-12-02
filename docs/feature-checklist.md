@@ -77,6 +77,9 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | App Android / iOS (Capacitor) | ⏳ MVP (Android), giai đoạn 2 (iOS) | |
 | Quảng cáo 2 tầng công tắc, theo nhóm tuổi | ⏳ MVP | Đã chốt Q-11, Q-12 |
 | Gói bỏ quảng cáo (Google Play, chuyển khoản web) | ⏳ MVP | Đã chốt Q-16, Q-19, Q-20, Q-22, Q-24 |
-| Tài khoản: Google + email OTP (Resend) | ⏳ MVP | Đã chốt Q-3, Q-26, Q-27 |
+| Tài khoản: Google + email OTP (Resend) | ✅ (chờ client ID Google, khoá Resend, tên miền thật) | `apps/server/src/auth/`, `apps/game/src/account/`, `views/AccountView.vue`, `e2e/account.spec.ts` |
+| Đồng bộ tiến độ giữa các máy (gộp, xoá hồ sơ không sống lại) | ✅ | `apps/server/src/sync/`, `apps/game/src/account/sync.ts` |
+| Xoá tài khoản (trong app + trang web cho Google Play) | ✅ | `DELETE /api/me`, `AccountView.vue`, `public/delete-account.html` (bản nháp) |
+| Chính sách quyền riêng tư | ⚠️ bản nháp | `public/privacy.html`, chờ người có chuyên môn pháp lý xem |
 | Đăng nhập số điện thoại (Zalo ZNS) | ⏳ sau MVP | |
-| Máy chủ NestJS + PostgreSQL | ⏳ MVP | Nơi đặt: chờ Q-29 |
+| Máy chủ NestJS + PostgreSQL | ✅ (chưa lên máy ảo thật: chờ CC-21 tên miền, CC-22 máy ảo) | `apps/server`, `docker-compose*.yml`, `docs/deploy.md` |

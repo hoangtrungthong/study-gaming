@@ -1,6 +1,62 @@
-# Phát triển game trong container (docs/deploy.md mục 2).
-# Máy chủ NestJS + PostgreSQL sẽ thêm service vào file này trong spec mvp-accounts.
+# Phát triển trong container (docs/deploy.md mục 2): db (PostgreSQL 17), mailpit (hộp thư thử), server (NestJS), game (Vite).
+# Giá trị lấy từ .env (chép từ .env.example; không commit .env). Cổng chỉ mở trên 127.0.0.1 của máy dev.
+# Không chạy `docker compose down -v` (xoá volume là mất dữ liệu).
 services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: tomo
+      POSTGRES_USER: tomo_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chép .env.example thành .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Chép .env.example thành .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/initdb.sh:/docker-entrypoint-initdb.d/initdb.sh:ro
+    ports:
+      - '127.0.0.1:${DB_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tomo_owner -d tomo']
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+
+  server:
+    build:
+      context: .
+      dockerfile: docker/server/Dockerfile
+      target: dev
+    working_dir: /repo
+    # Cài theo lockfile, build @study/content (máy chủ chạy bằng Node đọc dist), áp migration, rồi tsc --watch + node --watch.
+    command: >-
+      sh -c "pnpm install --frozen-lockfile --store-dir /pnpm/store
+      && pnpm --filter @study/content build && pnpm --filter @study/server build && pnpm --filter @study/server db:migrate
+      && (pnpm --filter @study/server watch & pnpm --filter @study/server dev)"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://tomo_app:${DB_APP_PASSWORD}@db:5432/tomo
+      DATABASE_URL_MIGRATE: postgres://tomo_owner:${POSTGRES_PASSWORD}@db:5432/tomo
+      DATABASE_URL_TEST: postgres://tomo_owner:${POSTGRES_PASSWORD}@db:5432/tomo_test
+      MAIL_DRIVER: mailpit
+      MAILPIT_URL: http://mailpit:8025
+      # E2E tài khoản chạy bản preview cổng 4173: `APP_ORIGIN=http://localhost:4173 docker compose up -d server`.
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:5173}
+    volumes:
+      - .:/repo
+      - root_node_modules:/repo/node_modules
+      - server_node_modules:/repo/apps/server/node_modules
+      - content_node_modules:/repo/packages/content/node_modules
+      - game_node_modules:/repo/apps/game/node_modules
+      - pnpm_store:/pnpm/store
+    ports:
+      - '127.0.0.1:${SERVER_PORT:-3000}:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
   game:
     build:
       context: .
@@ -11,19 +67,24 @@ services:
     environment:
       # Ổ Windows gắn vào container không phát sự kiện đổi file: Vite phải dò định kỳ.
       VITE_USE_POLLING: 'true'
+      # Vite chuyển /api tới máy chủ (cùng origin như bản thật, cookie phiên chạy được).
+      VITE_API_PROXY: http://server:3000
     ports:
-      - '5173:5173'
-      - '4173:4173'
+      - '127.0.0.1:${GAME_PORT:-5173}:5173'
+      - '127.0.0.1:4173:4173'
     volumes:
       - .:/app
       # node_modules của Linux nằm trong volume riêng, không đè lên node_modules của Windows trên máy.
       - root_node_modules:/app/node_modules
       - game_node_modules:/app/apps/game/node_modules
       - content_node_modules:/app/packages/content/node_modules
+      - server_node_modules:/app/apps/server/node_modules
       - pnpm_store:/pnpm/store
 
 volumes:
+  pgdata:
   root_node_modules:
   game_node_modules:
   content_node_modules:
+  server_node_modules:
   pnpm_store:

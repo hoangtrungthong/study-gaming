@@ -42,7 +42,9 @@ pnpm dev                              # mở http://localhost:5173
 | Chạy thử                                                      | `pnpm dev`                                                                         |
 | Lint · format                                                 | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                             |
 | Kiểm kiểu                                                     | `pnpm typecheck`                                                                   |
-| Unit test · độ phủ                                            | `pnpm test` · `pnpm -r test:coverage`                                              |
+| Unit test · độ phủ                                            | `pnpm test` (không cần Docker) · `pnpm -r test:coverage` (cần `db`)                |
+| Máy chủ + DB + hộp thư thử (Docker)                           | `cp .env.example .env && docker compose up -d db mailpit server`                   |
+| Test API máy chủ                                              | `pnpm test:api` (cần `db`)                                                         |
 | Build (web + service worker)                                  | `pnpm build` → `apps/game/dist`                                                    |
 | E2E (Playwright, máy tính + điện thoại, có kịch bản mất mạng) | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`) |
 | Xuất danh sách câu cần đọc                                    | `pnpm speech-list`                                                                 |
@@ -52,11 +54,14 @@ pnpm dev                              # mở http://localhost:5173
 
 ```
 apps/game/          Game: Vue 3 + Phaser 4 + Vite, PWA
+  src/account/      Đăng nhập, phiên, đồng bộ tiến độ với máy chủ
   src/games/        Mỗi trò một thư mục: luật (TS thuần) + màn (Vue) + cảnh Phaser
   src/audio/        Bộ đọc: phát file tạo sẵn, dự phòng giọng của máy, bộ nhớ đệm offline
   src/views/        Trang chủ, đảo, cài đặt
   e2e/              Test Playwright
-packages/content/   Nội dung bài học (data/*.json), chấm đáp án, danh sách câu đọc
+apps/server/        Máy chủ NestJS + PostgreSQL: tài khoản, đồng bộ (docs/deploy.md)
+packages/content/   Nội dung bài học (data/*.json), chấm đáp án, danh sách câu đọc, luật tiến độ
+docker/             Dockerfile dev / chạy thật, Caddy, sao lưu
 tools/tts/          Python: tạo sẵn file âm thanh, ghi apps/game/public/audio/manifest.json
 docs/               Kịch bản, tài liệu, báo cáo DoD
 ```

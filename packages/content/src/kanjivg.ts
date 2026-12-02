@@ -1,5 +1,5 @@
 import { toRomaji } from 'wanakana';
-import type { KanaStrokes } from './types';
+import type { KanaStrokes } from './types.js';
 
 /** Điểm trong khung 109×109 của KanjiVG (cũng là khung của `KanaStrokes`). */
 export type Point = [number, number];

@@ -1,8 +1,8 @@
-import { decks, subjects } from '../decks';
-import { regions as allRegions } from '../regions';
-import type { AgeGroup, Region, Subject } from '../types';
-import type { DayKey, ItemCounter, Mission, MissionTask, ProgressDocV1 } from './types';
-import { levelStates, type LevelStateInfo } from './unlock';
+import { decks, subjects } from '../decks.js';
+import { regions as allRegions } from '../regions.js';
+import type { AgeGroup, Region, Subject } from '../types.js';
+import type { DayKey, ItemCounter, Mission, MissionTask, ProgressDocV1 } from './types.js';
+import { levelStates, type LevelStateInfo } from './unlock.js';
 
 /** Số task màn của nhiệm vụ hôm nay (CC-13). */
 export const MISSION_LEVEL_TASKS = 3;

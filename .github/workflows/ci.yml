@@ -18,8 +18,21 @@ env:
 
 jobs:
   check:
-    name: Lint, kiểu, unit test + độ phủ, build
+    name: Lint, kiểu, unit + API test + độ phủ, build
     runs-on: ubuntu-latest
+    # Test API của máy chủ (apps/server/test, `pnpm test:api`) cần PostgreSQL thật (mvp-accounts CC-24, quyết định 14).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tomo_owner
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: tomo_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tomo_owner -d tomo_test" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL_TEST: postgres://tomo_owner:ci-only@localhost:5432/tomo_test
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +46,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
+      # Chạy cả unit test (`pnpm test`, không cần DB) và test API (`pnpm test:api`) của máy chủ, đo độ phủ một lần
       - run: pnpm -r test:coverage
       - name: Độ phủ 100% file bị đổi
         run: node scripts/coverage-changed.mjs "$GATE_BASE"
@@ -69,3 +83,67 @@ jobs:
           name: e2e-results
           path: apps/game/test-results
           retention-days: 7
+
+  account-e2e:
+    name: E2E tài khoản (compose db + mailpit + server, Playwright)
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @study/game exec playwright install --with-deps chromium
+      - name: Tệp môi trường thử (mật khẩu ngẫu nhiên, Google giả, Mailpit)
+        run: |
+          cp .env.example .env
+          sed -i "s/dev-owner-change-me/$(openssl rand -hex 16)/g; s/dev-app-change-me/$(openssl rand -hex 16)/g" .env
+          sed -i "s/^OTP_PEPPER=.*/OTP_PEPPER=$(openssl rand -hex 32)/" .env
+      - name: Dựng db + mailpit + server
+        run: |
+          APP_ORIGIN=http://localhost:4173 docker compose up -d --build db mailpit server
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health && exit 0; sleep 5; done
+          docker compose logs server
+          exit 1
+      - run: pnpm --filter @study/content build
+      - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts
+        env:
+          E2E_API: '1'
+      - if: failure()
+        run: docker compose logs server
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: account-e2e-results
+          path: apps/game/test-results
+          retention-days: 7
+
+  docker:
+    name: Image chạy thật (server, web, backup) + compose prod
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/check-prod-compose.sh
+      - run: docker build --target runtime -f docker/server/Dockerfile -t tomo-server:ci .
+      - run: docker build -f docker/web/Dockerfile -t tomo-web:ci .
+      - run: docker build -f docker/backup/Dockerfile -t tomo-backup:ci .
+      - name: Image server chạy được (không root, chỉ đọc) và trả /api/health
+        run: |
+          docker network create tomo-ci
+          docker run -d --name db --network tomo-ci -e POSTGRES_USER=tomo_owner -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=tomo \
+            -e DB_APP_PASSWORD=ci-app -v "$PWD/docker/postgres/initdb.sh:/docker-entrypoint-initdb.d/initdb.sh:ro" postgres:17-alpine
+          for i in $(seq 1 30); do docker exec db pg_isready -h 127.0.0.1 -U tomo_owner -d tomo && break; sleep 2; done
+          # Như docker-compose.prod.yml: chỉ bước migrate có người dùng chủ sở hữu DB; server chạy bằng tomo_app
+          docker run --rm --network tomo-ci --read-only -e DATABASE_URL_MIGRATE=postgres://tomo_owner:ci@db:5432/tomo \
+            tomo-server:ci node dist/cli.js migrate
+          docker run -d --name server --read-only --tmpfs /tmp --cap-drop ALL -p 3000:3000 --network tomo-ci \
+            -e NODE_ENV=production -e APP_ORIGIN=https://tomo.example -e MAIL_DRIVER=resend -e CONSENT_VERSION=2026-12-01 \
+            -e OTP_PEPPER=$(openssl rand -hex 32) -e DATABASE_URL=postgres://tomo_app:ci-app@db:5432/tomo tomo-server:ci
+          test "$(docker exec server id -u)" != 0
+          for i in $(seq 1 30); do curl -fsS http://localhost:3000/api/health && exit 0; sleep 2; done
+          docker logs server
+          exit 1

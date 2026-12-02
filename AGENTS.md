@@ -41,21 +41,25 @@ Bản đồ code: [docs/ai/00-overview.md](docs/ai/00-overview.md).
 Chạy ở gốc repo, Node 22 + pnpm 11. Trên máy này Node mặc định là 16, phải dùng:
 `export PATH="/c/Users/thonght/AppData/Local/nvm/v22.22.2:$PATH"`.
 
-| Việc             | Lệnh                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| Cài              | `pnpm install`                                                                            |
-| Chạy thử         | `pnpm dev` (http://localhost:5173)                                                        |
-| Lint / format    | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                    |
-| Kiểm kiểu        | `pnpm typecheck`                                                                          |
-| Unit test        | `pnpm test` · độ phủ: `pnpm -r test:coverage`                                             |
-| Build            | `pnpm build`                                                                              |
-| E2E              | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)        |
-| Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest` |
-| Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)    |
+| Việc             | Lệnh                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Cài              | `pnpm install`                                                                                   |
+| Chạy thử         | `pnpm dev` (http://localhost:5173)                                                               |
+| Lint / format    | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                           |
+| Kiểm kiểu        | `pnpm typecheck`                                                                                 |
+| Unit test        | `pnpm test` (không cần Docker) · độ phủ: `pnpm -r test:coverage` (cần `db`, xem dưới)            |
+| Test API máy chủ | `pnpm test:api` (cần PostgreSQL: `docker compose up -d db`)                                      |
+| Build            | `pnpm build`                                                                                     |
+| E2E              | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)               |
+| E2E tài khoản    | `E2E_API=1 pnpm --filter @study/game exec playwright test e2e/account.spec.ts` (cần compose)     |
+| Máy chủ dev      | `docker compose up -d db mailpit server` (http://localhost:3000/api/health, thư ở :8025)         |
+| CSDL, quản trị   | `pnpm --filter @study/server db:migrate` · `pnpm --filter @study/server cli admin:grant <email>` |
+| Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest`        |
+| Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)           |
 
 Không có lệnh nào khác được cấu hình. Đừng tự chạy lệnh dự án không khai báo.
 
-**Docker (đã chốt 2026-11-18):** máy chủ chạy trên máy ảo Ubuntu bằng Docker Compose, và phát triển cũng dùng Docker (như medicine-management). Đã có service `game` (`docker-compose.yml`, `docker/dev.Dockerfile`): mọi lệnh ở bảng trên chạy được trong container bằng `docker compose exec -T game <lệnh>` (vd. `docker compose exec -T game pnpm test`), sau khi `docker compose up -d --build game`. Máy chủ + PostgreSQL thêm vào trong spec `mvp-accounts`. Các bước ở [docs/deploy.md](docs/deploy.md) mục 2. Không chạy `docker compose down -v` (xoá volume là mất dữ liệu).
+**Docker (đã chốt 2026-11-18):** máy chủ chạy trên máy ảo Ubuntu bằng Docker Compose, và phát triển cũng dùng Docker (như medicine-management). Đã có service `game` (`docker-compose.yml`, `docker/dev.Dockerfile`): mọi lệnh ở bảng trên chạy được trong container bằng `docker compose exec -T game <lệnh>` (vd. `docker compose exec -T game pnpm test`), sau khi `docker compose up -d --build game`. Máy chủ (`apps/server`, NestJS) + PostgreSQL + Mailpit: `docker compose up -d db mailpit server` (cần `.env` chép từ `.env.example`). `pnpm -r test:coverage` đo cả test API nên cần `db` đang chạy; `pnpm test` thì không (máy chủ chỉ chạy unit test). Các bước ở [docs/deploy.md](docs/deploy.md) mục 2. Không chạy `docker compose down -v` (xoá volume là mất dữ liệu).
 
 ## 5. Làm một tính năng
 

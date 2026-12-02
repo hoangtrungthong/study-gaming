@@ -22,6 +22,12 @@
 | Unit test logic | `apps/game/src/games/rain/RainGame.test.ts` | `seededRng`, tên test tiếng Việt mô tả hành vi |
 | Test màn Vue | `apps/game/src/games/listen/ListenView.test.ts` | `vi.mock('../../audio')` bằng `test/audioMock.ts`, kiểm lời đọc, `finish`, Đèn Pin; trò có Phaser thì mock cảnh như `star/StarView.test.ts` |
 | E2E | `apps/game/e2e/play.spec.ts` | `data-testid`, `muteSpeech`, ảnh chụp `shot()`, chạy khổ máy tính + điện thoại |
+| Endpoint máy chủ | `apps/server/src/sync/sync.controller.ts` + `sync.service.ts` | Controller mỏng: `ZodValidationPipe` cho thân, guard (`AuthGuard`, `OriginGuard`), `@Throttle`; service nhận `DB` / `ENV` / `Clock` qua `@Inject` (import giá trị, không `import type`), lỗi bằng `AppError(code, message, status)` |
+| Bảng / migration máy chủ | `apps/server/src/db/schema.ts` + `migrations/` | Drizzle; `pnpm --filter @study/server db:generate` sinh SQL, thêm `COMMENT ON` tiếng Việt; quyền `tomo_app` ở `migrations/roles.sql` |
+| Test API máy chủ | `apps/server/test/sync.e2e.test.ts` | `startApp()` (`test/app.ts`): app thật trên DB `tomo_test` (truncate), `t.clock` giả, `t.mail` bộ nhớ, `t.logs` để kiểm log không lộ dữ liệu |
+| Unit test máy chủ | `apps/server/src/common/common.test.ts` | Không cần DB, chạy trong `pnpm test` |
+| Gọi API từ game | `apps/game/src/account/sync.ts` + `session.test.ts` | `apiFetch` không ném lỗi (`offline` / mã lỗi); test bằng máy chủ giả `vi.stubGlobal('fetch', …)` và `memoryDb()` |
+| E2E cần máy chủ | `apps/game/e2e/account.spec.ts` | `test.skip(!process.env.E2E_API)`, mã OTP đọc từ API Mailpit, Google giả gắn sẵn `window.google` |
 | Test Python | `tools/tts/test_generate.py` | `unittest`, thư mục tạm, `mock.patch` cho ffmpeg |
 
 ## 1. Đặt tên và bố cục

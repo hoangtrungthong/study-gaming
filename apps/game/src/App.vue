@@ -30,8 +30,42 @@ import { nextStepKey, type NextStep } from './components/nextStep';
 import { activeDoc, progress, recordLevelResult, setLastSubject } from './progress/store';
 import { islandStates } from './progress/map';
 import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
+import AccountView from './views/AccountView.vue';
+import { account, accountRequest, initAccount, levelDone, openAccount, stopAccount } from './account/session';
 
-type Screen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro';
+// Màn Tài khoản mở từ bất kỳ đâu (`openAccount`, Yêu cầu 12.7); xong thì quay lại màn đã gọi.
+let accountFrom: Screen = 'home';
+watch(accountRequest, (request) => {
+  if (!request) return;
+  accountRequest.value = null;
+  if (screen.value !== 'account') accountFrom = screen.value;
+  screen.value = 'account';
+});
+
+function closeAccount() {
+  // Vừa xoá dữ liệu trên máy / hồ sơ đang chơi (CC-13, CC-15): như xoá hồ sơ ở Cài đặt (tạo hoặc chọn hồ sơ).
+  if (progress.ready && progress.activeProfileId === null) onProfileDeleted();
+  else screen.value = accountFrom === 'game' ? 'island' : accountFrom;
+}
+
+/** Hộp nhắc Safari: "Đăng nhập để giữ tiến độ" (mvp-progress CC-6). */
+function safariToAccount() {
+  safariPrompt.value = false;
+  openAccount({ reason: 'keep-progress' });
+}
+
+// Lời báo đồng bộ (Yêu cầu 12.5): Tomo đọc một lần khi lỗi bật lên; dải báo còn hiện tới khi hết.
+const syncNotice = computed(() => {
+  if (account.syncError === 'reauth') return phrases.accountReauth;
+  if (account.syncError === 'newer') return phrases.accountUpdateGame;
+  if (account.deletedElsewhere.length) return phrases.accountDeletedElsewhere;
+  return '';
+});
+watch(syncNotice, (text) => {
+  if (text) void speaker.say([viSegment(text)]);
+});
+
+type Screen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro' | 'account';
 /** Lượt chơi: màn thật trên bản đồ, Chơi tự do (CC-22) hoặc trận ôn tập của nhiệm vụ (CC-13). */
 type PlayMode = 'level' | 'free' | 'review';
 
@@ -208,6 +242,7 @@ async function complete(result: LevelResult) {
   const playing = round.value;
   const final: LevelResult = { ...result, levelId: id };
   await recordLevelResult(final);
+  levelDone();
   // Bé đã sang lượt khác trong lúc ghi (kể cả vào lại đúng màn đó): không gắn kết quả cũ vào lượt mới.
   if (round.value !== playing || screen.value !== 'game') return;
   lastResult.value = final;
@@ -335,10 +370,14 @@ async function closeSafariPrompt() {
   else focusHeading();
 }
 
-onMounted(() => void loadManifest());
+onMounted(() => {
+  void loadManifest();
+  if (progress.ready) void initAccount();
+});
 onBeforeUnmount(() => {
   stopLimit();
   stopPlayTime();
+  stopAccount();
 });
 </script>
 
@@ -349,6 +388,12 @@ onBeforeUnmount(() => {
   </div>
   <p v-if="saveNotice" class="save-notice" role="status" data-testid="save-notice">
     <span aria-hidden="true">🤖</span> {{ saveNotice }}
+  </p>
+  <p v-if="syncNotice && screen !== 'account'" class="save-notice" role="status" data-testid="sync-notice">
+    <span aria-hidden="true">🤖</span> {{ syncNotice }}
+    <button type="button" class="primary" data-testid="sync-notice-open" @click="openAccount({ reason: 'settings' })">
+      Mở Tài khoản
+    </button>
   </p>
   <!-- Lớp nghỉ / cổng phụ huynh / hộp nhắc Safari đang mở: màn bên dưới vẫn gắn (giữ lượt chơi) nhưng không bấm, không focus được. -->
   <div class="screens" :inert="lock !== null || safariPrompt || undefined">
@@ -395,9 +440,11 @@ onBeforeUnmount(() => {
       @finish="onFinish"
       @exit="exitGame"
     />
+    <AccountView v-else-if="screen === 'account'" @done="closeAccount" />
     <SettingsView
       v-else
       @back="screen = 'home'"
+      @account="openAccount({ reason: 'settings' })"
       @edit-profile="progress.activeProfileId && openForm(progress.activeProfileId, true)"
       @intro="openIntroFromSettings"
       @deleted="onProfileDeleted"
@@ -425,7 +472,7 @@ onBeforeUnmount(() => {
     </section>
   </div>
   <ParentGate v-else-if="lock === 'gate'" :ask="false" @pass="onGatePass" @cancel="onGateCancel" />
-  <SafariSavePrompt v-if="safariPrompt" @close="closeSafariPrompt" />
+  <SafariSavePrompt v-if="safariPrompt" @close="closeSafariPrompt" @account="safariToAccount" />
 </template>
 
 <style scoped>

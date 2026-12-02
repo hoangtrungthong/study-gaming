@@ -35,6 +35,11 @@ export interface DeviceStateV1 {
    * (sau cổng phụ huynh). Chỉ trên máy, không vào gói đồng bộ.
    */
   deleted: Record<string, string>;
+  /**
+   * Lúc quên các dấu xoá (đăng nhập lại sau "Xoá dữ liệu trên máy này", mvp-accounts): khi gộp với tab khác, dấu xoá cũ hơn
+   * mốc này bị bỏ để hồ sơ nhận lại từ máy chủ không bị tab còn giữ dấu cũ xoá lần nữa.
+   */
+  forgotDeletedAt?: string;
 }
 
 /** Phút chơi thêm của một hồ sơ trong một ngày. */
@@ -131,6 +136,7 @@ export function parseDeviceState(raw: unknown): DeviceStateV1 | null {
   if (isObj(raw.deleted)) {
     for (const [id, at] of Object.entries(raw.deleted)) if (typeof at === 'string') state.deleted[id] = at;
   }
+  if (typeof raw.forgotDeletedAt === 'string') state.forgotDeletedAt = raw.forgotDeletedAt;
   return state;
 }
 

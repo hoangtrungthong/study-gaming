@@ -64,6 +64,22 @@
 - Test: sql.js chạy được trong Vitest jsdom từ `node_modules`; `useDatabase(db)` để tiêm DB trong bộ nhớ.
 - App Android: `@capacitor-community/sqlite` thêm ở spec `mvp-android` (chỗ nối: `openPlatformDb` trong `db/index.ts`).
 
+## NestJS + Drizzle (apps/server)
+
+- NestJS 12 (Express), ESM (`"type": "module"`, import tương đối có đuôi `.js`). DI cần `emitDecoratorMetadata`: tham số
+  constructor phải import **giá trị** (không `import type`) hoặc dùng `@Inject(TOKEN)` (`common/tokens.ts`: `DB`, `ENV`, `MAIL_DRIVER`).
+- Vitest dịch decorator bằng oxc của Vite 8 (`oxc.decorator: { legacy: true, emitDecoratorMetadata: true }` trong
+  `apps/server/vitest.config.ts`), không cần SWC. Hai project: `unit` (`src/**/*.test.ts`, `pnpm test`) và `e2e`
+  (`test/**/*.e2e.test.ts`, `pnpm test:api`, chạy lần lượt từng file trên một DB).
+- `AppModule.forRoot(options)` nhận bản giả (đồng hồ, thư, Google) cho test thay cho `@nestjs/testing`.
+- Drizzle + `pg`: giao dịch `db.transaction(async (tx) => …)`; hàm dùng được cả trong lẫn ngoài giao dịch nhận `Executor`
+  (`db/db.ts`). Khoá dòng `.for('update')` theo thứ tự cố định để tránh deadlock (đồng bộ nhiều hồ sơ).
+- Hai người dùng DB: `tomo_owner` chạy migration (`DATABASE_URL_MIGRATE`), `tomo_app` chỉ DML (`DATABASE_URL`), `audit_logs`
+  chỉ INSERT / SELECT.
+- Phiên: web dùng cookie `tomo_sid` (`HttpOnly; Secure; SameSite=Strict; Path=/api`) + `OriginGuard` chống CSRF; app Android
+  dùng `Authorization: Bearer` (không cần Origin). Mã phiên chỉ lưu dạng băm.
+- Log pino JSON có `redact` (cookie, authorization, email, code); test API kiểm `t.logs` không chứa email / mã.
+
 ## Python (tools/tts)
 
 - Chỉ dùng thư viện chuẩn trong phần lõi; bộ đọc nạp lazy trong `vieneu_engine` / `kokoro_engine` / `voicevox_engine`.

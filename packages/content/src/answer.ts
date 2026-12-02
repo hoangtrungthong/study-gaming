@@ -1,5 +1,5 @@
 import { isKana, toHiragana, toRomaji } from 'wanakana';
-import type { LearnItem, Subject } from './types';
+import type { LearnItem, Subject } from './types.js';
 
 const KANA_VOWEL: Record<string, string> = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' };
 

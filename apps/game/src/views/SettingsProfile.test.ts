@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
+import { phrases } from '@study/content';
 import { useDatabase } from '../db';
 import { createProfile, disposeProgress, flushProgress, initProgress, progress } from '../progress/store';
 import { memoryDb } from '../test/progress';
@@ -14,6 +15,7 @@ vi.mock('../audio', async () => {
 });
 
 const { default: SettingsView } = await import('./SettingsView.vue');
+const { account } = await import('../account/session');
 
 /** Trả lời đúng phép tính đang hiện ở cổng phụ huynh. */
 async function passGate(w: VueWrapper) {
@@ -109,5 +111,30 @@ describe('SettingsView — hồ sơ', () => {
     expect(progress.profiles.map((p) => p.id)).toEqual([keep]);
     expect(progress.profiles.some((p) => p.id === gone)).toBe(false);
     w.unmount();
+  });
+});
+
+describe('SettingsView — tài khoản', () => {
+  afterEach(() => {
+    Object.assign(account, { status: 'guest', emailMasked: null, lastSyncAt: null, syncError: null });
+  });
+
+  it('khách: nút đăng nhập; đã đăng nhập: email che + lần đồng bộ; bấm mở màn Tài khoản', async () => {
+    const w = mount(SettingsView);
+    const box = () => w.get('[data-testid="settings-account"]');
+    expect(box().text()).toContain(phrases.buttonSignIn);
+    await w.get('[data-testid="settings-open-account"]').trigger('click');
+    Object.assign(account, { status: 'signedIn', emailMasked: 'a***@gmail.com' });
+    await flushPromises();
+    expect(box().text()).toContain('a***@gmail.com');
+    expect(box().text()).toContain('Chưa đồng bộ');
+    account.lastSyncAt = '2026-11-20T08:00:00Z';
+    await flushPromises();
+    expect(box().text()).toContain('Đã đồng bộ lúc');
+    account.syncError = 'newer';
+    await flushPromises();
+    expect(box().text()).toContain(phrases.accountUpdateGame);
+    await w.get('[data-testid="settings-open-account"]').trigger('click');
+    expect(w.emitted('account')).toHaveLength(2);
   });
 });

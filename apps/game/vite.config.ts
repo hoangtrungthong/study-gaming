@@ -1,11 +1,23 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defaultServerConditions, defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Máy chủ API cho `/api` khi chạy dev / preview (cùng origin như bản thật để cookie phiên chạy được, mvp-accounts CC-20).
+// Compose dev: http://server:3000; chạy trên máy / E2E: http://localhost:3000.
+const apiProxy = { '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:3000', changeOrigin: false } };
+
 export default defineConfig({
-  // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
-  server: process.env.VITE_USE_POLLING ? { watch: { usePolling: true, interval: 300 } } : {},
+  // `@study/content` không cần build khi chạy game / test: đọc thẳng nguồn TS qua điều kiện `source` của `exports`.
+  // Vitest (jsdom) giữ điều kiện của Node như trước: bản `browser` của sql.js không nạp được .wasm trong jsdom.
+  resolve: { conditions: ['source', ...(process.env.VITEST ? defaultServerConditions : defaultClientConditions)] },
+  ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },
+  server: {
+    // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
+    ...(process.env.VITE_USE_POLLING ? { watch: { usePolling: true, interval: 300 } } : {}),
+    proxy: apiProxy,
+  },
+  preview: { proxy: apiProxy },
   plugins: [
     vue(),
     VitePWA({
@@ -38,6 +50,8 @@ export default defineConfig({
         // Đủ cho file lớn nhất (Phaser ~1,4 MB, sql-wasm.wasm ~0,7 MB): file vượt mức bị bỏ khỏi precache mà không báo lỗi.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // API và trang quản trị cùng tên miền (mvp-accounts CC-20): không trả index.html của game cho các đường này.
+        navigateFallbackDenylist: [/^\/api\//, /^\/admin\//],
         // Lần cài đầu nắm quyền trang ngay để chơi offline được luôn; bản cập nhật vẫn chờ người chơi đồng ý (không skipWaiting).
         clientsClaim: true,
       },

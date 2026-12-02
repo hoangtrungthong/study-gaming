@@ -1,0 +1,147 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { emptyProgress } from '@study/content';
+import { addOutbox, readAccount, readOutbox, writeAccount } from '../account/state';
+import { fakeDevice, memoryDb } from '../test/progress';
+import { setClock } from './clock';
+import {
+  MAX_PROFILES,
+  accountDb,
+  activeDoc,
+  createProfile,
+  deleteProfile,
+  detachProfile,
+  disposeProgress,
+  docsForSync,
+  flushProgress,
+  initProgress,
+  onProfileDeleted,
+  persistAccount,
+  progress,
+  receiveSyncedDocs,
+  selectProfile,
+  updateProfile,
+} from './store';
+
+const NOW = new Date('2026-11-20T08:00:00Z');
+
+function serverDoc(profileId: string, levelId = 'en-r1-l1') {
+  const doc = emptyProgress({ profileId, deviceId: 'other', now: NOW, ageGroup: 'cay', avatar: 'tomo', settings: {} });
+  return { ...doc, levels: { [levelId]: { bestStars: 3 as const, firstDoneAt: NOW.toISOString() } } };
+}
+
+async function open() {
+  let n = 0;
+  await initProgress({
+    db: await memoryDb(),
+    flush: async () => {},
+    storage: null,
+    channel: null,
+    openSavedFile: async () => null,
+    persist: async () => {},
+    newId: () => `id-${++n}`,
+  });
+}
+
+beforeEach(() => setClock(() => NOW));
+afterEach(() => {
+  disposeProgress();
+  setClock(null);
+});
+
+describe('kho tiến độ cho đồng bộ tài khoản', () => {
+  it('chưa mở kho: không có DB, không có gói, ghi tài khoản trả false', async () => {
+    expect(accountDb()).toBeNull();
+    expect(docsForSync()).toEqual([]);
+    expect(await persistAccount(async () => {})).toBe(false);
+  });
+
+  it('gói gửi lên là mọi hồ sơ trên máy; ghi tài khoản cùng một lần lưu', async () => {
+    await open();
+    const a = await createProfile({ ageGroup: 'choi', avatar: 'cat', nickname: 'Bin' });
+    expect(docsForSync().map((d) => d.profileId)).toEqual([a]);
+    expect(JSON.stringify(docsForSync())).not.toContain('Bin');
+    expect(
+      await persistAccount((db) =>
+        writeAccount(db, { userId: 'u1', emailMasked: 'a***@b.vn', lastSyncAt: null, syncError: null }, NOW),
+      ),
+    ).toBe(true);
+    expect((await readAccount(accountDb()!)).userId).toBe('u1');
+  });
+
+  it('nhận gói từ máy chủ: gộp hồ sơ đã có, thêm hồ sơ máy khác, bỏ hồ sơ đã xoá, báo gói mới hơn', async () => {
+    await open();
+    const mine = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    const gone = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await deleteProfile(gone);
+    await selectProfile(mine);
+    const res = await receiveSyncedDocs([
+      serverDoc(mine, 'en-r1-l2'),
+      serverDoc('from-other'),
+      serverDoc(gone),
+      { ...serverDoc('newer'), schema: 99 },
+      'hỏng',
+    ]);
+    expect(res).toEqual({ newer: true });
+    expect(Object.keys(activeDoc.value!.levels)).toEqual(['en-r1-l2']);
+    expect(progress.profiles.map((p) => p.id)).toEqual([mine, 'from-other']);
+    expect(progress.activeProfileId).toBe(mine);
+    expect((await receiveSyncedDocs([])).newer).toBe(false);
+  });
+
+  it('máy đã đủ hồ sơ thì không thêm hồ sơ từ máy chủ', async () => {
+    await open();
+    for (let i = 0; i < MAX_PROFILES; i++) await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await receiveSyncedDocs([serverDoc('extra')]);
+    expect(progress.profiles).toHaveLength(MAX_PROFILES);
+  });
+
+  it('giữ hồ sơ đã xoá ở máy khác: chép sang mã mới, giữ biệt danh và hồ sơ đang chơi', async () => {
+    await open();
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat', nickname: 'Na' });
+    const fresh = await detachProfile(id);
+    expect(fresh).not.toBe(id);
+    expect(progress.profiles).toEqual([expect.objectContaining({ id: fresh, nickname: 'Na' })]);
+    expect(progress.activeProfileId).toBe(fresh);
+    expect(activeDoc.value!.profileId).toBe(fresh);
+    expect(await detachProfile('khong-co')).toBeNull();
+    // Hồ sơ khác không đang chơi: hồ sơ đang chơi giữ nguyên
+    const other = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await updateProfile(other, { nickname: 'X' });
+    await selectProfile(fresh!);
+    await detachProfile(other);
+    expect(progress.activeProfileId).toBe(fresh);
+    await flushProgress();
+  });
+
+  it('báo người nghe khi xoá hồ sơ; bỏ nghe thì thôi', async () => {
+    await open();
+    const heard = vi.fn();
+    const off = onProfileDeleted(heard);
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await deleteProfile(id);
+    expect(heard).toHaveBeenCalledWith(id);
+    off();
+    await deleteProfile(await createProfile({ ageGroup: 'cay', avatar: 'cat' }));
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('bảng tài khoản giữa các tab', () => {
+  it('tab sau lưu không ghi đè trạng thái tài khoản tab trước vừa ghi; tab trước đọc được hàng chờ của tab sau', async () => {
+    const device = fakeDevice();
+    const a = await device.tab('a');
+    const b = await device.tab('b');
+    await initProgress(a);
+    await persistAccount(async (db) => {
+      await writeAccount(db, { userId: 'u1', emailMasked: null, lastSyncAt: null, syncError: null }, NOW);
+      await addOutbox(db, 'p1', NOW);
+    });
+    disposeProgress();
+    await initProgress(b);
+    await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await flushProgress();
+    expect(await device.read((db) => readAccount(db))).toMatchObject({ userId: 'u1' });
+    expect(await device.read((db) => readOutbox(db))).toEqual(['p1']);
+    expect(await readOutbox(accountDb()!)).toEqual(['p1']);
+  });
+});

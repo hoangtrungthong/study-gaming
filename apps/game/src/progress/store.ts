@@ -4,6 +4,7 @@ import {
   addAdHints,
   hintCount,
   mergeProgress,
+  migrateProgress,
   recordLevel,
   useHintIn,
   type AgeGroup,
@@ -12,6 +13,7 @@ import {
   type Subject,
 } from '@study/content';
 import { SAVE_DELAY_MS, database, flushDatabase, loadDbEngine, type Db, type SqlValue } from '../db';
+import { copyAccountTables } from '../account/state';
 import { defaultSettings, parseSettings, settings, type Settings } from '../settings';
 import { now } from './clock';
 import {
@@ -39,6 +41,7 @@ import {
   saveProgress,
   saveRawDeviceState,
   saveRawProgress,
+  toGameDoc,
   webLock,
   type DeviceStateV1,
   type GameDoc,
@@ -323,6 +326,7 @@ async function mergeFile(s: Session, file: Db): Promise<View> {
   const stamp = at.toISOString();
   const rows = await readProgressRows(file, { deviceId: s.base.device.deviceId, now: at });
   const stored = await readDeviceRow(file);
+  await copyAccountTables(file, s.db);
   for (const row of await readCorruptRows(file)) await keepCorrupt(s.db, row);
   const mine = s.base.device;
   let device = mine;
@@ -334,7 +338,7 @@ async function mergeFile(s: Session, file: Db): Promise<View> {
   }
   const theirs = stored.kind === 'ok' || stored.kind === 'newer' ? stored.state : null;
   if (theirs) {
-    device = { ...theirs, activeProfileId: mine.activeProfileId, deleted: { ...theirs.deleted, ...mine.deleted } };
+    device = { ...theirs, activeProfileId: mine.activeProfileId, ...mergeDeleted(theirs, mine) };
   }
   const docs = new Map(s.base.docs);
   for (const row of rows) {
@@ -429,13 +433,14 @@ async function writeView(s: Session, view: View): Promise<void> {
  * nào lưu cùng lúc, file luôn chứa mọi thứ các tab đã lưu: không tab nào ghi đè mất kết quả của tab khác, kể cả tab vừa mở
  * hay tab lỡ mất tin `saved`. Lỗi chỉ bật `unsaved` / `quotaError`; hành động vẫn giữ để lần sau lưu lại.
  */
-async function save(s: Session): Promise<boolean> {
+async function save(s: Session, extra?: (db: Db) => Promise<void>): Promise<boolean> {
   if (session !== s) return false;
-  if (!s.ops.length && !s.needsSave) return true;
+  if (!s.ops.length && !s.needsSave && !extra) return true;
   try {
     await s.lock(() =>
       timeBox(async (live) => {
         const { snapshot, replayed } = await pull(s, [], live);
+        await extra?.(s.db);
         await writeView(s, snapshot);
         await s.flush();
         if (!live()) throw new Error('progress: lưu quá lâu');
@@ -802,6 +807,40 @@ export async function deleteProfile(profileId: string): Promise<void> {
     view.device = { ...view.device, deleted: { ...view.device.deleted, [profileId]: at } };
     settle(s, view);
   }, 'now');
+  for (const listener of deleteListeners) await listener(profileId);
+}
+
+/**
+ * Quên các dấu "đã xoá trên máy này" (mvp-accounts, khi đăng nhập): hồ sơ đã xoá lúc đang đăng nhập có dấu xoá trên máy chủ
+ * nên không về lại; còn hồ sơ bị "Xoá dữ liệu trên máy này" sau khi đăng xuất thì đăng nhập lại cùng tài khoản phải nhận lại.
+ */
+export async function forgetDeletedProfiles(): Promise<void> {
+  if (!session || Object.keys(session.view.device.deleted).length === 0) return;
+  const at = now().toISOString();
+  await apply((view) => {
+    // Chạy lại trên bản mới của file (`pull`): giữ dấu xoá tab khác ghi sau lần quên này
+    view.device = { ...view.device, ...mergeDeleted(view.device, { ...view.device, forgotDeletedAt: at }) };
+  }, 'now');
+}
+
+/** Gộp dấu xoá của hai bản trạng thái máy: hợp lại, trừ dấu cũ hơn lần quên gần nhất (`forgetDeletedProfiles`). */
+function mergeDeleted(a: DeviceStateV1, b: DeviceStateV1): Pick<DeviceStateV1, 'deleted' | 'forgotDeletedAt'> {
+  const forgot = [a.forgotDeletedAt, b.forgotDeletedAt]
+    .filter((t): t is string => !!t)
+    .sort()
+    .at(-1);
+  const deleted = Object.fromEntries(
+    Object.entries({ ...a.deleted, ...b.deleted }).filter(([, at]) => !forgot || at > forgot),
+  );
+  return forgot ? { deleted, forgotDeletedAt: forgot } : { deleted };
+}
+
+const deleteListeners = new Set<(profileId: string) => Promise<void> | void>();
+
+/** Nghe việc người chơi xoá hồ sơ (tài khoản gửi yêu cầu xoá lên máy chủ, mvp-accounts Yêu cầu 9). Trả hàm bỏ nghe. */
+export function onProfileDeleted(listener: (profileId: string) => Promise<void> | void): () => void {
+  deleteListeners.add(listener);
+  return () => deleteListeners.delete(listener);
 }
 
 /** Chờ `promise` tối đa `ms`. */
@@ -892,6 +931,91 @@ export async function grantPlayExtra(day: DayKey, minutes: number): Promise<void
     const extra = { day, minutes: extraMinutesOn(view.device, id, day) + minutes };
     view.device = { ...view.device, playExtra: { ...view.device.playExtra, [id]: extra } };
   }, 'soon');
+}
+
+// ---- Đồng bộ tài khoản (mvp-accounts design §10) ------------------------------------------------------------------
+
+/**
+ * Ghi bảng tài khoản (`account/state.ts`) cùng một lần lưu: dưới khoá chung, sau khi đọc file mới nhất, rồi lưu cả file.
+ * Chưa mở kho thì trả `false`.
+ */
+export function persistAccount(write: (db: Db) => Promise<void>): Promise<boolean> {
+  const s = session;
+  if (!s) return Promise.resolve(false);
+  const run = writing.then(() => save(s, write));
+  writing = run.then(() => {});
+  return run;
+}
+
+/** DB của tab để đọc bảng tài khoản (đã gộp theo file mới nhất ở lần lưu / gộp gần nhất); chưa mở kho thì `null`. */
+export function accountDb(): Db | null {
+  return session?.db ?? null;
+}
+
+/** Các gói gửi lên máy chủ: mọi hồ sơ trên máy, trừ gói của bản game mới hơn (chỉ đọc). Không có biệt danh (CC-3). */
+export function docsForSync(): GameDoc[] {
+  if (!session) return [];
+  const s = session;
+  return [...s.view.docs.values()].filter((doc) => !s.readOnly.has(doc.profileId));
+}
+
+/**
+ * Nhận gói đã gộp từ máy chủ (Yêu cầu 8.2): hồ sơ đã có thì gộp bằng `mergeProgress`, hồ sơ mới (từ máy khác) thì thêm vào
+ * máy nếu còn chỗ (`MAX_PROFILES`), không đổi hồ sơ đang chơi. Hồ sơ đã xoá trên máy này, gói chỉ đọc thì bỏ qua. Trả
+ * `newer` khi có gói của bản game mới hơn (cần cập nhật game).
+ */
+export async function receiveSyncedDocs(docs: readonly unknown[]): Promise<{ newer: boolean }> {
+  const s = requireSession();
+  let newer = false;
+  const parsed: GameDoc[] = [];
+  for (const raw of docs) {
+    const doc = migrateProgress(raw);
+    if (doc === 'newer') newer = true;
+    else if (doc !== 'invalid') parsed.push(toGameDoc(doc));
+  }
+  await apply((view) => {
+    for (const doc of parsed) {
+      const id = doc.profileId;
+      if (Object.hasOwn(view.device.deleted, id) || s.readOnly.has(id)) continue;
+      const have = view.docs.get(id);
+      if (have) view.docs.set(id, mergeProgress(have, doc));
+      else if (view.device.profileIds.length < MAX_PROFILES) {
+        view.docs.set(id, doc);
+        view.device = { ...view.device, profileIds: [...view.device.profileIds, id] };
+      }
+    }
+  }, 'now');
+  return { newer };
+}
+
+/**
+ * Hồ sơ đã bị xoá ở máy khác mà người lớn chọn giữ trên máy này (CC-13): chép sang mã hồ sơ mới (thành hồ sơ chỉ trên máy,
+ * lần đồng bộ sau gửi lên như hồ sơ mới), giữ biệt danh, đảo gần nhất, hồ sơ đang chơi; mã cũ đánh dấu xoá trên máy.
+ */
+export async function detachProfile(profileId: string): Promise<string | null> {
+  const s = requireSession();
+  if (!s.view.docs.has(profileId)) return null;
+  const fresh = s.newId();
+  const at = now().toISOString();
+  const move = <T>(record: Record<string, T>) =>
+    Object.fromEntries(Object.entries(record).map(([id, value]) => [id === profileId ? fresh : id, value]));
+  await apply((view) => {
+    const doc = view.docs.get(profileId);
+    if (!doc) return;
+    view.docs.set(fresh, { ...doc, profileId: fresh });
+    const device = view.device;
+    view.device = {
+      ...device,
+      profileIds: device.profileIds.map((id) => (id === profileId ? fresh : id)),
+      nicknames: move(device.nicknames),
+      lastSubject: move(device.lastSubject),
+      playExtra: move(device.playExtra),
+      activeProfileId: device.activeProfileId === profileId ? fresh : device.activeProfileId,
+      deleted: { ...device.deleted, [profileId]: at },
+    };
+    settle(s, view);
+  }, 'now');
+  return fresh;
 }
 
 /** Đánh dấu đã nhắc "Thêm vào màn hình chính" trên Safari (CC-6, một lần mỗi máy). */

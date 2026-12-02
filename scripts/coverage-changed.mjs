@@ -9,10 +9,14 @@
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
-const CLOVERS = ['apps/game/coverage/clover.xml', 'packages/content/coverage/clover.xml'];
+const CLOVERS = [
+  'apps/game/coverage/clover.xml',
+  'apps/server/coverage/clover.xml',
+  'packages/content/coverage/clover.xml',
+];
 
 // File phải đo: code ứng dụng, bỏ test, khai báo kiểu và đồ dùng cho test.
-const MEASURED = /^(apps\/game\/src\/.*\.(ts|vue)|packages\/content\/src\/.*\.ts)$/;
+const MEASURED = /^(apps\/game\/src\/.*\.(ts|vue)|apps\/server\/src\/.*\.ts|packages\/content\/src\/.*\.ts)$/;
 const SKIPPED = /(\.test\.ts$|\.d\.ts$|\/test\/)/;
 // File bỏ đo có lý do (`/* v8 ignore file -- lý do */`, được E2E phủ) không có dòng nào trong clover.
 const IGNORED_FILE = /\/\*\s*v8 ignore file\b/;
