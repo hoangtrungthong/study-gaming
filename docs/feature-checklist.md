@@ -38,7 +38,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Gõ tiếng Nhật bằng bộ gõ hoặc romaji (Hepburn và `nn`) | ✅ | `packages/content/src/answer.ts` |
 | Kanji kèm cách đọc và âm Hán Việt | ✅ | `packages/content/data/ja.json`, `validateDeck` |
 | Âm thanh tạo sẵn (VieNeu, VOICEVOX, Kokoro) | ⚠️ | Công cụ xong (`tools/tts/`); **chưa tạo file** (cần ~5 GB trống) — đang dùng giọng của máy |
-| Giọng tiếng Anh: VieNeu hay Kokoro | ⏳ chờ nghe so sánh (Q-17) | |
+| Giọng tiếng Anh: VieNeu hay Kokoro | ⏳ đã chốt Kokoro UK `bf_emma` (Q-17, 2026-12-02), chờ tạo âm thanh | |
 | Ghi công giọng VOICEVOX | ✅ | Màn Cài đặt; [voicevox-voices.md](voicevox-voices.md) |
 | Karaoke tô sáng từng chữ | ⏳ | Hiện tô theo đoạn; cần mốc thời gian từ bộ đọc |
 
@@ -48,7 +48,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 |---|---|---|
 | Bộ mẫu 3 đảo | ✅ | en 45, ja 40, it 41 từ; câu en 24, ja 28; 6 mê cung (bản nháp AI, chờ chủ dự án duyệt — CC-3) |
 | 2 vùng × 6 màn mỗi đảo (MVP) | ✅ | `packages/content/data/regions/`; vào chơi tạm theo đảo (CC-25) cho tới `mvp-progress` |
-| Đủ vùng 1–8 mỗi đảo | ⏳ | Q-4 đã chốt: vùng theo tầng CEFR / JLPT / IT (spec `content-sources`, đợt 2 trở đi) |
+| Đủ vùng 1–8 mỗi đảo | ⏳ | Q-4 đã chốt: vùng theo tầng CEFR / JLPT / IT. Spec `content-sources` đợt 2 (tầng đầu, mỗi màn một trò khác) đã chốt, chưa code |
 | Gắn cấp CEFR / JLPT cho từ, đối chiếu nguồn mở | ⚠️ | `tools/content-sources/` (`pnpm content-sources`, `pnpm content-check`), báo cáo `docs/content-review/`; chờ chủ sản phẩm duyệt báo cáo (spec `content-sources` đợt 1, việc 4) |
 | Nhánh chứng chỉ AWS / Google Cloud (vùng 9, 10) | ⏳ chờ Q-30 | 4 thẻ đám mây mẫu trong `it.json` |
 
@@ -64,7 +64,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
 | Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
 | Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
-| Ôn tập lặp lại ngắt quãng | ⏳ giai đoạn 2 | Đã ghi số lần gặp / sai từng từ (CC-16) |
+| Ôn tập lặp lại ngắt quãng | ⏳ giai đoạn 2 | Spec `review-srs` đã chốt (2026-12-01), chưa code. Đã ghi số lần gặp / sai từng từ (CC-16) |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |
 | Góc phụ huynh | ⏳ giai đoạn 2 |
 
