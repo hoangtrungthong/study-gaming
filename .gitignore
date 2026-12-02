@@ -23,6 +23,11 @@ tools/tts/speech-list.json
 .impeccable/hook.cache.json
 **/.impeccable/hook.cache.json
 
+# Biến môi trường thật (chỉ commit file mẫu *.example)
+.env
+.env.*
+!.env*.example
+
 # App Android (docs/mobile-app.md): khoá ký, cấu hình máy, dịch vụ Google không bao giờ vào git
 *.jks
 *.keystore

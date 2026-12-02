@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
-import { speechLangs, voiceSamples, type AgeGroup, type SpeechLang } from '@study/content';
+import { phrases, speechLangs, voiceSamples, type AgeGroup, type SpeechLang } from '@study/content';
 import { manifest, speaker } from '../audio';
 import { ENGLISH_ACCENTS, type EnglishAccent } from '../audio/accent';
 import { DEFAULT_RATE, settings } from '../settings';
@@ -9,10 +9,18 @@ import { avatarOf } from '../components/avatars';
 import ParentGate from '../components/ParentGate.vue';
 import { ageAnswers } from '../progress/ageAnswer';
 import { deleteProfile, progress } from '../progress/store';
+import { account } from '../account/session';
+
+const syncLine = computed(() => {
+  if (account.syncError === 'newer') return phrases.accountUpdateGame;
+  if (!account.lastSyncAt) return 'Chưa đồng bộ';
+  const at = new Date(account.lastSyncAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+  return `Đã đồng bộ lúc ${at}`;
+});
 
 // `editProfile`: mở màn sửa hình / biệt danh; `intro`: xem lại cảnh mở đầu; `deleted`: hồ sơ đang chơi vừa bị xoá
 // (store đã chọn hồ sơ còn lại nếu chỉ còn một, App về màn chọn / tạo hồ sơ).
-const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: [] }>();
+const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: []; account: [] }>();
 
 const profile = computed(() => progress.profiles.find((p) => p.id === progress.activeProfileId) ?? null);
 // Xoá hồ sơ (CC-19): cổng phụ huynh, rồi hỏi xác nhận hai lần.
@@ -205,6 +213,23 @@ function preview(lang: SpeechLang) {
       </div>
     </fieldset>
 
+    <fieldset data-testid="settings-account">
+      <legend>Tài khoản</legend>
+      <template v-if="account.status === 'signedIn'">
+        <p>
+          Tài khoản: <b>{{ account.emailMasked }}</b>
+          <br />
+          <small>{{ syncLine }}</small>
+        </p>
+        <button type="button" class="account-button" data-testid="settings-open-account" @click="emit('account')">
+          👤 Tài khoản
+        </button>
+      </template>
+      <button v-else type="button" class="account-button" data-testid="settings-open-account" @click="emit('account')">
+        🔐 {{ phrases.buttonSignIn }}
+      </button>
+    </fieldset>
+
     <fieldset v-if="credits.length">
       <legend>Ghi công giọng đọc</legend>
       <p v-for="c in credits" :key="c">{{ c }}</p>
@@ -331,6 +356,7 @@ select,
   place-items: center;
 }
 .profile-actions button,
+.account-button,
 .confirm button {
   font: inherit;
   min-height: 48px;

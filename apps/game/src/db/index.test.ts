@@ -11,6 +11,7 @@ import {
   type FileStore,
 } from './index';
 import { openSqlJs } from './sqljs';
+import { SCHEMA_VERSION } from './schema';
 
 // Driver SQLite gốc của app (có test riêng ở capacitor.test.ts): ở đây thay bằng sql.js trong bộ nhớ
 const native = vi.hoisted(() => ({ names: [] as string[] }));
@@ -317,7 +318,7 @@ describe('database', () => {
     expect(await loadDbEngine()).toBe('');
     const db = await database();
     expect(native.names).toEqual(['tomo-progress']);
-    expect(await db.get('SELECT version FROM schema_version')).toEqual({ version: 1 });
+    expect(await db.get('SELECT version FROM schema_version')).toEqual({ version: SCHEMA_VERSION });
     await db.run("INSERT INTO progress VALUES ('p1', '{}', 't')");
     await flushDatabase();
     expect(idb).not.toHaveBeenCalled();

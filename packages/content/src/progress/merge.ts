@@ -1,4 +1,4 @@
-import type { DeviceCounters, EditStamp, Iso, ItemCounter, LevelProgress, Mission, ProgressDocV1 } from './types';
+import type { DeviceCounters, EditStamp, Iso, ItemCounter, LevelProgress, Mission, ProgressDocV1 } from './types.js';
 
 /** JSON với khoá sắp xếp, để so hai giá trị bằng nhau về nội dung mà khác thứ tự khoá. */
 function canonical(value: unknown): string {

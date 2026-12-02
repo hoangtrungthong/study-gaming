@@ -113,6 +113,8 @@ describe('SafariSavePrompt', () => {
 
     await w.get('.tomo').trigger('click');
     expect(audio.mock!.said).toHaveLength(2);
+    await w.get('[data-testid="safari-account"]').trigger('click');
+    expect(w.emitted('account')).toHaveLength(1);
     await w.get('[data-testid="safari-later"]').trigger('click');
     expect(w.emitted('close')).toHaveLength(1);
     w.unmount();

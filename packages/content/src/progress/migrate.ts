@@ -1,5 +1,5 @@
-import type { AgeGroup } from '../types';
-import { isDayKey } from './day';
+import type { AgeGroup } from '../types.js';
+import { isDayKey } from './day.js';
 import {
   PROGRESS_SCHEMA,
   type DeviceCounters,
@@ -10,7 +10,7 @@ import {
   type MissionTask,
   type ProgressDocV1,
   type ProgressProfile,
-} from './types';
+} from './types.js';
 
 /** Dấu thời điểm của trường thiếu khi đọc gói: sớm nhất, nên khi gộp bản có thật luôn thắng. */
 export const MISSING_STAMP_AT = '1970-01-01T00:00:00.000Z';

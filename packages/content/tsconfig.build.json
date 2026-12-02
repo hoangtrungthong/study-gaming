@@ -1,0 +1,16 @@
+{
+  // Bản build cho Node (máy chủ, CC-5 của mvp-accounts): game / Vitest vẫn đọc nguồn qua điều kiện `source` của `exports`.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": [],
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

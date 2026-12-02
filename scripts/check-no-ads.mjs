@@ -30,7 +30,9 @@ const found = [];
 let scanned = 0;
 for (const file of codeFiles(dir)) {
   scanned++;
-  const text = readFileSync(file, 'utf8');
+  const raw = readFileSync(file, 'utf8');
+  // HTML: chỉ xét thẻ <script> (mã); chữ của trang tĩnh như privacy.html được nhắc tên dịch vụ quảng cáo (mvp-accounts)
+  const text = file.endsWith('.html') ? (raw.match(/<script\b[\s\S]*?<\/script>/gi) ?? []).join('\n') : raw;
   for (const marker of MARKERS) if (text.includes(marker)) found.push(`${relative(dir, file)}: ${marker}`);
 }
 

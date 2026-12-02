@@ -1,7 +1,7 @@
 import releasedData from '../../data/released-level-ids.json' with { type: 'json' };
-import { regions as allRegions, regionsOf, tiersOf } from '../regions';
-import type { Level, Region, Subject } from '../types';
-import type { LevelProgress, ProgressDocV1 } from './types';
+import { regions as allRegions, regionsOf, tiersOf } from '../regions.js';
+import type { Level, Region, Subject } from '../types.js';
+import type { LevelProgress, ProgressDocV1 } from './types.js';
 
 /** Trạng thái một màn / vùng / tầng trên bản đồ. */
 export type UnlockState = 'locked' | 'open' | 'done';

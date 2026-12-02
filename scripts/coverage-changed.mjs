@@ -11,12 +11,14 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const CLOVERS = [
   'apps/game/coverage/clover.xml',
+  'apps/server/coverage/clover.xml',
   'packages/content/coverage/clover.xml',
   'tools/content-sources/coverage/clover.xml',
 ];
 
 // File phải đo: code ứng dụng, bỏ test, khai báo kiểu và đồ dùng cho test.
-const MEASURED = /^(apps\/game\/src\/.*\.(ts|vue)|packages\/content\/src\/.*\.ts|tools\/content-sources\/src\/.*\.ts)$/;
+const MEASURED =
+  /^(apps\/game\/src\/.*\.(ts|vue)|apps\/server\/src\/.*\.ts|packages\/content\/src\/.*\.ts|tools\/content-sources\/src\/.*\.ts)$/;
 const SKIPPED = /(\.test\.ts$|\.d\.ts$|\/test\/)/;
 // File bỏ đo có lý do (`/* v8 ignore file -- lý do */`, được E2E phủ) không có dòng nào trong clover.
 const IGNORED_FILE = /\/\*\s*v8 ignore file\b/;
@@ -47,6 +49,8 @@ try {
 const targets = [...changed]
   .filter((f) => MEASURED.test(f) && !SKIPPED.test(f))
   .filter((f) => prefixes.length === 0 || prefixes.some((prefix) => f.startsWith(prefix)))
+  // File đã xoá trong cây làm việc (còn trong commit HEAD) thì không đo
+  .filter((f) => existsSync(f))
   .filter((f) => !IGNORED_FILE.test(readFileSync(f, 'utf8')))
   .sort();
 if (targets.length === 0) {

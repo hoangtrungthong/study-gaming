@@ -14,3 +14,8 @@ export function appPlatform(): 'android' | 'ios' | 'web' {
   const name = Capacitor.getPlatform();
   return name === 'android' || name === 'ios' ? name : 'web';
 }
+
+/** Máy đang có mạng (theo trình duyệt; `false` là chắc chắn mất mạng, `true` chưa chắc máy chủ trả lời). */
+export function isOnline(nav: Pick<Navigator, 'onLine'> | undefined = globalThis.navigator): boolean {
+  return nav?.onLine !== false;
+}

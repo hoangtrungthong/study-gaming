@@ -1,6 +1,6 @@
-import { FREE_PLAY_SUFFIX } from '../regions';
-import type { AgeGroup } from '../types';
-import { dayKey, diffDays } from './day';
+import { FREE_PLAY_SUFFIX } from '../regions.js';
+import type { AgeGroup } from '../types.js';
+import { dayKey, diffDays } from './day.js';
 import {
   REVIEW_PREFIX,
   type DayKey,
@@ -9,7 +9,7 @@ import {
   type LevelRecordInput,
   type Mission,
   type ProgressDocV1,
-} from './types';
+} from './types.js';
 
 /** Số ngày nhiệm vụ được giữ (tính cả hôm nay). */
 export const MISSION_KEEP_DAYS = 14;

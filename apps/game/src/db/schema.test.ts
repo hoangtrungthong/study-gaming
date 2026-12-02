@@ -13,9 +13,33 @@ describe('migrate', () => {
     const db = await openSqlJs();
     expect(await schemaVersion(await withVersionTable(db))).toBe(0);
     await migrate(db);
-    expect(await tables(db)).toEqual(['device_state', 'progress', 'progress_corrupt', 'schema_version']);
+    expect(await tables(db)).toEqual([
+      'account_state',
+      'device_state',
+      'progress',
+      'progress_corrupt',
+      'schema_version',
+      'sqlite_sequence',
+      'sync_outbox',
+    ]);
     expect(await schemaVersion(db)).toBe(SCHEMA_VERSION);
     expect(await db.all('SELECT version FROM schema_version')).toHaveLength(1);
+  });
+
+  it('DB bản 1 (trước khi có tài khoản) được thêm bảng tài khoản, giữ tiến độ', async () => {
+    const db = await openSqlJs();
+    await withVersionTable(db);
+    await db.run('INSERT INTO schema_version VALUES (0)');
+    await db.run('CREATE TABLE device_state (id INTEGER PRIMARY KEY CHECK (id = 1), doc TEXT NOT NULL)');
+    await db.run('CREATE TABLE progress (profile_id TEXT PRIMARY KEY, doc TEXT NOT NULL, updated_at TEXT NOT NULL)');
+    await db.run('CREATE TABLE progress_corrupt (profile_id TEXT NOT NULL, raw TEXT NOT NULL, saved_at TEXT NOT NULL)');
+    await db.run('UPDATE schema_version SET version = 1');
+    await db.run("INSERT INTO progress VALUES ('p1', '{}', 't')");
+    await migrate(db);
+    expect(await schemaVersion(db)).toBe(2);
+    expect(await db.all('SELECT profile_id FROM progress')).toEqual([{ profile_id: 'p1' }]);
+    await db.run("INSERT INTO account_state (id, updated_at) VALUES (1, 't')");
+    await expect(db.run("INSERT INTO account_state (id, updated_at) VALUES (2, 't')")).rejects.toThrow(/CHECK/);
   });
 
   it('chạy lại không đổi gì và không mất dữ liệu', async () => {

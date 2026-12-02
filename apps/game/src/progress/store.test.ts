@@ -35,6 +35,7 @@ import {
   addAdHintsToActive,
   createProfile,
   deleteProfile,
+  forgetDeletedProfiles,
   disposeProgress,
   flushProgress,
   grantPlayExtra,
@@ -944,6 +945,36 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     await flushProgress();
     expect(Object.keys((await storedDoc(db, id)).levels).sort()).toEqual(['ja-1', 'ja-2']);
     expect((await readDeviceState(db))!.profileIds).toEqual([id, 'p-new']);
+  });
+
+  it('tab kia quên dấu xoá (đăng nhập lại sau "Xoá dữ liệu trên máy này"): dấu cũ của tab này không làm hồ sơ mất lại', async () => {
+    const hub = channelHub();
+    const other = await otherTab();
+    const { db } = await start({ channel: hub.open(), openSavedFile: other.open });
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await deleteProfile(id);
+    await flushProgress();
+    // Tab kia: đăng nhập lại, nhận hồ sơ từ máy chủ, quên dấu xoá cũ
+    await saveProgress(other.db, newProfileDoc({ profileId: id, ...ctx, ageGroup: 'cay', avatar: 'cat' }), NOW);
+    const later = '2026-11-19T09:00:00.000Z';
+    await saveDeviceState(other.db, { ...emptyDeviceState('id-1'), profileIds: [id], forgotDeletedAt: later });
+    hub.emit({ type: 'saved', deleted: [] });
+    await flushProgress();
+    expect(progress.profiles.map((p) => p.id)).toEqual([id]);
+    // Tab này lưu tiếp: không ghi lại dấu xoá, không xoá gói
+    spendHint();
+    await flushProgress();
+    expect((await readDeviceState(db))!).toMatchObject({ deleted: {}, forgotDeletedAt: later });
+    expect((await readProgressRows(db, ctx)).map((r) => r.id)).toEqual([id]);
+    // Xoá sau lần quên vẫn giữ dấu
+    setClock(() => new Date('2026-11-19T10:00:00Z'));
+    await deleteProfile(id);
+    await flushProgress();
+    expect(Object.keys((await readDeviceState(db))!.deleted)).toEqual([id]);
+    // Quên dấu xoá ở tab này (không có dấu thì thôi)
+    await forgetDeletedProfiles();
+    await forgetDeletedProfiles();
+    expect((await readDeviceState(db))!).toMatchObject({ deleted: {}, forgotDeletedAt: '2026-11-19T10:00:00.000Z' });
   });
 
   it('tab kia xoá hồ sơ: bỏ khỏi tab này; gói bản mới hơn thành chỉ đọc; chưa có file thì thôi', async () => {

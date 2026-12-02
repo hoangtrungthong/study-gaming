@@ -1,4 +1,4 @@
-import type { DayKey } from './types';
+import type { DayKey } from './types.js';
 
 const DAY_MS = 86_400_000;
 const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;

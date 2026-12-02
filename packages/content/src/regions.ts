@@ -4,8 +4,8 @@ import itRegions from '../data/regions/it.json' with { type: 'json' };
 import enSentences from '../data/sentences/en.json' with { type: 'json' };
 import jaSentences from '../data/sentences/ja.json' with { type: 'json' };
 import mazeData from '../data/mazes.json' with { type: 'json' };
-import { decks } from './decks';
-import type { GameKind, LearnItem, Level, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types';
+import { decks } from './decks.js';
+import type { GameKind, LearnItem, Level, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types.js';
 
 export const regions: Record<Subject, Region[]> = {
   en: (enRegions as { regions: Region[] }).regions,

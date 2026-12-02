@@ -1,0 +1,149 @@
+import { eq } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { auditLogs, progressDocs } from '../src/db/schema.js';
+import { ORIGIN, PROFILE_A, PROFILE_B, progressDoc, signInGoogle, startApp, type TestApp } from './app.js';
+
+let t: TestApp;
+let bearer: string;
+beforeEach(async () => {
+  t = await startApp();
+  bearer = `Bearer ${(await signInGoogle(t, 'sync@example.com', 'android')).token}`;
+});
+afterEach(async () => {
+  await t.close();
+});
+
+const sync = (docs: unknown[], auth = bearer, deviceId = 'dev-1') =>
+  t.http.post('/api/sync/progress').set('Authorization', auth).send({ schema: 1, deviceId, docs });
+
+describe('POST /api/sync/progress', () => {
+  it('cần đăng nhập', async () => {
+    await t.http.post('/api/sync/progress').send({ schema: 1, deviceId: 'd', docs: [] }).expect(401);
+  });
+
+  it('lưu gói, trả mọi hồ sơ của tài khoản; gửi lại cùng yêu cầu cho cùng kết quả', async () => {
+    const doc = progressDoc(PROFILE_A, 'dev-1', 2);
+    const first = await sync([doc]).expect(200);
+    expect(first.body).toEqual({ schema: 1, docs: [doc], deletedProfileIds: [] });
+    const again = await sync([doc]).expect(200);
+    expect(again.body).toEqual(first.body);
+    const [row] = await t.db.select().from(progressDocs);
+    expect(row!.docBytes).toBe(Buffer.byteLength(JSON.stringify(doc)));
+  });
+
+  it('gộp bằng mergeProgress: hai máy cùng hồ sơ giữ cả hai màn, sao cao nhất', async () => {
+    await sync([progressDoc(PROFILE_A, 'dev-1', 2, 'en-r1-l1')]).expect(200);
+    const res = await sync([progressDoc(PROFILE_A, 'dev-2', 3, 'en-r1-l2')], bearer, 'dev-2').expect(200);
+    expect(Object.keys(res.body.docs[0].levels).sort()).toEqual(['en-r1-l1', 'en-r1-l2']);
+    const higher = await sync([progressDoc(PROFILE_A, 'dev-1', 3, 'en-r1-l1')]).expect(200);
+    expect(higher.body.docs[0].levels['en-r1-l1'].bestStars).toBe(3);
+  });
+
+  it('hồ sơ từ máy khác được trả về (gộp khách khi đăng nhập lần đầu)', async () => {
+    await sync([progressDoc(PROFILE_A, 'dev-1')]).expect(200);
+    const res = await sync([progressDoc(PROFILE_B, 'dev-2')], bearer, 'dev-2').expect(200);
+    expect(res.body.docs.map((d: { profileId: string }) => d.profileId)).toEqual([PROFILE_A, PROFILE_B]);
+  });
+
+  it('hai yêu cầu song song cùng hồ sơ không mất dữ liệu của máy nào', async () => {
+    const results = await Promise.all([
+      sync([progressDoc(PROFILE_A, 'dev-1', 1, 'en-r1-l1')]),
+      sync([progressDoc(PROFILE_A, 'dev-2', 2, 'en-r1-l2')], bearer, 'dev-2'),
+      sync([progressDoc(PROFILE_A, 'dev-3', 3, 'en-r1-l3')], bearer, 'dev-3'),
+    ]);
+    for (const res of results) expect(res.status).toBe(200);
+    const final = await sync([]).expect(200);
+    expect(Object.keys(final.body.docs[0].levels).sort()).toEqual(['en-r1-l1', 'en-r1-l2', 'en-r1-l3']);
+  });
+
+  it('gói invalid / newer / mã hồ sơ không phải UUID bị bỏ qua, không ghi đè; log chỉ có mã hồ sơ', async () => {
+    await sync([progressDoc(PROFILE_A, 'dev-1', 3)]).expect(200);
+    const res = await sync([
+      { ...progressDoc(PROFILE_A, 'dev-1', 1), schema: 99 },
+      { schema: 1, profileId: PROFILE_A },
+      progressDoc('khong-phai-uuid', 'dev-1'),
+      null,
+    ]).expect(200);
+    expect(res.body.docs).toHaveLength(1);
+    expect(res.body.docs[0].levels['en-r1-l1'].bestStars).toBe(3);
+    const warns = t.logs.filter((line) => line.includes('Gói'));
+    expect(warns.length).toBe(4);
+    expect(warns.join('')).not.toContain('levels');
+  });
+
+  it('gói quá 512 KB → 413 doc_too_large; quá 20 gói / thiếu trường → 400; thân quá 2 MB → 413', async () => {
+    const big = { ...progressDoc(PROFILE_A, 'dev-1'), pad: 'x'.repeat(600_000) };
+    expect((await sync([big]).expect(413)).body.code).toBe('doc_too_large');
+    const many = Array.from({ length: 21 }, () => progressDoc(PROFILE_A, 'dev-1'));
+    expect((await sync(many).expect(400)).body).toMatchObject({ code: 'validation_failed', fields: ['docs'] });
+    await t.http.post('/api/sync/progress').set('Authorization', bearer).send({ docs: [] }).expect(400);
+    const huge = Array.from({ length: 5 }, () => ({ pad: 'x'.repeat(500_000) }));
+    const res = await t.http
+      .post('/api/sync/progress')
+      .set('Authorization', bearer)
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ schema: 1, deviceId: 'd', docs: huge }))
+      .expect(413);
+    expect(res.body.code).toBe('payload_too_large');
+  });
+
+  it('quá 20 hồ sơ mỗi tài khoản → 422 too_many_profiles (hồ sơ đã xoá không tính)', async () => {
+    await t.close();
+    t = await startApp({ SYNC_MAX_PROFILES: '1' });
+    bearer = `Bearer ${(await signInGoogle(t, 'sync@example.com', 'android')).token}`;
+    await sync([progressDoc(PROFILE_A, 'dev-1')]).expect(200);
+    const res = await sync([progressDoc(PROFILE_B, 'dev-1')]).expect(422);
+    expect(res.body).toMatchObject({ code: 'too_many_profiles', maxProfiles: 1 });
+    await t.http.delete(`/api/sync/profiles/${PROFILE_A}`).set('Authorization', bearer).expect(204);
+    await sync([progressDoc(PROFILE_B, 'dev-1')]).expect(200);
+  });
+
+  it('hai lần đồng bộ song song mang hồ sơ mới khác nhau không vượt giới hạn số hồ sơ', async () => {
+    await t.close();
+    t = await startApp({ SYNC_MAX_PROFILES: '1' });
+    bearer = `Bearer ${(await signInGoogle(t, 'song@example.com', 'android')).token}`;
+    const results = await Promise.all([
+      sync([progressDoc(PROFILE_A, 'dev-1')]),
+      sync([progressDoc(PROFILE_B, 'dev-2')]),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 422]);
+    expect(await t.db.select().from(progressDocs)).toHaveLength(1);
+  });
+
+  it('quá 30 lần / 10 phút / tài khoản → 429 sync_rate_limited', async () => {
+    for (let i = 0; i < 30; i++) await sync([]).expect(200);
+    const res = await sync([]).expect(429);
+    expect(res.body.code).toBe('sync_rate_limited');
+    t.clock.advance(10 * 60_000 + 1);
+    await sync([]).expect(200);
+  });
+
+  it('web dùng cookie phải có Origin đúng (CSRF)', async () => {
+    const { cookie } = await signInGoogle(t, 'web@example.com');
+    const body = { schema: 1, deviceId: 'd', docs: [] };
+    await t.http.post('/api/sync/progress').set('Cookie', cookie).send(body).expect(403);
+    await t.http.post('/api/sync/progress').set('Cookie', cookie).set('Origin', ORIGIN).send(body).expect(200);
+  });
+});
+
+describe('DELETE /api/sync/profiles/:profileId', () => {
+  it('xoá gói, giữ bản ghi xoá, ghi audit; gói gửi lên sau không làm hồ sơ sống lại', async () => {
+    await sync([progressDoc(PROFILE_A, 'dev-1'), progressDoc(PROFILE_B, 'dev-1')]).expect(200);
+    await t.http.delete(`/api/sync/profiles/${PROFILE_A}`).set('Authorization', bearer).expect(204);
+    await t.http.delete(`/api/sync/profiles/${PROFILE_A}`).set('Authorization', bearer).expect(204);
+    const res = await sync([progressDoc(PROFILE_A, 'dev-2', 3)], bearer, 'dev-2').expect(200);
+    expect(res.body.docs.map((d: { profileId: string }) => d.profileId)).toEqual([PROFILE_B]);
+    expect(res.body.deletedProfileIds).toEqual([PROFILE_A]);
+    const [row] = await t.db.select().from(progressDocs).where(eq(progressDocs.profileId, PROFILE_A));
+    expect(row).toMatchObject({ doc: null, docBytes: 0 });
+    const audits = await t.db.select().from(auditLogs);
+    expect(audits[0]).toMatchObject({ action: 'sync.profile.delete', targetType: 'profile', targetId: PROFILE_A });
+    expect(audits[0]!.actor).toMatch(/^user:/);
+  });
+
+  it('xoá hồ sơ chưa từng đồng bộ cũng để lại bản ghi xoá; mã không phải UUID → 400', async () => {
+    await t.http.delete(`/api/sync/profiles/${PROFILE_B}`).set('Authorization', bearer).expect(204);
+    expect((await sync([progressDoc(PROFILE_B, 'dev-1')]).expect(200)).body.docs).toEqual([]);
+    await t.http.delete('/api/sync/profiles/abc').set('Authorization', bearer).expect(400);
+  });
+});

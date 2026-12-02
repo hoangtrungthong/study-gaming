@@ -13,6 +13,14 @@ const MIGRATIONS: readonly (readonly string[])[] = [
     // Bản gốc không đọc được, giữ lại để không mất dữ liệu (Yêu cầu 8.2); một hồ sơ có thể hỏng nhiều lần
     'CREATE TABLE progress_corrupt (profile_id TEXT NOT NULL, raw TEXT NOT NULL, saved_at TEXT NOT NULL)',
   ],
+  [
+    // Tài khoản trên máy (mvp-accounts design §10.2): một dòng; email chỉ lưu dạng đã che. Không có mã phiên (CC-29).
+    'CREATE TABLE account_state (id INTEGER PRIMARY KEY CHECK (id = 1), user_id TEXT, email_masked TEXT, ' +
+      'last_sync_at TEXT, sync_error TEXT, updated_at TEXT NOT NULL)',
+    // Yêu cầu xoá hồ sơ đã đồng bộ chưa gửi được (mất mạng), gửi ở lần đồng bộ sau (Yêu cầu 9.2)
+    'CREATE TABLE sync_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, profile_id TEXT NOT NULL, ' +
+      'created_at TEXT NOT NULL, UNIQUE (kind, profile_id))',
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
