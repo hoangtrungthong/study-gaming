@@ -15,6 +15,7 @@ describe('settings', () => {
       rate: 0.85,
       autoRead: false,
       voices: { ja: 'voicevox-3' },
+      englishAccent: 'us' as const,
     };
     expect(parseSettings(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
@@ -36,5 +37,12 @@ describe('settings', () => {
     });
     expect(loaded).toEqual({ ...defaultSettings(), showVietnamese: false, voices: { en: 'kokoro-af' } });
     expect(parseSettings({ voices: null }).voices).toEqual({});
+  });
+
+  it('giọng tiếng Anh mặc định là Anh (UK); cài đặt cũ chưa có trường hoặc giá trị lạ cũng về UK', () => {
+    expect(defaultSettings().englishAccent).toBe('uk');
+    expect(parseSettings({ ageGroup: 'cay', voices: { en: 'en-kokoro-heart' } }).englishAccent).toBe('uk');
+    expect(parseSettings({ englishAccent: 'au' }).englishAccent).toBe('uk');
+    expect(parseSettings({ englishAccent: 'us' }).englishAccent).toBe('us');
   });
 });

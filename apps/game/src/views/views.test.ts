@@ -70,6 +70,57 @@ describe('SettingsView', () => {
     expect(settings.voices.ja).toBeUndefined();
   });
 
+  it('giọng tiếng Anh: mặc định Anh (UK), mọi nhóm tuổi đổi được, chỉ liệt kê giọng đúng accent, đổi accent thì bỏ giọng đã chọn', async () => {
+    settings.ageGroup = 'mam';
+    audio.mock!.manifest.value = {
+      voices: [
+        { id: 'en-v', lang: 'en', engine: 'vieneu', label: 'VieNeu' },
+        { id: 'en-us', lang: 'en', engine: 'kokoro', label: 'Heart', accent: 'us' },
+        { id: 'en-uk', lang: 'en', engine: 'kokoro', label: 'Emma', accent: 'uk' },
+      ],
+      clips: {},
+    };
+    const w = mount(SettingsView);
+    const options = () => w.findAll('#voice-en option').map((o) => o.text());
+    expect(w.get('[data-testid="accent-uk"]').attributes('aria-pressed')).toBe('true');
+    expect(w.get('[data-testid="accent-us"]').attributes('aria-pressed')).toBe('false');
+    expect(options()).toEqual(['Mặc định', 'Emma']);
+
+    await w.get('#voice-en').setValue('en-uk');
+    expect(settings.voices.en).toBe('en-uk');
+    // Bấm accent đang chọn: giữ nguyên giọng đã chọn.
+    await w.get('[data-testid="accent-uk"]').trigger('click');
+    expect(settings.voices.en).toBe('en-uk');
+
+    await w.get('[data-testid="accent-us"]').trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(settings.englishAccent).toBe('us');
+    expect(settings.voices.en).toBeUndefined();
+    expect(w.get('[data-testid="accent-us"]').attributes('aria-pressed')).toBe('true');
+    expect(options()).toEqual(['Mặc định', 'Heart']);
+  });
+
+  it('giọng tiếng Anh đã lưu nhưng khác accent (chọn trước khi có tuỳ chọn) thì ô chọn hiện "Mặc định"', () => {
+    settings.voices = { en: 'en-us' };
+    audio.mock!.manifest.value = {
+      voices: [{ id: 'en-us', lang: 'en', engine: 'kokoro', label: 'Heart', accent: 'us' }],
+      clips: {},
+    };
+    const select = mount(SettingsView).get('#voice-en').element as HTMLSelectElement;
+    expect(select.value).toBe('');
+  });
+
+  it('chỉ có giọng tiếng Anh chưa xếp loại: danh sách ghi "Mặc định" (vẫn phát file dự phòng), không liệt kê giọng đó', () => {
+    audio.mock!.manifest.value = {
+      voices: [{ id: 'en-v', lang: 'en', engine: 'vieneu', label: 'VieNeu' }],
+      clips: {},
+    };
+    const options = mount(SettingsView)
+      .findAll('#voice-en option')
+      .map((o) => o.text());
+    expect(options).toEqual(['Mặc định']);
+  });
+
   it('luôn ghi nguồn nét chữ KanjiVG kèm giấy phép và link', () => {
     const credit = mount(SettingsView).get('[data-testid="credit-kanjivg"]');
     expect(credit.text()).toContain('Nguồn nét chữ: KanjiVG của Ulrich Apel, giấy phép CC BY-SA 3.0');

@@ -1,10 +1,16 @@
 import type { SpeechLang } from '@study/content';
+import { ACCENT_TAG, DEFAULT_ENGLISH_ACCENT, type EnglishAccent } from './accent';
 import type { SpeakerBackend } from './speaker';
 
 const BCP47: Record<SpeechLang, string> = { vi: 'vi-VN', en: 'en-US', ja: 'ja-JP' };
 
-/** Phát file bằng <audio>, dự phòng bằng giọng đọc của trình duyệt/hệ điều hành. */
-export function createBrowserBackend(): SpeakerBackend {
+/**
+ * Phát file bằng <audio>, dự phòng bằng giọng đọc của trình duyệt/hệ điều hành. `getEnglishAccent`: giọng tiếng Anh đang
+ * chọn trong cài đặt, để giọng máy tiếng Anh ưu tiên `en-GB` hoặc `en-US`.
+ */
+export function createBrowserBackend(
+  getEnglishAccent: () => EnglishAccent = () => DEFAULT_ENGLISH_ACCENT,
+): SpeakerBackend {
   let audio: HTMLAudioElement | null = null;
   let finishCurrent: (() => void) | null = null;
 
@@ -13,16 +19,26 @@ export function createBrowserBackend(): SpeakerBackend {
   synth?.getVoices();
 
   function pickVoice(lang: SpeechLang, localOnly: boolean): SpeechSynthesisVoice | undefined {
-    const tag = BCP47[lang].toLowerCase();
+    const tag = (lang === 'en' ? ACCENT_TAG[getEnglishAccent()] : BCP47[lang]).toLowerCase();
     const voices = synth?.getVoices() ?? [];
-    const matches = (v: SpeechSynthesisVoice) =>
-      v.lang.toLowerCase() === tag || v.lang.toLowerCase().replace('_', '-').startsWith(`${lang}-`);
-    // Ưu tiên giọng chạy trên máy (không cần mạng). Giọng online chỉ dùng khi đang có mạng và chữ không riêng tư: giọng
-    // online gửi chữ lên máy chủ của hãng (biệt danh không được rời máy, CC-3).
-    return (
-      voices.find((v) => matches(v) && v.localService) ??
-      (navigator.onLine && !localOnly ? voices.find((v) => matches(v)) : undefined)
-    );
+    const code = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace('_', '-');
+    const exact = (v: SpeechSynthesisVoice) => code(v) === tag;
+    const sameLang = (v: SpeechSynthesisVoice) => exact(v) || code(v).startsWith(`${lang}-`);
+    // Giọng online chỉ dùng khi đang có mạng và chữ không riêng tư: giọng online gửi chữ lên máy chủ của hãng (biệt danh
+    // không được rời máy, CC-3).
+    const online = (v: SpeechSynthesisVoice) => navigator.onLine && !localOnly && !v.localService;
+    // Thứ tự ưu tiên: giọng chạy trên máy (không cần mạng) đứng trước đúng accent (en-GB / en-US), rồi tới giọng online.
+    const order = [
+      (v: SpeechSynthesisVoice) => v.localService && exact(v),
+      (v: SpeechSynthesisVoice) => v.localService && sameLang(v),
+      (v: SpeechSynthesisVoice) => online(v) && exact(v),
+      (v: SpeechSynthesisVoice) => online(v) && sameLang(v),
+    ];
+    for (const test of order) {
+      const found = voices.find(test);
+      if (found) return found;
+    }
+    return undefined;
   }
 
   return {

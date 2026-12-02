@@ -340,7 +340,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 |---|---|---|
 | Giải thích tiếng Việt (kể cả từ tiếng Anh/IT xen trong câu tiếng Việt, ví dụ "`Loop` là vòng lặp") | VieNeu-TTS | Đã chốt |
 | Từ, câu, hội thoại tiếng Nhật | VOICEVOX | Đã chốt |
-| Từ, câu, hội thoại **tiếng Anh dùng để học** | VieNeu-TTS **hoặc** một bộ đọc giọng bản xứ | Đã chốt 2026-12-02 (Q-17): Kokoro-82M giọng UK `bf_emma`; đánh giá bên dưới giữ để tham khảo |
+| Từ, câu, hội thoại **tiếng Anh dùng để học** | VieNeu-TTS **hoặc** một bộ đọc giọng bản xứ | Đã chốt 2026-12-02 (Q-17): Kokoro-82M giọng UK `bf_emma`; đánh giá bên dưới giữ để tham khảo. Giọng Anh (UK, mặc định) / Mỹ (US) chọn trong Cài đặt — spec `english-accent` |
 
 #### Đánh giá: dùng VieNeu-TTS cho tiếng Anh có ổn không?
 
@@ -585,6 +585,7 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Lối vào tạm (CC-25) | Màn đảo liệt kê các trò, mỗi trò chơi nội dung cả đảo, cho tới khi có bản đồ màn ở `mvp-progress` |
 | Chơi tự do (mvp-progress CC-22, 2026-11-19) | Giữ nút "Chơi tự do" trên màn đảo cạnh bản đồ: chơi với từ của các màn đã mở, không ghi sao màn, vẫn tính ngày học |
 | Tầng trên bản đồ (mvp-progress CC-23, 2026-11-19) | Hàng nút tầng (A1, N5…) ở đầu màn đảo, mặc định tầng đang học; tầng sau mở khi xong tầng trước |
+| Giọng tiếng Anh Anh / Mỹ (spec `english-accent`, 2026-12-01) | Mặc định giọng Anh (UK), đổi sang Mỹ (US) trong Cài đặt; chuẩn phát âm tham chiếu Cambridge Dictionary. Giọng Kokoro UK ứng viên `bf_emma`; VieNeu tiếng Anh không gắn accent, chỉ dự phòng (xếp lại sau Q-17); mọi nhóm tuổi kể cả Mầm thấy tuỳ chọn, không cần cổng phụ huynh; giọng máy dự phòng ưu tiên giọng chạy trên máy trước đúng accent |
 | Nguồn nội dung (spec `content-sources`, 2026-11-19) | Lấy từ vựng theo cấp từ nguồn mở có giấy phép thương mại (CEFR-J A1–B2, JLPT N5–N3, Tatoeba, JMdict…, IT 4 cấp); AI soạn tiếng Việt, chủ sản phẩm duyệt cả tầng |
 | Quảng cáo chi tiết (spec `mvp-ads` CC-1..CC-17, 2026-11-18) | Chủ sản phẩm đồng ý toàn bộ đề xuất: file `ads-config.json` cùng tên miền bản web, ngoài `public/` (CC-2); đọc khi mở app và sau 6 giờ ở nền (CC-3); toàn màn hình 1/3 màn, cách ≥ 3 phút, không ở lần tổng kết đầu, cấu hình chỉ được chặt hơn (CC-4); banner đáy bản đồ (CC-5); Chồi cờ trẻ em + G + không cá nhân hoá (CC-8); web AdSense, khối trong trang ở tổng kết (CC-10); không AdSense trong app (CC-11); không đặt `ADS_ENABLED` = tắt (CC-13); không xác minh thưởng ở máy chủ (CC-14); người đã mua "Nhận ngay" (CC-15); toàn màn hình khi bấm rời tổng kết (CC-16); `pnpm ads:check` (CC-17). Tuổi theo nhóm tuổi của hồ sơ (`mvp-progress`) — `docs/ads.md` |
 | Quảng cáo, chốt thêm (spec `mvp-ads` CK-1..CK-5, 2026-12-01) | Lời mời "+3 Đèn Pin" ở màn tổng kết khi kho còn ≤ 1 (CK-1); giữ chọn nhóm tuổi, không hỏi năm sinh (CK-2); banner bản đồ đã hiện thì giữ khi Tomo đọc (CK-3); tạo hồ sơ chọn Cây qua cổng phụ huynh (CK-4); không cá nhân hoá cho mọi nhóm, kể cả Cây (CK-5) |

@@ -80,6 +80,16 @@ export const introGreetings: SpeechSegment[] = [
   { lang: 'ja', text: 'こんにちは?' },
 ];
 
+/**
+ * Câu "Nghe thử" của màn Cài đặt cho từng ngôn ngữ. Có trong danh sách tạo sẵn để nghe thử đúng giọng tạo sẵn (giọng Anh /
+ * Mỹ của tiếng Anh), không phải giọng của máy.
+ */
+export const voiceSamples: Record<SpeechLang, SpeechSegment> = {
+  vi: viSegment(phrases.correct),
+  en: { lang: 'en', text: 'Hello, how are you?' },
+  ja: { lang: 'ja', text: 'こんにちは' },
+};
+
 /** Tên vùng như màn đảo đọc: tên tiếng Việt rồi tên bằng ngôn ngữ của đảo. */
 export function regionTitleSegments(deck: Deck, region: Region): SpeechSegment[] {
   return [viSegment(region.titleVi), { lang: deck.termLang, text: region.titleTarget }];
@@ -147,6 +157,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
     if (text !== phrases.hanVietPrefix) add(viSegment(text));
   }
   introGreetings.forEach(add);
+  Object.values(voiceSamples).forEach(add);
   Object.values(gameNamesVi).forEach((name) => add(viSegment(name)));
   spokenNumbers().forEach((n) => add(viSegment(String(n))));
   for (const deck of decks) {

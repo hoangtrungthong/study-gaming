@@ -72,6 +72,19 @@ class GenerateTest(unittest.TestCase):
             },
         )
 
+    def test_manifest_keeps_english_accent(self):
+        voices = [
+            {"id": "en-uk", "lang": "en", "engine": "kokoro", "label": "UK", "voice": "bf_emma", "langCode": "b", "accent": "uk"},
+            {"id": "en-v", "lang": "en", "engine": "vieneu", "label": "V"},
+        ]
+        for voice in voices:
+            f = self.dir / voice["id"] / g.clip_name(self.segments[1], "m4a", voice)
+            f.parent.mkdir(parents=True)
+            f.write_bytes(b"x")
+        entries = g.build_manifest(self.segments, voices, self.dir)["voices"]
+        self.assertEqual(entries[0]["accent"], "uk")
+        self.assertNotIn("accent", entries[1])
+
     def test_load_files_skip_disabled_voices(self):
         speech = self.dir / "speech.json"
         speech.write_text(json.dumps({"segments": [{"lang": "vi", "text": "a"}]}), encoding="utf-8")
@@ -79,6 +92,26 @@ class GenerateTest(unittest.TestCase):
         voices.write_text(json.dumps({"voices": [{"id": "x", "enabled": False}, {"id": "y"}]}), encoding="utf-8")
         self.assertEqual(g.load_segments(speech), [g.Segment("vi", "a")])
         self.assertEqual([v["id"] for v in g.load_voices(voices)], ["y"])
+
+    def test_load_voices_rejects_bad_accent(self):
+        voices = self.dir / "voices.json"
+        for bad in ({"id": "x", "lang": "en", "accent": "gb"}, {"id": "x", "lang": "vi", "accent": "uk"}):
+            voices.write_text(json.dumps({"voices": [bad]}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                g.load_voices(voices)
+        voices.write_text(json.dumps({"voices": [{"id": "x", "lang": "en", "accent": "uk"}]}), encoding="utf-8")
+        self.assertEqual(len(g.load_voices(voices)), 1)
+
+    def test_repo_voices_file_is_valid(self):
+        # Q-17 / CS-Q21: chỉ tạo giọng UK en-kokoro-emma, đứng đầu tiếng Anh (giọng mặc định, được đóng gói trong app)
+        enabled_en = [v for v in g.load_voices(g.DEFAULT_VOICES) if v["lang"] == "en"]
+        self.assertEqual([(v["id"], v.get("accent")) for v in enabled_en], [("en-kokoro-emma", "uk")])
+        # Giọng tắt vẫn giữ trong file với accent đúng, để bật lại được
+        raw = {v["id"]: v for v in json.loads(g.DEFAULT_VOICES.read_text(encoding="utf-8"))["voices"]}
+        self.assertEqual(raw["en-kokoro-heart"]["accent"], "us")
+        self.assertFalse(raw["en-kokoro-heart"]["enabled"])
+        self.assertNotIn("accent", raw["en-vieneu-1"])
+        self.assertFalse(raw["en-vieneu-1"]["enabled"])
 
     def test_every_clip_format_is_cached_for_offline(self):
         config = (g.ROOT / "apps" / "game" / "vite.config.ts").read_text(encoding="utf-8")

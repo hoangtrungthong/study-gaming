@@ -39,6 +39,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Kanji kèm cách đọc và âm Hán Việt | ✅ | `packages/content/data/ja.json`, `validateDeck` |
 | Âm thanh tạo sẵn (VieNeu, VOICEVOX, Kokoro) | ⚠️ | Công cụ xong (`tools/tts/`); **chưa tạo file** (cần ~5 GB trống) — đang dùng giọng của máy |
 | Giọng tiếng Anh: VieNeu hay Kokoro | ⏳ đã chốt Kokoro UK `bf_emma` (Q-17, 2026-12-02), chờ tạo âm thanh | |
+| Giọng tiếng Anh Anh (UK, mặc định) / Mỹ (US) | ✅ | `settings.englishAccent`, `resolveClip`, `pickVoice`, nút ở `SettingsView.vue` (spec `english-accent`); file giọng Anh `en-kokoro-emma` chưa tạo (cùng việc tạo âm thanh) |
 | Ghi công giọng VOICEVOX | ✅ | Màn Cài đặt; [voicevox-voices.md](voicevox-voices.md) |
 | Karaoke tô sáng từng chữ | ⏳ | Hiện tô theo đoạn; cần mốc thời gian từ bộ đọc |
 

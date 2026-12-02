@@ -37,6 +37,45 @@ describe('resolveClip', () => {
     expect(resolveClip(manifest, { lang: 'en', text: 'hello' })).toBeNull();
     expect(resolveClip(emptyManifest(), { lang: 'vi', text: 'xin chào' })).toBeNull();
   });
+
+  describe('giọng tiếng Anh theo accent', () => {
+    const en: AudioManifest = {
+      voices: [
+        { id: 'en-vieneu', lang: 'en', engine: 'vieneu', label: 'VieNeu' },
+        { id: 'en-us', lang: 'en', engine: 'kokoro', label: 'US', accent: 'us' },
+        { id: 'en-uk-1', lang: 'en', engine: 'kokoro', label: 'UK 1', accent: 'uk' },
+        { id: 'en-uk-2', lang: 'en', engine: 'kokoro', label: 'UK 2', accent: 'uk' },
+      ],
+      clips: {
+        'en-vieneu': { 'en|cat': 'v/cat', 'en|only-v': 'v/only' },
+        'en-us': { 'en|cat': 'us/cat', 'en|dog': 'us/dog' },
+        'en-uk-1': { 'en|cat': 'uk1/cat' },
+        'en-uk-2': { 'en|cat': 'uk2/cat' },
+      },
+    };
+    const cat = { lang: 'en' as const, text: 'cat' };
+
+    it('UK: lấy giọng UK đầu tiên, không lấy giọng chưa xếp loại hay giọng US đứng trước', () => {
+      expect(resolveClip(en, cat, undefined, 'uk')).toBe('uk1/cat');
+      expect(resolveClip(en, cat, undefined, 'us')).toBe('us/cat');
+    });
+
+    it('giọng người chọn chỉ đứng đầu khi cùng accent', () => {
+      expect(resolveClip(en, cat, 'en-uk-2', 'uk')).toBe('uk2/cat');
+      expect(resolveClip(en, cat, 'en-us', 'uk')).toBe('uk1/cat');
+    });
+
+    it('không có giọng đúng accent thì lấy giọng tiếng Anh khác (giọng người chọn trước), cuối cùng là null', () => {
+      expect(resolveClip(en, { lang: 'en', text: 'dog' }, undefined, 'uk')).toBe('us/dog');
+      expect(resolveClip(en, { lang: 'en', text: 'only-v' }, 'en-us', 'uk')).toBe('v/only');
+      expect(resolveClip(en, { lang: 'en', text: 'mouse' }, undefined, 'uk')).toBeNull();
+    });
+
+    it('accent không ảnh hưởng ngôn ngữ khác; không truyền accent thì giữ thứ tự cũ', () => {
+      expect(resolveClip(manifest, { lang: 'vi', text: 'xin chào' }, undefined, 'uk')).toBe('audio/vi-a/1.ogg');
+      expect(resolveClip(en, cat)).toBe('v/cat');
+    });
+  });
 });
 
 describe('findClip', () => {
@@ -81,6 +120,28 @@ const opts = (over: Partial<SpeakerOptions> = {}): SpeakerOptions => ({
 });
 
 describe('Speaker', () => {
+  it('phát file tiếng Anh theo giọng tiếng Anh trong cài đặt', async () => {
+    const backend = fakeBackend();
+    const en: AudioManifest = {
+      voices: [
+        { id: 'us', lang: 'en', engine: 'kokoro', label: 'US', accent: 'us' },
+        { id: 'uk', lang: 'en', engine: 'kokoro', label: 'UK', accent: 'uk' },
+      ],
+      clips: { us: { 'en|cat': 'us.m4a' }, uk: { 'en|cat': 'uk.m4a' } },
+    };
+    let accent: SpeakerOptions['englishAccent'] = 'uk';
+    const speaker = new Speaker(
+      backend,
+      () => en,
+      () => opts({ englishAccent: accent }),
+      '/',
+    );
+    await speaker.say([{ lang: 'en', text: 'cat' }]);
+    accent = 'us';
+    await speaker.say([{ lang: 'en', text: 'cat' }]);
+    expect(backend.played).toEqual(['file:/uk.m4a', 'file:/us.m4a']);
+  });
+
   it('đọc lần lượt: có file thì phát file, không thì dùng giọng của máy, báo chỉ số đoạn', async () => {
     const backend = fakeBackend();
     const speaker = new Speaker(

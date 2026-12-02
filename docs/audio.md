@@ -23,9 +23,20 @@ Loại đoạn:
 |---|---|---|
 | Tiếng Việt | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (Apache-2.0) | Chạy CPU bằng ONNX, mô hình ~0,3–1 GB |
 | Tiếng Nhật | [VOICEVOX](https://voicevox.hiroshiba.jp/) | Máy chủ đọc cổng 50021; ghi công bắt buộc — [voicevox-voices.md](voicevox-voices.md) |
-| Tiếng Anh | VieNeu-TTS hoặc [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Chờ nghe so sánh (Q-17 trong kịch bản). Kokoro cần PyTorch |
+| Tiếng Anh | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) giọng UK `bf_emma` | Đã chốt Q-17 (2026-12-02). Kokoro cần PyTorch |
 
 Người chơi chọn giọng trong Cài đặt; mỗi ngôn ngữ 2–3 giọng, nhân vật giữ giọng cố định (kịch bản mục 10.3).
+
+**Giọng tiếng Anh Anh / Mỹ** (spec `english-accent`): Cài đặt có "Giọng Anh (UK)" (mặc định) / "Giọng Mỹ (US)"
+(`settings.englishAccent`). Giọng tiếng Anh trong `voices.json` ghi `accent: "uk"` hoặc `"us"`; game phát file của giọng đúng
+accent trước, rồi giọng tiếng Anh khác (kể cả giọng không ghi `accent`, như VieNeu), cuối cùng giọng máy `en-GB` / `en-US`
+(giọng chạy trên máy luôn đứng trước giọng online). Giọng Anh hiện là Kokoro `bf_emma` (`langCode: "b"`), giọng Mỹ là
+`af_heart` (`langCode: "a"`). Đổi giọng mặc định: `DEFAULT_ENGLISH_ACCENT` (`apps/game/src/audio/accent.ts`).
+
+**Giọng tiếng Anh được tạo (Q-17 / content-sources CS-Q21, 2026-12-02):** chỉ `en-kokoro-emma` (UK), đứng đầu tiếng Anh trong
+`voices.json` nên là giọng mặc định và là giọng bản app đóng gói. `en-kokoro-heart` (US) và `en-vieneu-1` để `enabled: false`
+(bật lại khi cần, mỗi giọng tiếng Anh thêm khoảng 50–75 MB ở tầng đầu). Người chơi chọn US: web đọc bằng giọng `en-US` của máy;
+app (WebView không có giọng máy) phát file UK.
 
 ## 3. Tạo sẵn âm thanh (tools/tts)
 
@@ -41,7 +52,7 @@ docker run --rm -p 50021:50021 voicevox/voicevox_engine:cpu-latest   # cho tiế
 python generate.py --dry-run                   # xem cần tạo bao nhiêu file
 python generate.py                             # tạo phần còn thiếu, ghi apps/game/public/audio/manifest.json
 python generate.py --lang en --limit 50        # 50 câu tiếng Anh đầu tiên, để nghe so sánh
-python generate.py --voice en-kokoro-heart     # chỉ một giọng
+python generate.py --voice en-kokoro-emma      # chỉ một giọng
 python -m unittest                             # test của công cụ
 ```
 
@@ -49,7 +60,7 @@ Kokoro: dùng môi trường ảo riêng (`pip install kokoro soundfile`) vì k�
 Dung lượng cần: khoảng 5 GB trống cho cả ba bộ đọc.
 
 - Giọng khai báo ở `tools/tts/voices.json` (`id`, `lang`, `engine`, `label`, tham số bộ đọc, `credit` cho VOICEVOX,
-  `enabled`).
+  `accent` cho giọng tiếng Anh, `enabled`). Thêm / đổi `accent` không đổi tên file, không cần tạo lại.
 - File ra: `apps/game/public/audio/<giọng>/<mã>.m4a` (AAC 48 kbps, mono — phát được trên mọi trình duyệt kể cả Safari/iOS).
   Không có ffmpeg thì ghi `.wav` (nặng hơn nhiều).
 - Tên file = băm của câu + cấu hình giọng + `AUDIO_FORMAT_VERSION`. Đổi giọng hay tham số thì tên file đổi, máy người chơi

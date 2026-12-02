@@ -1,5 +1,5 @@
 {
-  "_comment": "Giọng dùng để tạo sẵn âm thanh. enabled=false thì bỏ qua. Mỗi ngôn ngữ nên có 1 giọng mặc định (đứng đầu) và 1–2 giọng thêm. Giọng VOICEVOX: kiểm điều khoản của từng nhân vật trước khi bật, ghi 'credit' đúng tên.",
+  "_comment": "Giọng dùng để tạo sẵn âm thanh. enabled=false thì bỏ qua. Mỗi ngôn ngữ nên có 1 giọng mặc định (đứng đầu) và 1–2 giọng thêm. Giọng VOICEVOX: kiểm điều khoản của từng nhân vật trước khi bật, ghi 'credit' đúng tên. Giọng tiếng Anh ghi 'accent': 'uk' (Anh) hoặc 'us' (Mỹ) để game chọn theo cài đặt; Q-17 / CS-Q21 (2026-12-02): chỉ tạo và đóng gói giọng UK en-kokoro-emma (đứng đầu = mặc định); en-kokoro-heart (US) và VieNeu tiếng Anh tắt, bật lại bằng enabled=true. Chọn US mà không có file US thì đọc bằng giọng en-US của máy.",
   "voices": [
     {
       "id": "vi-vieneu-1",
@@ -10,11 +10,13 @@
       "enabled": true
     },
     {
-      "id": "en-vieneu-1",
+      "id": "en-kokoro-emma",
       "lang": "en",
-      "engine": "vieneu",
-      "label": "English (VieNeu)",
-      "voice": null,
+      "engine": "kokoro",
+      "label": "English UK (Kokoro, Emma)",
+      "voice": "bf_emma",
+      "langCode": "b",
+      "accent": "uk",
       "enabled": true
     },
     {
@@ -24,7 +26,16 @@
       "label": "English (Kokoro, Heart)",
       "voice": "af_heart",
       "langCode": "a",
-      "enabled": true
+      "accent": "us",
+      "enabled": false
+    },
+    {
+      "id": "en-vieneu-1",
+      "lang": "en",
+      "engine": "vieneu",
+      "label": "English (VieNeu)",
+      "voice": null,
+      "enabled": false
     },
     {
       "id": "ja-voicevox-3",

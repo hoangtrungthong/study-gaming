@@ -22,9 +22,14 @@ export async function loadManifest(): Promise<void> {
 }
 
 export const speaker = new Speaker(
-  createBrowserBackend(),
+  createBrowserBackend(() => settings.englishAccent),
   () => manifest.value,
-  () => ({ rate: settings.rate, voices: settings.voices, skipTranslations: !settings.showVietnamese }),
+  () => ({
+    rate: settings.rate,
+    voices: settings.voices,
+    skipTranslations: !settings.showVietnamese,
+    englishAccent: settings.englishAccent,
+  }),
   import.meta.env.BASE_URL,
   (clip) => resolveClipUrl(clip, { native: isNativeApp(), base: import.meta.env.BASE_URL, caches: globalThis.caches }),
 );
