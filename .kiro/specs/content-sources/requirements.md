@@ -1,6 +1,8 @@
 # Đối chiếu nội dung bài học với nguồn mở
 
 Ngày: 2026-11-19. Nhánh `docs/content-sources`. Dựa trên `main` sau PR #5 (`feat/mvp-games`, merge 2026-11-19).
+Rà lại cho **đợt 2** ngày 2026-12-01 (nhánh `docs/phase2-specs`, từ `main` 6c5b653 sau PR #7 `mvp-progress`, #8
+`mvp-android`, #10 đợt 1): mục "Hiện trạng cho đợt 2", QĐ-2, CS-Q5…CS-Q22 (chốt 2026-12-02), Yêu cầu 2, 4–6 và Yêu cầu 8.
 
 ## Giới thiệu
 
@@ -22,6 +24,47 @@ nguồn đó** (CEFR-J A1–B2, JLPT N5–N3, thuật ngữ IT 4 cấp), soạn 
 - Kiểm hiện có chỉ là định dạng (`packages/content/src/validate.ts`: thiếu trường, trùng id, kanji phải có `reading` +
   `hanViet`, đáp án tiếng Nhật chỉ gồm かな). Không có bước nào kiểm **đúng nghĩa**.
 - Trường cấp độ (CEFR / JLPT) chưa có trong `LearnItem` (`packages/content/src/types.ts`).
+
+## Hiện trạng cho đợt 2 (rà 2026-12-01, `main` 6c5b653)
+
+Đã có, đợt 2 **không làm lại**:
+
+| Phần | Nơi | Làm ở |
+|---|---|---|
+| `cefr`, `pos`, `jlpt`, `itLevel`, `exampleSource` trong `LearnItem` | `packages/content/src/types.ts:51-78` | Đợt 1 (việc 5) |
+| `Region.tier?`, `Region.status?` (`draft` / `reviewed`) | `packages/content/src/types.ts:101-114` | Đợt 1 + `mvp-progress` |
+| `TIERS` (mỗi đảo một tầng: `A1` / `N5` / `kids`), tên tầng, `tierLabel` | `packages/content/src/regions.ts:23-56` | `mvp-progress` |
+| `tiersOf`, `regionTier`, `regionsOf` (bỏ vùng `draft`) | `packages/content/src/regions.ts:58-70` | `mvp-progress` |
+| Kiểm `tier` thuộc `TIERS`, `status` hợp lệ, id vùng `<môn>-r<order>` | `packages/content/src/validate.ts:182-188` | Đợt 1 |
+| Luật mở tầng → vùng → màn, bỏ vùng `draft`, màn cổng theo thứ tự phát hành | `packages/content/src/progress/unlock.ts:63-115` | `mvp-progress` |
+| Nhiệm vụ hôm nay bỏ vùng `draft` | `packages/content/src/progress/mission.ts:74-76` | `mvp-progress` |
+| Không đổi / chỉ nối thêm mã màn đã phát hành | `packages/content/data/released-level-ids.json`, `src/released.test.ts` | `mvp-progress` |
+| Hàng nút tầng, danh sách vùng của tầng, tự cuộn tới màn đang chơi | `apps/game/src/views/IslandView.vue:192-207`, `:171-174`, `:249-292` | `mvp-progress` |
+| Bộ đọc mọi nguồn, `fetch` / `check` / `tag-levels`, báo cáo đối chiếu | `tools/content-sources/src/`, `docs/content-review/2026-12-01.md` | Đợt 1 |
+
+Còn thiếu cho đợt 2:
+
+- `validateRegionShape` còn đòi **đúng 2 vùng** mỗi đảo (`REGION_SHAPE.regions = 2`, `packages/content/src/validate.ts:219`,
+  `:227`; test `src/validate-shape.test.ts:28-33`). Chưa có lệnh `build-tiers` (`tools/content-sources/src/cli.ts:36-39` chỉ có
+  `fetch`, `check`, `tag-levels`).
+- Dữ liệu vẫn **import tĩnh** một file mỗi đảo (`packages/content/src/regions.ts:1-5`, `src/decks.ts:1-3`); app precache mọi
+  `json` (`apps/game/vite.config.ts:66`). Chưa có `regions/<môn>/<tầng>.json`, `examples/`, `sources/`, `credits.json`.
+- `fetch` chưa có Tatoeba tiếng Anh (`eng_sentences_detailed`) và Wiktionary (`tools/content-sources/src/sources.ts:143-147`
+  chỉ có `vie`, `jpn`, liên kết `vie-eng`, `vie-jpn`).
+- Chương trình GDPT mới chép lớp 3–5 (70 thuật ngữ: lớp 3: 37, lớp 4: 19, lớp 5: 14 —
+  `tools/content-sources/data/gdpt-2018-informatics.csv`).
+- "Nguồn dữ liệu" hiện là một nhóm trong Cài đặt, chỉ có KanjiVG (`apps/game/src/views/SettingsView.vue:180-203`).
+- Âm thanh: `apps/game/public/audio/manifest.json` vẫn rỗng (chưa chạy `tools/tts`); `tools/tts` nén AAC **48 kbps** mono
+  (`tools/tts/generate.py:207`), không phải 32 kbps như ước cũ ở "Tra thêm". App Android đóng gói giọng đứng đầu mỗi ngôn ngữ
+  trong `tools/tts/voices.json` (`apps/game/src/audio/bundle.ts:16`), ngưỡng AAB 150 MB (`docs/mobile-app.md` mục 9).
+- Giọng UK (CS-21) nằm ở nhánh `feat/english-accent` (PR #11, chưa merge): giọng UK là `en-kokoro-emma`, nhưng `voices.json`
+  của nhánh đó vẫn để `en-vieneu-1` đứng đầu tiếng Anh, nên bản app sẽ đóng gói VieNeu chứ không phải UK (CS-Q21). Kịch bản
+  Q-17 (giọng tiếng Anh) vẫn ghi "chờ chốt" (`docs/game-design.md:319`, `:557`).
+- Vùng MVP lặp trò (liên quan QĐ-2): `en-r2` có 3 màn Ghép Đôi (l1, l3, l4; l3–l4 liền nhau), `it-r1` 2 màn mê cung (l3, l5),
+  `it-r2` 4 màn mê cung (l2–l3, l5–l6 liền nhau); `en-r1`, `ja-r1`, `ja-r2` không lặp (bảng ở `design.md`, mục "Mỗi màn một
+  trò khác").
+- Tầng đầu mỗi đảo hiện chỉ có 2 vùng MVP (không ghi `tier` = tầng đầu): en 45 từ (38 từ A1), ja 40 từ (23 từ N5), it 41 từ
+  (chưa gắn `itLevel`; 11 từ trùng GDPT lớp 3–5). Ước khối lượng cả tầng: `design.md`, mục "Khối lượng tầng đầu".
 
 ## Nguồn đã tra (2026-11-19, không phải tư vấn pháp lý)
 
@@ -81,6 +124,9 @@ bản quyền) thì không kéo theo ShareAlike, nhưng không được chép h�
 
 - **QĐ-1 (2026-11-19):** đối chiếu nội dung với nguồn mở có giấy phép dùng thương mại (không dùng nguồn phi thương mại hoặc
   không rõ giấy phép).
+- **QĐ-2 (2026-12-01, chủ sản phẩm):** nguyên văn: *"để tạo hứng thú thì mỗi bài học nên là một màn game khác nhau để tránh
+  nhàm chán"*. Áp vào cách `build-tiers` chọn trò cho từng màn (việc 8, `design.md` mục "Mỗi màn một trò khác"): các màn trong
+  một vùng dùng trò khác nhau, không lặp một khuôn mãi. Quy tắc cụ thể chốt 2026-12-02 ở CS-Q5…CS-Q9 (cuối mục này).
 
 Các câu CS-1…CS-10 chốt ngày 2026-11-19 (người dùng trả lời trực tiếp):
 
@@ -140,9 +186,70 @@ Các câu CS-1…CS-10 chốt ngày 2026-11-19 (người dùng trả lời trự
   `feat/english-accent`, không thuộc spec này). Nội dung Cambridge có bản quyền: chỉ dùng làm chuẩn tham chiếu khi duyệt
   (người duyệt tra tay từng từ), **không** cào hay chép IPA, âm thanh hay định nghĩa của Cambridge vào dữ liệu hay công cụ.
 
+Các câu CS-Q5…CS-Q22 của **đợt 2** (tầng đầu A1 / N5 / IT trẻ em) chốt ngày **2026-12-02**: chủ sản phẩm chọn đúng phương án
+đã đề xuất cho cả 18 câu, giữ nguyên số câu. Số liệu làm căn cứ ở `design.md` mục "Khối lượng tầng đầu" và "Mỗi màn một trò
+khác"; việc tương ứng ở `tasks.md`.
+
+**Mỗi màn một trò khác (QĐ-2):**
+
+- **CS-Q5 — "Khác nhau":** 6 màn của một vùng là **6 trò khác nhau**; thêm: màn đầu vùng sau khác màn cuối vùng trước. Kiểm
+  bằng `validateRegionShape`. Căn cứ: mọi đảo có ≥ 7 trò dùng được (en 7, ja 8, it 7).
+- **CS-Q6 — Màn Viết Lại Từ (`write`) riêng:** được, **tối đa một màn mỗi vùng**, ở màn 5 hoặc 6 để ôn từ của cả vùng (bước
+  W1 sau mỗi màn có từ mới vẫn giữ).
+- **CS-Q7 — Màn trùm:** đợt 2 **không có màn trùm**, 6 màn thường. Trò trộn làm trong spec riêng; khi có, màn trùm không tính
+  vào quy tắc "khác trò".
+- **CS-Q8 — Sửa vùng MVP đang lặp trò:** đổi `game` (và nội dung) của màn lặp, **giữ mã màn**, sao đã có giữ nguyên:
+  `en-r2-l3` → Nghe Chọn, `en-r2-l4` → Hứng Sao; `it-r1-l5` → Hứng Sao; `it-r2` giữ màn mê cung l2, đổi l3 → Ghép Đôi, l5 → Lật
+  Thẻ, l6 → Mưa Chữ với từ lập trình (step, forward, repeat…). 4 mê cung trả ra (`it-m-03`…`it-m-06`) dùng lại cho vùng IT mới.
+- **CS-Q9 — Trò riêng:** ja: mỗi vùng một màn Vẽ Kana tới khi hết 92 chữ có nét (còn 82 chữ ≈ 16 vùng đầu), sau đó thôi, không
+  thêm chữ có dấu / âm ghép ở đợt 2; it: mỗi vùng một màn mê cung, mê cung mới do AI soạn, `validateMaze` kiểm, duyệt cùng vùng.
+
+**Chia tầng đầu thành vùng:**
+
+- **CS-Q10 — Số từ mỗi vùng:** như MVP, **≈ 20 từ mới / vùng** (4 màn dạy 5 từ + 2 màn ôn: Xếp Câu, Viết Lại Từ, Vẽ Kana, mê
+  cung) → en ≈ 54 vùng, ja ≈ 34, it ≈ 5 (≈ 93 vùng, ≈ 560 màn).
+- **CS-Q11 — Từ tiếng Anh không có nhóm chủ đề** (686 / 1.166 mục A1): AI gắn một trong 34 nhóm CEFR-J trong bước soạn, chủ
+  sản phẩm duyệt cùng vùng; từ chức năng không gắn được nhóm thì rải vào vùng có câu dùng chúng.
+- **CS-Q12 — Thứ tự từ tiếng Nhật** (sửa phần tiếng Nhật của D-5, vì thứ tự Waller là あいうえお): **gom theo chủ đề** như tiếng
+  Anh — AI gắn một trong 34 nhóm CEFR-J cho từ N5, duyệt cùng vùng; trong vùng xếp từ dễ trước.
+- **CS-Q13 — Kanji ngoài cấp:** chỉ viết kanji khi **mọi chữ kanji của từ thuộc 79 kanji N5**; còn lại viết かな (kanji học ở
+  tầng sau). Từ viết kanji vẫn có `reading` + `hanViet` (AGENTS.md 2.6).
+- **CS-Q14 — Tầng IT trẻ em:** chương trình GDPT 2018 **lớp 3–5** (70 thuật ngữ đã chép) + từ MVP hợp trẻ em ≈ 100 từ → ≈ 5
+  vùng; lớp 6–9 thuộc tầng `school`. Từ MVP chưa vào màn (`region`, `instance`, `bucket`, `cloud`…) giữ cho tầng sau (CK-10),
+  gắn `itLevel` khi làm tầng đó.
+
+**Câu, nguồn và giao diện:**
+
+- **CS-Q15 — Câu Tatoeba tầng đầu:** câu ví dụ lấy Tatoeba khi qua bộ lọc (en ≤ 8 từ, ja ≤ 15 ký tự; chỉ chứa từ của tầng đầu;
+  có bản dịch Việt trực tiếp hoặc qua tiếng Anh, ghi `viFrom`); không có thì AI viết; chủ sản phẩm duyệt cùng vùng. **Câu Xếp
+  Câu vẫn do AI viết.**
+- **CS-Q16 — File BY-SA ở đợt 2: không làm** (việc 9 bỏ khỏi đợt 2). `reading` lấy từ Waller (CC BY) ghi vào `ja.json`;
+  `hanViet` AI soạn, đối chiếu KANJIDIC2 / Unihan; JMdict chỉ để đối chiếu (không phân phối dữ liệu EDRDG). Làm file BY-SA khi
+  app cần hiện dữ liệu chỉ nguồn BY-SA có (vd. từ điển IT ba thứ tiếng I7).
+- **CS-Q17 — "Nguồn dữ liệu" là màn riêng** (route `/credits`) mở từ nút trong Cài đặt: danh sách nguồn + giấy phép, ghi công
+  Tatoeba có ô tìm; ghi công KanjiVG chuyển vào; link ra ngoài vẫn qua cổng phụ huynh.
+- **CS-Q18 — Dữ liệu chữ:** đợt 2 **giữ import tĩnh**; tách chunk theo tầng khi có tầng thứ hai (đợt 3, cùng âm thanh theo tầng,
+  D-6). Yêu cầu 6.3 lùi sang đợt 3.
+
+**Âm thanh tầng đầu:**
+
+- **CS-Q19 — Vượt ngưỡng AAB 150 MB** (ước 170–250 MB): làm **spec Play Asset Delivery `install-time`** (trong `mvp-android`
+  hoặc spec mới) trước khi phát hành tầng đầu trên Android; giữ AAC 48 kbps; không nâng ngưỡng.
+- **CS-Q20 — Web:** giữ CS-16, **tải hết âm thanh tầng đầu** bằng `warmAudioCache` (tải nền, không chặn chơi), gọi
+  `navigator.storage.persist()` ngay lần tải đầu.
+- **CS-Q21 — Giọng tiếng Anh:** tầng đầu chỉ tạo và đóng gói giọng **UK `en-kokoro-emma`** (đứng đầu tiếng Anh trong
+  `tools/tts/voices.json`); US / VieNeu tạo khi có màn tải gói giọng (CC-9 của `mvp-android`). **Chốt luôn Q-17 của kịch bản:**
+  giọng tiếng Anh tạo và đóng gói là Kokoro `en-kokoro-emma` (UK).
+
+**Bản đồ:**
+
+- **CS-Q22 — Bản đồ một tầng ≈ 34–54 vùng:** đợt 2 **giữ danh sách hiện có** (tự cuộn tới màn đang chơi,
+  `apps/game/src/views/IslandView.vue:171-174`); xem ảnh chụp E2E khổ điện thoại với dữ liệu thật, thấy vấn đề thì hỏi lại
+  chủ sản phẩm (không tự đổi giao diện).
+
 ## Chờ chốt
 
-Không còn câu nào.
+Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02, mục trên).
 
 **Đã kiểm (2026-11-19, không phải tư vấn pháp lý):** Luật SHTT điều 15 theo văn bản hợp nhất 160/2026/VBHN-VPQH
 (https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf) vẫn giữ khoản 2: văn bản quy phạm pháp luật
@@ -180,6 +287,11 @@ nguồn cập nhật.
 2. Từ của mỗi tầng chia thành vùng 6 màn, mỗi màn ≤ 5 từ mới (CS-12, CK-11); từ đã có trong nội dung MVP giữ id và nội dung
    đã duyệt.
 3. Màn Xếp Câu dùng câu chỉ chứa từ đã dạy tới màn đó (`validateRegionShape` mở rộng theo tầng).
+4. (Đợt 2) Bỏ giới hạn "đúng 2 vùng mỗi đảo" (`packages/content/src/validate.ts:219`, `:227`); số vùng của tầng tuỳ số từ của
+   cấp và số từ mới mỗi vùng (≈ 20 từ / vùng, CS-Q10). Vùng mới nối tiếp id `<môn>-r<số>`, mã màn mới chỉ nối vào cuối
+   `released-level-ids.json`.
+5. (Đợt 2) Cách gom và xếp từ: tiếng Anh theo nhóm chủ đề CEFR-J, mục không có nhóm do AI gắn nhóm (D-5, CS-Q11); tiếng
+   Nhật gom theo chủ đề (CS-Q12); chỉ viết kanji khi mọi chữ thuộc 79 kanji N5 (CS-Q13); IT trẻ em = GDPT lớp 3–5 (CS-Q14).
 
 ### Yêu cầu 3 — Phần tiếng Việt do AI soạn, chủ sản phẩm duyệt
 
@@ -193,23 +305,42 @@ nguồn cập nhật.
 1. Câu ví dụ lấy từ Tatoeba (CC BY / CC0, chỉ chữ) khi có câu phù hợp chứa từ, kèm bản dịch tiếng Việt (trực tiếp hoặc qua
    tiếng Anh rồi AI dịch, ghi rõ); lưu id câu, người viết, giấy phép (CS-5).
 2. Câu không có trên Tatoeba thì AI viết như hiện nay.
+3. (Đợt 2) Câu Tatoeba tầng đầu qua bộ lọc (en ≤ 8 từ, ja ≤ 15 ký tự, chỉ chứa từ của tầng); câu Xếp Câu do AI viết (CS-Q15).
 
 ### Yêu cầu 5 — Giấy phép và ghi công
 
-1. Dữ liệu chép từ nguồn BY-SA nằm trong file riêng, ghi rõ giấy phép BY-SA (CS-1); nội dung dự án soạn ở file khác.
-2. Màn "Nguồn dữ liệu" riêng trong menu (EDRDG yêu cầu): CEFR-J, Waller, JMdict / KANJIDIC2 (kèm giấy phép), Unihan, NGSL,
-   Wiktionary, Wikipedia, KanjiVG, chương trình GDPT 2018 ("Theo Chương trình GDPT 2018…", không ngụ ý Bộ bảo trợ), danh sách
-   ghi công từng câu Tatoeba (CS-9). Đọc được khi offline.
+1. Dữ liệu chép từ nguồn BY-SA nằm trong file riêng, ghi rõ giấy phép BY-SA (CS-1); nội dung dự án soạn ở file khác. Đợt 2
+   không có file BY-SA (CS-Q16).
+2. Màn "Nguồn dữ liệu" riêng (route `/credits`, mở từ Cài đặt, CS-Q17; EDRDG yêu cầu màn riêng khi phân phối JMdict /
+   KANJIDIC2) liệt kê **nguồn có dữ liệu trong app** (CS-9: nguồn chỉ dùng đối chiếu ghi ở `docs/content-authoring.md`):
+   tầng đầu gồm CEFR-J, Waller, KanjiVG, chương trình GDPT 2018 ("Theo Chương trình GDPT 2018…", không ngụ ý Bộ bảo trợ),
+   danh sách ghi công từng câu Tatoeba; JMdict / KANJIDIC2, Wiktionary, Wikipedia, NGSL, Unihan khi có dữ liệu của chúng trong
+   app. Đọc được khi offline; link ra ngoài qua cổng phụ huynh như hiện nay.
 3. Không chép gì từ nguồn phi thương mại / không rõ giấy phép (Oxford, Cambridge, Code.org, CSTA, IPA, Microsoft TBX, SGK).
 
 ### Yêu cầu 6 — Đóng gói và chơi offline
 
-1. App Android có sẵn chữ + âm thanh mọi tầng (Play Asset Delivery) (CS-14).
+1. App Android có sẵn chữ + âm thanh mọi tầng (Play Asset Delivery) (CS-14). Âm thanh tầng đầu vượt ngưỡng AAB 150 MB
+   (ước 170–250 MB): làm spec Play Asset Delivery `install-time` trước khi phát hành trên Android (CS-Q19).
 2. Bản web có sẵn chữ mọi tầng + âm thanh tầng đầu; âm thanh tầng sau tải khi mở tầng, lưu để chơi offline, xin lưu lâu dài
-   (CS-16).
-3. Trang chủ không tải dữ liệu của mọi tầng một lúc (tải theo tầng khi cần).
+   (CS-16). Tầng đầu tải hết (≈ 170–250 MB), xin lưu lâu dài ngay lần đầu (CS-Q20).
+3. Trang chủ không tải dữ liệu của mọi tầng một lúc (tải theo tầng khi cần). Làm khi có tầng thứ hai (đợt 3, CS-Q18).
+4. (Đợt 2) Âm thanh tiếng Anh tầng đầu theo chuẩn UK (CS-21); tạo và đóng gói giọng `en-kokoro-emma` (CS-Q21).
 
 ### Yêu cầu 7 — Tài liệu
 
 1. `AGENTS.md` mục 4 (lệnh mới), `docs/content-authoring.md` (quy trình lấy nguồn → soạn → duyệt), `docs/audio.md` (âm thanh
    theo tầng), kịch bản: Q-4 (bám CEFR / JLPT), mục 3 và 7 (tầng thay "8 vùng mỗi đảo") (CS-8, CS-12).
+2. (Đợt 2) `docs/content-authoring.md` mục 6 (khuôn vùng theo tầng, quy tắc "khác trò" CS-Q5…CS-Q7, file vùng theo tầng),
+   mục 10 (`build-tiers`, chọn câu Tatoeba); `docs/audio.md` (giọng tạo cho tầng đầu, dung lượng đo được); `docs/mobile-app.md`
+   mục 9 (PAD, CS-Q19); `docs/feature-checklist.md`; `docs/ai/` khi lệch code.
+
+### Yêu cầu 8 — Mỗi màn một trò khác (QĐ-2, đợt 2)
+
+**User story:** Là người chơi, tôi muốn mỗi màn trong một vùng là một trò khác, để không chán.
+
+1. `build-tiers` chọn trò cho từng màn theo quy tắc "khác trò": 6 màn 6 trò, màn đầu vùng sau khác màn cuối vùng trước (CS-Q5), chỉ chọn trò dùng được cho đảo (`gameAllowed`,
+   `packages/content/src/regions.ts:75-80`) và có đủ nội dung (câu cho Xếp Câu, chữ kana còn lại cho Vẽ Kana, mê cung cho Đưa
+   Bit Về Nhà — CS-Q9); tối đa một màn Viết Lại Từ riêng, ở màn 5–6 (CS-Q6); không có màn trùm ở đợt 2 (CS-Q7).
+2. `validateRegionShape` báo lỗi khi vùng vi phạm quy tắc đã chốt, để vùng soạn tay cũng được kiểm.
+3. Vùng MVP đã phát hành đang lặp trò (`en-r2`, `it-r1`, `it-r2`) đổi trò theo CS-Q8, giữ nguyên mã màn.

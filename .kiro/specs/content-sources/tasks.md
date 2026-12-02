@@ -1,7 +1,7 @@
 # Việc cần làm: đối chiếu và lấy nội dung từ nguồn mở
 
 Nhánh code: `feat/content-sources-<đợt>` từ `main` mới nhất, mỗi đợt một PR. Thứ tự theo phụ thuộc; mỗi việc kèm test. Các điểm
-D-1…D-6 đã chốt (`design.md`). Đợt 2 trở đi chờ `mvp-progress` xong bản đồ đọc vùng theo tầng (D-2).
+D-1…D-6 đã chốt (`design.md`). `mvp-progress` đã merge (PR #7), bản đồ đã đọc vùng theo tầng (D-2).
 
 ## Đợt 1 — Công cụ và đối chiếu nội dung MVP
 
@@ -29,24 +29,80 @@ D-1…D-6 đã chốt (`design.md`). Đợt 2 trở đi chờ `mvp-progress` xon
 - [x] 6. Tài liệu đợt 1: `AGENTS.md` mục 4, `docs/content-authoring.md` (quy trình), kịch bản Q-4; DoD
   (`docs/dod/content-sources-wave1_2026-11-30.md`)
 
-## Đợt 2 — Tầng đầu mỗi đảo (A1, N5, IT trẻ em) — sau `mvp-progress` (D-2)
+## Đợt 2 — Tầng đầu mỗi đảo (A1, N5, IT trẻ em)
 
-- [ ] 7. Vùng theo tầng: `regions/<môn>/<tầng>.json`, `TIERS`, `regionsOf` / `tiersOf`, `validateRegionShape` theo tầng; dời vùng
-  MVP vào tầng đầu, giữ id; test
-- [ ] 8. `build-tiers.ts`: khung vùng / màn cho một tầng, gom theo chủ đề (D-5), ≤ 5 từ mới / màn, 6 màn / vùng, chọn trò theo
-  khuôn vùng MVP; test
-- [ ] 9. File BY-SA `sources/*.json` (chỉ mục app dùng, khoá `license`); app đọc cách đọc / bản dịch từ đây; test
-- [ ] 10. Câu Tatoeba: chọn câu chứa từ, lưu `examples/<môn>.json` + `exampleSource`; sinh `credits.json`; test
-- [ ] 11. AI soạn tiếng Việt cho cả tầng đầu (D-4) → `pnpm content-check` → chủ sản phẩm duyệt một lần → `status: 'reviewed'`
-- [ ] 12. App: ẩn vùng `draft`; tải dữ liệu tầng lazy; màn "Nguồn dữ liệu" riêng (chuyển ghi công KanjiVG vào), đọc được
-  offline; test màn + E2E offline
-- [ ] 13. Âm thanh tầng đầu: `pnpm speech-list` + `tools/tts` (khi đủ dung lượng ổ)
-- [ ] 14. Tài liệu: kịch bản mục 3, 7 (tầng), `docs/feature-checklist.md`, `docs/ai/`; DoD
+Nhánh `feat/content-sources-wave2` từ `main` mới nhất (sau PR #11 `feat/english-accent` nếu đã merge — cần cho việc 13). Rà
+2026-12-01: phần đã có ở đợt 1 / `mvp-progress` (`Region.tier` / `status`, `TIERS`, `regionsOf` / `tiersOf`, ẩn vùng `draft`,
+luật mở tầng, `released-level-ids.json`) **không làm lại** — xem `requirements.md` "Hiện trạng cho đợt 2". Mọi câu đợt 2
+(CS-Q5…CS-Q22) đã chốt 2026-12-02. Khối lượng ước: ≈ 1.740 từ mới, ≈ 93 vùng, ≈ 560 màn, ≈ 13.000 đoạn âm thanh,
+≈ 170–250 MB (`design.md` "Khối lượng tầng đầu").
+
+Thứ tự: 7 → 8 → 10 → 11 → 13 → 14; 12 làm song song sau 7. Việc 9 không làm ở đợt 2 (CS-Q16).
+
+- [ ] 7. Khuôn vùng theo tầng (`packages/content`)
+  - [ ] 7.1 Tách `regions/<môn>.json` thành `regions/<môn>/<tầng>.json` (vùng MVP vào `en/A1.json`, `ja/N5.json`,
+    `it/kids.json`, giữ id, không ghi `tier` = tầng đầu); `regions.ts` gộp theo thứ tự `TIERS`, vẫn import tĩnh (CS-Q18).
+    Sửa `scripts/export-speech-list.ts` nếu đổi đường dẫn. Test: `regions.test.ts` (thứ tự gộp, đủ vùng), `released.test.ts`
+    xanh không sửa.
+  - [ ] 7.2 `validateRegionShape` theo tầng: bỏ `REGION_SHAPE.regions` (`validate.ts:219`, `:227`); từ mới chỉ một lần trong
+    đảo; Xếp Câu chỉ dùng từ đã dạy (hoặc chỉ báo ở `content-check` nếu tách từ tiếng Nhật không chắc); `gameOrderErrors`
+    (QĐ-2): 6 màn 6 trò, màn đầu vùng sau khác màn cuối vùng trước (CS-Q5), tối đa một màn `write` ở màn 5–6 (CS-Q6), không
+    màn trùm (CS-Q7). Test: `validate-shape.test.ts` sửa ca "đúng 2 vùng", thêm ca 3+ vùng, từ mới lặp, câu dùng từ chưa dạy,
+    trùng trò trong vùng, trùng trò qua ranh giới vùng, 2 màn `write`, `write` ở màn 1–4, màn `boss`.
+  - [ ] 7.3 Sửa vùng MVP lặp trò, giữ mã màn (CS-Q8): `en-r2-l3` → `listen`, `en-r2-l4` → `star`; `it-r1-l5` → `star`;
+    `it-r2-l3` → `match`, `it-r2-l5` → `memory`, `it-r2-l6` → `rain` (từ lập trình); mê cung `it-m-03`…`it-m-06` để dành cho
+    vùng IT mới. Test: `content.test.ts` (qua `validateRegions` + `validateRegionShape` mới), `released.test.ts`, E2E bản đồ đảo.
+- [ ] 8. `build-tiers` (`tools/content-sources/src/buildTiers.ts`, lệnh `pnpm content-sources build-tiers <môn> <tầng>`) —
+  sau 7
+  - [ ] 8.1 Chọn và xếp từ của tầng: en từ CEFR-J A1 (theo `pos`, CS-18), gom theo nhóm chủ đề, mục không có nhóm để AI gắn
+    nhóm (D-5, CS-Q11); ja từ Waller N5 gom theo chủ đề (CS-Q12), viết kanji chỉ khi mọi chữ thuộc 79 kanji N5 (CS-Q13),
+    `reading` lấy từ cột kana của Waller (CS-Q16); it từ GDPT lớp 3–5 + từ MVP hợp trẻ em (CS-Q14); giữ id và nội dung từ đã
+    có; ≈ 20 từ mới / vùng, ≤ 5 từ / màn, 4 màn dạy (CS-Q10). Test với dữ liệu giả + `fixtures/`: gom nhóm, mục không nhóm,
+    quy tắc kanji, giữ từ có sẵn, số vùng.
+  - [ ] 8.2 Chọn trò cho từng màn (QĐ-2, `design.md` "Cách `build-tiers` chọn trò"): chỉ trò `gameAllowed` và có nội dung;
+    ja một màn Vẽ Kana mỗi vùng tới khi hết 92 chữ, it một màn mê cung mỗi vùng (CS-Q9); xoay vòng điểm bắt đầu; ghi vùng
+    `status: 'draft'`, id vùng nối tiếp; in danh sách thẻ / câu / mê cung cần soạn. Test: mỗi vùng sinh ra qua
+    `validateRegionShape`, ca đảo hết kana, ca thiếu mê cung, ca chạy lại không đổi vùng đã `reviewed`.
+- [x] 9. ~~File BY-SA `sources/*.json`~~ — **không làm ở đợt 2** (CS-Q16, 2026-12-02): `reading` lấy từ Waller (CC BY),
+  `hanViet` AI soạn + đối chiếu, JMdict chỉ đối chiếu. Làm khi app cần hiện dữ liệu chỉ nguồn BY-SA có.
+- [ ] 10. Câu Tatoeba (`tools/content-sources/src/examples.ts`): thêm Tatoeba tiếng Anh (`eng_sentences_detailed` hoặc bản
+  xuất theo id cần dùng — kiểm ổ trống trước, cache hiện ≈ 27 MB) vào `src/sources.ts`; chọn câu ví dụ qua bộ lọc (en ≤ 8 từ,
+  ja ≤ 15 ký tự, chỉ chứa từ của tầng đầu, có bản dịch Việt trực tiếp hoặc qua tiếng Anh — CS-Q15); ghi `examples/<môn>.json`
+  + `exampleSource`; sinh `credits.json`. Câu Xếp Câu không lấy từ Tatoeba. Test: bộ lọc độ dài / từ của tầng, giấy phép
+  CC BY / CC0, `viFrom`, `credits.json` đủ mọi câu có `exampleSource` (test `packages/content`).
+- [ ] 11. Soạn tầng đầu (D-4) — sau 8, 10
+  - [ ] 11.1 `build-tiers` cho en A1, ja N5, it kids → vùng `draft`
+  - [ ] 11.2 AI soạn cả tầng: nhóm chủ đề cho mục chưa có (CS-Q11, CS-Q12), `meaningVi`, ví dụ (Tatoeba qua bộ lọc hoặc tự
+    viết), `explainVi`, emoji ≤ Unicode 12, `hanViet`, tên vùng vi + ngôn ngữ đích, ≈ 880 câu Xếp Câu, mê cung mới (CS-Q9) —
+    viết cho trẻ nghe (`docs/content-authoring.md` mục 3)
+  - [ ] 11.3 `pnpm content-check` + `pnpm --filter @study/content test` xanh → báo cáo `docs/content-review/<ngày>.md`
+  - [ ] 11.4 Chủ sản phẩm duyệt một lần (D-3) → sửa theo duyệt → vùng được duyệt đổi `status: 'reviewed'`, nối mã màn vào cuối
+    `released-level-ids.json`. Test: `released.test.ts`, `content.test.ts`, E2E bản đồ với dữ liệu thật.
+- [ ] 12. App — sau 7, song song với 8–11
+  - [ ] 12.1 `playLevel` (`apps/game/src/App.vue:195-199`) không mở màn thuộc vùng `draft`; unit test
+  - [ ] 12.2 Màn "Nguồn dữ liệu" riêng, route `/credits`, mở từ nút trong Cài đặt (CS-Q17): đọc `credits.json` (nguồn có dữ
+    liệu trong app + giấy phép, ghi công Tatoeba có ô tìm), chuyển ghi công KanjiVG vào, link qua cổng phụ huynh; unit test +
+    E2E offline (khổ điện thoại + máy tính)
+  - [ ] 12.3 Xem ảnh chụp E2E bản đồ với dữ liệu tầng đầu thật (≈ 34–54 vùng), giữ giao diện hiện có; thấy vấn đề thì hỏi lại
+    chủ sản phẩm (CS-Q22)
+- [ ] 13. Âm thanh tầng đầu — sau 11 (vùng đã duyệt) và PR #11
+  - [ ] 13.1 `tools/tts/voices.json`: `en-kokoro-emma` (UK) đứng đầu tiếng Anh, chỉ tạo giọng này cho tiếng Anh ở tầng đầu
+    (CS-Q21, chốt luôn Q-17); test `pickBundledVoices` (`apps/game/src/audio/bundle.test.ts`) đóng gói đúng giọng UK
+  - [ ] 13.2 `pnpm speech-list` + `tools/tts` tạo ≈ 13.000 đoạn (kiểm ổ trống, ≈ 5 GB cho bộ đọc); đo dung lượng thật theo
+    giọng, ghi vào `docs/audio.md` và `design.md`. Test: `python -m unittest`, `bundle.test.ts` xanh với manifest thật.
+  - [ ] 13.3 Viết spec Play Asset Delivery `install-time` (trong `mvp-android` hoặc spec mới; giữ AAC 48 kbps, không nâng
+    ngưỡng) trước khi phát hành tầng đầu trên Android (CS-Q19); build AAB, `pnpm --filter @study/game app:size <aab>`
+  - [ ] 13.4 Web: `warmAudioCache` tải hết âm thanh tầng đầu, gọi `navigator.storage.persist()` ngay lần tải đầu (CS-Q20);
+    test `offlineCache` + E2E offline
+- [ ] 14. Tài liệu + DoD: `docs/content-authoring.md` mục 6, 10 (khuôn theo tầng, quy tắc khác trò, `build-tiers`, câu
+  Tatoeba, `reading` lấy từ Waller), `AGENTS.md` mục 4 (lệnh `build-tiers`), `docs/audio.md`, `docs/mobile-app.md` mục 9
+  (PAD), kịch bản mục 3, 7 (tầng) và 10.3 / 12 (Q-17 chốt theo CS-Q21), `docs/feature-checklist.md`, `docs/ai/`; DoD bằng skill
+  `dod-report` (`docs/dod/content-sources-wave2_<ngày>.md`)
 
 ## Đợt 3 trở đi — Mỗi đợt một tầng mỗi đảo (A2/N4/phổ thông, B1/N3/nhập môn, B2/chuyên nghiệp)
 
-- [ ] 15. Lặp việc 8, 10, 11, 13 cho tầng tiếp theo
+- [ ] 15. Lặp việc 8, 10, 11, 13 cho tầng tiếp theo (thêm tầng vào `TIERS`)
 - [ ] 16. (Khi có tầng thứ hai) âm thanh web theo tầng: manifest theo tầng, tải khi mở tầng, `navigator.storage.persist()`;
-  test `offlineCache` + E2E
+  tách chunk chữ theo tầng (Yêu cầu 6.3, CS-Q18); test `offlineCache` + E2E
 - [ ] 17. (Spec `mvp-android`) asset pack Play Asset Delivery theo tầng
 - [ ] 18. Mỗi bản phát hành: `pnpm content-sources fetch` làm mới JMdict / KANJIDIC2, chạy lại `content-check` (EDRDG)

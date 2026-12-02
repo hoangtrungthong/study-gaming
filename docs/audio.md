@@ -23,7 +23,7 @@ Loại đoạn:
 |---|---|---|
 | Tiếng Việt | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) (Apache-2.0) | Chạy CPU bằng ONNX, mô hình ~0,3–1 GB |
 | Tiếng Nhật | [VOICEVOX](https://voicevox.hiroshiba.jp/) | Máy chủ đọc cổng 50021; ghi công bắt buộc — [voicevox-voices.md](voicevox-voices.md) |
-| Tiếng Anh | VieNeu-TTS hoặc [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Chờ nghe so sánh (Q-17 trong kịch bản). Kokoro cần PyTorch |
+| Tiếng Anh | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) giọng UK `bf_emma` | Đã chốt Q-17 (2026-12-02). Kokoro cần PyTorch |
 
 Người chơi chọn giọng trong Cài đặt; mỗi ngôn ngữ 2–3 giọng, nhân vật giữ giọng cố định (kịch bản mục 10.3).
 
