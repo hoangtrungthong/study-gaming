@@ -316,7 +316,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 | Nơi chạy | App điện thoại + trình duyệt trên điện thoại và máy tính |
 | Engine | **Phương án B:** Vue 3 + Phaser cho màn chơi, đóng gói app bằng Capacitor, bản web là PWA |
 | Không có mạng | **Phải chơi được hoàn toàn khi không có mạng** |
-| Giọng đọc | **Giọng máy, tạo sẵn file âm thanh.** Tiếng Việt: [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS). Tiếng Nhật: [VOICEVOX](https://voicevox.hiroshiba.jp/). Tiếng Anh: chờ chốt (Q-17). Chi tiết ở 10.3 |
+| Giọng đọc | **Giọng máy, tạo sẵn file âm thanh.** Tiếng Việt: [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS). Tiếng Nhật: [VOICEVOX](https://voicevox.hiroshiba.jp/). Tiếng Anh: Kokoro-82M giọng UK `bf_emma` (Q-17, chốt 2026-12-02). Chi tiết ở 10.3 |
 | Gói bỏ quảng cáo | **Có bán từ giai đoạn 1 (MVP)**, mua một lần. App: Google Play / App Store. Web: chuyển khoản ngân hàng. Chi tiết ở 10.5 |
 | Chọn giọng | Chỉ giọng miễn phí; **người dùng được chọn giọng** (10.3) |
 | Gõ tiếng Nhật | **Chấp nhận cả hai:** bộ gõ tiếng Nhật của máy và gõ romaji tự đổi sang かな |
@@ -340,7 +340,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 |---|---|---|
 | Giải thích tiếng Việt (kể cả từ tiếng Anh/IT xen trong câu tiếng Việt, ví dụ "`Loop` là vòng lặp") | VieNeu-TTS | Đã chốt |
 | Từ, câu, hội thoại tiếng Nhật | VOICEVOX | Đã chốt |
-| Từ, câu, hội thoại **tiếng Anh dùng để học** | VieNeu-TTS **hoặc** một bộ đọc giọng bản xứ | Chờ chốt (Q-17, xem đánh giá bên dưới). Giọng Anh (UK, mặc định) / Mỹ (US) chọn trong Cài đặt — spec `english-accent` |
+| Từ, câu, hội thoại **tiếng Anh dùng để học** | VieNeu-TTS **hoặc** một bộ đọc giọng bản xứ | Đã chốt 2026-12-02 (Q-17): Kokoro-82M giọng UK `bf_emma`; đánh giá bên dưới giữ để tham khảo. Giọng Anh (UK, mặc định) / Mỹ (US) chọn trong Cài đặt — spec `english-accent` |
 
 #### Đánh giá: dùng VieNeu-TTS cho tiếng Anh có ổn không?
 
@@ -554,7 +554,7 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Quảng cáo: bật/tắt (Q-11) | Hai tầng: biến môi trường lúc build + file cấu hình từ xa |
 | Quảng cáo: vị trí (Q-12) | Mầm không có; Chồi chỉ có thưởng; Cây có thưởng + toàn màn hình ở màn tổng kết + banner bản đồ |
 | Gói bỏ quảng cáo (Q-16) | Có bán, làm từ giai đoạn 1 (MVP) |
-| Giọng tiếng Anh (Q-17) | Nghe so sánh VieNeu v3 Turbo và Kokoro-82M ở giai đoạn 0 rồi chốt |
+| Giọng tiếng Anh (Q-17) | Nghe so sánh VieNeu v3 Turbo và Kokoro-82M ở giai đoạn 0 rồi chốt. **Đã chốt 2026-12-02:** giọng UK Kokoro `bf_emma` (dòng "Giọng tiếng Anh (Q-17…)" bên dưới) |
 | Giọng VOICEVOX (Q-18) | Chỉ giọng miễn phí; người dùng được chọn giọng |
 | Mua trên web (Q-19) | Có, thanh toán bằng chuyển khoản ngân hàng |
 | Đăng nhập (Q-3, sửa 2026-11-18) | MVP: Google + email OTP. Số điện thoại làm sau MVP |
@@ -591,6 +591,10 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Quảng cáo, chốt thêm (spec `mvp-ads` CK-1..CK-5, 2026-12-01) | Lời mời "+3 Đèn Pin" ở màn tổng kết khi kho còn ≤ 1 (CK-1); giữ chọn nhóm tuổi, không hỏi năm sinh (CK-2); banner bản đồ đã hiện thì giữ khi Tomo đọc (CK-3); tạo hồ sơ chọn Cây qua cổng phụ huynh (CK-4); không cá nhân hoá cho mọi nhóm, kể cả Cây (CK-5) |
 | App Android (spec `mvp-android`, CC-1..CC-20, 2026-11-18) | Mã app `com.trungthong.tomo`, Capacitor 8, minSdk 24 / target 36, khoá dọc trên điện thoại, app mang sẵn âm thanh giọng mặc định (Play Asset Delivery khi AAB > 150 MB), Play App Signing + upload key, CI build AAB, tải lên tay, internal testing; tiến độ trên máy lưu bằng SQLite (`@capacitor-community/sqlite`) |
 | Nút Back và link ra ngoài (mvp-android CC-21, CC-22, 2026-12-01) | Màn hồ sơ / cảnh mở đầu: Back làm như nút quay lại của màn, không có nút thì thoát app; link ra ngoài app (Cài đặt) chỉ mở sau cổng phụ huynh |
+| Mỗi màn một trò khác (chủ sản phẩm, 2026-12-01) | "Để tạo hứng thú thì mỗi bài học nên là một màn game khác nhau để tránh nhàm chán": 6 màn trong một vùng là 6 trò khác nhau, màn đầu vùng sau khác trò màn cuối vùng trước (content-sources CS-Q5); lượt ôn xoay trò (review-srs SR-Q5) |
+| Ôn tập lặp lại ngắt quãng (spec `review-srs` SR-Q1..SR-Q13, 2026-12-01) | Bậc 1 → 3 → 7 → 14 → 30 ngày, sai về 1 ngày, không thêm thư viện; ôn trong nhiệm vụ hôm nay + nút "Ôn" trên bản đồ đảo; mỗi phần Mầm 5 / Chồi 8 / Cây 8 thẻ, trần ngày 10 / 24 / 40; phần "nhận ra" rồi "nhớ lại", trò xoay theo tổng số lượt ôn; đơn vị là từ; mọi lượt chơi cập nhật lịch; không sao màn, có tính chuỗi; Mầm ôn 1 phần; cả lượt ôn là một màn với quảng cáo; số liệu cho phụ huynh chỉ là hàm; Tomo nhắc trong app, không thông báo đẩy |
+| Nội dung tầng đầu (spec `content-sources` đợt 2, CS-Q5..CS-Q22, 2026-12-02) | Khoảng 20 từ mỗi vùng (4 màn dạy + 2 màn ôn), Viết Lại Từ tối đa 1 màn / vùng; chưa có màn trùm; vùng MVP lặp trò được đổi trò, giữ mã màn và sao; Vẽ Kana / mê cung IT mỗi vùng một màn; AI gắn nhóm chủ đề CEFR-J; tiếng Nhật gom theo chủ đề, kanji chỉ khi thuộc 79 kanji N5; IT trẻ em theo GDPT lớp 3–5; câu ví dụ Tatoeba có lọc; không file BY-SA ở đợt 2; màn "Nguồn dữ liệu" riêng mở từ Cài đặt; chưa tải dữ liệu theo tầng; Play Asset Delivery `install-time` trước khi phát hành Android; web thêm `navigator.storage.persist()`; bản đồ giữ danh sách cuộn |
+| Giọng tiếng Anh (Q-17, qua content-sources CS-Q21, 2026-12-02) | Tạo và đóng gói giọng UK Kokoro `bf_emma` (`en-kokoro-emma`), đứng đầu danh sách giọng tiếng Anh; người chơi đổi sang US được (english-accent) |
 
 ### 12.2. Còn chờ trả lời
 
