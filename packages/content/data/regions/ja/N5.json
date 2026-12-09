@@ -306,6 +306,2349 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ja-r5",
+      "subject": "ja",
+      "order": 5,
+      "titleVi": "Cầu Vồng Sắc Màu",
+      "titleTarget": "いろの くに",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r5-l1",
+          "game": "match",
+          "items": ["ja-ao", "ja-aoi", "ja-aka", "ja-akai", "ja-asoko", "ja-yasai"],
+          "newWords": ["ja-ao", "ja-aoi", "ja-aka", "ja-akai", "ja-asoko"]
+        },
+        {
+          "id": "ja-r5-l2",
+          "game": "kana",
+          "kana": ["た", "ち", "つ", "て", "と"]
+        },
+        {
+          "id": "ja-r5-l3",
+          "game": "listen",
+          "items": ["ja-ano", "ja-are", "ja-ikutsu", "ja-iro", "ja-okusan", "ja-asoko", "ja-akai", "ja-aka"],
+          "newWords": ["ja-ano", "ja-are", "ja-ikutsu", "ja-iro", "ja-okusan"]
+        },
+        {
+          "id": "ja-r5-l4",
+          "game": "memory",
+          "items": ["ja-katei", "ja-kiiro", "ja-kiiroi", "ja-kyoudai", "ja-kuro", "ja-okusan", "ja-iro", "ja-ikutsu"],
+          "newWords": ["ja-katei", "ja-kiiro", "ja-kiiroi", "ja-kyoudai", "ja-kuro"]
+        },
+        {
+          "id": "ja-r5-l5",
+          "game": "star",
+          "items": [
+            "ja-kuroi",
+            "ja-shiro",
+            "ja-shiroi",
+            "ja-chairo",
+            "ja-midori",
+            "ja-kuro",
+            "ja-kyoudai",
+            "ja-kiiroi",
+            "ja-kiiro",
+            "ja-katei"
+          ],
+          "newWords": ["ja-kuroi", "ja-shiro", "ja-shiroi", "ja-chairo", "ja-midori"]
+        },
+        {
+          "id": "ja-r5-l6",
+          "game": "write",
+          "items": ["ja-ao", "ja-aka", "ja-ano", "ja-ikutsu", "ja-katei", "ja-kiiroi", "ja-kuroi", "ja-shiroi"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r6",
+      "subject": "ja",
+      "order": 6,
+      "titleVi": "Bạn Và Tôi",
+      "titleTarget": "あなたと わたし",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r6-l1",
+          "game": "listen",
+          "items": ["ja-anata", "ja-itsu", "ja-umareru", "ja-otona", "ja-kata", "ja-midori", "ja-chairo", "ja-shiroi"],
+          "newWords": ["ja-anata", "ja-itsu", "ja-umareru", "ja-otona", "ja-kata"]
+        },
+        {
+          "id": "ja-r6-l2",
+          "game": "kana",
+          "kana": ["な", "に", "ぬ", "ね", "の"]
+        },
+        {
+          "id": "ja-r6-l3",
+          "game": "memory",
+          "items": ["ja-genki", "ja-koko", "ja-kono", "ja-kore", "ja-jibun", "ja-kata", "ja-otona", "ja-umareru"],
+          "newWords": ["ja-genki", "ja-koko", "ja-kono", "ja-kore", "ja-jibun"]
+        },
+        {
+          "id": "ja-r6-l4",
+          "game": "star",
+          "items": [
+            "ja-se",
+            "ja-tanjoubi",
+            "ja-namae",
+            "ja-hatachi",
+            "ja-hitori",
+            "ja-jibun",
+            "ja-kore",
+            "ja-kono",
+            "ja-koko",
+            "ja-genki"
+          ],
+          "newWords": ["ja-se", "ja-tanjoubi", "ja-namae", "ja-hatachi", "ja-hitori"]
+        },
+        {
+          "id": "ja-r6-l5",
+          "game": "rain",
+          "items": [
+            "ja-futari",
+            "ja-minasan",
+            "ja-minna",
+            "ja-wakai",
+            "ja-watakushi",
+            "ja-hitori",
+            "ja-hatachi",
+            "ja-namae",
+            "ja-tanjoubi",
+            "ja-se"
+          ],
+          "newWords": ["ja-futari", "ja-minasan", "ja-minna", "ja-wakai", "ja-watakushi"]
+        },
+        {
+          "id": "ja-r6-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-akai-ringo",
+            "ja-s-shiroi-usagi",
+            "ja-s-ano-inu-kuroi",
+            "ja-s-kore-kiiroi-banana",
+            "ja-s-anata-tanjoubi",
+            "ja-s-anata-namae",
+            "ja-s-otona-kodomo",
+            "ja-s-anata-ikutsu",
+            "ja-s-kyoudai-genki",
+            "ja-s-kono-pen-aoi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r7",
+      "subject": "ja",
+      "order": 7,
+      "titleVi": "Bữa Ăn Ngon",
+      "titleTarget": "ごはんの じかん",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r7-l1",
+          "game": "memory",
+          "items": [
+            "ja-amai",
+            "ja-oishii",
+            "ja-karai",
+            "ja-karee",
+            "ja-gyuuniku",
+            "ja-watakushi",
+            "ja-wakai",
+            "ja-minna"
+          ],
+          "newWords": ["ja-amai", "ja-oishii", "ja-karai", "ja-karee", "ja-gyuuniku"]
+        },
+        {
+          "id": "ja-r7-l2",
+          "game": "kana",
+          "kana": ["は", "ひ", "ふ", "へ", "ほ"]
+        },
+        {
+          "id": "ja-r7-l3",
+          "game": "star",
+          "items": [
+            "ja-koppu",
+            "ja-shouyu",
+            "ja-supuun",
+            "ja-soko",
+            "ja-sono",
+            "ja-gyuuniku",
+            "ja-karee",
+            "ja-karai",
+            "ja-oishii",
+            "ja-amai"
+          ],
+          "newWords": ["ja-koppu", "ja-shouyu", "ja-supuun", "ja-soko", "ja-sono"]
+        },
+        {
+          "id": "ja-r7-l4",
+          "game": "rain",
+          "items": [
+            "ja-sore",
+            "ja-dare",
+            "ja-tsumetai",
+            "ja-naifu",
+            "ja-nurui",
+            "ja-sono",
+            "ja-soko",
+            "ja-supuun",
+            "ja-shouyu",
+            "ja-koppu"
+          ],
+          "newWords": ["ja-sore", "ja-dare", "ja-tsumetai", "ja-naifu", "ja-nurui"]
+        },
+        {
+          "id": "ja-r7-l5",
+          "game": "match",
+          "items": ["ja-nomu", "ja-bataa", "ja-bangohan", "ja-hirugohan", "ja-watashi", "ja-nurui"],
+          "newWords": ["ja-nomu", "ja-bataa", "ja-bangohan", "ja-hirugohan", "ja-watashi"]
+        },
+        {
+          "id": "ja-r7-l6",
+          "game": "write",
+          "items": ["ja-amai", "ja-karai", "ja-koppu", "ja-supuun", "ja-sore", "ja-tsumetai", "ja-nomu", "ja-bangohan"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r8",
+      "subject": "ja",
+      "order": 8,
+      "titleVi": "Góc Nhà Xinh",
+      "titleTarget": "へやの すみ",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r8-l1",
+          "game": "star",
+          "items": [
+            "ja-isu",
+            "ja-kagi",
+            "ja-kabin",
+            "ja-kami",
+            "ja-karendaa",
+            "ja-watashi",
+            "ja-hirugohan",
+            "ja-bangohan",
+            "ja-bataa",
+            "ja-nomu"
+          ],
+          "newWords": ["ja-isu", "ja-kagi", "ja-kabin", "ja-kami", "ja-karendaa"]
+        },
+        {
+          "id": "ja-r8-l2",
+          "game": "kana",
+          "kana": ["ま", "み", "む", "め", "も"]
+        },
+        {
+          "id": "ja-r8-l3",
+          "game": "rain",
+          "items": [
+            "ja-shashin",
+            "ja-sutoobu",
+            "ja-tsukue",
+            "ja-teepu",
+            "ja-teeburu",
+            "ja-karendaa",
+            "ja-kami",
+            "ja-kabin",
+            "ja-kagi",
+            "ja-isu"
+          ],
+          "newWords": ["ja-shashin", "ja-sutoobu", "ja-tsukue", "ja-teepu", "ja-teeburu"]
+        },
+        {
+          "id": "ja-r8-l4",
+          "game": "match",
+          "items": ["ja-teepurekoodaa", "ja-doko", "ja-dono", "ja-dore", "ja-nan", "ja-teeburu"],
+          "newWords": ["ja-teepurekoodaa", "ja-doko", "ja-dono", "ja-dore", "ja-nan"]
+        },
+        {
+          "id": "ja-r8-l5",
+          "game": "listen",
+          "items": ["ja-fuooku", "ja-butaniku", "ja-mazui", "ja-yuuhan", "ja-ryouri", "ja-nan", "ja-dore", "ja-dono"],
+          "newWords": ["ja-fuooku", "ja-butaniku", "ja-mazui", "ja-yuuhan", "ja-ryouri"]
+        },
+        {
+          "id": "ja-r8-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-kono-karee-karai",
+            "ja-s-supuun-karee",
+            "ja-s-koppu-mizu",
+            "ja-s-kagi-doko",
+            "ja-s-sore-nan",
+            "ja-s-yuuhan-butaniku",
+            "ja-s-dore-isu",
+            "ja-s-ocha-nurui",
+            "ja-s-tsumetai-gyuunyuu",
+            "ja-s-sono-kabin-shiroi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r9",
+      "subject": "ja",
+      "order": 9,
+      "titleVi": "Mái Nhà Thân Yêu",
+      "titleTarget": "わたしの いえ",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r9-l1",
+          "game": "rain",
+          "items": [
+            "ja-apaato",
+            "ja-ie",
+            "ja-ike",
+            "ja-denki",
+            "ja-denwa",
+            "ja-ryouri",
+            "ja-yuuhan",
+            "ja-mazui",
+            "ja-butaniku",
+            "ja-fuooku"
+          ],
+          "newWords": ["ja-apaato", "ja-ie", "ja-ike", "ja-denki", "ja-denwa"]
+        },
+        {
+          "id": "ja-r9-l2",
+          "game": "kana",
+          "kana": ["や", "ゆ", "よ", "ら", "り"]
+        },
+        {
+          "id": "ja-r9-l3",
+          "game": "match",
+          "items": ["ja-to", "ja-doa", "ja-tokei", "ja-hako", "ja-fyirumu", "ja-denwa"],
+          "newWords": ["ja-to", "ja-doa", "ja-tokei", "ja-hako", "ja-fyirumu"]
+        },
+        {
+          "id": "ja-r9-l4",
+          "game": "listen",
+          "items": ["ja-beddo", "ja-heya", "ja-hondana", "ja-matchi", "ja-mado", "ja-fyirumu", "ja-hako", "ja-tokei"],
+          "newWords": ["ja-beddo", "ja-heya", "ja-hondana", "ja-matchi", "ja-mado"]
+        },
+        {
+          "id": "ja-r9-l5",
+          "game": "memory",
+          "items": [
+            "ja-mono",
+            "ja-rajio",
+            "ja-rajikase",
+            "ja-reizouko",
+            "ja-rekoodo",
+            "ja-mado",
+            "ja-matchi",
+            "ja-hondana"
+          ],
+          "newWords": ["ja-mono", "ja-rajio", "ja-rajikase", "ja-reizouko", "ja-rekoodo"]
+        },
+        {
+          "id": "ja-r9-l6",
+          "game": "write",
+          "items": ["ja-apaato", "ja-ike", "ja-to", "ja-tokei", "ja-beddo", "ja-hondana", "ja-mono", "ja-rajikase"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r10",
+      "subject": "ja",
+      "order": 10,
+      "titleVi": "Góc Nhà Thân Quen",
+      "titleTarget": "いえの なか",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r10-l1",
+          "game": "match",
+          "items": ["ja-abiru", "ja-arau", "ja-isogashii", "ja-erebeetaa", "ja-okiru", "ja-rekoodo"],
+          "newWords": ["ja-abiru", "ja-arau", "ja-isogashii", "ja-erebeetaa", "ja-okiru"]
+        },
+        {
+          "id": "ja-r10-l2",
+          "game": "kana",
+          "kana": ["る", "れ", "ろ", "わ", "を"]
+        },
+        {
+          "id": "ja-r10-l3",
+          "game": "listen",
+          "items": [
+            "ja-otearai",
+            "ja-ofuro",
+            "ja-kaidan",
+            "ja-genkan",
+            "ja-sanposuru",
+            "ja-okiru",
+            "ja-erebeetaa",
+            "ja-isogashii"
+          ],
+          "newWords": ["ja-otearai", "ja-ofuro", "ja-kaidan", "ja-genkan", "ja-sanposuru"]
+        },
+        {
+          "id": "ja-r10-l4",
+          "game": "memory",
+          "items": [
+            "ja-shawaa",
+            "ja-sekken",
+            "ja-sentaku",
+            "ja-soujisuru",
+            "ja-daidokoro",
+            "ja-sanposuru",
+            "ja-genkan",
+            "ja-kaidan"
+          ],
+          "newWords": ["ja-shawaa", "ja-sekken", "ja-sentaku", "ja-soujisuru", "ja-daidokoro"]
+        },
+        {
+          "id": "ja-r10-l5",
+          "game": "star",
+          "items": [
+            "ja-tsukareru",
+            "ja-toire",
+            "ja-niwa",
+            "ja-mon",
+            "ja-rouka",
+            "ja-daidokoro",
+            "ja-soujisuru",
+            "ja-sentaku",
+            "ja-sekken",
+            "ja-shawaa"
+          ],
+          "newWords": ["ja-tsukareru", "ja-toire", "ja-niwa", "ja-mon", "ja-rouka"]
+        },
+        {
+          "id": "ja-r10-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-shawaa-abimasu",
+            "ja-s-sekken-araimasu",
+            "ja-s-okaasan-isogashii",
+            "ja-s-niwa-sanpo",
+            "ja-s-heya-souji",
+            "ja-s-daidokoro-gohan",
+            "ja-s-ani-tsukaremashita",
+            "ja-s-toire-doko",
+            "ja-s-koko-genkan",
+            "ja-s-otousan-okimashita"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r11",
+      "subject": "ja",
+      "order": 11,
+      "titleVi": "Tủ Áo Xinh Xắn",
+      "titleTarget": "ようふくの へや",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r11-l1",
+          "game": "listen",
+          "items": ["ja-uwagi", "ja-kaban", "ja-kutsu", "ja-kutsushita", "ja-kooto", "ja-rouka", "ja-mon", "ja-niwa"],
+          "newWords": ["ja-uwagi", "ja-kaban", "ja-kutsu", "ja-kutsushita", "ja-kooto"]
+        },
+        {
+          "id": "ja-r11-l2",
+          "game": "kana",
+          "kana": ["ん", "カ", "キ", "ク", "ケ"]
+        },
+        {
+          "id": "ja-r11-l3",
+          "game": "memory",
+          "items": [
+            "ja-shatsu",
+            "ja-sukaato",
+            "ja-zubon",
+            "ja-surippa",
+            "ja-seetaa",
+            "ja-kooto",
+            "ja-kutsushita",
+            "ja-kutsu"
+          ],
+          "newWords": ["ja-shatsu", "ja-sukaato", "ja-zubon", "ja-surippa", "ja-seetaa"]
+        },
+        {
+          "id": "ja-r11-l4",
+          "game": "star",
+          "items": [
+            "ja-sebiro",
+            "ja-nugu",
+            "ja-nekutai",
+            "ja-neru",
+            "ja-haku",
+            "ja-seetaa",
+            "ja-surippa",
+            "ja-zubon",
+            "ja-sukaato",
+            "ja-shatsu"
+          ],
+          "newWords": ["ja-sebiro", "ja-nugu", "ja-nekutai", "ja-neru", "ja-haku"]
+        },
+        {
+          "id": "ja-r11-l5",
+          "game": "rain",
+          "items": [
+            "ja-hankachi",
+            "ja-hima",
+            "ja-migaku",
+            "ja-yasumi",
+            "ja-yasumu",
+            "ja-haku",
+            "ja-neru",
+            "ja-nekutai",
+            "ja-nugu",
+            "ja-sebiro"
+          ],
+          "newWords": ["ja-hankachi", "ja-hima", "ja-migaku", "ja-yasumi", "ja-yasumu"]
+        },
+        {
+          "id": "ja-r11-l6",
+          "game": "write",
+          "items": [
+            "ja-uwagi",
+            "ja-kutsu",
+            "ja-shatsu",
+            "ja-zubon",
+            "ja-sebiro",
+            "ja-nekutai",
+            "ja-hankachi",
+            "ja-migaku"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r12",
+      "subject": "ja",
+      "order": 12,
+      "titleVi": "Cơ Thể Khỏe Mạnh",
+      "titleTarget": "げんきな からだ",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r12-l1",
+          "game": "memory",
+          "items": ["ja-ashi", "ja-atama", "ja-isha", "ja-itai", "ja-onaka", "ja-yasumu", "ja-yasumi", "ja-migaku"],
+          "newWords": ["ja-ashi", "ja-atama", "ja-isha", "ja-itai", "ja-onaka"]
+        },
+        {
+          "id": "ja-r12-l2",
+          "game": "kana",
+          "kana": ["コ", "サ", "シ", "ス", "セ"]
+        },
+        {
+          "id": "ja-r12-l3",
+          "game": "star",
+          "items": [
+            "ja-karada",
+            "ja-kusuri",
+            "ja-kuchi",
+            "ja-koe",
+            "ja-joubu",
+            "ja-onaka",
+            "ja-itai",
+            "ja-isha",
+            "ja-atama",
+            "ja-ashi"
+          ],
+          "newWords": ["ja-karada", "ja-kusuri", "ja-kuchi", "ja-koe", "ja-joubu"]
+        },
+        {
+          "id": "ja-r12-l4",
+          "game": "rain",
+          "items": [
+            "ja-te",
+            "ja-ha",
+            "ja-byouin",
+            "ja-byouki",
+            "ja-boushi",
+            "ja-joubu",
+            "ja-koe",
+            "ja-kuchi",
+            "ja-kusuri",
+            "ja-karada"
+          ],
+          "newWords": ["ja-te", "ja-ha", "ja-byouin", "ja-byouki", "ja-boushi"]
+        },
+        {
+          "id": "ja-r12-l5",
+          "game": "match",
+          "items": ["ja-poketto", "ja-botan", "ja-megane", "ja-youfuku", "ja-waishatsu", "ja-boushi"],
+          "newWords": ["ja-poketto", "ja-botan", "ja-megane", "ja-youfuku", "ja-waishatsu"]
+        },
+        {
+          "id": "ja-r12-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-atama-itai",
+            "ja-s-ha-migakimasu",
+            "ja-s-genkan-kutsu-nugimasu",
+            "ja-s-kusuri-nomimasu",
+            "ja-s-kutsushita-hakimasu",
+            "ja-s-byouki-yasumimasu",
+            "ja-s-boushi-akai",
+            "ja-s-ani-isha",
+            "ja-s-kaban-joubu",
+            "ja-s-otousan-nekutai"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r13",
+      "subject": "ja",
+      "order": 13,
+      "titleVi": "Mưa Nắng Bốn Mùa",
+      "titleTarget": "はる なつ あき ふゆ",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r13-l1",
+          "game": "star",
+          "items": [
+            "ja-aki",
+            "ja-atatakai",
+            "ja-atsui",
+            "ja-ame",
+            "ja-kasa",
+            "ja-waishatsu",
+            "ja-youfuku",
+            "ja-megane",
+            "ja-botan",
+            "ja-poketto"
+          ],
+          "newWords": ["ja-aki", "ja-atatakai", "ja-atsui", "ja-ame", "ja-kasa"]
+        },
+        {
+          "id": "ja-r13-l2",
+          "game": "kana",
+          "kana": ["ソ", "タ", "チ", "ツ", "テ"]
+        },
+        {
+          "id": "ja-r13-l3",
+          "game": "rain",
+          "items": [
+            "ja-kaze",
+            "ja-kumori",
+            "ja-kumoru",
+            "ja-samui",
+            "ja-suzushii",
+            "ja-kasa",
+            "ja-ame",
+            "ja-atsui",
+            "ja-atatakai",
+            "ja-aki"
+          ],
+          "newWords": ["ja-kaze", "ja-kumori", "ja-kumoru", "ja-samui", "ja-suzushii"]
+        },
+        {
+          "id": "ja-r13-l4",
+          "game": "match",
+          "items": ["ja-sora", "ja-tenki", "ja-natsu", "ja-haru", "ja-hare", "ja-suzushii"],
+          "newWords": ["ja-sora", "ja-tenki", "ja-natsu", "ja-haru", "ja-hare"]
+        },
+        {
+          "id": "ja-r13-l5",
+          "game": "listen",
+          "items": ["ja-hareru", "ja-fuku", "ja-fuyu", "ja-mimi", "ja-me", "ja-hare", "ja-haru", "ja-natsu"],
+          "newWords": ["ja-hareru", "ja-fuku", "ja-fuyu", "ja-mimi", "ja-me"]
+        },
+        {
+          "id": "ja-r13-l6",
+          "game": "write",
+          "items": ["ja-aki", "ja-atsui", "ja-kaze", "ja-kumoru", "ja-sora", "ja-natsu", "ja-hareru", "ja-fuyu"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r14",
+      "subject": "ja",
+      "order": 14,
+      "titleVi": "Lớp Học Vui Vẻ",
+      "titleTarget": "たのしい がっこう",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r14-l1",
+          "game": "rain",
+          "items": [
+            "ja-imi",
+            "ja-enpitsu",
+            "ja-oshieru",
+            "ja-oboeru",
+            "ja-gakusei",
+            "ja-me",
+            "ja-mimi",
+            "ja-fuyu",
+            "ja-fuku",
+            "ja-hareru"
+          ],
+          "newWords": ["ja-imi", "ja-enpitsu", "ja-oshieru", "ja-oboeru", "ja-gakusei"]
+        },
+        {
+          "id": "ja-r14-l2",
+          "game": "kana",
+          "kana": ["ト", "ナ", "ニ", "ヌ", "ネ"]
+        },
+        {
+          "id": "ja-r14-l3",
+          "game": "match",
+          "items": ["ja-gakkou", "ja-kanji", "ja-kyoushitsu", "ja-kurasu", "ja-kotaeru", "ja-gakusei"],
+          "newWords": ["ja-gakkou", "ja-kanji", "ja-kyoushitsu", "ja-kurasu", "ja-kotaeru"]
+        },
+        {
+          "id": "ja-r14-l4",
+          "game": "listen",
+          "items": [
+            "ja-sakubun",
+            "ja-jisho",
+            "ja-shitsumon",
+            "ja-jibiki",
+            "ja-jugyou",
+            "ja-kotaeru",
+            "ja-kurasu",
+            "ja-kyoushitsu"
+          ],
+          "newWords": ["ja-sakubun", "ja-jisho", "ja-shitsumon", "ja-jibiki", "ja-jugyou"]
+        },
+        {
+          "id": "ja-r14-l5",
+          "game": "memory",
+          "items": [
+            "ja-shukudai",
+            "ja-shiru",
+            "ja-seito",
+            "ja-furu",
+            "ja-yuki",
+            "ja-jugyou",
+            "ja-jibiki",
+            "ja-shitsumon"
+          ],
+          "newWords": ["ja-shukudai", "ja-shiru", "ja-seito", "ja-furu", "ja-yuki"]
+        },
+        {
+          "id": "ja-r14-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-ame-furimasu",
+            "ja-s-fuyu-yuki",
+            "ja-s-sensei-oshiemasu",
+            "ja-s-kanji-oboemasu",
+            "ja-s-shitsumon-kotaemasu",
+            "ja-s-ani-gakusei",
+            "ja-s-gakkou-doko",
+            "ja-s-kaze-fukimasu",
+            "ja-s-kore-jisho",
+            "ja-s-namae-shirimasen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r15",
+      "subject": "ja",
+      "order": 15,
+      "titleVi": "Lớp Học Vui Vẻ",
+      "titleTarget": "たのしい べんきょう",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r15-l1",
+          "game": "match",
+          "items": ["ja-asobu", "ja-uta", "ja-utau", "ja-e", "ja-eiga", "ja-yuki"],
+          "newWords": ["ja-asobu", "ja-uta", "ja-utau", "ja-e", "ja-eiga"]
+        },
+        {
+          "id": "ja-r15-l2",
+          "game": "kana",
+          "kana": ["ノ", "ハ", "ヒ", "フ", "ヘ"]
+        },
+        {
+          "id": "ja-r15-l3",
+          "game": "listen",
+          "items": ["ja-oyogu", "ja-daigaku", "ja-tesuto", "ja-toshokan", "ja-narau", "ja-eiga", "ja-e", "ja-utau"],
+          "newWords": ["ja-oyogu", "ja-daigaku", "ja-tesuto", "ja-toshokan", "ja-narau"]
+        },
+        {
+          "id": "ja-r15-l4",
+          "game": "memory",
+          "items": [
+            "ja-bunshou",
+            "ja-peeji",
+            "ja-benkyousuru",
+            "ja-boorupen",
+            "ja-mannenhitsu",
+            "ja-narau",
+            "ja-toshokan",
+            "ja-tesuto"
+          ],
+          "newWords": ["ja-bunshou", "ja-peeji", "ja-benkyousuru", "ja-boorupen", "ja-mannenhitsu"]
+        },
+        {
+          "id": "ja-r15-l5",
+          "game": "star",
+          "items": [
+            "ja-mondai",
+            "ja-ryuugakusei",
+            "ja-renshuusuru",
+            "ja-wakaru",
+            "ja-wasureru",
+            "ja-mannenhitsu",
+            "ja-boorupen",
+            "ja-benkyousuru",
+            "ja-peeji",
+            "ja-bunshou"
+          ],
+          "newWords": ["ja-mondai", "ja-ryuugakusei", "ja-renshuusuru", "ja-wakaru", "ja-wasureru"]
+        },
+        {
+          "id": "ja-r15-l6",
+          "game": "write",
+          "items": [
+            "ja-asobu",
+            "ja-utau",
+            "ja-oyogu",
+            "ja-tesuto",
+            "ja-bunshou",
+            "ja-benkyousuru",
+            "ja-mondai",
+            "ja-renshuusuru"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r16",
+      "subject": "ja",
+      "order": 16,
+      "titleVi": "Mùa Hè Rộn Ràng",
+      "titleTarget": "なつの まち",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r16-l1",
+          "game": "listen",
+          "items": [
+            "ja-omawarisan",
+            "ja-ongaku",
+            "ja-kissaten",
+            "ja-kitte",
+            "ja-ginkou",
+            "ja-wasureru",
+            "ja-wakaru",
+            "ja-renshuusuru"
+          ],
+          "newWords": ["ja-omawarisan", "ja-ongaku", "ja-kissaten", "ja-kitte", "ja-ginkou"]
+        },
+        {
+          "id": "ja-r16-l2",
+          "game": "kana",
+          "kana": ["ホ", "マ", "ミ", "ム", "メ"]
+        },
+        {
+          "id": "ja-r16-l3",
+          "game": "memory",
+          "items": [
+            "ja-keikan",
+            "ja-kouban",
+            "ja-saku",
+            "ja-shokudou",
+            "ja-supootsu",
+            "ja-ginkou",
+            "ja-kitte",
+            "ja-kissaten"
+          ],
+          "newWords": ["ja-keikan", "ja-kouban", "ja-saku", "ja-shokudou", "ja-supootsu"]
+        },
+        {
+          "id": "ja-r16-l4",
+          "game": "star",
+          "items": [
+            "ja-doubutsu",
+            "ja-tobu",
+            "ja-naku",
+            "ja-natsuyasumi",
+            "ja-noboru",
+            "ja-supootsu",
+            "ja-shokudou",
+            "ja-saku",
+            "ja-kouban",
+            "ja-keikan"
+          ],
+          "newWords": ["ja-doubutsu", "ja-tobu", "ja-naku", "ja-natsuyasumi", "ja-noboru"]
+        },
+        {
+          "id": "ja-r16-l5",
+          "game": "rain",
+          "items": [
+            "ja-paateii",
+            "ja-hashiru",
+            "ja-hana",
+            "ja-puuru",
+            "ja-petto",
+            "ja-noboru",
+            "ja-natsuyasumi",
+            "ja-naku",
+            "ja-tobu",
+            "ja-doubutsu"
+          ],
+          "newWords": ["ja-paateii", "ja-hashiru", "ja-hana", "ja-puuru", "ja-petto"]
+        },
+        {
+          "id": "ja-r16-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-tori-tobimasu",
+            "ja-s-hana-sakimashita",
+            "ja-s-puuru-oyogimasu",
+            "ja-s-inu-hashirimasu",
+            "ja-s-yama-noborimasu",
+            "ja-s-petto-usagi",
+            "ja-s-uta-utaimasu",
+            "ja-s-toshokan-benkyou",
+            "ja-s-ginkou-asoko",
+            "ja-s-shukudai-wasuremashita"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r17",
+      "subject": "ja",
+      "order": 17,
+      "titleVi": "Phố Mua Sắm",
+      "titleTarget": "かいもの どおり",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r17-l1",
+          "game": "memory",
+          "items": ["ja-ikura", "ja-uru", "ja-okane", "ja-kaimono", "ja-petto", "ja-puuru", "ja-hana", "ja-hashiru"],
+          "newWords": ["ja-ikura", "ja-uru", "ja-okane", "ja-kaimono"]
+        },
+        {
+          "id": "ja-r17-l2",
+          "game": "kana",
+          "kana": ["モ", "ヤ", "ユ", "ヨ", "ラ"]
+        },
+        {
+          "id": "ja-r17-l3",
+          "game": "star",
+          "items": [
+            "ja-kau",
+            "ja-kiro",
+            "ja-guramu",
+            "ja-saifu",
+            "ja-takai",
+            "ja-kaimono",
+            "ja-okane",
+            "ja-uru",
+            "ja-ikura",
+            "ja-petto"
+          ],
+          "newWords": ["ja-kau", "ja-kiro", "ja-guramu", "ja-saifu", "ja-takai"]
+        },
+        {
+          "id": "ja-r17-l4",
+          "game": "rain",
+          "items": [
+            "ja-tegami",
+            "ja-depaato",
+            "ja-hagaki",
+            "ja-fuutou",
+            "ja-posuto",
+            "ja-takai",
+            "ja-saifu",
+            "ja-guramu",
+            "ja-kiro",
+            "ja-kau"
+          ],
+          "newWords": ["ja-tegami", "ja-depaato", "ja-hagaki", "ja-fuutou", "ja-posuto"]
+        },
+        {
+          "id": "ja-r17-l5",
+          "game": "match",
+          "items": ["ja-mise", "ja-meetoru", "ja-yaoya", "ja-yuubinkyoku", "ja-resutoran", "ja-posuto"],
+          "newWords": ["ja-mise", "ja-meetoru", "ja-yaoya", "ja-yuubinkyoku", "ja-resutoran"]
+        },
+        {
+          "id": "ja-r17-l6",
+          "game": "write",
+          "items": ["ja-ikura", "ja-okane", "ja-kau", "ja-saifu", "ja-tegami", "ja-hagaki", "ja-mise", "ja-yaoya"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r18",
+      "subject": "ja",
+      "order": 18,
+      "titleVi": "Dạo Quanh Thị Trấn",
+      "titleTarget": "まちの さんぽ",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r18-l1",
+          "game": "star",
+          "items": [
+            "ja-aruku",
+            "ja-umi",
+            "ja-eigakan",
+            "ja-eki",
+            "ja-resutoran",
+            "ja-yuubinkyoku",
+            "ja-yaoya",
+            "ja-meetoru",
+            "ja-mise",
+            "ja-posuto"
+          ],
+          "newWords": ["ja-aruku", "ja-umi", "ja-eigakan", "ja-eki"]
+        },
+        {
+          "id": "ja-r18-l2",
+          "game": "kana",
+          "kana": ["リ", "ル", "レ", "ロ", "ワ"]
+        },
+        {
+          "id": "ja-r18-l3",
+          "game": "rain",
+          "items": [
+            "ja-kado",
+            "ja-kawa",
+            "ja-kouen",
+            "ja-kousaten",
+            "ja-soba",
+            "ja-eki",
+            "ja-eigakan",
+            "ja-umi",
+            "ja-aruku",
+            "ja-resutoran"
+          ],
+          "newWords": ["ja-kado", "ja-kawa", "ja-kouen", "ja-kousaten", "ja-soba"]
+        },
+        {
+          "id": "ja-r18-l4",
+          "game": "match",
+          "items": ["ja-taishikan", "ja-tatemono", "ja-chikaku", "ja-tokoro", "ja-tonari", "ja-soba"],
+          "newWords": ["ja-taishikan", "ja-tatemono", "ja-chikaku", "ja-tokoro", "ja-tonari"]
+        },
+        {
+          "id": "ja-r18-l5",
+          "game": "listen",
+          "items": ["ja-hen", "ja-machi", "ja-michi", "ja-mura", "ja-yasui", "ja-tonari", "ja-tokoro", "ja-chikaku"],
+          "newWords": ["ja-hen", "ja-machi", "ja-michi", "ja-mura", "ja-yasui"]
+        },
+        {
+          "id": "ja-r18-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-kouen-arukimasu",
+            "ja-s-mise-yasui",
+            "ja-s-yaoya-yasai",
+            "ja-s-ginkou-tonari",
+            "ja-s-mura-koko",
+            "ja-s-umi-aoi",
+            "ja-s-kawa-soba",
+            "ja-s-eigakan-chikaku",
+            "ja-s-depaato-kutsu",
+            "ja-s-tatemono-takai"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r19",
+      "subject": "ja",
+      "order": 19,
+      "titleVi": "Chuyến Tàu Vui",
+      "titleTarget": "でんしゃの たび",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r19-l1",
+          "game": "rain",
+          "items": [
+            "ja-iku",
+            "ja-iriguchi",
+            "ja-oriru",
+            "ja-kaeru",
+            "ja-yasui",
+            "ja-mura",
+            "ja-michi",
+            "ja-machi",
+            "ja-hen",
+            "ja-tonari"
+          ],
+          "newWords": ["ja-iku", "ja-iriguchi", "ja-oriru", "ja-kaeru"]
+        },
+        {
+          "id": "ja-r19-l2",
+          "game": "kana",
+          "kana": ["ヲ", "ン"]
+        },
+        {
+          "id": "ja-r19-l3",
+          "game": "match",
+          "items": ["ja-kippu", "ja-kuru", "ja-kuruma", "ja-jitensha", "ja-jidousha", "ja-kaeru"],
+          "newWords": ["ja-kippu", "ja-kuru", "ja-kuruma", "ja-jitensha", "ja-jidousha"]
+        },
+        {
+          "id": "ja-r19-l4",
+          "game": "listen",
+          "items": [
+            "ja-chikai",
+            "ja-chikatetsu",
+            "ja-chizu",
+            "ja-tsuku",
+            "ja-dekakeru",
+            "ja-jidousha",
+            "ja-jitensha",
+            "ja-kuruma"
+          ],
+          "newWords": ["ja-chikai", "ja-chikatetsu", "ja-chizu", "ja-tsuku", "ja-dekakeru"]
+        },
+        {
+          "id": "ja-r19-l5",
+          "game": "memory",
+          "items": [
+            "ja-deguchi",
+            "ja-deru",
+            "ja-densha",
+            "ja-tooi",
+            "ja-tomaru",
+            "ja-dekakeru",
+            "ja-tsuku",
+            "ja-chizu"
+          ],
+          "newWords": ["ja-deguchi", "ja-deru", "ja-densha", "ja-tooi", "ja-tomaru"]
+        },
+        {
+          "id": "ja-r19-l6",
+          "game": "write",
+          "items": ["ja-iku", "ja-oriru", "ja-kippu", "ja-jitensha", "ja-chikai", "ja-chizu", "ja-deguchi", "ja-densha"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r20",
+      "subject": "ja",
+      "order": 20,
+      "titleVi": "Phố Đi Làm",
+      "titleTarget": "しごとの まち",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r20-l1",
+          "game": "match",
+          "items": ["ja-au", "ja-ageru", "ja-iu", "ja-kaisha", "ja-tomaru", "ja-tooi"],
+          "newWords": ["ja-au", "ja-ageru", "ja-iu", "ja-kaisha"]
+        },
+        {
+          "id": "ja-r20-l2",
+          "game": "listen",
+          "items": [
+            "ja-kopiisuru",
+            "ja-zasshi",
+            "ja-shigoto",
+            "ja-shinbun",
+            "ja-tsutomeru",
+            "ja-kaisha",
+            "ja-iu",
+            "ja-ageru"
+          ],
+          "newWords": ["ja-kopiisuru", "ja-zasshi", "ja-shigoto", "ja-shinbun", "ja-tsutomeru"]
+        },
+        {
+          "id": "ja-r20-l3",
+          "game": "memory",
+          "items": [
+            "ja-nimotsu",
+            "ja-nyuusu",
+            "ja-noru",
+            "ja-hairu",
+            "ja-hataraku",
+            "ja-tsutomeru",
+            "ja-shinbun",
+            "ja-shigoto"
+          ],
+          "newWords": ["ja-nimotsu", "ja-nyuusu", "ja-noru", "ja-hairu", "ja-hataraku"]
+        },
+        {
+          "id": "ja-r20-l4",
+          "game": "star",
+          "items": [
+            "ja-hikouki",
+            "ja-magaru",
+            "ja-massugu",
+            "ja-ryokou",
+            "ja-wataru",
+            "ja-hataraku",
+            "ja-hairu",
+            "ja-noru",
+            "ja-nyuusu",
+            "ja-nimotsu"
+          ],
+          "newWords": ["ja-hikouki", "ja-magaru", "ja-massugu", "ja-ryokou", "ja-wataru"]
+        },
+        {
+          "id": "ja-r20-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-tomodachi-aimasu",
+            "ja-s-otousan-kaisha",
+            "ja-s-hikouki-norimasu",
+            "ja-s-michi-watarimasu",
+            "ja-s-kado-magarimasu",
+            "ja-s-massugu-ikimasu",
+            "ja-s-okaasan-hatarakimasu",
+            "ja-s-heya-hairimasu",
+            "ja-s-sensei-hana-agemasu",
+            "ja-s-kazoku-ryokou"
+          ]
+        },
+        {
+          "id": "ja-r20-l6",
+          "game": "write",
+          "items": ["ja-au", "ja-iu", "ja-kopiisuru", "ja-shinbun", "ja-nimotsu", "ja-noru", "ja-hikouki", "ja-massugu"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r21",
+      "subject": "ja",
+      "order": 21,
+      "titleVi": "Sân Chơi Bạn Thân",
+      "titleTarget": "なかよし ひろば",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r21-l1",
+          "game": "listen",
+          "items": [
+            "ja-akarui",
+            "ja-atarashii",
+            "ja-abunai",
+            "ja-ii",
+            "ja-wataru",
+            "ja-ryokou",
+            "ja-massugu",
+            "ja-magaru"
+          ],
+          "newWords": ["ja-akarui", "ja-atarashii", "ja-abunai", "ja-ii"]
+        },
+        {
+          "id": "ja-r21-l2",
+          "game": "memory",
+          "items": ["ja-issho", "ja-iya", "ja-usui", "ja-urusai", "ja-kaesu", "ja-ii", "ja-abunai", "ja-atarashii"],
+          "newWords": ["ja-issho", "ja-iya", "ja-usui", "ja-urusai", "ja-kaesu"]
+        },
+        {
+          "id": "ja-r21-l3",
+          "game": "star",
+          "items": [
+            "ja-kasu",
+            "ja-kariru",
+            "ja-kekkon",
+            "ja-tanomu",
+            "ja-hanashi",
+            "ja-kaesu",
+            "ja-urusai",
+            "ja-usui",
+            "ja-iya",
+            "ja-issho"
+          ],
+          "newWords": ["ja-kasu", "ja-kariru", "ja-kekkon", "ja-tanomu", "ja-hanashi"]
+        },
+        {
+          "id": "ja-r21-l4",
+          "game": "rain",
+          "items": [
+            "ja-hanasu",
+            "ja-matsu",
+            "ja-miseru",
+            "ja-yobu",
+            "ja-watasu",
+            "ja-hanashi",
+            "ja-tanomu",
+            "ja-kekkon",
+            "ja-kariru",
+            "ja-kasu"
+          ],
+          "newWords": ["ja-hanasu", "ja-matsu", "ja-miseru", "ja-yobu", "ja-watasu"]
+        },
+        {
+          "id": "ja-r21-l5",
+          "game": "write",
+          "items": ["ja-akarui", "ja-abunai", "ja-issho", "ja-urusai", "ja-kasu", "ja-kekkon", "ja-hanasu", "ja-miseru"]
+        },
+        {
+          "id": "ja-r21-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-atarashii-kutsu",
+            "ja-s-issho-asobimasu",
+            "ja-s-hon-karimasu",
+            "ja-s-hon-kaeshimasu",
+            "ja-s-eki-machimasu",
+            "ja-s-shashin-misemasu",
+            "ja-s-sensei-hanashimasu",
+            "ja-s-heya-akarui",
+            "ja-s-michi-abunai",
+            "ja-s-ii-tenki"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r22",
+      "subject": "ja",
+      "order": 22,
+      "titleVi": "Rừng Muôn Vẻ",
+      "titleTarget": "いろいろな もり",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r22-l1",
+          "game": "memory",
+          "items": ["ja-ooi", "ja-ookii", "ja-ookina", "ja-osoi", "ja-watasu", "ja-yobu", "ja-miseru", "ja-matsu"],
+          "newWords": ["ja-ooi", "ja-ookii", "ja-ookina", "ja-osoi"]
+        },
+        {
+          "id": "ja-r22-l2",
+          "game": "star",
+          "items": [
+            "ja-onaji",
+            "ja-omoi",
+            "ja-omoshiroi",
+            "ja-karui",
+            "ja-kawaii",
+            "ja-osoi",
+            "ja-ookina",
+            "ja-ookii",
+            "ja-ooi",
+            "ja-watasu"
+          ],
+          "newWords": ["ja-onaji", "ja-omoi", "ja-omoshiroi", "ja-karui", "ja-kawaii"]
+        },
+        {
+          "id": "ja-r22-l3",
+          "game": "rain",
+          "items": [
+            "ja-kitanai",
+            "ja-kirai",
+            "ja-kirei",
+            "ja-kurai",
+            "ja-shizuka",
+            "ja-kawaii",
+            "ja-karui",
+            "ja-omoshiroi",
+            "ja-omoi",
+            "ja-onaji"
+          ],
+          "newWords": ["ja-kitanai", "ja-kirai", "ja-kirei", "ja-kurai", "ja-shizuka"]
+        },
+        {
+          "id": "ja-r22-l4",
+          "game": "match",
+          "items": ["ja-jouzu", "ja-suki", "ja-sukunai", "ja-semai", "ja-daijoubu", "ja-shizuka"],
+          "newWords": ["ja-jouzu", "ja-suki", "ja-sukunai", "ja-semai", "ja-daijoubu"]
+        },
+        {
+          "id": "ja-r22-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-ie-ookii",
+            "ja-s-ookina-kuruma",
+            "ja-s-nimotsu-omoi",
+            "ja-s-neko-kawaii",
+            "ja-s-hana-kirei",
+            "ja-s-toshokan-shizuka",
+            "ja-s-ane-uta-jouzu",
+            "ja-s-yasai-kirai",
+            "ja-s-eiga-omoshiroi",
+            "ja-s-heya-semai"
+          ]
+        },
+        {
+          "id": "ja-r22-l6",
+          "game": "write",
+          "items": ["ja-ooi", "ja-ookina", "ja-onaji", "ja-karui", "ja-kitanai", "ja-kirei", "ja-jouzu", "ja-sukunai"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r23",
+      "subject": "ja",
+      "order": 23,
+      "titleVi": "Thung Lũng Vui Vẻ",
+      "titleTarget": "たのしい たに",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r23-l1",
+          "game": "star",
+          "items": [
+            "ja-daisuki",
+            "ja-taisetsu",
+            "ja-tanoshii",
+            "ja-chiisai",
+            "ja-daijoubu",
+            "ja-semai",
+            "ja-sukunai",
+            "ja-suki",
+            "ja-jouzu",
+            "ja-shizuka"
+          ],
+          "newWords": ["ja-daisuki", "ja-taisetsu", "ja-tanoshii", "ja-chiisai"]
+        },
+        {
+          "id": "ja-r23-l2",
+          "game": "rain",
+          "items": [
+            "ja-chiisana",
+            "ja-chigau",
+            "ja-tsumaranai",
+            "ja-tsuyoi",
+            "ja-nagai",
+            "ja-chiisai",
+            "ja-tanoshii",
+            "ja-taisetsu",
+            "ja-daisuki",
+            "ja-daijoubu"
+          ],
+          "newWords": ["ja-chiisana", "ja-chigau", "ja-tsumaranai", "ja-tsuyoi", "ja-nagai"]
+        },
+        {
+          "id": "ja-r23-l3",
+          "game": "match",
+          "items": ["ja-nigiyaka", "ja-hayai", "ja-hikui", "ja-hiroi", "ja-futoi", "ja-nagai"],
+          "newWords": ["ja-nigiyaka", "ja-hayai", "ja-hikui", "ja-hiroi", "ja-futoi"]
+        },
+        {
+          "id": "ja-r23-l4",
+          "game": "listen",
+          "items": ["ja-furui", "ja-heta", "ja-benri", "ja-hoshii", "ja-hosoi", "ja-futoi", "ja-hiroi", "ja-hikui"],
+          "newWords": ["ja-furui", "ja-heta", "ja-benri", "ja-hoshii", "ja-hosoi"]
+        },
+        {
+          "id": "ja-r23-l5",
+          "game": "write",
+          "items": [
+            "ja-daisuki",
+            "ja-tanoshii",
+            "ja-chiisana",
+            "ja-tsuyoi",
+            "ja-nigiyaka",
+            "ja-hikui",
+            "ja-furui",
+            "ja-benri"
+          ]
+        },
+        {
+          "id": "ja-r23-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-gakkou-tanoshii",
+            "ja-s-inu-daisuki",
+            "ja-s-tori-chiisai",
+            "ja-s-chiisana-hana",
+            "ja-s-kawa-nagai",
+            "ja-s-machi-nigiyaka",
+            "ja-s-raion-tsuyoi",
+            "ja-s-kouen-hiroi",
+            "ja-s-kaban-hoshii",
+            "ja-s-jitensha-benri"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r24",
+      "subject": "ja",
+      "order": 24,
+      "titleVi": "Bến Cảng Thế Giới",
+      "titleTarget": "せかいの みなと",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r24-l1",
+          "game": "rain",
+          "items": [
+            "ja-aku",
+            "ja-akeru",
+            "ja-aru",
+            "ja-iru",
+            "ja-hosoi",
+            "ja-hoshii",
+            "ja-benri",
+            "ja-heta",
+            "ja-furui",
+            "ja-futoi"
+          ],
+          "newWords": ["ja-aku", "ja-akeru", "ja-aru", "ja-iru"]
+        },
+        {
+          "id": "ja-r24-l2",
+          "game": "match",
+          "items": ["ja-ireru", "ja-eigo", "ja-oku", "ja-gaikoku", "ja-gaikokujin", "ja-iru"],
+          "newWords": ["ja-ireru", "ja-eigo", "ja-oku", "ja-gaikoku", "ja-gaikokujin"]
+        },
+        {
+          "id": "ja-r24-l3",
+          "game": "listen",
+          "items": [
+            "ja-kuni",
+            "ja-kotoba",
+            "ja-marui",
+            "ja-mijikai",
+            "ja-muzukashii",
+            "ja-gaikokujin",
+            "ja-gaikoku",
+            "ja-oku"
+          ],
+          "newWords": ["ja-kuni", "ja-kotoba", "ja-marui", "ja-mijikai", "ja-muzukashii"]
+        },
+        {
+          "id": "ja-r24-l4",
+          "game": "memory",
+          "items": [
+            "ja-yasashii",
+            "ja-yuumei",
+            "ja-yowai",
+            "ja-rippa",
+            "ja-warui",
+            "ja-muzukashii",
+            "ja-mijikai",
+            "ja-marui"
+          ],
+          "newWords": ["ja-yasashii", "ja-yuumei", "ja-yowai", "ja-rippa", "ja-warui"]
+        },
+        {
+          "id": "ja-r24-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-mado-akemasu",
+            "ja-s-doa-akimasu",
+            "ja-s-niwa-inu-imasu",
+            "ja-s-heya-terebi-arimasu",
+            "ja-s-kaban-hon-iremasu",
+            "ja-s-eigo-benkyou",
+            "ja-s-sensei-gaikokujin",
+            "ja-s-gaikoku-ikimasu",
+            "ja-s-kanji-muzukashii",
+            "ja-s-ringo-marui"
+          ]
+        },
+        {
+          "id": "ja-r24-l6",
+          "game": "write",
+          "items": ["ja-aku", "ja-aru", "ja-ireru", "ja-gaikoku", "ja-kuni", "ja-marui", "ja-yasashii", "ja-yowai"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r25",
+      "subject": "ja",
+      "order": 25,
+      "titleVi": "Xưởng Thủ Công",
+      "titleTarget": "つくる へや",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r25-l1",
+          "game": "match",
+          "items": ["ja-osu", "ja-kakaru", "ja-kaku", "ja-kakeru", "ja-warui", "ja-rippa"],
+          "newWords": ["ja-osu", "ja-kakaru", "ja-kaku", "ja-kakeru"]
+        },
+        {
+          "id": "ja-r25-l2",
+          "game": "listen",
+          "items": ["ja-kieru", "ja-kiku", "ja-kiru", "ja-kesu", "ja-komaru", "ja-kakeru", "ja-kaku", "ja-kakaru"],
+          "newWords": ["ja-kieru", "ja-kiku", "ja-kiru", "ja-kesu", "ja-komaru"]
+        },
+        {
+          "id": "ja-r25-l3",
+          "game": "memory",
+          "items": ["ja-sasu", "ja-shimaru", "ja-shimeru", "ja-sumu", "ja-suru", "ja-komaru", "ja-kesu", "ja-kiru"],
+          "newWords": ["ja-sasu", "ja-shimaru", "ja-shimeru", "ja-sumu", "ja-suru"]
+        },
+        {
+          "id": "ja-r25-l4",
+          "game": "star",
+          "items": [
+            "ja-suwaru",
+            "ja-dasu",
+            "ja-tatsu",
+            "ja-tsukau",
+            "ja-tsukuru",
+            "ja-suru",
+            "ja-sumu",
+            "ja-shimeru",
+            "ja-shimaru",
+            "ja-sasu"
+          ],
+          "newWords": ["ja-suwaru", "ja-dasu", "ja-tatsu", "ja-tsukau", "ja-tsukuru"]
+        },
+        {
+          "id": "ja-r25-l5",
+          "game": "write",
+          "items": ["ja-osu", "ja-kaku", "ja-kieru", "ja-kesu", "ja-sasu", "ja-shimeru", "ja-suwaru", "ja-tatsu"]
+        },
+        {
+          "id": "ja-r25-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-botan-oshimasu",
+            "ja-s-tegami-kakimasu",
+            "ja-s-okaasan-denwa-kakemasu",
+            "ja-s-ongaku-kikimasu",
+            "ja-s-okaasan-pan-kirimasu",
+            "ja-s-denki-keshimasu",
+            "ja-s-mado-shimemasu",
+            "ja-s-isu-suwarimasu",
+            "ja-s-enpitsu-tsukaimasu",
+            "ja-s-otousan-keeki-tsukurimasu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r26",
+      "subject": "ja",
+      "order": 26,
+      "titleVi": "Lớp Học Lễ Phép",
+      "titleTarget": "ていねいな きょうしつ",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r26-l1",
+          "game": "listen",
+          "items": ["ja-amari", "ja-iie", "ja-ikaga", "ja-ichiban", "ja-tsukuru", "ja-tsukau", "ja-tatsu", "ja-dasu"],
+          "newWords": ["ja-amari", "ja-iie", "ja-ikaga", "ja-ichiban"]
+        },
+        {
+          "id": "ja-r26-l2",
+          "game": "memory",
+          "items": ["ja-iroiro", "ja-ee", "ja-kudasai", "ja-tsukeru", "ja-dekiru", "ja-ichiban", "ja-ikaga", "ja-iie"],
+          "newWords": ["ja-iroiro", "ja-ee", "ja-kudasai", "ja-tsukeru", "ja-dekiru"]
+        },
+        {
+          "id": "ja-r26-l3",
+          "game": "star",
+          "items": [
+            "ja-toru",
+            "ja-nakusu",
+            "ja-narabu",
+            "ja-naraberu",
+            "ja-naru",
+            "ja-dekiru",
+            "ja-tsukeru",
+            "ja-kudasai",
+            "ja-ee",
+            "ja-iroiro"
+          ],
+          "newWords": ["ja-toru", "ja-nakusu", "ja-narabu", "ja-naraberu", "ja-naru"]
+        },
+        {
+          "id": "ja-r26-l4",
+          "game": "rain",
+          "items": [
+            "ja-hiku",
+            "ja-miru",
+            "ja-motsu",
+            "ja-yaru",
+            "ja-yomu",
+            "ja-naru",
+            "ja-naraberu",
+            "ja-narabu",
+            "ja-nakusu",
+            "ja-toru"
+          ],
+          "newWords": ["ja-hiku", "ja-miru", "ja-motsu", "ja-yaru", "ja-yomu"]
+        },
+        {
+          "id": "ja-r26-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-ocha-ikaga",
+            "ja-s-ichigo-ichiban-suki",
+            "ja-s-terebi-tsukemasu",
+            "ja-s-kagi-nakushimashita",
+            "ja-s-osara-naraberu",
+            "ja-s-eiga-mimasu",
+            "ja-s-otousan-shinbun-yomimasu",
+            "ja-s-ani-sensei-narimashita",
+            "ja-s-iroiro-kudamono-kaimasu",
+            "ja-s-eigo-dekimasu"
+          ]
+        },
+        {
+          "id": "ja-r26-l6",
+          "game": "write",
+          "items": ["ja-amari", "ja-ikaga", "ja-iroiro", "ja-tsukeru", "ja-toru", "ja-narabu", "ja-hiku", "ja-motsu"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r27",
+      "subject": "ja",
+      "order": 27,
+      "titleVi": "Con Đường Câu Chữ",
+      "titleTarget": "ことばの みち",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r27-l1",
+          "game": "memory",
+          "items": ["ja-kekkou", "ja-konna", "ja-saa", "ja-shikashi", "ja-yomu", "ja-yaru", "ja-motsu", "ja-miru"],
+          "newWords": ["ja-kekkou", "ja-konna", "ja-saa", "ja-shikashi"]
+        },
+        {
+          "id": "ja-r27-l2",
+          "game": "star",
+          "items": [
+            "ja-ja",
+            "ja-suguni",
+            "ja-soushite",
+            "ja-sorekara",
+            "ja-soredeha",
+            "ja-shikashi",
+            "ja-saa",
+            "ja-konna",
+            "ja-kekkou",
+            "ja-yomu"
+          ],
+          "newWords": ["ja-ja", "ja-suguni", "ja-soushite", "ja-sorekara", "ja-soredeha"]
+        },
+        {
+          "id": "ja-r27-l3",
+          "game": "rain",
+          "items": [
+            "ja-taihen",
+            "ja-tabun",
+            "ja-dareka",
+            "ja-dandan",
+            "ja-choudo",
+            "ja-soredeha",
+            "ja-sorekara",
+            "ja-soushite",
+            "ja-suguni",
+            "ja-ja"
+          ],
+          "newWords": ["ja-taihen", "ja-tabun", "ja-dareka", "ja-dandan", "ja-choudo"]
+        },
+        {
+          "id": "ja-r27-l4",
+          "game": "match",
+          "items": ["ja-chotto", "ja-deha", "ja-demo", "ja-dou", "ja-doushite", "ja-choudo"],
+          "newWords": ["ja-chotto", "ja-deha", "ja-demo", "ja-dou", "ja-doushite"]
+        },
+        {
+          "id": "ja-r27-l5",
+          "game": "write",
+          "items": ["ja-kekkou", "ja-saa", "ja-ja", "ja-sorekara", "ja-taihen", "ja-dareka", "ja-chotto", "ja-demo"]
+        },
+        {
+          "id": "ja-r27-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-suguni-ikimasu",
+            "ja-s-karee-chotto-karai",
+            "ja-s-doushite-gakkou-yasumi",
+            "ja-s-ja-kaerimasu",
+            "ja-s-sorekara-kouen-ikimashita",
+            "ja-s-taihen-oishii",
+            "ja-s-konna-kaban-hoshii",
+            "ja-s-dareka-kimashita",
+            "ja-s-tesuto-dou",
+            "ja-s-tabun-ame"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r28",
+      "subject": "ja",
+      "order": 28,
+      "titleVi": "Phòng Khách Thân Thiện",
+      "titleTarget": "どうぞの へや",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r28-l1",
+          "game": "star",
+          "items": [
+            "ja-achira",
+            "ja-atchi",
+            "ja-douzo",
+            "ja-doumo",
+            "ja-doushite",
+            "ja-dou",
+            "ja-demo",
+            "ja-deha",
+            "ja-chotto",
+            "ja-choudo"
+          ],
+          "newWords": ["ja-achira", "ja-atchi", "ja-douzo", "ja-doumo"]
+        },
+        {
+          "id": "ja-r28-l2",
+          "game": "rain",
+          "items": [
+            "ja-totemo",
+            "ja-donata",
+            "ja-naze",
+            "ja-nado",
+            "ja-hai",
+            "ja-doumo",
+            "ja-douzo",
+            "ja-atchi",
+            "ja-achira",
+            "ja-doushite"
+          ],
+          "newWords": ["ja-totemo", "ja-donata", "ja-naze", "ja-nado", "ja-hai"]
+        },
+        {
+          "id": "ja-r28-l3",
+          "game": "match",
+          "items": ["ja-hoka", "ja-hontou", "ja-mata", "ja-mada", "ja-mou", "ja-hai"],
+          "newWords": ["ja-hoka", "ja-hontou", "ja-mata", "ja-mada", "ja-mou"]
+        },
+        {
+          "id": "ja-r28-l4",
+          "game": "listen",
+          "items": ["ja-mouichido", "ja-motto", "ja-yukkurito", "ja-yoku", "ja-yori", "ja-mou", "ja-mada", "ja-mata"],
+          "newWords": ["ja-mouichido", "ja-motto", "ja-yukkurito", "ja-yoku", "ja-yori"]
+        },
+        {
+          "id": "ja-r28-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-toire-achira",
+            "ja-s-ocha-douzo",
+            "ja-s-keeki-totemo-oishii",
+            "ja-s-ano-hito-donata",
+            "ja-s-hai-wakarimashita",
+            "ja-s-shukudai-mou-shimashita",
+            "ja-s-otouto-mada-kodomo",
+            "ja-s-yukkurito-arukimasu",
+            "ja-s-yoku-kouen-asobimasu",
+            "ja-s-inu-neko-yori-ookii"
+          ]
+        },
+        {
+          "id": "ja-r28-l6",
+          "game": "write",
+          "items": [
+            "ja-achira",
+            "ja-douzo",
+            "ja-totemo",
+            "ja-nado",
+            "ja-hoka",
+            "ja-mata",
+            "ja-mouichido",
+            "ja-yukkurito"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r29",
+      "subject": "ja",
+      "order": 29,
+      "titleVi": "Thị Trấn Phương Hướng",
+      "titleTarget": "みぎと ひだりの まち",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r29-l1",
+          "game": "rain",
+          "items": [
+            "ja-ue",
+            "ja-ushiro",
+            "ja-kita",
+            "ja-kochira",
+            "ja-yori",
+            "ja-yoku",
+            "ja-yukkurito",
+            "ja-motto",
+            "ja-mouichido",
+            "ja-mou"
+          ],
+          "newWords": ["ja-ue", "ja-ushiro", "ja-kita", "ja-kochira"]
+        },
+        {
+          "id": "ja-r29-l2",
+          "game": "match",
+          "items": ["ja-kotchi", "ja-shita", "ja-sochira", "ja-sotchi", "ja-soto", "ja-kochira"],
+          "newWords": ["ja-kotchi", "ja-shita", "ja-sochira", "ja-sotchi", "ja-soto"]
+        },
+        {
+          "id": "ja-r29-l3",
+          "game": "listen",
+          "items": ["ja-tate", "ja-dochira", "ja-dotchi", "ja-naka", "ja-nishi", "ja-soto", "ja-sotchi", "ja-sochira"],
+          "newWords": ["ja-tate", "ja-dochira", "ja-dotchi", "ja-naka", "ja-nishi"]
+        },
+        {
+          "id": "ja-r29-l4",
+          "game": "memory",
+          "items": ["ja-higashi", "ja-hidari", "ja-mae", "ja-migi", "ja-minami", "ja-nishi", "ja-naka", "ja-dotchi"],
+          "newWords": ["ja-higashi", "ja-hidari", "ja-mae", "ja-migi", "ja-minami"]
+        },
+        {
+          "id": "ja-r29-l5",
+          "game": "write",
+          "items": ["ja-ue", "ja-kita", "ja-kotchi", "ja-sotchi", "ja-tate", "ja-dotchi", "ja-higashi", "ja-mae"]
+        },
+        {
+          "id": "ja-r29-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-tsukue-ue-hon",
+            "ja-s-isu-shita-neko",
+            "ja-s-hako-naka-okashi",
+            "ja-s-soto-asobimasu",
+            "ja-s-eki-mae-machimasu",
+            "ja-s-kado-hidari-magarimasu",
+            "ja-s-migi-te-kakimasu",
+            "ja-s-ushiro-inu-imasu",
+            "ja-s-kochira-douzo",
+            "ja-s-minami-kuni-atatakai",
+            "ja-s-dochira-ii"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r30",
+      "subject": "ja",
+      "order": 30,
+      "titleVi": "Rừng Con Số",
+      "titleTarget": "かずの もり",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r30-l1",
+          "game": "match",
+          "items": ["ja-ichi", "ja-itsutsu", "ja-oozei", "ja-kyuu", "ja-minami", "ja-migi"],
+          "newWords": ["ja-ichi", "ja-itsutsu", "ja-oozei", "ja-kyuu"]
+        },
+        {
+          "id": "ja-r30-l2",
+          "game": "listen",
+          "items": ["ja-go", "ja-kokonotsu", "ja-san", "ja-shi", "ja-shichi", "ja-kyuu", "ja-oozei", "ja-itsutsu"],
+          "newWords": ["ja-go", "ja-kokonotsu", "ja-san", "ja-shi", "ja-shichi"]
+        },
+        {
+          "id": "ja-r30-l3",
+          "game": "memory",
+          "items": ["ja-juu", "ja-sukoshi", "ja-zero", "ja-sen", "ja-zenbu", "ja-shichi", "ja-shi", "ja-san"],
+          "newWords": ["ja-juu", "ja-sukoshi", "ja-zero", "ja-sen", "ja-zenbu"]
+        },
+        {
+          "id": "ja-r30-l4",
+          "game": "star",
+          "items": [
+            "ja-takusan",
+            "ja-nanatsu",
+            "ja-ni",
+            "ja-mukou",
+            "ja-yoko",
+            "ja-zenbu",
+            "ja-sen",
+            "ja-zero",
+            "ja-sukoshi",
+            "ja-juu"
+          ],
+          "newWords": ["ja-takusan", "ja-nanatsu", "ja-ni", "ja-mukou", "ja-yoko"]
+        },
+        {
+          "id": "ja-r30-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-ringo-itsutsu",
+            "ja-s-hito-oozei",
+            "ja-s-mizu-sukoshi",
+            "ja-s-okashi-zenbu",
+            "ja-s-hon-takusan",
+            "ja-s-ichigo-nanatsu",
+            "ja-s-mukou-yama",
+            "ja-s-isu-yoko-inu",
+            "ja-s-booru-kokonotsu",
+            "ja-s-ni-san-go"
+          ]
+        },
+        {
+          "id": "ja-r30-l6",
+          "game": "write",
+          "items": ["ja-ichi", "ja-oozei", "ja-go", "ja-shi", "ja-juu", "ja-zero", "ja-takusan", "ja-ni"]
+        }
+      ]
+    },
+    {
+      "id": "ja-r31",
+      "subject": "ja",
+      "order": 31,
+      "titleVi": "Thung Lũng Đếm Số",
+      "titleTarget": "かぞえる たに",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r31-l1",
+          "game": "listen",
+          "items": ["ja-asa", "ja-asatte", "ja-ashita", "ja-ato", "ja-yoko", "ja-mukou", "ja-ni", "ja-nanatsu"],
+          "newWords": ["ja-asa", "ja-asatte", "ja-ashita", "ja-ato"]
+        },
+        {
+          "id": "ja-r31-l2",
+          "game": "memory",
+          "items": ["ja-ichinichi", "ja-itsuka", "ja-itsumo", "ja-hachi", "ja-han", "ja-ato", "ja-ashita", "ja-asatte"],
+          "newWords": ["ja-ichinichi", "ja-itsuka", "ja-itsumo", "ja-hachi", "ja-han"]
+        },
+        {
+          "id": "ja-r31-l3",
+          "game": "star",
+          "items": [
+            "ja-bangou",
+            "ja-hanbun",
+            "ja-hyaku",
+            "ja-man",
+            "ja-mittsu",
+            "ja-han",
+            "ja-hachi",
+            "ja-itsumo",
+            "ja-itsuka",
+            "ja-ichinichi"
+          ],
+          "newWords": ["ja-bangou", "ja-hanbun", "ja-hyaku", "ja-man", "ja-mittsu"]
+        },
+        {
+          "id": "ja-r31-l4",
+          "game": "rain",
+          "items": [
+            "ja-muttsu",
+            "ja-yattsu",
+            "ja-yottsu",
+            "ja-rei",
+            "ja-roku",
+            "ja-mittsu",
+            "ja-man",
+            "ja-hyaku",
+            "ja-hanbun",
+            "ja-bangou"
+          ],
+          "newWords": ["ja-muttsu", "ja-yattsu", "ja-yottsu", "ja-rei", "ja-roku"]
+        },
+        {
+          "id": "ja-r31-l5",
+          "game": "write",
+          "items": [
+            "ja-asa",
+            "ja-ashita",
+            "ja-ichinichi",
+            "ja-hachi",
+            "ja-bangou",
+            "ja-hyaku",
+            "ja-muttsu",
+            "ja-yottsu"
+          ]
+        },
+        {
+          "id": "ja-r31-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-ashita-gakkou",
+            "ja-s-asa-sanpo",
+            "ja-s-asatte-ojiisan",
+            "ja-s-itsumo-genki",
+            "ja-s-ringo-hanbun",
+            "ja-s-tamago-muttsu",
+            "ja-s-hachiji-han",
+            "ja-s-ichinichi-asobu",
+            "ja-s-denwa-bangou",
+            "ja-s-shukudai-ato"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r32",
+      "subject": "ja",
+      "order": 32,
+      "titleVi": "Vườn Hôm Nay",
+      "titleTarget": "きょうの にわ",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r32-l1",
+          "game": "memory",
+          "items": ["ja-ima", "ja-ototoi", "ja-ototoshi", "ja-owaru", "ja-roku", "ja-rei", "ja-yottsu", "ja-yattsu"],
+          "newWords": ["ja-ima", "ja-ototoi", "ja-ototoshi", "ja-owaru"]
+        },
+        {
+          "id": "ja-r32-l2",
+          "game": "star",
+          "items": [
+            "ja-kayoubi",
+            "ja-kinou",
+            "ja-kyou",
+            "ja-kyonen",
+            "ja-kin-youbi",
+            "ja-owaru",
+            "ja-ototoshi",
+            "ja-ototoi",
+            "ja-ima",
+            "ja-roku"
+          ],
+          "newWords": ["ja-kayoubi", "ja-kinou", "ja-kyou", "ja-kyonen", "ja-kin-youbi"]
+        },
+        {
+          "id": "ja-r32-l3",
+          "game": "rain",
+          "items": [
+            "ja-kesa",
+            "ja-getsuyoubi",
+            "ja-gogo",
+            "ja-kokonoka",
+            "ja-gozen",
+            "ja-kin-youbi",
+            "ja-kyonen",
+            "ja-kyou",
+            "ja-kinou",
+            "ja-kayoubi"
+          ],
+          "newWords": ["ja-kesa", "ja-getsuyoubi", "ja-gogo", "ja-kokonoka", "ja-gozen"]
+        },
+        {
+          "id": "ja-r32-l4",
+          "game": "match",
+          "items": ["ja-kotoshi", "ja-kongetsu", "ja-konshuu", "ja-konban", "ja-saki", "ja-gozen"],
+          "newWords": ["ja-kotoshi", "ja-kongetsu", "ja-konshuu", "ja-konban", "ja-saki"]
+        },
+        {
+          "id": "ja-r32-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-kyou-tenki",
+            "ja-s-kinou-ame",
+            "ja-s-kesa-pan",
+            "ja-s-ima-nanji",
+            "ja-s-jugyou-owaru",
+            "ja-s-konban-karee",
+            "ja-s-gogo-kouen",
+            "ja-s-kinyoubi-eiga",
+            "ja-s-kotoshi-natsu",
+            "ja-s-getsuyoubi-tesuto"
+          ]
+        },
+        {
+          "id": "ja-r32-l6",
+          "game": "write",
+          "items": [
+            "ja-ima",
+            "ja-ototoshi",
+            "ja-kayoubi",
+            "ja-kyonen",
+            "ja-kesa",
+            "ja-gogo",
+            "ja-kotoshi",
+            "ja-konshuu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r33",
+      "subject": "ja",
+      "order": 33,
+      "titleVi": "Tháp Tờ Lịch",
+      "titleTarget": "カレンダーの とう",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r33-l1",
+          "game": "star",
+          "items": [
+            "ja-sarainen",
+            "ja-jikan",
+            "ja-suiyoubi",
+            "ja-sengetsu",
+            "ja-saki",
+            "ja-konban",
+            "ja-konshuu",
+            "ja-kongetsu",
+            "ja-kotoshi",
+            "ja-gozen"
+          ],
+          "newWords": ["ja-sarainen", "ja-jikan", "ja-suiyoubi", "ja-sengetsu"]
+        },
+        {
+          "id": "ja-r33-l2",
+          "game": "rain",
+          "items": [
+            "ja-senshuu",
+            "ja-tsuitachi",
+            "ja-tsugi",
+            "ja-tooka",
+            "ja-tokidoki",
+            "ja-sengetsu",
+            "ja-suiyoubi",
+            "ja-jikan",
+            "ja-sarainen",
+            "ja-saki"
+          ],
+          "newWords": ["ja-senshuu", "ja-tsuitachi", "ja-tsugi", "ja-tooka", "ja-tokidoki"]
+        },
+        {
+          "id": "ja-r33-l3",
+          "game": "match",
+          "items": ["ja-toshi", "ja-doyoubi", "ja-nanoka", "ja-nichiyoubi", "ja-hajimaru", "ja-tokidoki"],
+          "newWords": ["ja-toshi", "ja-doyoubi", "ja-nanoka", "ja-nichiyoubi", "ja-hajimaru"]
+        },
+        {
+          "id": "ja-r33-l4",
+          "game": "listen",
+          "items": [
+            "ja-hajime",
+            "ja-hajimete",
+            "ja-hatsuka",
+            "ja-ban",
+            "ja-hitotsuki",
+            "ja-hajimaru",
+            "ja-nichiyoubi",
+            "ja-nanoka"
+          ],
+          "newWords": ["ja-hajime", "ja-hajimete", "ja-hatsuka", "ja-ban", "ja-hitotsuki"]
+        },
+        {
+          "id": "ja-r33-l5",
+          "game": "write",
+          "items": [
+            "ja-sarainen",
+            "ja-suiyoubi",
+            "ja-senshuu",
+            "ja-tooka",
+            "ja-toshi",
+            "ja-nanoka",
+            "ja-hajime",
+            "ja-hatsuka"
+          ]
+        },
+        {
+          "id": "ja-r33-l6",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-neru-jikan",
+            "ja-s-doyoubi-yasumi",
+            "ja-s-nichiyoubi-umi",
+            "ja-s-jugyou-hajimaru",
+            "ja-s-hajimete-hikouki",
+            "ja-s-tokidoki-puuru",
+            "ja-s-tsugi-eki",
+            "ja-s-senshuu-obaasan",
+            "ja-s-suiyoubi-piano",
+            "ja-s-ban-hon"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ja-r34",
+      "subject": "ja",
+      "order": 34,
+      "titleVi": "Làng Ngày Và Đêm",
+      "titleTarget": "ひると よるの むら",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "ja-r34-l1",
+          "game": "rain",
+          "items": [
+            "ja-hiru",
+            "ja-futsuka",
+            "ja-maiasa",
+            "ja-maigetsu",
+            "ja-hitotsuki",
+            "ja-ban",
+            "ja-hatsuka",
+            "ja-hajimete",
+            "ja-hajime",
+            "ja-hajimaru"
+          ],
+          "newWords": ["ja-hiru", "ja-futsuka", "ja-maiasa", "ja-maigetsu"]
+        },
+        {
+          "id": "ja-r34-l2",
+          "game": "match",
+          "items": ["ja-maishuu", "ja-mainichi", "ja-mainen", "ja-maiban", "ja-mikka", "ja-maigetsu"],
+          "newWords": ["ja-maishuu", "ja-mainichi", "ja-mainen", "ja-maiban", "ja-mikka"]
+        },
+        {
+          "id": "ja-r34-l3",
+          "game": "listen",
+          "items": [
+            "ja-muika",
+            "ja-mokuyoubi",
+            "ja-yuugata",
+            "ja-yuube",
+            "ja-youka",
+            "ja-mikka",
+            "ja-maiban",
+            "ja-mainen"
+          ],
+          "newWords": ["ja-muika", "ja-mokuyoubi", "ja-yuugata", "ja-yuube", "ja-youka"]
+        },
+        {
+          "id": "ja-r34-l4",
+          "game": "memory",
+          "items": [
+            "ja-yokka",
+            "ja-yoru",
+            "ja-raigetsu",
+            "ja-raishuu",
+            "ja-rainen",
+            "ja-youka",
+            "ja-yuube",
+            "ja-yuugata"
+          ],
+          "newWords": ["ja-yokka", "ja-yoru", "ja-raigetsu", "ja-raishuu", "ja-rainen"]
+        },
+        {
+          "id": "ja-r34-l5",
+          "game": "sentence",
+          "sentences": [
+            "ja-s-maiasa-sanpo",
+            "ja-s-mainichi-benkyou",
+            "ja-s-maiban-migaku",
+            "ja-s-yuube-hayaku",
+            "ja-s-yoru-shizuka",
+            "ja-s-raishuu-ryokou",
+            "ja-s-yuugata-kaeru",
+            "ja-s-mokuyoubi-toshokan",
+            "ja-s-tanjoubi-raigetsu",
+            "ja-s-mainen-umi"
+          ]
+        },
+        {
+          "id": "ja-r34-l6",
+          "game": "write",
+          "items": [
+            "ja-hiru",
+            "ja-maiasa",
+            "ja-maishuu",
+            "ja-maiban",
+            "ja-muika",
+            "ja-yuugata",
+            "ja-yokka",
+            "ja-raigetsu"
+          ]
+        }
+      ]
     }
   ]
 }

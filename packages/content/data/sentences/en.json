@@ -269,6 +269,189 @@
       "chunks": ["The number", "is", "three"],
       "textVi": "Con số là ba.",
       "emoji": "🔢"
+    },
+    {
+      "id": "en-s-woman-is-mother",
+      "chunks": ["The woman", "is", "a mother"],
+      "textVi": "Người phụ nữ là một người mẹ.",
+      "emoji": "👩"
+    },
+    {
+      "id": "en-s-they-are-friends",
+      "chunks": ["They", "are", "friends"],
+      "textVi": "Họ là bạn bè.",
+      "emoji": "👥"
+    },
+    {
+      "id": "en-s-we-are-family",
+      "chunks": ["We", "are", "a family"],
+      "textVi": "Chúng ta là một gia đình.",
+      "emoji": "👪"
+    },
+    {
+      "id": "en-s-man-is-father",
+      "chunks": ["The man", "is", "a father"],
+      "textVi": "Người đàn ông là một người bố.",
+      "emoji": "👨"
+    },
+    {
+      "id": "en-s-girl-is-five",
+      "chunks": ["The girl", "is", "five"],
+      "textVi": "Cô bé lên năm tuổi.",
+      "emoji": "5️⃣"
+    },
+    {
+      "id": "en-s-flower-for-woman",
+      "chunks": ["The flower", "is", "for", "the woman"],
+      "textVi": "Bông hoa dành cho người phụ nữ.",
+      "emoji": "🌸"
+    },
+    {
+      "id": "en-s-egg-for-baby",
+      "chunks": ["The egg", "is", "for", "the baby"],
+      "textVi": "Quả trứng dành cho em bé.",
+      "emoji": "🥚"
+    },
+    {
+      "id": "en-s-person-is-foreigner",
+      "chunks": ["The person", "is", "a foreigner"],
+      "textVi": "Người đó là người nước ngoài.",
+      "emoji": "🧳"
+    },
+    {
+      "id": "en-s-spy-is-woman",
+      "chunks": ["The spy", "is", "a woman"],
+      "textVi": "Điệp viên là một người phụ nữ.",
+      "emoji": "🕵️"
+    },
+    {
+      "id": "en-s-mr-green-grandpa",
+      "chunks": ["Mr. Green", "is", "a grandpa"],
+      "textVi": "Ông Green là một người ông.",
+      "emoji": "👴"
+    },
+    {
+      "id": "en-s-this-is-water",
+      "chunks": ["This", "is", "water"],
+      "textVi": "Đây là nước.",
+      "emoji": "🚰"
+    },
+    {
+      "id": "en-s-cat-on-boat",
+      "chunks": ["The cat", "is", "on", "the boat"],
+      "textVi": "Con mèo ở trên thuyền.",
+      "emoji": "⛵"
+    },
+    {
+      "id": "en-s-boy-with-dog",
+      "chunks": ["The boy", "is", "with", "the dog"],
+      "textVi": "Cậu bé ở cùng con chó.",
+      "emoji": "🐶"
+    },
+    {
+      "id": "en-s-lady-is-mother",
+      "chunks": ["This lady", "is", "a mother"],
+      "textVi": "Quý bà này là một người mẹ.",
+      "emoji": "💃"
+    },
+    {
+      "id": "en-s-dinner-fish-eggs",
+      "chunks": ["Dinner", "is", "fish", "and", "eggs"],
+      "textVi": "Bữa tối là cá và trứng.",
+      "emoji": "🍽️",
+      "accept": [["Dinner", "is", "eggs", "and", "fish"]]
+    },
+    {
+      "id": "en-s-water-for-dog",
+      "chunks": ["This water", "is", "for", "the dog"],
+      "textVi": "Nước này dành cho con chó.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-lady-white-hair",
+      "chunks": ["The lady", "with", "white hair", "is", "a grandma"],
+      "textVi": "Quý bà tóc trắng là một người bà.",
+      "emoji": "👵"
+    },
+    {
+      "id": "en-s-sign-on-tree",
+      "chunks": ["The sign", "is", "on", "the tree"],
+      "textVi": "Biển báo ở trên cây.",
+      "emoji": "🚸"
+    },
+    {
+      "id": "en-s-smoke-is-gray",
+      "chunks": ["The smoke", "is", "gray"],
+      "textVi": "Khói màu xám.",
+      "emoji": "🌫️"
+    },
+    {
+      "id": "en-s-drink-for-you",
+      "chunks": ["This drink", "is", "for", "you"],
+      "textVi": "Đồ uống này dành cho bạn.",
+      "emoji": "🧃"
+    },
+    {
+      "id": "en-s-she-at-home",
+      "chunks": ["She", "is", "at", "home"],
+      "textVi": "Cô ấy đang ở nhà.",
+      "emoji": "🏠"
+    },
+    {
+      "id": "en-s-milk-in-bottle",
+      "chunks": ["The milk", "is", "in", "the bottle"],
+      "textVi": "Sữa ở trong bình.",
+      "emoji": "🍼"
+    },
+    {
+      "id": "en-s-cake-for-girl",
+      "chunks": ["The cake", "is", "for", "the girl"],
+      "textVi": "Bánh ngọt dành cho cô bé.",
+      "emoji": "🍰"
+    },
+    {
+      "id": "en-s-lunch-bread-eggs",
+      "chunks": ["Lunch", "is", "bread", "and", "eggs"],
+      "textVi": "Bữa trưa là bánh mì và trứng.",
+      "emoji": "🥪",
+      "accept": [["Lunch", "is", "eggs", "and", "bread"]]
+    },
+    {
+      "id": "en-s-tea-for-dad",
+      "chunks": ["The tea", "is", "for", "dad"],
+      "textVi": "Trà dành cho bố.",
+      "emoji": "🍵"
+    },
+    {
+      "id": "en-s-ice-is-white",
+      "chunks": ["The ice", "is", "white"],
+      "textVi": "Nước đá màu trắng.",
+      "emoji": "🧊"
+    },
+    {
+      "id": "en-s-breakfast-bread-milk",
+      "chunks": ["Breakfast", "is", "bread", "and", "milk"],
+      "textVi": "Bữa sáng là bánh mì và sữa.",
+      "emoji": "🥞",
+      "accept": [["Breakfast", "is", "milk", "and", "bread"]]
+    },
+    {
+      "id": "en-s-apple-red-leaf-green",
+      "chunks": ["The apple", "is", "red", "but", "the leaf", "is", "green"],
+      "textVi": "Quả táo màu đỏ nhưng chiếc lá màu xanh.",
+      "emoji": "🍎"
+    },
+    {
+      "id": "en-s-chicken-with-duck",
+      "chunks": ["The chicken", "is", "with", "the duck"],
+      "textVi": "Con gà ở cùng con vịt.",
+      "emoji": "🐔"
+    },
+    {
+      "id": "en-s-sugar-for-coffee",
+      "chunks": ["The sugar", "is", "for", "the coffee"],
+      "textVi": "Đường dành cho cà phê.",
+      "emoji": "🍬"
     }
   ]
 }

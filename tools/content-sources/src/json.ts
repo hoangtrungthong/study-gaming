@@ -5,24 +5,25 @@ const WIDTH = 120;
  * object không rỗng luôn xuống dòng; mảng không chứa object (chuỗi, số, mảng lồng) nằm trên một dòng nếu vừa 120 cột.
  */
 export function formatJson(value: unknown): string {
-  return `${format(value, '', 0)}\n`;
+  return `${format(value, '', 0, 0)}\n`;
 }
 
-function format(value: unknown, indent: string, prefix: number): string {
+/** `comma`: 1 khi sau giá trị còn dấu phẩy (Prettier tính cả dấu phẩy vào 120 cột), 0 khi là phần tử / khoá cuối. */
+function format(value: unknown, indent: string, prefix: number, comma: number): string {
   if (Array.isArray(value)) {
     if (value.length === 0) return '[]';
     const inline = inlineArray(value);
-    if (inline && indent.length + prefix + inline.length + 1 <= WIDTH) return inline;
+    if (inline && indent.length + prefix + inline.length + comma <= WIDTH) return inline;
     const inner = `${indent}  `;
-    return `[\n${value.map((v) => `${inner}${format(v, inner, 0)}`).join(',\n')}\n${indent}]`;
+    return `[\n${value.map((v, i) => `${inner}${format(v, inner, 0, i < value.length - 1 ? 1 : 0)}`).join(',\n')}\n${indent}]`;
   }
   if (value !== null && typeof value === 'object') {
     const entries = Object.entries(value);
     if (entries.length === 0) return '{}';
     const inner = `${indent}  `;
-    const lines = entries.map(([k, v]) => {
+    const lines = entries.map(([k, v], i) => {
       const key = `${JSON.stringify(k)}: `;
-      return `${inner}${key}${format(v, inner, key.length)}`;
+      return `${inner}${key}${format(v, inner, key.length, i < entries.length - 1 ? 1 : 0)}`;
     });
     return `{\n${lines.join(',\n')}\n${indent}}`;
   }

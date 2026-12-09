@@ -37,10 +37,10 @@ export function parseWallerKanji(html: string, level: JlptLevel): WallerKanji[] 
     }));
 }
 
-/** Các dạng của một ô (Waller đôi khi ghi nhiều dạng: "会う、逢う", "あう / あいます"). */
+/** Các dạng của một ô (Waller đôi khi ghi nhiều dạng: "会う、逢う", "あう / あいます", "じゅう とお", "見る 観る"). */
 export function wallerForms(cell: string): string[] {
   return cell
-    .split(/[、,;/]/)
+    .split(/[、,;/\s]/)
     .map((f) => f.trim())
     .filter(Boolean);
 }

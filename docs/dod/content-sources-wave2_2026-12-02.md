@@ -75,3 +75,59 @@ commit** (chờ người dùng).
 - `pnpm speech-list` lấy cả vùng `draft`.
 - Mê cung it-m-03…06 chuyển sang vùng IT mới (đang `draft`) theo CS-Q8: người chơi tạm không thấy 4 mê cung này tới khi duyệt.
 - Mục 14 (review bảo mật) và 15 (CI) chưa đạt.
+
+## Lượt 2026-12-09: soạn tiếp tầng đầu (việc 11, nhánh `feat/content-tier1` từ `main` cf35e9e)
+
+Chưa commit (chờ người dùng). Mọi vùng mới `status: 'draft'`, chưa vùng nào đổi `reviewed`, `released-level-ids.json` không đổi.
+
+### Đã làm
+
+- **ja N5 đủ tầng:** nhóm chủ đề AI gắn cho 589 từ còn thiếu (`tools/content-sources/data/topics/ja-N5.csv`; từ để hỏi / chỉ
+  định cơ bản gắn `function` để rải 4 từ mỗi vùng như tiếng Anh), `build-tiers ja N5` → ja-r5…ja-r34 (30 vùng, 582 thẻ, 15 màn
+  Vẽ Kana dùng hết 72 chữ kana còn lại, 22 màn Xếp Câu với 221 câu tự viết), `examples ja` → 89 câu Tatoeba gợi ý, đọc từng
+  câu, **giữ 24**, thay 65 câu (sai nghĩa thẻ, văn nói, có số toàn khoảng, không hợp trẻ em), ghi công dọn lại ở
+  `credits.json` / `examples/ja.json`.
+- **en A1:** `build-tiers en A1 --regions 3` → en-r5…en-r7 (60 thẻ, 30 câu Xếp Câu chỉ dùng từ đã dạy — `validateRegionShape`
+  xanh). Dừng ở ranh giới lô: còn 929 từ (≈ 47 vùng), 488 từ chưa có nhóm ở `data/topics/en-A1.csv`.
+- **Công cụ (`tools/content-sources`)**, kèm test: nhóm `skip` (`SKIP_TOPIC`) để không dạy riêng từ trùng / chờ duyệt;
+  `wallerForms` tách cả khoảng trắng (Waller ghi `じゅう とお`, `見る 観る` — trước đây sinh `reading` có dấu cách, `見る` bị
+  viết かな); `formatJson` tính dấu phẩy cuối đúng như Prettier (mảng dài đúng 120 cột ở khoá cuối bị xuống dòng, test
+  `json.test.ts` đỏ với dữ liệu thật).
+- Báo cáo `docs/content-review/2026-12-09.md` (194 dòng nghi vấn: 96 dòng "Waller ghi nhiều cấp" của từ N5 cũng có ở N3; 79
+  dòng "câu dùng từ chưa dạy" gồm câu MVP cũ và phần lớn khớp nhầm chuỗi con như かばん → ばん, 先生 → 先, あるきます → ある;
+  2 dòng nghĩa lệch là cầu nối nhầm "cây", "đường"; 0 emoji > Unicode 12).
+
+### Checklist (lượt này)
+
+| # | Mục | Kết quả | Bằng chứng / thiếu gì |
+|---|---|---|---|
+| 1 | Đúng yêu cầu | Đạt (một phần en) | ja N5 trọn tầng; en A1 3 / ≈ 50 vùng |
+| 2 | Test xanh | Đạt | `test:coverage`: content 410, content-sources 128, game 786 passed, 0 failed |
+| 2a | Độ phủ 100% file bị đổi | Đạt | `node scripts/coverage-changed.mjs origin/main`: "Đạt: mọi file bị đổi phủ 100%" |
+| 2b | Lint, format, typecheck | Đạt | sạch, không cảnh báo |
+| 3 | Chơi không cần mạng | Không đổi | Chỉ dữ liệu; vùng `draft` không hiện |
+| 4 | Song ngữ, giọng đọc | Đạt (nháp) | Thẻ mới đủ nghĩa Việt, ví dụ + dịch, `explainVi` không chữ かな / kanji; kanji có `reading` + `hanViet` (Hán Việt nhất quán theo chữ); `pnpm speech-list` chạy lại, chưa chạy `tools/tts` |
+| 6 | Nội dung bài học | Đạt (chờ duyệt) | `validateDeck` / `validateRegions` / `validateRegionShape` xanh; emoji ≤ Unicode 12; không emoji trùng trong cùng vùng |
+| 7 | Quảng cáo | Đạt | `pnpm ads:check` đạt |
+| 9 | Build | Đạt | `pnpm build` xanh |
+| 10 | E2E | Đạt | Playwright cấu hình tạm cổng 4693/4694 (đã xoá): 96 passed, 0 failed, 4 skipped (ca cần máy chủ `E2E_API`) |
+| 13 | Review | Chưa đạt | Theo chỉ đạo giữa chừng (không mở agent phụ vì giới hạn tốc độ dùng chung), chưa có reviewer độc lập; đã tự rà: đọc lại toàn bộ 582 thẻ ja + 60 thẻ en, kiểm máy Hán Việt / kanji N5 / chữ かな trong `explainVi` |
+| 15 | CI | Chưa đạt | Chưa push |
+
+### Cần chủ sản phẩm duyệt (lượt này)
+
+**Đã chốt 2026-12-09 theo đề xuất** (spec CS-23…CS-25): bỏ hẳn 8 từ `skip`, đồng ý nhóm `function` cho 16 từ để hỏi / chỉ
+trỏ, các điểm còn lại dưới đây giữ nguyên như bản nháp. Việc duyệt từng vùng (11.4) vẫn chờ chủ sản phẩm.
+
+- 8 từ N5 nhóm `skip`: たべる (trùng 食べます MVP), ゆく (trùng 行く), ふろ (trùng おふろ) — đề xuất bỏ hẳn; おさけ, たばこ, はいざら,
+  すう (hút thuốc), しぬ — đề xuất không dạy cho trẻ; xoá dòng ở `ja-N5.csv` nếu muốn dạy.
+- Kanji theo luật CS-Q13 nhưng dễ hiểu nhầm: 上げる (nghĩa "cho, tặng", thường viết あげる), 一月 đọc ひとつき (dễ đọc いちがつ),
+  後 đọc あと, 先 đọc さき; hai thẻ cùng chữ 一日 (いちにち / ついたち, khác vùng); と (cửa) và は (răng) trùng mặt chữ trợ từ.
+- Từ cũ / người lớn trong danh sách Waller: テープレコーダー, ラジカセ, レコード, フィルム, マッチ, せびろ, ワイシャツ, けっこん,
+  くすり, おくさん; en: boyfriend, girlfriend, spy, smoke.
+- Thứ tự nhóm: nhóm không có trong `TOPIC_ORDER` (Numbers, Time, Actions, Directions…) xếp sau theo tên nên số đếm, ngày tháng
+  rơi vào ja-r30…r34; trong vùng từ xếp theo thứ tự かな của Waller nên chủ đề lẫn ở ranh giới vùng.
+- Câu Xếp Câu ja dùng です / ます / います / でした và đơn vị じ (giờ) như ngữ pháp nền; không dùng あります / みます khi chưa dạy.
+- Emoji trùng giữa các vùng khác nhau (≈ 120 nhóm, không trùng trong cùng vùng); vài emoji gợi ý thay vì đúng nghĩa (📶 cầu
+  thang, 🔼 thang máy, 🍹 cốc, ✒️ bút bi). Xưng hô trong `exampleVi` chưa đồng nhất (tôi / em / mình).
+- Chính tả Mỹ tiếp tục theo CEFR-J: `favorite` (thêm `accept: favourite`), `gray` trong câu Xếp Câu.

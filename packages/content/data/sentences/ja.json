@@ -253,6 +253,1466 @@
       "chunks": ["さとうと", "しおを", "ください"],
       "textVi": "Cho tôi đường và muối.",
       "emoji": "🧂"
+    },
+    {
+      "id": "ja-s-akai-ringo",
+      "chunks": ["あかい", "りんごを", "食べます"],
+      "readings": [null, null, "たべます"],
+      "textVi": "Tôi ăn quả táo đỏ.",
+      "emoji": "🍎"
+    },
+    {
+      "id": "ja-s-shiroi-usagi",
+      "chunks": ["白い", "うさぎが", "います"],
+      "readings": ["しろい", null, null],
+      "textVi": "Có một con thỏ trắng.",
+      "emoji": "🐇"
+    },
+    {
+      "id": "ja-s-ano-inu-kuroi",
+      "chunks": ["あの", "いぬは", "くろいです"],
+      "textVi": "Con chó kia màu đen.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "ja-s-kore-kiiroi-banana",
+      "chunks": ["これは", "きいろい", "バナナです"],
+      "textVi": "Đây là quả chuối vàng.",
+      "emoji": "🍌"
+    },
+    {
+      "id": "ja-s-anata-tanjoubi",
+      "chunks": ["あなたの", "たんじょうびは", "いつですか"],
+      "textVi": "Sinh nhật của bạn là khi nào?",
+      "emoji": "🎂"
+    },
+    {
+      "id": "ja-s-anata-namae",
+      "chunks": ["これは", "あなたの", "名前ですか"],
+      "readings": [null, null, "なまえですか"],
+      "textVi": "Đây có phải là tên của bạn không?",
+      "emoji": "📛"
+    },
+    {
+      "id": "ja-s-otona-kodomo",
+      "chunks": ["大人と", "こどもが", "います"],
+      "readings": ["おとなと", null, null],
+      "textVi": "Có người lớn và trẻ em.",
+      "emoji": "👨‍👧"
+    },
+    {
+      "id": "ja-s-anata-ikutsu",
+      "chunks": ["あなたは", "いくつですか"],
+      "textVi": "Bạn mấy tuổi?",
+      "emoji": "🔢"
+    },
+    {
+      "id": "ja-s-kyoudai-genki",
+      "chunks": ["きょうだいは", "みんな", "げんきです"],
+      "textVi": "Anh chị em tôi ai cũng khỏe.",
+      "emoji": "💪"
+    },
+    {
+      "id": "ja-s-kono-pen-aoi",
+      "chunks": ["この", "ペンは", "あおいです"],
+      "textVi": "Cây bút này màu xanh dương.",
+      "emoji": "🖊️"
+    },
+    {
+      "id": "ja-s-kono-karee-karai",
+      "chunks": ["この", "カレーは", "からいです"],
+      "textVi": "Món cà ri này cay.",
+      "emoji": "🍛"
+    },
+    {
+      "id": "ja-s-supuun-karee",
+      "chunks": ["スプーンで", "カレーを", "食べます"],
+      "readings": [null, null, "たべます"],
+      "textVi": "Tôi ăn cà ri bằng thìa.",
+      "emoji": "🥄",
+      "accept": [["カレーを", "スプーンで", "食べます"]]
+    },
+    {
+      "id": "ja-s-koppu-mizu",
+      "chunks": ["コップで", "水を", "のみます"],
+      "readings": [null, "みずを", null],
+      "textVi": "Tôi uống nước bằng cốc.",
+      "emoji": "💧",
+      "accept": [["水を", "コップで", "のみます"]]
+    },
+    {
+      "id": "ja-s-kagi-doko",
+      "chunks": ["かぎは", "どこですか"],
+      "textVi": "Chìa khóa ở đâu?",
+      "emoji": "🔑"
+    },
+    {
+      "id": "ja-s-sore-nan",
+      "chunks": ["それは", "何ですか"],
+      "readings": [null, "なんですか"],
+      "textVi": "Cái đó là gì?",
+      "emoji": "❓"
+    },
+    {
+      "id": "ja-s-yuuhan-butaniku",
+      "chunks": ["ゆうはんに", "ぶたにくを", "食べます"],
+      "readings": [null, null, "たべます"],
+      "textVi": "Tôi ăn thịt lợn vào bữa tối.",
+      "emoji": "🐖",
+      "accept": [["ぶたにくを", "ゆうはんに", "食べます"]]
+    },
+    {
+      "id": "ja-s-dore-isu",
+      "chunks": ["あなたの", "いすは", "どれですか"],
+      "textVi": "Cái ghế nào là của bạn?",
+      "emoji": "💺"
+    },
+    {
+      "id": "ja-s-ocha-nurui",
+      "chunks": ["この", "おちゃは", "ぬるいです"],
+      "textVi": "Trà này nguội rồi.",
+      "emoji": "🍵"
+    },
+    {
+      "id": "ja-s-tsumetai-gyuunyuu",
+      "chunks": ["つめたい", "ぎゅうにゅうを", "のみます"],
+      "textVi": "Tôi uống sữa bò lạnh.",
+      "emoji": "🥛"
+    },
+    {
+      "id": "ja-s-sono-kabin-shiroi",
+      "chunks": ["その", "かびんは", "白いです"],
+      "readings": [null, null, "しろいです"],
+      "textVi": "Cái bình hoa đó màu trắng.",
+      "emoji": "🏺"
+    },
+    {
+      "id": "ja-s-shawaa-abimasu",
+      "chunks": ["シャワーを", "あびます"],
+      "textVi": "Tôi tắm vòi sen.",
+      "emoji": "🚿"
+    },
+    {
+      "id": "ja-s-sekken-araimasu",
+      "chunks": ["せっけんで", "おさらを", "あらいます"],
+      "textVi": "Tôi rửa đĩa bằng xà phòng.",
+      "emoji": "🧼",
+      "accept": [["おさらを", "せっけんで", "あらいます"]]
+    },
+    {
+      "id": "ja-s-okaasan-isogashii",
+      "chunks": ["お母さんは", "いそがしいです"],
+      "readings": ["おかあさんは", null],
+      "textVi": "Mẹ đang bận.",
+      "emoji": "🏃"
+    },
+    {
+      "id": "ja-s-niwa-sanpo",
+      "chunks": ["いぬと", "にわを", "さんぽします"],
+      "textVi": "Tôi đi dạo trong vườn cùng con chó.",
+      "emoji": "🏡",
+      "accept": [["にわを", "いぬと", "さんぽします"]]
+    },
+    {
+      "id": "ja-s-heya-souji",
+      "chunks": ["わたしは", "へやを", "そうじします"],
+      "textVi": "Tôi dọn phòng.",
+      "emoji": "🧹"
+    },
+    {
+      "id": "ja-s-daidokoro-gohan",
+      "chunks": ["だいどころで", "ごはんを", "たべます"],
+      "textVi": "Tôi ăn cơm trong bếp.",
+      "emoji": "🍳",
+      "accept": [["ごはんを", "だいどころで", "たべます"]]
+    },
+    {
+      "id": "ja-s-ani-tsukaremashita",
+      "chunks": ["あには", "つかれました"],
+      "textVi": "Anh trai tôi mệt rồi.",
+      "emoji": "😩"
+    },
+    {
+      "id": "ja-s-toire-doko",
+      "chunks": ["トイレは", "どこですか"],
+      "textVi": "Nhà vệ sinh ở đâu?",
+      "emoji": "🚽"
+    },
+    {
+      "id": "ja-s-koko-genkan",
+      "chunks": ["ここは", "げんかんです"],
+      "textVi": "Đây là lối vào nhà.",
+      "emoji": "🚪"
+    },
+    {
+      "id": "ja-s-otousan-okimashita",
+      "chunks": ["お父さんは", "おきました"],
+      "readings": ["おとうさんは", null],
+      "textVi": "Bố đã dậy rồi.",
+      "emoji": "🌅"
+    },
+    {
+      "id": "ja-s-atama-itai",
+      "chunks": ["あたまが", "いたいです"],
+      "textVi": "Tôi đau đầu.",
+      "emoji": "🤕"
+    },
+    {
+      "id": "ja-s-ha-migakimasu",
+      "chunks": ["はを", "みがきます"],
+      "textVi": "Tôi đánh răng.",
+      "emoji": "🦷"
+    },
+    {
+      "id": "ja-s-genkan-kutsu-nugimasu",
+      "chunks": ["げんかんで", "くつを", "ぬぎます"],
+      "textVi": "Tôi cởi giày ở lối vào.",
+      "emoji": "👟",
+      "accept": [["くつを", "げんかんで", "ぬぎます"]]
+    },
+    {
+      "id": "ja-s-kusuri-nomimasu",
+      "chunks": ["くすりを", "のみます"],
+      "textVi": "Tôi uống thuốc.",
+      "emoji": "💊"
+    },
+    {
+      "id": "ja-s-kutsushita-hakimasu",
+      "chunks": ["白い", "くつしたを", "はきます"],
+      "readings": ["しろい", null, null],
+      "textVi": "Tôi đi tất trắng.",
+      "emoji": "🧦"
+    },
+    {
+      "id": "ja-s-byouki-yasumimasu",
+      "chunks": ["びょうきで", "休みます"],
+      "readings": [null, "やすみます"],
+      "textVi": "Tôi nghỉ vì bị ốm.",
+      "emoji": "🤒"
+    },
+    {
+      "id": "ja-s-boushi-akai",
+      "chunks": ["わたしの", "ぼうしは", "あかいです"],
+      "textVi": "Mũ của tôi màu đỏ.",
+      "emoji": "🧢"
+    },
+    {
+      "id": "ja-s-ani-isha",
+      "chunks": ["あには", "いしゃです"],
+      "textVi": "Anh trai tôi là bác sĩ.",
+      "emoji": "👨‍⚕️"
+    },
+    {
+      "id": "ja-s-kaban-joubu",
+      "chunks": ["この", "かばんは", "じょうぶです"],
+      "textVi": "Cái cặp này rất bền.",
+      "emoji": "🎒"
+    },
+    {
+      "id": "ja-s-otousan-nekutai",
+      "chunks": ["お父さんの", "ネクタイは", "あおいです"],
+      "readings": ["おとうさんの", null, null],
+      "textVi": "Cà vạt của bố màu xanh.",
+      "emoji": "👔"
+    },
+    {
+      "id": "ja-s-ame-furimasu",
+      "chunks": ["雨が", "ふります"],
+      "readings": ["あめが", null],
+      "textVi": "Trời mưa.",
+      "emoji": "🌧️"
+    },
+    {
+      "id": "ja-s-fuyu-yuki",
+      "chunks": ["ふゆは", "ゆきが", "ふります"],
+      "textVi": "Mùa đông tuyết rơi.",
+      "emoji": "⛄"
+    },
+    {
+      "id": "ja-s-sensei-oshiemasu",
+      "chunks": ["先生が", "かんじを", "おしえます"],
+      "readings": ["せんせいが", null, null],
+      "textVi": "Thầy cô dạy chữ Hán.",
+      "emoji": "👩‍🏫"
+    },
+    {
+      "id": "ja-s-kanji-oboemasu",
+      "chunks": ["わたしは", "かんじを", "おぼえます"],
+      "textVi": "Tôi học thuộc chữ Hán.",
+      "emoji": "🈷️"
+    },
+    {
+      "id": "ja-s-shitsumon-kotaemasu",
+      "chunks": ["しつもんに", "こたえます"],
+      "textVi": "Tôi trả lời câu hỏi.",
+      "emoji": "💬"
+    },
+    {
+      "id": "ja-s-ani-gakusei",
+      "chunks": ["あには", "学生です"],
+      "readings": [null, "がくせいです"],
+      "textVi": "Anh trai tôi là sinh viên.",
+      "emoji": "👨‍🎓"
+    },
+    {
+      "id": "ja-s-gakkou-doko",
+      "chunks": ["学校は", "どこですか"],
+      "readings": ["がっこうは", null],
+      "textVi": "Trường học ở đâu?",
+      "emoji": "🏫"
+    },
+    {
+      "id": "ja-s-kaze-fukimasu",
+      "chunks": ["つめたい", "かぜが", "ふきます"],
+      "textVi": "Gió lạnh thổi.",
+      "emoji": "🌬️"
+    },
+    {
+      "id": "ja-s-kore-jisho",
+      "chunks": ["これは", "わたしの", "じしょです"],
+      "textVi": "Đây là từ điển của tôi.",
+      "emoji": "📕"
+    },
+    {
+      "id": "ja-s-namae-shirimasen",
+      "chunks": ["あの", "人の", "名前を", "しりません"],
+      "readings": [null, "ひとの", "なまえを", null],
+      "textVi": "Tôi không biết tên người kia.",
+      "emoji": "💡"
+    },
+    {
+      "id": "ja-s-tori-tobimasu",
+      "chunks": ["とりが", "とびます"],
+      "textVi": "Con chim bay.",
+      "emoji": "🕊️"
+    },
+    {
+      "id": "ja-s-hana-sakimashita",
+      "chunks": ["はなが", "さきました"],
+      "textVi": "Hoa đã nở.",
+      "emoji": "🌼"
+    },
+    {
+      "id": "ja-s-puuru-oyogimasu",
+      "chunks": ["わたしは", "プールで", "およぎます"],
+      "textVi": "Tôi bơi ở bể bơi.",
+      "emoji": "🏊",
+      "accept": [["プールで", "わたしは", "およぎます"]]
+    },
+    {
+      "id": "ja-s-inu-hashirimasu",
+      "chunks": ["いぬが", "にわを", "はしります"],
+      "textVi": "Con chó chạy trong vườn.",
+      "emoji": "🐕",
+      "accept": [["にわを", "いぬが", "はしります"]]
+    },
+    {
+      "id": "ja-s-yama-noborimasu",
+      "chunks": ["山に", "のぼります"],
+      "readings": ["やまに", null],
+      "textVi": "Tôi leo núi.",
+      "emoji": "🧗"
+    },
+    {
+      "id": "ja-s-petto-usagi",
+      "chunks": ["わたしの", "ペットは", "うさぎです"],
+      "textVi": "Thú cưng của tôi là con thỏ.",
+      "emoji": "🐇"
+    },
+    {
+      "id": "ja-s-uta-utaimasu",
+      "chunks": ["こどもが", "うたを", "うたいます"],
+      "textVi": "Bọn trẻ hát một bài hát.",
+      "emoji": "🎤"
+    },
+    {
+      "id": "ja-s-toshokan-benkyou",
+      "chunks": ["としょかんで", "べんきょうします"],
+      "textVi": "Tôi học bài ở thư viện.",
+      "emoji": "📚"
+    },
+    {
+      "id": "ja-s-ginkou-asoko",
+      "chunks": ["ぎんこうは", "あそこです"],
+      "textVi": "Ngân hàng ở đằng kia.",
+      "emoji": "🏦"
+    },
+    {
+      "id": "ja-s-shukudai-wasuremashita",
+      "chunks": ["しゅくだいを", "わすれました"],
+      "textVi": "Tôi quên bài tập về nhà.",
+      "emoji": "🤦"
+    },
+    {
+      "id": "ja-s-kouen-arukimasu",
+      "chunks": ["こうえんを", "あるきます"],
+      "textVi": "Tôi đi bộ trong công viên.",
+      "emoji": "🚶"
+    },
+    {
+      "id": "ja-s-mise-yasui",
+      "chunks": ["この", "みせは", "やすいです"],
+      "textVi": "Cửa hàng này bán rẻ.",
+      "emoji": "🏪"
+    },
+    {
+      "id": "ja-s-yaoya-yasai",
+      "chunks": ["やおやで", "やさいを", "かいます"],
+      "textVi": "Tôi mua rau ở cửa hàng rau.",
+      "emoji": "🥬",
+      "accept": [["やさいを", "やおやで", "かいます"]]
+    },
+    {
+      "id": "ja-s-ginkou-tonari",
+      "chunks": ["ぎんこうの", "となりは", "ゆうびんきょくです"],
+      "textVi": "Bên cạnh ngân hàng là bưu điện.",
+      "emoji": "🏣"
+    },
+    {
+      "id": "ja-s-mura-koko",
+      "chunks": ["ここは", "わたしの", "むらです"],
+      "textVi": "Đây là làng của tôi.",
+      "emoji": "🌾"
+    },
+    {
+      "id": "ja-s-umi-aoi",
+      "chunks": ["うみは", "あおいです"],
+      "textVi": "Biển màu xanh.",
+      "emoji": "🌊"
+    },
+    {
+      "id": "ja-s-kawa-soba",
+      "chunks": ["川の", "そばを", "あるきます"],
+      "readings": ["かわの", null, null],
+      "textVi": "Tôi đi bộ bên bờ sông.",
+      "emoji": "🏞️"
+    },
+    {
+      "id": "ja-s-eigakan-chikaku",
+      "chunks": ["えいがかんは", "えきの", "ちかくです"],
+      "textVi": "Rạp chiếu phim ở gần nhà ga.",
+      "emoji": "🍿"
+    },
+    {
+      "id": "ja-s-depaato-kutsu",
+      "chunks": ["デパートで", "くつを", "かいます"],
+      "textVi": "Tôi mua giày ở cửa hàng bách hóa.",
+      "emoji": "🏬",
+      "accept": [["くつを", "デパートで", "かいます"]]
+    },
+    {
+      "id": "ja-s-tatemono-takai",
+      "chunks": ["となりの", "たてものは", "高いです"],
+      "readings": [null, null, "たかいです"],
+      "textVi": "Tòa nhà bên cạnh thì cao.",
+      "emoji": "🏢"
+    },
+    {
+      "id": "ja-s-tomodachi-aimasu",
+      "chunks": ["友達に", "あいます"],
+      "readings": ["ともだちに", null],
+      "textVi": "Mình gặp bạn.",
+      "emoji": "👭"
+    },
+    {
+      "id": "ja-s-otousan-kaisha",
+      "chunks": ["お父さんは", "かいしゃに", "行きます"],
+      "readings": ["おとうさんは", null, "いきます"],
+      "textVi": "Bố đi đến công ty.",
+      "emoji": "🏢"
+    },
+    {
+      "id": "ja-s-hikouki-norimasu",
+      "chunks": ["ひこうきに", "のります"],
+      "textVi": "Mình đi máy bay.",
+      "emoji": "✈️"
+    },
+    {
+      "id": "ja-s-michi-watarimasu",
+      "chunks": ["みちを", "わたります"],
+      "textVi": "Mình băng qua đường.",
+      "emoji": "🚸"
+    },
+    {
+      "id": "ja-s-kado-magarimasu",
+      "chunks": ["かどを", "まがります"],
+      "textVi": "Mình rẽ ở góc đường.",
+      "emoji": "↪️"
+    },
+    {
+      "id": "ja-s-massugu-ikimasu",
+      "chunks": ["まっすぐ", "行きます"],
+      "readings": [null, "いきます"],
+      "textVi": "Mình đi thẳng.",
+      "emoji": "⬆️"
+    },
+    {
+      "id": "ja-s-okaasan-hatarakimasu",
+      "chunks": ["お母さんは", "ぎんこうで", "はたらきます"],
+      "readings": ["おかあさんは", null, null],
+      "textVi": "Mẹ làm việc ở ngân hàng.",
+      "emoji": "🏦"
+    },
+    {
+      "id": "ja-s-heya-hairimasu",
+      "chunks": ["へやに", "入ります"],
+      "readings": [null, "はいります"],
+      "textVi": "Mình đi vào phòng.",
+      "emoji": "🚪"
+    },
+    {
+      "id": "ja-s-sensei-hana-agemasu",
+      "chunks": ["先生に", "はなを", "上げます"],
+      "readings": ["せんせいに", null, "あげます"],
+      "textVi": "Mình tặng hoa cho cô giáo.",
+      "emoji": "💐",
+      "accept": [["はなを", "先生に", "上げます"]]
+    },
+    {
+      "id": "ja-s-kazoku-ryokou",
+      "chunks": ["かぞくと", "りょこうします"],
+      "textVi": "Mình đi du lịch cùng gia đình.",
+      "emoji": "🧳"
+    },
+    {
+      "id": "ja-s-atarashii-kutsu",
+      "chunks": ["あたらしい", "くつを", "かいます"],
+      "textVi": "Mình mua đôi giày mới.",
+      "emoji": "👟"
+    },
+    {
+      "id": "ja-s-issho-asobimasu",
+      "chunks": ["友達と", "いっしょに", "あそびます"],
+      "readings": ["ともだちと", null, null],
+      "textVi": "Mình chơi cùng với bạn.",
+      "emoji": "👯"
+    },
+    {
+      "id": "ja-s-hon-karimasu",
+      "chunks": ["としょかんで", "本を", "かります"],
+      "readings": [null, "ほんを", null],
+      "textVi": "Mình mượn sách ở thư viện.",
+      "emoji": "📚",
+      "accept": [["本を", "としょかんで", "かります"]]
+    },
+    {
+      "id": "ja-s-hon-kaeshimasu",
+      "chunks": ["本を", "かえします"],
+      "readings": ["ほんを", null],
+      "textVi": "Mình trả lại sách.",
+      "emoji": "📗"
+    },
+    {
+      "id": "ja-s-eki-machimasu",
+      "chunks": ["えきで", "友達を", "まちます"],
+      "readings": [null, "ともだちを", null],
+      "textVi": "Mình chờ bạn ở nhà ga.",
+      "emoji": "⏳",
+      "accept": [["友達を", "えきで", "まちます"]]
+    },
+    {
+      "id": "ja-s-shashin-misemasu",
+      "chunks": ["お母さんに", "しゃしんを", "見せます"],
+      "readings": ["おかあさんに", null, "みせます"],
+      "textVi": "Mình cho mẹ xem ảnh.",
+      "emoji": "📸",
+      "accept": [["しゃしんを", "お母さんに", "見せます"]]
+    },
+    {
+      "id": "ja-s-sensei-hanashimasu",
+      "chunks": ["先生と", "話します"],
+      "readings": ["せんせいと", "はなします"],
+      "textVi": "Mình nói chuyện với thầy giáo.",
+      "emoji": "🗣️"
+    },
+    {
+      "id": "ja-s-heya-akarui",
+      "chunks": ["この", "へやは", "あかるいです"],
+      "textVi": "Căn phòng này sáng sủa.",
+      "emoji": "💡"
+    },
+    {
+      "id": "ja-s-michi-abunai",
+      "chunks": ["この", "みちは", "あぶないです"],
+      "textVi": "Con đường này nguy hiểm.",
+      "emoji": "⚠️"
+    },
+    {
+      "id": "ja-s-ii-tenki",
+      "chunks": ["いい", "天気ですね"],
+      "readings": [null, "てんきですね"],
+      "textVi": "Trời đẹp quá nhỉ.",
+      "emoji": "🌞"
+    },
+    {
+      "id": "ja-s-ie-ookii",
+      "chunks": ["この", "いえは", "大きいです"],
+      "readings": [null, null, "おおきいです"],
+      "textVi": "Ngôi nhà này to.",
+      "emoji": "🏠"
+    },
+    {
+      "id": "ja-s-ookina-kuruma",
+      "chunks": ["大きな", "車ですね"],
+      "readings": ["おおきな", "くるまですね"],
+      "textVi": "Chiếc xe to quá nhỉ.",
+      "emoji": "🚙"
+    },
+    {
+      "id": "ja-s-nimotsu-omoi",
+      "chunks": ["にもつが", "おもいです"],
+      "textVi": "Hành lý nặng quá.",
+      "emoji": "🧳"
+    },
+    {
+      "id": "ja-s-neko-kawaii",
+      "chunks": ["この", "ねこは", "かわいいです"],
+      "textVi": "Con mèo này dễ thương.",
+      "emoji": "🐈"
+    },
+    {
+      "id": "ja-s-hana-kirei",
+      "chunks": ["こうえんの", "はなは", "きれいです"],
+      "textVi": "Hoa ở công viên đẹp quá.",
+      "emoji": "🌷"
+    },
+    {
+      "id": "ja-s-toshokan-shizuka",
+      "chunks": ["としょかんは", "しずかです"],
+      "textVi": "Thư viện yên tĩnh.",
+      "emoji": "🤫"
+    },
+    {
+      "id": "ja-s-ane-uta-jouzu",
+      "chunks": ["あねは", "うたが", "じょうずです"],
+      "textVi": "Chị gái hát giỏi.",
+      "emoji": "🎤"
+    },
+    {
+      "id": "ja-s-yasai-kirai",
+      "chunks": ["おとうとは", "やさいが", "きらいです"],
+      "textVi": "Em trai không thích rau.",
+      "emoji": "🥦"
+    },
+    {
+      "id": "ja-s-eiga-omoshiroi",
+      "chunks": ["その", "えいがは", "おもしろいです"],
+      "textVi": "Bộ phim đó thú vị.",
+      "emoji": "🎬"
+    },
+    {
+      "id": "ja-s-heya-semai",
+      "chunks": ["わたしの", "へやは", "せまいです"],
+      "textVi": "Phòng của mình chật.",
+      "emoji": "🛏️"
+    },
+    {
+      "id": "ja-s-gakkou-tanoshii",
+      "chunks": ["学校は", "たのしいです"],
+      "readings": ["がっこうは", null],
+      "textVi": "Đi học rất vui.",
+      "emoji": "🏫"
+    },
+    {
+      "id": "ja-s-inu-daisuki",
+      "chunks": ["わたしは", "いぬが", "だいすきです"],
+      "textVi": "Mình rất thích chó.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "ja-s-tori-chiisai",
+      "chunks": ["この", "とりは", "小さいです"],
+      "readings": [null, null, "ちいさいです"],
+      "textVi": "Con chim này nhỏ.",
+      "emoji": "🐤"
+    },
+    {
+      "id": "ja-s-chiisana-hana",
+      "chunks": ["小さな", "はなが", "さきました"],
+      "readings": ["ちいさな", null, null],
+      "textVi": "Một bông hoa nhỏ đã nở.",
+      "emoji": "🌼"
+    },
+    {
+      "id": "ja-s-kawa-nagai",
+      "chunks": ["この", "川は", "長いです"],
+      "readings": [null, "かわは", "ながいです"],
+      "textVi": "Con sông này dài.",
+      "emoji": "🏞️"
+    },
+    {
+      "id": "ja-s-machi-nigiyaka",
+      "chunks": ["この", "まちは", "にぎやかです"],
+      "textVi": "Thị trấn này náo nhiệt.",
+      "emoji": "🎪"
+    },
+    {
+      "id": "ja-s-raion-tsuyoi",
+      "chunks": ["ライオンは", "つよいです"],
+      "textVi": "Sư tử rất mạnh.",
+      "emoji": "🦁"
+    },
+    {
+      "id": "ja-s-kouen-hiroi",
+      "chunks": ["こうえんは", "ひろいです"],
+      "textVi": "Công viên rộng.",
+      "emoji": "🌳"
+    },
+    {
+      "id": "ja-s-kaban-hoshii",
+      "chunks": ["あたらしい", "かばんが", "ほしいです"],
+      "textVi": "Mình muốn có một cái cặp mới.",
+      "emoji": "🎒"
+    },
+    {
+      "id": "ja-s-jitensha-benri",
+      "chunks": ["じてんしゃは", "べんりです"],
+      "textVi": "Xe đạp rất tiện.",
+      "emoji": "🚲"
+    },
+    {
+      "id": "ja-s-mado-akemasu",
+      "chunks": ["まどを", "あけます"],
+      "textVi": "Mình mở cửa sổ.",
+      "emoji": "🌬️"
+    },
+    {
+      "id": "ja-s-doa-akimasu",
+      "chunks": ["ドアが", "あきます"],
+      "textVi": "Cánh cửa mở ra.",
+      "emoji": "🚪"
+    },
+    {
+      "id": "ja-s-niwa-inu-imasu",
+      "chunks": ["にわに", "いぬが", "います"],
+      "textVi": "Trong vườn có con chó.",
+      "emoji": "🐕",
+      "accept": [["いぬが", "にわに", "います"]]
+    },
+    {
+      "id": "ja-s-heya-terebi-arimasu",
+      "chunks": ["へやに", "テレビが", "あります"],
+      "textVi": "Trong phòng có ti vi.",
+      "emoji": "📺",
+      "accept": [["テレビが", "へやに", "あります"]]
+    },
+    {
+      "id": "ja-s-kaban-hon-iremasu",
+      "chunks": ["かばんに", "本を", "入れます"],
+      "readings": [null, "ほんを", "いれます"],
+      "textVi": "Mình bỏ sách vào cặp.",
+      "emoji": "🎒",
+      "accept": [["本を", "かばんに", "入れます"]]
+    },
+    {
+      "id": "ja-s-eigo-benkyou",
+      "chunks": ["えいごを", "べんきょうします"],
+      "textVi": "Mình học tiếng Anh.",
+      "emoji": "🔤"
+    },
+    {
+      "id": "ja-s-sensei-gaikokujin",
+      "chunks": ["先生は", "外国人です"],
+      "readings": ["せんせいは", "がいこくじんです"],
+      "textVi": "Thầy giáo là người nước ngoài.",
+      "emoji": "🌏"
+    },
+    {
+      "id": "ja-s-gaikoku-ikimasu",
+      "chunks": ["外国へ", "行きます"],
+      "readings": ["がいこくへ", "いきます"],
+      "textVi": "Mình đi ra nước ngoài.",
+      "emoji": "✈️"
+    },
+    {
+      "id": "ja-s-kanji-muzukashii",
+      "chunks": ["かんじは", "むずかしいです"],
+      "textVi": "Chữ Hán khó.",
+      "emoji": "✍️"
+    },
+    {
+      "id": "ja-s-ringo-marui",
+      "chunks": ["りんごは", "まるいです"],
+      "textVi": "Quả táo tròn.",
+      "emoji": "🍏"
+    },
+    {
+      "id": "ja-s-botan-oshimasu",
+      "chunks": ["ボタンを", "おします"],
+      "textVi": "Tôi bấm nút.",
+      "emoji": "🔘"
+    },
+    {
+      "id": "ja-s-tegami-kakimasu",
+      "chunks": ["てがみを", "書きます"],
+      "readings": [null, "かきます"],
+      "textVi": "Tôi viết thư.",
+      "emoji": "✍️"
+    },
+    {
+      "id": "ja-s-okaasan-denwa-kakemasu",
+      "chunks": ["お母さんに", "電話を", "かけます"],
+      "readings": ["おかあさんに", "でんわを", null],
+      "textVi": "Tôi gọi điện cho mẹ.",
+      "emoji": "📞",
+      "accept": [["電話を", "お母さんに", "かけます"]]
+    },
+    {
+      "id": "ja-s-ongaku-kikimasu",
+      "chunks": ["おんがくを", "聞きます"],
+      "readings": [null, "ききます"],
+      "textVi": "Tôi nghe nhạc.",
+      "emoji": "🎧"
+    },
+    {
+      "id": "ja-s-okaasan-pan-kirimasu",
+      "chunks": ["お母さんは", "パンを", "きります"],
+      "readings": ["おかあさんは", null, null],
+      "textVi": "Mẹ cắt bánh mì.",
+      "emoji": "🍞"
+    },
+    {
+      "id": "ja-s-denki-keshimasu",
+      "chunks": ["電気を", "けします"],
+      "readings": ["でんきを", null],
+      "textVi": "Tôi tắt đèn.",
+      "emoji": "💡"
+    },
+    {
+      "id": "ja-s-mado-shimemasu",
+      "chunks": ["まどを", "しめます"],
+      "textVi": "Tôi đóng cửa sổ.",
+      "emoji": "🔐"
+    },
+    {
+      "id": "ja-s-isu-suwarimasu",
+      "chunks": ["いすに", "すわります"],
+      "textVi": "Tôi ngồi xuống ghế.",
+      "emoji": "💺"
+    },
+    {
+      "id": "ja-s-enpitsu-tsukaimasu",
+      "chunks": ["えんぴつを", "つかいます"],
+      "textVi": "Tôi dùng bút chì.",
+      "emoji": "✏️"
+    },
+    {
+      "id": "ja-s-otousan-keeki-tsukurimasu",
+      "chunks": ["お父さんと", "ケーキを", "つくります"],
+      "readings": ["おとうさんと", null, null],
+      "textVi": "Tôi làm bánh kem cùng bố.",
+      "emoji": "🎂",
+      "accept": [["ケーキを", "お父さんと", "つくります"]]
+    },
+    {
+      "id": "ja-s-ocha-ikaga",
+      "chunks": ["おちゃは", "いかがですか"],
+      "textVi": "Bạn dùng trà nhé?",
+      "emoji": "🍵"
+    },
+    {
+      "id": "ja-s-ichigo-ichiban-suki",
+      "chunks": ["いちごが", "いちばん", "すきです"],
+      "textVi": "Tôi thích dâu tây nhất.",
+      "emoji": "🍓"
+    },
+    {
+      "id": "ja-s-terebi-tsukemasu",
+      "chunks": ["テレビを", "つけます"],
+      "textVi": "Tôi bật ti vi.",
+      "emoji": "📺"
+    },
+    {
+      "id": "ja-s-kagi-nakushimashita",
+      "chunks": ["かぎを", "なくしました"],
+      "textVi": "Tôi làm mất chìa khoá rồi.",
+      "emoji": "🔑"
+    },
+    {
+      "id": "ja-s-osara-naraberu",
+      "chunks": ["おさらを", "テーブルに", "ならべます"],
+      "textVi": "Tôi bày đĩa lên bàn.",
+      "emoji": "🍽️",
+      "accept": [["テーブルに", "おさらを", "ならべます"]]
+    },
+    {
+      "id": "ja-s-eiga-mimasu",
+      "chunks": ["えいがを", "見ます"],
+      "readings": [null, "みます"],
+      "textVi": "Tôi xem phim.",
+      "emoji": "🎬"
+    },
+    {
+      "id": "ja-s-otousan-shinbun-yomimasu",
+      "chunks": ["お父さんは", "しんぶんを", "読みます"],
+      "readings": ["おとうさんは", null, "よみます"],
+      "textVi": "Bố đọc báo.",
+      "emoji": "📰"
+    },
+    {
+      "id": "ja-s-ani-sensei-narimashita",
+      "chunks": ["あには", "先生に", "なりました"],
+      "readings": [null, "せんせいに", null],
+      "textVi": "Anh trai tôi đã trở thành thầy giáo.",
+      "emoji": "👨‍🏫"
+    },
+    {
+      "id": "ja-s-iroiro-kudamono-kaimasu",
+      "chunks": ["いろいろな", "くだものを", "かいます"],
+      "textVi": "Tôi mua nhiều loại trái cây.",
+      "emoji": "🍇"
+    },
+    {
+      "id": "ja-s-eigo-dekimasu",
+      "chunks": ["えいごが", "できます"],
+      "textVi": "Tôi biết tiếng Anh.",
+      "emoji": "💬"
+    },
+    {
+      "id": "ja-s-suguni-ikimasu",
+      "chunks": ["すぐに", "行きます"],
+      "readings": [null, "いきます"],
+      "textVi": "Tôi đi ngay.",
+      "emoji": "⚡"
+    },
+    {
+      "id": "ja-s-karee-chotto-karai",
+      "chunks": ["この", "カレーは", "ちょっと", "からいです"],
+      "textVi": "Món cà ri này hơi cay.",
+      "emoji": "🍛"
+    },
+    {
+      "id": "ja-s-doushite-gakkou-yasumi",
+      "chunks": ["どうして", "学校を", "休みましたか"],
+      "readings": [null, "がっこうを", "やすみましたか"],
+      "textVi": "Tại sao bạn nghỉ học?",
+      "emoji": "🤔"
+    },
+    {
+      "id": "ja-s-ja-kaerimasu",
+      "chunks": ["じゃ", "かえります"],
+      "textVi": "Vậy tôi về đây.",
+      "emoji": "🏠"
+    },
+    {
+      "id": "ja-s-sorekara-kouen-ikimashita",
+      "chunks": ["それから", "こうえんへ", "行きました"],
+      "readings": [null, null, "いきました"],
+      "textVi": "Sau đó tôi đã đi công viên.",
+      "emoji": "🌳"
+    },
+    {
+      "id": "ja-s-taihen-oishii",
+      "chunks": ["たいへん", "おいしいです"],
+      "textVi": "Rất ngon.",
+      "emoji": "😋"
+    },
+    {
+      "id": "ja-s-konna-kaban-hoshii",
+      "chunks": ["こんな", "かばんが", "ほしいです"],
+      "textVi": "Tôi muốn một cái cặp như thế này.",
+      "emoji": "👜"
+    },
+    {
+      "id": "ja-s-dareka-kimashita",
+      "chunks": ["だれかが", "来ました"],
+      "readings": [null, "きました"],
+      "textVi": "Có ai đó đã đến.",
+      "emoji": "🚪"
+    },
+    {
+      "id": "ja-s-tesuto-dou",
+      "chunks": ["テストは", "どうでしたか"],
+      "textVi": "Bài kiểm tra thế nào?",
+      "emoji": "📝"
+    },
+    {
+      "id": "ja-s-tabun-ame",
+      "chunks": ["たぶん", "雨です"],
+      "readings": [null, "あめです"],
+      "textVi": "Có lẽ trời mưa.",
+      "emoji": "☔"
+    },
+    {
+      "id": "ja-s-toire-achira",
+      "chunks": ["トイレは", "あちらです"],
+      "textVi": "Nhà vệ sinh ở đằng kia ạ.",
+      "emoji": "🚻"
+    },
+    {
+      "id": "ja-s-ocha-douzo",
+      "chunks": ["おちゃを", "どうぞ"],
+      "textVi": "Mời bạn uống trà.",
+      "emoji": "🍵"
+    },
+    {
+      "id": "ja-s-keeki-totemo-oishii",
+      "chunks": ["この", "ケーキは", "とても", "おいしいです"],
+      "textVi": "Cái bánh này rất ngon.",
+      "emoji": "🍰"
+    },
+    {
+      "id": "ja-s-ano-hito-donata",
+      "chunks": ["あの", "人は", "どなたですか"],
+      "readings": [null, "ひとは", null],
+      "textVi": "Người kia là ai ạ?",
+      "emoji": "🧑"
+    },
+    {
+      "id": "ja-s-hai-wakarimashita",
+      "chunks": ["はい", "わかりました"],
+      "textVi": "Vâng, tôi hiểu rồi.",
+      "emoji": "✋"
+    },
+    {
+      "id": "ja-s-shukudai-mou-shimashita",
+      "chunks": ["しゅくだいは", "もう", "しました"],
+      "textVi": "Tôi đã làm bài tập rồi.",
+      "emoji": "📝",
+      "accept": [["もう", "しゅくだいは", "しました"]]
+    },
+    {
+      "id": "ja-s-otouto-mada-kodomo",
+      "chunks": ["おとうとは", "まだ", "こどもです"],
+      "textVi": "Em trai tôi vẫn còn nhỏ.",
+      "emoji": "👦"
+    },
+    {
+      "id": "ja-s-yukkurito-arukimasu",
+      "chunks": ["ゆっくりと", "あるきます"],
+      "textVi": "Tôi đi bộ thong thả.",
+      "emoji": "🐢"
+    },
+    {
+      "id": "ja-s-yoku-kouen-asobimasu",
+      "chunks": ["よく", "こうえんで", "あそびます"],
+      "textVi": "Tôi hay chơi ở công viên.",
+      "emoji": "⚽",
+      "accept": [["こうえんで", "よく", "あそびます"]]
+    },
+    {
+      "id": "ja-s-inu-neko-yori-ookii",
+      "chunks": ["いぬは", "ねこより", "大きいです"],
+      "readings": [null, null, "おおきいです"],
+      "textVi": "Con chó to hơn con mèo.",
+      "emoji": "🐶",
+      "accept": [["ねこより", "いぬは", "大きいです"]]
+    },
+    {
+      "id": "ja-s-tsukue-ue-hon",
+      "chunks": ["つくえの", "上に", "本が", "あります"],
+      "readings": [null, "うえに", "ほんが", null],
+      "textVi": "Trên bàn có quyển sách.",
+      "emoji": "📖",
+      "accept": [["本が", "つくえの", "上に", "あります"]]
+    },
+    {
+      "id": "ja-s-isu-shita-neko",
+      "chunks": ["いすの", "下に", "ねこが", "います"],
+      "readings": [null, "したに", null, null],
+      "textVi": "Dưới ghế có con mèo.",
+      "emoji": "🐱",
+      "accept": [["ねこが", "いすの", "下に", "います"]]
+    },
+    {
+      "id": "ja-s-hako-naka-okashi",
+      "chunks": ["はこの", "中に", "おかしが", "あります"],
+      "readings": [null, "なかに", null, null],
+      "textVi": "Trong hộp có bánh kẹo.",
+      "emoji": "📦",
+      "accept": [["おかしが", "はこの", "中に", "あります"]]
+    },
+    {
+      "id": "ja-s-soto-asobimasu",
+      "chunks": ["外で", "あそびます"],
+      "readings": ["そとで", null],
+      "textVi": "Tôi chơi ở bên ngoài.",
+      "emoji": "🏞️"
+    },
+    {
+      "id": "ja-s-eki-mae-machimasu",
+      "chunks": ["えきの", "前で", "まちます"],
+      "readings": [null, "まえで", null],
+      "textVi": "Tôi đợi ở trước nhà ga.",
+      "emoji": "🚉"
+    },
+    {
+      "id": "ja-s-kado-hidari-magarimasu",
+      "chunks": ["かどを", "左に", "まがります"],
+      "readings": [null, "ひだりに", null],
+      "textVi": "Tôi rẽ trái ở góc phố.",
+      "emoji": "⬅️"
+    },
+    {
+      "id": "ja-s-migi-te-kakimasu",
+      "chunks": ["右の", "てで", "書きます"],
+      "readings": ["みぎの", null, "かきます"],
+      "textVi": "Tôi viết bằng tay phải.",
+      "emoji": "✍️"
+    },
+    {
+      "id": "ja-s-ushiro-inu-imasu",
+      "chunks": ["わたしの", "後ろに", "いぬが", "います"],
+      "readings": [null, "うしろに", null, null],
+      "textVi": "Sau lưng tôi có con chó.",
+      "emoji": "🐕",
+      "accept": [["いぬが", "わたしの", "後ろに", "います"]]
+    },
+    {
+      "id": "ja-s-kochira-douzo",
+      "chunks": ["こちらへ", "どうぞ"],
+      "textVi": "Mời đi lối này.",
+      "emoji": "👈"
+    },
+    {
+      "id": "ja-s-minami-kuni-atatakai",
+      "chunks": ["南の", "国は", "あたたかいです"],
+      "readings": ["みなみの", "くには", null],
+      "textVi": "Đất nước ở phương nam thì ấm áp.",
+      "emoji": "🏝️"
+    },
+    {
+      "id": "ja-s-dochira-ii",
+      "chunks": ["どちらが", "いいですか"],
+      "textVi": "Cái nào tốt hơn?",
+      "emoji": "🤷"
+    },
+    {
+      "id": "ja-s-ringo-itsutsu",
+      "chunks": ["りんごが", "五つ", "あります"],
+      "readings": [null, "いつつ", null],
+      "textVi": "Có năm quả táo.",
+      "emoji": "🍎"
+    },
+    {
+      "id": "ja-s-hito-oozei",
+      "chunks": ["人が", "おおぜい", "います"],
+      "readings": ["ひとが", null, null],
+      "textVi": "Có rất đông người.",
+      "emoji": "👥"
+    },
+    {
+      "id": "ja-s-mizu-sukoshi",
+      "chunks": ["水を", "すこし", "のみます"],
+      "readings": ["みずを", null, null],
+      "textVi": "Tôi uống một chút nước.",
+      "emoji": "💧"
+    },
+    {
+      "id": "ja-s-okashi-zenbu",
+      "chunks": ["おかしを", "ぜんぶ", "食べました"],
+      "readings": [null, null, "たべました"],
+      "textVi": "Tôi đã ăn hết bánh kẹo.",
+      "emoji": "🍬"
+    },
+    {
+      "id": "ja-s-hon-takusan",
+      "chunks": ["本が", "たくさん", "あります"],
+      "readings": ["ほんが", null, null],
+      "textVi": "Có rất nhiều sách.",
+      "emoji": "📚"
+    },
+    {
+      "id": "ja-s-ichigo-nanatsu",
+      "chunks": ["いちごが", "七つ", "あります"],
+      "readings": [null, "ななつ", null],
+      "textVi": "Có bảy quả dâu tây.",
+      "emoji": "🍓"
+    },
+    {
+      "id": "ja-s-mukou-yama",
+      "chunks": ["むこうに", "山が", "あります"],
+      "readings": [null, "やまが", null],
+      "textVi": "Phía bên kia có một ngọn núi.",
+      "emoji": "⛰️"
+    },
+    {
+      "id": "ja-s-isu-yoko-inu",
+      "chunks": ["いすの", "よこに", "いぬが", "います"],
+      "textVi": "Bên cạnh cái ghế có con chó.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "ja-s-booru-kokonotsu",
+      "chunks": ["ボールが", "九つ", "あります"],
+      "readings": [null, "ここのつ", null],
+      "textVi": "Có chín quả bóng.",
+      "emoji": "⚽"
+    },
+    {
+      "id": "ja-s-ni-san-go",
+      "chunks": ["二と", "三で", "五です"],
+      "readings": ["にと", "さんで", "ごです"],
+      "textVi": "Hai với ba là năm.",
+      "emoji": "➕"
+    },
+    {
+      "id": "ja-s-ashita-gakkou",
+      "chunks": ["あした", "学校へ", "行きます"],
+      "readings": [null, "がっこうへ", "いきます"],
+      "textVi": "Ngày mai tôi đi học.",
+      "emoji": "🏫"
+    },
+    {
+      "id": "ja-s-asa-sanpo",
+      "chunks": ["あさ", "さんぽします"],
+      "textVi": "Buổi sáng tôi đi dạo.",
+      "emoji": "🌅"
+    },
+    {
+      "id": "ja-s-asatte-ojiisan",
+      "chunks": ["おじいさんが", "あさって", "来ます"],
+      "readings": [null, null, "きます"],
+      "textVi": "Ngày kia ông sẽ đến.",
+      "emoji": "👴",
+      "accept": [["あさって", "おじいさんが", "来ます"]]
+    },
+    {
+      "id": "ja-s-itsumo-genki",
+      "chunks": ["あねは", "いつも", "げんきです"],
+      "textVi": "Chị tôi lúc nào cũng khỏe mạnh.",
+      "emoji": "😊"
+    },
+    {
+      "id": "ja-s-ringo-hanbun",
+      "chunks": ["りんごを", "はんぶん", "食べます"],
+      "readings": [null, null, "たべます"],
+      "textVi": "Tôi ăn một nửa quả táo.",
+      "emoji": "🍏"
+    },
+    {
+      "id": "ja-s-tamago-muttsu",
+      "chunks": ["たまごが", "六つ", "あります"],
+      "readings": [null, "むっつ", null],
+      "textVi": "Có sáu quả trứng.",
+      "emoji": "🥚"
+    },
+    {
+      "id": "ja-s-hachiji-han",
+      "chunks": ["八じ半に", "学校へ", "行きます"],
+      "readings": ["はちじはんに", "がっこうへ", "いきます"],
+      "textVi": "Tôi đi học lúc tám giờ rưỡi.",
+      "emoji": "🕣"
+    },
+    {
+      "id": "ja-s-ichinichi-asobu",
+      "chunks": ["一日", "こうえんで", "あそびます"],
+      "readings": ["いちにち", null, null],
+      "textVi": "Tôi chơi ở công viên cả ngày.",
+      "emoji": "🌳"
+    },
+    {
+      "id": "ja-s-denwa-bangou",
+      "chunks": ["電話の", "ばんごうを", "書きます"],
+      "readings": ["でんわの", null, "かきます"],
+      "textVi": "Tôi viết số điện thoại.",
+      "emoji": "☎️"
+    },
+    {
+      "id": "ja-s-shukudai-ato",
+      "chunks": ["しゅくだいの", "後で", "あそびます"],
+      "readings": [null, "あとで", null],
+      "textVi": "Làm bài tập xong tôi mới đi chơi.",
+      "emoji": "📝"
+    },
+    {
+      "id": "ja-s-kyou-tenki",
+      "chunks": ["今日は", "いい", "天気です"],
+      "readings": ["きょうは", null, "てんきです"],
+      "textVi": "Hôm nay trời đẹp.",
+      "emoji": "☀️"
+    },
+    {
+      "id": "ja-s-kinou-ame",
+      "chunks": ["きのう", "雨が", "ふりました"],
+      "readings": [null, "あめが", null],
+      "textVi": "Hôm qua trời mưa.",
+      "emoji": "☔"
+    },
+    {
+      "id": "ja-s-kesa-pan",
+      "chunks": ["けさ", "パンを", "食べました"],
+      "readings": [null, null, "たべました"],
+      "textVi": "Sáng nay tôi đã ăn bánh mì.",
+      "emoji": "🥐"
+    },
+    {
+      "id": "ja-s-ima-nanji",
+      "chunks": ["今", "何じですか"],
+      "readings": ["いま", "なんじですか"],
+      "textVi": "Bây giờ là mấy giờ?",
+      "emoji": "🕐"
+    },
+    {
+      "id": "ja-s-jugyou-owaru",
+      "chunks": ["じゅぎょうが", "おわりました"],
+      "textVi": "Giờ học đã kết thúc.",
+      "emoji": "🔔"
+    },
+    {
+      "id": "ja-s-konban-karee",
+      "chunks": ["こんばん", "カレーを", "食べます"],
+      "readings": [null, null, "たべます"],
+      "textVi": "Tối nay tôi ăn cà ri.",
+      "emoji": "🍛"
+    },
+    {
+      "id": "ja-s-gogo-kouen",
+      "chunks": ["午後", "こうえんへ", "行きます"],
+      "readings": ["ごご", null, "いきます"],
+      "textVi": "Buổi chiều tôi đi công viên.",
+      "emoji": "🏞️"
+    },
+    {
+      "id": "ja-s-kinyoubi-eiga",
+      "chunks": ["きんようびに", "えいがを", "見ます"],
+      "readings": [null, null, "みます"],
+      "textVi": "Thứ sáu tôi xem phim.",
+      "emoji": "🎬"
+    },
+    {
+      "id": "ja-s-kotoshi-natsu",
+      "chunks": ["今年の", "なつは", "あついです"],
+      "readings": ["ことしの", null, null],
+      "textVi": "Mùa hè năm nay nóng.",
+      "emoji": "🌞"
+    },
+    {
+      "id": "ja-s-getsuyoubi-tesuto",
+      "chunks": ["げつようびに", "テストが", "あります"],
+      "textVi": "Thứ hai có bài kiểm tra.",
+      "emoji": "📝"
+    },
+    {
+      "id": "ja-s-neru-jikan",
+      "chunks": ["もう", "ねる", "時間です"],
+      "readings": [null, null, "じかんです"],
+      "textVi": "Đã đến giờ đi ngủ rồi.",
+      "emoji": "🛏️"
+    },
+    {
+      "id": "ja-s-doyoubi-yasumi",
+      "chunks": ["どようびは", "休みです"],
+      "readings": [null, "やすみです"],
+      "textVi": "Thứ bảy là ngày nghỉ.",
+      "emoji": "😴"
+    },
+    {
+      "id": "ja-s-nichiyoubi-umi",
+      "chunks": ["にちようびに", "うみへ", "行きます"],
+      "readings": [null, null, "いきます"],
+      "textVi": "Chủ nhật tôi đi biển.",
+      "emoji": "🏖️"
+    },
+    {
+      "id": "ja-s-jugyou-hajimaru",
+      "chunks": ["じゅぎょうが", "はじまります"],
+      "textVi": "Giờ học bắt đầu.",
+      "emoji": "🏫"
+    },
+    {
+      "id": "ja-s-hajimete-hikouki",
+      "chunks": ["はじめて", "ひこうきに", "のりました"],
+      "textVi": "Lần đầu tiên tôi đi máy bay.",
+      "emoji": "✈️"
+    },
+    {
+      "id": "ja-s-tokidoki-puuru",
+      "chunks": ["ときどき", "プールで", "およぎます"],
+      "textVi": "Thỉnh thoảng tôi bơi ở bể bơi.",
+      "emoji": "🏊",
+      "accept": [["プールで", "ときどき", "およぎます"]]
+    },
+    {
+      "id": "ja-s-tsugi-eki",
+      "chunks": ["つぎの", "えきで", "おります"],
+      "textVi": "Tôi xuống ở ga tiếp theo.",
+      "emoji": "🚉"
+    },
+    {
+      "id": "ja-s-senshuu-obaasan",
+      "chunks": ["せんしゅう", "おばあさんに", "あいました"],
+      "textVi": "Tuần trước tôi đã gặp bà.",
+      "emoji": "👵",
+      "accept": [["おばあさんに", "せんしゅう", "あいました"]]
+    },
+    {
+      "id": "ja-s-suiyoubi-piano",
+      "chunks": ["すいようびに", "ピアノを", "ひきます"],
+      "textVi": "Thứ tư tôi chơi đàn piano.",
+      "emoji": "🎹"
+    },
+    {
+      "id": "ja-s-ban-hon",
+      "chunks": ["ばんに", "本を", "読みます"],
+      "readings": [null, "ほんを", "よみます"],
+      "textVi": "Buổi tối tôi đọc sách.",
+      "emoji": "📖"
+    },
+    {
+      "id": "ja-s-maiasa-sanpo",
+      "chunks": ["まいあさ", "さんぽします"],
+      "textVi": "Mỗi sáng tôi đi dạo.",
+      "emoji": "🚶"
+    },
+    {
+      "id": "ja-s-mainichi-benkyou",
+      "chunks": ["毎日", "べんきょうします"],
+      "readings": ["まいにち", null],
+      "textVi": "Ngày nào tôi cũng học bài.",
+      "emoji": "✏️"
+    },
+    {
+      "id": "ja-s-maiban-migaku",
+      "chunks": ["まいばん", "はを", "みがきます"],
+      "textVi": "Tối nào tôi cũng đánh răng.",
+      "emoji": "🦷"
+    },
+    {
+      "id": "ja-s-yuube-hayaku",
+      "chunks": ["ゆうべ", "はやく", "ねました"],
+      "textVi": "Tối qua tôi đi ngủ sớm.",
+      "emoji": "💤"
+    },
+    {
+      "id": "ja-s-yoru-shizuka",
+      "chunks": ["よるは", "しずかです"],
+      "textVi": "Ban đêm thật yên tĩnh.",
+      "emoji": "🌙"
+    },
+    {
+      "id": "ja-s-raishuu-ryokou",
+      "chunks": ["らいしゅう", "りょこうに", "行きます"],
+      "readings": [null, null, "いきます"],
+      "textVi": "Tuần sau tôi đi du lịch.",
+      "emoji": "🧳"
+    },
+    {
+      "id": "ja-s-yuugata-kaeru",
+      "chunks": ["ゆうがた", "いえに", "かえります"],
+      "textVi": "Chiều tối tôi về nhà.",
+      "emoji": "🏠"
+    },
+    {
+      "id": "ja-s-mokuyoubi-toshokan",
+      "chunks": ["もくようびに", "としょかんへ", "行きます"],
+      "readings": [null, null, "いきます"],
+      "textVi": "Thứ năm tôi đến thư viện.",
+      "emoji": "📚"
+    },
+    {
+      "id": "ja-s-tanjoubi-raigetsu",
+      "chunks": ["たんじょうびは", "来月です"],
+      "readings": [null, "らいげつです"],
+      "textVi": "Sinh nhật tôi vào tháng sau.",
+      "emoji": "🎂"
+    },
+    {
+      "id": "ja-s-mainen-umi",
+      "chunks": ["毎年", "うみへ", "行きます"],
+      "readings": ["まいねん", null, "いきます"],
+      "textVi": "Năm nào tôi cũng đi biển.",
+      "emoji": "🌊"
     }
   ]
 }

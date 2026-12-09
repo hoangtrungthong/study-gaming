@@ -13,6 +13,7 @@ import {
   groupWords,
   parseTopics,
   planGames,
+  SKIP_TOPIC,
   slug,
   tierWords,
   TOPIC_ORDER,
@@ -151,6 +152,20 @@ describe('tierWords', () => {
       ['ja-mizu', '水', 'みず', undefined, true],
     ]);
     expect(tierWords('ja', 'N5', deck('ja'), {})).toEqual([]);
+  });
+
+  it('bỏ từ gắn nhóm skip (trùng thẻ đã có, dạng khác, chờ duyệt), kể cả khi nguồn có nhóm', () => {
+    const waller: WallerWord[] = [
+      { level: 'N5', kanji: '', kana: 'たべる', english: 'to eat' },
+      { level: 'N5', kanji: '', kana: 'ねこ', english: 'cat' },
+    ];
+    const ja = tierWords('ja', 'N5', deck('ja'), { waller, topics: new Map([['たべる', SKIP_TOPIC]]) });
+    expect(ja.map((w) => w.key)).toEqual(['ねこ']);
+    const en = tierWords('en', 'A1', deck('en'), {
+      cefrj: [cefr('apple', 'noun', 'A1', 'Food and drink'), cefr('pie', 'noun')],
+      topics: new Map([['apple', SKIP_TOPIC]]),
+    });
+    expect(en.map((w) => w.key)).toEqual(['pie']);
   });
 
   it('it: GDPT theo lớp của tầng (CS-Q14), bỏ trùng, nhóm là mạch nội dung; thêm từ MVP hợp trẻ em', () => {

@@ -28,4 +28,12 @@ describe('formatJson', () => {
     expect(formatJson([[1, { x: 1 }]])).toBe('[\n  [\n    1,\n    {\n      "x": 1\n    }\n  ]\n]\n');
     expect(formatJson([['a', 'b'], 1])).toBe('[["a", "b"], 1]\n');
   });
+
+  it('mảng dài đúng 120 cột: khoá / phần tử cuối (không dấu phẩy) giữ một dòng, còn dấu phẩy thì xuống dòng', () => {
+    // `  "k": ` dài 7 cột + mảng 113 cột = đúng 120 cột.
+    const arr = ['x'.repeat(50), 'y'.repeat(55)];
+    expect(`  "k": ${JSON.stringify(arr).replace(',', ', ')}`).toHaveLength(120);
+    expect(formatJson({ k: arr }).split('\n')).toHaveLength(4);
+    expect(formatJson({ k: arr, z: 1 }).split('\n')).toHaveLength(8);
+  });
 });
