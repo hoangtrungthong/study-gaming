@@ -77,7 +77,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Web PWA, chơi offline | ✅ | `apps/game/vite.config.ts`, `e2e/offline.spec.ts` |
 | Âm thanh offline trên Safari (Range) | ⚠️ | Đã làm (`runtimeCaching` + `offlineCache.ts`); chưa thử trên iPhone thật |
 | Thông báo có bản mới | ✅ | `apps/game/src/pwa.ts` |
-| App Android / iOS (Capacitor) | ⚠️ Android: code + project + CI xong, chưa build / thử trên máy thật, chưa lên Google Play; iOS giai đoạn 2 | `apps/game/capacitor.config.ts`, `apps/game/android/`, `src/native/`, `.github/workflows/android.yml`, [mobile-app.md](mobile-app.md) |
+| App Android / iOS (Capacitor) | ⚠️ Android: code + project + CI xong, chưa build / thử trên máy thật, chưa lên Google Play; âm thanh tách asset pack: spec `play-asset-delivery` đã chốt, chưa code; iOS giai đoạn 2 | `apps/game/capacitor.config.ts`, `apps/game/android/`, `src/native/`, `.github/workflows/android.yml`, [mobile-app.md](mobile-app.md) |
 | Quảng cáo 2 tầng công tắc, theo nhóm tuổi | ⚠️ | Spec `mvp-ads`: bộ luật, cấu hình từ xa, công tắc build (`pnpm ads:check`), web AdSense, hồi chậu hoa Mưa Chữ, banner bản đồ, toàn màn hình / khối tổng kết (`src/ads/`, [ads.md](ads.md)). Chưa: AdMob cho app (task 7, chờ `mvp-android`), chỗ hiện lời mời +3 Đèn Pin, nhân đôi đồ trang trí (chưa có đồ trang trí) |
 | Gói bỏ quảng cáo (Google Play, chuyển khoản web) | ⏳ MVP | Đã chốt Q-16, Q-19, Q-20, Q-22, Q-24 |
 | Tài khoản: Google + email OTP (Resend) | ✅ (chờ client ID Google, khoá Resend, tên miền thật) | `apps/server/src/auth/`, `apps/game/src/account/`, `views/AccountView.vue`, `e2e/account.spec.ts` |
