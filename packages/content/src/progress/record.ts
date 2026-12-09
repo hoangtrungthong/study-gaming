@@ -1,6 +1,8 @@
-import { FREE_PLAY_SUFFIX } from '../regions';
-import type { AgeGroup } from '../types';
-import { dayKey, diffDays } from './day';
+import { FREE_PLAY_SUFFIX } from '../regions.js';
+import type { AgeGroup } from '../types.js';
+import { dayKey, diffDays } from './day.js';
+import { parseReviewId, reviewRuns } from './review.js';
+import { applyOutcome, isLearnItemId, outcomesOf } from './srs.js';
 import {
   REVIEW_PREFIX,
   type DayKey,
@@ -8,8 +10,10 @@ import {
   type LevelProgress,
   type LevelRecordInput,
   type Mission,
-  type ProgressDocV1,
-} from './types';
+  type ProgressDoc,
+  type ReviewCounters,
+  type SrsCard,
+} from './types.js';
 
 /** Số ngày nhiệm vụ được giữ (tính cả hôm nay). */
 export const MISSION_KEEP_DAYS = 14;
@@ -23,7 +27,7 @@ export interface RecordContext {
 }
 
 export function emptyCounters(): DeviceCounters {
-  return { plays: {}, items: {}, minutes: {}, hintsUsed: 0, adHints: 0 };
+  return { plays: {}, items: {}, minutes: {}, hintsUsed: 0, adHints: 0, review: { runs: 0, cards: {} } };
 }
 
 /** Kết quả này có ghi sao màn không: Chơi tự do (`-free`), trận ôn tập (`review-…`) và lượt không có mã thì không. */
@@ -55,10 +59,12 @@ function markMissions(missions: Record<DayKey, Mission>, levelId: string | undef
   const out = { ...missions };
   if (levelId === undefined) return out;
   if (levelId.startsWith(REVIEW_PREFIX)) {
-    // Trận ôn tập mang ngày của nhiệm vụ trong mã, nên chơi qua nửa đêm vẫn đánh dấu đúng nhiệm vụ đã tạo ra nó.
-    const day = levelId.slice(REVIEW_PREFIX.length);
-    const marked = markMission(out[day], (task) => task.kind === 'review');
-    if (marked) out[day] = marked;
+    // Lượt ôn mang ngày của nhiệm vụ trong mã, nên chơi qua nửa đêm vẫn đánh dấu đúng nhiệm vụ đã tạo ra nó. Task ôn xong
+    // khi xong phần 1 (SR-Q4); ôn từ bản đồ cũng tính (SR-Q2).
+    const review = parseReviewId(levelId);
+    if (review?.part !== 1) return out;
+    const marked = markMission(out[review.day], (task) => task.kind === 'review');
+    if (marked) out[review.day] = marked;
     return out;
   }
   const marked = markMission(out[today], (task) => task.kind === 'level' && task.levelId === levelId);
@@ -76,15 +82,47 @@ function countItems(counters: DeviceCounters, input: LevelRecordInput, today: Da
   return items;
 }
 
+/** Thẻ ôn sau lượt (SR-Q7): mọi lượt đều cập nhật, chỉ mục học có thẻ (SR-Q6). Trả cả số mục học đã gặp trong lượt. */
+function updateCards(srs: Record<string, SrsCard>, input: LevelRecordInput, ctx: RecordContext, today: DayKey) {
+  const out = { ...srs };
+  let seen = 0;
+  for (const [id, outcome] of outcomesOf(input)) {
+    if (!isLearnItemId(id)) continue;
+    seen++;
+    const card = applyOutcome(out[id], outcome, { today, at: ctx.now.toISOString(), deviceId: ctx.deviceId });
+    if (card) out[id] = card;
+  }
+  return { srs: out, seen };
+}
+
 /**
- * Ghi một lượt chơi xong (design §4.1): sao tốt nhất, ngày học, số lần chơi, kết quả từng từ, quà Đèn Pin của nhóm Mầm,
- * task nhiệm vụ đã xong; cắt nhiệm vụ cũ hơn 14 ngày và phút chơi cũ hơn 30 ngày. Không sửa `doc`, trả gói mới.
+ * Bộ đếm lượt ôn của máy: chỉ phần 1 của lượt ôn tăng số lượt và số thẻ hôm nay (trần ngày, SR-Q3). "Chơi lại" phần 1 ghi
+ * lại cùng mã: mã mang số lượt lúc lập kế hoạch, lượt đó đã được đếm (tổng số lượt đã vượt nó) thì không đếm lần nữa, để
+ * xoay trò không nhảy cóc và trần ngày không bị tính hai lần. Mã cũ `review-<ngày>` không có số lượt: luôn đếm.
+ */
+function countReview(
+  review: ReviewCounters,
+  parsed: ReturnType<typeof parseReviewId>,
+  totalRuns: number,
+  cards: number,
+  today: DayKey,
+): ReviewCounters {
+  const recent = keepRecent(review.cards, today, MINUTES_KEEP_DAYS);
+  const counted = parsed?.run !== undefined && parsed.run < totalRuns;
+  if (parsed?.part !== 1 || counted) return { runs: review.runs, cards: recent };
+  return { runs: review.runs + 1, cards: { ...recent, [today]: (recent[today] ?? 0) + cards } };
+}
+
+/**
+ * Ghi một lượt chơi xong (mvp-progress design §4.1): sao tốt nhất, ngày học, số lần chơi, kết quả từng từ, quà Đèn Pin của nhóm Mầm,
+ * task nhiệm vụ đã xong, thẻ ôn và bộ đếm lượt ôn (review-srs design §4.4); cắt nhiệm vụ cũ hơn 14 ngày, phút chơi và số
+ * thẻ ôn theo ngày cũ hơn 30 ngày. Không sửa `doc`, trả gói mới.
  */
 export function recordLevel<S extends object>(
-  doc: ProgressDocV1<S>,
+  doc: ProgressDoc<S>,
   input: LevelRecordInput,
   ctx: RecordContext,
-): ProgressDocV1<S> {
+): ProgressDoc<S> {
   const today = dayKey(ctx.now);
   const levels = { ...doc.levels };
   const counters = doc.byDevice[ctx.deviceId] ?? emptyCounters();
@@ -100,15 +138,21 @@ export function recordLevel<S extends object>(
     plays[id] = (plays[id] ?? 0) + 1;
   }
 
-  const byDevice: ProgressDocV1<S>['byDevice'] = {};
+  const byDevice: ProgressDoc<S>['byDevice'] = {};
   for (const [device, value] of Object.entries(doc.byDevice)) {
-    byDevice[device] = { ...value, minutes: keepRecent(value.minutes, today, MINUTES_KEEP_DAYS) };
+    byDevice[device] = {
+      ...value,
+      minutes: keepRecent(value.minutes, today, MINUTES_KEEP_DAYS),
+      review: { runs: value.review.runs, cards: keepRecent(value.review.cards, today, MINUTES_KEEP_DAYS) },
+    };
   }
+  const { srs, seen } = updateCards(doc.srs, input, ctx, today);
   byDevice[ctx.deviceId] = {
     ...counters,
     plays,
     items: countItems(counters, input, today),
     minutes: keepRecent(counters.minutes, today, MINUTES_KEEP_DAYS),
+    review: countReview(counters.review, parseReviewId(input.levelId), reviewRuns(doc), seen, today),
   };
 
   return {
@@ -118,5 +162,6 @@ export function recordLevel<S extends object>(
     missions: keepRecent(markMissions(doc.missions, input.levelId, today), today, MISSION_KEEP_DAYS),
     hintGiftDays: ctx.ageGroup === 'mam' ? addSorted(doc.hintGiftDays, today) : [...doc.hintGiftDays],
     byDevice,
+    srs,
   };
 }

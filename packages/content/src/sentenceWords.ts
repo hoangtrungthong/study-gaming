@@ -1,4 +1,4 @@
-import type { Deck, LearnItem, Sentence, SentenceDeck } from './types';
+import type { Deck, LearnItem, Sentence, SentenceDeck } from './types.js';
 
 /**
  * Các dạng của một từ tiếng Anh để tìm trong câu: nguyên dạng, thêm -s / -es / -ies cho từ từ 3 chữ cái (từ ngắn như

@@ -1,5 +1,5 @@
 import data from '../data/credits.json' with { type: 'json' };
-import { TATOEBA_LICENSES, type LearnItem } from './types';
+import { TATOEBA_LICENSES, type LearnItem } from './types.js';
 
 /** Một nguồn có dữ liệu trong app, cho màn "Nguồn dữ liệu" (spec `content-sources` Yêu cầu 5.2, CS-Q17). */
 export interface CreditSource {

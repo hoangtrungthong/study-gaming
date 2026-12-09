@@ -40,6 +40,14 @@ export default defineConfig({
       url: `http://localhost:${PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
+      // E2E tài khoản (`E2E_API=1`, account.spec.ts): nút Google dùng client ID giả (script GIS bị thay trong test); preview
+      // chuyển `/api` tới máy chủ compose (`VITE_API_PROXY`, mặc định http://localhost:3000).
+      env: process.env.E2E_API
+        ? {
+            VITE_GOOGLE_WEB_CLIENT_ID:
+              process.env.VITE_GOOGLE_WEB_CLIENT_ID ?? 'fake-client.apps.googleusercontent.com',
+          }
+        : {},
     },
     {
       // Bản bật quảng cáo với nhà cung cấp giả; file cấu hình từ xa do test trả bằng `page.route`.

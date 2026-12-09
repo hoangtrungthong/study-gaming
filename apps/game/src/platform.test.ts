@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Capacitor } from '@capacitor/core';
-import { appPlatform, isNativeApp } from './platform';
+import { appPlatform, isNativeApp, isOnline } from './platform';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -29,5 +29,14 @@ describe('appPlatform', () => {
     expect(appPlatform()).toBe('ios');
     getPlatform.mockReturnValue('electron');
     expect(appPlatform()).toBe('web');
+  });
+});
+
+describe('isOnline', () => {
+  it('có mạng / mất mạng; không có navigator thì coi như có mạng', () => {
+    expect(isOnline({ onLine: false })).toBe(false);
+    expect(isOnline({ onLine: true })).toBe(true);
+    expect(isOnline(undefined)).toBe(true);
+    expect(isOnline()).toBe(true);
   });
 });

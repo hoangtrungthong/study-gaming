@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -35,4 +36,7 @@
          tự bỏ qua khoá này trên màn ≥ 600 dp (máy tính bảng xoay được). Kiểm manifest đã gộp: docs/mobile-app.md. -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Plugin đăng nhập Google (@capgo/capacitor-social-login, mvp-accounts) khai USE_CREDENTIALS: quyền cũ, Credential Manager
+         không cần; bỏ khi gộp manifest để giữ "chỉ INTERNET". -->
+    <uses-permission android:name="android.permission.USE_CREDENTIALS" tools:node="remove" />
 </manifest>

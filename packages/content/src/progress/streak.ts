@@ -1,5 +1,5 @@
-import { addDays, diffDays } from './day';
-import type { DayKey } from './types';
+import { addDays, diffDays } from './day.js';
+import type { DayKey } from './types.js';
 
 /** Vé nghỉ của hồ sơ mới (CC-17). */
 export const START_TICKETS = 1;

@@ -13,6 +13,7 @@ import {
 import { games } from '../games/registry';
 import { defaultSettings, settings } from '../settings';
 import { activeDoc, type GameDoc } from '../progress/store';
+import { setClock } from '../progress/clock';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
@@ -393,6 +394,86 @@ describe('IslandView: Mầm nghe tên nút (Yêu cầu 11.2)', () => {
     await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
     await flushPromises();
     expect(said()[0]!.map((s) => s.text)).toEqual([phrases.mapLevel, '1', '2', phrases.mapStarsOf3]);
+  });
+});
+
+describe('IslandView: nút "Ôn" (SR-Q2, SR-Q3)', () => {
+  const TODAY = '2026-11-19';
+  const card = (due: string) => ({ step: 0, due, lapses: 0, updatedAt: 'x', updatedBy: 'y' });
+  /** Hồ sơ có thẻ ôn (`itemId → ngày đến hạn`) và số thẻ đã ôn hôm nay. */
+  function withCards(cards: Record<string, string>, reviewedToday = 0): GameDoc {
+    const doc = docWith({});
+    const review = { runs: 0, cards: { [TODAY]: reviewedToday } };
+    const counters = { plays: {}, items: {}, minutes: {}, hintsUsed: 0, adHints: 0, review };
+    const srs = Object.fromEntries(Object.entries(cards).map(([id, due]) => [id, card(due)]));
+    return { ...doc, srs, byDevice: { d1: counters } };
+  }
+  const button = (w: ReturnType<typeof mountMap>) => w.get('[data-testid="island-review"]');
+
+  beforeEach(() => setClock(() => new Date(2026, 10, 19, 9)));
+  afterEach(() => setClock(null));
+
+  it('hiện số thẻ đến hạn của đảo; chạm thì vào lượt ôn (Chồi vào ngay, không đọc)', async () => {
+    activeDoc.value = withCards({
+      'en-apple': TODAY,
+      'en-cat': '2026-11-10',
+      'en-dog': '2026-11-20',
+      'ja-mizu': TODAY,
+    });
+    const w = mountMap();
+    expect(button(w).attributes('data-state')).toBe('open');
+    expect(button(w).attributes('aria-label')).toBe('Ôn tập, 2 từ đến hạn');
+    expect(button(w).text()).toContain('🔁');
+    expect(button(w).text()).toContain('2');
+    await button(w).trigger('click');
+    expect(w.emitted('review')).toHaveLength(1);
+    expect(said()).toEqual([]);
+  });
+
+  it('không có thẻ đến hạn: khoá có 🔒 và nhãn, chạm thì Tomo nói lý do, không vào ôn', async () => {
+    activeDoc.value = withCards({ 'en-apple': '2026-11-20' });
+    const w = mountMap();
+    expect(button(w).attributes('data-state')).toBe('none');
+    expect(button(w).attributes('aria-label')).toBe('Ôn tập, chưa có từ cần ôn');
+    expect(button(w).text()).toContain('🔒');
+    await button(w).trigger('click');
+    expect(w.emitted('review')).toBeUndefined();
+    expect(lastText()).toEqual([phrases.reviewNone]);
+    expect(w.get('[data-testid="tomo-says"]').text()).toContain(phrases.reviewNone);
+  });
+
+  it('hết trần ngày: "Đủ rồi", Tomo báo hôm nay ôn đủ; Mầm nghe cả tên nút', async () => {
+    activeDoc.value = withCards({ 'en-apple': TODAY }, 24);
+    const w = mountMap();
+    expect(button(w).attributes('data-state')).toBe('full');
+    expect(button(w).attributes('aria-label')).toBe('Ôn tập, hôm nay đã đủ');
+    expect(button(w).text()).toContain('Đủ rồi');
+    await button(w).trigger('click');
+    expect(lastText()).toEqual([phrases.reviewDailyDone]);
+    settings.ageGroup = 'mam';
+    await flushPromises();
+    // Trần Mầm là 10: 24 thẻ đã ôn vẫn là hết trần
+    await button(w).trigger('click');
+    expect(lastText()).toEqual([phrases.reviewButton, phrases.reviewDailyDone]);
+    expect(w.emitted('review')).toBeUndefined();
+  });
+
+  it('Mầm: đọc tên nút, lời mời và số từ rồi mới vào lượt ôn', async () => {
+    settings.ageGroup = 'mam';
+    const seven = ['en-apple', 'en-cat', 'en-dog', 'en-fish', 'en-bird', 'en-red', 'en-blue'];
+    activeDoc.value = withCards(Object.fromEntries(seven.map((id) => [id, TODAY])));
+    const w = mountMap();
+    expect(button(w).attributes('aria-label')).toBe('Ôn tập, 7 từ đến hạn');
+    await button(w).trigger('click');
+    await flushPromises();
+    // Đọc số từ của lượt này (Mầm: 5 từ một phần), không phải 7 thẻ đến hạn
+    expect(lastText()).toEqual([phrases.reviewButton, phrases.reviewIntro, phrases.reviewCount, '5']);
+    expect(w.emitted('review')).toHaveLength(1);
+  });
+
+  it('chưa có hồ sơ: nút khoá, không có thẻ', () => {
+    const w = mountMap();
+    expect(button(w).attributes('data-state')).toBe('none');
   });
 });
 

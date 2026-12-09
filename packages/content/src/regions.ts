@@ -4,8 +4,8 @@ import itKids from '../data/regions/it/kids.json' with { type: 'json' };
 import enSentences from '../data/sentences/en.json' with { type: 'json' };
 import jaSentences from '../data/sentences/ja.json' with { type: 'json' };
 import mazeData from '../data/mazes.json' with { type: 'json' };
-import { decks } from './decks';
-import type { Deck, GameKind, LearnItem, Level, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types';
+import { decks } from './decks.js';
+import type { Deck, GameKind, LearnItem, Level, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types.js';
 
 /** IT chưa có câu cho Xếp Câu ở vùng 1–2. */
 export const sentenceDecks: Partial<Record<Subject, SentenceDeck>> = {

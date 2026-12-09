@@ -1,4 +1,4 @@
-import type { Block, BlockKind, MazeLevel } from './types';
+import type { Block, BlockKind, MazeLevel } from './types.js';
 
 export type Dir = 0 | 1 | 2 | 3; // 0 lên, 1 phải, 2 xuống, 3 trái
 

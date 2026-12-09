@@ -300,7 +300,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 |---|---|
 | **Sao** | 1–3 sao mỗi màn, chơi lại để lấy đủ sao |
 | **Chuỗi ngày** | Đếm ngày học liên tiếp; có "vé nghỉ" để không mất chuỗi khi bận |
-| **Ôn tập thông minh** | Từ hay sai hoặc bị lỡ trong Mưa Chữ được hỏi lại sau 1, 3, 7, 14 ngày (lặp lại ngắt quãng). Ôn tập chủ yếu bằng Mưa Chữ và Viết Lại Từ |
+| **Ôn tập thông minh** | Từ đã gặp ở mọi lượt được hỏi lại sau 1, 3, 7, 14 rồi 30 ngày (lặp lại ngắt quãng); sai thì về 1 ngày. Mỗi lượt ôn đổi trò: phần 1 nhận ra (Nghe Chọn, Ghép Đôi, Hứng Sao, Lật Thẻ Nhớ), Chồi / Cây thêm phần 2 gõ lại (Mưa Chữ, Viết Lại Từ). Có trần thẻ mỗi ngày (SR-Q1…SR-Q13, spec `review-srs`) |
 | **Kỷ lục Mưa Chữ** | Điểm cao nhất, số từ gõ đúng liên tiếp, tốc độ gõ |
 | **Nhà của Tomo** | Phòng riêng, trang trí bằng đồ nhận được từ các màn |
 | **Bộ sưu tập** | Album sticker từng đảo, sổ tay từ vựng song ngữ có nút nghe |

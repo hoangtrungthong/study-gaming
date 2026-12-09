@@ -66,7 +66,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
 | Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
 | Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
-| Ôn tập lặp lại ngắt quãng | ⏳ giai đoạn 2 | Spec `review-srs` đã chốt (2026-12-01), chưa code. Đã ghi số lần gặp / sai từng từ (CC-16) |
+| Ôn tập lặp lại ngắt quãng | ✅ | Spec `review-srs` (2026-12-02): lịch 1-3-7-14-30 ngày (`progress/srs.ts`), lượt ôn 1–2 phần xoay trò (`progress/review.ts`, `App.vue`), nút "Ôn" trên bản đồ (`ReviewButton.vue`), task ôn của nhiệm vụ, gói tiến độ `schema: 2`. Máy chủ đồng bộ gói bản 2 (`SyncService`, trần `SYNC_MAX_SRS_CARDS`). Góc phụ huynh dùng `srsSummary` sau |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |
 | Góc phụ huynh | ⏳ giai đoạn 2 |
 
@@ -80,6 +80,9 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | App Android / iOS (Capacitor) | ⚠️ Android: code + project + CI xong, chưa build / thử trên máy thật, chưa lên Google Play; iOS giai đoạn 2 | `apps/game/capacitor.config.ts`, `apps/game/android/`, `src/native/`, `.github/workflows/android.yml`, [mobile-app.md](mobile-app.md) |
 | Quảng cáo 2 tầng công tắc, theo nhóm tuổi | ⚠️ | Spec `mvp-ads`: bộ luật, cấu hình từ xa, công tắc build (`pnpm ads:check`), web AdSense, hồi chậu hoa Mưa Chữ, banner bản đồ, toàn màn hình / khối tổng kết (`src/ads/`, [ads.md](ads.md)). Chưa: AdMob cho app (task 7, chờ `mvp-android`), chỗ hiện lời mời +3 Đèn Pin, nhân đôi đồ trang trí (chưa có đồ trang trí) |
 | Gói bỏ quảng cáo (Google Play, chuyển khoản web) | ⏳ MVP | Đã chốt Q-16, Q-19, Q-20, Q-22, Q-24 |
-| Tài khoản: Google + email OTP (Resend) | ⏳ MVP | Đã chốt Q-3, Q-26, Q-27 |
+| Tài khoản: Google + email OTP (Resend) | ✅ (chờ client ID Google, khoá Resend, tên miền thật) | `apps/server/src/auth/`, `apps/game/src/account/`, `views/AccountView.vue`, `e2e/account.spec.ts` |
+| Đồng bộ tiến độ giữa các máy (gộp, xoá hồ sơ không sống lại) | ✅ | `apps/server/src/sync/`, `apps/game/src/account/sync.ts` |
+| Xoá tài khoản (trong app + trang web cho Google Play) | ✅ | `DELETE /api/me`, `AccountView.vue`, `public/delete-account.html` (bản nháp) |
+| Chính sách quyền riêng tư | ⚠️ bản nháp | `public/privacy.html`, chờ người có chuyên môn pháp lý xem |
 | Đăng nhập số điện thoại (Zalo ZNS) | ⏳ sau MVP | |
-| Máy chủ NestJS + PostgreSQL | ⏳ MVP | Nơi đặt: chờ Q-29 |
+| Máy chủ NestJS + PostgreSQL | ✅ (chưa lên máy ảo thật: chờ CC-21 tên miền, CC-22 máy ảo) | `apps/server`, `docker-compose*.yml`, `docs/deploy.md` |

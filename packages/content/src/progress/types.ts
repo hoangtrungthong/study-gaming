@@ -1,4 +1,4 @@
-import type { AgeGroup } from '../types';
+import type { AgeGroup } from '../types.js';
 
 /** 'YYYY-MM-DD' theo lịch giờ máy, không theo UTC (CC-15). */
 export type DayKey = string;
@@ -6,8 +6,11 @@ export type DayKey = string;
 export type Iso = string;
 
 /** Số phiên bản gói hiện tại; bản sau thêm trường thì tăng số và thêm một bước vào `migrateProgress`. */
-export const PROGRESS_SCHEMA = 1;
-/** Mã trận ôn tập của nhiệm vụ: `review-<DayKey>` (CC-13): không ghi sao màn. */
+export const PROGRESS_SCHEMA = 2;
+/**
+ * Mã một phần của lượt ôn: `review-<DayKey>-<lượt>-<phần>` (review-srs design §4.3); mã cũ `review-<DayKey>` của MVP vẫn
+ * đọc được. Không ghi sao màn.
+ */
 export const REVIEW_PREFIX = 'review-';
 
 /**
@@ -36,8 +39,8 @@ export interface ItemCounter {
   lastDay: DayKey;
 }
 
-/** Bộ đếm theo từng máy: mỗi máy chỉ tăng phần của mình, nên gộp bằng max theo máy, cộng khi hiển thị. */
-export interface DeviceCounters {
+/** Bộ đếm theo từng máy của gói bản 1 (chỉ dùng làm đầu vào `migrateProgress`). */
+export interface DeviceCountersV1 {
   /** levelId → số lần xong (chỉ màn thật). */
   plays: Record<string, number>;
   /** itemId → kết quả từng từ (CC-16). */
@@ -50,6 +53,30 @@ export interface DeviceCounters {
   adHints: number;
 }
 
+/** Bộ đếm lượt ôn của một máy (review-srs design §3.1). */
+export interface ReviewCounters {
+  /** Tổng số lượt ôn máy này đã bắt đầu (xong phần 1). Chỉ tăng. Dùng để xoay trò (SR-Q5). */
+  runs: number;
+  /** Số thẻ đã ôn theo ngày (tính ở phần 1 của mỗi lượt), giữ 30 ngày. Dùng cho trần ngày (SR-Q3). */
+  cards: Record<DayKey, number>;
+}
+
+/** Bộ đếm theo từng máy: mỗi máy chỉ tăng phần của mình, nên gộp bằng max theo máy, cộng khi hiển thị. */
+export interface DeviceCounters extends DeviceCountersV1 {
+  review: ReviewCounters;
+}
+
+/** Thẻ ôn của một mục học (review-srs design §3.1). Chỉ có `LearnItem` (SR-Q6). */
+export interface SrsCard extends EditStamp {
+  /** Chỉ số trong `SRS_INTERVALS`. */
+  step: number;
+  due: DayKey;
+  /** Số lần quên (về bậc 0). Dùng cho số liệu phụ huynh. */
+  lapses: number;
+  /** Loại thẻ; thiếu = 'item'. Câu, kana (SR-Q6) thêm sau bằng giá trị mới, không tăng schema: bản này giữ nguyên giá trị lạ. */
+  kind?: string;
+}
+
 export type MissionTask =
   { id: string; kind: 'level'; levelId: string } | { id: string; kind: 'review'; itemIds: string[] };
 
@@ -60,13 +87,7 @@ export interface Mission {
   done: string[];
 }
 
-/**
- * Gói tiến độ của một hồ sơ, cũng là đơn vị đồng bộ với máy chủ (design §3.1).
- *
- * `S` là kiểu cài đặt của game. `Settings` thật nằm ở `apps/game/src/settings.ts`; gói `@study/content` dùng chung với
- * máy chủ nên không được import từ `apps`, vì vậy kiểu cài đặt là tham số: game dùng `ProgressDocV1<Settings>`, máy chủ và
- * `migrateProgress` dùng mặc định `Record<string, unknown>` (chỉ cần dấu `updatedAt` / `updatedBy` để gộp).
- */
+/** Gói tiến độ bản 1 (mvp-progress); chỉ còn dùng làm đầu vào `migrateProgress`. */
 export interface ProgressDocV1<S extends object = Record<string, unknown>> {
   schema: 1;
   profileId: string;
@@ -81,8 +102,29 @@ export interface ProgressDocV1<S extends object = Record<string, unknown>> {
   introSeen: boolean;
   /** Ngày nhóm Mầm đã nhận quà 1 Đèn Pin; gộp bằng hợp nên không nhân đôi quà. */
   hintGiftDays: DayKey[];
-  byDevice: Record<string, DeviceCounters>;
+  byDevice: Record<string, DeviceCountersV1>;
 }
+
+/** Gói bản 2: thêm lịch ôn `srs` và bộ đếm lượt ôn của từng máy (review-srs design §3.1). */
+export interface ProgressDocV2<S extends object = Record<string, unknown>> extends Omit<
+  ProgressDocV1<S>,
+  'schema' | 'byDevice'
+> {
+  schema: 2;
+  byDevice: Record<string, DeviceCounters>;
+  /** itemId → thẻ ôn. */
+  srs: Record<string, SrsCard>;
+}
+
+/**
+ * Gói tiến độ của một hồ sơ, cũng là đơn vị đồng bộ với máy chủ (mvp-progress design §3.1). Tên dùng trong code; tăng
+ * `PROGRESS_SCHEMA` sau này thì chỉ đổi alias này.
+ *
+ * `S` là kiểu cài đặt của game. `Settings` thật nằm ở `apps/game/src/settings.ts`; gói `@study/content` dùng chung với
+ * máy chủ nên không được import từ `apps`, vì vậy kiểu cài đặt là tham số: game dùng `ProgressDoc<Settings>`, máy chủ và
+ * `migrateProgress` dùng mặc định `Record<string, unknown>` (chỉ cần dấu `updatedAt` / `updatedBy` để gộp).
+ */
+export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV2<S>;
 
 /** Phần cần ghi của `LevelResult` (`apps/game/src/games/result.ts`); truyền thẳng `LevelResult` được. */
 export interface LevelRecordInput {
@@ -93,16 +135,17 @@ export interface LevelRecordInput {
   hinted?: string[];
 }
 
+/** Vỏ gói đồng bộ giữ `schema: 1` (hình dạng vỏ không đổi); gói bên trong là `ProgressDoc` hiện tại. */
 export interface SyncRequestV1 {
   schema: 1;
   deviceId: string;
-  docs: ProgressDocV1[];
+  docs: ProgressDoc[];
 }
 
 export interface SyncResponseV1 {
   schema: 1;
   /** Mọi hồ sơ của tài khoản, đã gộp. */
-  docs: ProgressDocV1[];
+  docs: ProgressDoc[];
   /** Hồ sơ đã bị xoá ở máy khác: máy nhận hỏi người chơi, không tự xoá (mvp-accounts CC-13). */
   deletedProfileIds?: string[];
 }

@@ -122,6 +122,26 @@ Chỉ gồm điều đã chốt trong kịch bản mục 12.1, phần thân kị
     `schema_version` + `migrate()` khi mở. `ProgressDocV1` vẫn là gói đồng bộ (đọc ra từ / ghi vào SQLite). → Phía game của spec
     này đọc / ghi trạng thái tài khoản và dữ liệu đồng bộ qua `Db` đó (thêm bảng bằng `migrate()`), **không** dùng `localStorage`.
     Máy chủ vẫn PostgreSQL. Nơi lưu **mã phiên** trên app: CC-29.
+12. **Ô nhập mã OTP là một ô số** (chốt 2026-12-01) thay cho 6 ô: chữ to, `inputmode="numeric"`, `autocomplete="one-time-code"`,
+    dán cả mã (có khoảng trắng / gạch) vẫn nhận đúng 6 số, đủ 6 số thì tự gửi (`OtpInput.vue`).
+13. **`GET /api/health` chỉ phản ánh app + DB** (chốt 2026-12-01): DB trả lời → 200, không → 503. Bản sao lưu cũ **không** làm
+    health trả 503; tình trạng sao lưu báo riêng ở trường `backup: { lastSuccessAt, stale }` trong cùng JSON (CC-23, CC-27).
+14. **Test API máy chủ tách thành lệnh riêng `pnpm test:api`** (chốt 2026-12-01), cần PostgreSQL của compose dev. `pnpm test` ở gốc
+    chạy được **không cần Docker** (Yêu cầu 2.6 giữ nguyên: máy chủ chỉ chạy unit test). `pnpm -r test:coverage` đo cả unit + API
+    (cần DB) để `coverage:changed` đo được `apps/server`. CI chạy cả hai (job `check` có service PostgreSQL).
+15. **Giới hạn gửi mã OTP theo IP: 20 lần / IP / 24 giờ** (chốt 2026-12-01), thêm vào các giới hạn CC-8 (biến
+    `OTP_PER_IP_DAY`, đếm theo `ip_hmac` trong bảng `email_otps`); vượt → 429 `otp_rate_limited { retryAfterSeconds }`. Để một
+    nguồn không làm cạn trần ngày chung (`OTP_DAILY_CAP`) của mọi người.
+16. **Container máy chủ chạy thật không giữ quyền chủ sở hữu DB** (chốt 2026-12-01): service `server` chỉ nhận `DATABASE_URL` của
+    `tomo_app` (liệt kê từng biến, không `env_file`); mật khẩu chủ sở hữu chỉ ở `db`, `backup` và service `migrate` (profile
+    `tools`, chạy bằng `run --rm migrate` trong `scripts/deploy-prod.sh`). `scripts/check-prod-compose.sh` kiểm điều này trong CI.
+17. **Nội dung trang chính sách** (chốt 2026-12-01): phiên bản chính sách `2026-12-01` (= `CONSENT_VERSION`); bên thứ ba: Google
+    (đăng nhập), Resend (thư mã), nhà cung cấp máy ảo `[chờ chốt CC-22]`, Cloudflare R2 (bản sao lưu đã mã hoá, CC-23), Google
+    AdSense / AdMob (quảng cáo, theo `mvp-ads`). Email hỗ trợ còn `[chờ chốt]`.
+18. **Caddy đặt CSP và chống nhúng khung** (chốt 2026-12-01): `frame-ancestors 'none'`, `X-Frame-Options DENY`,
+    `X-Content-Type-Options nosniff`; CSP chỉ cho cùng nguồn + Google Identity (`accounts.google.com/gsi/…`) + miền AdSense
+    (`*.googlesyndication.com`, `*.doubleclick.net`, `*.google.com`, `*.gstatic.com`, `*.adtrafficquality.google`);
+    `'wasm-unsafe-eval'` cho sql.js. Đã thử với bản bật quảng cáo sau khi gộp `mvp-ads` (0 vi phạm); đổi miền thì thử lại bằng `Content-Security-Policy-Report-Only`.
 
 ### Điểm chốt thêm (2026-11-18)
 
@@ -339,7 +359,7 @@ yêu cầu xử lý trước khi bật đồng bộ).
 - Lựa chọn nơi chép: (A) **Cloudflare R2** (miễn phí 10 GB, [giá](https://developers.cloudflare.com/r2/pricing/)); (B) Backblaze B2;
   (C) Google Drive qua `rclone`; (D) chỉ giữ trên máy ảo.
 - **Đề xuất:** container `backup` chạy `pg_dump -Fc` mỗi **24 giờ**, giữ **14 bản** trong volume (như medicine-management), mã hoá
-  bằng `age` rồi `rclone copy` lên (A), giữ 30 ngày ở R2; ghi `status.json`; `GET /api/health` báo lỗi khi bản sao lưu cũ hơn 36 giờ;
+  bằng `age` rồi `rclone copy` lên (A), giữ 30 ngày ở R2; ghi `status.json`; `GET /api/health` báo `backup.stale` khi bản sao lưu cũ hơn 36 giờ (không đổi mã 200, quyết định 13);
   **thử khôi phục mỗi tháng** vào một DB tạm (ghi bước ở `docs/deploy.md`).
 - Lý do: bản sao lưu nằm cùng máy với DB không cứu được khi mất máy (`docs/deploy.md` mục 7); mã hoá vì có email người dùng.
   Chặn: việc 10.3.
@@ -409,8 +429,9 @@ yêu cầu xử lý trước khi bật đồng bộ).
 
 **User story:** Là người phát triển, tôi muốn một máy chủ NestJS nằm trong workspace, chạy và test được bằng Docker.
 
-1. Gói `@study/server` ở `apps/server`, có script `dev`, `build`, `start`, `typecheck`, `test`, `test:coverage`, `test:unit`,
-   `test:e2e`, `db:migrate`, `db:generate`; `pnpm -r build|test|typecheck` ở gốc chạy cả gói này.
+1. Gói `@study/server` ở `apps/server`, có script `dev`, `build`, `start`, `typecheck`, `test` (unit, không cần DB), `test:api` (API e2e,
+   cần DB), `test:coverage` (cả hai), `db:migrate`, `db:generate`; `pnpm -r build|test|typecheck` ở gốc chạy cả gói này; `pnpm test:api`
+   ở gốc chạy test API (quyết định 14).
 2. Mọi route có tiền tố **`/api`** (khớp `docs/deploy.md`); endpoint của `mvp-purchases` (`/billing/*`, `/me/entitlements`,
    `/admin/*`) vì vậy nằm dưới `/api`.
 3. `GET /api/health` trả 200 `{ ok: true, db: 'up', backup: { lastSuccessAt } }` khi DB trả lời; 503 khi DB không trả lời. Không
@@ -469,10 +490,11 @@ yêu cầu xử lý trước khi bật đồng bộ).
    `{ code: 'otp_rate_limited', retryAfterSeconds }`; vượt trần ngày → 429 `otp_daily_cap`. Gửi thư lỗi → 503 `email_send_failed`.
 2. Tham số mã, hạn, số lần thử, giới hạn, cách băm theo CC-8.
 3. `POST /api/auth/email/verify { email, challengeId, code, client, consent }`: so sánh hằng thời gian; sai → 400
-   `otp_invalid { attemptsLeft }`; hết hạn / hết lượt / đã dùng → 400 `otp_expired`. Đúng → đánh dấu đã dùng, tìm hoặc tạo tài
-   khoản, gắn cách đăng nhập email, kiểm `consent` như Yêu cầu 4.4, tạo phiên như Yêu cầu 4.5.
+   `otp_invalid { attemptsLeft }`; hết hạn / hết lượt / đã dùng → 400 `otp_expired`. Đúng → kiểm `consent` như Yêu cầu 4.4 (thiếu thì
+   409, **mã chưa bị dùng**: gửi lại cùng mã kèm `consent` được), rồi trong cùng giao dịch: đánh dấu mã đã dùng, tìm hoặc tạo tài
+   khoản, gắn cách đăng nhập email, tạo phiên như Yêu cầu 4.5.
 4. Thư theo CC-9; thư không chứa liên kết đăng nhập.
-5. Ô nhập mã trên game: `inputmode="numeric"`, `autocomplete="one-time-code"`, dán được cả mã, đọc hướng dẫn thành tiếng.
+5. Ô nhập mã trên game (một ô số, quyết định 12): `inputmode="numeric"`, `autocomplete="one-time-code"`, dán được cả mã, đọc hướng dẫn thành tiếng.
 
 ### Yêu cầu 6 — Phiên đăng nhập, đăng xuất
 
@@ -571,7 +593,7 @@ yêu cầu xử lý trước khi bật đồng bộ).
    `Cache-Control: no-store`); `index.html`, `sw.js`, `manifest.webmanifest` không lưu đệm; `/assets/*` lưu đệm lâu; HSTS và các
    header bảo mật (design §11.3).
 5. Sao lưu theo CC-23; `.env.prod.example` chỉ có tên biến.
-6. Migration chạy bằng lệnh riêng trước khi bật bản mới (`docker compose run --rm server node dist/cli.js migrate`).
+6. Migration chạy bằng lệnh riêng trước khi bật bản mới (`docker compose run --rm migrate`, quyết định 16).
 
 ### Yêu cầu 14 — CI
 

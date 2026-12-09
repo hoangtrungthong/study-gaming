@@ -1,11 +1,15 @@
 /// <reference types="vitest/config" />
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { defaultClientConditions, defaultServerConditions, defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 import { adsDefines } from './src/ads/buildFlags.ts';
 import { pickBundledVoices } from './src/audio/bundle.ts';
+
+// Máy chủ API cho `/api` khi chạy dev / preview (cùng origin như bản thật để cookie phiên chạy được, mvp-accounts CC-20).
+// Compose dev: http://server:3000; chạy trên máy / E2E: http://localhost:3000.
+const apiProxy = { '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:3000', changeOrigin: false } };
 
 /**
  * Bản app (mode `capacitor`, CC-7): `dist/audio` chỉ giữ giọng mặc định của mỗi ngôn ngữ, manifest ghi `bundled: true`;
@@ -35,8 +39,16 @@ function bundleAudio(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
-  server: process.env.VITE_USE_POLLING ? { watch: { usePolling: true, interval: 300 } } : {},
+  // `@study/content` không cần build khi chạy game / test: đọc thẳng nguồn TS qua điều kiện `source` của `exports`.
+  // Vitest (jsdom) giữ điều kiện của Node như trước: bản `browser` của sql.js không nạp được .wasm trong jsdom.
+  resolve: { conditions: ['source', ...(process.env.VITEST ? defaultServerConditions : defaultClientConditions)] },
+  ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },
+  server: {
+    // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
+    ...(process.env.VITE_USE_POLLING ? { watch: { usePolling: true, interval: 300 } } : {}),
+    proxy: apiProxy,
+  },
+  preview: { proxy: apiProxy },
   // Tầng 1 của quảng cáo (spec mvp-ads): hằng thay thẳng để Rollup bỏ hẳn mã quảng cáo khi tắt. Không đặt = tắt (CC-13).
   // `ADS_PROVIDER=fake` thiếu `ADS_E2E=1` thì build lỗi (src/ads/buildFlags.ts).
   define: adsDefines(process.env),
@@ -81,6 +93,8 @@ export default defineConfig(({ mode }) => ({
         // Đủ cho file lớn nhất (Phaser ~1,4 MB, sql-wasm.wasm ~0,7 MB): file vượt mức bị bỏ khỏi precache mà không báo lỗi.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // API và trang quản trị cùng tên miền (mvp-accounts CC-20): không trả index.html của game cho các đường này.
+        navigateFallbackDenylist: [/^\/api\//, /^\/admin\//],
         // Lần cài đầu nắm quyền trang ngay để chơi offline được luôn; bản cập nhật vẫn chờ người chơi đồng ý (không skipWaiting).
         clientsClaim: true,
       },

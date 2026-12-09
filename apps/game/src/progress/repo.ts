@@ -5,14 +5,14 @@ import {
   migrateProgress,
   type AgeGroup,
   type DayKey,
-  type ProgressDocV1,
+  type ProgressDoc,
   type Subject,
 } from '@study/content';
 import { deviceFileStore, type Db, type FileStore } from '../db';
 import { DEFAULT_RATE, defaultSettings, parseSettings, type Settings } from '../settings';
 
 /** Gói tiến độ của game: cài đặt là `Settings` của game. */
-export type GameDoc = ProgressDocV1<Settings>;
+export type GameDoc = ProgressDoc<Settings>;
 
 /** Trạng thái riêng của máy, không đồng bộ (design §3.2). */
 export interface DeviceStateV1 {
@@ -35,6 +35,11 @@ export interface DeviceStateV1 {
    * (sau cổng phụ huynh). Chỉ trên máy, không vào gói đồng bộ.
    */
   deleted: Record<string, string>;
+  /**
+   * Lúc quên các dấu xoá (đăng nhập lại sau "Xoá dữ liệu trên máy này", mvp-accounts): khi gộp với tab khác, dấu xoá cũ hơn
+   * mốc này bị bỏ để hồ sơ nhận lại từ máy chủ không bị tab còn giữ dấu cũ xoá lần nữa.
+   */
+  forgotDeletedAt?: string;
 }
 
 /** Phút chơi thêm của một hồ sơ trong một ngày. */
@@ -131,6 +136,7 @@ export function parseDeviceState(raw: unknown): DeviceStateV1 | null {
   if (isObj(raw.deleted)) {
     for (const [id, at] of Object.entries(raw.deleted)) if (typeof at === 'string') state.deleted[id] = at;
   }
+  if (typeof raw.forgotDeletedAt === 'string') state.forgotDeletedAt = raw.forgotDeletedAt;
   return state;
 }
 
@@ -243,7 +249,7 @@ export async function loadDeviceState(
 }
 
 /** Cài đặt trong gói đọc theo `Settings` của game; nhóm tuổi theo `profile` (một nguồn duy nhất cho nhóm tuổi). */
-export function toGameDoc(doc: ProgressDocV1): GameDoc {
+export function toGameDoc(doc: ProgressDoc): GameDoc {
   const { updatedAt, updatedBy } = doc.settings;
   const settings = { ...parseSettings(doc.settings), ageGroup: doc.profile.ageGroup, updatedAt, updatedBy };
   return { ...doc, settings };

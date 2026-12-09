@@ -1,4 +1,13 @@
-import type { DeviceCounters, EditStamp, Iso, ItemCounter, LevelProgress, Mission, ProgressDocV1 } from './types';
+import type {
+  DeviceCounters,
+  EditStamp,
+  Iso,
+  ItemCounter,
+  LevelProgress,
+  Mission,
+  ProgressDoc,
+  ReviewCounters,
+} from './types.js';
 
 /** JSON với khoá sắp xếp, để so hai giá trị bằng nhau về nội dung mà khác thứ tự khoá. */
 function canonical(value: unknown): string {
@@ -55,12 +64,18 @@ const mergeItem = (a: ItemCounter, b: ItemCounter): ItemCounter => ({
   lastDay: a.lastDay > b.lastDay ? a.lastDay : b.lastDay,
 });
 
+const mergeReview = (a: ReviewCounters, b: ReviewCounters): ReviewCounters => ({
+  runs: max(a.runs, b.runs),
+  cards: mergeRecord(a.cards, b.cards, max),
+});
+
 const mergeCounters = (a: DeviceCounters, b: DeviceCounters): DeviceCounters => ({
   plays: mergeRecord(a.plays, b.plays, max),
   items: mergeRecord(a.items, b.items, mergeItem),
   minutes: mergeRecord(a.minutes, b.minutes, max),
   hintsUsed: max(a.hintsUsed, b.hintsUsed),
   adHints: max(a.adHints, b.adHints),
+  review: mergeReview(a.review, b.review),
 });
 
 /**
@@ -74,14 +89,15 @@ function mergeMission(a: Mission, b: Mission): Mission {
 }
 
 /**
- * Gộp hai gói của cùng một hồ sơ theo từng trường (design §5.2, CC-20). Giao hoán, kết hợp, gộp lại chính nó không đổi
+ * Gộp hai gói của cùng một hồ sơ theo từng trường (mvp-progress design §5.2, CC-20; thẻ ôn theo bản sửa sau cùng, bộ đếm
+ * lượt ôn theo max: review-srs design §3.3). Giao hoán, kết hợp, gộp lại chính nó không đổi
  * (với gói đã chuẩn hoá: danh sách tăng dần, không trùng), nên máy và máy chủ gộp theo thứ tự nào cũng ra một kết quả.
  * Không cắt dữ liệu cũ ở đây (cắt khi ghi, `recordLevel`).
  */
-export function mergeProgress<S extends object>(a: ProgressDocV1<S>, b: ProgressDocV1<S>): ProgressDocV1<S> {
+export function mergeProgress<S extends object>(a: ProgressDoc<S>, b: ProgressDoc<S>): ProgressDoc<S> {
   if (a.profileId !== b.profileId) throw new Error('mergeProgress: hai gói khác profileId');
   return {
-    schema: 1,
+    schema: 2,
     profileId: a.profileId,
     createdAt: earlier(a.createdAt, b.createdAt),
     profile: latest(a.profile, b.profile),
@@ -92,5 +108,6 @@ export function mergeProgress<S extends object>(a: ProgressDocV1<S>, b: Progress
     introSeen: a.introSeen || b.introSeen,
     hintGiftDays: union(a.hintGiftDays, b.hintGiftDays),
     byDevice: mergeRecord(a.byDevice, b.byDevice, mergeCounters),
+    srs: mergeRecord(a.srs, b.srs, latest),
   };
 }

@@ -148,7 +148,7 @@ Trong app không có banner "Đã có bản mới": Google Play tự cập nhậ
 | Ảnh chụp điện thoại (≥ 2) | `pnpm e2e` lưu ảnh khổ Pixel 7 ở `apps/game/test-results/` (vd. `home-phone.png`, `rain-en-phone.png`), hoặc chụp máy thật |
 | Phân loại nội dung | Bảng IARC: không bạo lực, không nội dung người lớn, không mua bán ngoài (mua trong app khai khi `mvp-purchases` xong) |
 | Nhóm tuổi (CC-18) | 5 trở xuống, 6–8, 9–12, 13–15, 16–17, 18+ → áp chính sách Gia đình cho cả app |
-| Chính sách quyền riêng tư (CC-19) | Trang tĩnh `/privacy.html` của bản web, chủ sản phẩm duyệt nội dung — **chưa làm** (task 10) |
+| Chính sách quyền riêng tư (CC-19) | Trang tĩnh `https://<tên-miền>/privacy.html` (bản nháp phiên bản 2026-12-01, spec mvp-accounts; chờ người có chuyên môn pháp lý duyệt) |
 
 ### 8.3. Data safety (bản nháp cho bản app của spec này)
 
@@ -160,8 +160,18 @@ Bắt buộc từ closed test trở lên, kể cả khi không thu dữ liệu.
 | Mã hoá khi truyền | Không truyền dữ liệu người dùng |
 | Cho phép yêu cầu xoá dữ liệu | Xoá hồ sơ trong app (Cài đặt, sau cổng phụ huynh) hoặc gỡ app |
 
-Khi `mvp-accounts` (tài khoản, đồng bộ), `mvp-ads` (AdMob), `mvp-purchases` (Google Play Billing) vào app thì sửa bảng này
-theo spec của chúng, kể cả dữ liệu do SDK thu.
+Phần thêm khi bật tài khoản (`mvp-accounts`, mục 11), khai trong Play Console khi bản có đăng nhập lên closed test:
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Loại dữ liệu thu | **Thông tin cá nhân → Email** (của người lớn đăng nhập); **Hoạt động trong app → tương tác khác** (tiến độ học: màn, sao, từ cần ôn; không có biệt danh / ngày sinh của trẻ) |
+| Mục đích | Chức năng app, quản lý tài khoản (đăng nhập, đồng bộ tiến độ giữa các máy). Không quảng cáo, không phân tích |
+| Chia sẻ | Không chia sẻ cho bên thứ ba (Google, Resend xử lý thay mặt app: đăng nhập, gửi mã) |
+| Bắt buộc hay tuỳ chọn | Tuỳ chọn — chơi khách được, đăng nhập chỉ để giữ / chuyển tiến độ |
+| Mã hoá khi truyền | Có (HTTPS) |
+| Yêu cầu xoá dữ liệu | Trong app: Cài đặt → Tài khoản → Xoá tài khoản (cổng phụ huynh); trên web: `https://<tên-miền>/delete-account.html` (link này khai ở mục "Data deletion" của Play Console) |
+
+`mvp-ads` (AdMob), `mvp-purchases` (Google Play Billing) vào app thì thêm vào bảng theo spec của chúng, kể cả dữ liệu do SDK thu.
 
 ### 8.4. Ràng buộc chính sách Gia đình cho các spec khác
 
@@ -202,3 +212,27 @@ DoD của `mvp-android`.
 - [ ] Splash: không chớp trắng giữa splash và màn đầu; icon tròn / vuông đúng; tên dưới icon "Tomo".
 - [ ] Tắt hẳn app rồi mở lại: hồ sơ, sao, Đèn Pin còn nguyên. Cài đè bản mới: vẫn còn.
 - [ ] TalkBack đọc được các nút chính.
+
+## 11. Đăng nhập Google và tài khoản (spec mvp-accounts)
+
+- Plugin (CC-11, CC-29, đã duyệt): `@capgo/capacitor-social-login` 8.x (đăng nhập Google gốc bằng Credential Manager) và
+  `capacitor-secure-storage-plugin` 0.14.x (mã phiên trong Android Keystore). Bản 9 / 0.15 của hai gói đòi Capacitor 9 nên giữ
+  dải 8.x / 0.14.x tới khi app lên Capacitor 9. Import tĩnh trong `src/account/googleNative.ts`, `src/account/tokenStore.ts`
+  (`registerPlugin` chỉ nạp phần web khi gọi; bản web không gọi). Sau khi đổi plugin: `pnpm --filter @study/game build:app`
+  (chạy `cap sync android`) rồi kiểm quyền trong manifest đã gộp (mục 3). Plugin đăng nhập khai quyền cũ `USE_CREDENTIALS`
+  (Credential Manager không cần): `AndroidManifest.xml` bỏ nó bằng `tools:node="remove"` để giữ "chỉ INTERNET" — kiểm lại bằng
+  manifest đã gộp trên máy có Android SDK.
+- App gửi ID token có `aud` = **Web client ID** (`VITE_GOOGLE_WEB_CLIENT_ID` lúc build, cùng giá trị `GOOGLE_WEB_CLIENT_ID` của máy
+  chủ). Không dùng Android client ID ở đây.
+- Google Cloud Console → Credentials: tạo thêm **OAuth client loại Android**: package `com.trungthong.tomo` + **SHA-1** của
+  từng khoá ký: khoá debug (`cd apps/game/android && ./gradlew signingReport`), khoá upload (mục 5), và **chứng chỉ ký ứng dụng
+  của Google Play** (Play Console → Kiểm tra và phát hành → Thiết lập → Ký ứng dụng). Thiếu SHA-1 nào thì bản ký bằng khoá đó báo
+  lỗi đăng nhập (Logcat lọc `GoogleProvider` in package / SHA-1 đang dùng).
+- Màn đồng ý OAuth ở chế độ Testing: thêm tài khoản thử vào Test users. Không xin scope ngoài `email` / `profile` mặc định
+  (MainActivity gốc của Capacitor không nhận scope thêm).
+- App gọi API ở `${VITE_WEB_ORIGIN}/api` bằng `Authorization: Bearer`; máy chủ phải có `https://localhost` trong `CORS_ORIGINS`
+  (origin của Capacitor). Đăng nhập cần mạng; đã đăng nhập thì chơi offline, có mạng lại tự đồng bộ.
+- Sao lưu Google (`allowBackup`): mã phiên mã hoá bằng khoá Keystore, khoá không theo bản sao lưu nên máy mới không dùng được mã
+  cũ → app về khách, báo "Đăng nhập lại để đồng bộ"; tiến độ trên máy giữ nguyên.
+- Thử máy thật: đăng nhập Google, đăng nhập email + mã, đồng bộ hai máy, mất mạng rồi có mạng lại, đăng xuất, xoá tài khoản, nút
+  Back trên màn Tài khoản (quay lại màn đã mở nó).

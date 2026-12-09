@@ -45,7 +45,7 @@ Nguyên tắc: game chạy đủ khi không có máy chủ; máy chủ chỉ lo 
 
 ```
 apps/server/
-  package.json            @study/server; scripts: dev, build, start, typecheck, test, test:unit, test:e2e, test:coverage,
+  package.json            @study/server; scripts: dev, build, start, typecheck, test (unit), test:api (API e2e, cần DB), test:coverage (cả hai),
                           db:generate, db:migrate, cli
   tsconfig.json           kế thừa tsconfig.base.json, ghi đè (2.3)
   tsconfig.build.json     phát dist/
@@ -78,7 +78,11 @@ apps/server/
   và `build: tsc -p tsconfig.build.json` (phát `dist/`, giữ `with { type: 'json' }` — `module: NodeNext`). Vite / Vitest đặt
   `resolve.conditions: ['source']` nên game và test vẫn đọc nguồn. `pnpm -r build` build `content` trước `server` (thứ tự phụ thuộc
   của pnpm).
-- Máy chủ import `migrateProgress`, `mergeProgress`, kiểu `ProgressDocV1`, `SyncRequestV1`, `SyncResponseV1` từ `@study/content`.
+- Máy chủ import `migrateProgress`, `mergeProgress`, kiểu `ProgressDoc` (trước là `ProgressDocV1`), `SyncRequestV1`, `SyncResponseV1`
+  từ `@study/content`.
+- **review-srs (2026-12-02):** gói tiến độ lên `schema: 2` (thêm `srs`, `byDevice[*].review`). Máy chủ phải chạy bản
+  `@study/content` có `migrateProgress` đọc gói 2 (và nâng gói 1) **trước** khi app phát hành bản có lịch ôn; nếu không, máy
+  chủ coi gói 2 là `'newer'` và bỏ qua. **Đã làm 2026-12-02** (`SyncService` dùng `ProgressDoc` bản 2, thêm `SYNC_MAX_SRS_CARDS`).
 
 ### 2.3 TypeScript
 
@@ -118,11 +122,12 @@ Bẫy cần nhớ (ghi vào `docs/ai/50-stack-patterns.md`): lớp được tiê
 | `MAIL_DRIVER` | `resend` / `mailpit` / `memory` (2 cái sau bị từ chối khi `production`) |
 | `RESEND_API_KEY`, `MAIL_FROM`, `MAILPIT_URL` | CC-9 |
 | `OTP_PEPPER` | Khoá HMAC cho mã và email (≥ 32 byte ngẫu nhiên) |
-| `OTP_LENGTH` (6), `OTP_TTL_MINUTES` (10), `OTP_MAX_ATTEMPTS` (5), `OTP_RESEND_SECONDS` (60), `OTP_PER_EMAIL_HOUR` (5), `OTP_PER_EMAIL_DAY` (10), `OTP_PER_IP_HOUR` (20), `OTP_DAILY_CAP` (90) | CC-8 |
+| `OTP_LENGTH` (6), `OTP_TTL_MINUTES` (10), `OTP_MAX_ATTEMPTS` (5), `OTP_RESEND_SECONDS` (60), `OTP_PER_EMAIL_HOUR` (5), `OTP_PER_EMAIL_DAY` (10), `OTP_PER_IP_HOUR` (20, throttler), `OTP_PER_IP_DAY` (20, quyết định 15), `OTP_DAILY_CAP` (90) | CC-8 |
 | `SYNC_MAX_DOC_BYTES` (524288), `SYNC_MAX_DOCS` (20), `SYNC_MAX_PROFILES` (20) | CC-14 |
+| `SYNC_MAX_SRS_CARDS` (4000): số thẻ ôn `srs` tối đa mỗi gói, quá thì 413 `doc_too_large` | review-srs, chốt 2026-12-02 |
 | `CONSENT_VERSION` | Phiên bản điều khoản đang hiệu lực (CC-12), vd `2026-11` |
 | `ADMIN_EMAILS` | Danh sách cách nhau bởi dấu phẩy (`mvp-purchases` CC-19) |
-| `BACKUP_STATUS_FILE` | `/backups/status.json` (đọc chỉ đọc cho `/api/health`, CC-23) |
+| `BACKUP_STATUS_FILE` | `/backups/status.json` (đọc chỉ đọc cho `/api/health`, CC-23). Health trả `backup: { lastSuccessAt, stale }` (cũ hơn 36 giờ → `stale: true`) nhưng **mã trạng thái chỉ theo app + DB** (chốt 2026-12-01): sao lưu cũ không làm health 503, không làm container unhealthy. Giám sát sao lưu: monitor từ khoá UptimeRobot trên `"stale":true` (docs/deploy.md) |
 | `LOG_LEVEL` | `info` |
 
 Biến build của game (`apps/game/.env.example`): `VITE_GOOGLE_WEB_CLIENT_ID`, `VITE_WEB_ORIGIN` (chỉ bản app, `mvp-android`),
@@ -203,10 +208,19 @@ verify(email, challengeId, code):
     không có / consumed / hết hạn → 400 otp_expired
     attempts += 1
     timingSafeEqual(code_hmac, hmac(id + ':' + code)) sai → attempts ≥ 5 ? consumed_at=now() : giữ; 400 otp_invalid { attemptsLeft }
-    đúng → consumed_at = now() → trả email đã chuẩn hoá
+    đúng → trả email đã chuẩn hoá (chưa dùng mã; attempts không tăng)
+
+consume(tx, challengeId):  // AuthService.signIn gọi trong giao dịch tạo phiên, sau khi qua kiểm consent / admin
+  update email_otps set consumed_at = now() where id = challengeId and consumed_at is null and expires_at > now() returning id
+  không có dòng (lần đăng nhập song song đã dùng mã) → 400 otp_expired, rollback (không tạo phiên)
 ```
 
-Giới hạn theo IP (`@nestjs/throttler`, bộ nhớ): `start` 20/giờ/IP, `verify` 30/10 phút/IP.
+Thiếu `consent` → 409 `consent_required` **trước khi dùng mã**: game hiện ô đồng ý rồi gửi lại cùng mã kèm `consent` (sửa
+2026-12-01, E2E bắt được: dùng mã trước khi kiểm đồng ý làm lần gửi lại bị `otp_expired`).
+
+Giới hạn theo IP (`@nestjs/throttler`, bộ nhớ): `start` 20/giờ/IP, `verify` 30/10 phút/IP. Thêm (quyết định 15): trong
+giao dịch `start`, đếm dòng `email_otps` có cùng `ip_hmac` trong 24 giờ; ≥ `OTP_PER_IP_DAY` (20) → 429 `otp_rate_limited`
+`{ retryAfterSeconds }` (tới khi mã cũ nhất trong cửa sổ ra khỏi 24 giờ). Mỗi địa chỉ IPv6 tính riêng (chưa gộp theo /64).
 
 ### 5.5 Tạo hoặc gắn tài khoản (`AuthService.signIn`, CC-10, CC-12)
 
@@ -259,6 +273,7 @@ sync(userId, req: SyncRequestV1):
   zod: { schema: 1, deviceId: uuid, docs: array max SYNC_MAX_DOCS }      // từng doc kiểm bằng migrateProgress, không zod
   for doc in req.docs:
     if byteLength(JSON.stringify(doc)) > SYNC_MAX_DOC_BYTES → 413 doc_too_large (cả yêu cầu)
+    if số khoá doc.srs > SYNC_MAX_SRS_CARDS → 413 doc_too_large (cả yêu cầu; review-srs)
   tx:
     for doc in req.docs (sắp theo profileId để khoá theo thứ tự cố định, tránh deadlock):
       m = migrateProgress(doc)
@@ -332,7 +347,7 @@ deleteProfile(userId, profileId):
 | `src/account/tokenStore.ts` | Mã phiên trên app (CC-29): giao diện `get/set/clear`; web là bản rỗng |
 | `src/account/sync.ts` | `syncNow()`: đọc mọi gói qua hàm của `mvp-progress` (từ `Db` SQLite) → `POST /sync/progress` → ghi từng gói về qua hàm nhận gói gộp → xử lý `deletedProfileIds` (CC-13) → gửi `sync_outbox`. Một lượt chạy một lúc (khoá trong bộ nhớ); lập lịch theo CC-14 |
 | `src/views/AccountView.vue` | Màn Tài khoản (10.4) |
-| `src/components/OtpInput.vue` | 6 ô số, dán cả mã, `autocomplete="one-time-code"` |
+| `src/components/OtpInput.vue` | Một ô số chữ to (chốt 2026-12-01), dán cả mã, `autocomplete="one-time-code"`, đủ 6 số tự gửi |
 | `public/delete-account.html`, `public/privacy.html` | Trang tĩnh (CC-16; nội dung chính sách theo `mvp-android` CC-19) |
 
 ### 10.2 Bảng SQLite của tài khoản (thêm bằng `migrate()` của `Db`, quyết định 11)
@@ -477,7 +492,14 @@ COPY --from=build /repo/apps/game/dist /srv/game
 }
 ```
 
-CSP chưa đặt ở MVP (GIS cần `accounts.google.com`, AdSense của `mvp-ads` cần thêm nguồn) — ghi việc sau MVP.
+CSP + chống nhúng khung (quyết định 18): `docker/caddy/Caddyfile` đặt `Content-Security-Policy` (cùng nguồn; GIS theo tài liệu
+Google Identity; miền AdSense; `'wasm-unsafe-eval'` cho sql.js; `style-src 'unsafe-inline'` vì Vue dựng phần tĩnh bằng
+innerHTML có thuộc tính style), `frame-ancestors 'none'`, `X-Frame-Options DENY`. Đã thử 2026-12-01: image web chạy cục bộ, đi
+qua tạo hồ sơ (sql.js), Mưa Chữ (Phaser), màn Tài khoản (nút GIS tải từ `accounts.google.com`), hai trang chính sách: 0 vi phạm CSP
+trên console. Sau khi gộp `main` (mvp-ads), thử lại 2026-12-02 trên image web bật quảng cáo (`ADS_ENABLED=true`, AdSense thật với mã giả):
+script AdSense tải, gọi `pagead2.googlesyndication.com`, `googleads.g.doubleclick.net`, `ep*.adtrafficquality.google`,
+`www.google.com`, `ssl.gstatic.com`, cùng GIS → 0 vi phạm. Google không công bố danh sách miền AdSense cố định (khuyên CSP
+nonce): đổi miền thì thử lại bằng `Content-Security-Policy-Report-Only`.
 
 ### 11.4 `docker-compose.yml` (dev, CC-26)
 
@@ -543,7 +565,7 @@ services:
   server:
     build: { context: ., dockerfile: docker/server/Dockerfile, target: runtime }
     image: tomo-server:prod
-    env_file: .env.prod
+    environment: [NODE_ENV=production, DATABASE_URL (tomo_app), APP_ORIGIN, …]   # liệt kê từng biến, không env_file; không có mật khẩu chủ sở hữu DB (quyết định 16)
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -553,6 +575,11 @@ services:
     depends_on: { db: { condition: service_healthy } }
     restart: unless-stopped
     logging: *logging
+  migrate:                                        # profile tools: chỉ chạy bằng `run --rm migrate` (quyết định 16)
+    image: tomo-server:prod
+    command: [node, dist/cli.js, migrate]
+    environment: [DATABASE_URL_MIGRATE]           # người dùng chủ sở hữu DB
+    networks: [internal]
   db:
     image: postgres:17-alpine
     environment: [POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, DB_APP_PASSWORD]
@@ -585,7 +612,7 @@ Triển khai (CC-25, `scripts/deploy-prod.sh`):
 P="docker compose -f docker-compose.prod.yml --env-file .env.prod"
 git pull --ff-only
 $P build
-$P run --rm server node dist/cli.js migrate     # trước khi đổi bản
+$P run --rm migrate                           # trước khi đổi bản; service riêng, chỉ nó có mật khẩu chủ sở hữu DB (quyết định 16)
 $P up -d
 curl -fsS https://$SITE_ADDRESS/api/health
 ```

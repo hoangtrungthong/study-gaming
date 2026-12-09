@@ -1,0 +1,15 @@
+{
+  // Ghi đè so với gốc (design §2.3): Node ESM, decorator + metadata cho DI của NestJS, không DOM.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    // Kiểm kiểu với nguồn của @study/content (không cần build trước); bản build dùng dist (tsconfig.build.json).
+    "customConditions": ["source"]
+  },
+  "include": ["src", "test", "vitest.config.ts", "drizzle.config.ts"]
+}

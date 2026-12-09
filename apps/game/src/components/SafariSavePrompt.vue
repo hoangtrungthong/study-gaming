@@ -57,7 +57,7 @@ import { speaker } from '../audio';
 import { markSafariSaveShown } from '../progress/store';
 
 const props = defineProps<{ env?: BrowserEnv }>();
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; account: [] }>();
 
 const ios = computed(() => isIos(props.env ?? browserEnv()));
 const root = ref<HTMLElement | null>(null);
@@ -126,6 +126,10 @@ onBeforeUnmount(() => {
         <li>Chọn <strong>Thêm vào Dock</strong>, rồi chạm <strong>Thêm</strong>.</li>
         <li>Mở game từ biểu tượng trên Dock.</li>
       </ol>
+      <!-- Cách thứ hai giữ tiến độ (mvp-progress CC-6): đăng nhập thì tiến độ lưu trên máy chủ, Safari xoá cũng không mất -->
+      <button type="button" class="later" data-testid="safari-account" @click="emit('account')">
+        🔐 {{ phrases.buttonKeepProgress }}
+      </button>
       <button type="button" class="later" data-testid="safari-later" @click="emit('close')">Để sau</button>
     </section>
   </div>

@@ -1,4 +1,4 @@
-import type { KanaStrokes } from './types';
+import type { KanaStrokes } from './types.js';
 
 /** Dạng file `data/kana-strokes.json` (sinh bởi `pnpm kana-strokes`). */
 export interface KanaStrokesFile {
