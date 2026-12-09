@@ -25,16 +25,19 @@ function zip(entries: Entry[], { zip64 = false, comment = '' } = {}): Buffer {
   const records = entries.map(([name, compressed]) => {
     const big = compressed >= 0xffffffff;
     const nameBuf = Buffer.from(name, 'utf8');
-    const extra = big ? Buffer.alloc(12) : Buffer.alloc(0);
+    // Dạng của file ZIP64 thật: cả hai kích thước đặt 0xFFFFFFFF, trường mở rộng ghi kích thước gốc trước rồi tới kích thước nén.
+    // Kích thước gốc đặt khác kích thước nén để lệch 8 byte là test đỏ.
+    const extra = big ? Buffer.alloc(20) : Buffer.alloc(0);
     if (big) {
       extra.writeUInt16LE(0x0001, 0);
-      extra.writeUInt16LE(8, 2);
-      extra.writeBigUInt64LE(BigInt(compressed), 4);
+      extra.writeUInt16LE(16, 2);
+      extra.writeBigUInt64LE(BigInt(compressed) * 2n, 4);
+      extra.writeBigUInt64LE(BigInt(compressed), 12);
     }
     const header = Buffer.alloc(46);
     header.writeUInt32LE(0x02014b50, 0);
     header.writeUInt32LE(big ? 0xffffffff : compressed, 20);
-    header.writeUInt32LE(big ? 0 : compressed, 24);
+    header.writeUInt32LE(big ? 0xffffffff : compressed, 24);
     header.writeUInt16LE(nameBuf.length, 28);
     header.writeUInt16LE(extra.length, 30);
     return Buffer.concat([header, nameBuf, extra]);
@@ -199,6 +202,7 @@ describe('checkAppSize', () => {
     expect(noPack.message).toContain('thiếu pack audio_bundled');
     const stranger = checkAppSize([aab([...good(), ['feature_x/dex/classes.dex', 10]])]);
     expect(stranger.message).toContain('| feature_x | ? | 0.0 |');
+    expect(stranger.code).toBe(1);
     expect(stranger.message).toContain('module feature_x chưa khai');
     const audio = checkAppSize([aab([...good(), ['base/assets/public/audio/vi/1.m4a', 10]])]);
     expect(audio.code).toBe(1);
@@ -223,6 +227,11 @@ describe('checkAppSize', () => {
     const script = join(process.cwd(), 'scripts', 'check-app-size.mjs');
     const file = aab(good(2 * MB));
     expect(execFileSync(process.execPath, [script, file], { encoding: 'utf8' })).toContain('| base | base | 2.0 |');
-    expect(() => execFileSync(process.execPath, [script, file, '1'], { stdio: 'pipe' })).toThrow();
+    expect(() => execFileSync(process.execPath, [script, file, '1'], { stdio: 'pipe' })).toThrow(
+      expect.objectContaining({ status: 1 }),
+    );
+    expect(() => execFileSync(process.execPath, [script], { stdio: 'pipe' })).toThrow(
+      expect.objectContaining({ status: 2 }),
+    );
   });
 });

@@ -90,7 +90,12 @@ Có quyền vị trí, danh bạ hay `AD_ID` là lỗi (trừ khi spec `mvp-ads`
 
 1. Điện thoại: Cài đặt → Thông tin điện thoại → bấm 7 lần "Số hiệu bản dựng" → Tuỳ chọn nhà phát triển → bật
    "Gỡ lỗi USB". Cắm cáp, chấp nhận máy tính.
-2. Android Studio: chọn máy ở thanh trên, bấm Run. Hoặc cài APK từ CI: `adb install -r app-debug.apk`.
+2. Android Studio: chọn máy ở thanh trên, Run → Edit Configurations → Deploy: **APK from app bundle**, rồi bấm Run. Cấu hình
+   mặc định (APK thường), `assembleDebug` và `cap run android` **không có âm thanh** vì âm thanh nằm trong asset pack
+   `audio_bundled` (mục 3): app vẫn chạy nhưng im lặng, không báo lỗi. Hoặc cài APK universal từ CI (artifact
+   `app-debug-universal-apk`, có âm thanh giả của CI): `adb install -r universal.apk`.
+   Luôn build bằng `build:app`; chạy `cap sync` ngay sau `vite build` mà bỏ bước tách thì âm thanh nằm cả ở base lẫn pack
+   (`app:size` báo lỗi). Ngoài Google Play (APK `assembleRelease`, cửa hàng khác) app không có âm thanh mang sẵn.
 3. Xem log WebView: Chrome trên máy tính → `chrome://inspect` → chọn WebView của `com.trungthong.tomo`.
 
 ## 5. Khoá ký (CC-8)

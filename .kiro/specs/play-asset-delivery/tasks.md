@@ -73,7 +73,8 @@ máy khác / ổ khác; **[máy thật]** cần điện thoại Android thật v
   - Ghi: MB của base, pack, tổng (theo `app:size`, `get-size`, App bundle explorer) vào `design.md` mục 4 và `docs/audio.md`.
   - Làm sau việc 5 và content-sources 13.2.
 
-- [ ] 7. Tài liệu + DoD — **[dev]**
+- [ ] 7. Tài liệu + DoD — **[dev]** — tài liệu cho việc 1–4 xong 2026-12-10 (`docs/audio.md` §4, `feature-checklist`, `AGENTS.md` §4,
+  `docs/ai/00-overview.md`); DoD tạm `docs/dod/play-asset-delivery_2026-12-10.md`, chờ việc 1 (phần chạy), 5, 6
   - `docs/mobile-app.md` mục 3, 6, 9, 10; `docs/audio.md` mục 4 (app + bộ âm thanh cho CI); `AGENTS.md` mục 4 nếu đổi lệnh;
     `docs/feature-checklist.md`; `docs/ai/` nếu lệch code. Đánh dấu `- [x]` trong file này.
   - Nhắc chủ sản phẩm cập nhật kịch bản / checklist liên quan: `mvp-android` Yêu cầu 2.5 (đo theo module), `content-sources`

@@ -127,7 +127,14 @@ describe('split-audio-pack', () => {
     expect(splitAudioPack({ distAudio, packAudio }).code).toBe(2);
     write(join(distAudio, 'manifest.json'), '{ hỏng');
     expect(splitAudioPack({ distAudio, packAudio }).message).toContain('JSON hỏng');
-    for (const bad of [null, { voices: [] }, { voices: {}, clips: {} }, { voices: [], clips: null }]) {
+    for (const bad of [
+      null,
+      { voices: [] },
+      { voices: {}, clips: {} },
+      { voices: [], clips: null },
+      { voices: [null], clips: {} },
+      { voices: [{ lang: 'vi' }], clips: {} },
+    ]) {
       writeManifest(bad);
       expect(splitAudioPack({ distAudio, packAudio }).code).toBe(2);
     }
@@ -147,7 +154,8 @@ describe('split-audio-pack', () => {
     // CI chép manifest + thư mục giọng (không chép README) vào public/audio; bundleAudio của Vite ghi bundled: true
     writeManifest(pickBundledVoices(manifest).manifest);
     for (const file of tree(fixtures).filter((path) => path.includes('/'))) {
-      write(join(distAudio, file), readFileSync(join(fixtures, file)).toString('latin1'));
+      mkdirSync(dirname(join(distAudio, file)), { recursive: true });
+      writeFileSync(join(distAudio, file), readFileSync(join(fixtures, file)));
     }
     const result = splitAudioPack({ distAudio, packAudio });
     expect(result.code).toBe(0);
@@ -166,6 +174,8 @@ describe('split-audio-pack', () => {
       'manifest rỗng',
     );
     rmSync(join(distAudio, 'manifest.json'));
-    expect(() => execFileSync(process.execPath, [script, distAudio, packAudio], { stdio: 'pipe' })).toThrow();
+    expect(() => execFileSync(process.execPath, [script, distAudio, packAudio], { stdio: 'pipe' })).toThrow(
+      expect.objectContaining({ status: 2 }),
+    );
   });
 });

@@ -78,11 +78,16 @@ jobs:
         if: github.event_name == 'pull_request'
         run: pnpm --filter @study/game app:size android/app/build/outputs/bundle/debug/app-debug.aab
       # APK universal (một file cài tay được) phải mang cả âm thanh của pack install-time (PAD-Q5). Ký bằng keystore debug
-      # mà Gradle vừa tạo ở ~/.android/debug.keystore.
+      # ~/.android/debug.keystore: `bundleDebug` không tạo file này (chỉ bước ký APK mới tạo), nên tạo khi chưa có.
       - name: APK universal và kiểm có âm thanh
         if: github.event_name == 'pull_request'
         working-directory: apps/game/android/app/build/outputs/bundle/debug
         run: |
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
           java -jar "$BUNDLETOOL" build-apks --bundle=app-debug.aab --output=universal.apks --mode=universal \
             --ks="$HOME/.android/debug.keystore" --ks-key-alias=androiddebugkey --ks-pass=pass:android --key-pass=pass:android
           unzip -o -q universal.apks universal.apk

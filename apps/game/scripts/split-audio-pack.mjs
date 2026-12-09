@@ -78,7 +78,13 @@ export function splitAudioPack({ distAudio, packAudio }) {
   } catch {
     return { code: 2, message: `Không đọc được ${manifestFile} (JSON hỏng).`, moved: [] };
   }
-  if (!manifest || typeof manifest.clips !== 'object' || manifest.clips === null || !Array.isArray(manifest.voices)) {
+  const badShape =
+    !manifest ||
+    typeof manifest.clips !== 'object' ||
+    manifest.clips === null ||
+    !Array.isArray(manifest.voices) ||
+    !manifest.voices.every((voice) => voice && typeof voice === 'object' && typeof voice.id === 'string');
+  if (badShape) {
     return { code: 2, message: `${manifestFile} sai dạng: cần { voices: [], clips: {} }.`, moved: [] };
   }
 
@@ -87,7 +93,7 @@ export function splitAudioPack({ distAudio, packAudio }) {
   mkdirSync(packAudio, { recursive: true });
 
   const files = listFiles(distAudio).filter((file) => file !== 'manifest.json');
-  // Kiểm hết trước khi chuyển: có file lạ thì không đụng tới gì, để base không bao giờ bị tách dở.
+  // Kiểm hết trước khi chuyển: có file lạ thì không chuyển file nào, để base không bao giờ bị tách dở.
   const strange = files.filter((file) => !file.includes('/') || !isAudioFile(file));
   if (strange.length > 0) {
     return {
