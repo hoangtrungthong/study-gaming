@@ -53,6 +53,9 @@ describe('Waller (bản lưu trữ tanos.co.uk)', () => {
     ]);
     expect(wallerForms('会う、逢う')).toEqual(['会う', '逢う']);
     expect(wallerForms('あう / あいます')).toEqual(['あう', 'あいます']);
+    // Vài ô ngăn các dạng bằng khoảng trắng.
+    expect(wallerForms('じゅう とお')).toEqual(['じゅう', 'とお']);
+    expect(wallerForms('見る 観る')).toEqual(['見る', '観る']);
   });
 
   it('đọc bảng kanji: on, kun tách theo khoảng trắng, bỏ dấu -', () => {

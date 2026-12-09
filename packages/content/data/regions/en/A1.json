@@ -295,6 +295,226 @@
           "items": ["en-in", "en-you", "en-partner", "en-birth", "en-cousin", "en-uncle", "en-pet", "en-mom"]
         }
       ]
+    },
+    {
+      "id": "en-r5",
+      "subject": "en",
+      "order": 5,
+      "titleVi": "Quảng Trường Làm Quen",
+      "titleTarget": "Hello Square",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r5-l1",
+          "game": "match",
+          "items": ["en-for", "en-they", "en-that", "en-we", "en-man", "en-grandparent"],
+          "newWords": ["en-for", "en-they", "en-that", "en-we", "en-man"]
+        },
+        {
+          "id": "en-r5-l2",
+          "game": "listen",
+          "items": ["en-woman", "en-name", "en-person", "en-age", "en-girl", "en-man", "en-we", "en-that"],
+          "newWords": ["en-woman", "en-name", "en-person", "en-age", "en-girl"]
+        },
+        {
+          "id": "en-r5-l3",
+          "game": "memory",
+          "items": ["en-date", "en-miss", "en-character", "en-guy", "en-favorite", "en-girl", "en-age", "en-person"],
+          "newWords": ["en-date", "en-miss", "en-character", "en-guy", "en-favorite"]
+        },
+        {
+          "id": "en-r5-l4",
+          "game": "star",
+          "items": [
+            "en-mr",
+            "en-spy",
+            "en-mrs",
+            "en-foreigner",
+            "en-interviewer",
+            "en-favorite",
+            "en-guy",
+            "en-character",
+            "en-miss",
+            "en-date"
+          ],
+          "newWords": ["en-mr", "en-spy", "en-mrs", "en-foreigner", "en-interviewer"]
+        },
+        {
+          "id": "en-r5-l5",
+          "game": "write",
+          "items": ["en-for", "en-that", "en-woman", "en-person", "en-date", "en-character", "en-mr", "en-mrs"]
+        },
+        {
+          "id": "en-r5-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-woman-is-mother",
+            "en-s-they-are-friends",
+            "en-s-we-are-family",
+            "en-s-man-is-father",
+            "en-s-girl-is-five",
+            "en-s-flower-for-woman",
+            "en-s-egg-for-baby",
+            "en-s-person-is-foreigner",
+            "en-s-spy-is-woman",
+            "en-s-mr-green-grandpa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r6",
+      "subject": "en",
+      "order": 6,
+      "titleVi": "Bữa Tiệc Sinh Nhật",
+      "titleTarget": "Birthday Party",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r6-l1",
+          "game": "listen",
+          "items": ["en-on", "en-with", "en-this", "en-i", "en-water", "en-interviewer", "en-foreigner", "en-mrs"],
+          "newWords": ["en-on", "en-with", "en-this", "en-i", "en-water"]
+        },
+        {
+          "id": "en-r6-l2",
+          "game": "memory",
+          "items": ["en-food", "en-sign", "en-boy", "en-address", "en-arm", "en-water", "en-i", "en-this"],
+          "newWords": ["en-food", "en-sign", "en-boy", "en-address", "en-arm"]
+        },
+        {
+          "id": "en-r6-l3",
+          "game": "star",
+          "items": [
+            "en-drink",
+            "en-hair",
+            "en-dinner",
+            "en-feed",
+            "en-smoke",
+            "en-arm",
+            "en-address",
+            "en-boy",
+            "en-sign",
+            "en-food"
+          ],
+          "newWords": ["en-drink", "en-hair", "en-dinner", "en-feed", "en-smoke"]
+        },
+        {
+          "id": "en-r6-l4",
+          "game": "rain",
+          "items": [
+            "en-lady",
+            "en-habit",
+            "en-birthday",
+            "en-boyfriend",
+            "en-girlfriend",
+            "en-smoke",
+            "en-feed",
+            "en-dinner",
+            "en-hair",
+            "en-drink"
+          ],
+          "newWords": ["en-lady", "en-habit", "en-birthday", "en-boyfriend", "en-girlfriend"]
+        },
+        {
+          "id": "en-r6-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-this-is-water",
+            "en-s-cat-on-boat",
+            "en-s-boy-with-dog",
+            "en-s-lady-is-mother",
+            "en-s-dinner-fish-eggs",
+            "en-s-water-for-dog",
+            "en-s-lady-white-hair",
+            "en-s-sign-on-tree",
+            "en-s-smoke-is-gray",
+            "en-s-drink-for-you"
+          ]
+        },
+        {
+          "id": "en-r6-l6",
+          "game": "write",
+          "items": ["en-on", "en-this", "en-food", "en-boy", "en-drink", "en-dinner", "en-lady", "en-birthday"]
+        }
+      ]
+    },
+    {
+      "id": "en-r7",
+      "subject": "en",
+      "order": 7,
+      "titleVi": "Chợ Sáng Ngon Lành",
+      "titleTarget": "Morning Market",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r7-l1",
+          "game": "memory",
+          "items": ["en-as", "en-at", "en-she", "en-but", "en-meal", "en-girlfriend", "en-boyfriend", "en-birthday"],
+          "newWords": ["en-as", "en-at", "en-she", "en-but", "en-meal"]
+        },
+        {
+          "id": "en-r7-l2",
+          "game": "star",
+          "items": [
+            "en-lunch",
+            "en-coffee",
+            "en-ice",
+            "en-tea",
+            "en-bottle",
+            "en-meal",
+            "en-but",
+            "en-she",
+            "en-at",
+            "en-as"
+          ],
+          "newWords": ["en-lunch", "en-coffee", "en-ice", "en-tea", "en-bottle"]
+        },
+        {
+          "id": "en-r7-l3",
+          "game": "rain",
+          "items": [
+            "en-fruit",
+            "en-milk",
+            "en-smell",
+            "en-breakfast",
+            "en-meat",
+            "en-bottle",
+            "en-tea",
+            "en-ice",
+            "en-coffee",
+            "en-lunch"
+          ],
+          "newWords": ["en-fruit", "en-milk", "en-smell", "en-breakfast", "en-meat"]
+        },
+        {
+          "id": "en-r7-l4",
+          "game": "match",
+          "items": ["en-cake", "en-vegetable", "en-sugar", "en-bread", "en-chicken", "en-meat"],
+          "newWords": ["en-cake", "en-vegetable", "en-sugar", "en-bread", "en-chicken"]
+        },
+        {
+          "id": "en-r7-l5",
+          "game": "write",
+          "items": ["en-as", "en-she", "en-lunch", "en-ice", "en-fruit", "en-smell", "en-cake", "en-sugar"]
+        },
+        {
+          "id": "en-r7-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-she-at-home",
+            "en-s-milk-in-bottle",
+            "en-s-cake-for-girl",
+            "en-s-lunch-bread-eggs",
+            "en-s-tea-for-dad",
+            "en-s-ice-is-white",
+            "en-s-breakfast-bread-milk",
+            "en-s-apple-red-leaf-green",
+            "en-s-chicken-with-duck",
+            "en-s-sugar-for-coffee"
+          ]
+        }
+      ]
     }
   ]
 }

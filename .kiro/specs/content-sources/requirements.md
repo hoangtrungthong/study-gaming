@@ -247,6 +247,16 @@ khác"; việc tương ứng ở `tasks.md`.
   `apps/game/src/views/IslandView.vue:171-174`); xem ảnh chụp E2E khổ điện thoại với dữ liệu thật, thấy vấn đề thì hỏi lại
   chủ sản phẩm (không tự đổi giao diện).
 
+**Nội dung N5 đợt 2 (chủ sản phẩm chốt 2026-12-09, theo đề xuất):**
+
+- **CS-23 — Từ nhóm `skip`:** bỏ hẳn 8 từ: たべる, ゆく, ふろ (trùng thẻ có sẵn) và おさけ, たばこ, はいざら, すう (hút thuốc), しぬ
+  (không dạy cho trẻ). Giữ nhóm `skip` trong `topics/ja-N5.csv`.
+- **CS-24 — Từ để hỏi / chỉ trỏ:** 16 từ (これ, どこ, だれ…) gắn nhóm `function`, rải khoảng 4 từ mỗi vùng như tiếng Anh.
+- **CS-25 — Giữ nguyên như bản nháp:** kanji theo CS-Q13 dù dễ nhầm (上げる, 一月 ひとつき, 後 あと, 先 さき, hai thẻ 一日, と / は);
+  từ cũ / người lớn trong danh sách Waller và CEFR-J; thứ tự nhóm (nhóm ngoài `TOPIC_ORDER` xếp sau theo tên, trong vùng theo
+  thứ tự かな); ngữ pháp nền です / ます / います / でした / じ trong câu Xếp Câu; emoji trùng giữa vùng và emoji gợi ý; xưng hô
+  trong `exampleVi`; chính tả Mỹ theo CEFR-J (chấp nhận cách viết Anh khi trả lời).
+
 ## Chờ chốt
 
 Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02, mục trên).

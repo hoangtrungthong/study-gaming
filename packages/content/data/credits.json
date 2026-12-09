@@ -39,6 +39,48 @@
   ],
   "tatoeba": [
     {
+      "id": 4810,
+      "lang": "jpn",
+      "text": "できるよ！",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 5320,
+      "lang": "jpn",
+      "text": "どこに行きますか？",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 126559,
+      "lang": "jpn",
+      "text": "中に入れて。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 187939,
+      "lang": "jpn",
+      "text": "何か食べるものがほしい。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 192585,
+      "lang": "jpn",
+      "text": "ラジオを聞いています。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 195435,
+      "lang": "jpn",
+      "text": "まだ時間がある。",
+      "author": "small_snow",
+      "license": "CC BY 2.0 FR"
+    },
+    {
       "id": 203661,
       "lang": "jpn",
       "text": "ただいま、お母さん。",
@@ -46,10 +88,122 @@
       "license": "CC BY 2.0 FR"
     },
     {
+      "id": 219711,
+      "lang": "jpn",
+      "text": "この本はきみのだよ。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 227004,
+      "lang": "jpn",
+      "text": "お水をください。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 227252,
+      "lang": "jpn",
+      "text": "お金はいりません。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 229635,
+      "lang": "jpn",
+      "text": "あれを見せてください。",
+      "author": "mookeee",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 234305,
+      "lang": "jpn",
+      "text": "あとで電話します。",
+      "author": "small_snow",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 234490,
+      "lang": "jpn",
+      "text": "あさって来てください。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 236725,
+      "lang": "jpn",
+      "text": "読む本がありますか。",
+      "author": "mookeee",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 870243,
+      "lang": "jpn",
+      "text": "それはとても高い！",
+      "author": "bluwy",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 893126,
+      "lang": "vie",
+      "text": "Bạn đi đâu đấy?",
+      "author": "ngocdaothanh",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 1296635,
+      "lang": "jpn",
+      "text": "こっちに来て。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
       "id": 1554931,
       "lang": "vie",
       "text": "Cái tách nào là của bạn?",
       "author": "trieuho",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 2182818,
+      "lang": "jpn",
+      "text": "そちらは今何時ですか？",
+      "author": "tommy_san",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 2661858,
+      "lang": "vie",
+      "text": "Cho tôi vào.",
+      "author": "dreznovk",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 3050857,
+      "lang": "jpn",
+      "text": "そっちは今何時？",
+      "author": "tommy_san",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 3496751,
+      "lang": "jpn",
+      "text": "いま二時半。",
+      "author": "arnab",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 3506638,
+      "lang": "jpn",
+      "text": "これを見て。",
+      "author": "arnab",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 3506680,
+      "lang": "jpn",
+      "text": "さあ行こう。",
+      "author": "arnab",
       "license": "CC BY 2.0 FR"
     },
     {
@@ -74,9 +228,170 @@
       "license": "CC BY 2.0 FR"
     },
     {
+      "id": 4777914,
+      "lang": "jpn",
+      "text": "もうすぐ六時になります。",
+      "author": "small_snow",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 5759662,
+      "lang": "vie",
+      "text": "Lại đây nào.",
+      "author": "yippe",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 6216677,
+      "lang": "vie",
+      "text": "Được mà!",
+      "author": "letuananh",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8389358,
+      "lang": "jpn",
+      "text": "とても高い。",
+      "author": "rizkisaid",
+      "license": "CC BY 2.0 FR"
+    },
+    {
       "id": 8795013,
       "lang": "vie",
       "text": "Mẹ ơi con về rồi đây.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8795105,
+      "lang": "vie",
+      "text": "Cho tôi xin ít nước.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8839481,
+      "lang": "vie",
+      "text": "Cuốn sách này là của em đó.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8839897,
+      "lang": "vie",
+      "text": "Tôi đang nghe ra-đi-ô.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8887155,
+      "lang": "vie",
+      "text": "Sắp 6 giờ rồi.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8934880,
+      "lang": "vie",
+      "text": "Hãy nhìn cái này.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8943933,
+      "lang": "vie",
+      "text": "Tôi muốn một thứ gì đó để ăn.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8944163,
+      "lang": "vie",
+      "text": "Hãy đến vào ngày kia.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8948864,
+      "lang": "vie",
+      "text": "Nó rất đắt.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8956625,
+      "lang": "vie",
+      "text": "Vẫn còn thời gian.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8996850,
+      "lang": "vie",
+      "text": "Bạn có sách nào để đọc không?",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9015816,
+      "lang": "vie",
+      "text": "Hãy cho tôi xem cái kia.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9015883,
+      "lang": "vie",
+      "text": "Ở đó bây giờ là mấy giờ?",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9032518,
+      "lang": "jpn",
+      "text": "電車来たよ。",
+      "author": "bunbuku",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9126447,
+      "lang": "vie",
+      "text": "Giờ chúng ta đi thôi nào.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9715112,
+      "lang": "vie",
+      "text": "Cái đó đắt quá!",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9733857,
+      "lang": "vie",
+      "text": "Tôi không cần tiền.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9734370,
+      "lang": "vie",
+      "text": "Bây giờ là hai giờ rưỡi.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 9847395,
+      "lang": "vie",
+      "text": "Tàu đến rồi đấy.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 11124680,
+      "lang": "vie",
+      "text": "Tôi sẽ gọi lại sau.",
       "author": "dotheduyet1999",
       "license": "CC BY 2.0 FR"
     }

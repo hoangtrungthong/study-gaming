@@ -30,6 +30,11 @@ const KANA_PER_LEVEL = 5;
 
 /** Nhóm chủ đề đặc biệt: từ chức năng (CS-Q11), rải vài từ mỗi vùng thay vì gom một vùng. */
 export const FUNCTION_TOPIC = 'function';
+/**
+ * Nhóm `skip` ở `data/topics/<môn>-<tầng>.csv`: không dạy riêng từ này ở tầng (trùng thẻ đã có như たべる / 食べます, dạng
+ * khác của một từ như ゆく / いく, hoặc chờ chủ sản phẩm xem có hợp trẻ em không). Xoá dòng thì từ lại vào tầng.
+ */
+export const SKIP_TOPIC = 'skip';
 const FUNCTION_PER_REGION = 4;
 /** Từ loại tiếng Anh coi là từ chức năng khi CEFR-J không ghi nhóm chủ đề. */
 const FUNCTION_POS = new Set(['determiner', 'pronoun', 'preposition', 'conjunction']);
@@ -251,11 +256,15 @@ function itWords(tier: string, deck: Deck, sources: TierSources): TierWord[] {
   return words;
 }
 
-/** Mọi từ của một tầng, chưa lọc từ đã dạy. */
+/** Mọi từ của một tầng, chưa lọc từ đã dạy; bỏ từ gắn nhóm `skip`. */
 export function tierWords(subject: Subject, tier: string, deck: Deck, sources: TierSources): TierWord[] {
-  if (subject === 'en') return englishWords(tier, deck, sources);
-  if (subject === 'ja') return japaneseWords(deck, sources);
-  return itWords(tier, deck, sources);
+  const words =
+    subject === 'en'
+      ? englishWords(tier, deck, sources)
+      : subject === 'ja'
+        ? japaneseWords(deck, sources)
+        : itWords(tier, deck, sources);
+  return words.filter((w) => sources.topics?.get(w.key) !== SKIP_TOPIC);
 }
 
 const topicIndex = (topic: string | undefined) => {

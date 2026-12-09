@@ -269,6 +269,8 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    - **Tiếng Nhật:** danh sách Waller của cấp; viết kanji chỉ khi mọi chữ kanji thuộc kanji của cấp (79 kanji N5, CS-Q13), còn lại
      viết かな; `reading` lấy từ cột かな của Waller (CC BY, CS-Q16), `hanViet` AI soạn. Gom theo nhóm chủ đề AI gắn ở
      `data/topics/ja-<tầng>.csv` (khoá là chữ かな, CS-Q12); từ chưa có nhóm xếp cuối.
+   - **Nhóm `skip`** (cả en và ja, `SKIP_TOPIC`): từ gắn nhóm này không vào tầng — trùng thẻ đã có (たべる / 食べます), dạng
+     khác của một từ (ゆく / 行く) hoặc chờ chủ sản phẩm xem có hợp trẻ em không. Xoá dòng thì từ lại vào tầng ở lần dựng sau.
    - **IT:** thuật ngữ chương trình GDPT theo lớp của tầng (`kids` = lớp 3–5, CS-Q14) + từ MVP hợp tầng (`IT_KIDS_EXTRA`), gom
      theo mạch nội dung (A, B, …).
    - **Trò:** 4 màn dạy lấy 4 trong 5 trò từ vựng (`match`, `listen`, `memory`, `star`, `rain`), xoay điểm bắt đầu theo số
