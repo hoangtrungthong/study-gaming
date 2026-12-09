@@ -50,10 +50,29 @@ export default defineConfig(({ mode }) => ({
   resolve: { conditions: ['source', ...(process.env.VITEST ? defaultServerConditions : defaultClientConditions)] },
   ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },
   server: {
-    // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
-    ...(process.env.VITE_USE_POLLING ? { watch: { usePolling: true, interval: 300 } } : {}),
+    watch: {
+      // Chạy trong Docker trên Windows: ổ gắn vào container không báo đổi file, phải dò định kỳ (docker-compose.yml).
+      ...(process.env.VITE_USE_POLLING ? { usePolling: true, interval: 300 } : {}),
+      // File sinh ra khi test / build (báo cáo độ phủ .html, bản build, project Android) không phải mã nguồn: theo dõi chúng
+      // làm trang đang chơi tự tải lại giữa chừng.
+      ignored: [
+        '**/coverage/**',
+        '**/dist/**',
+        '**/dist-*/**',
+        '**/dev-dist/**',
+        '**/android/**',
+        '**/test-results/**',
+        '**/playwright-report/**',
+      ],
+    },
+    // Dịch sẵn lúc khởi động các màn trò chơi (tải lazy): không thì lần đầu vào màn phải chờ dịch, trên Docker / Windows tới
+    // hàng chục giây và trông như treo.
+    warmup: { clientFiles: ['./src/main.ts', './src/games/*/*View.vue', './src/games/*/*Scene.ts'] },
     proxy: apiProxy,
   },
+  // Phaser chỉ được import trong cảnh của trò (tải lazy): khai sẵn để Vite tối ưu ngay lúc khởi động, không phải tối ưu lại
+  // giữa ván (lần đầu bấm "Bắt đầu" Hứng Sao / Mưa Chữ chờ ~40 giây, và lần tải đang dở bị bỏ).
+  optimizeDeps: { include: ['phaser'] },
   preview: { proxy: apiProxy },
   // Tầng 1 của quảng cáo (spec mvp-ads): hằng thay thẳng để Rollup bỏ hẳn mã quảng cáo khi tắt. Không đặt = tắt (CC-13).
   // `ADS_PROVIDER=fake` thiếu `ADS_E2E=1` thì build lỗi (src/ads/buildFlags.ts).
