@@ -42,10 +42,15 @@ bằng `-all`, tức đang chơi cả đảo — `levelIdOf`). Sao dùng chung: 
 
 Màn có `newWords`: xong trò chính, bảng kết quả có nút "Tiếp: Viết Lại Từ" (CK-6). Kết quả màn giữ sao trò chính, gộp
 thêm từ còn sai và `usedHint` của Viết Lại Từ (`App.vue`, `onFinish`), rồi ghi tiến độ (`recordLevelResult`) trước khi hiện
-"Màn tiếp". Chơi tự do (`<môn>-<trò>-free`) và trận ôn tập (`review-<ngày>`) chỉ ghi ngày học + kết quả từng từ.
+"Màn tiếp". Chơi tự do (`<môn>-<trò>-free`) và các phần của lượt ôn (`review-<ngày>-<lượt>-<phần>`, mã cũ `review-<ngày>`) không ghi sao màn.
+Mọi lượt cập nhật lịch ôn `srs` của gói (spec `review-srs`): `planReview` chọn thẻ đến hạn của một đảo (trần ngày theo nhóm
+tuổi) và trò cho từng phần (phần 1 nhận ra, Chồi / Cây thêm phần 2 gõ lại; xoay theo tổng số lượt ôn); `App.vue` giữ kế hoạch
+suốt lượt, nút "Tiếp: <trò>" giữa hai phần, bảng giữa không tính cho quảng cáo (`resultCountsForAdsKey`). Vào ôn từ task ôn
+của nhiệm vụ hoặc nút "Ôn" trên bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
 
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
-`mergeProgress`, `migrateProgress`, kho Đèn Pin `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
+`mergeProgress`, `migrateProgress` (gói `schema: 2`, nâng gói 1), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, kho Đèn Pin
+`hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 
 Tài khoản phía game ở `src/account/`: `api.ts` (`apiFetch`: web cookie cùng origin, app Bearer; mất mạng → `offline`, 401 →

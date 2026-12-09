@@ -87,6 +87,65 @@ describe('POST /api/sync/progress', () => {
     expect(res.body.code).toBe('payload_too_large');
   });
 
+  it('gói bản 2 (review-srs): thẻ ôn của hai máy gộp theo bản sửa sau cùng; dòng lưu schema 2', async () => {
+    const card = (step: number, due: string, updatedAt: string, updatedBy: string) => ({
+      step,
+      due,
+      lapses: 0,
+      updatedAt,
+      updatedBy,
+    });
+    const one = {
+      ...progressDoc(PROFILE_A, 'dev-1'),
+      srs: {
+        'en-cat': card(1, '2026-11-22', '2026-11-19T02:00:00.000Z', 'dev-1'),
+        'en-dog': card(0, '2026-11-20', '2026-11-19T02:00:00.000Z', 'dev-1'),
+      },
+    };
+    const two = {
+      ...progressDoc(PROFILE_A, 'dev-2'),
+      srs: { 'en-cat': card(0, '2026-11-21', '2026-11-20T02:00:00.000Z', 'dev-2') },
+    };
+    await sync([one]).expect(200);
+    const res = await sync([two], bearer, 'dev-2').expect(200);
+    expect(res.body.docs[0].schema).toBe(2);
+    expect(res.body.docs[0].srs).toEqual({ 'en-cat': two.srs['en-cat'], 'en-dog': one.srs['en-dog'] });
+    const [row] = await t.db.select().from(progressDocs);
+    expect(row!.schema).toBe(2);
+  });
+
+  it('gói bản 1 của app cũ được nâng lên bản 2, có thẻ ôn từ bộ đếm từng từ', async () => {
+    const v1: Record<string, unknown> = {
+      ...progressDoc(PROFILE_A, 'dev-1'),
+      schema: 1,
+      byDevice: {
+        'dev-1': {
+          plays: {},
+          items: { 'en-cat': { seen: 2, wrong: 1, lastDay: '2026-11-18' } },
+          minutes: {},
+          hintsUsed: 0,
+          adHints: 0,
+        },
+      },
+    };
+    delete v1.srs;
+    const res = await sync([v1]).expect(200);
+    expect(res.body.docs[0]).toMatchObject({ schema: 2, srs: { 'en-cat': { step: 0, due: '2026-11-19' } } });
+    expect(res.body.docs[0].byDevice['dev-1'].review).toEqual({ runs: 0, cards: {} });
+  });
+
+  it('quá số thẻ ôn mỗi gói (SYNC_MAX_SRS_CARDS) → 413 doc_too_large, không lưu gì', async () => {
+    await t.close();
+    t = await startApp({ SYNC_MAX_SRS_CARDS: '2' });
+    bearer = `Bearer ${(await signInGoogle(t, 'cards@example.com', 'android')).token}`;
+    const card = { step: 0, due: '2026-11-20', lapses: 0, updatedAt: '2026-11-19T02:00:00.000Z', updatedBy: 'dev-1' };
+    const ok = { ...progressDoc(PROFILE_A, 'dev-1'), srs: { a: card, b: card } };
+    await sync([ok]).expect(200);
+    const tooMany = { ...progressDoc(PROFILE_B, 'dev-1'), srs: { a: card, b: card, c: card } };
+    expect((await sync([tooMany]).expect(413)).body.code).toBe('doc_too_large');
+    expect(await t.db.select().from(progressDocs)).toHaveLength(1);
+  });
+
   it('quá 20 hồ sơ mỗi tài khoản → 422 too_many_profiles (hồ sơ đã xoá không tính)', async () => {
     await t.close();
     t = await startApp({ SYNC_MAX_PROFILES: '1' });

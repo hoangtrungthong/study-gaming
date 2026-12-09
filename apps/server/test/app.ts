@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { sql } from 'drizzle-orm';
 import request from 'supertest';
-import { emptyProgress, type ProgressDocV1 } from '@study/content';
+import { emptyProgress, type ProgressDoc } from '@study/content';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.js';
 import { loadEnv, type Env } from '../src/config/env.js';
@@ -135,7 +135,7 @@ export function progressDoc(
   deviceId: string,
   stars: 1 | 2 | 3 = 2,
   levelId = 'en-r1-l1',
-): ProgressDocV1 {
+): ProgressDoc {
   const doc = emptyProgress({
     profileId,
     deviceId,

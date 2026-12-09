@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { TIERS, regions as realRegions } from '../regions';
 import type { Level, Region } from '../types';
 import { emptyProgress } from './migrate';
-import type { ProgressDocV1 } from './types';
+import type { ProgressDoc } from './types';
 import { levelAfter, levelStates, nextLevelId, openLevelIds, tierStates } from './unlock';
 
-const base = (ageGroup: 'mam' | 'choi' | 'cay' = 'choi'): ProgressDocV1 =>
+const base = (ageGroup: 'mam' | 'choi' | 'cay' = 'choi'): ProgressDoc =>
   emptyProgress({
     profileId: 'p1',
     deviceId: 'dev-a',
@@ -14,7 +14,7 @@ const base = (ageGroup: 'mam' | 'choi' | 'cay' = 'choi'): ProgressDocV1 =>
     avatar: 'fox',
     settings: {},
   });
-const withDone = (doc: ProgressDocV1, ids: Record<string, 1 | 2 | 3>): ProgressDocV1 => ({
+const withDone = (doc: ProgressDoc, ids: Record<string, 1 | 2 | 3>): ProgressDoc => ({
   ...doc,
   levels: Object.fromEntries(Object.entries(ids).map(([id, bestStars]) => [id, { bestStars, firstDoneAt: 'x' }])),
 });
@@ -30,8 +30,8 @@ const region = (id: string, order: number, levels: string[], extra: Partial<Regi
 });
 const regionOf = (id: string): Region => realRegions.en.find((r) => r.id === id)!;
 const map = [region('r1', 1, ['a1', 'a2', 'a3']), region('r2', 2, ['b1', 'b2'])];
-const states = (doc: ProgressDocV1, list: Region[] = map) => levelStates(doc, 'en', list);
-const stateOf = (doc: ProgressDocV1, list: Region[] = map) =>
+const states = (doc: ProgressDoc, list: Region[] = map) => levelStates(doc, 'en', list);
+const stateOf = (doc: ProgressDoc, list: Region[] = map) =>
   Object.fromEntries(Object.values(states(doc, list).levels).map((l) => [l.levelId, l.state]));
 
 const tiersBackup = [...TIERS.en];

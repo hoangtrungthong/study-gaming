@@ -20,6 +20,7 @@ const { treatmentFor } = await import('../ads/rules');
 const { default: RewardOffer } = await import('./RewardOffer.vue');
 const { default: AdBanner } = await import('./AdBanner.vue');
 const { default: ResultPanel } = await import('./ResultPanel.vue');
+const { resultCountsForAdsKey } = await import('./nextStep');
 
 const said = () => audio.mock!.said.map((s) => s[0]!.text);
 
@@ -346,6 +347,41 @@ describe('ResultPanel và quảng cáo', () => {
       expect(w.emitted('exit')).toHaveLength(1);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('bảng giữa hai phần lượt ôn (SR-Q10): không đếm, không mời, không quảng cáo khi rời', async () => {
+    const shown = vi.spyOn(adService, 'onResultShown');
+    const inter = vi.spyOn(adService, 'maybeInterstitial');
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    hintsLeft.value = 0;
+    try {
+      const mid = mount(ResultPanel, {
+        props: { stars: 3, message: 'x' },
+        global: { provide: { [resultCountsForAdsKey as symbol]: ref(false) } },
+      });
+      await flushPromises();
+      expect(currentAdScreen()).toBe('result');
+      expect(mid.find('[data-testid="reward-offer"]').exists()).toBe(false);
+      expect(mid.findComponent(AdBanner).exists()).toBe(false);
+      await mid
+        .findAll('button')
+        .find((b) => b.text() === 'Về đảo')!
+        .trigger('click');
+      expect(mid.emitted('exit')).toHaveLength(1);
+      expect(shown).not.toHaveBeenCalled();
+      expect(inter).not.toHaveBeenCalled();
+      expect(offer).not.toHaveBeenCalled();
+
+      const last = mount(ResultPanel, {
+        props: { stars: 3, message: 'x' },
+        global: { provide: { [resultCountsForAdsKey as symbol]: ref(true) } },
+      });
+      await flushPromises();
+      expect(shown).toHaveBeenCalledTimes(1);
+      expect(last.findComponent(AdBanner).exists()).toBe(true);
+    } finally {
+      hintsLeft.value = 3;
     }
   });
 

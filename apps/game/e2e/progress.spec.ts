@@ -125,7 +125,7 @@ test('Nhiệm vụ hôm nay: chơi xong một màn thì việc đó xong, chuỗ
   await startNewProfile(page);
   const mission = page.getByTestId('mission');
   await expect(mission).toBeVisible();
-  // 3 màn cần chơi + 1 trận Mưa Chữ ôn tập (CC-13); hồ sơ mới: màn 1 của đảo Anh đứng đầu.
+  // 3 màn cần chơi + 1 lượt ôn tập (CC-13, review-srs); hồ sơ mới: màn 1 của đảo Anh đứng đầu.
   await expect(mission.locator('[data-testid^="mission-task-"]')).toHaveCount(4);
   const task = page.getByTestId(`mission-task-level:${LEVEL_1}`);
   await expect(task).not.toHaveClass(/done/);

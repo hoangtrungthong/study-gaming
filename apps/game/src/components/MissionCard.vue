@@ -16,6 +16,7 @@ import {
   makeMission,
   numberSegments,
   phrases,
+  reviewSubject,
   subjects,
   viSegment,
   type Mission,
@@ -23,8 +24,9 @@ import {
   type SpeechSegment,
 } from '@study/content';
 import { speaker } from '../audio';
-import { games } from '../games/registry';
+import { gameInfo, games } from '../games/registry';
 import { now } from '../progress/clock';
+import { reviewPlan } from '../progress/map';
 import { activeDoc, progress, updateActiveDoc } from '../progress/store';
 import { settings } from '../settings';
 import { readLabel } from './readLabel';
@@ -54,8 +56,22 @@ interface TaskView {
   label: string;
 }
 
+/** Phần 1 của lượt ôn nếu bấm Chơi bây giờ (trò xoay theo số lượt đã ôn, design §4.5). */
+function reviewPart(itemIds: string[]) {
+  const s = reviewSubject(itemIds) ?? progress.lastSubject ?? subjects[0]!;
+  return reviewPlan(s, { itemIds, day: today }).parts[0];
+}
+
+/** Task ôn: "Ôn tập · <trò phần 1> · n từ" (Yêu cầu 4.2). */
+function reviewView(itemIds: string[]): TaskView {
+  const part = reviewPart(itemIds);
+  if (!part) return { icon: '🔁', label: `${phrases.reviewButton} · 0 từ` };
+  const game = gameInfo(part.game);
+  return { icon: game.icon, label: `${phrases.reviewButton} · ${game.nameVi} · ${part.itemIds.length} từ` };
+}
+
 function taskView(task: MissionTask): TaskView {
-  if (task.kind === 'review') return { icon: '🌧️', label: `Mưa Chữ ôn tập · ${task.itemIds.length} từ` };
+  if (task.kind === 'review') return reviewView(task.itemIds);
   const found = findLevel(task.levelId);
   if (!found) return { icon: '⭐', label: task.levelId };
   const game = games.find((g) => g.kind === found.level.game);
@@ -95,12 +111,20 @@ onBeforeUnmount(() => {
   alive = false;
 });
 
+/** Số từ của task ôn chưa xong, đọc cùng nhiệm vụ (SR-Q13: Tomo đọc số thẻ cần ôn); task ôn đã xong thì không đọc. */
+function reviewSegments(): SpeechSegment[] {
+  const task = tasks.value.find((t) => t.kind === 'review' && !isDone(t));
+  const count = task?.kind === 'review' ? (reviewPart(task.itemIds)?.itemIds.length ?? 0) : 0;
+  return count > 0 ? [viSegment(phrases.reviewCount), ...numberSegments(count)] : [];
+}
+
 function readSegments(): SpeechSegment[] {
   if (allDone.value) return [viSegment(phrases.missionDoneToday)];
   return [
     viSegment(phrases.missionIntro),
     viSegment(phrases.missionLeft),
     ...numberSegments(left.value),
+    ...reviewSegments(),
     viSegment(phrases.missionPlay),
   ];
 }

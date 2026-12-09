@@ -49,6 +49,8 @@ const schema = z.object({
   OTP_PER_IP_DAY: int(20),
   OTP_DAILY_CAP: int(90),
   SYNC_MAX_DOC_BYTES: int(524_288),
+  /** Số thẻ ôn tối đa mỗi gói (review-srs): ~110 byte / thẻ → 4.000 thẻ ≈ 440 KB, dưới trần 512 KB. */
+  SYNC_MAX_SRS_CARDS: int(4000),
   SYNC_MAX_DOCS: int(20),
   SYNC_MAX_PROFILES: int(20),
   SYNC_PER_10_MIN: int(30),
