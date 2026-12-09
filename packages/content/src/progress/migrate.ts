@@ -1,15 +1,20 @@
 import type { AgeGroup } from '../types.js';
-import { isDayKey } from './day.js';
+import { totalCounters } from './counters.js';
+import { addDays, isDayKey } from './day.js';
+import { SRS_LAST_STEP, isLearnItemId } from './srs.js';
 import {
   PROGRESS_SCHEMA,
   type DeviceCounters,
+  type DeviceCountersV1,
   type EditStamp,
   type ItemCounter,
   type LevelProgress,
   type Mission,
   type MissionTask,
-  type ProgressDocV1,
+  type ProgressDoc,
   type ProgressProfile,
+  type ReviewCounters,
+  type SrsCard,
 } from './types.js';
 
 /** Dấu thời điểm của trường thiếu khi đọc gói: sớm nhất, nên khi gộp bản có thật luôn thắng. */
@@ -27,11 +32,15 @@ const strings = (value: unknown) =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 const days = (value: unknown) => [...new Set(strings(value).filter(isDayKey))].sort();
 
-/** Giữ các phần tử đọc được của một bản ghi, bỏ phần tử hỏng (không bỏ cả gói vì một phần tử). */
+/**
+ * Giữ các phần tử đọc được của một bản ghi, bỏ phần tử hỏng (không bỏ cả gói vì một phần tử). Khoá `__proto__` (gói từ máy
+ * chủ, JSON) bị bỏ: gán nó sẽ đổi prototype của bản ghi thay vì thêm một phần tử.
+ */
 function entries<T>(value: unknown, read: (inner: unknown, key: string) => T | undefined): Record<string, T> {
   const out: Record<string, T> = {};
   if (!isObj(value)) return out;
   for (const [key, inner] of Object.entries(value)) {
+    if (key === '__proto__') continue;
     const parsed = read(inner, key);
     if (parsed !== undefined) out[key] = parsed;
   }
@@ -72,15 +81,51 @@ function readItem(value: unknown): ItemCounter | undefined {
   return { seen: count(value.seen), wrong: count(value.wrong), lastDay: value.lastDay };
 }
 
-function readCounters(value: unknown): DeviceCounters | undefined {
-  if (!isObj(value)) return undefined;
+const byDay = (value: unknown) => entries(value, (inner, day) => (isDayKey(day) ? count(inner) : undefined));
+
+function readCountersV1(value: Obj): DeviceCountersV1 {
   return {
     plays: entries(value.plays, count),
     items: entries(value.items, readItem),
-    minutes: entries(value.minutes, (inner, day) => (isDayKey(day) ? count(inner) : undefined)),
+    minutes: byDay(value.minutes),
     hintsUsed: count(value.hintsUsed),
     adHints: count(value.adHints),
   };
+}
+
+function readReview(value: unknown): ReviewCounters {
+  return isObj(value) ? { runs: count(value.runs), cards: byDay(value.cards) } : { runs: 0, cards: {} };
+}
+
+/** Gói bản 1 không có `review`: lấy bộ đếm trống. */
+function readCounters(value: unknown): DeviceCounters | undefined {
+  if (!isObj(value)) return undefined;
+  return { ...readCountersV1(value), review: readReview(value.review) };
+}
+
+/** Thẻ ôn đọc được; thiếu `due` hợp lệ hoặc `step` ngoài 0..4 thì bỏ thẻ đó. */
+function readCard(value: unknown): SrsCard | undefined {
+  if (!isObj(value) || !isDayKey(value.due)) return undefined;
+  const step = value.step;
+  if (typeof step !== 'number' || !Number.isInteger(step) || step < 0 || step > SRS_LAST_STEP) return undefined;
+  const card: SrsCard = { step, due: value.due, lapses: count(value.lapses), ...stamp(value) };
+  if (typeof value.kind === 'string') card.kind = value.kind;
+  return card;
+}
+
+/**
+ * Thẻ ôn tạo từ bộ đếm của gói bản 1 (SR-Q12, design §3.4): từ đã sai → bậc 0, đến hạn ngày sau lần gặp cuối; chưa sai →
+ * bậc 1, đến hạn 3 ngày sau. Không dùng giờ hiện tại, nên hai máy (hoặc máy chủ) nâng cùng một gói ra cùng một kết quả; dấu
+ * sửa sớm nhất để mọi lần ôn thật thắng khi gộp. Chỉ mục học có thẻ (SR-Q6).
+ */
+function cardsFromCounters(byDevice: Record<string, DeviceCountersV1>): Record<string, SrsCard> {
+  const out: Record<string, SrsCard> = {};
+  for (const [id, c] of totalCounters(byDevice)) {
+    if (!isLearnItemId(id)) continue;
+    const [step, days] = c.wrong > 0 ? [0, 1] : [1, 3];
+    out[id] = { step, due: addDays(c.lastDay, days), lapses: 0, updatedAt: MISSING_STAMP_AT, updatedBy: '' };
+  }
+  return out;
 }
 
 function readProfile(value: unknown): ProgressProfile | undefined {
@@ -93,22 +138,24 @@ function readProfile(value: unknown): ProgressProfile | undefined {
 }
 
 /**
- * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (design §5.3).
+ * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (mvp-progress design §5.3). Đọc gói bản 1 và
+ * 2; gói 1 được nâng lên 2, lịch ôn tạo từ bộ đếm từng từ (review-srs design §3.4).
  * - `'newer'`: gói của bản app mới hơn: không được ghi đè, ngừng đồng bộ hồ sơ đó (Yêu cầu 9.5).
  * - `'invalid'`: không đọc được (thiếu `profileId`, `createdAt`, nhóm tuổi hợp lệ, hoặc `schema` lạ): giữ bản gốc ở chỗ
  *   dự phòng, không ghi đè (Yêu cầu 8.2).
  * Trường khác thiếu hoặc hỏng thì lấy giá trị trống, phần tử hỏng bị bỏ, danh sách được chuẩn hoá (tăng dần, không trùng).
  */
-export function migrateProgress(raw: unknown): ProgressDocV1 | 'newer' | 'invalid' {
+export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid' {
   if (!isObj(raw) || typeof raw.schema !== 'number' || !Number.isInteger(raw.schema)) return 'invalid';
   if (raw.schema > PROGRESS_SCHEMA) return 'newer';
-  if (raw.schema !== PROGRESS_SCHEMA) return 'invalid';
+  if (raw.schema < 1) return 'invalid';
   const profile = readProfile(raw.profile);
   if (typeof raw.profileId !== 'string' || raw.profileId === '' || !isIso(raw.createdAt) || !profile) return 'invalid';
 
   const settings = isObj(raw.settings) ? raw.settings : {};
+  const byDevice = entries(raw.byDevice, readCounters);
   return {
-    schema: 1,
+    schema: 2,
     profileId: raw.profileId,
     createdAt: raw.createdAt,
     profile,
@@ -118,7 +165,8 @@ export function migrateProgress(raw: unknown): ProgressDocV1 | 'newer' | 'invali
     missions: entries(raw.missions, readMission),
     introSeen: raw.introSeen === true,
     hintGiftDays: days(raw.hintGiftDays),
-    byDevice: entries(raw.byDevice, readCounters),
+    byDevice,
+    srs: raw.schema === 1 ? cardsFromCounters(byDevice) : entries(raw.srs, readCard),
   };
 }
 
@@ -132,10 +180,10 @@ export interface NewProgressInit<S extends object> {
 }
 
 /** Gói trống của một hồ sơ mới; dấu sửa của hồ sơ và cài đặt là máy tạo, lúc tạo. */
-export function emptyProgress<S extends object>(init: NewProgressInit<S>): ProgressDocV1<S> {
+export function emptyProgress<S extends object>(init: NewProgressInit<S>): ProgressDoc<S> {
   const edit: EditStamp = { updatedAt: init.now.toISOString(), updatedBy: init.deviceId };
   return {
-    schema: 1,
+    schema: 2,
     profileId: init.profileId,
     createdAt: edit.updatedAt,
     profile: { ageGroup: init.ageGroup, avatar: init.avatar, ...edit },
@@ -146,5 +194,6 @@ export function emptyProgress<S extends object>(init: NewProgressInit<S>): Progr
     introSeen: false,
     hintGiftDays: [],
     byDevice: {},
+    srs: {},
   };
 }

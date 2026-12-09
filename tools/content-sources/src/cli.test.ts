@@ -2,6 +2,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { decks } from '@study/content';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { main, REPORT_NOTES, type CliDeps } from './cli';
 import { SOURCES } from './sources';
@@ -62,7 +63,8 @@ describe('lệnh content-sources', () => {
     await main(['fetch', 'cefrj', 'jmdict'], deps);
     expect(await main(['check'], deps)).toBe(0);
     const report = readFileSync(join(root, 'docs', 'content-review', '2026-11-20.md'), 'utf8');
-    expect(report).toContain('Đã xét 126 từ');
+    const words = Object.values(decks).reduce((n, d) => n + d.items.length, 0);
+    expect(report).toContain(`Đã xét ${words} từ`);
     expect(report).toContain('CEFR-J Wordlist 1.6');
     expect(report).toContain('chưa có nguồn waller-*');
     expect(report).toContain(REPORT_NOTES[0]);
@@ -123,5 +125,140 @@ describe('lệnh content-sources', () => {
     expect(lines).toContain('  ? en-fish (fish): A1 noun, B1 verb');
     expect(lines).toContain('  - en-snail (snail)');
     expect(lines).toContain('  + ja-neko (ねこ) → N5');
+  });
+});
+
+describe('lệnh build-tiers', () => {
+  const dataDir = () => join(root, 'packages', 'content', 'data');
+  const write = (path: string, value: object) => {
+    mkdirSync(join(dataDir(), path, '..'), { recursive: true });
+    writeFileSync(join(dataDir(), path), JSON.stringify(value));
+  };
+  const read = (path: string) => JSON.parse(readFileSync(join(dataDir(), path), 'utf8'));
+  const deck = (subject: string) => ({ subject, titleVi: 't', titleTarget: 't', termLang: subject, items: [] });
+
+  beforeEach(() => {
+    for (const s of ['en', 'ja', 'it']) write(`${s}.json`, deck(s));
+    write('mazes.json', { mazes: [] });
+    write('kana-strokes.json', { kana: [{ char: 'か', romaji: 'ka', strokes: [] }] });
+  });
+
+  it('sai môn / tầng / --regions thì báo cách dùng, mã 1', async () => {
+    expect(await main(['build-tiers'], deps)).toBe(1);
+    expect(await main(['build-tiers', 'en', 'C1'], deps)).toBe(1);
+    expect(await main(['build-tiers', 'fr', 'A1'], deps)).toBe(1);
+    expect(lines.at(-1)).toContain('tầng phải có trong TIERS');
+    expect(await main(['build-tiers', 'en', 'A1', '--regions', '0'], deps)).toBe(1);
+    expect(lines.at(-1)).toBe('--regions phải là số nguyên dương');
+  });
+
+  it('en: tạo file tầng, nối vùng draft, thêm thẻ trống, in việc cần soạn; nhận nhóm AI ở data/topics', async () => {
+    mkdirSync(join(baseDir(), 'data', 'topics'), { recursive: true });
+    writeFileSync(join(baseDir(), 'data', 'topics', 'en-A1.csv'), 'key,topic\na.m.,Daily life\n');
+    expect(await main(['build-tiers', 'en', 'A1', '--regions', '5'], deps)).toBe(0);
+    const tier = read('regions/en/A1.json');
+    expect(tier.regions.map((r: { id: string; status: string }) => [r.id, r.status])).toEqual([['en-r1', 'draft']]);
+    expect(read('en.json').items.map((i: { id: string }) => i.id)).toEqual(['en-a', 'en-a-m', 'en-fish', 'en-apple']);
+    expect(lines.some((l) => l.startsWith('en A1: thêm 1 vùng draft (en-r1), còn 0 từ'))).toBe(true);
+    expect(lines).toContain('  - en-a (a): soạn emoji, meaningVi, example + exampleVi, explainVi');
+    // Chạy lại: hết từ, không thêm vùng.
+    expect(await main(['build-tiers', 'en', 'A1'], deps)).toBe(0);
+    expect(lines.at(-1)).toBe('en A1: thêm 0 vùng draft (không có), còn 0 từ chưa vào vùng.');
+  });
+
+  it('ja / it: đọc Waller N5 và GDPT; thiếu nguồn thì báo lỗi', async () => {
+    expect(await main(['build-tiers', 'ja', 'N5'], deps)).toBe(1);
+    expect(lines.at(-1)).toBe('Thiếu nguồn waller-n5-vocab: chạy pnpm content-sources fetch check trước.');
+    mkdirSync(join(baseDir(), '.cache'), { recursive: true });
+    copyFileSync(join(FIXTURES, 'waller-vocab.html'), cache('waller-n5-vocab.html'));
+    copyFileSync(join(FIXTURES, 'waller-kanji.html'), cache('waller-n5-kanji.html'));
+    expect(await main(['build-tiers', 'ja', 'N5'], deps)).toBe(0);
+    expect(read('regions/ja/N5.json').regions[0].levels[1].kana).toEqual(['か']);
+
+    copyFileSync(join(FIXTURES, 'gdpt-informatics.csv'), join(baseDir(), 'data', 'gdpt-2018-informatics.csv'));
+    expect(await main(['build-tiers', 'it', 'kids'], deps)).toBe(0);
+    expect(read('it.json').items[0].itLevel).toBe('kids');
+    expect(lines.some((l) => l.includes('soạn mê cung mới'))).toBe(true);
+  });
+
+  it('đảo đang sai khuôn thì in lỗi khuôn, mã 1', async () => {
+    const bad = { id: 'en-r1', subject: 'en', order: 1, titleVi: 'v', titleTarget: 'v', levels: [] };
+    write('regions/en/A1.json', { regions: [bad] });
+    expect(await main(['build-tiers', 'en', 'A1'], deps)).toBe(1);
+    expect(lines).toContain('  ! en/en-r1: cần đúng 6 màn');
+  });
+});
+
+describe('lệnh examples', () => {
+  const dataDir = () => join(root, 'packages', 'content', 'data');
+  const write = (path: string, value: object) => {
+    mkdirSync(join(dataDir(), path, '..'), { recursive: true });
+    writeFileSync(join(dataDir(), path), JSON.stringify(value));
+  };
+  const read = (path: string) => JSON.parse(readFileSync(join(dataDir(), path), 'utf8'));
+  const putCache = (file: string, text: string) => {
+    mkdirSync(join(baseDir(), '.cache'), { recursive: true });
+    writeFileSync(cache(file), text);
+  };
+  const level = (id: string, newWords: string[]) => ({ id, game: 'match', items: newWords, newWords });
+
+  beforeEach(() => {
+    // File .bz2 trong test là chữ thường: "giải nén" = giữ nguyên.
+    deps.run = (_cmd, _args, input) => input;
+    write('ja.json', {
+      subject: 'ja',
+      titleVi: 't',
+      titleTarget: 't',
+      termLang: 'ja',
+      items: [
+        { id: 'ja-mizu', term: '水', reading: 'みず', emoji: '💧', meaningVi: 'nước' },
+        { id: 'ja-yama', term: '山', reading: 'やま', emoji: '⛰️', meaningVi: 'núi' },
+      ],
+    });
+    const region = (order: number, status: string | undefined, words: string[]) => ({
+      id: `ja-r${order}`,
+      subject: 'ja',
+      order,
+      titleVi: 'v',
+      titleTarget: 'v',
+      ...(status ? { status } : {}),
+      levels: [level(`ja-r${order}-l1`, words)],
+    });
+    write('regions/ja/N5.json', { regions: [region(1, undefined, ['ja-yama']), region(2, 'draft', ['ja-mizu'])] });
+    write('examples/en.json', { subject: 'en', examples: [] });
+  });
+
+  it('môn không có câu Tatoeba thì báo cách dùng; thiếu nguồn thì báo lỗi', async () => {
+    expect(await main(['examples', 'it'], deps)).toBe(1);
+    expect(lines.at(-1)).toBe('Dùng: examples <en|ja> (đảo IT không có câu ví dụ Tatoeba)');
+    expect(await main(['examples', 'ja'], deps)).toBe(1);
+    expect(lines.at(-1)).toContain('Thiếu nguồn waller-n5-kanji');
+  });
+
+  it('ja: ghi câu vào thẻ của vùng draft còn trống ví dụ, examples/ja.json và credits.json', async () => {
+    putCache(
+      'waller-n5-kanji.html',
+      '<table border="1"><tr><td>水</td><td>スイ</td><td>みず</td><td>water</td></tr></table>',
+    );
+    putCache(
+      'jpn_sentences_detailed.tsv.bz2',
+      '20\tjpn\t水をのみます。\tken\t\N\t\N\n21\tjpn\t山です。\tken\t\N\t\N\n',
+    );
+    putCache('vie_sentences_detailed.tsv.bz2', '5\tvie\tTôi uống nước.\tlan\t\N\t\N\n6\tvie\tLà núi.\tlan\t\N\t\N\n');
+    putCache('vie-jpn_links.tsv.bz2', '5\t20\n6\t21\n');
+    expect(await main(['examples', 'ja'], deps)).toBe(0);
+    const mizu = read('ja.json').items[0];
+    expect(mizu.example).toBe('水をのみます。');
+    expect(mizu.exampleSource).toEqual({ tatoebaId: 20, author: 'ken', license: 'CC BY 2.0 FR', viFrom: 'tatoeba' });
+    expect(read('ja.json').items[1].example).toBeUndefined();
+    expect(read('examples/ja.json').examples.map((e: { itemId: string }) => e.itemId)).toEqual(['ja-mizu']);
+    const credits = read('credits.json');
+    expect(credits.tatoeba.map((t: { id: number }) => t.id)).toEqual([5, 20]);
+    expect(lines).toContain('  + ja-mizu: 水をのみます。 — Tôi uống nước. (#20, ken)');
+
+    // Chạy lại: không có câu mới, giữ câu cũ còn được dùng.
+    putCache('jpn_sentences_CC0.tsv.bz2', '20\tjpn\t水をのみます。\t\N\n');
+    expect(await main(['examples', 'ja'], deps)).toBe(0);
+    expect(lines.at(-1)).toBe('ja: 0 câu Tatoeba mới, 1 câu trong examples/ja.json; đã ghi credits.json.');
   });
 });

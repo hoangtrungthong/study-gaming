@@ -49,7 +49,8 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 |---|---|---|
 | Bộ mẫu 3 đảo | ✅ | en 45, ja 40, it 41 từ; câu en 24, ja 28; 6 mê cung (bản nháp AI, chờ chủ dự án duyệt — CC-3) |
 | 2 vùng × 6 màn mỗi đảo (MVP) | ✅ | `packages/content/data/regions/`; vào chơi tạm theo đảo (CC-25) cho tới `mvp-progress` |
-| Đủ vùng 1–8 mỗi đảo | ⏳ | Q-4 đã chốt: vùng theo tầng CEFR / JLPT / IT. Spec `content-sources` đợt 2 (tầng đầu, mỗi màn một trò khác) đã chốt, chưa code |
+| Đủ vùng 1–8 mỗi đảo | ⚠️ | Q-4 đã chốt: vùng theo tầng CEFR / JLPT / IT. Spec `content-sources` đợt 2: khuôn theo tầng, "mỗi màn một trò khác", `build-tiers`, `examples` đã code; nội dung nháp (`draft`, chưa hiện cho người chơi): IT trẻ em đủ tầng (it-r3…r6), en A1 2 / ≈ 54 vùng (en-r3, en-r4), ja N5 2 / ≈ 34 vùng (ja-r3, ja-r4); chờ soạn tiếp và chủ sản phẩm duyệt cả tầng |
+| Màn "Nguồn dữ liệu" | ✅ | `CreditsView.vue` mở từ Cài đặt, đọc `credits.json` (CEFR-J, Waller, GDPT, KanjiVG, ghi công từng câu Tatoeba có ô tìm), offline (spec `content-sources` CS-Q17) |
 | Gắn cấp CEFR / JLPT cho từ, đối chiếu nguồn mở | ⚠️ | `tools/content-sources/` (`pnpm content-sources`, `pnpm content-check`), báo cáo `docs/content-review/`; chờ chủ sản phẩm duyệt báo cáo (spec `content-sources` đợt 1, việc 4) |
 | Nhánh chứng chỉ AWS / Google Cloud (vùng 9, 10) | ⏳ chờ Q-30 | 4 thẻ đám mây mẫu trong `it.json` |
 
@@ -65,7 +66,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
 | Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
 | Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
-| Ôn tập lặp lại ngắt quãng | ⏳ giai đoạn 2 | Spec `review-srs` đã chốt (2026-12-01), chưa code. Đã ghi số lần gặp / sai từng từ (CC-16) |
+| Ôn tập lặp lại ngắt quãng | ✅ | Spec `review-srs` (2026-12-02): lịch 1-3-7-14-30 ngày (`progress/srs.ts`), lượt ôn 1–2 phần xoay trò (`progress/review.ts`, `App.vue`), nút "Ôn" trên bản đồ (`ReviewButton.vue`), task ôn của nhiệm vụ, gói tiến độ `schema: 2`. Máy chủ đồng bộ gói bản 2 (`SyncService`, trần `SYNC_MAX_SRS_CARDS`). Góc phụ huynh dùng `srsSummary` sau |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |
 | Góc phụ huynh | ⏳ giai đoạn 2 |
 
@@ -76,7 +77,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Web PWA, chơi offline | ✅ | `apps/game/vite.config.ts`, `e2e/offline.spec.ts` |
 | Âm thanh offline trên Safari (Range) | ⚠️ | Đã làm (`runtimeCaching` + `offlineCache.ts`); chưa thử trên iPhone thật |
 | Thông báo có bản mới | ✅ | `apps/game/src/pwa.ts` |
-| App Android / iOS (Capacitor) | ⚠️ Android: code + project + CI xong, chưa build / thử trên máy thật, chưa lên Google Play; iOS giai đoạn 2 | `apps/game/capacitor.config.ts`, `apps/game/android/`, `src/native/`, `.github/workflows/android.yml`, [mobile-app.md](mobile-app.md) |
+| App Android / iOS (Capacitor) | ⚠️ Android: code + project + CI xong, chưa build / thử trên máy thật, chưa lên Google Play; âm thanh tách asset pack: spec `play-asset-delivery` đã chốt, chưa code; iOS giai đoạn 2 | `apps/game/capacitor.config.ts`, `apps/game/android/`, `src/native/`, `.github/workflows/android.yml`, [mobile-app.md](mobile-app.md) |
 | Quảng cáo 2 tầng công tắc, theo nhóm tuổi | ⚠️ | Spec `mvp-ads`: bộ luật, cấu hình từ xa, công tắc build (`pnpm ads:check`), web AdSense, hồi chậu hoa Mưa Chữ, banner bản đồ, toàn màn hình / khối tổng kết (`src/ads/`, [ads.md](ads.md)). Chưa: AdMob cho app (task 7, chờ `mvp-android`), chỗ hiện lời mời +3 Đèn Pin, nhân đôi đồ trang trí (chưa có đồ trang trí) |
 | Gói bỏ quảng cáo (Google Play, chuyển khoản web) | ⚠️ code + test xong (spec `mvp-purchases`); chờ khoá SePay, tài khoản ngân hàng, tài khoản dịch vụ Google, sản phẩm trên Play Console; chưa quét QR bằng app ngân hàng thật, chưa thử Google Play trên máy thật (12.4) | Máy chủ `apps/server/src/billing/` (đơn, VietQR, webhook SePay, duyệt tay, Google Play, Voided Purchases, doanh thu); game `apps/game/src/billing/` (quyền trong SQLite, màn mua, cổng phụ huynh, `pnpm store:check`); quản trị `apps/admin`; [deploy.md](deploy.md) mục 7a; `e2e/purchases.spec.ts` |
 | Tài khoản: Google + email OTP (Resend) | ✅ (chờ client ID Google, khoá Resend, tên miền thật) | `apps/server/src/auth/`, `apps/game/src/account/`, `views/AccountView.vue`, `e2e/account.spec.ts` |

@@ -6,7 +6,16 @@ const data = (path: string) => readFileSync(new URL(`../../../packages/content/d
 
 describe('formatJson', () => {
   it('ghi lại file dữ liệu thật y hệt bản Prettier đã định dạng', () => {
-    for (const path of ['en.json', 'ja.json', 'it.json', 'regions/ja.json', 'sentences/ja.json', 'mazes.json']) {
+    for (const path of [
+      'en.json',
+      'ja.json',
+      'it.json',
+      'regions/ja/N5.json',
+      'regions/en/A1.json',
+      'regions/it/kids.json',
+      'sentences/ja.json',
+      'mazes.json',
+    ]) {
       const text = data(path);
       expect(formatJson(JSON.parse(text))).toBe(text);
     }

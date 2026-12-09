@@ -73,7 +73,13 @@ Dung lượng cần: khoảng 5 GB trống cho cả ba bộ đọc.
 - Service worker phục vụ `audio/*.m4a|ogg|mp3|wav` bằng CacheFirst có `rangeRequests` (cache `tomo-audio-v1`,
   `apps/game/vite.config.ts`).
 - Khi có mạng, `warmAudioCache` (`src/audio/offlineCache.ts`) tải sẵn mọi file trong manifest vào cache đó và xoá file
-  không còn trong manifest.
+  không còn trong manifest. Manifest có file thì trước khi tải nó xin trình duyệt lưu lâu dài (`navigator.storage.persist()`,
+  một lần, đã được thì thôi; trình duyệt từ chối vẫn chơi bình thường) để âm thanh tầng đầu (ước 170–250 MB, spec
+  `content-sources` CS-Q20) không bị xoá khi máy thiếu chỗ.
+- `pnpm speech-list` lấy đoạn của **mọi vùng**, kể cả vùng `draft` chưa duyệt. Tạo âm thanh cho tầng mới nên chờ chủ sản
+  phẩm duyệt (spec `content-sources` việc 13), để không tạo file cho câu sẽ còn sửa. Ngày 2026-12-02 (đợt 2, sau khi soạn nháp
+  IT trẻ em đủ tầng + 2 vùng en + 2 vùng ja): 1.790 đoạn; chưa chạy `tools/tts` (ổ máy nhóm đầy), dung lượng thật theo giọng
+  chưa đo.
 - Thêm định dạng mới vào `CLIP_EXTS` thì thêm vào `urlPattern`; test `test_every_clip_format_is_cached_for_offline` canh việc này.
 
 **Trong app Android** (spec `mvp-android`, CC-7, CC-9, CC-10):

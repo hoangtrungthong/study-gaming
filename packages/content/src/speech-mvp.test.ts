@@ -55,6 +55,23 @@ describe('câu đọc của các trò mới', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  it('câu của lượt ôn (review-srs) được tạo sẵn âm thanh; lời nhiệm vụ không còn gắn với Mưa Chữ', () => {
+    const keys = collectSpeech([decks.en]).map(speechKey);
+    for (const text of [
+      phrases.reviewButton,
+      phrases.reviewIntro,
+      phrases.reviewCount,
+      phrases.reviewNextPart,
+      phrases.reviewNone,
+      phrases.reviewDailyDone,
+      phrases.reviewAllDone,
+    ]) {
+      expect(keys).toContain(`vi|${text}`);
+    }
+    expect(phrases.missionIntro).toContain('một lượt ôn tập');
+    expect(phrases.missionIntro).not.toContain('Mưa Chữ');
+  });
+
   it('không có nội dung thêm thì chỉ gom bộ từ và câu cố định', () => {
     expect(collectSpeech([decks.en]).map(speechKey)).not.toContain('en|I like apples');
   });

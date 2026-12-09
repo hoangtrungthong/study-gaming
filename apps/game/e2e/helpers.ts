@@ -231,14 +231,37 @@ export async function finishWithWrite(page: Page, subject: Subject): Promise<Loc
 
 // ---------- Đọc tiến độ app đã lưu xuống máy (file SQLite trong IndexedDB, chỉ đọc) ----------
 
-/** Phần gói tiến độ (`ProgressDocV1`) test cần đọc. */
+/** Phần gói tiến độ (`ProgressDoc`) test cần đọc. */
 export interface SavedDoc {
   profileId: string;
   levels: Record<string, { bestStars: number }>;
   activeDays: string[];
-  byDevice: Record<string, { hintsUsed: number }>;
+  byDevice: Record<string, { hintsUsed: number; review: { runs: number } }>;
   missions: Record<string, { done: string[] }>;
   settings: { englishAccent?: string };
+  /** Lịch ôn (review-srs): itemId → bậc, ngày đến hạn. */
+  srs: Record<string, { step: number; due: string }>;
+}
+
+/** Tổng số lượt ôn đã bắt đầu của một gói (mọi máy). */
+export const reviewRunsOf = (doc: SavedDoc): number =>
+  Object.values(doc.byDevice).reduce((sum, c) => sum + c.review.runs, 0);
+
+/**
+ * Nghe Chọn: chọn đúng từ vừa nghe ở mọi đề. Số đề đọc từ màn hình ("1/N"), số lựa chọn theo nhóm tuổi; `subject` để biết
+ * giọng đọc của đề.
+ */
+export async function playListen(page: Page, subject: Subject): Promise<void> {
+  const progress = page.getByText(/^1\/\d+$/);
+  await expect(progress).toBeVisible();
+  const rounds = Number((await progress.textContent())!.split('/')[1]);
+  for (let round = 1; round <= rounds; round++) {
+    await expect(page.getByText(`${round}/${rounds}`, { exact: true })).toBeVisible();
+    const options = (await testIds(page, 'listen-option-')).map((id) => findItem(subject, id));
+    const answer = await heardItem(page, subject, options);
+    await page.getByTestId(`listen-option-${answer.id}`).click();
+    await page.getByTestId('listen-next').click();
+  }
 }
 
 let sqlJs: Promise<SqlJsStatic> | null = null;

@@ -22,8 +22,9 @@ import {
 import { speaker } from '../audio';
 import AdBanner from '../components/AdBanner.vue';
 import { readLabel } from '../components/readLabel';
+import ReviewButton, { type ReviewState } from '../components/ReviewButton.vue';
 import { gameInfo, gamesFor, type GameInfo } from '../games/registry';
-import { islandStates } from '../progress/map';
+import { islandStates, reviewPlan } from '../progress/map';
 import { settings } from '../settings';
 
 const props = defineProps<{
@@ -31,7 +32,7 @@ const props = defineProps<{
   /** Màn cần cuộn tới (màn vừa chơi); thiếu thì cuộn tới màn "chơi tiếp". */
   focusLevelId?: string;
 }>();
-const emit = defineEmits<{ back: []; play: [levelId: string]; freePlay: [game: GameKind] }>();
+const emit = defineEmits<{ back: []; play: [levelId: string]; freePlay: [game: GameKind]; review: [] }>();
 
 /** Mầm chạm màn đang mở: đọc tên + trạng thái rồi mới mở trò; giọng hỏng không được giữ trẻ chờ mãi. */
 const MAM_READ_MAX_MS = 4000;
@@ -165,6 +166,23 @@ function tapFreeGame(g: GameInfo, playable: boolean): void {
     ]);
 }
 
+/**
+ * Nút "Ôn" (SR-Q2): khoá thì Tomo nói lý do (chưa có từ đến hạn / hôm nay đã đủ); mở thì Mầm nghe tên nút và lời mời kèm số
+ * từ rồi mới vào lượt ôn (Yêu cầu 8.2), nhóm khác vào ngay.
+ */
+function tapReview(state: ReviewState, due: number): void {
+  const label = viSegment(phrases.reviewButton);
+  if (state !== 'open') {
+    const why = viSegment(state === 'none' ? phrases.reviewNone : phrases.reviewDailyDone);
+    void say(isMam.value ? [label, why] : [why]);
+    return;
+  }
+  // Số từ của lượt này (tối đa một phần, trong trần ngày), không phải tổng số thẻ đến hạn của đảo
+  const count = reviewPlan(subject.value).parts[0]?.itemIds.length ?? due;
+  const invite = [label, viSegment(phrases.reviewIntro), viSegment(phrases.reviewCount), ...numberSegments(count)];
+  void readThen(invite, MAM_READ_MAX_MS, () => emit('review'));
+}
+
 const root = ref<HTMLElement | null>(null);
 onMounted(async () => {
   await nextTick();
@@ -206,17 +224,20 @@ onBeforeUnmount(() => {
           {{ tierLabel(subject, t.tier) }}
         </button>
       </nav>
-      <button
-        type="button"
-        class="free-toggle"
-        data-testid="free-play"
-        :aria-expanded="freeOpen"
-        aria-controls="free-play-list"
-        @click="toggleFree"
-      >
-        <span aria-hidden="true">{{ freeOpen ? '🗺️' : '🎈' }}</span>
-        {{ freeOpen ? phrases.buttonSeeMap : phrases.buttonFreePlay }}
-      </button>
+      <div class="tool-buttons">
+        <button
+          type="button"
+          class="free-toggle"
+          data-testid="free-play"
+          :aria-expanded="freeOpen"
+          aria-controls="free-play-list"
+          @click="toggleFree"
+        >
+          <span aria-hidden="true">{{ freeOpen ? '🗺️' : '🎈' }}</span>
+          {{ freeOpen ? phrases.buttonSeeMap : phrases.buttonFreePlay }}
+        </button>
+        <ReviewButton :subject="subject" @tap="tapReview" />
+      </div>
     </div>
 
     <p class="tomo-says" role="status" data-testid="tomo-says">
@@ -315,6 +336,11 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+}
+.tool-buttons {
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 .tiers {

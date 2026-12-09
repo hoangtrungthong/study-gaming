@@ -105,15 +105,22 @@ test('Cài đặt: chọn nhóm Mầm thì Ghép Đôi chỉ còn 3 cặp', asyn
   await expect(page.locator('[data-testid^="left-"]')).toHaveCount(3);
 });
 
-test('Cài đặt: link nguồn dữ liệu (KanjiVG) chỉ mở sau cổng phụ huynh (CC-22)', async ({ page, context }) => {
+test('Nguồn dữ liệu: màn riêng mở từ Cài đặt, link giấy phép chỉ mở sau cổng phụ huynh (CC-22, CS-Q17)', async ({
+  page,
+  context,
+}) => {
   // Không tải trang ngoài thật: chỉ cần biết tab mới mở đúng địa chỉ
-  await context.route('https://kanjivg.tagaini.net/**', (route) => route.fulfill({ body: 'ok' }));
+  await context.route('https://creativecommons.org/**', (route) => route.fulfill({ body: 'ok' }));
   await startNewProfile(page);
   await page.getByTestId('open-settings').click();
-  await page.getByTestId('link-kanjivg').click();
+  await page.getByTestId('open-credits').click();
+  await expect(page.getByTestId('credit-kanjivg')).toContainText('KanjiVG của Ulrich Apel');
+  await page.getByTestId('license-kanjivg').click();
   await expect(page.getByTestId('parent-gate')).toBeVisible();
   await expect.poll(() => context.pages().length).toBe(1);
   const popup = context.waitForEvent('page');
   await passParentGate(page);
-  expect((await popup).url()).toContain('kanjivg.tagaini.net');
+  expect((await popup).url()).toContain('creativecommons.org/licenses/by-sa/3.0');
+  await page.getByTestId('credits-back').click();
+  await expect(page.getByTestId('open-credits')).toBeVisible();
 });

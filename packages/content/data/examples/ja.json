@@ -1,0 +1,41 @@
+{
+  "subject": "ja",
+  "examples": [
+    {
+      "itemId": "ja-kappu",
+      "tatoebaId": 4659052,
+      "text": "どのカップがあなたのですか。",
+      "author": "anhgosho",
+      "license": "CC BY 2.0 FR",
+      "viFrom": "tatoeba",
+      "vi": "Cái tách nào là của bạn?",
+      "viTatoebaId": 1554931,
+      "viAuthor": "trieuho",
+      "viLicense": "CC BY 2.0 FR"
+    },
+    {
+      "itemId": "ja-okaasan",
+      "tatoebaId": 203661,
+      "text": "ただいま、お母さん。",
+      "author": "arnab",
+      "license": "CC BY 2.0 FR",
+      "viFrom": "tatoeba",
+      "vi": "Mẹ ơi con về rồi đây.",
+      "viTatoebaId": 8795013,
+      "viAuthor": "dotheduyet1999",
+      "viLicense": "CC BY 2.0 FR"
+    },
+    {
+      "itemId": "ja-otousan",
+      "tatoebaId": 3703897,
+      "text": "お父さん、何してるの？",
+      "author": "tommy_san",
+      "license": "CC BY 2.0 FR",
+      "viFrom": "tatoeba",
+      "vi": "Bố ơi, bố đang làm gì thế?",
+      "viTatoebaId": 4184820,
+      "viAuthor": "angemon",
+      "viLicense": "CC BY 2.0 FR"
+    }
+  ]
+}

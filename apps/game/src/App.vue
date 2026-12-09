@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue';
 import {
-  REVIEW_PREFIX,
-  decks,
-  findLevel,
+  dayKey,
+  findPlayableLevel,
+  playableDeck,
   freePlayContent,
   levelAfter,
   openLevelIds,
+  partLevel,
   phrases,
-  subjects,
+  reviewSubject,
   viSegment,
   type GameKind,
   type Level,
+  type ReviewPlan,
   type Subject,
 } from '@study/content';
 import { loadManifest, speaker } from './audio';
@@ -22,6 +24,7 @@ import { reloadToUpdate, updateReady } from './pwa';
 import HomeView from './views/HomeView.vue';
 import IslandView from './views/IslandView.vue';
 import SettingsView from './views/SettingsView.vue';
+import CreditsView from './views/CreditsView.vue';
 import ProfilePickerView from './views/ProfilePickerView.vue';
 import ProfileFormView from './views/ProfileFormView.vue';
 import IntroView from './views/IntroView.vue';
@@ -33,9 +36,11 @@ import { onAppVisibility, setBackHandler, watchDocumentVisibility } from './life
 import { backAction, type AppScreen } from './native/backButton';
 import { gameInfo } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
-import { nextStepKey, type NextStep } from './components/nextStep';
+import { nextStepKey, resultCountsForAdsKey, type NextStep } from './components/nextStep';
+import { readLabel } from './components/readLabel';
 import { activeDoc, progress, recordLevelResult, setLastSubject } from './progress/store';
-import { islandStates } from './progress/map';
+import { dueToday, islandStates, reviewPlan } from './progress/map';
+import { now } from './progress/clock';
 import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
 import AccountView from './views/AccountView.vue';
 import { account, accountRequest, initAccount, levelDone, openAccount, stopAccount } from './account/session';
@@ -90,12 +95,18 @@ watch(syncNotice, (text) => {
 });
 
 type Screen = AppScreen;
-/** Lượt chơi: màn thật trên bản đồ, Chơi tự do (CC-22) hoặc trận ôn tập của nhiệm vụ (CC-13). */
+/** Lượt chơi: màn thật trên bản đồ, Chơi tự do (CC-22) hoặc một phần của lượt ôn (review-srs). */
 type PlayMode = 'level' | 'free' | 'review';
+
+/** Chờ tối đa chừng này cho lời Tomo trước phần 2 của lượt ôn, để giọng hỏng không giữ bé. */
+const NEXT_PART_MAX_MS = 4000;
+
+/** Hồ sơ + ngày Tomo đã khen ôn hết thẻ đến hạn trong lần mở app này (một lần, Yêu cầu 5.3). */
+const reviewPraised = new Set<string>();
 
 const screen = ref<Screen>(firstScreen());
 const subject = ref<Subject>(progress.lastSubject ?? 'en');
-const deck = computed(() => decks[subject.value]);
+const deck = computed(() => playableDeck(subject.value));
 
 // Màn chọn / tạo hồ sơ: có nút quay lại không, xong thì về đâu.
 const pickerBack = ref(false);
@@ -127,6 +138,18 @@ const writeLevel = computed<Level>(() => {
 });
 const gameLevel = computed(() => (writing.value ? writeLevel.value : level.value));
 
+/**
+ * Lượt ôn đang chơi: kế hoạch giữ suốt lượt (không tính lại giữa hai phần vì phần 1 vừa đổi lịch), phần đang chơi (đếm
+ * từ 0), số thẻ đến hạn lúc bắt đầu (để biết lượt này có làm hết thẻ đến hạn không).
+ */
+const review = shallowRef<{ plan: ReviewPlan; part: number; dueBefore: number } | null>(null);
+/** Đang chơi phần chưa phải cuối của lượt ôn: bảng kết quả của phần này không tính cho quảng cáo (SR-Q10). */
+const reviewMidPart = computed(
+  () => mode.value === 'review' && review.value !== null && review.value.part + 1 < review.value.plan.parts.length,
+);
+const countsForAds = computed(() => !reviewMidPart.value);
+provide(resultCountsForAdsKey, countsForAds);
+
 /** Màn sau trên bản đồ khi lượt vừa xong là màn thật và màn sau đã mở (Yêu cầu 5.2). */
 const nextLevel = computed(() =>
   mode.value === 'level' && lastResult.value ? levelAfter(islandStates(subject.value), level.value.id) : null,
@@ -134,6 +157,11 @@ const nextLevel = computed(() =>
 // Bé thấy sao trước rồi mới đi tiếp (CK-6): bảng kết quả hiện nút "Tiếp: Viết Lại Từ" hoặc "Màn tiếp".
 const nextStep = computed<NextStep | null>(() => {
   if (mainResult.value && !writing.value) return { label: 'Tiếp: Viết Lại Từ', go: () => (writing.value = true) };
+  const r = review.value;
+  if (reviewMidPart.value && lastResult.value && r) {
+    const next = r.plan.parts[r.part + 1]!;
+    return { label: `Tiếp: ${gameInfo(next.game).nameVi}`, go: () => void goNextPart(r.plan, r.part + 1, r.dueBefore) };
+  }
   const id = nextLevel.value;
   return id ? { label: 'Màn tiếp', go: () => playLevel(id) } : null;
 });
@@ -244,7 +272,7 @@ function start(s: Subject, next: Level, kind: PlayMode) {
 
 /** Chơi một màn trên bản đồ (bấm nút màn, nhiệm vụ hôm nay, "Màn tiếp"). */
 function playLevel(levelId: string) {
-  const found = findLevel(levelId);
+  const found = findPlayableLevel(levelId);
   if (!found) return;
   start(found.region.subject, found.level, 'level');
 }
@@ -255,12 +283,64 @@ function playFree(kind: GameKind) {
   if (content) start(subject.value, content, 'free');
 }
 
-/** Trận ôn tập Mưa Chữ của nhiệm vụ hôm nay, mã `review-<ngày>` (CC-13). Từ ôn tập thuộc một đảo. */
-function playReview(itemIds: string[], day: string) {
-  const s =
-    subjects.find((x) => decks[x].items.some((i) => i.id === itemIds[0])) ?? progress.lastSubject ?? subject.value;
-  start(s, { id: `${REVIEW_PREFIX}${day}`, game: 'rain', items: itemIds }, 'review');
+/** Chơi phần `part` (đếm từ 0) của lượt ôn, mã `review-<ngày>-<lượt>-<phần>` (design §4.3). */
+function playPart(plan: ReviewPlan, part: number, dueBefore: number) {
+  review.value = { plan, part, dueBefore };
+  start(plan.subject, partLevel(plan, part), 'review');
 }
+
+/** Sang phần 2: Tomo nói phần sau làm gì rồi mới mở trò (trò mới đọc lời giới thiệu ngay khi mở, sẽ cắt lời này). */
+async function goNextPart(plan: ReviewPlan, part: number, dueBefore: number) {
+  const heard = await readLabel(() => speaker.say([viSegment(phrases.reviewNextPart)]), NEXT_PART_MAX_MS);
+  // Bé đã rời bảng kết quả (về đảo) hoặc bấm nút biết nói khác trong lúc đọc: không mở phần sau
+  if (heard && screen.value === 'game') playPart(plan, part, dueBefore);
+}
+
+/** Bắt đầu một lượt ôn; không có thẻ để ôn thì Tomo báo (SR-Q2). */
+function beginReview(plan: ReviewPlan) {
+  if (plan.parts.length === 0) {
+    void speaker.say([viSegment(phrases.reviewNone)]);
+    return;
+  }
+  playPart(plan, 0, dueToday());
+}
+
+/** Task ôn của nhiệm vụ hôm nay (CC-13): các thẻ của task thuộc một đảo; trò tính lúc bấm Chơi (design §4.5). */
+function playReview(itemIds: string[], day: string) {
+  const s = reviewSubject(itemIds) ?? progress.lastSubject ?? subject.value;
+  beginReview(reviewPlan(s, { itemIds, day }));
+}
+
+/** Nút "Ôn" trên bản đồ đảo (SR-Q2): thẻ đến hạn của đảo đang xem. */
+function playIslandReview() {
+  beginReview(reviewPlan(subject.value));
+}
+
+/** Lời khen ôn hết thẻ đang chờ trò đọc xong lời kết quả (không cắt lời đó). */
+const praisePending = ref(false);
+
+/** Lượt ôn vừa xong phần cuối và đã làm hết thẻ đến hạn hôm nay: Tomo khen, một lần mỗi ngày mỗi hồ sơ (Yêu cầu 5.3). */
+function praiseReviewDone() {
+  const r = review.value!;
+  const doc = activeDoc.value;
+  if (!doc || reviewMidPart.value || r.dueBefore === 0 || dueToday() > 0) return;
+  const key = `${doc.profileId}|${dayKey(now())}`;
+  if (reviewPraised.has(key)) return;
+  reviewPraised.add(key);
+  praisePending.value = true;
+}
+
+watch(
+  [praisePending, speaker.speaking, screen],
+  ([pending, speaking, s]) => {
+    if (!pending) return;
+    // Rời màn trò trước khi kịp khen: bỏ lời khen (bảng kết quả đã đóng)
+    if (s === 'game' && speaking) return;
+    praisePending.value = false;
+    if (s === 'game') void speaker.say([viSegment(phrases.reviewAllDone)]);
+  },
+  { flush: 'post' },
+);
 
 /** Lượt xong hẳn: ghi tiến độ rồi mới cho bảng kết quả hiện "Màn tiếp" (Yêu cầu 5.3). */
 async function complete(result: LevelResult) {
@@ -272,6 +352,7 @@ async function complete(result: LevelResult) {
   // Bé đã sang lượt khác trong lúc ghi (kể cả vào lại đúng màn đó): không gắn kết quả cũ vào lượt mới.
   if (round.value !== playing || screen.value !== 'game') return;
   lastResult.value = final;
+  if (mode.value === 'review') praiseReviewDone();
   if (shouldShowSafariPrompt(activeDoc.value, progress.safariSaveShown)) safariPending = true;
 }
 
@@ -304,7 +385,7 @@ function exitGame() {
   }
 }
 
-defineExpose({ lastResult, nextStep, gameLevel, mode });
+defineExpose({ lastResult, nextStep, gameLevel, mode, countsForAds });
 
 /** Màn nền cho bộ luật quảng cáo (spec mvp-ads); bảng kết quả, lời mời thưởng, cổng phụ huynh chồng lớp riêng. */
 const AD_SCREEN: Record<Screen, AdScreen> = {
@@ -315,6 +396,7 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   picker: 'home',
   profileForm: 'settings',
   intro: 'home',
+  credits: 'settings',
   // Màn Tài khoản là của người lớn: không quảng cáo (như Cài đặt)
   account: 'parent',
   // Màn mua: không quảng cáo
@@ -421,6 +503,7 @@ function onBack(): boolean {
     (screen.value === 'picker' && pickerBack.value) ||
     (screen.value === 'profileForm' && formCancelable.value) ||
     (screen.value === 'intro' && introFrom.value === 'settings') ||
+    screen.value === 'credits' ||
     // Màn Tài khoản, màn mua luôn có nút quay lại (về màn đã mở nó)
     screen.value === 'account' ||
     screen.value === 'buy';
@@ -447,6 +530,7 @@ function onBack(): boolean {
     case 'screen-back':
       if (screen.value === 'picker') screen.value = 'home';
       else if (screen.value === 'profileForm') onFormCancel();
+      else if (screen.value === 'credits') screen.value = 'settings';
       else if (screen.value === 'account') closeAccount();
       else if (screen.value === 'buy') closeBuy();
       else onIntroDone();
@@ -581,6 +665,7 @@ onBeforeUnmount(() => {
       @back="screen = 'home'"
       @play="playLevel"
       @free-play="playFree"
+      @review="playIslandReview"
     />
     <component
       :is="view"
@@ -592,6 +677,7 @@ onBeforeUnmount(() => {
       @finish="onFinish"
       @exit="exitGame"
     />
+    <CreditsView v-else-if="screen === 'credits'" @back="screen = 'settings'" />
     <AccountView v-else-if="screen === 'account'" @done="closeAccount" />
     <BuyAdFree v-else-if="screen === 'buy'" @back="closeBuy" />
     <SettingsView
@@ -601,6 +687,7 @@ onBeforeUnmount(() => {
       @buy="openAdFreeOffer"
       @edit-profile="progress.activeProfileId && openForm(progress.activeProfileId, true)"
       @intro="openIntroFromSettings"
+      @credits="screen = 'credits'"
       @deleted="onProfileDeleted"
     />
   </div>

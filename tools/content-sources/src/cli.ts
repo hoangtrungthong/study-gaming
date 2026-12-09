@@ -1,14 +1,31 @@
-import { decks, regions, sentenceDecks, type Deck } from '@study/content';
+import {
+  decks,
+  regions,
+  sentenceDecks,
+  TIERS,
+  type Deck,
+  type KanaStrokes,
+  type MazeLevel,
+  type Region,
+  type Subject,
+} from '@study/content';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildTier, parseTopics, type TierSources } from './buildTiers';
 import { renderReport, runChecks, type CheckContent } from './check';
+import { applyExamples, buildCredits, chooseExamples, type ExampleFile } from './examples';
 import type { Runner } from './decompress';
 import { fetchSources, httpFetcher, type Fetcher } from './fetch';
 import { formatJson } from './json';
 import { loadCheckSources } from './load';
 import { parseLock, serializeLock } from './lock';
 import { readSource } from './read';
+import { parseCefrj } from './parse/cefrj';
+import { parseGdpt } from './parse/gdpt';
+import { parseNgsl } from './parse/ngsl';
+import { parseTatoebaCc0, parseTatoebaLinks, parseTatoebaSentences, usableSentences } from './parse/tatoeba';
+import { parseWallerKanji, parseWallerVocab } from './parse/waller';
 import { SOURCES, selectSources } from './sources';
 import { tagCefr, tagJlpt, type TagResult } from './tagLevels';
 
@@ -27,6 +44,8 @@ export interface CliDeps {
 const HELP = `Dùng:
   pnpm content-sources fetch [--update] [tên nguồn | nhóm ...]   tải nguồn vào .cache/, ghi sources.lock.json
   pnpm content-sources tag-levels                                gắn cefr / jlpt cho từ MVP từ CEFR-J / Waller
+  pnpm content-sources build-tiers <môn> <tầng> [--regions N]    nối vùng draft cho tầng (en A1, ja N5, it kids)
+  pnpm content-sources examples <en|ja>                          câu Tatoeba cho thẻ còn trống ví dụ + credits.json
   pnpm content-check                                             đối chiếu → docs/content-review/<ngày>.md
 Nhóm: check, examples, it, frequency. Nguồn: ${SOURCES.map((s) => s.name).join(', ')}`;
 
@@ -37,6 +56,8 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
   try {
     if (command === 'check') return checkCommand(deps);
     if (command === 'tag-levels') return tagCommand(deps);
+    if (command === 'build-tiers') return buildTiersCommand(args, deps);
+    if (command === 'examples') return examplesCommand(args, deps);
   } catch (error) {
     deps.log((error as Error).message);
     return 1;
@@ -124,6 +145,150 @@ function tagCommand(deps: CliDeps): number {
   };
   apply('en.json', (deck) => tagCefr(deck, sources.cefrj!));
   apply('ja.json', (deck) => tagJlpt(deck, sources.waller!));
+  return 0;
+}
+
+const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+
+/** Đọc nguồn cần cho một tầng; thiếu nguồn bắt buộc thì báo lỗi. */
+function tierSources(subject: Subject, tier: string, deps: CliDeps): TierSources {
+  const read = sourceReader(deps);
+  const need = (name: string) => {
+    const text = read(name);
+    if (text === undefined) throw new Error(`Thiếu nguồn ${name}: chạy pnpm content-sources fetch check trước.`);
+    return text;
+  };
+  const sources: TierSources = {};
+  if (subject === 'en') {
+    sources.cefrj = parseCefrj(need('cefrj'));
+    const ngsl = read('ngsl');
+    if (ngsl) sources.ngslRank = new Map(parseNgsl(ngsl).map((e) => [e.lemma.toLowerCase(), e.rank]));
+  } else if (subject === 'ja') {
+    const level = tier as 'N5' | 'N4' | 'N3';
+    sources.waller = parseWallerVocab(need(`waller-${tier.toLowerCase()}-vocab`), level);
+    sources.wallerKanji = parseWallerKanji(need(`waller-${tier.toLowerCase()}-kanji`), level).map((k) => k.kanji);
+  } else {
+    sources.gdpt = parseGdpt(need('gdpt-informatics')).terms;
+  }
+  const topics = join(deps.baseDir, 'data', 'topics', `${subject}-${tier}.csv`);
+  if (existsSync(topics)) sources.topics = parseTopics(readFileSync(topics, 'utf8'));
+  return sources;
+}
+
+/** `build-tiers <môn> <tầng> [--regions N]` (việc 8): nối vùng `draft` + thẻ từ trống, in việc cần soạn. */
+function buildTiersCommand(args: string[], deps: CliDeps): number {
+  const [subject, tier] = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--regions') as [
+    Subject,
+    string,
+  ];
+  if (!subject || !(subject in TIERS) || !TIERS[subject].includes(tier)) {
+    deps.log(`Dùng: build-tiers <môn> <tầng>, tầng phải có trong TIERS (${JSON.stringify(TIERS)})`);
+    return 1;
+  }
+  const at = args.indexOf('--regions');
+  const maxRegions = at >= 0 ? Number(args[at + 1]) : undefined;
+  if (maxRegions !== undefined && !(Number.isInteger(maxRegions) && maxRegions > 0)) {
+    deps.log('--regions phải là số nguyên dương');
+    return 1;
+  }
+  const data = join(deps.repoRoot, 'packages', 'content', 'data');
+  const tierFile = (t: string) => join(data, 'regions', subject, `${t}.json`);
+  const load = (t: string) => (existsSync(tierFile(t)) ? readJson<{ regions: Region[] }>(tierFile(t)).regions : []);
+  const deckPath = join(data, `${subject}.json`);
+  const result = buildTier({
+    subject,
+    tier,
+    deck: readJson<Deck>(deckPath),
+    island: TIERS[subject].flatMap(load),
+    tierRegions: load(tier),
+    mazes: readJson<{ mazes: MazeLevel[] }>(join(data, 'mazes.json')).mazes,
+    kanaChars: readJson<{ kana: KanaStrokes[] }>(join(data, 'kana-strokes.json')).kana.map((k) => k.char),
+    sources: tierSources(subject, tier, deps),
+    ...(maxRegions ? { maxRegions } : {}),
+  });
+  mkdirSync(dirname(tierFile(tier)), { recursive: true });
+  writeFileSync(tierFile(tier), formatJson({ regions: result.tierRegions }));
+  writeFileSync(deckPath, formatJson(result.deck));
+  deps.log(
+    `${subject} ${tier}: thêm ${result.added.length} vùng draft (${result.added.map((r) => r.id).join(', ') || 'không có'}), ` +
+      `còn ${result.remaining} từ chưa vào vùng.`,
+  );
+  for (const line of result.todo) deps.log(`  - ${line}`);
+  for (const line of result.shapeErrors) deps.log(`  ! ${line}`);
+  return result.shapeErrors.length > 0 ? 1 : 0;
+}
+
+const TATOEBA_TARGET: Partial<Record<Subject, { lang: string; links: string }>> = {
+  en: { lang: 'eng', links: 'tatoeba-vie-eng-links' },
+  ja: { lang: 'jpn', links: 'tatoeba-vie-jpn-links' },
+};
+
+/**
+ * `examples <en|ja>` (việc 10): chọn câu Tatoeba cho thẻ từ của vùng `draft` còn trống ví dụ (CS-Q15), ghi
+ * `examples/<môn>.json` và sinh lại `credits.json`.
+ */
+function examplesCommand(args: string[], deps: CliDeps): number {
+  const subject = args[0] as Subject;
+  const target = TATOEBA_TARGET[subject];
+  if (!target) {
+    deps.log('Dùng: examples <en|ja> (đảo IT không có câu ví dụ Tatoeba)');
+    return 1;
+  }
+  const read = sourceReader(deps);
+  const need = (name: string) => {
+    const text = read(name);
+    if (text === undefined) throw new Error(`Thiếu nguồn ${name}: chạy pnpm content-sources fetch ${name} trước.`);
+    return text;
+  };
+  const data = join(deps.repoRoot, 'packages', 'content', 'data');
+  const deckPath = join(data, `${subject}.json`);
+  const deck = readJson<Deck>(deckPath);
+  const tier = TIERS[subject][0]!;
+  const island = TIERS[subject].flatMap((t) => {
+    const file = join(data, 'regions', subject, `${t}.json`);
+    return existsSync(file) ? readJson<{ regions: Region[] }>(file).regions : [];
+  });
+  const taughtIn = (list: Region[]) => new Set(list.flatMap((r) => r.levels.flatMap((l) => l.newWords ?? [])));
+  const tierIds = taughtIn(island);
+  const draftIds = taughtIn(island.filter((r) => r.status === 'draft'));
+  const kanji =
+    subject === 'ja'
+      ? new Set(parseWallerKanji(need(`waller-${tier.toLowerCase()}-kanji`), 'N5').map((k) => k.kanji))
+      : undefined;
+  const cc0 = (name: string) => (read(name) ? parseTatoebaCc0(read(name)!) : new Set<number>());
+  const chosen = chooseExamples(
+    subject,
+    deck.items.filter((i) => draftIds.has(i.id) && !i.example),
+    { items: deck.items.filter((i) => tierIds.has(i.id)), ...(kanji ? { kanji } : {}) },
+    {
+      target: usableSentences(parseTatoebaSentences(need(`tatoeba-${target.lang}`)), new Set()),
+      targetCc0: cc0(`tatoeba-${target.lang}-cc0`),
+      vie: new Map(parseTatoebaSentences(need('tatoeba-vie')).map((s) => [s.id, s])),
+      vieCc0: new Set(),
+      vieLinks: parseTatoebaLinks(need(target.links)),
+    },
+  );
+  const { deck: next, applied } = applyExamples(deck, chosen);
+  writeFileSync(deckPath, formatJson(next));
+
+  const examplePath = (s: string) => join(data, 'examples', `${s}.json`);
+  const old = existsSync(examplePath(subject)) ? readJson<ExampleFile>(examplePath(subject)).examples : [];
+  // Giữ câu cũ còn được thẻ dùng (thẻ đổi sang câu AI viết thì bỏ ghi công).
+  const stillUsed = old.filter((e) =>
+    next.items.some((i) => i.id === e.itemId && i.exampleSource?.tatoebaId === e.tatoebaId),
+  );
+  const examples = [...stillUsed, ...applied].sort((a, b) => a.itemId.localeCompare(b.itemId));
+  mkdirSync(join(data, 'examples'), { recursive: true });
+  writeFileSync(examplePath(subject), formatJson({ subject, examples }));
+
+  const files = (['en', 'ja'] as Subject[]).flatMap((s) =>
+    s === subject ? [{ subject, examples }] : existsSync(examplePath(s)) ? [readJson<ExampleFile>(examplePath(s))] : [],
+  );
+  writeFileSync(join(data, 'credits.json'), formatJson(buildCredits(SOURCES, files)));
+  deps.log(
+    `${subject}: ${applied.length} câu Tatoeba mới, ${examples.length} câu trong examples/${subject}.json; đã ghi credits.json.`,
+  );
+  for (const e of applied) deps.log(`  + ${e.itemId}: ${e.text} — ${e.vi} (#${e.tatoebaId}, ${e.author})`);
   return 0;
 }
 

@@ -8,7 +8,7 @@ const MIGRATIONS: readonly (readonly string[])[] = [
   [
     // Trạng thái riêng của máy (DeviceStateV1, JSON): luôn đúng một dòng
     'CREATE TABLE device_state (id INTEGER PRIMARY KEY CHECK (id = 1), doc TEXT NOT NULL)',
-    // Gói tiến độ (ProgressDocV1, JSON) — một dòng mỗi hồ sơ, lưu nguyên gói vì là đơn vị đồng bộ với máy chủ
+    // Gói tiến độ (ProgressDoc, JSON) — một dòng mỗi hồ sơ, lưu nguyên gói vì là đơn vị đồng bộ với máy chủ
     'CREATE TABLE progress (profile_id TEXT PRIMARY KEY, doc TEXT NOT NULL, updated_at TEXT NOT NULL)',
     // Bản gốc không đọc được, giữ lại để không mất dữ liệu (Yêu cầu 8.2); một hồ sơ có thể hỏng nhiều lần
     'CREATE TABLE progress_corrupt (profile_id TEXT NOT NULL, raw TEXT NOT NULL, saved_at TEXT NOT NULL)',

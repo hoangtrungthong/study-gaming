@@ -5,14 +5,14 @@ import {
   migrateProgress,
   type AgeGroup,
   type DayKey,
-  type ProgressDocV1,
+  type ProgressDoc,
   type Subject,
 } from '@study/content';
 import { deviceFileStore, type Db, type FileStore } from '../db';
 import { DEFAULT_RATE, defaultSettings, parseSettings, type Settings } from '../settings';
 
 /** Gói tiến độ của game: cài đặt là `Settings` của game. */
-export type GameDoc = ProgressDocV1<Settings>;
+export type GameDoc = ProgressDoc<Settings>;
 
 /** Trạng thái riêng của máy, không đồng bộ (design §3.2). */
 export interface DeviceStateV1 {
@@ -249,7 +249,7 @@ export async function loadDeviceState(
 }
 
 /** Cài đặt trong gói đọc theo `Settings` của game; nhóm tuổi theo `profile` (một nguồn duy nhất cho nhóm tuổi). */
-export function toGameDoc(doc: ProgressDocV1): GameDoc {
+export function toGameDoc(doc: ProgressDoc): GameDoc {
   const { updatedAt, updatedBy } = doc.settings;
   const settings = { ...parseSettings(doc.settings), ageGroup: doc.profile.ageGroup, updatedAt, updatedBy };
   return { ...doc, settings };

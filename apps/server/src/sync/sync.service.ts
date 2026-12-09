@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, count, eq, isNull, sql } from 'drizzle-orm';
-import { mergeProgress, migrateProgress, type ProgressDocV1, type SyncResponseV1 } from '@study/content';
+import { mergeProgress, migrateProgress, type ProgressDoc, type SyncResponseV1 } from '@study/content';
 import { z } from 'zod';
 import type { Env } from '../config/env.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -12,6 +12,12 @@ import type { Database, Tx } from '../db/db.js';
 import { progressDocs, users } from '../db/schema.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Số thẻ ôn (`srs`) của một gói gửi lên; gói bản 1 hoặc `srs` không phải bản ghi thì 0 (migrateProgress tự bỏ). */
+function srsCount(raw: unknown): number {
+  const srs = (raw as { srs?: unknown } | null)?.srs;
+  return srs !== null && typeof srs === 'object' && !Array.isArray(srs) ? Object.keys(srs).length : 0;
+}
 
 /**
  * Đồng bộ tiến độ (hợp đồng `SyncRequestV1` / `SyncResponseV1` của mvp-progress §5, design §6). Máy chủ không biết từng
@@ -44,11 +50,15 @@ export class SyncService {
       throw new AppError('sync_rate_limited', 'Đồng bộ nhiều quá. Chờ một lát.', 429, { retryAfterSeconds: wait });
     }
     for (const raw of body.docs) {
-      if (Buffer.byteLength(JSON.stringify(raw)) > this.env.SYNC_MAX_DOC_BYTES) {
+      // Số thẻ ôn kiểm riêng (review-srs, chốt 2026-12-02): chặn gói nhiều khoá nhỏ mà vẫn dưới trần byte
+      if (
+        Buffer.byteLength(JSON.stringify(raw)) > this.env.SYNC_MAX_DOC_BYTES ||
+        srsCount(raw) > this.env.SYNC_MAX_SRS_CARDS
+      ) {
         throw new AppError('doc_too_large', 'Một hồ sơ quá lớn để đồng bộ.', 413);
       }
     }
-    const docs: ProgressDocV1[] = [];
+    const docs: ProgressDoc[] = [];
     for (const raw of body.docs) {
       const doc = migrateProgress(raw);
       const profileId = (raw as { profileId?: unknown } | null)?.profileId;
@@ -84,7 +94,7 @@ export class SyncService {
     return row;
   }
 
-  private async store(tx: Tx, userId: string, doc: ProgressDocV1): Promise<void> {
+  private async store(tx: Tx, userId: string, doc: ProgressDoc): Promise<void> {
     const now = this.clock.now();
     let row = await this.lockRow(tx, userId, doc.profileId);
     if (!row) {
@@ -133,7 +143,7 @@ export class SyncService {
     const docs = rows
       .filter((row) => !row.deletedAt)
       .map((row) => migrateProgress(row.doc))
-      .filter((doc): doc is ProgressDocV1 => typeof doc === 'object');
+      .filter((doc): doc is ProgressDoc => typeof doc === 'object');
     const deletedProfileIds = rows.filter((row) => row.deletedAt).map((row) => row.profileId);
     return { schema: 1, docs, deletedProfileIds };
   }

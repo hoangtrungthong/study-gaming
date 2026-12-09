@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { phrases, regions, type AgeGroup, type Mission } from '@study/content';
+import { emptyCounters, phrases, regions, type AgeGroup, type Mission } from '@study/content';
 import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
 import { memoryDb, memoryStorage } from '../test/progress';
@@ -74,7 +74,8 @@ describe('MissionCard', () => {
     expect(mission.tasks[0]).toMatchObject({ levelId: enL1.id });
     expect(w.findAll('.task')).toHaveLength(4);
     expect(w.text()).toContain(`${regions.en[0]!.titleVi} · Màn 1`);
-    expect(w.text()).toContain('Mưa Chữ ôn tập');
+    const reviewIds = (mission.tasks[3] as { itemIds: string[] }).itemIds;
+    expect(w.text()).toContain(`Ôn tập · Nghe Chọn · ${reviewIds.length} từ`);
     expect(w.text()).toContain('Chưa xong');
 
     await w.get('[data-testid="mission-play"]').trigger('click');
@@ -102,6 +103,40 @@ describe('MissionCard', () => {
     const before = activeDoc.value;
     mount(MissionCard);
     expect(activeDoc.value).toBe(before);
+  });
+
+  it('task ôn hiện trò phần 1 theo số lượt đã ôn và số từ; không còn từ thì "0 từ"; đã xong thì không đọc số từ', async () => {
+    await start();
+    const review = { id: `review:${DAY}`, kind: 'review' as const, itemIds: ['ja-mizu', 'ja-neko', 'en-cat'] };
+    await setMission({ createdAt: '', tasks: [review], done: [] });
+    const w = mount(MissionCard);
+    const label = () => w.get(`[data-testid="mission-task-review:${DAY}"]`).text();
+    const lastSaid = () => audio.mock!.said.at(-1)!.map((s) => s.text);
+    expect(label()).toContain('Ôn tập · Nghe Chọn · 2 từ');
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      byDevice: { d: { ...emptyCounters(), review: { runs: 1, cards: {} } } },
+    }));
+    expect(label()).toContain('Ôn tập · Ghép Đôi · 2 từ');
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(lastSaid()).toEqual([
+      phrases.missionIntro,
+      phrases.missionLeft,
+      '1',
+      phrases.reviewCount,
+      '2',
+      phrases.missionPlay,
+    ]);
+
+    await setMission({ createdAt: '', tasks: [{ ...review, itemIds: [] }], done: [] });
+    expect(label()).toContain('Ôn tập · 0 từ');
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(lastSaid()).toEqual([phrases.missionIntro, phrases.missionLeft, '1', phrases.missionPlay]);
+
+    const level = { id: `level:${enL1.id}`, kind: 'level' as const, levelId: enL1.id };
+    await setMission({ createdAt: '', tasks: [level, review], done: [review.id] });
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(lastSaid()).toEqual([phrases.missionIntro, phrases.missionLeft, '1', phrases.missionPlay]);
   });
 
   it('màn không còn trong nội dung vẫn hiện bằng mã màn', async () => {
@@ -138,7 +173,16 @@ describe('MissionCard', () => {
     await start('mam');
     settings.ageGroup = 'mam';
     const w = mount(MissionCard);
-    expect(texts(w)).toEqual([phrases.missionIntro, phrases.missionLeft, '4', phrases.missionPlay]);
+    await flushProgress();
+    const count = String((activeDoc.value!.missions[DAY]!.tasks[3] as { itemIds: string[] }).itemIds.length);
+    expect(texts(w)).toEqual([
+      phrases.missionIntro,
+      phrases.missionLeft,
+      '4',
+      phrases.reviewCount,
+      count,
+      phrases.missionPlay,
+    ]);
     settings.autoRead = false;
     expect(texts(w)).toEqual([]);
 
@@ -149,6 +193,8 @@ describe('MissionCard', () => {
       phrases.missionIntro,
       phrases.missionLeft,
       '4',
+      phrases.reviewCount,
+      count,
       phrases.missionPlay,
     ]);
   });

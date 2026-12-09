@@ -1,0 +1,84 @@
+{
+  "note": "Sinh bởi `pnpm content-sources examples` (tools/content-sources/src/examples.ts). Không sửa tay.",
+  "sources": [
+    {
+      "name": "cefrj",
+      "title": "CEFR-J Wordlist 1.6 (cấp độ từ tiếng Anh)",
+      "license": "Dùng được cả thương mại, phải ghi nguồn",
+      "licenseUrl": "https://www.cefr-j.org/download.html",
+      "attribution": "The CEFR-J Wordlist Version 1.6. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from https://www.cefr-j.org/download.html on 20/11/2026."
+    },
+    {
+      "name": "waller-n5-vocab",
+      "title": "Danh sách JLPT của Jonathan Waller (cấp độ từ tiếng Nhật)",
+      "license": "CC BY",
+      "licenseUrl": "https://web.archive.org/web/20200108125609/http://www.tanos.co.uk:80/jlpt/sharing/",
+      "attribution": "JLPT word lists by Jonathan Waller, tanos.co.uk (CC BY). Cấp JLPT là ước lượng, không chính thức."
+    },
+    {
+      "name": "gdpt-informatics",
+      "title": "Chương trình GDPT 2018 môn Tin học (thuật ngữ đảo IT)",
+      "license": "Văn bản quy phạm pháp luật, không được bảo hộ quyền tác giả (Luật SHTT điều 15)",
+      "licenseUrl": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf",
+      "attribution": "Thuật ngữ theo Chương trình GDPT 2018 (TT 32/2018/TT-BGDĐT và các thông tư sửa đổi). Bộ Giáo dục và Đào tạo không bảo trợ ứng dụng này."
+    },
+    {
+      "name": "kanjivg",
+      "title": "KanjiVG (nét chữ kana)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "attribution": "Dữ liệu nét chữ lấy từ KanjiVG của Ulrich Apel, https://kanjivg.tagaini.net, đã chỉnh sửa (lấy mẫu điểm của nét); dữ liệu nét trong game chia sẻ lại theo cùng giấy phép CC BY-SA 3.0."
+    },
+    {
+      "name": "tatoeba",
+      "title": "Tatoeba (câu ví dụ)",
+      "license": "CC BY 2.0 FR / CC0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/fr/",
+      "attribution": "Câu ví dụ từ Tatoeba (https://tatoeba.org), ghi công từng câu theo người viết bên dưới"
+    }
+  ],
+  "tatoeba": [
+    {
+      "id": 203661,
+      "lang": "jpn",
+      "text": "ただいま、お母さん。",
+      "author": "arnab",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 1554931,
+      "lang": "vie",
+      "text": "Cái tách nào là của bạn?",
+      "author": "trieuho",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 3703897,
+      "lang": "jpn",
+      "text": "お父さん、何してるの？",
+      "author": "tommy_san",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 4184820,
+      "lang": "vie",
+      "text": "Bố ơi, bố đang làm gì thế?",
+      "author": "angemon",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 4659052,
+      "lang": "jpn",
+      "text": "どのカップがあなたのですか。",
+      "author": "anhgosho",
+      "license": "CC BY 2.0 FR"
+    },
+    {
+      "id": 8795013,
+      "lang": "vie",
+      "text": "Mẹ ơi con về rồi đây.",
+      "author": "dotheduyet1999",
+      "license": "CC BY 2.0 FR"
+    }
+  ]
+}

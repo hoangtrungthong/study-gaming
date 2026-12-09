@@ -288,6 +288,20 @@ Chủ sản phẩm chốt cả 13 câu theo phương án đã đề xuất, ngà
   người nhắc **sau** khi thắng màn trùm, mà màn trùm chưa có.
 - Việc liên quan: 9, 12.
 
+### Điểm chốt 2026-12-02 (khi hiện thực, design §10)
+
+Chủ sản phẩm đồng ý cả 6 điểm theo đề xuất, ngày 2026-12-02:
+
+1. **Xoay trò** chỉ trong các trò chơi được với số thẻ hiện có (`danh_sách_chơi_được[số_lượt mod độ_dài]`), để hai lượt liền
+   nhau luôn khác trò (Yêu cầu 3.2). Design §10.1.
+2. **Trần ngày** đếm số từ thực sự hiện ra ở phần 1 (Ghép Đôi, Lật Thẻ Nhớ chỉ lấy một số cặp: thẻ chưa hiện vẫn đến hạn).
+   Design §10.4.
+3. **Task ôn của nhiệm vụ** dùng đúng các thẻ cố định của task, không tính trần ngày, để task luôn làm được. Design §10.5.
+4. **Dừng sau phần 1** vẫn tính là đã ôn (task ôn xong), nhưng lượt đó không tính là một màn cho quảng cáo. Design §10.2.
+5. **Thẻ nâng từ gói bản 1** đến hạn `lastDay + 1` (đã sai) / `lastDay + 3` (chưa sai): đúng ý SR-Q12, cách tính tất định (không
+   dùng giờ hiện tại) để mọi máy và máy chủ nâng ra cùng một gói. Design §10.11.
+6. **Máy chủ kiểm kích thước số thẻ** (`srs`) của gói nhận về khi làm phần máy chủ của việc 15 (`mvp-accounts`).
+
 ## Chờ chốt
 
 Không còn câu nào.

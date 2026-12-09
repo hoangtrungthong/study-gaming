@@ -254,11 +254,36 @@ describe('gói tiến độ', () => {
     expect(await readProgressRows(db, ctx)).toEqual([]);
   });
 
+  it('gói bản 1 (MVP) trong SQLite được nâng lên bản 2 khi đọc, có lịch ôn từ bộ đếm; lần ghi sau lưu bản 2', async () => {
+    const db = await memoryDb();
+    const counters = { plays: {}, minutes: {}, hintsUsed: 0, adHints: 0 };
+    const v1: Record<string, unknown> = {
+      ...doc('p1'),
+      schema: 1,
+      byDevice: { 'dev-1': { ...counters, items: { 'en-cat': { seen: 2, wrong: 1, lastDay: '2026-11-10' } } } },
+    };
+    delete v1.srs;
+    await insertRaw(db, 'p1', JSON.stringify(v1));
+    const [row] = await readProgressRows(db, ctx);
+    expect(row).toMatchObject({ kind: 'ok', doc: { schema: 2 } });
+    const loaded = (row as { doc: GameDoc }).doc;
+    expect(loaded.srs).toEqual({
+      'en-cat': { step: 0, due: '2026-11-11', lapses: 0, updatedAt: '1970-01-01T00:00:00.000Z', updatedBy: '' },
+    });
+    expect(loaded.byDevice['dev-1']!.review).toEqual({ runs: 0, cards: {} });
+    // Đọc không ghi gì; lần lưu sau ghi bản 2
+    const before = await db.get<{ doc: string }>('SELECT doc FROM progress WHERE profile_id = ?', ['p1']);
+    expect(JSON.parse(before!.doc).schema).toBe(1);
+    expect(await saveProgress(db, loaded, NOW)).toBe(true);
+    const after = await db.get<{ doc: string }>('SELECT doc FROM progress WHERE profile_id = ?', ['p1']);
+    expect(JSON.parse(after!.doc)).toMatchObject({ schema: 2, srs: loaded.srs });
+  });
+
   it('gói của bản game mới hơn: đọc tạm phần hiểu được, chỉ đọc, không bao giờ bị ghi đè', async () => {
     const db = await memoryDb();
     const newer = {
       ...doc('p1', 'cay'),
-      schema: 2,
+      schema: 3,
       levels: { 'ja-1': { bestStars: 2, firstDoneAt: NOW.toISOString() } },
     };
     await insertRaw(db, 'p1', JSON.stringify(newer));
@@ -275,7 +300,7 @@ describe('gói tiến độ', () => {
 
     expect(await saveProgress(db, doc('p1'), NOW)).toBe(false);
     const row = await db.get<{ doc: string }>('SELECT doc FROM progress WHERE profile_id = ?', ['p1']);
-    expect(JSON.parse(row!.doc).schema).toBe(2);
+    expect(JSON.parse(row!.doc).schema).toBe(3);
   });
 
   it('gói hỏng: chép bản gốc vào progress_corrupt, thay bằng gói trống, console.warn chỉ có mã hồ sơ', async () => {

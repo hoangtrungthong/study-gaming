@@ -81,7 +81,10 @@ Lời chào, hướng dẫn, khen, nhắc ở `packages/content/src/phrases.ts`.
 
 ## 6. Vùng và màn
 
-Mỗi đảo một file `packages/content/data/regions/<môn>.json`. Một vùng gồm các màn; mỗi màn là một trò chơi với nội dung riêng.
+Mỗi tầng của đảo một file `packages/content/data/regions/<môn>/<tầng>.json` (`en/A1.json`, `ja/N5.json`, `it/kids.json`;
+tầng theo `TIERS` ở `packages/content/src/regions.ts`). `regions.ts` gộp các file của đảo theo thứ tự `TIERS` (vẫn import tĩnh,
+spec `content-sources` CS-Q18); thêm tầng thì thêm file và khai báo ở `TIER_FILES`. Id vùng `<môn>-r<số>` chạy liên tục qua các
+tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội dung riêng.
 
 ```json
 {
@@ -124,9 +127,23 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó.
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
-`validateRegionShape` kiểm hình dạng: mỗi đảo đúng 2 vùng, mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong `items`
-(khi màn có `items`), và màn Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn đó hoặc trước đó. Màn Xếp Câu chỉ nên dùng từ đã dạy
-ở màn đó hoặc trước đó.
+`validateRegionShape` kiểm hình dạng (số vùng không giới hạn, tuỳ số từ của tầng, CS-Q10):
+
+- mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong `items` (khi màn có `items`);
+- mỗi từ chỉ là **từ mới một lần** trong cả đảo (kể cả qua các tầng);
+- Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn đó hoặc trước đó;
+- **Xếp Câu tiếng Anh** chỉ dùng từ của bộ bài đã dạy ở màn đó hoặc trước đó (tách từ bằng `englishItemsInText`,
+  `packages/content/src/sentenceWords.ts`: nhận -s / -es / -ies cho từ từ 3 chữ cái, không nhận dạng bất quy tắc như is / are).
+  Câu tiếng Nhật không tách từ chắc được nên chỉ được liệt kê ở `pnpm content-check`. Bốn màn Xếp Câu của MVP
+  (`LEGACY_SENTENCE_LEVELS`) có trước luật này và dùng từ chức năng chưa dạy: không kiểm, `content-check` vẫn liệt kê;
+- **mỗi màn một trò khác** (`gameOrderErrors`, quyết định QĐ-2, CS-Q5…CS-Q7): 6 màn của vùng là 6 trò khác nhau; màn đầu
+  vùng khác trò màn cuối vùng trước (kể cả qua ranh giới tầng); Viết Lại Từ tối đa một màn và chỉ ở màn 5 hoặc 6; chưa có màn
+  trùm (`kind: 'boss'`).
+
+Vùng `draft` không hiện trên bản đồ, nhiệm vụ, Chơi tự do (`regionsOf`, `playableRegions`) và không mở được bằng mã màn
+(`findPlayableLevel` trong `playLevel`); thẻ chỉ có ở vùng `draft` bị bỏ khỏi bộ từ đưa vào màn trò (`playableDeck`) và câu
+Tatoeba của chúng chưa hiện ở màn Nguồn dữ liệu (`visibleCredits`). Mã màn của vùng `draft` không có trong `released-level-ids.json`; khi chủ sản phẩm
+duyệt vùng thì đổi `status` sang `reviewed` và nối mã màn vào cuối file đó (`released.test.ts` kiểm cả hai chiều).
 
 ## 7. Câu (Xếp Câu)
 
@@ -194,9 +211,11 @@ Thêm chữ kana mới:
 
 1. Chép file SVG của chữ đó từ KanjiVG vào `packages/content/vendor/kanjivg/` (tên theo mã Unicode, ví dụ `03042.svg`).
 2. Chạy `pnpm kana-strokes`: sinh lại `data/kana-strokes.json` (khung 109 × 109).
-3. Thêm chữ vào `kana` của màn trong `regions/ja.json`; test kiểm chữ đó có dữ liệu nét.
+3. Thêm chữ vào `kana` của màn trong `regions/ja/<tầng>.json` (`build-tiers` tự lấy chữ chưa dùng, mục 10); test kiểm
+   chữ đó có dữ liệu nét.
 
-Ghi công KanjiVG hiện ở màn Cài đặt, mục "Nguồn dữ liệu"; giữ nguyên khi thêm chữ.
+Ghi công KanjiVG nằm ở màn "Nguồn dữ liệu" (mở từ Cài đặt, `apps/game/src/views/CreditsView.vue`, đọc
+`data/credits.json`); giữ nguyên khi thêm chữ.
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 
@@ -211,7 +230,7 @@ phiên bản / ngày tải, giấy phép, sha256 từng nguồn.
 | JMdict, KANJIDIC2 (EDRDG) | Cách đọc, nghĩa tiếng Anh, âm Hán Việt (`vietnam`) | CC BY-SA 4.0 |
 | Unihan `kVietnamese` | Âm Hán Việt (kiểm chéo) | Unicode License v3 |
 | Unicode `emoji-test.txt` | Phiên bản Unicode của emoji | Unicode License v3 |
-| Tatoeba (vie, jpn + liên kết dịch) | Câu ví dụ (đợt 2) | CC BY 2.0 FR / CC0 |
+| Tatoeba (vie, jpn + liên kết dịch; eng khai báo nhưng chưa tải, ≈ 100 MB) | Câu ví dụ (`pnpm content-sources examples`) | CC BY 2.0 FR / CC0 |
 | NGSL 1.2 | Tần suất (tham khảo khi từ không có trong CEFR-J) | CC BY-SA 4.0 |
 | Wikipedia "Glossary of computer science" | Thuật ngữ IT có trong glossary | CC BY-SA 4.0 |
 | Chương trình GDPT 2018 môn Tin học (`tools/content-sources/data/gdpt-2018-informatics.csv`, chép tay từ PDF) | Thuật ngữ IT theo lớp (đợt 2) | Văn bản quy phạm pháp luật, không được bảo hộ quyền tác giả; không lấy SGK |
@@ -235,3 +254,36 @@ Quy trình khi thêm hoặc sửa từ:
 Mỗi bản phát hành chạy lại `pnpm content-sources fetch check --update` rồi `pnpm content-check` (JMdict / KANJIDIC2 cập nhật
 thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src/sources.ts` (chỉ nguồn dùng được thương mại), viết bộ
 đọc ở `src/parse/` kèm file mẫu nhỏ tự viết trong `fixtures/` (test không tải mạng).
+
+### Soạn một tầng (spec `content-sources` đợt 2)
+
+1. `pnpm content-sources build-tiers <môn> <tầng> [--regions N]` (`tools/content-sources/src/buildTiers.ts`): lấy từ của tầng
+   chưa dạy trong đảo, chia vùng ≈ 20 từ, chọn trò từng màn, **nối** vùng `status: 'draft'` vào `regions/<môn>/<tầng>.json`
+   (vùng đã có, duyệt hay chưa, giữ nguyên) và thêm thẻ trống (`emoji`, `meaningVi` rỗng) vào `<môn>.json` cho từ chưa có.
+   Từ đã có giữ id và nội dung (chỉ thêm `cefr` / `jlpt` / `itLevel` nếu thiếu). `--regions N` dựng N vùng mỗi lô. Lệnh in
+   việc còn phải soạn (thẻ, câu Xếp Câu, mê cung, tên vùng, từ chưa có nhóm chủ đề).
+   - **Tiếng Anh:** mục CEFR-J của cấp tầng, mỗi chữ một thẻ (từ loại theo thẻ đã có hoặc mục đầu, CS-18); gom theo nhóm chủ đề
+     CEFR-J (thứ tự `TOPIC_ORDER`), mục không có nhóm lấy nhóm AI gắn ở `tools/content-sources/data/topics/en-<tầng>.csv`
+     (`key,topic`, CS-Q11); hạn định từ, đại từ, giới từ, liên từ không có nhóm là **từ chức năng**: rải ≈ 4 từ mỗi vùng
+     (để câu Xếp Câu dùng được). Trong vùng xếp từ dễ trước theo hạng NGSL (khi đã tải `ngsl`).
+   - **Tiếng Nhật:** danh sách Waller của cấp; viết kanji chỉ khi mọi chữ kanji thuộc kanji của cấp (79 kanji N5, CS-Q13), còn lại
+     viết かな; `reading` lấy từ cột かな của Waller (CC BY, CS-Q16), `hanViet` AI soạn. Gom theo nhóm chủ đề AI gắn ở
+     `data/topics/ja-<tầng>.csv` (khoá là chữ かな, CS-Q12); từ chưa có nhóm xếp cuối.
+   - **IT:** thuật ngữ chương trình GDPT theo lớp của tầng (`kids` = lớp 3–5, CS-Q14) + từ MVP hợp tầng (`IT_KIDS_EXTRA`), gom
+     theo mạch nội dung (A, B, …).
+   - **Trò:** 4 màn dạy lấy 4 trong 5 trò từ vựng (`match`, `listen`, `memory`, `star`, `rain`), xoay điểm bắt đầu theo số
+     vùng, màn đầu khác màn cuối vùng trước; chỗ ôn: en Xếp Câu + Viết Lại Từ; ja Vẽ Kana (màn 2, 5 chữ chưa dùng, tới khi hết
+     chữ có nét) + Xếp Câu hoặc Viết Lại Từ; it mê cung (màn 3, mê cung chưa dùng, hết thì để trống và báo cần soạn) + Viết Lại
+     Từ hoặc trò từ vựng còn lại. Màn dạy bù từ ôn (từ đã dạy gần nhất) cho đủ 6 / 8 / 10 từ như vùng MVP.
+2. `pnpm content-sources examples <en|ja>` (`src/examples.ts`): chọn câu Tatoeba cho thẻ của vùng `draft` còn trống ví dụ
+   (CS-Q15): câu chứa từ, en ≤ 8 từ mà mọi chữ là từ của tầng, ja ≤ 15 ký tự mà mọi kanji thuộc kanji của tầng và katakana là từ
+   của tầng, có người viết, có **bản dịch tiếng Việt trực tiếp** trên Tatoeba, không có chữ trong danh sách `UNSAFE` (câu cộng
+   đồng viết, có câu người lớn). Ghi `example` / `exampleVi` / `exampleSource`, `data/examples/<môn>.json` (cả người viết bản
+   dịch Việt) và sinh lại `data/credits.json` (màn "Nguồn dữ liệu"). Không đè ví dụ đã có. Người soạn **đọc từng câu**: câu
+   không hợp trẻ em hoặc bản dịch lệch thì thay bằng câu tự viết (bỏ `exampleSource`) rồi chạy lại lệnh để dọn ghi công.
+   Tiếng Anh cần nguồn `tatoeba-eng` (`eng_sentences_detailed`, ≈ 100 MB nén) — chỉ tải khi ổ còn chỗ.
+3. AI soạn phần còn lại (D-4): `emoji` (≤ Unicode 12), `meaningVi`, ví dụ khi không có câu Tatoeba, `explainVi` (chỉ chữ tiếng
+   Việt, không chèn chữ かな vì giọng Việt đọc), `hanViet`, tên vùng, ≈ 10 câu Xếp Câu mỗi vùng, mê cung mới. Rồi
+   `pnpm --filter @study/content test` và `pnpm content-check`.
+4. Chủ sản phẩm duyệt cả tầng một lần (D-3); vùng được duyệt đổi `status: 'reviewed'` và nối mã màn vào cuối
+   `released-level-ids.json`.

@@ -44,7 +44,7 @@ Một cơn bão xám thổi qua Quần đảo Tri Thức. Chữ trên biển hi�
 Người chơi chọn đảo đầu tiên. Cả ba đảo mở từ đầu, không bắt học theo thứ tự.
 
 **Cấu trúc mỗi đảo**
-- 1 đảo = 5–8 **vùng** (chương). 1 vùng = 6–10 **màn** + 1 **màn trùm** ôn tập.
+- 1 đảo = nhiều **tầng** theo cấp (tiếng Anh A1–B2, tiếng Nhật N5–N3, IT trẻ em / phổ thông / nhập môn / chuyên nghiệp; spec `content-sources` CS-12). 1 tầng = nhiều **vùng** (chương), số vùng tuỳ số từ của cấp (≈ 20 từ mới / vùng, CS-Q10: tầng đầu ≈ 54 vùng tiếng Anh, ≈ 34 tiếng Nhật, 6 vùng IT). 1 vùng = 6 **màn**, mỗi màn một trò khác (QĐ-2). Màn trùm ôn tập (mục 5.6) chưa có ở tầng đầu (CS-Q7), làm trong spec riêng.
 - Mỗi vùng có một câu chuyện nhỏ: giúp một cư dân làm một việc (mở tiệm, đi chợ, sửa đèn…).
 - Hết vùng thì một góc đảo "có màu trở lại" và người chơi nhận vật trang trí cho **Nhà của Tomo**.
 
@@ -205,6 +205,8 @@ Thứ tự Tomo đọc thẻ trên:
 
 ## 7. Lộ trình nội dung
 
+> **Cập nhật 2026-12-02 (spec `content-sources` đợt 2):** vùng không còn cố định 8 vùng mỗi đảo như các bảng dưới. Từ vựng mỗi tầng lấy theo cấp từ nguồn mở (CEFR-J, danh sách JLPT của Waller, chương trình GDPT 2018 môn Tin học), `pnpm content-sources build-tiers` chia thành vùng theo nhóm chủ đề, AI soạn phần tiếng Việt và đặt tên vùng, chủ sản phẩm duyệt cả tầng (`docs/content-authoring.md` mục 10). Hai vùng đầu mỗi đảo giữ như bảng dưới; các bảng còn lại là chủ đề dự kiến ban đầu, dùng tham khảo khi đặt tên vùng và soạn ngữ pháp cho các tầng sau.
+
 ### 7.1. Đảo Chữ Cái — tiếng Anh
 
 | Vùng | Chủ đề | Mục tiêu |
@@ -298,7 +300,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 |---|---|
 | **Sao** | 1–3 sao mỗi màn, chơi lại để lấy đủ sao |
 | **Chuỗi ngày** | Đếm ngày học liên tiếp; có "vé nghỉ" để không mất chuỗi khi bận |
-| **Ôn tập thông minh** | Từ hay sai hoặc bị lỡ trong Mưa Chữ được hỏi lại sau 1, 3, 7, 14 ngày (lặp lại ngắt quãng). Ôn tập chủ yếu bằng Mưa Chữ và Viết Lại Từ |
+| **Ôn tập thông minh** | Từ đã gặp ở mọi lượt được hỏi lại sau 1, 3, 7, 14 rồi 30 ngày (lặp lại ngắt quãng); sai thì về 1 ngày. Mỗi lượt ôn đổi trò: phần 1 nhận ra (Nghe Chọn, Ghép Đôi, Hứng Sao, Lật Thẻ Nhớ), Chồi / Cây thêm phần 2 gõ lại (Mưa Chữ, Viết Lại Từ). Có trần thẻ mỗi ngày (SR-Q1…SR-Q13, spec `review-srs`) |
 | **Kỷ lục Mưa Chữ** | Điểm cao nhất, số từ gõ đúng liên tiếp, tốc độ gõ |
 | **Nhà của Tomo** | Phòng riêng, trang trí bằng đồ nhận được từ các màn |
 | **Bộ sưu tập** | Album sticker từng đảo, sổ tay từ vựng song ngữ có nút nghe |
@@ -597,6 +599,7 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Giọng tiếng Anh (Q-17, qua content-sources CS-Q21, 2026-12-02) | Tạo và đóng gói giọng UK Kokoro `bf_emma` (`en-kokoro-emma`), đứng đầu danh sách giọng tiếng Anh; người chơi đổi sang US được (english-accent) |
 | Gói bỏ quảng cáo (spec `mvp-purchases` CC-1..CC-24, 2026-11-18; chốt thêm 2026-12-01) | Web: VietQR tự dựng + SePay (API Key, chỉ tiền vào, đúng tài khoản), mã đơn `TOMO` + 6 ký tự Crockford, giá ra mắt theo khung giờ VN giữ trong 24 giờ của đơn, mỗi tài khoản một đơn chờ, thiếu tiền → chờ duyệt / chuyển nốt, thừa / hết hạn mà đủ tiền → vẫn mở khoá, hỏi trạng thái mỗi 3 giây, hỗ trợ qua `mailto:`. App: `capacitor-plugin-cdv-purchase`, máy chủ xác minh bằng `@googleapis/androidpublisher` rồi mới xác nhận, Voided Purchases mỗi ngày, giao dịch đã gắn tài khoản khác thì giữ ở tài khoản đầu (quản trị chuyển được). Trang quản trị `apps/admin` (vai trò + `ADMIN_EMAILS`), hoàn tiền web trong 7 ngày, không xuất hoá đơn ở MVP, nội dung chuyển khoản giữ 90 ngày, doanh thu Google là ước tính 85%. Nút mua trong Cài đặt, Mầm / Chồi qua cổng phụ huynh; app không nhắc chuyển khoản (bản build cửa hàng không chứa mã đó); quyền trên máy lưu SQLite |
 | Gói bỏ quảng cáo, chốt sau review (spec `mvp-purchases` CP-1..CP-5, 2026-12-09) | Tiền thiếu về muộn cho đơn hết hạn khi đã có đơn mới vào "chưa khớp" chờ quản trị; mở khoá bằng một đơn thì tự huỷ đơn chờ khác; giao dịch Google Play của tài khoản khác không gắn vào người gọi (theo CC-15); trang quản trị ở tên miền con riêng `admin.<tên-miền>` (làm khi có tên miền, CC-21); giới hạn xác minh Google Play 30 / giờ / tài khoản + 60 / giờ / IP |
+| Âm thanh app Android (spec `play-asset-delivery`, PAD-Q1..PAD-Q10, 2026-12-09) | Âm thanh giọng mặc định vào một asset pack `install-time` `audio_bundled` (có tiếng ngay lần mở đầu, không mạng), đọc qua `assets/public/`, không thêm thư viện vào app (`bundletool` chỉ ở CI); kiểm dung lượng từng module (base ≤ 150 MB); CI lấy âm thanh từ GitHub Release + SHA-256; làm trước với âm thanh giả; bản web giữ nguyên; người thử và máy thật: chờ chủ sản phẩm |
 
 ### 12.2. Còn chờ trả lời
 

@@ -7,22 +7,26 @@ import RewardOffer from './RewardOffer.vue';
 import { useAdScreen } from '../ads/activity';
 import { INTERSTITIAL_MAX_MS, adService } from '../ads/adService';
 import AdBanner from './AdBanner.vue';
-import { nextStepKey } from './nextStep';
+import { nextStepKey, resultCountsForAdsKey } from './nextStep';
 
 defineProps<{ stars: number; message: string }>();
 const emit = defineEmits<{ again: []; exit: [] }>();
 
+// Bảng giữa hai phần của lượt ôn là "đang chơi" (kịch bản 10.5, SR-Q10): không quảng cáo, không đếm. App cung cấp giá trị
+// này (màn trò tự gắn bảng kết quả nên không truyền prop được); đọc một lần khi hiện bảng.
+const countsForAds = inject(resultCountsForAdsKey, ref(true)).value;
+
 // Quảng cáo (spec mvp-ads): màn tổng kết đếm cho luật 1 lần mỗi 3 màn; toàn màn hình (app) chỉ hiện khi bấm "Chơi lại" /
 // "Về đảo" (CC-16), không cắt lời đọc kết quả. Đặt trong setup để khối quảng cáo con thấy màn này ngay khi gắn.
 useAdScreen('result');
-adService.onResultShown();
+if (countsForAds) adService.onResultShown();
 
 /** Không có quảng cáo thì đi tiếp ngay, trong cùng lần chạm (iOS chỉ bật bàn phím khi focus nằm trong cử chỉ). */
 let leaving = false;
 function leave(event: 'again' | 'exit'): void {
   // Bấm hai lần trong lúc quảng cáo đang tải: không cho lượt bấm sau đi tiếp dưới quảng cáo
   if (leaving) return;
-  const ad = adService.maybeInterstitial();
+  const ad = countsForAds ? adService.maybeInterstitial() : null;
   const go = () => (event === 'again' ? emit('again') : emit('exit'));
   if (!ad) {
     go();
@@ -42,7 +46,7 @@ function leave(event: 'again' | 'exit'): void {
 // Lời mời "+3 Đèn Pin" (spec mvp-ads CK-1): kho còn ít thì mời ở màn tổng kết, qua `RewardOffer` / bộ luật như mọi lời mời.
 // Chờ lời đọc kết quả xong mới mời (không cắt lời); không được mời (Mầm, trần ngày, mất mạng…) thì `RewardOffer` tự ẩn.
 const HINT_OFFER_MAX = 1;
-const hintOffer = ref<'wait' | 'show' | 'done'>(hintsLeft.value <= HINT_OFFER_MAX ? 'wait' : 'done');
+const hintOffer = ref<'wait' | 'show' | 'done'>(countsForAds && hintsLeft.value <= HINT_OFFER_MAX ? 'wait' : 'done');
 const settled = ref(false);
 watchEffect(() => {
   if (hintOffer.value === 'wait' && settled.value && !speaker.speaking.value) hintOffer.value = 'show';
@@ -84,7 +88,7 @@ onMounted(() => {
       <button type="button" :class="{ primary: !next }" @click="leave('again')">Chơi lại</button>
       <button type="button" @click="leave('exit')">Về đảo</button>
     </div>
-    <AdBanner placement="interstitial" screen="result" />
+    <AdBanner v-if="countsForAds" placement="interstitial" screen="result" />
   </section>
 </template>
 

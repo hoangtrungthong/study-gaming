@@ -33,7 +33,8 @@ màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 | Trang chủ (3 đảo) | `src/views/HomeView.vue` | Tổng sao mỗi đảo, chip hồ sơ, `components/MissionCard.vue` (nhiệm vụ hôm nay), `components/StreakBadge.vue` (chuỗi ngày, vé nghỉ) |
 | Đảo (bản đồ) | `src/views/IslandView.vue` | Hàng nút tầng (`tierLabel`), vùng / màn của tầng (`levelStates`), màn khoá / mở / xong + sao; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
 | Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 9 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`) |
-| Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng và KanjiVG |
+| Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng; nút mở "Nguồn dữ liệu" |
+| Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
 | Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ Mầm/Chồi; đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
 | Kết quả | `src/components/ResultPanel.vue` | Sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" / "Màn tiếp" khi App `provide` bước tiếp (`components/nextStep.ts`) |
 
@@ -44,10 +45,15 @@ bằng `-all`, tức đang chơi cả đảo — `levelIdOf`). Sao dùng chung: 
 
 Màn có `newWords`: xong trò chính, bảng kết quả có nút "Tiếp: Viết Lại Từ" (CK-6). Kết quả màn giữ sao trò chính, gộp
 thêm từ còn sai và `usedHint` của Viết Lại Từ (`App.vue`, `onFinish`), rồi ghi tiến độ (`recordLevelResult`) trước khi hiện
-"Màn tiếp". Chơi tự do (`<môn>-<trò>-free`) và trận ôn tập (`review-<ngày>`) chỉ ghi ngày học + kết quả từng từ.
+"Màn tiếp". Chơi tự do (`<môn>-<trò>-free`) và các phần của lượt ôn (`review-<ngày>-<lượt>-<phần>`, mã cũ `review-<ngày>`) không ghi sao màn.
+Mọi lượt cập nhật lịch ôn `srs` của gói (spec `review-srs`): `planReview` chọn thẻ đến hạn của một đảo (trần ngày theo nhóm
+tuổi) và trò cho từng phần (phần 1 nhận ra, Chồi / Cây thêm phần 2 gõ lại; xoay theo tổng số lượt ôn); `App.vue` giữ kế hoạch
+suốt lượt, nút "Tiếp: <trò>" giữa hai phần, bảng giữa không tính cho quảng cáo (`resultCountsForAdsKey`). Vào ôn từ task ôn
+của nhiệm vụ hoặc nút "Ôn" trên bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
 
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
-`mergeProgress`, `migrateProgress`, kho Đèn Pin `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
+`mergeProgress`, `migrateProgress` (gói `schema: 2`, nâng gói 1), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, kho Đèn Pin
+`hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 
 Tài khoản phía game ở `src/account/`: `api.ts` (`apiFetch`: web cookie cùng origin, app Bearer; mất mạng → `offline`, 401 →
@@ -87,9 +93,13 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 ## 3. Dữ liệu bài học
 
 - Bộ bài JSON: `packages/content/data/{en,ja,it}.json`, nạp ở `packages/content/src/decks.ts`.
-- Vùng và màn: `data/regions/{en,ja,it}.json`; câu: `data/sentences/{en,ja}.json`; mê cung: `data/mazes.json`;
-  tra cứu ở `packages/content/src/regions.ts` (`findLevel`, `levelItems`, `levelSentences`, `levelMaze`, `islandContent`,
-  `gameAllowed`).
+- Vùng và màn: `data/regions/<môn>/<tầng>.json` (`en/A1`, `ja/N5`, `it/kids`), gộp theo `TIERS` ở `TIER_FILES` /
+  `mergeTiers`; câu: `data/sentences/{en,ja}.json`; mê cung: `data/mazes.json`; tra cứu ở `packages/content/src/regions.ts`
+  (`findLevel`, `findPlayableLevel` bỏ vùng `draft`, `playableRegions`, `levelItems`, `levelSentences`, `levelMaze`,
+  `islandContent`, `gameAllowed`). Khuôn vùng và quy tắc "mỗi màn một trò khác": `validateRegionShape` / `gameOrderErrors`
+  (`src/validate.ts`).
+- Câu ví dụ Tatoeba đã chọn: `data/examples/{ja,en}.json`; ghi công nguồn + từng câu: `data/credits.json` (sinh bởi
+  `pnpm content-sources examples`, đọc qua `src/credits.ts`).
 - Nét kana: `data/kana-strokes.json` (sinh từ `vendor/kanjivg/` bằng `pnpm kana-strokes`), nạp lazy `loadKanaStrokes`
   (`src/kana.ts`) để trang chủ không phải tải.
 - Chạy mê cung: `packages/content/src/maze.ts` (`parseMaze`, `runMaze`, `shortestPlainProgram`), dùng chung cho game và

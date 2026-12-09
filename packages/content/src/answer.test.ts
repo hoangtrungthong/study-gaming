@@ -3,6 +3,7 @@ import {
   acceptedAnswers,
   expandLongVowels,
   isCorrectAnswer,
+  kanaToRomaji,
   normalizeJapanese,
   normalizeLatin,
   romajiPreview,
@@ -118,5 +119,12 @@ describe('romajiPreview', () => {
   });
   it('giữ nguyên chữ đã là かな', () => {
     expect(romajiPreview('ねこ')).toBe('ねこ');
+  });
+});
+
+describe('kanaToRomaji', () => {
+  it('đổi かな / カナ sang romaji thường để làm slug', () => {
+    expect(kanaToRomaji('みず')).toBe('mizu');
+    expect(kanaToRomaji('コーヒー')).toBe('koohii');
   });
 });

@@ -289,3 +289,42 @@ Câu mới trong `packages/content/src/phrases.ts` (tạo sẵn âm thanh qua `p
 | E2E | Playwright (`desktop` + `phone`) | `review.spec.ts`: chơi màn 1 → `page.clock` sang ngày sau → nhiệm vụ có task ôn, chơi phần 1 (trò nhận ra) → "Tiếp: <trò>" → phần 2 khác trò → task xong; lượt sau bắt đầu trò khác; nút "Ôn" trên bản đồ; hồ sơ Mầm chỉ 1 phần; `offline.spec.ts` thêm: tắt mạng → ôn được, tải lại vẫn giữ lịch; ảnh chụp `shot()` |
 
 Đồng hồ: luật nhận `today` / `now`; Vue lấy từ `progress/clock.ts`; E2E dùng `page.clock.setFixedTime`. File bị đổi đạt 100% dòng.
+
+## 10. Ghi chú khi làm — đã chốt (2026-12-02)
+
+Khác với các mục trên ở chi tiết hiện thực. **Đã chốt 2026-12-02:** chủ sản phẩm đồng ý các điểm 1, 2, 4, 5, 11 dưới đây và
+thêm "máy chủ kiểm kích thước số thẻ `srs`" vào việc 15 (`requirements.md`, "Điểm chốt 2026-12-02"). Các điểm còn lại là chi
+tiết hiện thực, không đổi hành vi đã chốt.
+
+1. **Xoay trò (§4.2):** trò của phần = `danh_sách_chơi_được[runs mod độ_dài]`, chỉ xoay trong các trò chơi được với số thẻ đó
+   (thay cho "k nhỏ nhất"). Khi đủ thẻ cho mọi trò, kết quả y như §4.2; khi thiếu thẻ (1 thẻ: bỏ Ghép Đôi, Lật Thẻ Nhớ), cách
+   "k nhỏ nhất" cho hai lượt liền nhau cùng trò (vd. `runs` 1 và 2 đều ra Hứng Sao), trái Yêu cầu 3.2; cách này luôn đổi trò.
+2. **`countsForAds` (§5, §6):** không làm prop của `ResultPanel` (màn trò tự gắn bảng kết quả nên App không truyền prop được;
+   Vue còn ép prop boolean thiếu thành `false`). App cung cấp giá trị qua `provide(resultCountsForAdsKey)`
+   (`components/nextStep.ts`); bảng giữa hai phần còn bỏ quảng cáo toàn màn hình khi bấm "Chơi lại" / "Về đảo". Bé dừng sau
+   phần 1 thì lượt đó không đếm cho quảng cáo.
+3. **`reviewPlan` (§1):** đặt ở `progress/map.ts` (cạnh `islandStates`, có gói trống khi chưa có hồ sơ) thay cho `store.ts`;
+   thêm `reviewStatus` (số thẻ đến hạn + còn lại của trần ngày) cho nút "Ôn" và `dueToday` cho lời khen.
+4. **Số thẻ của trần ngày (§4.4):** `review.cards[today]` cộng số **mục học đã gặp** trong phần 1 (id trong kết quả), không phải
+   số thẻ của kế hoạch: Ghép Đôi / Lật Thẻ Nhớ chỉ lấy một số cặp nên thẻ chưa hiện vẫn đến hạn và không bị tính vào trần.
+5. **Task ôn của nhiệm vụ (§4.5):** bấm Chơi dùng đúng các thẻ của task (`planReview(..., { itemIds, day })`), không tính trần
+   ngày, để task luôn làm được; nút "Ôn" trên bản đồ dùng thẻ đến hạn + trần ngày.
+6. **Câu đọc (§7):** `reviewCount` là "Số từ cần ôn là" + số (cùng kiểu `missionLeft`). Tomo đọc số từ của task ôn trong lời
+   nhiệm vụ (SR-Q13). Lời `reviewNextPart` đọc khi bấm "Tiếp: <trò>" rồi mới mở phần 2 (trò mới đọc lời giới thiệu ngay khi mở
+   nên không đọc trước được); lời khen `reviewAllDone` chờ trò đọc xong lời kết quả.
+7. **Gói bản 1 (§3.4):** `migrateProgress` đọc mọi `schema` từ 1 tới `PROGRESS_SCHEMA`; trường `review` thiếu thì trống (cả gói 1).
+8. **"Chơi lại" phần 1 (sau review độc lập):** mã màn mang số lượt lúc lập kế hoạch; `recordLevel` chỉ tăng `runs` và
+   `cards[today]` khi số lượt đó chưa được đếm (`run ≥` tổng số lượt của hồ sơ). Chơi lại cùng mã vẫn cập nhật thẻ, không làm xoay
+   trò nhảy cóc, không tính trần ngày hai lần. Mã cũ `review-<ngày>` luôn đếm.
+9. **Loại thẻ `kind`:** `migrateProgress` giữ mọi giá trị chuỗi, `applyOutcome` giữ `kind` của thẻ cũ, để bản sau thêm loại
+   thẻ mới mà không tăng `schema` (bản này không làm mất loại lạ khi gộp).
+10. **Hai gói 1 nâng riêng rồi gộp:** thẻ tạo khi nâng cùng dấu sửa sớm nhất, nên `merge(migrate(a), migrate(b))` có thể khác
+    `migrate` của gói đã cộng bộ đếm (chọn theo nội dung). Vẫn tất định; lần ôn thật đầu tiên thay thẻ đó. Chấp nhận.
+11. **Ngày đến hạn khi nâng gói 1:** theo §3.4 (`lastDay + 1` / `lastDay + 3`), không theo chữ "đến hạn hôm nay" của SR-Q12
+    trong requirements: không dùng giờ hiện tại để mọi máy và máy chủ nâng ra cùng một gói. Thẻ có `lastDay` trước hôm nay đã
+    đến hạn ngay.
+12. **Khoá `__proto__`** trong bản ghi của gói nhận về bị bỏ khi đọc (`entries`, `migrate.ts`).
+13. **Trần số thẻ ở máy chủ (đã chốt 2026-12-02, điểm 6):** `SYNC_MAX_SRS_CARDS` mặc định 4.000 thẻ mỗi gói. Một thẻ ~110 byte
+    (§3.2) nên 4.000 thẻ ≈ 440 KB, vừa dưới trần `SYNC_MAX_DOC_BYTES` 512 KB và gấp đôi mức 2.000 thẻ của §3.2. `SyncService` đếm
+    số khoá `srs` của gói gửi lên trước khi đọc; quá trần thì cả yêu cầu bị 413 `doc_too_large` (cùng mã với quá byte, app đã
+    xử lý mã này), không lưu gì. Biến có trong `.env.example`, `.env.prod.example`, `docker-compose.prod.yml`.
