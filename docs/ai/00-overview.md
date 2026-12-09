@@ -15,6 +15,8 @@ pnpm workspace (`pnpm-workspace.yaml`), Node 22, TypeScript 6 strict (`tsconfig.
 | `tools/content-sources/` | `@study/content-sources` (Node 22 + tsx): tải nguồn mở, gắn cấp CEFR / JLPT, đối chiếu nội dung → `docs/content-review/` | Chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI; nguồn tải về ở `.cache/` (không commit) |
 | `docs/` | Kịch bản, tài liệu, báo cáo DoD | |
 | `apps/server/` | `@study/server`: NestJS 12 + Drizzle + PostgreSQL 17 — tài khoản (Google, email OTP), phiên, đồng bộ tiến độ, xoá tài khoản, CLI quản trị | Có (spec mvp-accounts). Chạy bằng compose (`docker compose up -d db mailpit server`) |
+| `apps/server/src/billing/` | Gói bỏ quảng cáo (spec mvp-purchases): bảng `orders`, `bank_transactions`, `webhook_events`, `store_purchases`, `entitlement_grants` (`db/schema.ts`, `migrations/0001_billing.sql`); `EntitlementService` (nơi duy nhất cấp / thu hồi quyền), `OrderService` (giá, mã đơn, VietQR, hết hạn), `PaymentRecorder` + `SepayDriver` (webhook), `GooglePlayService` (verify / claim / Voided Purchases), `AdminBillingService` (duyệt, từ chối, gán, hoàn tiền, cấp tay, chuyển quyền, doanh thu, nhật ký), lệnh định kỳ ở `billing-maintenance.service.ts` | Endpoint: `GET /billing/offer`, `POST /billing/orders`, `GET /billing/orders/:code`, `POST …/cancel`, `POST /billing/webhooks/:provider`, `POST /billing/google/verify`, `/claim`, `GET /me/entitlements`, `/admin/*` (AdminGuard). Cấu hình ở `billing/config.ts`, thiếu biến thì phần đó tắt |
+| `apps/admin/` | `@study/admin`: trang quản trị Vue 3 + Vite (không PWA), base `/admin/`; màn Đơn, Giao dịch chưa khớp, Người dùng, Doanh thu, Nhật ký | Build vào image web (`docker/web/Dockerfile`), Caddy phục vụ `/admin/*`; dev / E2E: proxy `/api` đặt Origin = `VITE_APP_ORIGIN` |
 | `docker/`, `docker-compose*.yml` | Dev: `db`, `mailpit`, `server`, `game`; chạy thật: Caddy + server + db + backup | `docs/deploy.md` |
 
 ## 2. Luồng màn hình
@@ -57,11 +59,20 @@ Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`
 Tài khoản phía game ở `src/account/`: `api.ts` (`apiFetch`: web cookie cùng origin, app Bearer; mất mạng → `offline`, 401 →
 `onSessionExpired`), `session.ts` (trạng thái `account`, đăng nhập / đăng xuất / xoá, `onAuthChange` cho mvp-purchases),
 `sync.ts` (`syncNow`, lịch CC-14, hàng chờ xoá hồ sơ), `state.ts` (bảng SQLite `account_state`, `sync_outbox`),
-`tokenStore.ts` (mã phiên app trong Keystore). Máy chủ: `POST /api/sync/progress` gộp bằng `mergeProgress` của `@study/content`.
+`tokenStore.ts` (mã phiên app trong Keystore).
+
+Mua hàng phía game ở `src/billing/` (spec mvp-purchases): `entitlement.ts` (store `entitlement` — `mvp-ads` đọc
+`entitlement.value.noAds`; lưu ở bảng SQLite `entitlement_state` qua `entitlementDb.ts`; làm mới từ `GET /me/entitlements` khi mở
+app, có mạng lại, đăng nhập; đăng xuất bỏ quyền nguồn tài khoản, giữ quyền Google Play trên máy), `offer.ts`
+(`openAdFreeOffer()` mở màn `buy` của `App.vue`), `BuyAdFree.vue` (màn mua: cổng phụ huynh Mầm / Chồi, chọn luồng theo hằng
+`__STORE_BUILD__`), `WebPurchase.vue` + `TransferOrder.vue` + `order.ts` (chỉ bản web: QR SVG bằng `qrcode`, hỏi trạng thái 3 giây,
+đơn chờ lưu `localStorage` `tomo.order.v1`), `GooglePlayPurchase.vue` + `playStore.ts` (chỉ bản cửa hàng: bọc
+`capacitor-plugin-cdv-purchase`, máy chủ xác minh rồi mới `finish`). `__STORE_BUILD__` = mode `capacitor` hoặc
+`STORE_BUILD=true` (`vite.config.ts`); `pnpm store:check` kiểm bản cửa hàng không có mã chuyển khoản. Máy chủ: `POST /api/sync/progress` gộp bằng `mergeProgress` của `@study/content`.
 
 Quảng cáo (`src/ads/`, [docs/ads.md](../ads.md)): bộ luật thuần `rules.ts` (`decide`), cấu hình từ xa `remoteConfig.ts`, cổng
 duy nhất `adService.ts` (gom ngữ cảnh: nhóm tuổi của hồ sơ, màn `activity.ts`, `speaker.speaking`, mạng, quyền
-`billing/entitlement.ts`), nhà cung cấp `providers/` (`noop`, `adsense`, `fake` cho E2E; `admob` chưa có). Giao diện:
+`billing/entitlement.ts`, nạp từ SQLite trước khi `adService.init()`), nhà cung cấp `providers/` (`noop`, `adsense`, `fake` cho E2E; `admob` chưa có). Giao diện:
 `components/RewardOffer.vue` (lời mời thưởng), `components/AdBanner.vue` (banner bản đồ, khối web ở tổng kết). `App.vue` đặt màn
 nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdScreen`). Tầng 1 tắt (mặc định) thì không có mã nào.
 

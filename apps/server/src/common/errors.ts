@@ -45,6 +45,20 @@ export function toErrorBody(error: unknown): ErrorBody {
   return { status: statusOf(error), body: { code: known[0], message: known[1] } };
 }
 
+/**
+ * Dòng log của lỗi 500. Lỗi câu lệnh của drizzle ghi cả tham số (`params: …`) vào message — có thể là nội dung chuyển khoản,
+ * token, email (AGENTS.md 2.7): chỉ ghi mã lỗi PostgreSQL và câu lệnh, bỏ tham số.
+ */
+export function logLine(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  if (error.name === 'DrizzleQueryError' || /^Failed query:/.test(error.message)) {
+    const code = (error.cause as { code?: unknown } | undefined)?.code;
+    const query = (error as { query?: unknown }).query;
+    return `Lỗi CSDL ${typeof code === 'string' ? code : 'không rõ mã'}: ${typeof query === 'string' ? query : '(câu lệnh)'}`;
+  }
+  return error.stack ?? error.message;
+}
+
 /** Bộ lọc lỗi toàn cục. Lỗi 500 ghi log stack (không có thân yêu cầu, không có dữ liệu người dùng). */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -52,7 +66,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(error: unknown, host: ArgumentsHost): void {
     const { status, body } = toErrorBody(error);
-    if (status >= 500) this.logger.error(error instanceof Error ? error.stack : String(error));
+    if (status >= 500) this.logger.error(logLine(error));
     host.switchToHttp().getResponse<Response>().status(status).json(body);
   }
 }

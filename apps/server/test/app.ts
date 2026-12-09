@@ -12,6 +12,7 @@ import { Clock } from '../src/common/clock.js';
 import { DB } from '../src/common/tokens.js';
 import type { Database } from '../src/db/db.js';
 import { MemoryMailDriver, type MailDriver } from '../src/auth/mail/mail.driver.js';
+import type { GooglePlayClient } from '../src/billing/google-play.client.js';
 import { PingModule } from './admin-ping.js';
 import { testDbUrl } from './db-url.js';
 
@@ -33,6 +34,9 @@ export class FakeClock extends Clock {
   }
 }
 
+export const TEST_BANK = { bin: '970422', accountNo: '0123456789' } as const;
+export const SEPAY_TEST_KEY = 'sepay-test-key-0123456789';
+
 /** Môi trường test: DB thử, Google giả, thư trong bộ nhớ. */
 export function testEnv(overrides: Record<string, string> = {}): Env {
   return loadEnv({
@@ -46,6 +50,13 @@ export function testEnv(overrides: Record<string, string> = {}): Env {
     CONSENT_VERSION: CONSENT.version,
     ADMIN_EMAILS: 'boss@example.com',
     LOG_LEVEL: 'info',
+    // Mua hàng (mvp-purchases): tài khoản nhận giả, khoá SePay thử, giá ra mắt tắt
+    BANK_BIN: TEST_BANK.bin,
+    BANK_ACCOUNT_NO: TEST_BANK.accountNo,
+    BANK_ACCOUNT_NAME: 'CONG TY TOMO',
+    BANK_SHORT_NAME: 'MBBank',
+    SEPAY_ENABLED: 'true',
+    SEPAY_API_KEY: SEPAY_TEST_KEY,
     ...overrides,
   });
 }
@@ -65,7 +76,7 @@ export interface TestApp {
 /** Dựng máy chủ đầy đủ (như `main.ts`) trên DB thử; xoá sạch dữ liệu trước. */
 export async function startApp(
   overrides: Record<string, string> = {},
-  options: { mail?: MailDriver } = {},
+  options: { mail?: MailDriver; googlePlay?: GooglePlayClient } = {},
 ): Promise<TestApp> {
   const env = testEnv(overrides);
   const clock = new FakeClock();
@@ -74,7 +85,7 @@ export async function startApp(
   const logs: string[] = [];
   logSinks.add(logs);
   const app = await NestFactory.create<NestExpressApplication>(
-    AppModule.forRoot(env, { logStream, clock, mail, imports: [PingModule] }),
+    AppModule.forRoot(env, { logStream, clock, mail, googlePlay: options.googlePlay, imports: [PingModule] }),
     {
       bodyParser: false,
       bufferLogs: true,
@@ -105,7 +116,8 @@ const logStream = new Writable({
 
 export async function truncate(db: Database): Promise<void> {
   await db.execute(
-    sql`truncate users, auth_identities, email_otps, sessions, progress_docs, audit_logs restart identity cascade`,
+    sql`truncate users, auth_identities, email_otps, sessions, progress_docs, audit_logs, orders, bank_transactions,
+      webhook_events, store_purchases, entitlement_grants restart identity cascade`,
   );
 }
 

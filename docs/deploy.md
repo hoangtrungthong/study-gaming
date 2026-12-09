@@ -200,6 +200,67 @@ $P exec db dropdb -U tomo_owner restore_check
 - Log Docker `json-file` tối đa 10 MB × 3 file mỗi container. Log máy chủ là JSON (pino); không log email, mã OTP, token,
   cookie, nội dung chuyển khoản (AGENTS.md mục 2).
 
+## 7a. Gói bỏ quảng cáo: chuyển khoản, SePay, Google Play, quản trị (spec `mvp-purchases`)
+
+Mọi biến ở `.env.prod.example` (mục "Gói bỏ quảng cáo"), giá trị mẫu là **giả**. Thiếu biến của phần nào thì phần đó tắt, máy
+chủ vẫn chạy và ghi một dòng log `Đang tắt: …` lúc khởi động (`apps/server/src/billing/config.ts`): chưa có `BANK_*` → không
+bán chuyển khoản; chưa bật SePay → chỉ duyệt tay; chưa có Google → không xác minh Google Play.
+
+**Giá (CC-6).** `PRICE_WEB` (59000), giá ra mắt `PRICE_WEB_LAUNCH` (39000) trong khung `LAUNCH_PRICE_FROM` /
+`LAUNCH_PRICE_UNTIL` (giờ Việt Nam, `YYYY-MM-DD` hoặc `YYYY-MM-DDTHH:mm`; đặt bằng ngày mở bán và +30 ngày). Giá chốt vào đơn
+lúc tạo, giữ trong 24 giờ của đơn (`ORDER_TTL_HOURS`).
+
+**Tài khoản nhận (CC-3).** `BANK_BIN` (mã BIN NAPAS 6 số của ngân hàng, vd. MBBank 970422), `BANK_ACCOUNT_NO`,
+`BANK_ACCOUNT_NAME` (không dấu), `BANK_SHORT_NAME`. Chỉ đổi ở biến môi trường (không có màn sửa), đổi xong `deploy-prod.sh`.
+Sau khi đặt: tạo một đơn thử trên web, quét QR bằng **hai app ngân hàng** (việc thủ công 12.4) — QR do máy dựng theo chuẩn
+VietQR (`packages/content/src/vietqr.ts`), không gọi dịch vụ ngoài.
+
+**SePay (CC-1, CC-2, CC-5).**
+
+1. Đăng ký SePay (gói miễn phí 50 giao dịch / tháng), liên kết tài khoản nhận ở trên.
+2. Cấu hình → **Nhận diện mã thanh toán**: tiền tố `TOMO` (trùng `ORDER_CODE_PREFIX`), độ dài 6 ký tự sau tiền tố.
+3. Tích hợp → **Webhook**: URL `https://<tên-miền>/api/billing/webhooks/sepay`, sự kiện "Có tiền vào", kiểu xác thực **API
+   Key**; tạo khoá ngẫu nhiên (`node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`) → dán vào SePay
+   và `SEPAY_API_KEY`; `SEPAY_ENABLED=true`. Tuỳ chọn: `SEPAY_IP_ALLOWLIST` = danh sách IP SePay công bố.
+4. Thử: SePay có nút "Gửi thử" — máy chủ trả `200 {"success": true}`; bảng `webhook_events` có một dòng `auth_ok = true`.
+
+**Webhook lỗi / gửi lại.** SePay thử lại 7 lần trong ~33 phút. Máy chủ chết lâu hơn thế: vào lịch sử webhook của SePay bấm
+**Gửi lại** từng giao dịch (máy chủ chống trùng theo mã giao dịch SePay, gửi lại không cộng tiền hai lần). Khoản tiền không khớp
+mã đơn nằm ở trang quản trị → "Giao dịch chưa khớp" để gán tay.
+
+**Google Play (CC-12..CC-15).**
+
+1. Play Console → app → **Kiếm tiền → Sản phẩm → Sản phẩm trong ứng dụng**: tạo sản phẩm một lần mã `no_ads` (trùng
+   `GOOGLE_PLAY_PRODUCT_ID` và `VITE_PLAY_PRODUCT_ID` của app), giá 79.000đ (hoặc mức gần nhất), kích hoạt.
+2. **Đăng ký chương trình phí dịch vụ 15%** (Play Console → Cài đặt → Chương trình phí dịch vụ); không đăng ký thì Google thu 30%.
+3. Google Cloud Console (cùng dự án liên kết với Play Console): bật **Google Play Android Developer API**, tạo **tài khoản dịch
+   vụ**, tạo khoá JSON. Play Console → **Người dùng và quyền** → mời email của tài khoản dịch vụ, cấp quyền **"Xem dữ liệu tài
+   chính"** và **"Quản lý đơn hàng và gói thuê bao"** cho app.
+4. Trên máy chủ: `GOOGLE_PLAY_PACKAGE` (mã app, `com.trungthong.tomo`), `GOOGLE_SERVICE_ACCOUNT_JSON` = nội dung JSON trên **một
+   dòng** (không commit, không dán vào chat), `PURCHASE_ACCOUNT_HMAC_KEY` ≥ 32 ký tự ngẫu nhiên (đổi khoá là mọi
+   `obfuscatedAccountId` cũ không còn khớp — đừng đổi sau khi mở bán).
+5. Hoàn / huỷ: lệnh định kỳ 4:30 sáng mỗi ngày đọc Voided Purchases API và thu hồi quyền (chậm tối đa 1 ngày, CC-14).
+6. Thử trên máy thật (việc thủ công 12.4): track **kiểm thử nội bộ**, thêm tài khoản Gmail vào **Kiểm thử giấy phép**, mua /
+   thanh toán chờ / Khôi phục / hoàn tiền trong Play Console rồi chờ lệnh định kỳ (hoặc khởi động lại máy chủ sau 4:30).
+
+**Quản trị (CC-18, CC-19).** Trang quản trị là `https://<tên-miền>/admin/` (app `apps/admin`, build vào image web). Cấp quyền:
+người đó đăng nhập game bằng Google một lần, thêm email vào `ADMIN_EMAILS`, rồi
+`docker compose -f docker-compose.prod.yml --env-file .env.prod exec server node dist/cli.js admin:grant <email>`. Bỏ quyền:
+`admin:revoke <email>` (thu hồi phiên quản trị ngay). Phiên quản trị hết hạn sau 12 giờ.
+
+**Quy trình hoàn tiền web (CC-20).** Người mua xin hoàn trong 7 ngày (hoặc tiền chuyển thừa / trùng bất kỳ lúc nào): quản trị
+chuyển khoản trả tay từ app ngân hàng, rồi trên trang quản trị mở đơn → **Đã hoàn tiền** (ghi chú bắt buộc) → quyền nguồn web
+bị thu hồi, ghi nhật ký. Google Play: theo chính sách của Google, quyền tự thu hồi khi Google báo huỷ.
+
+**Dữ liệu (CC-23).** Nội dung chuyển khoản chỉ lưu trong bảng `bank_transactions` (cắt 140 ký tự), xoá sau 90 ngày với giao dịch
+đã khớp; `webhook_events` giữ 90 ngày; không log nội dung, token, khoá. Gỡ migration (hiếm khi cần, sau khi sao lưu):
+`apps/server/migrations/down/0001_billing.sql`.
+
+**Phát triển.** Biến mẫu trong `.env.example`; test API dùng khoá SePay thử của `apps/server/test/app.ts`. E2E mua hàng
+(`apps/game/e2e/purchases.spec.ts`, `E2E_API=1`) cần máy chủ có `SEPAY_ENABLED=true`, `SEPAY_API_KEY` trùng `E2E_SEPAY_KEY`,
+`ADMIN_EMAILS` có `boss@example.com`, đã build `apps/server/dist` (lệnh `admin:grant` chạy từ máy) — trang quản trị chạy ở
+cổng 4175 (`playwright.config.ts`).
+
 ## 8. Liên kết ngoài
 
 - **Google OAuth** (Google Cloud Console → APIs & Services): màn đồng ý OAuth (tên app, email hỗ trợ, tên miền đã ủy quyền,
@@ -210,6 +271,6 @@ $P exec db dropdb -U tomo_owner restore_check
 - **Resend**: thêm tên miền gửi, tạo các bản ghi DNS SPF / DKIM (và DMARC) theo trang Domains của Resend, chờ "Verified"; tạo
   API key chỉ quyền gửi → `RESEND_API_KEY`; `MAIL_FROM=Tomo <no-reply@<tên-miền>>`.
 - Trang yêu cầu xoá tài khoản cho Google Play Data safety: `https://<tên-miền>/delete-account.html`.
-- Webhook SePay trỏ về `https://<tên-miền>/api/...` (spec `mvp-purchases`).
+- Webhook SePay trỏ về `https://<tên-miền>/api/billing/webhooks/sepay` (mục 7a).
 - App Android gọi API bằng `VITE_WEB_ORIGIN` (spec `mvp-android`); `CORS_ORIGINS` phải có `https://localhost` (origin của
   Capacitor).

@@ -9,6 +9,8 @@ import type { Env } from './config/env.js';
 import { AccountController } from './account/account.controller.js';
 import { AccountService } from './account/account.service.js';
 import { AuditService } from './audit/audit.service.js';
+import { BillingModule } from './billing/billing.module.js';
+import type { GooglePlayClient } from './billing/google-play.client.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { createGoogleVerifier } from './auth/google.verifier.js';
@@ -43,7 +45,9 @@ export interface AppOptions {
   /** Thay đồng hồ / cách gửi thư (test). */
   clock?: Clock;
   mail?: MailDriver;
-  /** Module thêm (test: route thử `/api/admin/ping`; mvp-purchases có thể gắn module của mình). */
+  /** Client Google Play giả (test mua hàng). */
+  googlePlay?: GooglePlayClient;
+  /** Module thêm (test: route thử `/api/admin/ping`). */
   imports?: NonNullable<DynamicModule['imports']>;
 }
 
@@ -94,6 +98,8 @@ export class AppModule {
         // Mặc định 300 yêu cầu / phút / IP; route đăng nhập đặt giới hạn riêng (Yêu cầu phi chức năng 2)
         ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 300 }] }),
         ScheduleModule.forRoot(),
+        // Gói bỏ quảng cáo (mvp-purchases); cung cấp `ACCOUNT_DELETION_HOOKS` cho `AccountService`
+        BillingModule.forRoot(env, { googlePlay: options.googlePlay }),
         ...(options.imports ?? []),
       ],
       controllers: [HealthController, AuthController, AccountController, SyncController],

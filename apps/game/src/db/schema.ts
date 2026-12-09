@@ -21,6 +21,10 @@ const MIGRATIONS: readonly (readonly string[])[] = [
     'CREATE TABLE sync_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, profile_id TEXT NOT NULL, ' +
       'created_at TEXT NOT NULL, UNIQUE (kind, profile_id))',
   ],
+  [
+    // Quyền bỏ quảng cáo trên máy (mvp-purchases CC-22, chốt dùng SQLite): một dòng JSON, đọc được khi không có mạng
+    'CREATE TABLE entitlement_state (id INTEGER PRIMARY KEY CHECK (id = 1), doc TEXT NOT NULL, updated_at TEXT NOT NULL)',
+  ],
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

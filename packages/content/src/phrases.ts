@@ -149,8 +149,35 @@ export const phrases = {
   buttonStay: 'Ở lại',
   buttonQuit: 'Thoát',
   buttonResume: 'Chơi tiếp',
+  // Gói bỏ quảng cáo (mvp-purchases Yêu cầu 7): chung cho web và app — không nhắc chuyển khoản (CC-17)
+  buyIntro: 'Mua một lần để bỏ hết quảng cáo. Quà của quảng cáo có thưởng vẫn nhận đủ.',
+  buyThanks: 'Bạn đã bỏ quảng cáo. Cảm ơn bạn!',
+  buyNeedsNetwork: 'Cần có mạng để mua.',
+  buySignInFirst: 'Bố mẹ đăng nhập trước để mua. Quyền bỏ quảng cáo đi theo tài khoản.',
+  buySignedElsewhere: 'Đã mua bằng tài khoản của bạn? Đăng nhập để bỏ quảng cáo.',
+  buyUnlocked: 'Đã mở khoá. Không còn quảng cáo nữa!',
+  buyPending: 'Đang chờ Google Play xác nhận thanh toán.',
+  buyRestored: 'Đã khôi phục giao dịch.',
+  buyNothingToRestore: 'Không tìm thấy giao dịch nào.',
+  buyOwnedByOther: 'Quyền bỏ quảng cáo trên máy này đã gắn với một tài khoản khác.',
+  buyFailed: 'Chưa mua được. Thử lại sau nhé.',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;
+
+/**
+ * Lời của luồng chuyển khoản trên web (mvp-purchases Yêu cầu 2). Tách khỏi `phrases` để bản build cửa hàng (Android) không
+ * chứa chữ nào về chuyển khoản (CC-17): chỉ `TransferOrder.vue` nhập, Rollup bỏ khi không dùng.
+ */
+export const transferPhrases = {
+  transferHint: 'Quét mã bằng app ngân hàng. Chuyển đúng số tiền và giữ nguyên nội dung.',
+  transferWaiting: 'Đang chờ chuyển khoản.',
+  transferConfirming: 'Đã nhận một phần tiền, đang chờ xác nhận.',
+  transferUnderpaid: 'Bạn chuyển còn thiếu. Chuyển thêm số còn thiếu bằng mã mới nhé.',
+  transferExpired: 'Đơn đã hết hạn. Tạo đơn mới để mua nhé.',
+  transferRejected: 'Đơn bị từ chối.',
+  transferOffline: 'Mất mạng, chưa kiểm tra được trạng thái.',
+  transferCopied: 'Đã chép nội dung chuyển khoản.',
+} as const;

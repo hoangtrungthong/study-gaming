@@ -57,6 +57,29 @@ const schema = z.object({
   CONSENT_VERSION: z.string().min(1).max(16),
   ADMIN_EMAILS: list(),
   BACKUP_STATUS_FILE: optional,
+  // Gói bỏ quảng cáo (mvp-purchases design §3.1). Thiếu biến của phần nào thì phần đó tắt (`billing/config.ts`).
+  PRICE_WEB: int(59_000),
+  PRICE_WEB_LAUNCH: int(39_000),
+  LAUNCH_PRICE_FROM: optional,
+  LAUNCH_PRICE_UNTIL: optional,
+  ORDER_TTL_HOURS: int(24),
+  ORDER_CODE_PREFIX: z
+    .string()
+    .regex(/^[A-Z]{2,8}$/)
+    .default('TOMO'),
+  BANK_BIN: optional,
+  BANK_ACCOUNT_NO: optional,
+  BANK_ACCOUNT_NAME: optional,
+  BANK_SHORT_NAME: optional,
+  SEPAY_ENABLED: flag,
+  SEPAY_API_KEY: optional,
+  SEPAY_IP_ALLOWLIST: list(),
+  GOOGLE_PLAY_PACKAGE: optional,
+  GOOGLE_PLAY_PRODUCT_ID: optional,
+  GOOGLE_PLAY_PRICE: int(79_000),
+  GOOGLE_SERVICE_ACCOUNT_JSON: optional,
+  GOOGLE_SERVICE_ACCOUNT_FILE: optional,
+  PURCHASE_ACCOUNT_HMAC_KEY: optional,
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

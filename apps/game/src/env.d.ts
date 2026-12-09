@@ -25,3 +25,13 @@ interface ImportMetaEnv {
   readonly VITE_ADSENSE_SLOT_MAP?: string;
   readonly VITE_ADSENSE_SLOT_RESULT?: string;
 }
+
+/** Bản build cửa hàng (app Android): chỉ bán qua Google Play, không có mã chuyển khoản (mvp-purchases CC-17). */
+declare const __STORE_BUILD__: boolean;
+
+interface ImportMetaEnv {
+  /** Hộp thư hỗ trợ mua hàng (mvp-purchases CC-11); trống thì ẩn nút liên hệ. */
+  readonly VITE_SUPPORT_EMAIL?: string;
+  /** Mã sản phẩm "bỏ quảng cáo" trên Google Play (trùng `GOOGLE_PLAY_PRODUCT_ID` của máy chủ). */
+  readonly VITE_PLAY_PRODUCT_ID?: string;
+}

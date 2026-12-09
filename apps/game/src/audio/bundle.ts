@@ -31,6 +31,30 @@ export function pickBundledVoices(manifest: AudioManifest): BundledAudio {
 }
 
 /**
+ * Bỏ các đoạn không được có trong bản app (vd. lời của luồng chuyển khoản trên web — mvp-purchases CC-17): trả manifest mới và
+ * các file cần xoá (đường dẫn trong `public/`).
+ */
+export function dropClips(
+  manifest: AudioManifest,
+  keys: ReadonlySet<string>,
+): { manifest: AudioManifest; files: string[] } {
+  const files: string[] = [];
+  const clips = Object.fromEntries(
+    Object.entries(manifest.clips).map(([voice, byKey]) => [
+      voice,
+      Object.fromEntries(
+        Object.entries(byKey).filter(([key, file]) => {
+          if (!keys.has(key)) return true;
+          files.push(file);
+          return false;
+        }),
+      ),
+    ]),
+  );
+  return { manifest: { ...manifest, clips }, files };
+}
+
+/**
  * Đoạn cố định không có file trong giọng nằm sẵn trong app (CC-10): trong app không có giọng của máy, nên đoạn thiếu file sẽ
  * im lặng. Trả `lang|chữ` của từng đoạn thiếu; manifest rỗng (chưa chạy tools/tts) thì không kiểm.
  */

@@ -72,6 +72,11 @@ Chỉ gồm điều đã chốt trong kịch bản mục 12.1 và phần thân �
     SePay/Casso, trang duyệt tay), **xác minh giao dịch Google Play ở máy chủ của cửa hàng** để chống mua giả, quyền "đã bỏ
     quảng cáo" trả về cho app/web, **trang quản trị** (duyệt đơn, tra người dùng, xem doanh thu) (10.7).
 11. **Chơi khách** (Q-26): chỉ bắt đăng nhập khi mua trên web (hoặc đồng bộ nhiều máy).
+12. **Hàm mã đơn và VietQR dùng chung** (chốt 2026-12-01, khi làm task 1):
+    - `generateOrderCode(randomInt, prefix)` nhận hàm ngẫu nhiên làm tham số; máy chủ truyền `crypto.randomInt`. Lý do:
+      `packages/content` dùng chung với trình duyệt nên không gọi `node:crypto` bên trong.
+    - `buildVietQrPayload()` có `amount` không bắt buộc: thiếu thì dựng QR tĩnh (`01`=`11`), có thì QR động (`01`=`12`).
+      Đơn hàng vẫn luôn có số tiền; QR tĩnh dùng để đối chiếu với chuỗi mẫu công khai trong unit test.
 
 **Hệ quả bắt buộc (không phải quyết định mới):**
 
@@ -265,6 +270,27 @@ và lý do giữ lại để biết vì sao). Điểm nào gắn nhãn **Còn m�
   **Đề xuất:** theo ngày / tháng: số đơn và tổng tiền web (số thật nhận), số giao dịch Google Play và **doanh thu ước tính**
   (= số giao dịch × giá niêm yết × 85%, ghi rõ "ước tính, số chính xác xem Play Console"), số hoàn/huỷ; lọc theo khoảng ngày; tải
   CSV. Lý do: đủ để theo dõi MVP; Developer API không trả số tiền thực nhận của từng giao dịch một cách đơn giản.
+
+### Chốt sau review (2026-12-09)
+
+Review đúng sai + bảo mật lúc làm task 13 tìm ra các chỗ design chưa nói hoặc nói khác CC. Chủ sản phẩm chốt CP-1…CP-5
+theo đề xuất ngày 2026-12-09.
+
+- **CP-1 — Tiền thiếu về muộn cho đơn đã hết hạn, trong khi người mua đã có đơn mới.** Bảng design §3.5 cho đơn `expired` nhận
+  thiếu sang `underpaid`, nhưng mỗi tài khoản chỉ một đơn mở (CC-7) nên lệnh ghi bị chặn và webhook lỗi, tiền không được ghi.
+  **Đã chốt (2026-12-09, đã làm):** giao dịch vào danh sách "chưa khớp" chờ quản trị; quản trị gán vào đơn cũ thì báo `order_conflict` (duyệt
+  đơn mới hoặc cấp tay). 
+- **CP-2 — Mở khoá bằng một đơn thì đơn khác đang chờ (chưa có tiền) làm gì?** **Đã chốt (2026-12-09, đã làm):** tự huỷ, ghi chú "Đã mở khoá
+  bằng đơn khác", để người mua không chuyển tiền lần hai.
+- **CP-3 — CC-15 và design §3.6 lệch nhau** khi giao dịch Google Play mang `obfuscatedAccountId` của tài khoản khác (hoặc tài
+  khoản đã xoá): §3.6 trả 403, CC-15 muốn máy vẫn không quảng cáo và báo "đã gắn với tài khoản khác". **Đã chốt (2026-12-09, đã làm):** theo
+  CC-15 — không gắn vào người gọi, máy bỏ quảng cáo theo tài khoản cửa hàng, quản trị chuyển quyền được.
+- **CP-4 — Trang quản trị cùng tên miền với game** (mvp-accounts CC-20, CC-18 (a)): game web có script AdSense; nếu quản trị mở
+  game trên cùng trình duyệt, script bên thứ ba trên trang game gọi được `/api/admin/*` bằng cookie quản trị (cùng origin).
+  **Đã chốt (2026-12-09):** tên miền con riêng `admin.<tên-miền>` (cookie chỉ cho tên miền đó, máy chủ kiểm thêm `ADMIN_ORIGIN`); tạm thời
+  khuyên quản trị dùng hồ sơ trình duyệt riêng không mở game. Chưa làm — cần tên miền thật (mvp-accounts CC-21), DNS / Caddy; việc 14 trong `tasks.md`.
+- **CP-5 — Giới hạn xác minh Google Play.** Design §3.8 "30 lần/giờ/IP + người". **Đã chốt (2026-12-09, đã làm):** 30 / giờ / tài khoản và
+  60 / giờ / IP (nhiều máy trong nhà chung IP); khách chỉ có giới hạn theo IP.
 
 ## Thuật ngữ
 

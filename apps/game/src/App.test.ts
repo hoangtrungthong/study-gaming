@@ -806,6 +806,30 @@ describe('App — thời gian chơi, nhắc lưu, báo lưu', () => {
   });
 });
 
+describe('App — bỏ quảng cáo (mvp-purchases)', () => {
+  it('Cài đặt → Bỏ quảng cáo → quay lại Cài đặt; openAdFreeOffer; nút Back của Android quay lại', async () => {
+    await profile('cay');
+    const { openAdFreeOffer } = await import('./billing/offer');
+    const w = mountApp();
+    await w.get('[data-testid="open-settings"]').trigger('click');
+    await w.get('[data-testid="settings-open-buy"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="buy-back"]').exists()).toBe(true);
+    await w.get('[data-testid="buy-back"]').trigger('click');
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    openAdFreeOffer();
+    await flushPromises();
+    expect(w.find('[data-testid="buy-back"]').exists()).toBe(true);
+    // Mở lại khi đang ở màn mua: giữ màn quay về cũ
+    openAdFreeOffer();
+    await flushPromises();
+    expect(handleBack()).toBe(true);
+    await flushPromises();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    w.unmount();
+  });
+});
+
 describe('App — tài khoản', () => {
   afterEach(() => {
     Object.assign(account, { status: 'guest', userId: null, emailMasked: null, syncError: null, deletedElsewhere: [] });

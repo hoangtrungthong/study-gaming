@@ -1,4 +1,5 @@
 import type { Db } from '../db';
+import { copyEntitlementRow } from '../billing/entitlementDb';
 
 /** Lỗi đồng bộ gần nhất cho giao diện: cần đăng nhập lại, hoặc máy chủ có gói mới hơn bản game này. */
 export type SyncError = 'reauth' | 'newer';
@@ -68,6 +69,8 @@ export async function clearOutbox(db: Db): Promise<void> {
 export async function copyAccountTables(from: Db, to: Db): Promise<void> {
   const has = await from.get("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'account_state'");
   if (!has) return;
+  // Quyền bỏ quảng cáo trên máy (mvp-purchases) đi cùng bảng tài khoản
+  await copyEntitlementRow(from, to);
   // Không có gì khác thì không ghi: một lần ghi thừa làm lớp DB tưởng có thay đổi cần lưu cả file
   const theirs = await readAccount(from);
   if (JSON.stringify(theirs) !== JSON.stringify(await readAccount(to))) await writeAccount(to, theirs, new Date());
