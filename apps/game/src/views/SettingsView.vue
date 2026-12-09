@@ -10,6 +10,7 @@ import ParentGate from '../components/ParentGate.vue';
 import { ageAnswers } from '../progress/ageAnswer';
 import { deleteProfile, progress } from '../progress/store';
 import { account } from '../account/session';
+import { entitlement } from '../billing/entitlement';
 
 const syncLine = computed(() => {
   if (account.syncError === 'newer') return phrases.accountUpdateGame;
@@ -20,7 +21,7 @@ const syncLine = computed(() => {
 
 // `editProfile`: mở màn sửa hình / biệt danh; `intro`: xem lại cảnh mở đầu; `deleted`: hồ sơ đang chơi vừa bị xoá
 // (store đã chọn hồ sơ còn lại nếu chỉ còn một, App về màn chọn / tạo hồ sơ).
-const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: []; account: [] }>();
+const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: []; account: []; buy: [] }>();
 
 const profile = computed(() => progress.profiles.find((p) => p.id === progress.activeProfileId) ?? null);
 // Xoá hồ sơ (CC-19): cổng phụ huynh, rồi hỏi xác nhận hai lần.
@@ -211,6 +212,14 @@ function preview(lang: SpeechLang) {
         </select>
         <button type="button" @click="preview(lang)">🔊 Nghe thử</button>
       </div>
+    </fieldset>
+
+    <fieldset data-testid="settings-ad-free">
+      <legend>Bỏ quảng cáo</legend>
+      <p v-if="entitlement.noAds" data-testid="settings-ad-free-done">💛 {{ phrases.buyThanks }}</p>
+      <button v-else type="button" class="account-button" data-testid="settings-open-buy" @click="emit('buy')">
+        🚫 Bỏ quảng cáo
+      </button>
     </fieldset>
 
     <fieldset data-testid="settings-account">

@@ -113,3 +113,15 @@
   jsdom không có.
 - So nét: lấy mẫu lại 16 điểm (`resample`), kiểm điểm đầu, hướng và hình dạng trong một ngưỡng theo nhóm tuổi
   (`strokeMatch`). Kết quả sai trả lý do (`start` / `direction` / `shape`) để Tomo nhắc đúng chỗ.
+
+## Mua hàng (mvp-purchases)
+
+- VietQR tự dựng (`packages/content/src/vietqr.ts`, EMVCo + CRC-16/CCITT-FALSE, tự mã hoá UTF-8 vì bản build máy chủ không có
+  `TextEncoder` trong kiểu); SVG vẽ bằng `qrcode` (`toString(payload, { type: 'svg' })`, kiểu khai ở `billing/qrcode.d.ts`).
+- Webhook: xác thực trước khi đọc thân (`SepayDriver.authorize`, so sánh SHA-256 bằng `timingSafeEqual`), thân kiểm bằng zod, mỗi
+  khoản tiền một giao dịch DB. Không log thân / nội dung (`REDACT_PATHS` có `*.content`, `*.purchaseToken`).
+- Google Play: `@googleapis/androidpublisher` (gói một API, có kiểu) qua lớp `GooglePlayClient`; test thay bằng bản giả. Mốc
+  lần chạy Voided Purchases lấy từ `audit_logs.after.ranAt` (đồng hồ máy chủ, test đổi được).
+- `capacitor-plugin-cdv-purchase`: `obfuscator = 'disabled'` + `applicationUsername` = `purchaseAccountId` của máy chủ (HMAC
+  64 hex); `approved` → `POST /billing/google/verify` → `finish()` chỉ khi máy chủ trả thành công.
+- Vitest đặt hằng `define` thành biến toàn cục: test đổi `globalThis.__STORE_BUILD__` rồi `vi.resetModules()` để thử hai nhánh.

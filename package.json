@@ -21,7 +21,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "coverage:changed": "node scripts/coverage-changed.mjs",
-    "ads:check": "node scripts/check-no-ads.mjs"
+    "ads:check": "node scripts/check-no-ads.mjs",
+    "store:check": "node scripts/check-store-build.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

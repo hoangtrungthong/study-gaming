@@ -17,6 +17,7 @@
     "cli": "node dist/cli.js"
   },
   "dependencies": {
+    "@googleapis/androidpublisher": "^42.3.1",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",

@@ -16,6 +16,7 @@ describe('migrate', () => {
     expect(await tables(db)).toEqual([
       'account_state',
       'device_state',
+      'entitlement_state',
       'progress',
       'progress_corrupt',
       'schema_version',
@@ -36,7 +37,7 @@ describe('migrate', () => {
     await db.run('UPDATE schema_version SET version = 1');
     await db.run("INSERT INTO progress VALUES ('p1', '{}', 't')");
     await migrate(db);
-    expect(await schemaVersion(db)).toBe(2);
+    expect(await schemaVersion(db)).toBe(SCHEMA_VERSION);
     expect(await db.all('SELECT profile_id FROM progress')).toEqual([{ profile_id: 'p1' }]);
     await db.run("INSERT INTO account_state (id, updated_at) VALUES (1, 't')");
     await expect(db.run("INSERT INTO account_state (id, updated_at) VALUES (2, 't')")).rejects.toThrow(/CHECK/);

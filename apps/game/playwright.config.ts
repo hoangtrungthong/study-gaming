@@ -63,5 +63,23 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },
+    // Trang quản trị (spec mvp-purchases, e2e/purchases.spec.ts): chỉ khi có máy chủ (`E2E_API=1`). Proxy của apps/admin đặt
+    // Origin bằng origin của game (APP_ORIGIN của máy chủ), như bản thật cùng tên miền.
+    ...(process.env.E2E_API
+      ? [
+          {
+            command: 'npx vite build && npx vite preview --port 4175 --strictPort',
+            cwd: '../admin',
+            url: 'http://localhost:4175/admin/',
+            reuseExistingServer: !process.env.CI,
+            timeout: 180_000,
+            env: {
+              VITE_APP_ORIGIN: `http://localhost:${PORT}`,
+              VITE_GOOGLE_WEB_CLIENT_ID:
+                process.env.VITE_GOOGLE_WEB_CLIENT_ID ?? 'fake-client.apps.googleusercontent.com',
+            },
+          },
+        ]
+      : []),
   ],
 });

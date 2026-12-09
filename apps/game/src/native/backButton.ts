@@ -1,5 +1,6 @@
 /** Các màn của App.vue. */
-export type AppScreen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro' | 'account';
+export type AppScreen =
+  'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro' | 'account' | 'buy';
 
 export interface BackState {
   screen: AppScreen;

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   bigserial,
+  boolean,
   check,
   customType,
   index,
@@ -11,6 +12,7 @@ import {
   smallint,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
   varchar,
   text,
@@ -133,4 +135,135 @@ export const auditLogs = pgTable(
     createdAt: at('created_at').notNull().defaultNow(),
   },
   (t) => [index('audit_logs_created_idx').on(t.createdAt)],
+);
+
+// ---- Gói bỏ quảng cáo (mvp-purchases design §2) ----------------------------------------------------------------------
+// Tiền là số nguyên đồng VND. `user_id` không xoá dây chuyền: khi xoá tài khoản, hook `BillingDeletionHook` đặt về null để
+// giữ số liệu cho kế toán (mvp-accounts CC-16).
+
+/** Đơn chuyển khoản trên web. Mỗi tài khoản tối đa một đơn đang chờ (CC-7). */
+export const orders = pgTable(
+  'orders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    code: varchar('code', { length: 16 }).notNull(),
+    userId: uuid('user_id').references(() => users.id),
+    product: varchar('product', { length: 32 }).notNull().default('no_ads'),
+    listPrice: integer('list_price').notNull(),
+    amount: integer('amount').notNull(),
+    priceKind: varchar('price_kind', { length: 16 }).notNull(),
+    paidAmount: integer('paid_amount').notNull().default(0),
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    overpaid: boolean('overpaid').notNull().default(false),
+    expiresAt: at('expires_at').notNull(),
+    paidAt: at('paid_at'),
+    decidedBy: uuid('decided_by'),
+    decisionNote: text('decision_note'),
+    createdAt: at('created_at').notNull(),
+    updatedAt: at('updated_at').notNull(),
+  },
+  (t) => [
+    unique('orders_code_key').on(t.code),
+    uniqueIndex('orders_one_open_per_user')
+      .on(t.userId)
+      .where(sql`${t.status} in ('pending', 'underpaid')`),
+    index('orders_status_expires_idx').on(t.status, t.expiresAt),
+    index('orders_user_id_idx').on(t.userId),
+    check(
+      'orders_status_check',
+      sql`${t.status} in ('pending', 'underpaid', 'paid', 'expired', 'rejected', 'refunded', 'cancelled')`,
+    ),
+    check('orders_price_kind_check', sql`${t.priceKind} in ('standard', 'launch')`),
+    check('orders_amount_check', sql`${t.amount} > 0 and ${t.paidAmount} >= 0`),
+  ],
+);
+
+/** Tiền vào do dịch vụ đọc biến động số dư báo (CC-23): không có tên / số tài khoản người chuyển, số dư. */
+export const bankTransactions = pgTable(
+  'bank_transactions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    provider: varchar('provider', { length: 16 }).notNull(),
+    externalId: varchar('external_id', { length: 64 }).notNull(),
+    amount: integer('amount').notNull(),
+    content: varchar('content', { length: 140 }),
+    matchedCode: varchar('matched_code', { length: 16 }),
+    orderId: uuid('order_id').references(() => orders.id),
+    status: varchar('status', { length: 16 }).notNull(),
+    bankRef: varchar('bank_ref', { length: 64 }),
+    transactionAt: at('transaction_at').notNull(),
+    receivedAt: at('received_at').notNull(),
+    assignedBy: uuid('assigned_by'),
+  },
+  (t) => [
+    unique('bank_transactions_provider_external_key').on(t.provider, t.externalId),
+    index('bank_transactions_status_idx').on(t.status),
+    index('bank_transactions_order_id_idx').on(t.orderId),
+    check('bank_transactions_status_check', sql`${t.status} in ('applied', 'unmatched', 'extra', 'ignored')`),
+  ],
+);
+
+/** Nhật ký webhook tối thiểu (Yêu cầu 3.7): không lưu thân yêu cầu. Giữ 90 ngày. */
+export const webhookEvents = pgTable(
+  'webhook_events',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    provider: varchar('provider', { length: 16 }).notNull(),
+    receivedAt: at('received_at').notNull(),
+    authOk: boolean('auth_ok').notNull(),
+    externalId: varchar('external_id', { length: 64 }),
+    result: varchar('result', { length: 16 }).notNull(),
+    httpStatus: smallint('http_status').notNull(),
+  },
+  (t) => [index('webhook_events_received_idx').on(t.receivedAt)],
+);
+
+/** Giao dịch Google Play; khoá chống trùng là `purchase_token` (không dùng `orderId`). */
+export const storePurchases = pgTable(
+  'store_purchases',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    store: varchar('store', { length: 16 }).notNull().default('google_play'),
+    purchaseToken: text('purchase_token').notNull(),
+    productId: varchar('product_id', { length: 64 }).notNull(),
+    orderIdStore: varchar('order_id_store', { length: 64 }),
+    userId: uuid('user_id').references(() => users.id),
+    obfuscatedAccountId: varchar('obfuscated_account_id', { length: 64 }),
+    state: varchar('state', { length: 16 }).notNull(),
+    acknowledged: boolean('acknowledged').notNull().default(false),
+    purchaseTime: at('purchase_time'),
+    regionCode: varchar('region_code', { length: 4 }),
+    voidedAt: at('voided_at'),
+    voidedReason: smallint('voided_reason'),
+    createdAt: at('created_at').notNull(),
+  },
+  (t) => [
+    unique('store_purchases_purchase_token_key').on(t.purchaseToken),
+    index('store_purchases_user_id_idx').on(t.userId),
+    check('store_purchases_state_check', sql`${t.state} in ('purchased', 'pending', 'voided')`),
+  ],
+);
+
+/** Nguồn cấp quyền: `unique` trên đơn / giao dịch cửa hàng nên cấp quyền idempotent (Yêu cầu 1.4). */
+export const entitlementGrants = pgTable(
+  'entitlement_grants',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    entitlement: varchar('entitlement', { length: 32 }).notNull().default('no_ads'),
+    userId: uuid('user_id').references(() => users.id),
+    source: varchar('source', { length: 16 }).notNull(),
+    orderId: uuid('order_id').references(() => orders.id),
+    storePurchaseId: uuid('store_purchase_id').references(() => storePurchases.id),
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    grantedAt: at('granted_at').notNull(),
+    revokedAt: at('revoked_at'),
+    revokeReason: text('revoke_reason'),
+  },
+  (t) => [
+    unique('entitlement_grants_order_id_key').on(t.orderId),
+    unique('entitlement_grants_store_purchase_id_key').on(t.storePurchaseId),
+    index('entitlement_grants_user_idx').on(t.userId, t.entitlement, t.status),
+    check('entitlement_grants_source_check', sql`${t.source} in ('web_transfer', 'google_play', 'admin')`),
+    check('entitlement_grants_status_check', sql`${t.status} in ('active', 'revoked')`),
+  ],
 );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decks } from './decks';
-import { phrases } from './phrases';
+import { phrases, transferPhrases } from './phrases';
 import { TIERS, mazes, regions, sentenceDecks } from './regions';
 import {
   chunkSegment,
@@ -78,6 +78,8 @@ describe('câu đọc của bản đồ và cảnh mở đầu (mvp-progress)', 
     for (const s of introGreetings) expect(keys).toContain(speechKey(s));
     for (const s of Object.values(voiceSamples)) expect(keys).toContain(speechKey(s));
     expect(keys).toContain(`vi|${phrases.saveQuota}`);
+    // Lời của luồng chuyển khoản (tách khỏi `phrases` cho bản cửa hàng) vẫn được tạo sẵn âm thanh
+    for (const text of Object.values(transferPhrases)) expect(keys).toContain(`vi|${text}`);
     expect(new Set(keys).size).toBe(keys.length);
   });
 });

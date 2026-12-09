@@ -39,6 +39,23 @@ import { islandStates } from './progress/map';
 import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
 import AccountView from './views/AccountView.vue';
 import { account, accountRequest, initAccount, levelDone, openAccount, stopAccount } from './account/session';
+import BuyAdFree from './billing/BuyAdFree.vue';
+import { initEntitlement, stopEntitlement } from './billing/entitlement';
+import { buyGatePassed, buyRequest, openAdFreeOffer } from './billing/offer';
+
+// Màn "Bỏ quảng cáo" mở từ Cài đặt hoặc từ liên kết cạnh quảng cáo (`openAdFreeOffer`, mvp-purchases CC-16); xong thì quay lại
+let buyFrom: Screen = 'settings';
+watch(buyRequest, (request) => {
+  if (!request) return;
+  buyRequest.value = false;
+  if (screen.value !== 'buy') buyFrom = screen.value === 'game' ? 'island' : screen.value;
+  screen.value = 'buy';
+});
+
+function closeBuy() {
+  buyGatePassed.value = false;
+  screen.value = buyFrom;
+}
 
 // Màn Tài khoản mở từ bất kỳ đâu (`openAccount`, Yêu cầu 12.7); xong thì quay lại màn đã gọi.
 let accountFrom: Screen = 'home';
@@ -300,6 +317,8 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   intro: 'home',
   // Màn Tài khoản là của người lớn: không quảng cáo (như Cài đặt)
   account: 'parent',
+  // Màn mua: không quảng cáo
+  buy: 'parent',
 };
 watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
 
@@ -402,8 +421,9 @@ function onBack(): boolean {
     (screen.value === 'picker' && pickerBack.value) ||
     (screen.value === 'profileForm' && formCancelable.value) ||
     (screen.value === 'intro' && introFrom.value === 'settings') ||
-    // Màn Tài khoản luôn có nút quay lại (về màn đã mở nó)
-    screen.value === 'account';
+    // Màn Tài khoản, màn mua luôn có nút quay lại (về màn đã mở nó)
+    screen.value === 'account' ||
+    screen.value === 'buy';
   const next = backAction({
     screen: screen.value,
     dialogOpen: lock.value !== null || safariPrompt.value || screenDialog() !== null,
@@ -428,6 +448,7 @@ function onBack(): boolean {
       if (screen.value === 'picker') screen.value = 'home';
       else if (screen.value === 'profileForm') onFormCancel();
       else if (screen.value === 'account') closeAccount();
+      else if (screen.value === 'buy') closeBuy();
       else onIntroDone();
       break;
   }
@@ -498,8 +519,9 @@ async function closeSafariPrompt() {
 onMounted(() => {
   void loadManifest();
   if (progress.ready) void initAccount();
-  // Quảng cáo khởi tạo sau khi màn đầu đã hiện, không chặn việc chơi (tầng 1 tắt thì không làm gì).
-  void adService.init();
+  // Quảng cáo khởi tạo sau khi màn đầu đã hiện, không chặn việc chơi (tầng 1 tắt thì không làm gì). Nạp quyền đã mua trên máy
+  // trước (mvp-purchases), để người đã mua không thấy quảng cáo lóe lên.
+  void initEntitlement().then(() => adService.init());
 });
 onBeforeUnmount(() => {
   stopLifecycle.forEach((stop) => stop());
@@ -507,6 +529,7 @@ onBeforeUnmount(() => {
   stopLimit();
   stopPlayTime();
   stopAccount();
+  stopEntitlement();
 });
 </script>
 
@@ -570,10 +593,12 @@ onBeforeUnmount(() => {
       @exit="exitGame"
     />
     <AccountView v-else-if="screen === 'account'" @done="closeAccount" />
+    <BuyAdFree v-else-if="screen === 'buy'" @back="closeBuy" />
     <SettingsView
       v-else
       @back="screen = 'home'"
       @account="openAccount({ reason: 'settings' })"
+      @buy="openAdFreeOffer"
       @edit-profile="progress.activeProfileId && openForm(progress.activeProfileId, true)"
       @intro="openIntroFromSettings"
       @deleted="onProfileDeleted"

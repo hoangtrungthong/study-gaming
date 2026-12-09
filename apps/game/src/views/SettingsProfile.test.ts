@@ -160,3 +160,16 @@ describe('SettingsView — tài khoản', () => {
     expect(w.emitted('account')).toHaveLength(2);
   });
 });
+
+describe('SettingsView — bỏ quảng cáo (mvp-purchases CC-16)', () => {
+  it('chưa mua: nút "Bỏ quảng cáo" mở màn mua; đã có quyền: lời cảm ơn', async () => {
+    const { setStoreOwned, resetEntitlement } = await import('../billing/entitlement');
+    const w = mount(SettingsView);
+    await w.get('[data-testid="settings-open-buy"]').trigger('click');
+    expect(w.emitted('buy')).toHaveLength(1);
+    await setStoreOwned({ productId: 'no_ads', purchaseToken: 't' });
+    await flushPromises();
+    expect(w.get('[data-testid="settings-ad-free-done"]').text()).toContain(phrases.buyThanks);
+    resetEntitlement();
+  });
+});

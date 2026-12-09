@@ -36,7 +36,7 @@
 		file_server
 	}
 
-	# Trang quản trị (mvp-purchases); chưa có thì 404
+	# Trang quản trị (mvp-purchases CC-18, apps/admin build với base '/admin/'); quyền kiểm ở máy chủ (AdminGuard)
 	handle_path /admin/* {
 		root * /srv/admin
 		try_files {path} /index.html

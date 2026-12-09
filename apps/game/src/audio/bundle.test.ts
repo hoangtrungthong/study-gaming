@@ -11,7 +11,7 @@ import {
   type KanaStrokes,
   type SpeechSegment,
 } from '@study/content';
-import { missingBundledClips, pickBundledVoices } from './bundle';
+import { dropClips, missingBundledClips, pickBundledVoices } from './bundle';
 import type { AudioManifest } from './speaker';
 import gameManifest from '../../public/audio/manifest.json';
 // Cùng danh sách với `pnpm speech-list` (packages/content/scripts/export-speech-list.ts)
@@ -90,5 +90,15 @@ describe('missingBundledClips', () => {
     );
     // Manifest đang rỗng (chưa chạy tools/tts) thì danh sách thiếu rỗng; khi có âm thanh thật, thiếu file là đỏ.
     expect(missingBundledClips(real, segments, speechKey)).toEqual([]);
+  });
+});
+
+describe('dropClips (mvp-purchases CC-17)', () => {
+  it('bỏ các đoạn được chỉ định ở mọi giọng, trả file cần xoá', () => {
+    const { manifest: app, files } = dropClips(manifest, new Set(['en|cat']));
+    expect(app.clips['en-a']).toEqual({});
+    expect(app.clips['en-b']).toEqual({ 'en|dog': 'audio/en-b/2.m4a' });
+    expect(app.voices).toBe(manifest.voices);
+    expect(files).toEqual(['audio/en-a/1.m4a', 'audio/en-b/1.m4a']);
   });
 });

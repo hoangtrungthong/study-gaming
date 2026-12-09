@@ -5,7 +5,9 @@ import { defaultClientConditions, defaultServerConditions, defineConfig, type Pl
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 import { adsDefines } from './src/ads/buildFlags.ts';
-import { pickBundledVoices } from './src/audio/bundle.ts';
+import { dropClips, pickBundledVoices } from './src/audio/bundle.ts';
+// Nguồn TS thuần, không phụ thuộc: đọc thẳng để biết câu nào của luồng chuyển khoản phải bỏ khỏi bản app
+import { transferPhrases } from '../../packages/content/src/phrases.ts';
 
 // Máy chủ API cho `/api` khi chạy dev / preview (cùng origin như bản thật để cookie phiên chạy được, mvp-accounts CC-20).
 // Compose dev: http://server:3000; chạy trên máy / E2E: http://localhost:3000.
@@ -26,8 +28,12 @@ function bundleAudio(): Plugin {
     closeBundle() {
       const file = join(outDir, 'audio', 'manifest.json');
       if (!existsSync(file)) return;
-      const { manifest, dropped } = pickBundledVoices(JSON.parse(readFileSync(file, 'utf8')));
-      for (const id of dropped) rmSync(join(outDir, 'audio', id), { recursive: true, force: true });
+      const picked = pickBundledVoices(JSON.parse(readFileSync(file, 'utf8')));
+      for (const id of picked.dropped) rmSync(join(outDir, 'audio', id), { recursive: true, force: true });
+      // Bản app không mang âm thanh của luồng chuyển khoản (mvp-purchases CC-17, `pnpm store:check` kiểm cả manifest)
+      const transfer = new Set(Object.values(transferPhrases).map((text) => `vi|${text}`));
+      const { manifest, files } = dropClips(picked.manifest, transfer);
+      for (const path of files) rmSync(join(outDir, path), { force: true });
       writeFileSync(
         file,
         `${JSON.stringify(manifest, null, 2)}
@@ -51,7 +57,13 @@ export default defineConfig(({ mode }) => ({
   preview: { proxy: apiProxy },
   // Tầng 1 của quảng cáo (spec mvp-ads): hằng thay thẳng để Rollup bỏ hẳn mã quảng cáo khi tắt. Không đặt = tắt (CC-13).
   // `ADS_PROVIDER=fake` thiếu `ADS_E2E=1` thì build lỗi (src/ads/buildFlags.ts).
-  define: adsDefines(process.env),
+  // Bản build cửa hàng (mvp-purchases design §4.3, CC-17): app Android (mode `capacitor`) hoặc `STORE_BUILD=true`. Hằng thay
+  // thẳng để Rollup bỏ hẳn mã chuyển khoản khỏi bản cửa hàng và mã Google Play khỏi bản web (`pnpm store:check`).
+  define: {
+    ...adsDefines(process.env),
+    // Vitest đặt hằng thành biến toàn cục: unit test đổi `globalThis.__STORE_BUILD__` để thử cả hai nhánh.
+    __STORE_BUILD__: JSON.stringify(mode === 'capacitor' || process.env.STORE_BUILD === 'true'),
+  },
   plugins: [
     vue(),
     // Bản app không có service worker (design §2.1): mọi file đã nằm trong app; cập nhật qua Google Play (CC-12).

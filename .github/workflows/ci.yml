@@ -53,6 +53,9 @@ jobs:
       - run: pnpm build
       # Tầng 1 quảng cáo (mvp-ads CC-17): bản build mặc định không có mã quảng cáo nào
       - run: pnpm ads:check
+      # Bản cửa hàng (app Android, mvp-purchases CC-17): không có chữ / mã chuyển khoản, VietQR, mã đơn
+      - name: Bản cửa hàng không có mã chuyển khoản
+        run: pnpm --filter @study/game exec vite build --mode capacitor --outDir dist-store && pnpm store:check
 
   tts-tool:
     name: Công cụ tạo âm thanh (unittest)
@@ -87,7 +90,7 @@ jobs:
           retention-days: 7
 
   account-e2e:
-    name: E2E tài khoản (compose db + mailpit + server, Playwright)
+    name: E2E tài khoản + mua hàng (compose db + mailpit + server, Playwright)
     runs-on: ubuntu-latest
     needs: check
     steps:
@@ -104,6 +107,9 @@ jobs:
           cp .env.example .env
           sed -i "s/dev-owner-change-me/$(openssl rand -hex 16)/g; s/dev-app-change-me/$(openssl rand -hex 16)/g" .env
           sed -i "s/^OTP_PEPPER=.*/OTP_PEPPER=$(openssl rand -hex 32)/" .env
+          # Mua hàng (mvp-purchases, e2e/purchases.spec.ts): SePay bật với khoá thử ngẫu nhiên, quản trị thử
+          sed -i "s/^SEPAY_ENABLED=.*/SEPAY_ENABLED=true/; s/^SEPAY_API_KEY=.*/SEPAY_API_KEY=$(openssl rand -hex 16)/" .env
+          sed -i "s/^ADMIN_EMAILS=.*/ADMIN_EMAILS=boss@example.com/" .env
       - name: Dựng db + mailpit + server
         run: |
           APP_ORIGIN=http://localhost:4173 docker compose up -d --build db mailpit server
@@ -111,7 +117,9 @@ jobs:
           docker compose logs server
           exit 1
       - run: pnpm --filter @study/content build
-      - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts
+      # Lệnh `admin:grant` của E2E mua hàng chạy từ máy (apps/server/dist)
+      - run: pnpm --filter @study/server build
+      - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts e2e/purchases.spec.ts
         env:
           E2E_API: '1'
       - if: failure()

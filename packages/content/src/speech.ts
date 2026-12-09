@@ -1,4 +1,4 @@
-import { phrases } from './phrases.js';
+import { phrases, transferPhrases } from './phrases.js';
 import { tierNameVi } from './regions.js';
 import type {
   Deck,
@@ -156,6 +156,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const text of Object.values(phrases)) {
     if (text !== phrases.hanVietPrefix) add(viSegment(text));
   }
+  Object.values(transferPhrases).forEach((text) => add(viSegment(text)));
   introGreetings.forEach(add);
   Object.values(voiceSamples).forEach(add);
   Object.values(gameNamesVi).forEach((name) => add(viSegment(name)));

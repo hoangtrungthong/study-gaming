@@ -70,7 +70,9 @@ Thiếu biến bắt buộc của phần nào thì phần đó tắt (vd chưa c
 ### 3.2 Giá và mã đơn
 
 - `PricingService.webPrice(now)` → `{ amount, listPrice, kind, launchUntil }`. So sánh theo giờ Việt Nam, biên là `[FROM, UNTIL)`.
-- `generateOrderCode()`: `ORDER_CODE_PREFIX` + 6 ký tự Crockford Base32 từ `crypto.randomInt`; thử lại khi trùng `unique`.
+- `generateOrderCode(randomInt, prefix)` (packages/content, `orderCode.ts`): `prefix` (`ORDER_CODE_PREFIX`) + 6 ký tự Crockford
+  Base32 lấy từ hàm ngẫu nhiên truyền vào — máy chủ truyền `crypto.randomInt` (gói dùng chung với trình duyệt nên không gọi
+  `node:crypto` bên trong; chốt 2026-12-01); máy chủ thử lại khi trùng `unique`.
 - `parseOrderCodes(text)` (packages/content, dùng chung): bỏ dấu, viết hoa, bỏ ký tự không phải chữ/số, tìm mọi chuỗi
   `PREFIX[0-9A-HJKMNP-TV-Z]{6}`; đổi `O→0`, `I/L→1` trong phần đuôi như Crockford.
 
@@ -92,8 +94,8 @@ expireDue(): cron 10 phút, update … set status='expired' where status='pendin
 
 ### 3.4 VietQR (`packages/content/src/vietqr.ts`, CC-4)
 
-`buildVietQrPayload({ bin, accountNo, amount, content }) → string` theo EMVCo MPM + NAPAS: `00`=`01`, `01`=`12` (QR động, có
-số tiền), `38` = { `00`=`A000000727`, `01` = { `00`=BIN, `01`=số tài khoản }, `02`=`QRIBFTTA` }, `53`=`704`, `54`=số tiền,
+`buildVietQrPayload({ bin, accountNo, amount?, content? }) → string` theo EMVCo MPM + NAPAS: `00`=`01`, `01`=`12` (QR động, có
+số tiền) hoặc `11` khi không truyền `amount` (QR tĩnh, không có thẻ `54`; chốt 2026-12-01 — đơn hàng luôn truyền số tiền), `38` = { `00`=`A000000727`, `01` = { `00`=BIN, `01`=số tài khoản }, `02`=`QRIBFTTA` }, `53`=`704`, `54`=số tiền,
 `58`=`VN`, `62` = { `08`=nội dung }, `63`=CRC16-CCITT (0xFFFF, đa thức 0x1021) tính trên toàn chuỗi kèm `6304`. Hàm thuần,
 kiểm độ dài từng trường (nội dung ≤ 25 ký tự không dấu). Test: so với chuỗi mẫu đã quét thử bằng app ngân hàng (ghi trong test).
 

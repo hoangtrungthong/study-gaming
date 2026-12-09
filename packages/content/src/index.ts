@@ -16,3 +16,5 @@ export * from './progress/merge.js';
 export * from './progress/migrate.js';
 export * from './progress/unlock.js';
 export * from './progress/mission.js';
+export * from './orderCode.js';
+export * from './vietqr.js';

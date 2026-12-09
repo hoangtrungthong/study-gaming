@@ -92,7 +92,8 @@ Một hàm thuần `decide()` (`apps/game/src/ads/rules.ts`) quyết định, m�
 | Cài đặt, cổng phụ huynh | Không có |
 
 Không bao giờ hiện khi đang chơi màn, đang gõ, đang nghe Tomo đọc, đang mất mạng, hay khi đã mua gói bỏ quảng cáo
-(`billing/entitlement.ts`, của `mvp-purchases`). Người đã mua thấy "Nhận ngay" thay cho "Xem quảng cáo", cùng trần mỗi ngày.
+(`billing/entitlement.ts`, của `mvp-purchases`: quyền lưu trong SQLite, nạp trước khi khởi tạo quảng cáo; liên kết "Bỏ quảng cáo"
+cạnh quảng cáo gọi `openAdFreeOffer()` của `billing/offer.ts`). Người đã mua thấy "Nhận ngay" thay cho "Xem quảng cáo", cùng trần mỗi ngày.
 
 Phần thưởng: hồi 1 chậu hoa trong Mưa Chữ khi hết chậu hoa (mỗi trận 1 lần, hết giờ thì không mời); +3 Đèn Pin vào kho của
 hồ sơ (tối đa 3 lần/ngày), mời ở màn tổng kết khi kho còn ≤ 1, sau khi đọc xong kết quả (CK-1). Tạo hồ sơ chọn Cây phải qua

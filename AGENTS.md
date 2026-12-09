@@ -41,25 +41,26 @@ Bản đồ code: [docs/ai/00-overview.md](docs/ai/00-overview.md).
 Chạy ở gốc repo, Node 22 + pnpm 11. Trên máy này Node mặc định là 16, phải dùng:
 `export PATH="/c/Users/thonght/AppData/Local/nvm/v22.22.2:$PATH"`.
 
-| Việc             | Lệnh                                                                                                                                                                           |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cài              | `pnpm install`                                                                                                                                                                 |
-| Chạy thử         | `pnpm dev` (http://localhost:5173)                                                                                                                                             |
-| Lint / format    | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                                                                                                         |
-| Kiểm kiểu        | `pnpm typecheck`                                                                                                                                                               |
-| Unit test        | `pnpm test` (không cần Docker) · độ phủ: `pnpm -r test:coverage` (cần `db`, xem dưới)                                                                                          |
-| Test API máy chủ | `pnpm test:api` (cần PostgreSQL: `docker compose up -d db`)                                                                                                                    |
-| Build            | `pnpm build`                                                                                                                                                                   |
-| Kiểm bản tắt QC  | `pnpm ads:check` (sau `pnpm build`: bản mặc định không có mã quảng cáo, `docs/ads.md`)                                                                                         |
-| E2E              | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)                                                                                             |
-| E2E tài khoản    | `E2E_API=1 pnpm --filter @study/game exec playwright test e2e/account.spec.ts` (cần compose)                                                                                   |
-| Máy chủ dev      | `docker compose up -d db mailpit server` (http://localhost:3000/api/health, thư ở :8025)                                                                                       |
-| CSDL, quản trị   | `pnpm --filter @study/server db:migrate` · `pnpm --filter @study/server cli admin:grant <email>`                                                                               |
-| Công cụ âm thanh | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest`                                                                                      |
-| Dữ liệu nét kana | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)                                                                                         |
-| App Android      | `pnpm --filter @study/game build:app` (mode `capacitor` + `cap sync android`) · `app:android` · `app:icons` · `app:size <file.aab>` — [docs/mobile-app.md](docs/mobile-app.md) |
-| Nguồn mở         | `pnpm content-sources fetch` (tải vào `tools/content-sources/.cache/`) · `tag-levels`                                                                                          |
-| Đối chiếu        | `pnpm content-check` → `docs/content-review/<ngày>.md` (docs/content-authoring.md mục 10)                                                                                      |
+| Việc              | Lệnh                                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cài               | `pnpm install`                                                                                                                                                                 |
+| Chạy thử          | `pnpm dev` (http://localhost:5173)                                                                                                                                             |
+| Lint / format     | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                                                                                                         |
+| Kiểm kiểu         | `pnpm typecheck`                                                                                                                                                               |
+| Unit test         | `pnpm test` (không cần Docker) · độ phủ: `pnpm -r test:coverage` (cần `db`, xem dưới)                                                                                          |
+| Test API máy chủ  | `pnpm test:api` (cần PostgreSQL: `docker compose up -d db`)                                                                                                                    |
+| Build             | `pnpm build`                                                                                                                                                                   |
+| Kiểm bản tắt QC   | `pnpm ads:check` (sau `pnpm build`: bản mặc định không có mã quảng cáo, `docs/ads.md`)                                                                                         |
+| Kiểm bản cửa hàng | `pnpm --filter @study/game exec vite build --mode capacitor --outDir dist-store && pnpm store:check` (không có mã chuyển khoản, CC-17)                                         |
+| E2E               | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)                                                                                             |
+| E2E tài khoản     | `E2E_API=1 pnpm --filter @study/game exec playwright test e2e/account.spec.ts` (cần compose)                                                                                   |
+| Máy chủ dev       | `docker compose up -d db mailpit server` (http://localhost:3000/api/health, thư ở :8025)                                                                                       |
+| CSDL, quản trị    | `pnpm --filter @study/server db:migrate` · `pnpm --filter @study/server cli admin:grant <email>`                                                                               |
+| Công cụ âm thanh  | `pnpm speech-list`, rồi `cd tools/tts && python generate.py` · test: `python -m unittest`                                                                                      |
+| Dữ liệu nét kana  | `pnpm kana-strokes` (sinh `data/kana-strokes.json` từ SVG KanjiVG ở `vendor/kanjivg/`)                                                                                         |
+| App Android       | `pnpm --filter @study/game build:app` (mode `capacitor` + `cap sync android`) · `app:android` · `app:icons` · `app:size <file.aab>` — [docs/mobile-app.md](docs/mobile-app.md) |
+| Nguồn mở          | `pnpm content-sources fetch` (tải vào `tools/content-sources/.cache/`) · `tag-levels`                                                                                          |
+| Đối chiếu         | `pnpm content-check` → `docs/content-review/<ngày>.md` (docs/content-authoring.md mục 10)                                                                                      |
 
 Không có lệnh nào khác được cấu hình. Đừng tự chạy lệnh dự án không khai báo.
 
