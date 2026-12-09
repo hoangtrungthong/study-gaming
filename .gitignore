@@ -36,3 +36,6 @@ google-services.json
 apps/game/android/app/build/
 apps/game/android/.gradle/
 apps/game/android/build/
+# Asset pack âm thanh: file chép vào lúc build:app (scripts/split-audio-pack.mjs), không commit
+apps/game/android/audio_bundled/src/main/assets/
+apps/game/android/audio_bundled/build/

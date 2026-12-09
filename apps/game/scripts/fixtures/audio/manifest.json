@@ -1,0 +1,14 @@
+{
+  "voices": [
+    { "id": "vi-vieneu-1", "lang": "vi", "engine": "vieneu", "label": "Bộ âm thanh giả (CI)" },
+    { "id": "en-kokoro-emma", "lang": "en", "engine": "kokoro", "label": "Bộ âm thanh giả (CI)", "accent": "uk" },
+    { "id": "ja-voicevox-3", "lang": "ja", "engine": "voicevox", "label": "Bộ âm thanh giả (CI)" }
+  ],
+  "clips": {
+    "vi-vieneu-1": {
+      "vi|Chào bạn, mình là Tomo. Chọn một hòn đảo để bắt đầu nhé!": "audio/vi-vieneu-1/fixture-vi-welcome.m4a"
+    },
+    "en-kokoro-emma": { "en|apple": "audio/en-kokoro-emma/fixture-en-apple.m4a" },
+    "ja-voicevox-3": { "ja|ねこ": "audio/ja-voicevox-3/fixture-ja-neko.m4a" }
+  }
+}

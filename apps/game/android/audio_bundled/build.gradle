@@ -1,0 +1,18 @@
+// Asset pack chứa âm thanh của mọi giọng đóng gói (spec play-asset-delivery, PAD-Q1, PAD-Q2). Giao `install-time`: Google Play
+// cài cùng app nên có tiếng ngay lần mở đầu, kể cả khi không có mạng. File do `scripts/split-audio-pack.mjs` chép vào
+// src/main/assets/public/audio/ lúc `build:app` (thư mục đó không commit). Đổi tên / kiểu giao thì sửa cả
+// `scripts/asset-packs.mjs` (test asset-packs.test.ts canh hai nơi khớp nhau).
+plugins {
+    id 'com.android.asset-pack'
+}
+
+// Plugin asset pack lỗi khi src/main/assets/ chưa có (clone mới, chưa chạy build:app): tạo thư mục rỗng lúc cấu hình,
+// không commit file giữ chỗ (file đó sẽ lọt vào pack).
+file('src/main/assets').mkdirs()
+
+assetPack {
+    packName = "audio_bundled"
+    dynamicDelivery {
+        deliveryType = "install-time"
+    }
+}

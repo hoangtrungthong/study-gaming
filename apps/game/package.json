@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "build:app": "vue-tsc --noEmit && vite build --mode capacitor && cap sync android",
+    "build:app": "vue-tsc --noEmit && vite build --mode capacitor && node scripts/split-audio-pack.mjs && cap sync android",
     "app:android": "cap open android",
     "app:icons": "capacitor-assets generate --android --assetPath resources",
     "app:size": "node scripts/check-app-size.mjs",
