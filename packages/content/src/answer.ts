@@ -88,3 +88,8 @@ export function romajiPreview(input: string): string {
 export function isKanaOnly(text: string): boolean {
   return isKana(text.replace(/\s+/g, ''));
 }
+
+/** Romaji Hepburn của chữ かな/カナ, viết thường (để đặt slug id từ tiếng Nhật: `ja-mizu`). */
+export function kanaToRomaji(kana: string): string {
+  return toRomaji(kana).toLowerCase();
+}

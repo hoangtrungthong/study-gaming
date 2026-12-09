@@ -1,17 +1,11 @@
-import enRegions from '../data/regions/en.json' with { type: 'json' };
-import jaRegions from '../data/regions/ja.json' with { type: 'json' };
-import itRegions from '../data/regions/it.json' with { type: 'json' };
+import enA1 from '../data/regions/en/A1.json' with { type: 'json' };
+import jaN5 from '../data/regions/ja/N5.json' with { type: 'json' };
+import itKids from '../data/regions/it/kids.json' with { type: 'json' };
 import enSentences from '../data/sentences/en.json' with { type: 'json' };
 import jaSentences from '../data/sentences/ja.json' with { type: 'json' };
 import mazeData from '../data/mazes.json' with { type: 'json' };
 import { decks } from './decks';
-import type { GameKind, LearnItem, Level, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types';
-
-export const regions: Record<Subject, Region[]> = {
-  en: (enRegions as { regions: Region[] }).regions,
-  ja: (jaRegions as { regions: Region[] }).regions,
-  it: (itRegions as { regions: Region[] }).regions,
-};
+import type { Deck, GameKind, LearnItem, Level, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types';
 
 /** IT chưa có câu cho Xếp Câu ở vùng 1–2. */
 export const sentenceDecks: Partial<Record<Subject, SentenceDeck>> = {
@@ -69,6 +63,50 @@ export function regionsOf(subject: Subject, tier: string, list: Region[] = regio
   return list.filter((r) => regionTier(r) === tier && (r.status ?? 'reviewed') === 'reviewed');
 }
 
+/** File vùng của một tầng: `data/regions/<môn>/<tầng>.json`. */
+export interface TierFile {
+  regions: Region[];
+}
+
+/**
+ * Vùng theo tầng (CS-Q18: vẫn import tĩnh ở đợt 2; tách chunk theo tầng khi có tầng thứ hai). Thêm tầng thì thêm file
+ * `regions/<môn>/<tầng>.json` và khai báo ở đây cùng `TIERS`.
+ */
+export const TIER_FILES: Record<Subject, Record<string, TierFile>> = {
+  en: { A1: enA1 as TierFile },
+  ja: { N5: jaN5 as TierFile },
+  it: { kids: itKids as TierFile },
+};
+
+/** Gộp vùng các tầng của một đảo theo thứ tự `tiers`; tầng chưa có file thì bỏ qua, file không thuộc `tiers` bị bỏ. */
+export function mergeTiers(tiers: readonly string[], files: Record<string, TierFile>): Region[] {
+  return tiers.flatMap((tier) => files[tier]?.regions ?? []);
+}
+
+export const regions: Record<Subject, Region[]> = {
+  en: mergeTiers(TIERS.en, TIER_FILES.en),
+  ja: mergeTiers(TIERS.ja, TIER_FILES.ja),
+  it: mergeTiers(TIERS.it, TIER_FILES.it),
+};
+
+/** Vùng người chơi thấy của cả đảo (mọi tầng): bỏ vùng `draft` chưa duyệt (CS-11). */
+export function playableRegions(subject: Subject, list: Region[] = regions[subject]): Region[] {
+  return list.filter((r) => (r.status ?? 'reviewed') === 'reviewed');
+}
+
+/**
+ * Bộ từ người chơi được thấy: bỏ thẻ chỉ có ở vùng `draft` (chưa duyệt, CS-11), để các chỗ dùng cả bộ từ (chữ ví dụ của
+ * Vẽ Kana, đáp án nhiễu của Nghe Chọn, màn không có từ) không đọc thẻ chưa duyệt. Thẻ chưa vào vùng nào vẫn giữ (CK-10).
+ */
+export function playableDeck(subject: Subject, deck: Deck = decks[subject], list: Region[] = regions[subject]): Deck {
+  const ids = (rs: Region[]) =>
+    new Set(rs.flatMap((r) => r.levels.flatMap((l) => [...(l.items ?? []), ...(l.newWords ?? [])])));
+  const shown = ids(playableRegions(subject, list));
+  const draft = ids(list.filter((r) => r.status === 'draft'));
+  const items = deck.items.filter((i) => shown.has(i.id) || !draft.has(i.id));
+  return items.length === deck.items.length ? deck : { ...deck, items };
+}
+
 export const mazes: MazeLevel[] = (mazeData as { mazes: MazeLevel[] }).mazes;
 
 /** Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà chỉ IT, Xếp Câu không có ở IT). */
@@ -79,14 +117,29 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   return true;
 }
 
-export function findLevel(levelId: string): { region: Region; level: Level } | undefined {
-  for (const list of Object.values(regions)) {
+export function findLevel(
+  levelId: string,
+  all: Record<Subject, Region[]> = regions,
+): { region: Region; level: Level } | undefined {
+  for (const list of Object.values(all)) {
     for (const region of list) {
       const level = region.levels.find((l) => l.id === levelId);
       if (level) return { region, level };
     }
   }
   return undefined;
+}
+
+/**
+ * Màn người chơi được mở: như `findLevel` nhưng bỏ màn thuộc vùng `draft` (chưa duyệt, CS-11), để mã màn cũ / lối tắt
+ * không mở được màn chưa duyệt.
+ */
+export function findPlayableLevel(
+  levelId: string,
+  all: Record<Subject, Region[]> = regions,
+): { region: Region; level: Level } | undefined {
+  const found = findLevel(levelId, all);
+  return found && (found.region.status ?? 'reviewed') === 'reviewed' ? found : undefined;
 }
 
 /** Trò chơi dựa trên bộ từ vựng. */
@@ -128,7 +181,7 @@ function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
 }
 
 /** Toàn bộ nội dung một trò của đảo (lối vào tạm khi chưa có bản đồ vùng): gộp mọi màn cùng trò, không trùng. */
-export function islandContent(subject: Subject, game: GameKind, list: Region[] = regions[subject]): Level {
+export function islandContent(subject: Subject, game: GameKind, list: Region[] = playableRegions(subject)): Level {
   const levels = list.flatMap((r) => r.levels).filter((l) => l.game === game);
   const all = mergeLevels(`${subject}-${game}${ISLAND_LEVEL_SUFFIX}`, game, levels);
   // Trò dùng từ vựng mà đảo chưa có màn nào: dùng cả bộ từ của đảo.
@@ -148,7 +201,7 @@ export function freePlayContent(
   subject: Subject,
   game: GameKind,
   openLevelIds: Iterable<string>,
-  list: Region[] = regions[subject],
+  list: Region[] = playableRegions(subject),
 ): Level | null {
   const id = `${subject}-${game}${FREE_PLAY_SUFFIX}`;
   const island = list.flatMap((r) => r.levels);
@@ -163,6 +216,6 @@ export function freePlayContent(
 }
 
 /** Mọi mê cung của đảo theo thứ tự màn: lối vào tạm chơi lần lượt từng mê cung (CC-25). */
-export function islandMazes(subject: Subject, list: Region[] = regions[subject]): string[] {
+export function islandMazes(subject: Subject, list: Region[] = playableRegions(subject)): string[] {
   return list.flatMap((r) => r.levels).flatMap((l) => (l.maze ? [l.maze] : []));
 }

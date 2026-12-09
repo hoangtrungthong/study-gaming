@@ -1,4 +1,12 @@
-import type { Deck, LearnItem, Region, Sentence, SentenceDeck, Subject } from '@study/content';
+import {
+  englishItemsInText,
+  type Deck,
+  type LearnItem,
+  type Region,
+  type Sentence,
+  type SentenceDeck,
+  type Subject,
+} from '@study/content';
 import { cefrOf, dictionaryForms, jlptOf } from './levels';
 import type { LockEntry } from './lock';
 import { emojiKey } from './parse/emoji';
@@ -81,18 +89,7 @@ export function itemsInSentence(subject: Subject, sentence: Sentence, items: Lea
       return needles.some((n) => (isKana(n) ? n.length >= 2 : true) && text.includes(n));
     });
   }
-  const tokens = sentence.chunks
-    .join(' ')
-    .toLowerCase()
-    .split(/[^a-z0-9'-]+/)
-    .filter(Boolean);
-  const joined = ` ${tokens.join(' ')} `;
-  return items.filter((item) => {
-    const term = item.term.toLowerCase();
-    if (term.includes(' ')) return joined.includes(` ${term} `);
-    const plurals = [term, `${term}s`, `${term}es`, term.replace(/y$/, 'ies')];
-    return tokens.some((t) => plurals.includes(t));
-  });
+  return englishItemsInText(sentence.chunks.join(' '), items);
 }
 
 /** Chạy mọi phần đối chiếu (Yêu cầu 3.2, CS-4, CS-7). Không sửa dữ liệu, chỉ đánh dấu để người duyệt. */

@@ -380,6 +380,438 @@
       "meaningVi": "sư tử",
       "example": "ライオンは つよいです。",
       "exampleVi": "Sư tử rất khỏe."
+    },
+    {
+      "id": "ja-ani",
+      "term": "あに",
+      "emoji": "🧑",
+      "meaningVi": "anh trai của mình",
+      "jlpt": "N5",
+      "example": "あには せが たかいです。",
+      "exampleVi": "Anh trai tôi cao.",
+      "explainVi": "Khi kể về anh trai nhà mình thì dùng từ này. Gọi anh trai người khác thì dùng từ Ô-ni-i-san."
+    },
+    {
+      "id": "ja-ane",
+      "term": "あね",
+      "emoji": "👩‍🦰",
+      "meaningVi": "chị gái của mình",
+      "jlpt": "N5",
+      "example": "あねは やさしいです。",
+      "exampleVi": "Chị gái tôi hiền.",
+      "explainVi": "Khi kể về chị gái nhà mình thì dùng từ này. Gọi chị gái người khác thì dùng từ Ô-nê-san."
+    },
+    {
+      "id": "ja-imouto",
+      "term": "いもうと",
+      "emoji": "👧",
+      "meaningVi": "em gái",
+      "jlpt": "N5",
+      "example": "いもうとと あそびます。",
+      "exampleVi": "Tôi chơi với em gái.",
+      "explainVi": "Em gái là em nhỏ tuổi hơn mình."
+    },
+    {
+      "id": "ja-okaasan",
+      "term": "お母さん",
+      "reading": "おかあさん",
+      "hanViet": "MẪU",
+      "emoji": "👩",
+      "meaningVi": "mẹ",
+      "jlpt": "N5",
+      "example": "ただいま、お母さん。",
+      "exampleVi": "Mẹ ơi con về rồi đây.",
+      "exampleSource": {
+        "tatoebaId": 203661,
+        "author": "arnab",
+        "license": "CC BY 2.0 FR",
+        "viFrom": "tatoeba"
+      },
+      "explainVi": "Chữ này đọc Hán Việt là Mẫu, như trong mẫu thân, nghĩa là mẹ."
+    },
+    {
+      "id": "ja-ojiisan",
+      "term": "おじいさん",
+      "emoji": "👴",
+      "meaningVi": "ông",
+      "jlpt": "N5",
+      "example": "おじいさんは げんきです。",
+      "exampleVi": "Ông khoẻ mạnh.",
+      "explainVi": "Từ này là ông. Nhớ kéo dài âm thứ hai, nếu đọc ngắn thì thành chú, bác."
+    },
+    {
+      "id": "ja-ojisan",
+      "term": "おじさん",
+      "emoji": "🧔",
+      "meaningVi": "chú, bác",
+      "jlpt": "N5",
+      "example": "おじさんの いえは おおきいです。",
+      "exampleVi": "Nhà của chú tôi to.",
+      "explainVi": "Từ này là chú hoặc bác. Âm thứ hai đọc ngắn, kéo dài ra thì thành ông."
+    },
+    {
+      "id": "ja-otousan",
+      "term": "お父さん",
+      "reading": "おとうさん",
+      "hanViet": "PHỤ",
+      "emoji": "👨",
+      "meaningVi": "bố",
+      "jlpt": "N5",
+      "example": "お父さん、何してるの？",
+      "exampleVi": "Bố ơi, bố đang làm gì thế?",
+      "exampleSource": {
+        "tatoebaId": 3703897,
+        "author": "tommy_san",
+        "license": "CC BY 2.0 FR",
+        "viFrom": "tatoeba"
+      },
+      "explainVi": "Chữ này đọc Hán Việt là Phụ, như trong phụ huynh, nghĩa là bố."
+    },
+    {
+      "id": "ja-otouto",
+      "term": "おとうと",
+      "emoji": "👦",
+      "meaningVi": "em trai",
+      "jlpt": "N5",
+      "example": "おとうとは 五さいです。",
+      "exampleVi": "Em trai tôi năm tuổi.",
+      "explainVi": "Em trai là em nhỏ tuổi hơn mình."
+    },
+    {
+      "id": "ja-otoko",
+      "term": "男",
+      "reading": "おとこ",
+      "hanViet": "NAM",
+      "emoji": "🚹",
+      "meaningVi": "nam, con trai, đàn ông",
+      "jlpt": "N5",
+      "example": "男の 人が います。",
+      "exampleVi": "Có một người đàn ông.",
+      "explainVi": "Chữ này đọc Hán Việt là Nam, như trong nam sinh. Chữ có ruộng ở trên và sức ở dưới."
+    },
+    {
+      "id": "ja-otokonoko",
+      "term": "男の子",
+      "reading": "おとこのこ",
+      "hanViet": "NAM TỬ",
+      "emoji": "🙋‍♂️",
+      "meaningVi": "bé trai",
+      "jlpt": "N5",
+      "example": "男の子が はしって います。",
+      "exampleVi": "Bé trai đang chạy.",
+      "explainVi": "Ghép chữ Nam và chữ Tử, nghĩa là đứa bé. Ta được bé trai."
+    },
+    {
+      "id": "ja-oniisan",
+      "term": "おにいさん",
+      "emoji": "👱",
+      "meaningVi": "anh trai",
+      "jlpt": "N5",
+      "example": "おにいさんは がくせいです。",
+      "exampleVi": "Anh trai là sinh viên.",
+      "explainVi": "Gọi anh trai, hoặc nói về anh trai của bạn, thì dùng từ này cho lịch sự."
+    },
+    {
+      "id": "ja-oneesan",
+      "term": "おねえさん",
+      "emoji": "👱‍♀️",
+      "meaningVi": "chị gái",
+      "jlpt": "N5",
+      "example": "おねえさんと うたいます。",
+      "exampleVi": "Tôi hát với chị gái.",
+      "explainVi": "Gọi chị gái, hoặc nói về chị gái của bạn, thì dùng từ này cho lịch sự."
+    },
+    {
+      "id": "ja-obaasan",
+      "term": "おばあさん",
+      "emoji": "👵",
+      "meaningVi": "bà",
+      "jlpt": "N5",
+      "example": "おばあさんと おちゃを のみます。",
+      "exampleVi": "Tôi uống trà với bà.",
+      "explainVi": "Từ này là bà. Nhớ kéo dài âm ba, nếu đọc ngắn thì thành cô, dì."
+    },
+    {
+      "id": "ja-obasan",
+      "term": "おばさん",
+      "emoji": "👩‍🦱",
+      "meaningVi": "cô, dì",
+      "jlpt": "N5",
+      "example": "おばさんは りょうりが じょうずです。",
+      "exampleVi": "Cô tôi nấu ăn giỏi.",
+      "explainVi": "Từ này là cô hoặc dì. Âm ba đọc ngắn, kéo dài ra thì thành bà."
+    },
+    {
+      "id": "ja-onna",
+      "term": "女",
+      "reading": "おんな",
+      "hanViet": "NỮ",
+      "emoji": "🚺",
+      "meaningVi": "nữ, con gái, phụ nữ",
+      "jlpt": "N5",
+      "example": "女の 人は せんせいです。",
+      "exampleVi": "Người phụ nữ là cô giáo.",
+      "explainVi": "Chữ này đọc Hán Việt là Nữ, như trong nữ sinh."
+    },
+    {
+      "id": "ja-onnanoko",
+      "term": "女の子",
+      "reading": "おんなのこ",
+      "hanViet": "NỮ TỬ",
+      "emoji": "🙋‍♀️",
+      "meaningVi": "bé gái",
+      "jlpt": "N5",
+      "example": "女の子が わらって います。",
+      "exampleVi": "Bé gái đang cười.",
+      "explainVi": "Ghép chữ Nữ và chữ Tử, nghĩa là đứa bé. Ta được bé gái."
+    },
+    {
+      "id": "ja-kazoku",
+      "term": "かぞく",
+      "emoji": "👪",
+      "meaningVi": "gia đình",
+      "jlpt": "N5",
+      "example": "かぞくは 四人です。",
+      "exampleVi": "Gia đình tôi có bốn người.",
+      "explainVi": "Gia đình gồm bố, mẹ, anh chị em và mình."
+    },
+    {
+      "id": "ja-kodomo",
+      "term": "こども",
+      "emoji": "🧒",
+      "meaningVi": "trẻ em, con",
+      "jlpt": "N5",
+      "example": "こどもが あそんで います。",
+      "exampleVi": "Bọn trẻ đang chơi.",
+      "explainVi": "Từ này là trẻ em. Bố mẹ cũng dùng từ này để nói về con của mình."
+    },
+    {
+      "id": "ja-hito",
+      "term": "人",
+      "reading": "ひと",
+      "hanViet": "NHÂN",
+      "emoji": "🧍",
+      "meaningVi": "người",
+      "jlpt": "N5",
+      "example": "あの 人は せんせいです。",
+      "exampleVi": "Người kia là giáo viên.",
+      "explainVi": "Chữ này đọc Hán Việt là Nhân, như trong nhân dân. Chữ giống một người đang bước đi."
+    },
+    {
+      "id": "ja-ryoushin",
+      "term": "りょうしん",
+      "emoji": "👫",
+      "meaningVi": "bố mẹ",
+      "jlpt": "N5",
+      "example": "りょうしんと こうえんへ いきます。",
+      "exampleVi": "Tôi đi công viên với bố mẹ.",
+      "explainVi": "Từ này là cả bố và mẹ."
+    },
+    {
+      "id": "ja-asagohan",
+      "term": "あさごはん",
+      "emoji": "🥞",
+      "meaningVi": "bữa sáng",
+      "jlpt": "N5",
+      "example": "あさごはんを たべます。",
+      "exampleVi": "Tôi ăn sáng.",
+      "explainVi": "A-sa là buổi sáng, Gô-han là bữa cơm. Ghép lại là bữa sáng."
+    },
+    {
+      "id": "ja-okashi",
+      "term": "おかし",
+      "emoji": "🍬",
+      "meaningVi": "bánh kẹo",
+      "jlpt": "N5",
+      "example": "おかしが すきです。",
+      "exampleVi": "Tôi thích bánh kẹo.",
+      "explainVi": "Bánh kẹo là đồ ăn vặt ngọt ngọt."
+    },
+    {
+      "id": "ja-osara",
+      "term": "おさら",
+      "emoji": "🍽️",
+      "meaningVi": "cái đĩa",
+      "jlpt": "N5",
+      "example": "おさらを あらいます。",
+      "exampleVi": "Tôi rửa đĩa.",
+      "explainVi": "Cái đĩa dùng để đựng thức ăn."
+    },
+    {
+      "id": "ja-ocha",
+      "term": "おちゃ",
+      "emoji": "🍵",
+      "meaningVi": "trà",
+      "jlpt": "N5",
+      "example": "おちゃを のみます。",
+      "exampleVi": "Tôi uống trà.",
+      "explainVi": "Người Nhật hay uống trà xanh nóng."
+    },
+    {
+      "id": "ja-obentou",
+      "term": "おべんとう",
+      "emoji": "🍱",
+      "meaningVi": "cơm hộp",
+      "jlpt": "N5",
+      "example": "おべんとうを もって いきます。",
+      "exampleVi": "Tôi mang cơm hộp đi.",
+      "explainVi": "Cơm hộp là hộp cơm mang theo khi đi học hay đi chơi."
+    },
+    {
+      "id": "ja-kappu",
+      "term": "カップ",
+      "emoji": "🏆",
+      "meaningVi": "cái cốc, cái tách",
+      "jlpt": "N5",
+      "example": "どのカップがあなたのですか。",
+      "exampleVi": "Cái tách nào là của bạn?",
+      "exampleSource": {
+        "tatoebaId": 4659052,
+        "author": "anhgosho",
+        "license": "CC BY 2.0 FR",
+        "viFrom": "tatoeba"
+      },
+      "explainVi": "Từ mượn của tiếng Anh nên viết bằng katakana. Cúp thể thao cũng gọi bằng từ này."
+    },
+    {
+      "id": "ja-gyuunyuu",
+      "term": "ぎゅうにゅう",
+      "emoji": "🐄",
+      "meaningVi": "sữa bò",
+      "jlpt": "N5",
+      "example": "ぎゅうにゅうを のみます。",
+      "exampleVi": "Tôi uống sữa.",
+      "explainVi": "Chữ đầu là con bò, chữ sau là sữa. Ghép lại là sữa bò."
+    },
+    {
+      "id": "ja-kudamono",
+      "term": "くだもの",
+      "emoji": "🍇",
+      "meaningVi": "trái cây",
+      "jlpt": "N5",
+      "example": "くだものが すきです。",
+      "exampleVi": "Tôi thích trái cây.",
+      "explainVi": "Trái cây là táo, chuối, nho."
+    },
+    {
+      "id": "ja-koucha",
+      "term": "こうちゃ",
+      "emoji": "🧉",
+      "meaningVi": "trà đen",
+      "jlpt": "N5",
+      "example": "こうちゃを ください。",
+      "exampleVi": "Cho tôi trà đen.",
+      "explainVi": "Trà đen thường uống với đường hay sữa."
+    },
+    {
+      "id": "ja-gohan",
+      "term": "ごはん",
+      "emoji": "🍙",
+      "meaningVi": "cơm, bữa ăn",
+      "jlpt": "N5",
+      "example": "ごはんを たべます。",
+      "exampleVi": "Tôi ăn cơm.",
+      "explainVi": "Từ này là cơm. Nó cũng có nghĩa là một bữa ăn."
+    },
+    {
+      "id": "ja-satou",
+      "term": "さとう",
+      "emoji": "🍭",
+      "meaningVi": "đường",
+      "jlpt": "N5",
+      "example": "さとうは あまいです。",
+      "exampleVi": "Đường thì ngọt.",
+      "explainVi": "Đường ăn vào thấy ngọt."
+    },
+    {
+      "id": "ja-shio",
+      "term": "しお",
+      "emoji": "🧂",
+      "meaningVi": "muối",
+      "jlpt": "N5",
+      "example": "しおを ください。",
+      "exampleVi": "Cho tôi muối.",
+      "explainVi": "Muối ăn vào thấy mặn."
+    },
+    {
+      "id": "ja-tabemono",
+      "term": "たべもの",
+      "emoji": "🍲",
+      "meaningVi": "đồ ăn",
+      "jlpt": "N5",
+      "example": "すきな たべものは なんですか。",
+      "exampleVi": "Đồ ăn bạn thích là gì?",
+      "explainVi": "Ta-bê-ru là ăn, Mô-nô là đồ vật. Ghép lại là đồ ăn."
+    },
+    {
+      "id": "ja-tamago",
+      "term": "たまご",
+      "emoji": "🥚",
+      "meaningVi": "quả trứng",
+      "jlpt": "N5",
+      "example": "たまごを たべます。",
+      "exampleVi": "Tôi ăn trứng.",
+      "explainVi": "Quả trứng, như trứng gà."
+    },
+    {
+      "id": "ja-chawan",
+      "term": "ちゃわん",
+      "emoji": "🥣",
+      "meaningVi": "cái bát",
+      "jlpt": "N5",
+      "example": "ちゃわんに ごはんを いれます。",
+      "exampleVi": "Tôi xới cơm vào bát.",
+      "explainVi": "Cái bát để ăn cơm hay uống trà."
+    },
+    {
+      "id": "ja-toriniku",
+      "term": "とりにく",
+      "emoji": "🍗",
+      "meaningVi": "thịt gà",
+      "jlpt": "N5",
+      "example": "とりにくが すきです。",
+      "exampleVi": "Tôi thích thịt gà.",
+      "explainVi": "Tô-ri là con gà, Ni-ku là thịt. Ghép lại là thịt gà."
+    },
+    {
+      "id": "ja-niku",
+      "term": "にく",
+      "emoji": "🍖",
+      "meaningVi": "thịt",
+      "jlpt": "N5",
+      "example": "にくを たべます。",
+      "exampleVi": "Tôi ăn thịt.",
+      "explainVi": "Thịt bò, thịt lợn, thịt gà đều gọi bằng từ này."
+    },
+    {
+      "id": "ja-nomimono",
+      "term": "のみもの",
+      "emoji": "🥤",
+      "meaningVi": "đồ uống",
+      "jlpt": "N5",
+      "example": "のみものは なにが いいですか。",
+      "exampleVi": "Bạn muốn uống gì?",
+      "explainVi": "Nô-mu là uống, Mô-nô là đồ vật. Ghép lại là đồ uống."
+    },
+    {
+      "id": "ja-hashi",
+      "term": "はし",
+      "emoji": "🥢",
+      "meaningVi": "đôi đũa",
+      "jlpt": "N5",
+      "example": "はしで たべます。",
+      "exampleVi": "Tôi ăn bằng đũa.",
+      "explainVi": "Người Nhật và người Việt đều ăn bằng đũa."
+    },
+    {
+      "id": "ja-yasai",
+      "term": "やさい",
+      "emoji": "🥕",
+      "meaningVi": "rau",
+      "jlpt": "N5",
+      "example": "やさいを たべましょう。",
+      "exampleVi": "Hãy ăn rau nhé.",
+      "explainVi": "Rau là cà rốt, bắp cải, rau xanh."
     }
   ]
 }

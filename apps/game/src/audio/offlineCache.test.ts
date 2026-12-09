@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AUDIO_CACHE, warmAudioCache } from './offlineCache';
+import { AUDIO_CACHE, requestPersistentStorage, warmAudioCache } from './offlineCache';
 import type { AudioManifest } from './speaker';
 
 function fakeCaches(existing: string[] = [], failing: string[] = []) {
@@ -57,5 +57,45 @@ describe('warmAudioCache', () => {
     const { storage } = fakeCaches();
     expect(await warmAudioCache({ voices: [], clips: {} }, '/', storage)).toBe(0);
     expect(storage.open).not.toHaveBeenCalled();
+  });
+});
+
+describe('requestPersistentStorage (CS-Q20)', () => {
+  const storage = (persisted: boolean, persist: () => Promise<boolean> = async () => true) => ({
+    persisted: vi.fn(async () => persisted),
+    persist: vi.fn(persist),
+  });
+
+  it('chưa được lưu lâu dài thì xin; đã được thì không xin lại', async () => {
+    const fresh = storage(false);
+    expect(await requestPersistentStorage(fresh)).toBe(true);
+    expect(fresh.persist).toHaveBeenCalledTimes(1);
+    const done = storage(true);
+    expect(await requestPersistentStorage(done)).toBe(true);
+    expect(done.persist).not.toHaveBeenCalled();
+  });
+
+  it('không có API, bị từ chối hoặc lỗi thì trả false, không ném lỗi', async () => {
+    expect(await requestPersistentStorage(undefined)).toBe(false);
+    expect(await requestPersistentStorage(storage(false, async () => false))).toBe(false);
+    expect(
+      await requestPersistentStorage(
+        storage(false, async () => {
+          throw new Error('x');
+        }),
+      ),
+    ).toBe(false);
+    expect(await requestPersistentStorage({ persist: async () => true } as unknown as StorageManager)).toBe(true);
+  });
+
+  it('warmAudioCache xin lưu lâu dài ngay lần tải đầu, không đứng chờ câu trả lời (Firefox hỏi người dùng); manifest rỗng thì không xin', async () => {
+    const { storage: caches, cache } = fakeCaches();
+    const s = storage(false, () => new Promise<boolean>(() => {}));
+    expect(await warmAudioCache(manifest, '/', caches, 8, s)).toBe(3);
+    expect(s.persisted).toHaveBeenCalledTimes(1);
+    expect(cache.add).toHaveBeenCalledTimes(3);
+    const empty = storage(false);
+    await warmAudioCache({ voices: [], clips: {} }, '/', caches, 8, empty);
+    expect(empty.persisted).not.toHaveBeenCalled();
   });
 });

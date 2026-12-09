@@ -9,19 +9,23 @@ export const AUDIO_CACHE = 'tomo-audio-v1';
  * Âm thanh không nằm trong precache của Workbox vì precache không trả lời được yêu cầu Range,
  * mà Safari/iOS tải `<audio>` bằng Range. Thay vào đó service worker phục vụ `audio/` bằng
  * CacheFirst có bật rangeRequests, và hàm này lấp đầy bộ nhớ đệm đó khi có mạng.
- * Trả về số file vừa tải thêm.
+ * Trước khi tải, xin trình duyệt lưu lâu dài (`navigator.storage.persist()`, spec content-sources CS-Q20) để âm thanh
+ * tầng đầu (vài trăm MB) không bị xoá khi máy thiếu chỗ. Trả về số file vừa tải thêm.
  */
 export async function warmAudioCache(
   manifest: AudioManifest,
   baseUrl: string,
   cacheStorage: CacheStorage | undefined = globalThis.caches,
   batchSize = 8,
+  storage: Pick<StorageManager, 'persist' | 'persisted'> | undefined = globalThis.navigator?.storage,
 ): Promise<number> {
   if (!cacheStorage) return 0;
   const urls = [...new Set(Object.values(manifest.clips).flatMap((clips) => Object.values(clips)))].map(
     (path) => baseUrl + path,
   );
   if (urls.length === 0) return 0;
+  // Không chờ: Firefox hỏi người dùng và chỉ trả lời khi họ bấm, tải âm thanh không được đứng chờ.
+  void requestPersistentStorage(storage);
   const cache = await cacheStorage.open(AUDIO_CACHE);
   // Dọn file không còn trong manifest (câu đã sửa / giọng đã đổi thì tên file đổi theo).
   const wanted = new Set(urls.map((u) => new URL(u, location.href).href));
@@ -35,4 +39,16 @@ export async function warmAudioCache(
     added += results.filter((r) => r.status === 'fulfilled').length;
   }
   return added;
+}
+
+/** Xin lưu lâu dài một lần (đã được thì thôi). Trình duyệt không có API hoặc từ chối thì vẫn chơi bình thường. */
+export async function requestPersistentStorage(
+  storage: Pick<StorageManager, 'persist' | 'persisted'> | undefined,
+): Promise<boolean> {
+  if (!storage?.persist) return false;
+  try {
+    return (await storage.persisted?.()) || (await storage.persist());
+  } catch {
+    return false;
+  }
 }

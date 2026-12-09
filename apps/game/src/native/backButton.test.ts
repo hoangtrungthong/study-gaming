@@ -11,7 +11,7 @@ const state = (screen: AppScreen, extra: Partial<BackState> = {}): BackState => 
 
 describe('backAction (CC-11)', () => {
   it('hộp thoại đang mở thì đóng hộp thoại trước, ở mọi màn', () => {
-    for (const screen of ['home', 'island', 'game', 'settings', 'picker', 'profileForm', 'intro'] as const) {
+    for (const screen of ['home', 'island', 'game', 'settings', 'picker', 'profileForm', 'intro', 'credits'] as const) {
       expect(backAction(state(screen, { dialogOpen: true, inGame: true }))).toEqual({ action: 'close-dialog' });
     }
   });
@@ -34,7 +34,7 @@ describe('backAction (CC-11)', () => {
   });
 
   it('màn hồ sơ / cảnh mở đầu: có nút quay lại thì làm như nút đó, không có thì thoát app', () => {
-    for (const screen of ['picker', 'profileForm', 'intro'] as const) {
+    for (const screen of ['picker', 'profileForm', 'intro', 'credits'] as const) {
       expect(backAction(state(screen, { hasScreenBack: true }))).toEqual({ action: 'screen-back' });
       expect(backAction(state(screen))).toEqual({ action: 'exit-app' });
     }

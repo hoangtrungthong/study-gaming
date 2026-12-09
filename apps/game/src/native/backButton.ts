@@ -1,5 +1,5 @@
 /** Các màn của App.vue. */
-export type AppScreen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro';
+export type AppScreen = 'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro' | 'credits';
 
 export interface BackState {
   screen: AppScreen;
@@ -21,7 +21,8 @@ export type BackAction =
 /**
  * Luật nút Back của Android (CC-11, design §7). Hộp thoại đóng trước; đang chơi thì hỏi "Thoát ván này?" (trẻ hay bấm nhầm,
  * không mất ván); ván xong thì về đảo; Đảo, Cài đặt về trang chủ; trang chủ thoát app. Màn chọn / tạo hồ sơ và cảnh mở đầu
- * (thêm sau CC-11): làm như nút quay lại của chính màn đó, không có nút thì thoát app như trang chủ (CC-21).
+ * (thêm sau CC-11): làm như nút quay lại của chính màn đó, không có nút thì thoát app như trang chủ (CC-21). Màn Nguồn
+ * dữ liệu (CS-Q17) luôn có nút quay lại Cài đặt.
  */
 export function backAction(state: BackState): BackAction {
   if (state.dialogOpen) return { action: 'close-dialog' };

@@ -145,6 +145,9 @@ export const SOURCES: SourceDef[] = [
   tatoeba('tatoeba-jpn-cc0', 'jpn/jpn_sentences_CC0.tsv.bz2'),
   tatoeba('tatoeba-vie-eng-links', 'vie/vie-eng_links.tsv.bz2'),
   tatoeba('tatoeba-vie-jpn-links', 'vie/vie-jpn_links.tsv.bz2'),
+  // Lớn (≈ 100 MB nén): chỉ tải khi ổ còn chỗ, kiểm `df` trước (spec content-sources, việc 10).
+  tatoeba('tatoeba-eng', 'eng/eng_sentences_detailed.tsv.bz2'),
+  tatoeba('tatoeba-eng-cc0', 'eng/eng_sentences_CC0.tsv.bz2'),
   {
     name: 'ngsl',
     title: 'New General Service List 1.2 (thống kê tần suất)',

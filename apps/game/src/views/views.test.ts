@@ -121,32 +121,11 @@ describe('SettingsView', () => {
     expect(options).toEqual(['Mặc định']);
   });
 
-  it('luôn ghi nguồn nét chữ KanjiVG kèm giấy phép và link', () => {
-    const credit = mount(SettingsView).get('[data-testid="credit-kanjivg"]');
-    expect(credit.text()).toContain('Nguồn nét chữ: KanjiVG của Ulrich Apel, giấy phép CC BY-SA 3.0');
-    expect(credit.find('a[href="https://creativecommons.org/licenses/by-sa/3.0/"]').exists()).toBe(true);
-    expect(credit.get('a').attributes('href')).toBe('https://kanjivg.tagaini.net');
-  });
-
-  it('link ra ngoài app (KanjiVG, giấy phép) phải qua cổng phụ huynh (CC-22)', async () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
-    const w = mount(SettingsView, { attachTo: document.body });
-    // Bé bấm link: không mở trình duyệt, hiện cổng; "Thôi" thì đóng, không mở gì
-    await w.get('[data-testid="link-kanjivg"]').trigger('click');
-    expect(open).not.toHaveBeenCalled();
-    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
-    await w.get('[data-testid="gate-cancel"]').trigger('click');
-    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
-    expect(open).not.toHaveBeenCalled();
-    // Bố mẹ qua cổng: mở đúng link vừa bấm
-    await w.get('[data-testid="link-cc-by-sa"]').trigger('click');
-    const [, x, op, y] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
-    await w.get('[data-testid="gate-answer"]').setValue(String(op === '+' ? +x! + +y! : +x! * +y!));
-    await w.get('[data-testid="parent-gate"] form').trigger('submit');
-    expect(open).toHaveBeenCalledWith('https://creativecommons.org/licenses/by-sa/3.0/', '_blank', 'noopener');
-    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
-    w.unmount();
-    open.mockRestore();
+  it('nút Nguồn dữ liệu mở màn riêng (CS-Q17), Cài đặt không còn link ra ngoài', async () => {
+    const w = mount(SettingsView);
+    expect(w.find('a').exists()).toBe(false);
+    await w.get('[data-testid="open-credits"]').trigger('click');
+    expect(w.emitted('credits')).toHaveLength(1);
   });
 
   it('nghe thử từng ngôn ngữ', async () => {

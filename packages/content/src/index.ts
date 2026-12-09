@@ -5,6 +5,8 @@ export * from './phrases';
 export * from './speech';
 export * from './validate';
 export * from './regions';
+export * from './sentenceWords';
+export * from './credits';
 export * from './maze';
 export * from './kana';
 export * from './progress/types';
