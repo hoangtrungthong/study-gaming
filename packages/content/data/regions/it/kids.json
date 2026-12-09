@@ -1,0 +1,510 @@
+{
+  "regions": [
+    {
+      "id": "it-r1",
+      "subject": "it",
+      "order": 1,
+      "titleVi": "Xưởng Lắp Ráp",
+      "titleTarget": "Assembly Workshop",
+      "levels": [
+        {
+          "id": "it-r1-l1",
+          "game": "match",
+          "items": ["it-cpu", "it-ram", "it-keyboard", "it-mouse", "it-screen", "it-file"],
+          "newWords": ["it-cpu", "it-ram", "it-keyboard"]
+        },
+        {
+          "id": "it-r1-l2",
+          "game": "listen",
+          "items": ["it-cpu", "it-ram", "it-keyboard", "it-mouse", "it-screen", "it-file", "it-folder", "it-code"]
+        },
+        {
+          "id": "it-r1-l3",
+          "game": "maze",
+          "maze": "it-m-01"
+        },
+        {
+          "id": "it-r1-l4",
+          "game": "memory",
+          "items": [
+            "it-printer",
+            "it-speaker",
+            "it-headphones",
+            "it-microphone",
+            "it-camera",
+            "it-smartphone",
+            "it-battery",
+            "it-charger"
+          ],
+          "newWords": ["it-printer", "it-speaker", "it-headphones", "it-microphone"]
+        },
+        {
+          "id": "it-r1-l5",
+          "game": "star",
+          "items": [
+            "it-camera",
+            "it-smartphone",
+            "it-battery",
+            "it-charger",
+            "it-printer",
+            "it-speaker",
+            "it-headphones",
+            "it-microphone",
+            "it-keyboard",
+            "it-cpu"
+          ],
+          "newWords": ["it-camera", "it-smartphone", "it-battery", "it-charger"]
+        },
+        {
+          "id": "it-r1-l6",
+          "game": "rain",
+          "items": [
+            "it-cpu",
+            "it-ram",
+            "it-keyboard",
+            "it-mouse",
+            "it-screen",
+            "it-file",
+            "it-folder",
+            "it-code",
+            "it-printer",
+            "it-speaker",
+            "it-headphones",
+            "it-microphone",
+            "it-camera",
+            "it-smartphone",
+            "it-battery",
+            "it-charger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-r2",
+      "subject": "it",
+      "order": 2,
+      "titleVi": "Mê Cung Của Bit",
+      "titleTarget": "Bit's Maze",
+      "levels": [
+        {
+          "id": "it-r2-l1",
+          "game": "star",
+          "items": [
+            "it-command",
+            "it-program",
+            "it-step",
+            "it-forward",
+            "it-left",
+            "it-right",
+            "it-turn",
+            "it-repeat",
+            "it-goal",
+            "it-start",
+            "it-stop"
+          ],
+          "newWords": ["it-command", "it-forward", "it-turn", "it-repeat"]
+        },
+        {
+          "id": "it-r2-l2",
+          "game": "maze",
+          "maze": "it-m-02"
+        },
+        {
+          "id": "it-r2-l3",
+          "game": "match",
+          "items": ["it-program", "it-step", "it-left", "it-right", "it-command", "it-forward"],
+          "newWords": ["it-program", "it-step", "it-left", "it-right"]
+        },
+        {
+          "id": "it-r2-l4",
+          "game": "listen",
+          "items": ["it-loop", "it-bug", "it-debug", "it-algorithm", "it-command", "it-program", "it-left", "it-right"],
+          "newWords": ["it-loop", "it-bug", "it-debug", "it-algorithm"]
+        },
+        {
+          "id": "it-r2-l5",
+          "game": "memory",
+          "items": ["it-goal", "it-start", "it-stop", "it-loop", "it-bug", "it-debug", "it-algorithm", "it-turn"],
+          "newWords": ["it-goal", "it-start", "it-stop"]
+        },
+        {
+          "id": "it-r2-l6",
+          "game": "rain",
+          "items": [
+            "it-step",
+            "it-forward",
+            "it-repeat",
+            "it-turn",
+            "it-left",
+            "it-right",
+            "it-command",
+            "it-program",
+            "it-loop",
+            "it-goal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-r3",
+      "subject": "it",
+      "order": 3,
+      "titleVi": "Bàn Máy Tính",
+      "titleTarget": "Computer Desk",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "it-r3-l1",
+          "game": "star",
+          "items": [
+            "it-information",
+            "it-information-processing",
+            "it-text",
+            "it-sound",
+            "it-stop",
+            "it-start",
+            "it-goal",
+            "it-algorithm",
+            "it-debug",
+            "it-bug"
+          ],
+          "newWords": ["it-information", "it-information-processing", "it-text", "it-sound"]
+        },
+        {
+          "id": "it-r3-l2",
+          "game": "rain",
+          "items": [
+            "it-image",
+            "it-desktop-computer",
+            "it-laptop",
+            "it-tablet",
+            "it-sound",
+            "it-text",
+            "it-information-processing",
+            "it-information",
+            "it-stop",
+            "it-start"
+          ],
+          "newWords": ["it-image", "it-desktop-computer", "it-laptop", "it-tablet"]
+        },
+        {
+          "id": "it-r3-l3",
+          "game": "maze",
+          "maze": "it-m-03"
+        },
+        {
+          "id": "it-r3-l4",
+          "game": "match",
+          "items": ["it-screen", "it-computer-case", "it-mouse", "it-touchscreen", "it-tablet", "it-laptop"],
+          "newWords": ["it-screen", "it-computer-case", "it-mouse", "it-touchscreen"]
+        },
+        {
+          "id": "it-r3-l5",
+          "game": "listen",
+          "items": [
+            "it-double-click",
+            "it-drag-and-drop",
+            "it-application-software",
+            "it-home-row",
+            "it-hardware",
+            "it-touchscreen",
+            "it-mouse",
+            "it-computer-case"
+          ],
+          "newWords": ["it-double-click", "it-drag-and-drop", "it-application-software", "it-home-row", "it-hardware"]
+        },
+        {
+          "id": "it-r3-l6",
+          "game": "memory",
+          "items": [
+            "it-information",
+            "it-text",
+            "it-image",
+            "it-laptop",
+            "it-screen",
+            "it-mouse",
+            "it-double-click",
+            "it-application-software"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-r4",
+      "subject": "it",
+      "order": 4,
+      "titleVi": "Thư Viện Mạng",
+      "titleTarget": "Network Library",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "it-r4-l1",
+          "game": "rain",
+          "items": [
+            "it-internet",
+            "it-web-page",
+            "it-data",
+            "it-tree-diagram",
+            "it-hardware",
+            "it-home-row",
+            "it-application-software",
+            "it-drag-and-drop",
+            "it-double-click",
+            "it-touchscreen"
+          ],
+          "newWords": ["it-internet", "it-web-page", "it-data", "it-tree-diagram"]
+        },
+        {
+          "id": "it-r4-l2",
+          "game": "match",
+          "items": ["it-file", "it-folder", "it-drive", "it-directory-tree", "it-tree-diagram", "it-data"],
+          "newWords": ["it-file", "it-folder", "it-drive", "it-directory-tree"]
+        },
+        {
+          "id": "it-r4-l3",
+          "game": "maze",
+          "maze": "it-m-04"
+        },
+        {
+          "id": "it-r4-l4",
+          "game": "listen",
+          "items": [
+            "it-subfolder",
+            "it-software",
+            "it-error",
+            "it-number-row",
+            "it-directory-tree",
+            "it-drive",
+            "it-folder",
+            "it-file"
+          ],
+          "newWords": ["it-subfolder", "it-software", "it-error", "it-number-row"]
+        },
+        {
+          "id": "it-r4-l5",
+          "game": "memory",
+          "items": [
+            "it-hypertext",
+            "it-keyword",
+            "it-search-engine",
+            "it-website",
+            "it-wifi",
+            "it-number-row",
+            "it-error",
+            "it-software"
+          ],
+          "newWords": ["it-hypertext", "it-keyword", "it-search-engine", "it-website", "it-wifi"]
+        },
+        {
+          "id": "it-r4-l6",
+          "game": "write",
+          "items": [
+            "it-internet",
+            "it-data",
+            "it-file",
+            "it-drive",
+            "it-subfolder",
+            "it-error",
+            "it-hypertext",
+            "it-search-engine"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-r5",
+      "subject": "it",
+      "order": 5,
+      "titleVi": "Phòng Trình Chiếu",
+      "titleTarget": "Slide Studio",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "it-r5-l1",
+          "game": "match",
+          "items": [
+            "it-personal-information",
+            "it-presentation-software",
+            "it-icon",
+            "it-slide",
+            "it-wifi",
+            "it-website"
+          ],
+          "newWords": ["it-personal-information", "it-presentation-software", "it-icon", "it-slide"]
+        },
+        {
+          "id": "it-r5-l2",
+          "game": "listen",
+          "items": [
+            "it-mouse-pointer",
+            "it-scroll-wheel",
+            "it-copy",
+            "it-freeware",
+            "it-slide",
+            "it-icon",
+            "it-presentation-software",
+            "it-personal-information"
+          ],
+          "newWords": ["it-mouse-pointer", "it-scroll-wheel", "it-copy", "it-freeware"]
+        },
+        {
+          "id": "it-r5-l3",
+          "game": "maze",
+          "maze": "it-m-05"
+        },
+        {
+          "id": "it-r5-l4",
+          "game": "memory",
+          "items": [
+            "it-copyright",
+            "it-slide-transition",
+            "it-word-processor",
+            "it-multimedia",
+            "it-freeware",
+            "it-copy",
+            "it-scroll-wheel",
+            "it-mouse-pointer"
+          ],
+          "newWords": ["it-copyright", "it-slide-transition", "it-word-processor", "it-multimedia"]
+        },
+        {
+          "id": "it-r5-l5",
+          "game": "star",
+          "items": [
+            "it-information-search",
+            "it-search-tool",
+            "it-information-security",
+            "it-privacy",
+            "it-password",
+            "it-multimedia",
+            "it-word-processor",
+            "it-slide-transition",
+            "it-copyright",
+            "it-freeware"
+          ],
+          "newWords": [
+            "it-information-search",
+            "it-search-tool",
+            "it-information-security",
+            "it-privacy",
+            "it-password"
+          ]
+        },
+        {
+          "id": "it-r5-l6",
+          "game": "rain",
+          "items": [
+            "it-personal-information",
+            "it-presentation-software",
+            "it-slide",
+            "it-scroll-wheel",
+            "it-copy",
+            "it-copyright",
+            "it-word-processor",
+            "it-multimedia",
+            "it-search-tool",
+            "it-privacy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-r6",
+      "subject": "it",
+      "order": 6,
+      "titleVi": "Xưởng Lập Trình",
+      "titleTarget": "Coding Workshop",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "it-r6-l1",
+          "game": "listen",
+          "items": [
+            "it-condition",
+            "it-digital-product",
+            "it-typing-software",
+            "it-menu",
+            "it-password",
+            "it-privacy",
+            "it-information-security",
+            "it-search-tool"
+          ],
+          "newWords": ["it-condition", "it-digital-product", "it-typing-software", "it-menu"]
+        },
+        {
+          "id": "it-r6-l2",
+          "game": "memory",
+          "items": [
+            "it-computer-program",
+            "it-visual-programming-environment",
+            "it-character",
+            "it-character-formatting",
+            "it-menu",
+            "it-typing-software",
+            "it-digital-product",
+            "it-condition"
+          ],
+          "newWords": [
+            "it-computer-program",
+            "it-visual-programming-environment",
+            "it-character",
+            "it-character-formatting"
+          ]
+        },
+        {
+          "id": "it-r6-l3",
+          "game": "maze",
+          "maze": "it-m-06"
+        },
+        {
+          "id": "it-r6-l4",
+          "game": "star",
+          "items": [
+            "it-graphics-software",
+            "it-sequence",
+            "it-branching",
+            "it-variable",
+            "it-character-formatting",
+            "it-character",
+            "it-visual-programming-environment",
+            "it-computer-program",
+            "it-menu",
+            "it-typing-software"
+          ],
+          "newWords": ["it-graphics-software", "it-sequence", "it-branching", "it-variable"]
+        },
+        {
+          "id": "it-r6-l5",
+          "game": "rain",
+          "items": [
+            "it-expression",
+            "it-script",
+            "it-test-run",
+            "it-code",
+            "it-variable",
+            "it-branching",
+            "it-sequence",
+            "it-graphics-software",
+            "it-character-formatting",
+            "it-character"
+          ],
+          "newWords": ["it-expression", "it-script", "it-test-run", "it-code"]
+        },
+        {
+          "id": "it-r6-l6",
+          "game": "write",
+          "items": [
+            "it-condition",
+            "it-typing-software",
+            "it-computer-program",
+            "it-character",
+            "it-graphics-software",
+            "it-branching",
+            "it-expression",
+            "it-test-run"
+          ]
+        }
+      ]
+    }
+  ]
+}

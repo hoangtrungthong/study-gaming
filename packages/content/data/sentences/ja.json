@@ -185,6 +185,74 @@
       "chunks": ["あさ", "パンを", "たべて", "ミルクを", "のみます"],
       "textVi": "Buổi sáng tôi ăn bánh mì và uống sữa.",
       "emoji": "🍞"
+    },
+    {
+      "id": "ja-s-tamago-tabemasu",
+      "chunks": ["たまごを", "たべます"],
+      "textVi": "Tôi ăn trứng.",
+      "emoji": "🥚"
+    },
+    {
+      "id": "ja-s-ocha-nomimasu",
+      "chunks": ["おちゃを", "のみます"],
+      "textVi": "Tôi uống trà.",
+      "emoji": "🍵"
+    },
+    {
+      "id": "ja-s-asagohan-tabemasu",
+      "chunks": ["あさごはんを", "たべます"],
+      "textVi": "Tôi ăn sáng.",
+      "emoji": "🥞"
+    },
+    {
+      "id": "ja-s-yasai-oishii",
+      "chunks": ["やさいは", "おいしいです"],
+      "textVi": "Rau ngon.",
+      "emoji": "🥕"
+    },
+    {
+      "id": "ja-s-gyuunyuu-kudasai",
+      "chunks": ["ぎゅうにゅうを", "ください"],
+      "textVi": "Cho tôi sữa.",
+      "emoji": "🐄"
+    },
+    {
+      "id": "ja-s-hashi-gohan",
+      "chunks": ["はしで", "ごはんを", "たべます"],
+      "textVi": "Tôi ăn cơm bằng đũa.",
+      "emoji": "🥢",
+      "accept": [["ごはんを", "はしで", "たべます"]]
+    },
+    {
+      "id": "ja-s-okashi-suki",
+      "chunks": ["おかしが", "すきです"],
+      "textVi": "Tôi thích bánh kẹo.",
+      "emoji": "🍬"
+    },
+    {
+      "id": "ja-s-niku-yasai",
+      "chunks": ["にくと", "やさいを", "たべます"],
+      "textVi": "Tôi ăn thịt và rau.",
+      "emoji": "🍖"
+    },
+    {
+      "id": "ja-s-okaasan-obentou",
+      "chunks": ["お母さんの", "おべんとうです"],
+      "readings": ["おかあさんの", null],
+      "textVi": "Đây là cơm hộp của mẹ.",
+      "emoji": "🍱"
+    },
+    {
+      "id": "ja-s-kudamono-kaimasu",
+      "chunks": ["くだものを", "かいます"],
+      "textVi": "Tôi mua trái cây.",
+      "emoji": "🍇"
+    },
+    {
+      "id": "ja-s-satou-shio",
+      "chunks": ["さとうと", "しおを", "ください"],
+      "textVi": "Cho tôi đường và muối.",
+      "emoji": "🧂"
     }
   ]
 }

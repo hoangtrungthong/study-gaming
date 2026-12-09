@@ -18,6 +18,7 @@ import { addPlayMinute, disposePlayTime } from './progress/playTime';
 import { memoryDb } from './test/progress';
 import { handleBack, notifyVisibility } from './lifecycle';
 import { gameHeld } from './games/pause';
+import { adActivity } from './ads/activity';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('./test/audioMock').createAudioMock>,
@@ -35,6 +36,7 @@ const { default: App } = await import('./App.vue');
 const { default: HomeView } = await import('./views/HomeView.vue');
 const { default: IslandView } = await import('./views/IslandView.vue');
 const { default: SettingsView } = await import('./views/SettingsView.vue');
+const { default: CreditsView } = await import('./views/CreditsView.vue');
 const { default: ProfileFormView } = await import('./views/ProfileFormView.vue');
 const { default: ProfilePickerView } = await import('./views/ProfilePickerView.vue');
 const { setupPwa, updateReady } = await import('./pwa');
@@ -1068,6 +1070,35 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     await settle();
     expect(w.find('[data-testid="game-hold-quit"]').exists()).toBe(false);
     expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('màn Nguồn dữ liệu (CS-Q17): mở từ Cài đặt, nút quay lại và Back đều về Cài đặt, không có quảng cáo', async () => {
+    await profile();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    await w.get('[data-testid="open-credits"]').trigger('click');
+    await settle();
+    expect(w.findComponent(CreditsView).exists()).toBe(true);
+    expect(adActivity.base).toBe('settings');
+    await w.get('[data-testid="credits-back"]').trigger('click');
+    await settle();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    await w.get('[data-testid="open-credits"]').trigger('click');
+    await settle();
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+  });
+
+  it('màn của vùng draft (chưa duyệt) không mở được bằng mã màn', async () => {
+    await profile();
+    const w = mountApp();
+    const draft = findLevel('it-r3-l1');
+    expect(draft?.region.status).toBe('draft');
+    w.getComponent(HomeView).vm.$emit('playLevel', 'it-r3-l1');
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
   });
 
   it('Back đóng cổng phụ huynh nằm trong màn Cài đặt trước khi rời màn', async () => {

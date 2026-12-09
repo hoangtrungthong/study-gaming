@@ -44,7 +44,7 @@ Một cơn bão xám thổi qua Quần đảo Tri Thức. Chữ trên biển hi�
 Người chơi chọn đảo đầu tiên. Cả ba đảo mở từ đầu, không bắt học theo thứ tự.
 
 **Cấu trúc mỗi đảo**
-- 1 đảo = 5–8 **vùng** (chương). 1 vùng = 6–10 **màn** + 1 **màn trùm** ôn tập.
+- 1 đảo = nhiều **tầng** theo cấp (tiếng Anh A1–B2, tiếng Nhật N5–N3, IT trẻ em / phổ thông / nhập môn / chuyên nghiệp; spec `content-sources` CS-12). 1 tầng = nhiều **vùng** (chương), số vùng tuỳ số từ của cấp (≈ 20 từ mới / vùng, CS-Q10: tầng đầu ≈ 54 vùng tiếng Anh, ≈ 34 tiếng Nhật, 6 vùng IT). 1 vùng = 6 **màn**, mỗi màn một trò khác (QĐ-2). Màn trùm ôn tập (mục 5.6) chưa có ở tầng đầu (CS-Q7), làm trong spec riêng.
 - Mỗi vùng có một câu chuyện nhỏ: giúp một cư dân làm một việc (mở tiệm, đi chợ, sửa đèn…).
 - Hết vùng thì một góc đảo "có màu trở lại" và người chơi nhận vật trang trí cho **Nhà của Tomo**.
 
@@ -204,6 +204,8 @@ Thứ tự Tomo đọc thẻ trên:
 ---
 
 ## 7. Lộ trình nội dung
+
+> **Cập nhật 2026-12-02 (spec `content-sources` đợt 2):** vùng không còn cố định 8 vùng mỗi đảo như các bảng dưới. Từ vựng mỗi tầng lấy theo cấp từ nguồn mở (CEFR-J, danh sách JLPT của Waller, chương trình GDPT 2018 môn Tin học), `pnpm content-sources build-tiers` chia thành vùng theo nhóm chủ đề, AI soạn phần tiếng Việt và đặt tên vùng, chủ sản phẩm duyệt cả tầng (`docs/content-authoring.md` mục 10). Hai vùng đầu mỗi đảo giữ như bảng dưới; các bảng còn lại là chủ đề dự kiến ban đầu, dùng tham khảo khi đặt tên vùng và soạn ngữ pháp cho các tầng sau.
 
 ### 7.1. Đảo Chữ Cái — tiếng Anh
 

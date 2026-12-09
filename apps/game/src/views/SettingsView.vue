@@ -19,8 +19,8 @@ const syncLine = computed(() => {
 });
 
 // `editProfile`: mở màn sửa hình / biệt danh; `intro`: xem lại cảnh mở đầu; `deleted`: hồ sơ đang chơi vừa bị xoá
-// (store đã chọn hồ sơ còn lại nếu chỉ còn một, App về màn chọn / tạo hồ sơ).
-const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: []; account: [] }>();
+// (store đã chọn hồ sơ còn lại nếu chỉ còn một, App về màn chọn / tạo hồ sơ); `credits`: mở màn Nguồn dữ liệu (CS-Q17).
+const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: []; credits: []; account: [] }>();
 
 const profile = computed(() => progress.profiles.find((p) => p.id === progress.activeProfileId) ?? null);
 // Xoá hồ sơ (CC-19): cổng phụ huynh, rồi hỏi xác nhận hai lần.
@@ -80,14 +80,6 @@ const selectedVoice = (lang: SpeechLang) => {
   const id = settings.voices[lang];
   return id && voicesFor(lang).some((v) => v.id === id) ? id : '';
 };
-// Link ra ngoài app (mở trình duyệt) phải qua cổng phụ huynh (CC-22, chính sách Gia đình của Google Play).
-const linkGate = ref<string | null>(null);
-
-function openLink() {
-  const url = linkGate.value!;
-  linkGate.value = null;
-  window.open(url, '_blank', 'noopener');
-}
 
 function setVoice(lang: SpeechLang, id: string) {
   settings.voices = { ...settings.voices, [lang]: id || undefined };
@@ -158,7 +150,6 @@ function preview(lang: SpeechLang) {
     </fieldset>
     <ParentGate v-if="deleteStep === 'gate'" @pass="setDeleteStep(1)" @cancel="setDeleteStep(0)" />
     <ParentGate v-if="ageGate" @pass="applyAge" @cancel="ageGate = null" />
-    <ParentGate v-if="linkGate" @pass="openLink" @cancel="linkGate = null" />
 
     <fieldset>
       <legend>Nhóm tuổi</legend>
@@ -237,27 +228,8 @@ function preview(lang: SpeechLang) {
 
     <fieldset>
       <legend>Nguồn dữ liệu</legend>
-      <!-- Giấy phép CC BY-SA 3.0 của KanjiVG bắt buộc ghi công kèm link (packages/content/vendor/kanjivg/README.md). -->
-      <p data-testid="credit-kanjivg">
-        Nguồn nét chữ:
-        <a
-          href="https://kanjivg.tagaini.net"
-          target="_blank"
-          rel="noopener"
-          data-testid="link-kanjivg"
-          @click.prevent="linkGate = 'https://kanjivg.tagaini.net'"
-          >KanjiVG</a
-        >
-        của Ulrich Apel, giấy phép
-        <a
-          href="https://creativecommons.org/licenses/by-sa/3.0/"
-          target="_blank"
-          rel="noopener"
-          data-testid="link-cc-by-sa"
-          @click.prevent="linkGate = 'https://creativecommons.org/licenses/by-sa/3.0/'"
-          >CC BY-SA 3.0</a
-        >
-      </p>
+      <p>Từ vựng, câu ví dụ và nét chữ trong game lấy từ các nguồn mở. Xem tên nguồn và giấy phép ở màn riêng.</p>
+      <button type="button" data-testid="open-credits" @click="emit('credits')">📚 Xem nguồn dữ liệu</button>
     </fieldset>
   </main>
 </template>

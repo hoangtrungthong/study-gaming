@@ -2,8 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue';
 import {
   dayKey,
-  decks,
-  findLevel,
+  findPlayableLevel,
+  playableDeck,
   freePlayContent,
   levelAfter,
   openLevelIds,
@@ -24,6 +24,7 @@ import { reloadToUpdate, updateReady } from './pwa';
 import HomeView from './views/HomeView.vue';
 import IslandView from './views/IslandView.vue';
 import SettingsView from './views/SettingsView.vue';
+import CreditsView from './views/CreditsView.vue';
 import ProfilePickerView from './views/ProfilePickerView.vue';
 import ProfileFormView from './views/ProfileFormView.vue';
 import IntroView from './views/IntroView.vue';
@@ -88,7 +89,7 @@ const reviewPraised = new Set<string>();
 
 const screen = ref<Screen>(firstScreen());
 const subject = ref<Subject>(progress.lastSubject ?? 'en');
-const deck = computed(() => decks[subject.value]);
+const deck = computed(() => playableDeck(subject.value));
 
 // Màn chọn / tạo hồ sơ: có nút quay lại không, xong thì về đâu.
 const pickerBack = ref(false);
@@ -254,7 +255,7 @@ function start(s: Subject, next: Level, kind: PlayMode) {
 
 /** Chơi một màn trên bản đồ (bấm nút màn, nhiệm vụ hôm nay, "Màn tiếp"). */
 function playLevel(levelId: string) {
-  const found = findLevel(levelId);
+  const found = findPlayableLevel(levelId);
   if (!found) return;
   start(found.region.subject, found.level, 'level');
 }
@@ -378,6 +379,7 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   picker: 'home',
   profileForm: 'settings',
   intro: 'home',
+  credits: 'settings',
   // Màn Tài khoản là của người lớn: không quảng cáo (như Cài đặt)
   account: 'parent',
 };
@@ -482,6 +484,7 @@ function onBack(): boolean {
     (screen.value === 'picker' && pickerBack.value) ||
     (screen.value === 'profileForm' && formCancelable.value) ||
     (screen.value === 'intro' && introFrom.value === 'settings') ||
+    screen.value === 'credits' ||
     // Màn Tài khoản luôn có nút quay lại (về màn đã mở nó)
     screen.value === 'account';
   const next = backAction({
@@ -507,6 +510,7 @@ function onBack(): boolean {
     case 'screen-back':
       if (screen.value === 'picker') screen.value = 'home';
       else if (screen.value === 'profileForm') onFormCancel();
+      else if (screen.value === 'credits') screen.value = 'settings';
       else if (screen.value === 'account') closeAccount();
       else onIntroDone();
       break;
@@ -650,6 +654,7 @@ onBeforeUnmount(() => {
       @finish="onFinish"
       @exit="exitGame"
     />
+    <CreditsView v-else-if="screen === 'credits'" @back="screen = 'settings'" />
     <AccountView v-else-if="screen === 'account'" @done="closeAccount" />
     <SettingsView
       v-else
@@ -657,6 +662,7 @@ onBeforeUnmount(() => {
       @account="openAccount({ reason: 'settings' })"
       @edit-profile="progress.activeProfileId && openForm(progress.activeProfileId, true)"
       @intro="openIntroFromSettings"
+      @credits="screen = 'credits'"
       @deleted="onProfileDeleted"
     />
   </div>

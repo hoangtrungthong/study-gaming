@@ -155,6 +155,120 @@
       "textVi": "Tôi nhìn thấy một cầu vồng thật to sau cơn mưa.",
       "emoji": "🌈",
       "distractors": ["sun"]
+    },
+    {
+      "id": "en-s-cat-is-gray",
+      "chunks": ["The cat", "is", "gray"],
+      "textVi": "Con mèo màu xám.",
+      "emoji": "🐱"
+    },
+    {
+      "id": "en-s-baby-is-one",
+      "chunks": ["The baby", "is", "one"],
+      "textVi": "Em bé được một tuổi.",
+      "emoji": "👶"
+    },
+    {
+      "id": "en-s-family-is-home",
+      "chunks": ["The family", "is", "home"],
+      "textVi": "Cả nhà đang ở nhà.",
+      "emoji": "👪"
+    },
+    {
+      "id": "en-s-mother-father-home",
+      "chunks": ["Mother", "and", "father", "are", "home"],
+      "textVi": "Bố mẹ đang ở nhà.",
+      "emoji": "🏡"
+    },
+    {
+      "id": "en-s-son-is-five",
+      "chunks": ["The son", "is", "five"],
+      "textVi": "Cậu con trai năm tuổi.",
+      "emoji": "👦"
+    },
+    {
+      "id": "en-s-daughter-is-two",
+      "chunks": ["The daughter", "is", "two"],
+      "textVi": "Cô con gái hai tuổi.",
+      "emoji": "👧"
+    },
+    {
+      "id": "en-s-color-of-sea",
+      "chunks": ["The color", "of", "the sea", "is", "blue"],
+      "textVi": "Màu của biển là xanh.",
+      "emoji": "🌊"
+    },
+    {
+      "id": "en-s-color-of-frog",
+      "chunks": ["The color", "of", "the frog", "is", "green"],
+      "textVi": "Màu của con ếch là xanh lá.",
+      "emoji": "🐸"
+    },
+    {
+      "id": "en-s-sister-brother-friends",
+      "chunks": ["The sister", "and", "the brother", "are", "friends"],
+      "textVi": "Chị và em trai là bạn.",
+      "emoji": "👫"
+    },
+    {
+      "id": "en-s-pet-is-rabbit",
+      "chunks": ["The pet", "is", "a rabbit"],
+      "textVi": "Thú cưng là một con thỏ.",
+      "emoji": "🐹"
+    },
+    {
+      "id": "en-s-he-is-dad",
+      "chunks": ["He", "is", "a dad"],
+      "textVi": "Anh ấy là một ông bố.",
+      "emoji": "🧔"
+    },
+    {
+      "id": "en-s-grandpa-in-boat",
+      "chunks": ["Grandpa", "is", "in", "the boat"],
+      "textVi": "Ông ở trong thuyền.",
+      "emoji": "⛵"
+    },
+    {
+      "id": "en-s-you-are-friend",
+      "chunks": ["You", "are", "a friend"],
+      "textVi": "Bạn là một người bạn.",
+      "emoji": "😊"
+    },
+    {
+      "id": "en-s-cat-in-tree",
+      "chunks": ["The cat", "is", "in", "the tree"],
+      "textVi": "Con mèo ở trên cây.",
+      "emoji": "🌳"
+    },
+    {
+      "id": "en-s-mom-dad-home",
+      "chunks": ["Mom", "and", "dad", "are", "home"],
+      "textVi": "Bố mẹ đang ở nhà.",
+      "emoji": "🏡"
+    },
+    {
+      "id": "en-s-it-is-frog",
+      "chunks": ["It", "is", "a frog"],
+      "textVi": "Nó là một con ếch.",
+      "emoji": "🐸"
+    },
+    {
+      "id": "en-s-aunt-uncle-home",
+      "chunks": ["The aunt", "and", "the uncle", "are", "home"],
+      "textVi": "Cô và chú đang ở nhà.",
+      "emoji": "👩‍💼"
+    },
+    {
+      "id": "en-s-fish-in-sea",
+      "chunks": ["The fish", "is", "in", "the sea"],
+      "textVi": "Con cá ở trong biển.",
+      "emoji": "🐟"
+    },
+    {
+      "id": "en-s-number-is-three",
+      "chunks": ["The number", "is", "three"],
+      "textVi": "Con số là ba.",
+      "emoji": "🔢"
     }
   ]
 }

@@ -6,6 +6,7 @@ import type {
   Deck,
   KanaStrokes,
   LearnItem,
+  Level,
   MazeLevel,
   Region,
   RegionStatus,
@@ -215,16 +216,30 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
   return errors;
 }
 
-/** Số vùng mỗi đảo, số màn mỗi vùng, số từ mới tối đa mỗi màn (Req 1.2: CC-1, CC-2, CK-11). */
-export const REGION_SHAPE = { regions: 2, levels: 6, newWords: 5 } as const;
+/** Số màn mỗi vùng, số từ mới tối đa mỗi màn (Req 1.2: CC-2, CK-11). Số vùng tuỳ số từ của tầng (CS-Q10). */
+export const REGION_SHAPE = { levels: 6, newWords: 5 } as const;
 
 /**
- * Kiểm khuôn của đảo: đúng 2 vùng, mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong `items` của màn (khi màn có
- * `items`), và màn Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn đó hoặc màn trước.
+ * Màn Xếp Câu của MVP có trước luật "câu chỉ dùng từ đã dạy": câu dùng từ chức năng (I, like, the…) mà bộ từ MVP chưa dạy.
+ * Không kiểm luật này ở các màn đó (mã màn đã phát hành, giữ nội dung); `pnpm content-check` vẫn liệt kê.
  */
-export function validateRegionShape(subject: Subject, list: Region[]): string[] {
+export const LEGACY_SENTENCE_LEVELS: ReadonlySet<string> = new Set(['en-r1-l5', 'en-r2-l6', 'ja-r1-l4', 'ja-r2-l5']);
+
+export interface RegionShapeOptions {
+  /**
+   * Id các từ của bộ bài có trong một câu Xếp Câu. Có thì kiểm câu chỉ dùng từ đã dạy ở màn đó hoặc trước; không có thì
+   * bỏ kiểm (tiếng Nhật: tách từ không chắc, chỉ báo ở `pnpm content-check`).
+   */
+  sentenceItems?: (sentenceId: string) => string[];
+}
+
+/**
+ * Kiểm khuôn của đảo (các vùng của mọi tầng theo thứ tự, CS-12): mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong
+ * `items` của màn (khi màn có `items`), mỗi từ chỉ là từ mới một lần trong đảo, Viết Lại Từ và Xếp Câu chỉ dùng từ đã là từ
+ * mới ở màn đó hoặc màn trước, và quy tắc "khác trò" (`gameOrderErrors`).
+ */
+export function validateRegionShape(subject: Subject, list: Region[], options: RegionShapeOptions = {}): string[] {
   const errors: string[] = [];
-  if (list.length !== REGION_SHAPE.regions) errors.push(`${subject}: cần đúng ${REGION_SHAPE.regions} vùng`);
   const taught = new Set<string>();
   for (const region of list) {
     if (region.levels.length !== REGION_SHAPE.levels) {
@@ -237,12 +252,49 @@ export function validateRegionShape(subject: Subject, list: Region[]): string[] 
       for (const id of level.items ? newWords : []) {
         if (!level.items!.includes(id)) errors.push(`${lw}: từ mới "${id}" phải có trong items`);
       }
-      newWords.forEach((id) => taught.add(id));
-      if (level.game !== 'write') continue;
-      for (const id of level.items ?? []) {
-        if (!taught.has(id)) errors.push(`${lw}: Viết Lại Từ hỏi "${id}" khi chưa dạy ở màn nào trước đó`);
+      for (const id of newWords) {
+        if (taught.has(id)) errors.push(`${lw}: "${id}" đã là từ mới ở màn trước, mỗi từ chỉ mới một lần trong đảo`);
+        taught.add(id);
+      }
+      if (level.game === 'write') {
+        for (const id of level.items ?? []) {
+          if (!taught.has(id)) errors.push(`${lw}: Viết Lại Từ hỏi "${id}" khi chưa dạy ở màn nào trước đó`);
+        }
+      }
+      if (options.sentenceItems && !LEGACY_SENTENCE_LEVELS.has(level.id)) {
+        for (const sid of level.sentences ?? []) {
+          const untaught = options.sentenceItems(sid).filter((id) => !taught.has(id));
+          if (untaught.length > 0) errors.push(`${lw}: câu "${sid}" dùng từ chưa dạy: ${untaught.join(', ')}`);
+        }
       }
     }
+  }
+  return [...errors, ...gameOrderErrors(subject, list)];
+}
+
+/**
+ * Quy tắc "mỗi màn một trò khác" (QĐ-2): trong vùng không trùng trò (CS-Q5), màn đầu vùng khác màn cuối vùng trước kể cả
+ * qua ranh giới tầng (CS-Q5), tối đa một màn Viết Lại Từ và chỉ ở màn 5–6 (CS-Q6), không có màn trùm (CS-Q7).
+ */
+export function gameOrderErrors(subject: Subject, list: Region[]): string[] {
+  const errors: string[] = [];
+  let previous: Level | undefined;
+  for (const region of list) {
+    const where = `${subject}/${region.id}`;
+    const games = region.levels.map((l) => l.game);
+    const repeated = [...new Set(games.filter((g, i) => games.indexOf(g) !== i))];
+    if (repeated.length > 0) errors.push(`${where}: trò lặp trong vùng: ${repeated.join(', ')}`);
+    const first = region.levels[0];
+    if (first && previous && first.game === previous.game) {
+      errors.push(
+        `${subject}/${first.id}: màn đầu vùng trùng trò ${first.game} với màn cuối vùng trước (${previous.id})`,
+      );
+    }
+    region.levels.forEach((level, i) => {
+      if (level.game === 'write' && i < 4) errors.push(`${subject}/${level.id}: màn Viết Lại Từ chỉ ở màn 5 hoặc 6`);
+      if (level.kind === 'boss') errors.push(`${subject}/${level.id}: đợt này không có màn trùm`);
+    });
+    previous = region.levels.at(-1) ?? previous;
   }
   return errors;
 }

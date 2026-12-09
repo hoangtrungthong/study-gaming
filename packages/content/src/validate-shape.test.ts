@@ -1,37 +1,54 @@
 import { describe, expect, it } from 'vitest';
-import { subjects } from './decks';
-import { regions } from './regions';
-import { REGION_SHAPE, validateRegionShape } from './validate';
-import type { Level, Region } from './types';
+import { decks, subjects } from './decks';
+import { regions, sentenceDecks } from './regions';
+import { sentenceItemResolver } from './sentenceWords';
+import { gameOrderErrors, LEGACY_SENTENCE_LEVELS, REGION_SHAPE, validateRegionShape } from './validate';
+import type { GameKind, Level, Region } from './types';
 
-const level = (n: number, over: Partial<Level> = {}): Level => ({
-  id: `en-r1-l${n}`,
-  game: 'match',
+const GAMES: GameKind[] = ['match', 'listen', 'memory', 'star', 'rain', 'sentence'];
+
+const level = (n: number, over: Partial<Level> = {}, order = 1): Level => ({
+  id: `en-r${order}-l${n}`,
+  game: GAMES[n - 1]!,
   items: ['en-apple', 'en-cat'],
   ...over,
 });
-const region = (order: number, levels: Level[] = [1, 2, 3, 4, 5, 6].map((n) => level(n))): Region => ({
+const region = (order: number, levels?: Level[]): Region => ({
   id: `en-r${order}`,
   subject: 'en',
   order,
   titleVi: 'Vùng',
   titleTarget: 'Region',
-  levels,
+  levels: levels ?? [1, 2, 3, 4, 5, 6].map((n) => level(n, {}, order)),
 });
+/** Vùng có trò theo thứ tự cho trước. */
+const withGames = (order: number, games: GameKind[]): Region =>
+  region(
+    order,
+    games.map((game, i) => level(i + 1, { game }, order)),
+  );
 
 describe('validateRegionShape', () => {
-  it.each(subjects)('đảo %s đúng khuôn: 2 vùng × 6 màn, tối đa 5 từ mới, Viết Lại Từ chỉ hỏi từ đã dạy', (subject) => {
-    expect(validateRegionShape(subject, regions[subject])).toEqual([]);
+  it.each(subjects)(
+    'đảo %s (dữ liệu thật) đúng khuôn theo tầng, khác trò, câu tiếng Anh chỉ dùng từ đã dạy',
+    (subject) => {
+      const sentenceItems = sentenceItemResolver(decks[subject], sentenceDecks[subject]);
+      expect(validateRegionShape(subject, regions[subject], { sentenceItems })).toEqual([]);
+    },
+  );
+
+  it('khuôn theo Req 1.2: 6 màn, tối đa 5 từ mới; số vùng không giới hạn (CS-Q10)', () => {
+    expect(REGION_SHAPE).toEqual({ levels: 6, newWords: 5 });
+    expect(validateRegionShape('en', [region(1)])).toEqual([]);
+    const three = [region(1), withGames(2, ['listen', 'match', 'memory', 'star', 'rain', 'sentence']), region(3)];
+    expect(validateRegionShape('en', three)).toEqual([]);
   });
 
-  it('khuôn theo Req 1.2', () => {
-    expect(REGION_SHAPE).toEqual({ regions: 2, levels: 6, newWords: 5 });
-    expect(validateRegionShape('en', [region(1), region(2)])).toEqual([]);
-  });
-
-  it('báo lỗi số vùng và số màn', () => {
-    expect(validateRegionShape('en', [region(1)])).toEqual(['en: cần đúng 2 vùng']);
-    expect(validateRegionShape('en', [region(1, [level(1)]), region(2)])).toEqual(['en/en-r1: cần đúng 6 màn']);
+  it('báo lỗi số màn', () => {
+    expect(validateRegionShape('en', [region(1, [level(1)]), withGames(2, GAMES.slice(1))])).toEqual([
+      'en/en-r1: cần đúng 6 màn',
+      'en/en-r2: cần đúng 6 màn',
+    ]);
   });
 
   it('báo lỗi quá 5 từ mới và từ mới không có trong items; màn không có items thì không kiểm items', () => {
@@ -39,29 +56,106 @@ describe('validateRegionShape', () => {
     const levels = [
       level(1, { items: six, newWords: six }),
       level(2, { newWords: ['en-apple', 'en-dog'] }),
-      level(3, { game: 'sentence', items: undefined, sentences: ['en-s-x'], newWords: ['en-dog'] }),
+      level(3, { game: 'sentence', items: undefined, sentences: ['en-s-x'], newWords: ['en-cat'] }),
       level(4),
       level(5),
-      level(6),
+      level(6, { game: 'memory' }),
     ];
-    expect(validateRegionShape('en', [region(1, levels), region(2)])).toEqual([
+    expect(validateRegionShape('en', [region(1, levels)])).toEqual([
       'en/en-r1-l1: tối đa 5 từ mới',
       'en/en-r1-l2: từ mới "en-dog" phải có trong items',
     ]);
   });
 
-  it('Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn trước (kể cả vùng trước) hoặc chính màn đó', () => {
-    const r1 = region(1, [level(1, { newWords: ['en-apple'] }), level(2), level(3), level(4), level(5), level(6)]);
-    const write = (items?: string[], newWords?: string[]) =>
-      region(2, [
-        level(1, { id: 'en-r2-l1', game: 'write', items, newWords }),
-        ...[2, 3, 4, 5, 6].map((n) => level(n)),
-      ]);
-    expect(validateRegionShape('en', [r1, write(['en-apple'])])).toEqual([]);
-    expect(validateRegionShape('en', [r1, write(['en-apple', 'en-cat'], ['en-cat'])])).toEqual([]);
-    expect(validateRegionShape('en', [r1, write(['en-apple', 'en-loop'])])).toEqual([
-      'en/en-r2-l1: Viết Lại Từ hỏi "en-loop" khi chưa dạy ở màn nào trước đó',
+  it('mỗi từ chỉ là từ mới một lần trong đảo, kể cả qua vùng / tầng', () => {
+    const r1 = region(1, [level(1, { newWords: ['en-apple'] }), ...[2, 3, 4, 5, 6].map((n) => level(n))]);
+    const r2 = withGames(2, ['listen', 'match', 'memory', 'star', 'rain', 'sentence']);
+    r2.levels[1] = { ...r2.levels[1]!, newWords: ['en-apple'] };
+    expect(validateRegionShape('en', [r1, { ...r2, tier: 'A2' }])).toEqual([
+      'en/en-r2-l2: "en-apple" đã là từ mới ở màn trước, mỗi từ chỉ mới một lần trong đảo',
     ]);
-    expect(validateRegionShape('en', [r1, write()])).toEqual([]);
+  });
+
+  it('Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn trước (kể cả vùng trước) hoặc chính màn đó', () => {
+    const r1 = region(1, [level(1, { newWords: ['en-apple'] }), ...[2, 3, 4, 5, 6].map((n) => level(n))]);
+    const r2 = (items?: string[], newWords?: string[]) => {
+      const r = withGames(2, ['listen', 'match', 'memory', 'star', 'write', 'rain']);
+      r.levels[4] = { id: 'en-r2-l5', game: 'write', items, newWords };
+      return r;
+    };
+    expect(validateRegionShape('en', [r1, r2(['en-apple'])])).toEqual([]);
+    expect(validateRegionShape('en', [r1, r2(['en-apple', 'en-cat'], ['en-cat'])])).toEqual([]);
+    expect(validateRegionShape('en', [r1, r2(['en-apple', 'en-loop'])])).toEqual([
+      'en/en-r2-l5: Viết Lại Từ hỏi "en-loop" khi chưa dạy ở màn nào trước đó',
+    ]);
+    expect(validateRegionShape('en', [r1, r2()])).toEqual([]);
+  });
+
+  it('Xếp Câu chỉ dùng từ đã dạy ở màn đó hoặc trước, khi có bộ tra từ trong câu', () => {
+    const words: Record<string, string[]> = { 'en-s-ok': ['en-apple'], 'en-s-bad': ['en-apple', 'en-dog'] };
+    const sentenceItems = (id: string) => words[id] ?? [];
+    const levels = [
+      level(1, { newWords: ['en-apple'] }),
+      ...[2, 3, 4, 5].map((n) => level(n)),
+      level(6, { items: undefined, sentences: ['en-s-ok', 'en-s-bad'] }),
+    ];
+    expect(validateRegionShape('en', [region(1, levels)], { sentenceItems })).toEqual([
+      'en/en-r1-l6: câu "en-s-bad" dùng từ chưa dạy: en-dog',
+    ]);
+    // Không có bộ tra (tiếng Nhật): không kiểm câu.
+    expect(validateRegionShape('en', [region(1, levels)])).toEqual([]);
+  });
+
+  it('màn Xếp Câu của MVP có trước luật câu: không kiểm (content-check vẫn liệt kê)', () => {
+    expect([...LEGACY_SENTENCE_LEVELS]).toEqual(['en-r1-l5', 'en-r2-l6', 'ja-r1-l4', 'ja-r2-l5']);
+    const levels = [
+      ...[1, 2, 3, 4].map((n) => level(n)),
+      level(5, { game: 'sentence', items: undefined, sentences: ['en-s-bad'] }),
+      level(6, { game: 'write', items: [] }),
+    ];
+    expect(validateRegionShape('en', [region(1, levels)], { sentenceItems: () => ['en-dog'] })).toEqual([]);
+  });
+});
+
+describe('gameOrderErrors (QĐ-2: mỗi màn một trò khác)', () => {
+  it('6 màn 6 trò khác nhau thì hợp lệ', () => {
+    expect(gameOrderErrors('en', [region(1)])).toEqual([]);
+  });
+
+  it('trùng trò trong vùng (CS-Q5)', () => {
+    const r = withGames(1, ['match', 'rain', 'match', 'match', 'memory', 'rain']);
+    expect(gameOrderErrors('en', [r])).toEqual(['en/en-r1: trò lặp trong vùng: match, rain']);
+  });
+
+  it('màn đầu vùng sau trùng trò màn cuối vùng trước, kể cả khi khác tầng (CS-Q5)', () => {
+    const r2 = { ...withGames(2, ['sentence', 'match', 'listen', 'memory', 'star', 'rain']), tier: 'A2' };
+    expect(gameOrderErrors('en', [region(1), r2])).toEqual([
+      'en/en-r2-l1: màn đầu vùng trùng trò sentence với màn cuối vùng trước (en-r1-l6)',
+    ]);
+    // Vùng rỗng không làm mất màn cuối của vùng trước nó.
+    const r3 = withGames(3, ['sentence', 'match', 'listen', 'memory', 'star', 'rain']);
+    expect(gameOrderErrors('en', [region(1), region(2, []), r3])).toEqual([
+      'en/en-r3-l1: màn đầu vùng trùng trò sentence với màn cuối vùng trước (en-r1-l6)',
+    ]);
+  });
+
+  it('tối đa một màn Viết Lại Từ, chỉ ở màn 5 hoặc 6 (CS-Q6)', () => {
+    const two = withGames(1, ['match', 'listen', 'memory', 'star', 'write', 'write']);
+    expect(gameOrderErrors('en', [two])).toEqual(['en/en-r1: trò lặp trong vùng: write']);
+    const early = withGames(1, ['match', 'write', 'memory', 'star', 'rain', 'sentence']);
+    expect(gameOrderErrors('en', [early])).toEqual(['en/en-r1-l2: màn Viết Lại Từ chỉ ở màn 5 hoặc 6']);
+    const late = withGames(1, ['match', 'listen', 'memory', 'star', 'rain', 'write']);
+    expect(gameOrderErrors('en', [late])).toEqual([]);
+  });
+
+  it('không có màn trùm ở đợt này (CS-Q7)', () => {
+    const r = region(1);
+    r.levels[5] = { ...r.levels[5]!, kind: 'boss' };
+    expect(gameOrderErrors('en', [r])).toEqual(['en/en-r1-l6: đợt này không có màn trùm']);
+  });
+
+  it('validateRegionShape gộp lỗi khác trò', () => {
+    const r = withGames(1, ['match', 'match', 'memory', 'star', 'rain', 'sentence']);
+    expect(validateRegionShape('en', [r])).toEqual(['en/en-r1: trò lặp trong vùng: match']);
   });
 });

@@ -3,6 +3,7 @@ import { decks } from './decks';
 import {
   FREE_PLAY_SUFFIX,
   findLevel,
+  findPlayableLevel,
   freePlayContent,
   gameAllowed,
   ISLAND_LEVEL_SUFFIX,
@@ -13,11 +14,15 @@ import {
   levelNewWords,
   levelSentences,
   mazes,
+  mergeTiers,
+  playableDeck,
+  playableRegions,
   regionTier,
   regions,
   regionsOf,
   sentenceDecks,
   TIERS,
+  TIER_FILES,
   TIER_NAMES_VI,
   tierLabel,
   tierNameVi,
@@ -54,6 +59,26 @@ describe('tra cứu nội dung màn', () => {
     expect(levelNewWords('en', { id: 'x', game: 'match' })).toEqual([]);
   });
 
+  it('màn của vùng draft không mở được (findPlayableLevel), vùng đã duyệt thì như findLevel', () => {
+    const level = { id: 'en-r1-l1', game: 'match' as const, items: ['en-apple'] };
+    const base = { subject: 'en' as const, titleVi: 'v', titleTarget: 'v' };
+    const all = {
+      en: [
+        { ...base, id: 'en-r1', order: 1, levels: [level] },
+        { ...base, id: 'en-r2', order: 2, status: 'draft' as const, levels: [{ ...level, id: 'en-r2-l1' }] },
+        { ...base, id: 'en-r3', order: 3, status: 'reviewed' as const, levels: [{ ...level, id: 'en-r3-l1' }] },
+      ],
+      ja: [],
+      it: [],
+    };
+    expect(findPlayableLevel('en-r1-l1', all)?.region.id).toBe('en-r1');
+    expect(findLevel('en-r2-l1', all)?.region.id).toBe('en-r2');
+    expect(findPlayableLevel('en-r2-l1', all)).toBeUndefined();
+    expect(findPlayableLevel('en-r3-l1', all)?.level.id).toBe('en-r3-l1');
+    expect(findPlayableLevel('khong-co', all)).toBeUndefined();
+    expect(findPlayableLevel('ja-r1-l4')?.region.id).toBe('ja-r1');
+  });
+
   it('trò nào dùng cho môn nào', () => {
     expect(gameAllowed('kana', 'ja')).toBe(true);
     expect(gameAllowed('kana', 'en')).toBe(false);
@@ -66,16 +91,27 @@ describe('tra cứu nội dung màn', () => {
 
   it('nội dung cả đảo cho một trò: gộp các màn, không trùng', () => {
     const listen = islandContent('en', 'listen');
-    expect(listen.items).toEqual(findLevel('en-r1-l2')!.level.items);
+    const listenLevels = playableRegions('en')
+      .flatMap((r) => r.levels)
+      .filter((l) => l.game === 'listen');
+    expect(listen.items).toEqual([...new Set(listenLevels.flatMap((l) => l.items ?? []))]);
     // Từ mới của các màn Ghép Đôi được gộp để nối Viết Lại Từ (CC-5).
-    const newWords = regions.en.flatMap((r) => r.levels).flatMap((l) => (l.game === 'match' ? (l.newWords ?? []) : []));
+    const newWords = playableRegions('en')
+      .flatMap((r) => r.levels)
+      .flatMap((l) => (l.game === 'match' ? (l.newWords ?? []) : []));
     expect(islandContent('en', 'match').newWords).toEqual([...new Set(newWords)]);
-    const jaSentences = regions.ja.flatMap((r) => r.levels).flatMap((l) => l.sentences ?? []);
+    const jaSentences = playableRegions('ja')
+      .flatMap((r) => r.levels)
+      .flatMap((l) => l.sentences ?? []);
     expect(islandContent('ja', 'sentence').sentences).toEqual([...new Set(jaSentences)]);
     expect(islandContent('it', 'maze').maze).toBe('it-m-01');
     expect(islandContent('it', 'maze').id).toBe(`it-maze${ISLAND_LEVEL_SUFFIX}`);
-    expect(islandMazes('it')).toEqual(regions.it.flatMap((r) => r.levels).flatMap((l) => (l.maze ? [l.maze] : [])));
-    expect(new Set(islandMazes('it')).size).toBe(6);
+    expect(islandMazes('it')).toEqual(
+      playableRegions('it')
+        .flatMap((r) => r.levels)
+        .flatMap((l) => (l.maze ? [l.maze] : [])),
+    );
+    expect(new Set(islandMazes('it')).size).toBe(islandMazes('it').length);
     expect(islandMazes('en')).toEqual([]);
     expect(islandContent('ja', 'kana').kana).toEqual(['あ', 'い', 'う', 'え', 'お', 'ア', 'イ', 'ウ', 'エ', 'オ']);
   });
@@ -106,10 +142,14 @@ describe('tầng của đảo (CC-23)', () => {
     expect(TIERS.en).toBe(tiersOf('en'));
   });
 
-  it('vùng thiếu tầng thuộc tầng đầu; dữ liệu thật hiện đủ 2 vùng ở tầng đầu', () => {
+  it('vùng thiếu tầng thuộc tầng đầu; dữ liệu thật: tầng đầu gồm mọi vùng đã duyệt, có hai vùng MVP', () => {
     expect(regionTier(region(1))).toBe('A1');
     expect(regionTier(region(1, { tier: 'A2' }))).toBe('A2');
-    for (const subject of subjects) expect(regionsOf(subject, tiersOf(subject)[0]!)).toEqual(regions[subject]);
+    for (const subject of subjects) {
+      const shown = regionsOf(subject, tiersOf(subject)[0]!);
+      expect(shown).toEqual(regions[subject].filter((r) => (r.status ?? 'reviewed') === 'reviewed'));
+      expect(shown.map((r) => r.id).slice(0, 2)).toEqual([`${subject}-r1`, `${subject}-r2`]);
+    }
     expect(regionsOf('en', 'A2')).toEqual([]);
   });
 
@@ -123,6 +163,71 @@ describe('tầng của đảo (CC-23)', () => {
     ];
     expect(regionsOf('en', 'A1', list).map((r) => r.id)).toEqual(['en-r1', 'en-r2']);
     expect(regionsOf('en', 'A2', list).map((r) => r.id)).toEqual(['en-r4']);
+  });
+});
+
+describe('vùng người chơi thấy', () => {
+  it('playableRegions bỏ vùng draft của mọi tầng, thiếu status là đã duyệt', () => {
+    const base = { subject: 'en' as const, titleVi: 'v', titleTarget: 'v', levels: [] };
+    const list = [
+      { ...base, id: 'en-r1', order: 1 },
+      { ...base, id: 'en-r2', order: 2, status: 'draft' as const },
+      { ...base, id: 'en-r3', order: 3, tier: 'A2', status: 'reviewed' as const },
+    ];
+    expect(playableRegions('en', list).map((r) => r.id)).toEqual(['en-r1', 'en-r3']);
+    for (const subject of subjects) expect(playableRegions(subject).every((r) => r.status !== 'draft')).toBe(true);
+  });
+});
+
+describe('bộ từ người chơi thấy', () => {
+  const base = { subject: 'en' as const, titleVi: 'v', titleTarget: 'v' };
+  const lv = (id: string, items: string[]) => ({ id, game: 'match' as const, items, newWords: items });
+  const list = [
+    { ...base, id: 'en-r1', order: 1, levels: [lv('en-r1-l1', ['en-a', 'en-b'])] },
+    { ...base, id: 'en-r2', order: 2, status: 'draft' as const, levels: [lv('en-r2-l1', ['en-b', 'en-c'])] },
+  ];
+  const item = (id: string) => ({ id, term: id, emoji: 'x', meaningVi: 'x' });
+  const deck = { ...decks.en, items: ['en-a', 'en-b', 'en-c', 'en-d'].map(item) };
+
+  it('bỏ thẻ chỉ có ở vùng draft; thẻ có ở vùng đã duyệt hoặc chưa vào vùng nào thì giữ', () => {
+    expect(playableDeck('en', deck, list).items.map((i) => i.id)).toEqual(['en-a', 'en-b', 'en-d']);
+    expect(playableDeck('en', deck, [list[0]!])).toBe(deck);
+  });
+
+  it('dữ liệu thật: mọi thẻ của vùng đã duyệt còn đủ, không còn thẻ chỉ có ở vùng draft', () => {
+    for (const subject of subjects) {
+      const shown = new Set(playableDeck(subject).items.map((i) => i.id));
+      const reviewed = new Set(playableRegions(subject).flatMap((r) => r.levels.flatMap((l) => l.items ?? [])));
+      for (const id of reviewed) expect(shown.has(id)).toBe(true);
+      const draft = regions[subject]
+        .filter((x) => x.status === 'draft')
+        .flatMap((r) => r.levels.flatMap((l) => l.newWords ?? []));
+      expect(draft.filter((id) => !reviewed.has(id) && shown.has(id))).toEqual([]);
+      expect(draft.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('file vùng theo tầng (CS-Q18)', () => {
+  const r = (id: string): Region => ({ id, subject: 'en', order: 1, titleVi: 'v', titleTarget: 'v', levels: [] });
+
+  it('gộp theo thứ tự tầng, bỏ tầng chưa có file và file không thuộc danh sách tầng', () => {
+    const files = {
+      A2: { regions: [r('en-r3')] },
+      A1: { regions: [r('en-r1'), r('en-r2')] },
+      C1: { regions: [r('x')] },
+    };
+    expect(mergeTiers(['A1', 'A2', 'B1'], files).map((x) => x.id)).toEqual(['en-r1', 'en-r2', 'en-r3']);
+    expect(mergeTiers([], files)).toEqual([]);
+  });
+
+  it('mỗi đảo có đúng một file cho mỗi tầng trong TIERS; regions là các file đó gộp theo thứ tự', () => {
+    for (const subject of subjects) {
+      expect(Object.keys(TIER_FILES[subject])).toEqual(TIERS[subject]);
+      expect(regions[subject]).toEqual(TIERS[subject].flatMap((t) => TIER_FILES[subject][t]!.regions));
+      // Id vùng chạy liên tục qua các tầng.
+      expect(regions[subject].map((x) => x.order)).toEqual(regions[subject].map((_, i) => i + 1));
+    }
   });
 });
 
