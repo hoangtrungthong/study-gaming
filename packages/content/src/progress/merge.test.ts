@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { compareIso, mergeProgress } from './merge';
 import { emptyCounters } from './record';
-import type { DeviceCounters, Mission, ProgressDocV1 } from './types';
+import type { DeviceCounters, Mission, ProgressDoc } from './types';
 
 const T0 = '2026-11-01T00:00:00.000Z';
 
-const doc = (over: Partial<ProgressDocV1> = {}): ProgressDocV1 => ({
-  schema: 1,
+const doc = (over: Partial<ProgressDoc> = {}): ProgressDoc => ({
+  schema: 2,
   profileId: 'p1',
   createdAt: T0,
   profile: { ageGroup: 'choi', avatar: 'fox', updatedAt: T0, updatedBy: 'dev-a' },
@@ -17,7 +17,15 @@ const doc = (over: Partial<ProgressDocV1> = {}): ProgressDocV1 => ({
   introSeen: false,
   hintGiftDays: [],
   byDevice: {},
+  srs: {},
   ...over,
+});
+const card = (step: number, due: string, updatedAt: string, updatedBy: string, lapses = 0) => ({
+  step,
+  due,
+  lapses,
+  updatedAt,
+  updatedBy,
 });
 const counters = (over: Partial<DeviceCounters>): DeviceCounters => ({ ...emptyCounters(), ...over });
 const mission = (createdAt: string, levelIds: string[], done: string[] = []): Mission => ({
@@ -139,6 +147,7 @@ describe('mergeProgress — từng trường', () => {
         minutes: { '2026-11-03': 12, '2026-11-04': 3 },
         hintsUsed: 4,
         adHints: 6,
+        review: { runs: 0, cards: {} },
       },
       'dev-b': counters({ hintsUsed: 1 }),
     });
@@ -146,6 +155,45 @@ describe('mergeProgress — từng trường', () => {
 
   it('báo lỗi khi hai gói khác profileId (không tự gộp hai hồ sơ)', () => {
     expect(() => mergeProgress(doc(), doc({ profileId: 'p2' }))).toThrow('profileId');
+  });
+
+  it('thẻ ôn lấy bản sửa sau cùng theo từng thẻ; cùng lúc thì updatedBy lớn hơn', () => {
+    const a = doc({
+      srs: {
+        x: card(2, '2026-11-10', '2026-11-03T00:00:00Z', 'dev-a'),
+        y: card(0, '2026-11-04', '2026-11-03T00:00:00Z', 'dev-a', 1),
+        z: card(1, '2026-11-06', '2026-11-03T00:00:00Z', 'dev-a'),
+      },
+    });
+    const b = doc({
+      srs: {
+        x: card(0, '2026-11-05', '2026-11-04T00:00:00Z', 'dev-b', 1),
+        y: card(1, '2026-11-07', '2026-11-02T00:00:00Z', 'dev-b'),
+        z: card(2, '2026-11-10', '2026-11-03T00:00:00Z', 'dev-b'),
+        w: card(0, '2026-11-02', '2026-11-01T00:00:00Z', 'dev-b'),
+      },
+    });
+    const merged = mergeProgress(a, b);
+    expect(merged.srs).toEqual({ x: b.srs.x, y: a.srs.y, z: b.srs.z, w: b.srs.w });
+    expect(mergeProgress(b, a)).toEqual(merged);
+  });
+
+  it('bộ đếm lượt ôn gộp bằng max theo máy, số thẻ theo từng ngày', () => {
+    const a = doc({
+      byDevice: { 'dev-a': counters({ review: { runs: 3, cards: { '2026-11-03': 8, '2026-11-04': 2 } } }) },
+    });
+    const b = doc({
+      byDevice: {
+        'dev-a': counters({ review: { runs: 2, cards: { '2026-11-03': 5, '2026-11-05': 4 } } }),
+        'dev-b': counters({ review: { runs: 1, cards: { '2026-11-03': 8 } } }),
+      },
+    });
+    const merged = mergeProgress(a, b);
+    expect(merged.byDevice['dev-a']!.review).toEqual({
+      runs: 3,
+      cards: { '2026-11-03': 8, '2026-11-04': 2, '2026-11-05': 4 },
+    });
+    expect(merged.byDevice['dev-b']!.review).toEqual({ runs: 1, cards: { '2026-11-03': 8 } });
   });
 
   it('không sửa gói đầu vào', () => {
@@ -158,7 +206,7 @@ describe('mergeProgress — từng trường', () => {
 });
 
 /** Gói mẫu dựng tay, đã chuẩn hoá, chồng chéo nhau ở mọi trường để kiểm ba tính chất. */
-const samples: Record<string, ProgressDocV1> = {
+const samples: Record<string, ProgressDoc> = {
   trống: doc(),
   mayA: doc({
     createdAt: '2026-11-01T00:00:00Z',
@@ -168,8 +216,14 @@ const samples: Record<string, ProgressDocV1> = {
     missions: { '2026-11-03': mission('2026-11-03T01:00:00Z', ['x', 'y'], ['level:x']) },
     hintGiftDays: ['2026-11-02'],
     byDevice: {
-      'dev-a': counters({ plays: { x: 2 }, items: { w: { seen: 3, wrong: 1, lastDay: '2026-11-03' } }, hintsUsed: 1 }),
+      'dev-a': counters({
+        plays: { x: 2 },
+        items: { w: { seen: 3, wrong: 1, lastDay: '2026-11-03' } },
+        hintsUsed: 1,
+        review: { runs: 2, cards: { '2026-11-03': 8 } },
+      }),
     },
+    srs: { w: card(0, '2026-11-04', '2026-11-03T00:00:00Z', 'dev-a', 1), v: card(1, '2026-11-06', T0, 'dev-a') },
   }),
   mayB: doc({
     createdAt: '2026-10-30T10:00:00+07:00',
@@ -184,8 +238,13 @@ const samples: Record<string, ProgressDocV1> = {
     hintGiftDays: ['2026-11-03'],
     byDevice: {
       'dev-a': counters({ plays: { x: 1 }, items: { w: { seen: 2, wrong: 2, lastDay: '2026-11-02' } }, adHints: 3 }),
-      'dev-b': counters({ minutes: { '2026-11-04': 9 }, hintsUsed: 2 }),
+      'dev-b': counters({
+        minutes: { '2026-11-04': 9 },
+        hintsUsed: 2,
+        review: { runs: 1, cards: { '2026-11-04': 5 } },
+      }),
     },
+    srs: { w: card(1, '2026-11-07', '2026-11-04T00:00:00Z', 'dev-b'), u: card(0, '2026-11-05', T0, 'dev-b') },
   }),
   mayC: doc({
     profile: { ageGroup: 'cay', avatar: 'owl', updatedAt: '2026-11-03T00:00:00Z', updatedBy: 'dev-c' },
@@ -196,7 +255,15 @@ const samples: Record<string, ProgressDocV1> = {
       '2026-11-03': mission('2026-11-03T01:00:00Z', ['q'], ['level:y']),
       '2026-11-05': mission('2026-11-05T01:00:00Z', ['y']),
     },
-    byDevice: { 'dev-c': counters({ plays: { y: 1 }, adHints: 3 }), 'dev-b': counters({ hintsUsed: 3 }) },
+    byDevice: {
+      'dev-c': counters({ plays: { y: 1 }, adHints: 3 }),
+      'dev-b': counters({ hintsUsed: 3, review: { runs: 3, cards: { '2026-11-03': 2, '2026-11-04': 1 } } }),
+    },
+    srs: {
+      w: card(2, '2026-11-08', '2026-11-04T00:00:00Z', 'dev-c'),
+      v: card(1, '2026-11-09', T0, 'dev-a', 2),
+      u: card(0, '2026-11-05', T0, 'dev-b'),
+    },
   }),
 };
 const names = Object.keys(samples);

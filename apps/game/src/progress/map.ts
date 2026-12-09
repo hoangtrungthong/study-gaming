@@ -1,7 +1,21 @@
-import { emptyProgress, levelStates, type IslandStates, type Subject } from '@study/content';
+import {
+  dailyLeft,
+  dayKey,
+  dueCards,
+  emptyProgress,
+  levelStates,
+  planReview,
+  subjects,
+  type IslandStates,
+  type ReviewOptions,
+  type ReviewPlan,
+  type Subject,
+} from '@study/content';
+import { settings } from '../settings';
+import { now } from './clock';
 import { activeDoc } from './store';
 
-// Chưa có hồ sơ (không mở được kho tiến độ): bản đồ như hồ sơ mới, chỉ màn 1 mở.
+// Chưa có hồ sơ (không mở được kho tiến độ): bản đồ như hồ sơ mới, chỉ màn 1 mở; không có thẻ ôn.
 const NO_PROGRESS = emptyProgress({
   profileId: '',
   deviceId: '',
@@ -11,7 +25,33 @@ const NO_PROGRESS = emptyProgress({
   settings: {},
 });
 
+const doc = () => activeDoc.value ?? NO_PROGRESS;
+
 /** Trạng thái bản đồ một đảo của hồ sơ đang chơi (đọc `activeDoc`, dùng được trong `computed`). */
 export function islandStates(subject: Subject): IslandStates {
-  return levelStates(activeDoc.value ?? NO_PROGRESS, subject);
+  return levelStates(doc(), subject);
+}
+
+/** Kế hoạch lượt ôn của hồ sơ đang chơi ở đảo `subject`, hôm nay theo `clock` (review-srs design §4.2). */
+export function reviewPlan(subject: Subject, opts?: ReviewOptions): ReviewPlan {
+  return planReview(doc(), subject, dayKey(now()), settings.ageGroup, opts);
+}
+
+export interface ReviewStatus {
+  /** Số thẻ đến hạn của đảo. */
+  due: number;
+  /** Số thẻ còn được ôn hôm nay (trần ngày, SR-Q3). */
+  left: number;
+}
+
+/** Số thẻ đến hạn của đảo và số còn được ôn hôm nay (nút "Ôn" trên bản đồ, SR-Q2). */
+export function reviewStatus(subject: Subject): ReviewStatus {
+  const today = dayKey(now());
+  return { due: dueCards(doc(), subject, today).length, left: dailyLeft(doc(), today, settings.ageGroup) };
+}
+
+/** Tổng số thẻ đến hạn hôm nay ở mọi đảo (lời khen khi ôn hết, SR-Q8). */
+export function dueToday(): number {
+  const today = dayKey(now());
+  return subjects.reduce((sum, s) => sum + dueCards(doc(), s, today).length, 0);
 }

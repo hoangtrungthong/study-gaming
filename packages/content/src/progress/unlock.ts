@@ -1,7 +1,7 @@
 import releasedData from '../../data/released-level-ids.json' with { type: 'json' };
 import { regions as allRegions, regionsOf, tiersOf } from '../regions.js';
 import type { Level, Region, Subject } from '../types.js';
-import type { LevelProgress, ProgressDocV1 } from './types.js';
+import type { LevelProgress, ProgressDoc } from './types.js';
 
 /** Trạng thái một màn / vùng / tầng trên bản đồ. */
 export type UnlockState = 'locked' | 'open' | 'done';
@@ -40,7 +40,7 @@ export interface IslandStates {
   nextLevelId: string | null;
 }
 
-type Done = ProgressDocV1['levels'];
+type Done = ProgressDoc['levels'];
 
 function regionState(region: Region, tier: string, reached: boolean, done: Done): RegionStateInfo {
   // Vùng có màn đã xong luôn hiện mở: nội dung chèn vùng mới phía trước không được khoá lại tiến độ cũ (Yêu cầu 4.2).
@@ -88,7 +88,7 @@ function gatePassed(
  * `t` đã mở mà chưa chơi (Yêu cầu 4.2). Vì vậy `released-level-ids.json` chỉ được nối mã mới vào cuối, không sắp lại.
  */
 export function tierStates<S extends object>(
-  doc: ProgressDocV1<S>,
+  doc: ProgressDoc<S>,
   subject: Subject,
   list: Region[] = allRegions[subject],
   released: readonly string[] = releasedLevelIds,
@@ -116,7 +116,7 @@ export function tierStates<S extends object>(
 
 /** Trạng thái từng màn, vùng, tầng của một đảo và màn nên chơi tiếp (design §4.3). */
 export function levelStates<S extends object>(
-  doc: ProgressDocV1<S>,
+  doc: ProgressDoc<S>,
   subject: Subject,
   list: Region[] = allRegions[subject],
   released: readonly string[] = releasedLevelIds,
@@ -137,7 +137,7 @@ export function levelStates<S extends object>(
 
 /** Màn mở đầu tiên chưa xong của đảo; hết màn thì `null`. */
 export function nextLevelId<S extends object>(
-  doc: ProgressDocV1<S>,
+  doc: ProgressDoc<S>,
   subject: Subject,
   list: Region[] = allRegions[subject],
   released: readonly string[] = releasedLevelIds,

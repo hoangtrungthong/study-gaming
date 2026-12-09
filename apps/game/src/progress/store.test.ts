@@ -719,7 +719,7 @@ describe('lưu lỗi (Yêu cầu 8.3)', () => {
 describe('hồ sơ của bản game mới hơn (Yêu cầu 9.5)', () => {
   it('chỉ đọc: chơi được trong phiên nhưng không bao giờ ghi đè dòng của nó', async () => {
     const db = await memoryDb();
-    const newer = { ...newProfileDoc({ profileId: 'p1', ...ctx, ageGroup: 'mam', avatar: 'cat' }), schema: 2 };
+    const newer = { ...newProfileDoc({ profileId: 'p1', ...ctx, ageGroup: 'mam', avatar: 'cat' }), schema: 3 };
     const raw = JSON.stringify(newer);
     await db.run('INSERT INTO progress (profile_id, doc, updated_at) VALUES (?, ?, ?)', ['p1', raw, 'x']);
     await start({ db });
@@ -987,7 +987,7 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     await setLastSubject('it');
     await flushProgress();
 
-    const newer = { ...newProfileDoc({ profileId: a, ...ctx, ageGroup: 'cay', avatar: 'cat' }), schema: 2 };
+    const newer = { ...newProfileDoc({ profileId: a, ...ctx, ageGroup: 'cay', avatar: 'cat' }), schema: 3 };
     await other.db.run('INSERT INTO progress (profile_id, doc, updated_at) VALUES (?, ?, ?)', [
       a,
       JSON.stringify(newer),
@@ -1042,6 +1042,31 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     await Promise.all([flushProgress(), B.flushProgress()]);
     expect(hintsLeft.value).toBe(7);
     expect(B.hintsLeft.value).toBe(7);
+  });
+
+  it('hai tab cùng ôn trước khi nghe nhau: thẻ ôn của cả hai đều còn, cùng mã lượt chỉ đếm một lần (review-srs §3.3)', async () => {
+    const device = fakeDevice();
+    await start(await device.tab('a'));
+    await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await flushProgress();
+    const B = await otherStore();
+    await B.initProgress(await device.tab('b'));
+
+    const part1 = (firstTry: string[]) => ({ levelId: 'review-2026-11-19-0-1', stars: 3, firstTry, wrong: [] });
+    await Promise.all([recordLevelResult(part1(['en-apple'])), B.recordLevelResult(part1(['en-dog', 'en-cat']))]);
+    await Promise.all([flushProgress(), B.flushProgress()]);
+    await Promise.all([flushProgress(), B.flushProgress()]);
+    const stored = await device.read((db) => readProgressRows(db, ctx));
+    const doc = stored[0]!.kind === 'ok' ? stored[0]!.doc : null;
+    expect(Object.keys(doc!.srs).sort()).toEqual(['en-apple', 'en-cat', 'en-dog']);
+    // Hai tab lập kế hoạch từ cùng một gói nên cùng mã lượt `…-0-1`: lượt đó đã đếm thì lần ghi sau (gộp lại) không đếm nữa
+    expect(doc!.byDevice[progress.deviceId]!.review.runs).toBe(1);
+    expect(Object.keys(activeDoc.value!.srs).sort()).toEqual(['en-apple', 'en-cat', 'en-dog']);
+
+    // Lượt kế tiếp (mã mang số lượt mới) được đếm ở bất kỳ tab nào
+    await B.recordLevelResult({ levelId: 'review-2026-11-19-1-1', stars: 3, firstTry: ['en-sun'], wrong: [] });
+    await Promise.all([flushProgress(), B.flushProgress()]);
+    expect(B.activeDoc.value!.byDevice[progress.deviceId]!.review.runs).toBe(2);
   });
 
   it('tab vừa mở lỡ tin "saved" rồi lưu: không ghi đè kết quả tab kia vừa lưu', async () => {

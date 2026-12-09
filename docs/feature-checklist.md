@@ -65,7 +65,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
 | Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
 | Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
-| Ôn tập lặp lại ngắt quãng | ⏳ giai đoạn 2 | Spec `review-srs` đã chốt (2026-12-01), chưa code. Đã ghi số lần gặp / sai từng từ (CC-16) |
+| Ôn tập lặp lại ngắt quãng | ✅ | Spec `review-srs` (2026-12-02): lịch 1-3-7-14-30 ngày (`progress/srs.ts`), lượt ôn 1–2 phần xoay trò (`progress/review.ts`, `App.vue`), nút "Ôn" trên bản đồ (`ReviewButton.vue`), task ôn của nhiệm vụ, gói tiến độ `schema: 2`. Máy chủ đồng bộ gói bản 2 (`SyncService`, trần `SYNC_MAX_SRS_CARDS`). Góc phụ huynh dùng `srsSummary` sau |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |
 | Góc phụ huynh | ⏳ giai đoạn 2 |
 

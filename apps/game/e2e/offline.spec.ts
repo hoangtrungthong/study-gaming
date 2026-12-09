@@ -6,6 +6,7 @@ import {
   homeHeading,
   muteSpeech,
   openIsland,
+  playListen,
   playMatch,
   waitSaved,
 } from './helpers';
@@ -87,4 +88,32 @@ test('Mất mạng: tạo hồ sơ, chơi một màn, tải lại vẫn còn sao
   await expect(page.getByTestId('level-en-r1-l1')).toHaveClass(/level-done/);
   await expect(page.getByTestId('level-en-r1-l1').locator('.stars .on')).toHaveCount(3);
   await expect(page.getByTestId('level-en-r1-l2')).not.toHaveClass(/level-locked/);
+});
+
+test('Mất mạng: thẻ ôn đến hạn hôm sau ôn được, tải lại vẫn giữ lịch ôn (review-srs)', async ({ page, context }) => {
+  // Chơi trọn hai trò (Ghép Đôi, Nghe Chọn 8 đề) và tải lại ba lần: dài hơn mức 30 giây mặc định khi chạy cả bộ
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(new Date('2026-03-02T12:00:00'));
+  await goOffline(page, context);
+  await createProfileOffline(page);
+  await openIsland(page, 'en');
+  await page.getByTestId('free-play').click();
+  await page.getByTestId('play-match').click();
+  await playMatch(page);
+  await expect(page.getByTestId('result')).toBeVisible();
+  await waitSaved(page, ([doc]) => Object.keys(doc?.srs ?? {}).length === 4);
+
+  await page.clock.setFixedTime(new Date('2026-03-03T12:00:00'));
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await openIsland(page, 'en');
+  await page.getByTestId('island-review').click();
+  await playListen(page, 'en');
+  await expect(page.getByTestId('result').getByTestId('result-next')).toHaveText('Tiếp: Mưa Chữ');
+  await waitSaved(page, ([doc]) => Object.values(doc?.srs ?? {}).every((c) => c.due === '2026-03-06'));
+
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await openIsland(page, 'en');
+  await expect(page.getByTestId('island-review')).toHaveAttribute('data-state', 'none');
 });

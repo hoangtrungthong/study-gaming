@@ -78,7 +78,11 @@ apps/server/
   và `build: tsc -p tsconfig.build.json` (phát `dist/`, giữ `with { type: 'json' }` — `module: NodeNext`). Vite / Vitest đặt
   `resolve.conditions: ['source']` nên game và test vẫn đọc nguồn. `pnpm -r build` build `content` trước `server` (thứ tự phụ thuộc
   của pnpm).
-- Máy chủ import `migrateProgress`, `mergeProgress`, kiểu `ProgressDocV1`, `SyncRequestV1`, `SyncResponseV1` từ `@study/content`.
+- Máy chủ import `migrateProgress`, `mergeProgress`, kiểu `ProgressDoc` (trước là `ProgressDocV1`), `SyncRequestV1`, `SyncResponseV1`
+  từ `@study/content`.
+- **review-srs (2026-12-02):** gói tiến độ lên `schema: 2` (thêm `srs`, `byDevice[*].review`). Máy chủ phải chạy bản
+  `@study/content` có `migrateProgress` đọc gói 2 (và nâng gói 1) **trước** khi app phát hành bản có lịch ôn; nếu không, máy
+  chủ coi gói 2 là `'newer'` và bỏ qua. **Đã làm 2026-12-02** (`SyncService` dùng `ProgressDoc` bản 2, thêm `SYNC_MAX_SRS_CARDS`).
 
 ### 2.3 TypeScript
 
@@ -120,6 +124,7 @@ Bẫy cần nhớ (ghi vào `docs/ai/50-stack-patterns.md`): lớp được tiê
 | `OTP_PEPPER` | Khoá HMAC cho mã và email (≥ 32 byte ngẫu nhiên) |
 | `OTP_LENGTH` (6), `OTP_TTL_MINUTES` (10), `OTP_MAX_ATTEMPTS` (5), `OTP_RESEND_SECONDS` (60), `OTP_PER_EMAIL_HOUR` (5), `OTP_PER_EMAIL_DAY` (10), `OTP_PER_IP_HOUR` (20, throttler), `OTP_PER_IP_DAY` (20, quyết định 15), `OTP_DAILY_CAP` (90) | CC-8 |
 | `SYNC_MAX_DOC_BYTES` (524288), `SYNC_MAX_DOCS` (20), `SYNC_MAX_PROFILES` (20) | CC-14 |
+| `SYNC_MAX_SRS_CARDS` (4000): số thẻ ôn `srs` tối đa mỗi gói, quá thì 413 `doc_too_large` | review-srs, chốt 2026-12-02 |
 | `CONSENT_VERSION` | Phiên bản điều khoản đang hiệu lực (CC-12), vd `2026-11` |
 | `ADMIN_EMAILS` | Danh sách cách nhau bởi dấu phẩy (`mvp-purchases` CC-19) |
 | `BACKUP_STATUS_FILE` | `/backups/status.json` (đọc chỉ đọc cho `/api/health`, CC-23). Health trả `backup: { lastSuccessAt, stale }` (cũ hơn 36 giờ → `stale: true`) nhưng **mã trạng thái chỉ theo app + DB** (chốt 2026-12-01): sao lưu cũ không làm health 503, không làm container unhealthy. Giám sát sao lưu: monitor từ khoá UptimeRobot trên `"stale":true` (docs/deploy.md) |
@@ -268,6 +273,7 @@ sync(userId, req: SyncRequestV1):
   zod: { schema: 1, deviceId: uuid, docs: array max SYNC_MAX_DOCS }      // từng doc kiểm bằng migrateProgress, không zod
   for doc in req.docs:
     if byteLength(JSON.stringify(doc)) > SYNC_MAX_DOC_BYTES → 413 doc_too_large (cả yêu cầu)
+    if số khoá doc.srs > SYNC_MAX_SRS_CARDS → 413 doc_too_large (cả yêu cầu; review-srs)
   tx:
     for doc in req.docs (sắp theo profileId để khoá theo thứ tự cố định, tránh deadlock):
       m = migrateProgress(doc)

@@ -47,6 +47,7 @@ interface AppVm {
   nextStep: { label: string; go: () => void } | null;
   gameLevel: { id: string; game: GameKind; newWords?: string[]; items?: string[] };
   mode: 'level' | 'free' | 'review';
+  countsForAds: boolean;
 }
 
 const wrappers: VueWrapper[] = [];
@@ -378,7 +379,7 @@ describe('App — chơi màn và ghi tiến độ', () => {
     expect(activeDoc.value!.byDevice[progress.deviceId]!.items['en-apple']).toBeDefined();
   });
 
-  it('nhiệm vụ: chơi màn và trận ôn tập Mưa Chữ `review-<ngày>` của đảo có các từ đó', async () => {
+  it('nhiệm vụ: lượt ôn 2 phần khác trò của đảo có các từ đó; ghi từng phần; task ôn xong ở phần 1', async () => {
     await profile();
     const w = mountApp();
     const vm = vmOf(w);
@@ -389,27 +390,139 @@ describe('App — chơi màn và ghi tiến độ', () => {
     gameView(w).vm.$emit('exit');
     await flushPromises();
     await w.get('.back').trigger('click');
+    await flushProgress();
 
     const day = dayKey(new Date());
     const ids = decks.it.items.slice(0, 2).map((i) => i.id);
     w.getComponent(HomeView).vm.$emit('playReview', ids, day);
     await settle();
     expect(vm.mode).toBe('review');
-    expect(vm.gameLevel).toEqual({ id: `review-${day}`, game: 'rain', items: ids });
+    expect(vm.gameLevel).toEqual({ id: `review-${day}-0-1`, game: 'listen', items: ids });
     expect(progress.lastSubject).toBe('it');
-    await finish(w, result('rain', { firstTry: ids }));
+    // Bảng kết quả phần 1 không tính cho quảng cáo (SR-Q10); phần cuối thì có
+    expect(vm.countsForAds).toBe(false);
+    await finish(w, result('listen', { firstTry: ids }));
     expect(Object.keys(activeDoc.value!.levels)).toEqual([]);
-    expect(activeDoc.value!.byDevice[progress.deviceId]!.items[ids[0]!]!.seen).toBe(1);
+    const counters = () => activeDoc.value!.byDevice[progress.deviceId]!;
+    expect(counters().items[ids[0]!]!.seen).toBe(1);
+    expect(counters().review).toEqual({ runs: 1, cards: { [day]: 2 } });
+    expect(activeDoc.value!.missions[day]!.done).toContain(`review:${day}`);
+    expect(activeDoc.value!.srs[ids[0]!]).toMatchObject({ step: 0 });
+    expect(vm.nextStep?.label).toBe('Tiếp: Mưa Chữ');
+
+    // Sang phần 2: Tomo nói phần sau làm gì rồi mới mở trò nhớ lại, cùng các từ
+    vm.nextStep!.go();
+    await settle();
+    expect(audio.mock!.said.some((s) => s[0]!.text === phrases.reviewNextPart)).toBe(true);
+    expect(vm.gameLevel).toEqual({ id: `review-${day}-0-2`, game: 'rain', items: ids });
+    expect(vm.countsForAds).toBe(true);
+    await finish(w, result('rain', { firstTry: ids }));
+    expect(counters().review.runs).toBe(1);
     expect(vm.nextStep).toBeNull();
 
-    // Từ không thuộc bộ nào: dùng đảo gần nhất.
+    // Từ không thuộc bộ nào: không có gì để ôn, Tomo báo và ở lại trang chủ
     gameView(w).vm.$emit('exit');
     await flushPromises();
     await w.get('.back').trigger('click');
     w.getComponent(HomeView).vm.$emit('playReview', ['khong-co'], day);
     await settle();
-    expect(vm.gameLevel.items).toEqual(['khong-co']);
-    expect(progress.lastSubject).toBe('it');
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([phrases.reviewNone]);
+  });
+
+  it('nút "Tiếp" của lượt ôn: rời bảng kết quả trong lúc Tomo đang nói thì không mở phần 2', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = vmOf(w);
+    const ids = decks.en.items.slice(0, 3).map((i) => i.id);
+    w.getComponent(HomeView).vm.$emit('playReview', ids, dayKey(new Date()));
+    await settle();
+    await finish(w, result('listen', { firstTry: ids }));
+    let speak!: () => void;
+    audio.mock!.speaker.say.mockImplementationOnce(async () => {
+      audio.mock!.speaker.turn++;
+      await new Promise<void>((r) => (speak = r));
+    });
+    vm.nextStep!.go();
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    speak();
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    expect(w.find('.game-view').exists()).toBe(false);
+  });
+
+  it('nút "Ôn" trên bản đồ: thẻ đến hạn của đảo; Mầm 1 phần; ôn hết thẻ đến hạn thì Tomo khen một lần', async () => {
+    await profile('mam');
+    const day = dayKey(new Date());
+    const ids = ['en-apple', 'en-cat'];
+    const card = { step: 1, due: day, lapses: 0, updatedAt: 'x', updatedBy: 'y' };
+    await updateActiveDoc((doc) => ({ ...doc, srs: Object.fromEntries(ids.map((id) => [id, card])) }));
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    await flushPromises();
+    w.getComponent(IslandView).vm.$emit('review');
+    await settle();
+    expect(vm.gameLevel).toEqual({ id: `review-${day}-0-1`, game: 'listen', items: ids });
+    audio.mock!.speaker.speaking.value = true;
+    await finish(w, result('listen', { firstTry: ids }));
+    expect(vm.nextStep).toBeNull();
+    expect(activeDoc.value!.srs['en-apple']).toMatchObject({ step: 2 });
+    // Chờ lời kết quả của trò đọc xong mới khen
+    expect(audio.mock!.said.some((s) => s[0]!.text === phrases.reviewAllDone)).toBe(false);
+    audio.mock!.speaker.speaking.value = false;
+    await flushPromises();
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([phrases.reviewAllDone]);
+
+    // Ôn tiếp (thẻ chọn sẵn) cũng không khen lần hai trong ngày
+    audio.mock!.said.length = 0;
+    await updateActiveDoc((doc) => ({ ...doc, srs: { ...doc.srs, 'en-dog': card, 'en-fish': card } }));
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    w.getComponent(IslandView).vm.$emit('review');
+    await settle();
+    expect(vm.gameLevel.game).toBe('match');
+    await finish(w, result('match', { firstTry: ['en-dog', 'en-fish'] }));
+    await flushPromises();
+    expect(audio.mock!.said.some((s) => s[0]!.text === phrases.reviewAllDone)).toBe(false);
+  });
+
+  it('lượt ôn chưa làm hết thẻ đến hạn, hoặc rời màn trước khi kịp khen: không khen', async () => {
+    await profile();
+    const day = dayKey(new Date());
+    const card = { step: 0, due: day, lapses: 0, updatedAt: 'x', updatedBy: 'y' };
+    await updateActiveDoc((doc) => ({ ...doc, srs: { 'en-apple': card, 'ja-mizu': card } }));
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    await flushPromises();
+    w.getComponent(IslandView).vm.$emit('review');
+    await settle();
+    await finish(w, result('listen', { firstTry: ['en-apple'] }));
+    vm.nextStep!.go();
+    await settle();
+    await finish(w, result('rain', { firstTry: ['en-apple'] }));
+    // Còn thẻ đến hạn ở đảo Nhật
+    expect(audio.mock!.said.some((s) => s[0]!.text === phrases.reviewAllDone)).toBe(false);
+
+    const later = { ...card, due: '2999-01-01' };
+    await updateActiveDoc((doc) => ({ ...doc, srs: { ...doc.srs, 'en-cat': card, 'en-dog': card, 'ja-mizu': later } }));
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    w.getComponent(IslandView).vm.$emit('review');
+    await settle();
+    expect(vm.gameLevel.game).toBe('match');
+    await finish(w, result('match', { firstTry: ['en-cat', 'en-dog'] }));
+    vm.nextStep!.go();
+    await settle();
+    audio.mock!.speaker.speaking.value = true;
+    await finish(w, result('write', { firstTry: ['en-cat', 'en-dog'] }));
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    audio.mock!.speaker.speaking.value = false;
+    await flushPromises();
+    expect(audio.mock!.said.some((s) => s[0]!.text === phrases.reviewAllDone)).toBe(false);
   });
 });
 
@@ -780,10 +893,9 @@ describe('App — tài khoản', () => {
 
 describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván', () => {
   const lastText = () => audio.mock!.said.at(-1)?.map((s) => s.text);
-  const enIds = decks.en.items.slice(0, 3).map((i) => i.id);
 
   async function playRain(w: VueWrapper) {
-    w.getComponent(HomeView).vm.$emit('playReview', enIds, dayKey(new Date()));
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r2-l2');
     await settle();
   }
 

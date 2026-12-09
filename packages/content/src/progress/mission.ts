@@ -1,18 +1,19 @@
 import { decks, subjects } from '../decks.js';
 import { regions as allRegions } from '../regions.js';
 import type { AgeGroup, Region, Subject } from '../types.js';
-import type { DayKey, ItemCounter, Mission, MissionTask, ProgressDocV1 } from './types.js';
+import { totalCounters, wrongRate } from './counters.js';
+import { REVIEW_PART_SIZE, dueCards } from './review.js';
+import type { DayKey, Mission, MissionTask, ProgressDoc } from './types.js';
 import { levelStates, type LevelStateInfo } from './unlock.js';
 
 /** Số task màn của nhiệm vụ hôm nay (CC-13). */
 export const MISSION_LEVEL_TASKS = 3;
 
 /**
- * Số từ của trận Mưa Chữ ôn tập theo nhóm tuổi (design §4.4: tối đa 8, Mầm 5). `MATCH_CONFIG` / `RAIN_CONFIG` nằm ở
- * `apps/game` (gói này không được import từ `apps`) và không có trường số từ, nên con số được ghi ở đây; muốn đổi thì
- * truyền `reviewCount` vào `makeMission`.
+ * Số từ của task ôn tập theo nhóm tuổi: bằng số thẻ một phần lượt ôn (`REVIEW_PART_SIZE`, SR-Q3). Muốn đổi thì truyền
+ * `reviewCount` vào `makeMission`.
  */
-export const REVIEW_ITEM_COUNT: Record<AgeGroup, number> = { mam: 5, choi: 8, cay: 8 };
+export const REVIEW_ITEM_COUNT: Record<AgeGroup, number> = REVIEW_PART_SIZE;
 
 /** Mã task ổn định: `mergeProgress` hợp `done` theo id mà không lọc, nên hai máy cùng ngày phải ra cùng id. */
 export const levelTaskId = (levelId: string): string => `level:${levelId}`;
@@ -29,41 +30,13 @@ export interface MissionOptions {
   regions?: Partial<Record<Subject, Region[]>>;
 }
 
-/** Bộ đếm một từ cộng qua mọi máy: mỗi máy chỉ tăng phần của mình (`types.ts`). */
-function totalCounters<S extends object>(doc: ProgressDocV1<S>): Map<string, ItemCounter> {
-  const out = new Map<string, ItemCounter>();
-  for (const counters of Object.values(doc.byDevice)) {
-    for (const [id, c] of Object.entries(counters.items)) {
-      const old = out.get(id);
-      out.set(
-        id,
-        old
-          ? {
-              seen: old.seen + c.seen,
-              wrong: old.wrong + c.wrong,
-              lastDay: old.lastDay > c.lastDay ? old.lastDay : c.lastDay,
-            }
-          : { ...c },
-      );
-    }
-  }
-  return out;
-}
-
-const wrongRate = (c: ItemCounter): number => (c.seen > 0 ? c.wrong / c.seen : 0);
-
 /**
  * Từ ôn tập: chỉ từ của bộ từ đảo `subject` (Mưa Chữ chơi một bộ từ, một giọng đọc) đã gặp, xếp tỉ lệ sai giảm dần rồi
  * ngày gặp cuối cũ trước, cuối cùng theo id cho tất định. Chưa gặp từ nào thì lấy từ của màn 1 có từ vựng của đảo.
  */
-function reviewItems<S extends object>(
-  doc: ProgressDocV1<S>,
-  subject: Subject,
-  count: number,
-  list: Region[],
-): string[] {
+function reviewItems<S extends object>(doc: ProgressDoc<S>, subject: Subject, count: number, list: Region[]): string[] {
   const inDeck = new Set(decks[subject].items.map((i) => i.id));
-  const seen = [...totalCounters(doc)].filter(([id]) => inDeck.has(id));
+  const seen = [...totalCounters(doc.byDevice)].filter(([id]) => inDeck.has(id));
   if (seen.length > 0) {
     seen.sort(
       ([a, x], [b, y]) =>
@@ -82,11 +55,13 @@ function reviewItems<S extends object>(
 /**
  * Nhiệm vụ hôm nay (CC-13, design §4.4). Đã có `missions[today]` thì trả lại nguyên (không đổi trong ngày). Không thì tạo:
  * 3 task màn, duyệt đảo `lastSubject` trước rồi các đảo còn lại theo `subjects`, lấy màn mở chưa xong, thiếu thì màn đã xong
- * chưa đủ 3 sao, thiếu nữa thì màn đã xong sao thấp nhất; không lặp màn. Thêm 1 task ôn tập (Mưa Chữ, mã `review-<today>`).
+ * chưa đủ 3 sao, thiếu nữa thì màn đã xong sao thấp nhất; không lặp màn. Thêm 1 task ôn tập: thẻ đến hạn của đảo
+ * `lastSubject` (SR-Q2); không có thẻ đến hạn thì từ hay sai (`reviewItems`) để nhiệm vụ luôn có 4 việc. Trò của lượt ôn
+ * tính lúc bấm Chơi (`planReview`), nên nhiệm vụ tạo ở máy này vẫn chơi được ở máy kia.
  * Tất định, không dùng `Math.random`. Không sửa `doc`: người gọi tự ghi nhiệm vụ trả về vào `doc.missions[today]`.
  */
 export function makeMission<S extends object>(
-  doc: ProgressDocV1<S>,
+  doc: ProgressDoc<S>,
   today: DayKey,
   lastSubject: Subject,
   opts: MissionOptions,
@@ -105,9 +80,15 @@ export function makeMission<S extends object>(
 
   const ageGroup = opts.ageGroup ?? doc.profile.ageGroup;
   const count = opts.reviewCount ?? REVIEW_ITEM_COUNT[ageGroup];
+  const list = listOf(lastSubject);
+  const due = dueCards(doc, lastSubject, today).slice(0, count);
   const tasks: MissionTask[] = [
     ...picked.map((levelId): MissionTask => ({ id: levelTaskId(levelId), kind: 'level', levelId })),
-    { id: reviewTaskId(today), kind: 'review', itemIds: reviewItems(doc, lastSubject, count, listOf(lastSubject)) },
+    {
+      id: reviewTaskId(today),
+      kind: 'review',
+      itemIds: due.length > 0 ? due : reviewItems(doc, lastSubject, count, list),
+    },
   ];
   return { createdAt: opts.now.toISOString(), tasks, done: [] };
 }

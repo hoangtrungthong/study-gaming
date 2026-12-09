@@ -3,9 +3,9 @@ import { AD_HINT_REWARD, START_HINTS, addAdHints, hintCount, useHintIn } from '.
 import { mergeProgress } from './merge';
 import { emptyProgress } from './migrate';
 import { emptyCounters, recordLevel } from './record';
-import type { ProgressDocV1 } from './types';
+import type { ProgressDoc } from './types';
 
-const base = (): ProgressDocV1 =>
+const base = (): ProgressDoc =>
   emptyProgress({
     profileId: 'p1',
     deviceId: 'dev-a',

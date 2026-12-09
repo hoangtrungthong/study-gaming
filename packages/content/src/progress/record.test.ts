@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { emptyProgress } from './migrate';
 import { addSorted, emptyCounters, isStarLevel, recordLevel, type RecordContext } from './record';
-import type { ProgressDocV1 } from './types';
+import type { ProgressDoc } from './types';
 
 const created = new Date(2026, 10, 1, 9);
-const base = (): ProgressDocV1 =>
+const base = (): ProgressDoc =>
   emptyProgress({
     profileId: 'p1',
     deviceId: 'dev-a',
@@ -127,7 +127,7 @@ describe('recordLevel', () => {
   });
 
   it('đánh dấu task màn của nhiệm vụ hôm nay khi xong đúng màn đó', () => {
-    const doc: ProgressDocV1 = {
+    const doc: ProgressDoc = {
       ...base(),
       missions: {
         '2026-11-19': {
@@ -160,7 +160,7 @@ describe('recordLevel', () => {
       ],
       done: [],
     };
-    const doc: ProgressDocV1 = { ...base(), missions: { '2026-11-19': mission } };
+    const doc: ProgressDoc = { ...base(), missions: { '2026-11-19': mission } };
     const next = recordLevel(doc, play('review-2026-11-19', 3), ctx(at(20, 0)));
     expect(next.missions['2026-11-19']!.done).toEqual(['review']);
     expect(next.activeDays).toEqual(['2026-11-20']);
@@ -174,7 +174,7 @@ describe('recordLevel', () => {
 
   it('cắt nhiệm vụ cũ hơn 14 ngày và phút chơi cũ hơn 30 ngày, ở mọi máy', () => {
     const mission = { createdAt: at(1).toISOString(), tasks: [], done: [] };
-    const doc: ProgressDocV1 = {
+    const doc: ProgressDoc = {
       ...base(),
       missions: { '2026-11-06': mission, '2026-11-05': mission },
       byDevice: {
@@ -193,5 +193,90 @@ describe('recordLevel', () => {
     const snapshot = JSON.parse(JSON.stringify(doc)) as unknown;
     recordLevel(doc, play('a', 3, { firstTry: ['x'], wrong: ['y'] }), ctx(at(19), { ageGroup: 'mam' }));
     expect(doc).toEqual(snapshot);
+  });
+});
+
+describe('recordLevel — lịch ôn (review-srs)', () => {
+  const stamp = (now: Date, deviceId = 'dev-a') => ({ updatedAt: now.toISOString(), updatedBy: deviceId });
+
+  it('mọi lượt cập nhật thẻ: gặp đầu tạo bậc 0; sai về bậc 0; Đèn Pin giữ bậc; đúng khi đến hạn lên bậc', () => {
+    // Màn thật: gặp lần đầu, kể cả sai hay nhờ Đèn Pin, đều là bậc 0 đến hạn ngày mai
+    let doc = recordLevel(
+      base(),
+      play('en-r1-1', 3, { firstTry: ['en-apple', 'en-cat'], wrong: ['en-dog'], hinted: ['en-fish'] }),
+      ctx(at(19)),
+    );
+    const day1 = { step: 0, due: '2026-11-20', lapses: 0, ...stamp(at(19)) };
+    expect(doc.srs).toEqual({ 'en-apple': day1, 'en-cat': day1, 'en-dog': day1, 'en-fish': day1 });
+
+    // Chơi tự do hôm sau: đến hạn → đúng lên bậc 1 (3 ngày), sai về bậc 0 và thêm lần quên, Đèn Pin giữ bậc
+    doc = recordLevel(
+      doc,
+      play('en-match-free', 2, { firstTry: ['en-apple'], wrong: ['en-cat'], hinted: ['en-dog'] }),
+      ctx(at(20)),
+    );
+    expect(doc.srs['en-apple']).toEqual({ step: 1, due: '2026-11-23', lapses: 0, ...stamp(at(20)) });
+    expect(doc.srs['en-cat']).toEqual({ step: 0, due: '2026-11-21', lapses: 1, ...stamp(at(20)) });
+    expect(doc.srs['en-dog']).toEqual({ step: 0, due: '2026-11-21', lapses: 0, ...stamp(at(20)) });
+    expect(doc.srs['en-fish']).toEqual(day1);
+
+    // Đúng khi chưa đến hạn: lịch không đổi (chỉ bộ đếm tăng)
+    const before = doc.srs['en-apple'];
+    doc = recordLevel(doc, play('en-r1-1', 3, { firstTry: ['en-apple'] }), ctx(at(21)));
+    expect(doc.srs['en-apple']).toBe(before);
+    expect(doc.byDevice['dev-a']!.items['en-apple']!.seen).toBe(3);
+  });
+
+  it('id câu, chữ kana, mê cung không có thẻ; bộ đếm từng id vẫn ghi', () => {
+    const doc = recordLevel(base(), play('ja-r1-2', 3, { firstTry: ['あ', 's-1', 'maze-1'] }), ctx(at(19)));
+    expect(doc.srs).toEqual({});
+    expect(Object.keys(doc.byDevice['dev-a']!.items).sort()).toEqual(['maze-1', 's-1', 'あ']);
+  });
+
+  it('phần 1 của lượt ôn tăng số lượt và số thẻ hôm nay; phần 2 không; màn thường không', () => {
+    let doc = recordLevel(base(), play('en-r1-1', 3, { firstTry: ['en-cat'] }), ctx(at(19)));
+    expect(doc.byDevice['dev-a']!.review).toEqual({ runs: 0, cards: {} });
+    const items = { firstTry: ['en-apple', 'en-cat', 's-1'], wrong: ['en-dog'], hinted: ['en-cat'] };
+    doc = recordLevel(doc, play('review-2026-11-20-0-1', 3, items), ctx(at(20)));
+    expect(doc.byDevice['dev-a']!.review).toEqual({ runs: 1, cards: { '2026-11-20': 3 } });
+    doc = recordLevel(doc, play('review-2026-11-20-0-2', 3, items), ctx(at(20)));
+    expect(doc.byDevice['dev-a']!.review).toEqual({ runs: 1, cards: { '2026-11-20': 3 } });
+    doc = recordLevel(doc, play('review-2026-11-20-1-1', 3, { firstTry: ['en-sun'] }), ctx(at(20, 11)));
+    expect(doc.byDevice['dev-a']!.review).toEqual({ runs: 2, cards: { '2026-11-20': 4 } });
+    // Lượt ôn cũng cập nhật thẻ
+    expect(doc.srs['en-sun']!.due).toBe('2026-11-21');
+    // "Chơi lại" phần 1 (cùng mã, lượt đã đếm): không đếm lượt, không tính trần ngày lần nữa; thẻ vẫn cập nhật
+    doc = recordLevel(doc, play('review-2026-11-20-1-1', 3, { wrong: ['en-sun'] }), ctx(at(20, 12)));
+    expect(doc.byDevice['dev-a']!.review).toEqual({ runs: 2, cards: { '2026-11-20': 4 } });
+    expect(doc.srs['en-sun']!.lapses).toBe(1);
+    // Mã cũ `review-<ngày>` không có số lượt: luôn đếm
+    doc = recordLevel(doc, play('review-2026-11-20', 3, { firstTry: ['en-cat'] }), ctx(at(20, 13)));
+    expect(doc.byDevice['dev-a']!.review.runs).toBe(3);
+  });
+
+  it('task ôn của nhiệm vụ xong ở phần 1, phần 2 không đánh dấu lại', () => {
+    const mission = {
+      createdAt: at(19, 7).toISOString(),
+      tasks: [{ id: 'review:2026-11-19', kind: 'review' as const, itemIds: ['en-cat'] }],
+      done: [],
+    };
+    const doc: ProgressDoc = { ...base(), missions: { '2026-11-19': mission } };
+    expect(recordLevel(doc, play('review-2026-11-19-4-2'), ctx(at(19))).missions['2026-11-19']!.done).toEqual([]);
+    expect(recordLevel(doc, play('review-2026-11-19-4-1'), ctx(at(19))).missions['2026-11-19']!.done).toEqual([
+      'review:2026-11-19',
+    ]);
+  });
+
+  it('cắt số thẻ ôn theo ngày cũ hơn 30 ngày ở mọi máy, giữ số lượt', () => {
+    const doc: ProgressDoc = {
+      ...base(),
+      byDevice: {
+        'dev-a': { ...emptyCounters(), review: { runs: 5, cards: { '2026-10-21': 5, '2026-10-20': 7 } } },
+        'dev-b': { ...emptyCounters(), review: { runs: 2, cards: { '2026-10-01': 9 } } },
+      },
+    };
+    const next = recordLevel(doc, play('a'), ctx(at(19)));
+    expect(next.byDevice['dev-a']!.review).toEqual({ runs: 5, cards: { '2026-10-21': 5 } });
+    expect(next.byDevice['dev-b']!.review).toEqual({ runs: 2, cards: {} });
   });
 });
