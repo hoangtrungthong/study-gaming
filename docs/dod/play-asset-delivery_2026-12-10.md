@@ -64,7 +64,7 @@ tài liệu); việc 5 chưa commit.
 
 - PAD-Q11: chạy checklist `docs/mobile-app.md` ngay khi CI của PR xanh; việc 6 dùng một điện thoại Android 13+ và máy ảo API 24.
 - PAD-Q12: GitHub Release âm thanh tạo sau khi có âm thanh thật (việc 5 bên dưới).
-- PAD-Q13: ghim GitHub Action theo SHA ở một PR `ci/` riêng.
+- PAD-Q13: ghim GitHub Action theo SHA ở một PR `ci/` riêng — đã làm ở nhánh `ci/pin-actions-sha`.
 - PAD-Q14: mở PR ngay để CI chạy sớm; review độc lập làm song song.
 
 ## Còn lại
@@ -77,7 +77,7 @@ tài liệu); việc 5 chưa commit.
 - Việc 4: thử cố ý bỏ `assetPacks` để thấy CI đỏ.
 - Test chập chờn chặn CI: `MemoryView.test.ts` (ngẫu nhiên, xem mục 15); nên sửa ở nhánh `fix/…` riêng.
 - Nhắc chủ sản phẩm cập nhật: `mvp-android` Yêu cầu 2.5 (đo theo module), `content-sources` 13.3 và việc 17 (pack theo tầng).
-- Low chưa sửa: pin action theo SHA (có sẵn từ trước, làm ở PR `ci/` riêng — PAD-Q13); `split-audio-pack` chạy lần hai sau khi đã tách thì xoá pack và báo
+- Low chưa sửa: `split-audio-pack` chạy lần hai sau khi đã tách thì xoá pack và báo
   "thiếu file"; `existsSync` không phân biệt hoa thường trên Windows (CI Linux bắt được); ZIP không ZIP64 có đúng 65.535 mục
   bị từ chối (AAB thật không gặp); script không kiểm đường `packAudio` truyền tay nằm trong repo; test CLI dựa vào
   `process.cwd()` là `apps/game`.
