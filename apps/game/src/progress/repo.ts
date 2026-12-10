@@ -9,6 +9,7 @@ import {
   type Subject,
 } from '@study/content';
 import { deviceFileStore, type Db, type FileStore } from '../db';
+import { storageName } from '../preview/draftPreview';
 import { DEFAULT_RATE, defaultSettings, parseSettings, type Settings } from '../settings';
 
 /** Gói tiến độ của game: cài đặt là `Settings` của game. */
@@ -391,7 +392,7 @@ export function openChannel(
   Ctor: ChannelCtor | null = (globalThis as { BroadcastChannel?: ChannelCtor }).BroadcastChannel ?? null,
 ): ProgressChannel | null {
   if (!Ctor) return null;
-  const channel = new Ctor(CHANNEL_NAME);
+  const channel = new Ctor(storageName(CHANNEL_NAME));
   return {
     post: (message) => channel.postMessage(message),
     listen(handler) {
@@ -429,7 +430,7 @@ export type ProgressLock = <T>(fn: () => Promise<T>) => Promise<T>;
  */
 export function webLock(locks: Pick<LockManager, 'request'> | undefined = globalThis.navigator?.locks): ProgressLock {
   if (!locks) return (fn) => fn();
-  return (fn) => locks.request(LOCK_NAME, () => fn());
+  return (fn) => locks.request(storageName(LOCK_NAME), () => fn());
 }
 
 /** Xin trình duyệt lưu bền (Yêu cầu 8.5). Không có / bị từ chối / lỗi thì thôi, không ảnh hưởng luồng chơi. */

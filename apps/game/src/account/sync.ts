@@ -46,7 +46,8 @@ export function syncNow(options: { keepalive?: boolean } = {}): Promise<void> {
 
 async function run(options: { keepalive?: boolean }): Promise<void> {
   const db = accountDb();
-  if (account.status !== 'signedIn' || !db || !isOnline()) return;
+  // Bản xem trước bản nháp không bao giờ gửi tiến độ chơi thử (màn chưa duyệt) lên tài khoản thật.
+  if (__SHOW_DRAFTS__ || account.status !== 'signedIn' || !db || !isOnline()) return;
   account.syncing = true;
   try {
     for (const profileId of await readOutbox(db)) {

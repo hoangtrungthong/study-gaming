@@ -122,6 +122,19 @@ describe('quyền trên máy (design §4.1, CC-22 lưu SQLite)', () => {
     expect((await readEntitlementRow(h.db!))?.account?.noAds).toBe(true);
   });
 
+  it('bản xem trước bản nháp: không chuyển cờ cũ sang kho xem trước, không xoá khoá của kho thật', async () => {
+    localStorage.setItem(ENTITLEMENT_KEY, JSON.stringify({ noAds: true }));
+    (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = true;
+    try {
+      await loadEntitlement();
+    } finally {
+      (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = false;
+    }
+    expect(entitlement.value.noAds).toBe(false);
+    expect(localStorage.getItem(ENTITLEMENT_KEY)).not.toBeNull();
+    localStorage.removeItem(ENTITLEMENT_KEY);
+  });
+
   it('chưa mở kho / không có cờ cũ / đọc lỗi: giữ trạng thái, không ném lỗi', async () => {
     h.db = null;
     await loadEntitlement();

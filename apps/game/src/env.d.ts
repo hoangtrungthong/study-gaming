@@ -29,6 +29,9 @@ interface ImportMetaEnv {
 /** Bản build cửa hàng (app Android): chỉ bán qua Google Play, không có mã chuyển khoản (mvp-purchases CC-17). */
 declare const __STORE_BUILD__: boolean;
 
+/** Bản xem trước vùng `draft` (`VITE_SHOW_DRAFTS=1` lúc build / dev, `src/preview/buildFlags.ts`); bản phát hành luôn tắt. */
+declare const __SHOW_DRAFTS__: boolean;
+
 interface ImportMetaEnv {
   /** Hộp thư hỗ trợ mua hàng (mvp-purchases CC-11); trống thì ẩn nút liên hệ. */
   readonly VITE_SUPPORT_EMAIL?: string;

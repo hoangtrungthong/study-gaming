@@ -69,6 +69,9 @@ services:
       VITE_USE_POLLING: 'true'
       # Vite chuyển /api tới máy chủ (cùng origin như bản thật, cookie phiên chạy được).
       VITE_API_PROXY: http://server:3000
+      # Bản xem trước vùng `draft` (docs/content-authoring.md mục 10): `VITE_SHOW_DRAFTS=1` trong .env rồi
+      # `docker compose up -d game`. Bỏ trống = tắt.
+      VITE_SHOW_DRAFTS: ${VITE_SHOW_DRAFTS:-}
     ports:
       - '127.0.0.1:${GAME_PORT:-5173}:5173'
       - '127.0.0.1:4173:4173'

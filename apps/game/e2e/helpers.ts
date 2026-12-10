@@ -269,13 +269,14 @@ let sqlJs: Promise<SqlJsStatic> | null = null;
 /**
  * Các gói tiến độ trong file DB app đã lưu vào IndexedDB, theo thứ tự tạo hồ sơ (chưa có file thì `[]`). App ghi file sau
  * mỗi thay đổi nhưng không chờ ghi xong, nên trước khi tải lại trang test chờ file có thay đổi cần kiểm (`waitSaved`).
+ * `dbName`: tên DB IndexedDB (bản xem trước bản nháp dùng `tomo-draft-preview`).
  */
-export async function savedDocs(page: Page): Promise<SavedDoc[]> {
-  const bytes = await page.evaluate(async () => {
+export async function savedDocs(page: Page, dbName = 'tomo'): Promise<SavedDoc[]> {
+  const bytes = await page.evaluate(async (name) => {
     // Chỉ mở khi app đã tạo DB: mở `tomo` khi chưa có sẽ tạo DB rỗng và làm hỏng lần mở của app.
-    if (!(await indexedDB.databases()).some((d) => d.name === 'tomo')) return null;
+    if (!(await indexedDB.databases()).some((d) => d.name === name)) return null;
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open('tomo');
+      const req = indexedDB.open(name);
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
@@ -290,7 +291,7 @@ export async function savedDocs(page: Page): Promise<SavedDoc[]> {
     } finally {
       db.close();
     }
-  });
+  }, dbName);
   if (!bytes) return [];
   const SQL = await (sqlJs ??= initSqlJs());
   const db = new SQL.Database(Uint8Array.from(bytes));
@@ -303,9 +304,9 @@ export async function savedDocs(page: Page): Promise<SavedDoc[]> {
 }
 
 /** Chờ tới khi file đã lưu thoả `check` (vd. đã có sao của màn vừa chơi). */
-export async function waitSaved(page: Page, check: (docs: SavedDoc[]) => boolean): Promise<void> {
+export async function waitSaved(page: Page, check: (docs: SavedDoc[]) => boolean, dbName = 'tomo'): Promise<void> {
   await expect
-    .poll(async () => check(await savedDocs(page)), { message: 'tiến độ chưa được lưu xuống máy' })
+    .poll(async () => check(await savedDocs(page, dbName)), { message: 'tiến độ chưa được lưu xuống máy' })
     .toBe(true);
 }
 

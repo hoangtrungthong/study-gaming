@@ -184,6 +184,8 @@ let queued: { done: Promise<boolean>; resolve: (ok: boolean) => void } | null = 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 function defaultStorage(): Session['storage'] {
+  // Bản xem trước bản nháp dùng kho riêng: không chép rồi xoá khoá cài đặt cũ của kho thật.
+  if (__SHOW_DRAFTS__) return null;
   try {
     return globalThis.localStorage ?? null;
   } catch {

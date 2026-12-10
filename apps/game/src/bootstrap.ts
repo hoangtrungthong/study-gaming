@@ -1,3 +1,5 @@
+import { setupDraftPreview } from './preview/draftPreview';
+
 export interface BootDeps {
   /** Đang chạy trong app (`isNativeApp()`) */
   native: boolean;
@@ -17,6 +19,7 @@ export interface BootDeps {
  * "Đã có bản mới" không bao giờ hiện (CC-12, Google Play lo cập nhật).
  */
 export async function bootstrap(deps: BootDeps): Promise<void> {
+  setupDraftPreview();
   try {
     await deps.initProgress();
   } catch (e) {

@@ -1,5 +1,5 @@
 import releasedData from '../../data/released-level-ids.json' with { type: 'json' };
-import { regions as allRegions, regionsOf, tiersOf } from '../regions.js';
+import { regions as allRegions, draftRegionsShown, isDraftRegion, regionsOf, tiersOf } from '../regions.js';
 import type { Level, Region, Subject } from '../types.js';
 import type { LevelProgress, ProgressDoc } from './types.js';
 
@@ -43,13 +43,15 @@ export interface IslandStates {
 type Done = ProgressDoc['levels'];
 
 function regionState(region: Region, tier: string, reached: boolean, done: Done): RegionStateInfo {
+  // Xem trước bản nháp (`showDraftRegions`): mọi màn của vùng `draft` mở sẵn để chủ sản phẩm duyệt màn bất kỳ.
+  const preview = draftRegionsShown() && isDraftRegion(region);
   // Vùng có màn đã xong luôn hiện mở: nội dung chèn vùng mới phía trước không được khoá lại tiến độ cũ (Yêu cầu 4.2).
-  const open = reached || region.levels.some((l) => done[l.id]);
+  const open = preview || reached || region.levels.some((l) => done[l.id]);
   let prevDone = false;
   const levels = region.levels.map((level, i): LevelStateInfo => {
     const progress = done[level.id];
     const base = { levelId: level.id, regionId: region.id, tier };
-    const state: UnlockState = progress ? 'done' : (i === 0 ? open : prevDone) ? 'open' : 'locked';
+    const state: UnlockState = progress ? 'done' : preview || (i === 0 ? open : prevDone) ? 'open' : 'locked';
     prevDone = progress !== undefined;
     return progress ? { ...base, state, bestStars: progress.bestStars } : { ...base, state };
   });
@@ -80,7 +82,8 @@ function gatePassed(
 /**
  * Trạng thái các tầng của một đảo (CC-23, design §4.3). Tầng đầu mở; tầng `t` mở khi màn cuối của vùng cuối tầng `t − 1`
  * đã xong. Trong tầng: vùng đầu mở khi tầng mở, vùng `k` mở khi màn cuối vùng `k − 1` xong; màn đầu mở khi vùng mở, màn `i`
- * mở khi màn `i − 1` xong. Màn có trong `doc.levels` luôn là `done`. Bỏ vùng `draft` và vùng không có màn. Không đọc nhóm
+ * mở khi màn `i − 1` xong. Màn có trong `doc.levels` luôn là `done`. Bỏ vùng `draft` (trừ bản xem trước, `showDraftRegions`: vùng
+ * `draft` hiện, mở hết màn, không làm cổng) và vùng không có màn. Không đọc nhóm
  * tuổi: đổi nhóm không đổi trạng thái (CC-12). Không lưu cờ "đã mở": luôn tính lại từ gói tiến độ.
  *
  * "Màn cuối" ở đây là màn cuối được phát hành trước màn đầu của vùng / tầng sau (`gatePassed`, theo thứ tự trong
@@ -101,14 +104,21 @@ export function tierStates<S extends object>(
     const visible = [...regionsOf(subject, tier, list)]
       .filter((r) => r.levels.length > 0)
       .sort((a, b) => a.order - b.order);
-    const reached = prevTier === null || gatePassed(prevTier, visible[0]?.levels[0], done, order);
+    // Cổng chỉ tính vùng đã duyệt: vùng `draft` (chỉ thấy ở bản xem trước) không khoá / mở vùng, tầng khác, nên bản xem
+    // trước khoá / mở vùng đã duyệt đúng như bản phát hành. Bản thường không có vùng `draft` ở đây: `real` là `visible`.
+    const real = visible.filter((r) => !isDraftRegion(r));
+    const reached = prevTier === null || gatePassed(prevTier, real[0]?.levels[0], done, order);
     if (visible.length === 0) return { tier, state: reached ? 'open' : 'locked', regions: [] };
-    const tierOpen = reached || visible.some((r) => r.levels.some((l) => done[l.id]));
+    const tierOpen = reached || real.some((r) => r.levels.some((l) => done[l.id]));
     const regions = visible.map((region, k) => {
-      const before = visible.slice(0, k).flatMap((r) => r.levels);
-      return regionState(region, tier, k === 0 ? tierOpen : gatePassed(before, region.levels[0], done, order), done);
+      const before = visible
+        .slice(0, k)
+        .filter((r) => !isDraftRegion(r))
+        .flatMap((r) => r.levels);
+      const open = before.length === 0 ? tierOpen : gatePassed(before, region.levels[0], done, order);
+      return regionState(region, tier, open, done);
     });
-    prevTier = visible.flatMap((r) => r.levels);
+    if (real.length > 0) prevTier = real.flatMap((r) => r.levels);
     const state: UnlockState = regions.every((r) => r.state === 'done') ? 'done' : tierOpen ? 'open' : 'locked';
     return { tier, state, regions };
   });
