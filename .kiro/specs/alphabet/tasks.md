@@ -11,16 +11,17 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
       mục 12.1 (chưa chốt thì 12.2), chuyển điểm đã chốt sang "Quyết định đã thống nhất" của spec, sửa design các mục
       ghi "đề xuất" nếu chủ sản phẩm chọn khác. Chặn: 1.3 (AB-Q2…Q4), 2 (AB-Q10, Q12, Q14), 3 (AB-Q8, Q11, Q15), 4
       (AB-Q2, Q4, Q5, Q7), 5 (AB-Q1, Q5, Q6, Q9, Q13), 6 (AB-Q7, Q15).
-- [ ] 1. Mô hình nội dung (`packages/content`)
-  - [ ] 1.1 `types.ts`: `GameKind` thêm `trace` / `find` / `picture`, `Level.letters`, `TraceChar`, `AlphabetLetter`,
+- [x] 1. Mô hình nội dung (`packages/content`)
+  - [x] 1.1 `types.ts`: `GameKind` thêm `trace` / `find` / `picture`, `Level.letters`, `TraceChar`, `AlphabetLetter`,
         `AlphabetFile`; `KanaStrokes` dựa trên `TraceChar`; `gameNamesVi` + 3 tên; `gameAllowed` 3 trò chỉ `en`. Test:
         `pnpm typecheck`, test khớp `gameNamesVi` ↔ `registry` (giữ), `gameAllowed` từng môn
-  - [ ] 1.2 `validate.ts`: `validateAlphabet` (design §4.5), `validateRegions` báo lỗi khi màn vùng dùng trò chữ cái;
-        `validateRegionShape` / `gameOrderErrors` không đổi. Test từng lỗi bằng file mẫu nhỏ
-  - [ ] 1.3 `alphabet.ts`: nạp `data/alphabet/en.json` (khung rỗng, `status: draft`), `letterById`, `alphabetLevels`,
+  - [x] 1.2 `validate.ts`: `validateAlphabet` (design §4.5), `validateRegions` báo lỗi khi màn vùng dùng trò chữ cái;
+        `validateRegionShape` / `gameOrderErrors` không đổi. Test từng lỗi bằng file mẫu nhỏ. Xong 2026-12-10 (PR
+        `feat/alphabet-content`; `validateLetterStrokes` ở việc 3.1; registry chưa có 3 trò tới việc 4.5)
+  - [x] 1.3 `alphabet.ts`: nạp `data/alphabet/en.json` (khung rỗng, `status: draft`), `letterById`, `alphabetLevels`,
         `findPlayableLevel` tìm cả màn chữ cái (bỏ khi `draft`, trừ xem trước); `released.test.ts` tính màn chữ cái khi
         `reviewed`. Test: file `draft` không hiện, không phát hành; bản xem trước thấy
-  - [ ] 1.4 `progress/alphabet.ts`: `alphabetStates`, `nextAlphabetLevel`, `islandNext` (theo AB-Q9). Test: chuỗi mở;
+  - [x] 1.4 `progress/alphabet.ts`: `alphabetStates`, `nextAlphabetLevel`, `islandNext` (theo AB-Q9). Test: chuỗi mở;
         gói có `en-r1-l1…l3` xong vẫn "Chơi tiếp" vào màn từ; **mọi test `unlock.test.ts` cũ chạy lại không đổi**; gói
         mẫu có `en-r1` xong hết vẫn `done`, `en-r2` vẫn mở
 - [x] 2. Nhóm tuổi Hạt + nâng gói + máy chủ
@@ -47,7 +48,7 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
   - [ ] 3.2 `strokeMatch.ts`: nét chấm (`DOT_MAX`, design §6.3). Test chạm đúng / lệch; mọi nét kana dài hơn `DOT_MAX`
   - [ ] 3.3 Vẽ 52 SVG ở `packages/content/art/letters/` theo AB-Q11; sinh `data/letter-strokes.json`; kiểm bằng
         `VITE_SHOW_DRAFTS=1 pnpm dev` (tô thử từng chữ)
-  - [ ] 3.4 Soạn `data/alphabet/en.json`: 26 chữ, từ ví dụ theo AB-Q8, màn theo AB-Q2…Q4 (`status: draft`). Test
+  - [x] 3.4 Soạn `data/alphabet/en.json`: 26 chữ, từ ví dụ theo AB-Q8, màn theo AB-Q2…Q4 (`status: draft`). Test
         `validateAlphabet` trên dữ liệu thật; `pnpm content-check` không lỗi mới
 - [ ] 4. Ba trò (`apps/game/src/games/`, sau việc 1, 3.1, 3.2)
   - [ ] 4.1 `trace/TraceGame.ts` tách từ `KanaTrace`; `trace/TraceBoard.vue` tách từ `KanaView.vue`; `KanaView` dùng

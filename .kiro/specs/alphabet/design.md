@@ -178,7 +178,8 @@ export interface AlphabetFile { status?: RegionStatus; regionId: string; letters
 ```
 
 - `Level.letters?: string[]` (chữ hoa) thêm vào `types.ts:116-132`; `GameKind` thêm `'trace' | 'find' | 'picture'`
-  (`types.ts:98`). Tên thư mục trò theo `GameKind` (`docs/ai/40-conventions.md` mục 1).
+  (`types.ts:98`, hằng `ALPHABET_GAMES`). Lượt Tìm Chữ chữ thường (AB-Q4) là màn `find` có `letterCase: 'lower'`
+  (thiếu = chữ hoa; `validateAlphabet` chỉ cho ở màn `find`). Tên thư mục trò theo `GameKind` (`docs/ai/40-conventions.md` mục 1).
 - Số chữ mỗi màn, thứ tự chữ, lượt chữ thường: theo AB-Q2, AB-Q3, AB-Q4 (a) (13 nhóm × 3 màn = 39 màn, A → Z, thêm
   13 màn Tìm Chữ chữ thường nếu AB-Q4 (a)).
 - Từ ví dụ: theo AB-Q8 (bảng ở requirements).
@@ -201,13 +202,16 @@ thường). Bộ đếm `ItemCounter` vẫn tăng (`record.ts` `countItems`) đ�
 
 ### 4.5. Kiểm (`validate.ts`)
 
-`validateAlphabet(file, strokes)`:
+`validateAlphabet(file, regionLevelIds)` (`regionLevelIds`: id màn của các vùng, để bắt trùng):
 
-- đủ 26 chữ A–Z, không trùng, `lower === upper.toLowerCase()`;
-- `word.term` bắt đầu bằng chữ đó, trừ ngoại lệ khai báo (`X → fox`, AB-Q8); emoji không trùng; `meaningVi` không rỗng;
-- mọi màn: id dạng `${regionId}-abc<n>` không trùng với nhau và với màn của vùng; `game` ∈ 3 trò chữ cái; `letters`
-  không rỗng, có trong `letters`; Tìm Chữ có đủ chữ cho số lựa chọn (AB-Q2);
-- mỗi chữ hoa / thường có dữ liệu nét (`validateLetterStrokes`, §6.3).
+- `status` là `draft` / `reviewed` (thiếu = `reviewed`); đủ 26 chữ A–Z, không trùng, `lower === upper.toLowerCase()`;
+- `word.term` bắt đầu bằng chữ đó, trừ ngoại lệ khai báo (`X → fox` chỉ cần chứa `x`, AB-Q8); emoji không trùng;
+  `meaningVi` không rỗng;
+- mọi màn: id dạng `${regionId}-abc<số>` không trùng với nhau và với màn của vùng; `game` ∈ 3 trò chữ cái; `letterCase`
+  chỉ `lower` ở màn `find`; `letters` không rỗng, không trùng, có trong `letters`; Tìm Chữ / Chữ và Hình cần ít nhất
+  2 chữ đã học tính tới màn đó (chữ lạ không tính) để có lựa chọn (AB-Q2).
+
+Dữ liệu nét kiểm riêng ở `validateLetterStrokes` (§6.3, việc 3) vì file nét chưa có ở việc 1.
 
 `validateRegions` / `validateRegionShape` / `gameOrderErrors` **không đổi**: màn chữ cái không nằm trong `region.levels`
 (§5). `gameAllowed` (`regions.ts:140-145`): 3 trò chữ cái chỉ cho `en`; `validateRegions` thêm lỗi nếu một màn của vùng

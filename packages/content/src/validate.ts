@@ -1,8 +1,9 @@
 import { isKanaOnly, primaryAnswer } from './answer.js';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze.js';
-import { gameAllowed, TIERS } from './regions.js';
+import { gameAllowed, isAlphabetGame, TIERS } from './regions.js';
 import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES } from './types.js';
 import type {
+  AlphabetFile,
   Deck,
   KanaStrokes,
   LearnItem,
@@ -196,6 +197,7 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
       ids.add(level.id);
       if (!level.id.startsWith(`${region.id}-l`)) errors.push(`${lw}: id màn phải bắt đầu bằng "${region.id}-l"`);
       if (!gameAllowed(level.game, subject)) errors.push(`${lw}: trò ${level.game} không dùng cho môn ${subject}`);
+      else if (isAlphabetGame(level.game)) errors.push(`${lw}: trò chữ cái ${level.game} chỉ ở file chữ cái`);
       missing(lw, 'từ', level.items, itemIds);
       missing(lw, 'từ mới', level.newWords, itemIds);
       missing(lw, 'câu', level.sentences, sentenceIds);
@@ -295,6 +297,68 @@ export function gameOrderErrors(subject: Subject, list: Region[]): string[] {
       if (level.kind === 'boss') errors.push(`${subject}/${level.id}: đợt này không có màn trùm`);
     });
     previous = region.levels.at(-1) ?? previous;
+  }
+  return errors;
+}
+
+/** Từ ví dụ không bắt đầu bằng chữ của nó mà chỉ chứa chữ đó (AB-Q8: X → fox, Unicode không có emoji xylophone). */
+export const LETTER_WORD_INSIDE: ReadonlySet<string> = new Set(['X']);
+
+/** Số chữ tối thiểu cho một lượt Tìm Chữ / Chữ và Hình: chữ đúng + ít nhất một chữ nhiễu (AB-Q2). */
+export const ALPHABET_MIN_CHOICES = 2;
+
+/**
+ * Kiểm file chữ cái (spec `alphabet` §4.5): đủ 26 chữ A–Z, từ ví dụ hợp lệ, màn có mã `<vùng>-abc<n>` không trùng với nhau
+ * và với màn vùng (`regionLevelIds`), chỉ dùng trò chữ cái và chữ có trong file, mỗi màn có đủ chữ để chọn. Nét tô kiểm ở
+ * `validateLetterStrokes` (việc 3).
+ */
+export function validateAlphabet(file: AlphabetFile, regionLevelIds: ReadonlySet<string> = new Set()): string[] {
+  const errors: string[] = [];
+  const where = `alphabet/${file.regionId}`;
+  if (file.status !== undefined && !REGION_STATUSES.includes(file.status))
+    errors.push(`${where}: status phải là draft hoặc reviewed`);
+  const uppers = file.letters.map((l) => l.upper);
+  const expected = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+  if (uppers.join('') !== expected.join('')) errors.push(`${where}: phải có đủ 26 chữ A–Z theo thứ tự, không trùng`);
+  const emojis = new Set<string>();
+  for (const l of file.letters) {
+    const lw = `${where}/${l.upper}`;
+    if (l.lower !== (l.upper ?? '').toLowerCase())
+      errors.push(`${lw}: chữ thường phải là "${(l.upper ?? '').toLowerCase()}"`);
+    const term = l.word?.term?.trim().toLowerCase() ?? '';
+    const lower = (l.upper ?? '').toLowerCase();
+    const inside = LETTER_WORD_INSIDE.has(l.upper);
+    if (!(inside ? term.includes(lower) : term.startsWith(lower)))
+      errors.push(`${lw}: từ ví dụ "${l.word?.term ?? ''}" phải ${inside ? 'chứa' : 'bắt đầu bằng'} ${lower}`);
+    if (!l.word?.emoji) errors.push(`${lw}: thiếu emoji`);
+    else if (emojis.has(l.word.emoji)) errors.push(`${lw}: emoji ${l.word.emoji} trùng chữ khác`);
+    else emojis.add(l.word.emoji);
+    if (!l.word?.meaningVi?.trim()) errors.push(`${lw}: thiếu nghĩa tiếng Việt`);
+  }
+
+  const known = new Set(uppers);
+  const ids = new Set<string>();
+  const learned = new Set<string>();
+  const prefix = `${file.regionId}-abc`;
+  for (const level of file.levels) {
+    const lw = `${where}/${level.id}`;
+    if (!level.id.startsWith(prefix) || !/^\d+$/.test(level.id.slice(prefix.length)))
+      errors.push(`${lw}: id màn phải dạng "${file.regionId}-abc<số>"`);
+    if (ids.has(level.id) || regionLevelIds.has(level.id)) errors.push(`${lw}: trùng id`);
+    ids.add(level.id);
+    if (!isAlphabetGame(level.game)) errors.push(`${lw}: trò ${level.game} không phải trò chữ cái`);
+    if (level.letterCase !== undefined && (level.letterCase !== 'lower' || level.game !== 'find'))
+      errors.push(`${lw}: letterCase chỉ được là lower ở màn find`);
+    const letters = level.letters ?? [];
+    if (letters.length === 0) errors.push(`${lw}: chưa có chữ`);
+    if (new Set(letters).size !== letters.length) errors.push(`${lw}: trùng chữ`);
+    for (const u of letters) {
+      if (!known.has(u)) errors.push(`${lw}: chữ "${u}" không có trong file`);
+      else learned.add(u);
+    }
+    // Chữ nhiễu lấy từ chữ của màn và chữ đã học trước (design §7.2)
+    if ((level.game === 'find' || level.game === 'picture') && learned.size < ALPHABET_MIN_CHOICES)
+      errors.push(`${lw}: cần ít nhất ${ALPHABET_MIN_CHOICES} chữ đã học để chọn`);
   }
   return errors;
 }

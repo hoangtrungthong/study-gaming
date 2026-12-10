@@ -109,6 +109,9 @@ export const gameNamesVi: Record<GameKind, string> = {
   write: 'Viết Lại Từ',
   kana: 'Vẽ Kana',
   maze: 'Đưa Bit Về Nhà',
+  trace: 'Tô Chữ',
+  find: 'Tìm Chữ',
+  picture: 'Chữ và Hình',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
