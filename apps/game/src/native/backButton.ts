@@ -1,6 +1,17 @@
 /** Các màn của App.vue. */
 export type AppScreen =
-  'home' | 'island' | 'game' | 'settings' | 'picker' | 'profileForm' | 'intro' | 'credits' | 'account' | 'buy';
+  | 'home'
+  /** Góc chữ cái: trang chủ của hồ sơ Hạt (spec alphabet, design §8.1). */
+  | 'abc'
+  | 'island'
+  | 'game'
+  | 'settings'
+  | 'picker'
+  | 'profileForm'
+  | 'intro'
+  | 'credits'
+  | 'account'
+  | 'buy';
 
 export interface BackState {
   screen: AppScreen;
@@ -33,7 +44,9 @@ export function backAction(state: BackState): BackAction {
     case 'island':
     case 'settings':
       return { action: 'go', to: 'home' };
+    // Góc chữ cái của Hạt là trang chủ của hồ sơ đó (mvp-android CC-21)
     case 'home':
+    case 'abc':
       return { action: 'exit-app' };
     default:
       return state.hasScreenBack ? { action: 'screen-back' } : { action: 'exit-app' };
