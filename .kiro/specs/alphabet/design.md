@@ -285,7 +285,9 @@ export interface TraceChar { char: string; strokes: [number, number][][] }
 ### 6.3. Nét chấm (`i`, `j`)
 
 `strokeMatch` coi chạm một chấm là chưa vẽ (`strokeMatch.ts:44-45`). Thêm: nét chuẩn có độ dài < `DOT_MAX` (đề xuất 6
-đơn vị khung) là **nét chấm**: nhận một lần chạm hoặc nét ngắn có điểm đầu cách tâm chấm ≤ ngưỡng. Test: chạm đúng /
+đơn vị khung) là **nét chấm**: nhận một lần chạm hoặc nét ngắn mà mọi điểm cách tâm chấm ≤ `DOT_ZONE` (10, cố định,
+nhỏ hơn khoảng cách 15,5 từ chấm tới đầu thân i / j để tô lại đầu thân không được tính là chấm). Nét khép kín (O, o) vẽ
+ngược chiều báo "hướng" (so với nét chuẩn đảo chiều). Test: chạm đúng /
 lệch chấm; mọi nét kana hiện có dài hơn `DOT_MAX` (kana không đổi hành vi). `validateLetterStrokes` chỉ cho nét chấm ở
 `i`, `j`.
 
@@ -306,6 +308,10 @@ lệch chấm; mọi nét kana hiện có dài hơn `DOT_MAX` (kana không đổ
 - Kết quả: `firstTry` / `wrong` theo `en-letter-<x>`; sao `starsByMistakes` (`result.ts:22-24`).
 
 ### 7.2. Tìm Chữ (`find`)
+
+Tìm Chữ và Chữ và Hình dùng chung luật `find/LetterChoiceGame.ts` (thay hai file `FindGame.ts` / `PictureGame.ts`) và màn
+`find/LetterChoiceView.vue` theo `mode`; `FIND_CONFIG` / `PICTURE_CONFIG` (`ageConfig.ts`) đặt `maxOptions`, `timesEach`.
+Đúng thì đọc "B … ball" rồi tự sang lượt sau (chờ đọc xong và ít nhất `FEEDBACK_MS`), không có nút "Tiếp".
 
 `FindGame.ts` (thuần, nhận `Rng` như `RainGame`):
 

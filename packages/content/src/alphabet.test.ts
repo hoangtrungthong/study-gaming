@@ -1,6 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import released from '../data/released-level-ids.json' with { type: 'json' };
-import { alphabet, alphabetLevels, letterById, letterItemId } from './alphabet';
+import {
+  alphabet,
+  alphabetLevels,
+  FIND,
+  learnedLetters,
+  letterById,
+  letterIntroSegments,
+  letterItemId,
+  letterNameSegment,
+  letterSegments,
+} from './alphabet';
 import { alphabets, findPlayableLevel, gameAllowed, isAlphabetGame, regions, showDraftRegions } from './regions';
 import { gameNamesVi } from './speech';
 import { ALPHABET_GAMES, type AlphabetFile } from './types';
@@ -67,5 +77,36 @@ describe('dữ liệu chữ cái tiếng Anh (AB-1, AB-Q2..Q4, AB-Q8)', () => {
     }
     expect(isAlphabetGame('match')).toBe(false);
     expect([gameNamesVi.trace, gameNamesVi.find, gameNamesVi.picture]).toEqual(['Tô Chữ', 'Tìm Chữ', 'Chữ và Hình']);
+  });
+});
+
+describe('đọc chữ cái và chữ đã học (design §7.2, §9.2)', () => {
+  const b = letterById('B')!;
+
+  it('letterSegments: tên chữ, (âm), từ ví dụ, nghĩa dòng dịch', () => {
+    expect(letterSegments(b)).toEqual([
+      { lang: 'en', text: 'B' },
+      { lang: 'en', text: b.word.term },
+      { lang: 'vi', text: b.word.meaningVi, translation: true },
+    ]);
+    expect(letterSegments({ ...b, phoneme: 'buh' })[1]).toEqual({ lang: 'en', text: 'buh' });
+    expect(letterNameSegment(b)).toEqual({ lang: 'en', text: 'B' });
+  });
+
+  it('letterIntroSegments: "B is for ball"; đoạn Find', () => {
+    expect(letterIntroSegments(b)).toEqual([
+      { lang: 'en', text: 'B' },
+      { lang: 'en', text: 'is for' },
+      { lang: 'en', text: b.word.term },
+    ]);
+    expect(FIND).toEqual({ lang: 'en', text: 'Find' });
+  });
+
+  it('learnedLetters: chữ của màn và mọi màn trước, không trùng; màn lạ thì chỉ chữ dự phòng', () => {
+    expect(learnedLetters('en-r1-abc1')).toEqual(['A', 'B']);
+    expect(learnedLetters('en-r1-abc5')).toEqual(['A', 'B', 'C', 'D']);
+    expect(learnedLetters('en-r1-abc40')).toHaveLength(26);
+    expect(learnedLetters('xx', ['Q'])).toEqual(['Q']);
+    expect(learnedLetters('xx')).toEqual([]);
   });
 });

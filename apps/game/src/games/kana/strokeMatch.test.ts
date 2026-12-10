@@ -81,3 +81,87 @@ describe('strokeMatch', () => {
     expect(strokeMatch(off, ref, KANA_CONFIG.cay.tolerance).ok).toBe(false);
   });
 });
+
+describe('nét chấm (alphabet design §6.3)', () => {
+  // Chấm của chữ i: nét chuẩn dài 3 < DOT_MAX, tâm (54.5, 29.5)
+  const dot: Point[] = [
+    [54.5, 28],
+    [54.5, 31],
+  ];
+  const tol = KANA_CONFIG.choi.tolerance;
+
+  it('một lần chạm hoặc nét ngắn gần tâm chấm là đúng', () => {
+    expect(strokeMatch([[55, 30]], dot, tol)).toEqual({ ok: true, reason: null });
+    expect(
+      strokeMatch(
+        [
+          [53, 29],
+          [56, 31],
+        ],
+        dot,
+        tol,
+      ),
+    ).toEqual({ ok: true, reason: null });
+  });
+
+  it('chạm lệch xa thì báo điểm đầu; kéo dài thì báo hình dạng; không có điểm thì chưa vẽ', () => {
+    expect(strokeMatch([[54.5, 70]], dot, tol)).toEqual({ ok: false, reason: 'start' });
+    expect(
+      strokeMatch(
+        [
+          [54.5, 29],
+          [54.5, 90],
+        ],
+        dot,
+        tol,
+      ),
+    ).toEqual({ ok: false, reason: 'shape' });
+    expect(strokeMatch([], dot, tol)).toEqual({ ok: false, reason: 'shape' });
+  });
+
+  it('tô lại đầu thân chữ i (bắt đầu gần chấm rồi kéo xuống) không được tính là chấm, ở mọi nhóm tuổi', () => {
+    const stemTop: Point[] = [
+      [54.5, 45],
+      [54.5, 70],
+    ];
+    expect(strokeMatch(stemTop, dot, KANA_CONFIG.mam.tolerance)).toEqual({ ok: false, reason: 'start' });
+    expect(
+      strokeMatch(
+        [
+          [54.5, 33],
+          [54.5, 50],
+        ],
+        dot,
+        KANA_CONFIG.mam.tolerance,
+      ),
+    ).toEqual({ ok: false, reason: 'shape' });
+  });
+});
+
+describe('nét khép kín (O, o)', () => {
+  // Vòng tròn ngược chiều kim đồng hồ bắt đầu ở đỉnh, như nét O
+  const circle = (dir: 1 | -1): Point[] =>
+    Array.from({ length: 33 }, (_, k) => {
+      const t = (dir * -2 * Math.PI * k) / 32 - Math.PI / 2;
+      return [54.5 + 30 * Math.cos(t), 55 + 30 * Math.sin(t)] as Point;
+    });
+  const tol = KANA_CONFIG.choi.tolerance;
+
+  it('vẽ đúng chiều thì đúng; vẽ ngược chiều thì báo hướng, không báo hình dạng', () => {
+    expect(strokeMatch(circle(1), circle(1), tol)).toEqual({ ok: true, reason: null });
+    expect(strokeMatch(circle(-1), circle(1), tol)).toEqual({ ok: false, reason: 'direction' });
+  });
+
+  it('nét khép kín mà hình lệch hẳn thì vẫn báo hình dạng', () => {
+    expect(
+      strokeMatch(
+        shift(circle(1), 0, 0).map(([x, y]) => [x, 25 + (y - 25) * 0.1] as Point),
+        circle(1),
+        tol,
+      ),
+    ).toEqual({
+      ok: false,
+      reason: 'shape',
+    });
+  });
+});
