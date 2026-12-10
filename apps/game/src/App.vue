@@ -36,7 +36,7 @@ import GameHoldDialog from './components/GameHoldDialog.vue';
 import { holdGame } from './games/pause';
 import { onAppVisibility, setBackHandler, watchDocumentVisibility } from './lifecycle';
 import { backAction, type AppScreen } from './native/backButton';
-import { gameInfo } from './games/registry';
+import { gameInfo, games } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
 import { nextStepKey, resultCountsForAdsKey, type NextStep } from './components/nextStep';
 import { readLabel } from './components/readLabel';
@@ -282,7 +282,8 @@ function start(s: Subject, next: Level, kind: PlayMode) {
 /** Chơi một màn trên bản đồ (bấm nút màn, nhiệm vụ hôm nay, "Màn tiếp"). */
 function playLevel(levelId: string) {
   const found = findPlayableLevel(levelId);
-  if (!found) return;
+  // Trò chưa có màn chơi (trò chữ cái trước alphabet việc 4) thì không mở, kể cả ở bản xem trước
+  if (!found || !games.some((g) => g.kind === found.level.game)) return;
   start(found.region.subject, found.level, 'level');
 }
 
