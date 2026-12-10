@@ -126,6 +126,14 @@ describe('tierWords', () => {
       cefrj: [cefr('a.m./am', 'adverb'), cefr('apple', 'noun')],
     });
     expect(other.map((w) => w.id)).toEqual(['en-am', 'en-apple-2']);
+    // Từ loại CEFR-J ngoài PARTS_OF_SPEECH: lấy mục hợp lệ (to → preposition), không có thì bỏ pos.
+    const grammar = tierWords('en', 'A1', deck('en'), {
+      cefrj: [cefr('to', 'infinitive-to'), cefr('to', 'preposition'), cefr('must', 'modal auxiliary')],
+    });
+    expect(grammar.map((w) => [w.term, w.pos])).toEqual([
+      ['to', 'preposition'],
+      ['must', undefined],
+    ]);
     expect(tierWords('en', 'A1', deck('en'), {})).toEqual([]);
   });
 
