@@ -241,6 +241,14 @@ describe('MatchView', () => {
 });
 
 describe('RainView', () => {
+  /**
+   * Chỉ giữ từ có ≥ 3 chữ: từ một chữ (え) hoặc hai chữ lặp (ええ) trúng ngay khi bấm phím đầu / bấm lặp, làm test bàn phím ảo
+   * hỏng ngẫu nhiên theo hạt được chọn.
+   */
+  function longWords(deck: (typeof decks)['ja']) {
+    return { ...deck, items: deck.items.filter((i) => [...(i.reading ?? i.term)].length >= 3) };
+  }
+
   async function startGame(deck = decks.ja, mode?: 'term' | 'meaning' | 'audio') {
     const w = mount(RainView, { props: { deck }, attachTo: document.body });
     if (mode) await w.get(`input[value="${mode}"]`).setValue(true);
@@ -588,7 +596,7 @@ describe('RainView', () => {
 
   it('nhóm Mầm: ô gõ chỉ đọc, bàn phím ảo có các chữ của hạt đang rơi; gõ đủ thì phá hạt', async () => {
     settings.ageGroup = 'mam';
-    const w = await startGame(decks.ja);
+    const w = await startGame(longWords(decks.ja));
     const input = w.get('[data-testid="rain-input"]');
     expect(input.attributes('readonly')).toBeDefined();
     expect(input.attributes('inputmode')).toBe('none');
@@ -614,7 +622,7 @@ describe('RainView', () => {
 
   it('nhóm Mầm: hạt rơi xuống đất thì xoá chữ gõ dở; nhóm khác thì giữ', async () => {
     settings.ageGroup = 'mam';
-    const w = await startGame(decks.en);
+    const w = await startGame(longWords(decks.en));
     const ctl = scene.ctl!;
     ctl.onEvents(ctl.game.tick(0.01));
     await w.vm.$nextTick();

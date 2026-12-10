@@ -116,9 +116,11 @@ jobs:
           for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health && exit 0; sleep 5; done
           docker compose logs server
           exit 1
-      - run: pnpm --filter @study/content build
-      # Lệnh `admin:grant` của E2E mua hàng chạy từ máy (apps/server/dist)
-      - run: pnpm --filter @study/server build
+      # Không build lại `packages/content/dist`, `apps/server/dist` trên máy chạy: container `server` (root, bind-mount repo) đã
+      # build cả hai trước khi /api/health trả 200, file thuộc root nên `tsc` ở đây hỏng EACCES; build lại còn làm
+      # `node --watch` khởi động lại máy chủ. Lệnh `admin:grant` của E2E mua hàng chạy thẳng `apps/server/dist/cli.js` đó.
+      - name: Kiểm dist do container build
+        run: test -f packages/content/dist/src/index.js && test -f apps/server/dist/cli.js
       - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts e2e/purchases.spec.ts
         env:
           E2E_API: '1'
