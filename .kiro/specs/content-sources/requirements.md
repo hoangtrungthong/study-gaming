@@ -271,10 +271,16 @@ khác"; việc tương ứng ở `tasks.md`.
   `sources.lock.json`; `examples en` không thêm câu nào vì mọi thẻ đã có ví dụ. Chạy thử (không giữ): bỏ câu tự viết thì 663 / 987
   thẻ có câu Tatoeba đạt bộ lọc, nhưng chất lượng không đều (câu người lớn, bản dịch thiếu dấu) và phải ghi công từng câu → không
   thay. Nguồn giữ cho thẻ mới sau này.
+- **CS-31 — Sửa theo danh sách dòng gắn cờ (chốt 2026-12-10, theo đề xuất, đã áp dụng):** chi tiết ở
+  `docs/content-review/flagged-2026-12-10.md`. Câu Xếp Câu dùng từ chưa dạy chuyển sang màn sau, câu giữ nguyên (6 câu của
+  `ja-r4-l6`); `ja-bunshou` nghĩa "bài văn"; `en-need` và 12 động từ CS-27 có `pos` theo câu ví dụ, `cefr` theo `tag-levels`;
+  `en-s-read-book` vào `en-r23-l6`; hai thẻ cùng nghĩa trong một màn thì thẻ thứ hai thêm chữ phân biệt vào `meaningVi`, riêng
+  `en-fun` "thú vị" và `en-lot` "rất nhiều" (chỉ tiếng Việt, không lộ đáp án qua giọng đọc; chốt 2026-12-10 theo review); các
+  dòng công cụ báo nhầm (đồng âm tiếng Việt, dạng する / と, khớp chuỗi con) giữ nguyên dữ liệu.
 
 ## Chờ chốt
 
-Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02; CS-23…CS-30 chốt 2026-12-09 / 2026-12-10, mục trên).
+Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02; CS-23…CS-31 chốt 2026-12-09 / 2026-12-10, mục trên).
 
 **Đã kiểm (2026-11-19, không phải tư vấn pháp lý):** Luật SHTT điều 15 theo văn bản hợp nhất 160/2026/VBHN-VPQH
 (https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf) vẫn giữ khoản 2: văn bản quy phạm pháp luật

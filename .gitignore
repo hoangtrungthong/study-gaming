@@ -41,3 +41,6 @@ apps/game/android/audio_bundled/src/main/assets/
 apps/game/android/audio_bundled/build/
 # Bộ âm thanh nén để tải lên GitHub Release (scripts/release-audio.mjs pack), không commit
 apps/game/tomo-audio-*.tar.gz
+
+# Worktree của agent Claude Code
+.claude/worktrees/

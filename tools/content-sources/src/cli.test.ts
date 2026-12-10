@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -125,6 +125,55 @@ describe('lệnh content-sources', () => {
     expect(lines).toContain('  ? en-fish (fish): A1 noun, B1 verb');
     expect(lines).toContain('  - en-snail (snail)');
     expect(lines).toContain('  + ja-neko (ねこ) → N5');
+  });
+});
+
+describe('lệnh review-sheet', () => {
+  const ja = decks.ja.items.slice(0, 2).map((i) => i.id);
+  const content = {
+    decks,
+    sentenceDecks: {},
+    regions: {
+      en: [],
+      it: [],
+      ja: [
+        {
+          id: 'ja-r9',
+          subject: 'ja' as const,
+          order: 9,
+          titleVi: 'Vùng thử',
+          titleTarget: 'ためし',
+          status: 'draft' as const,
+          levels: [{ id: 'ja-r9-l1', game: 'match' as const, items: ja, newWords: ja }],
+        },
+      ],
+    },
+  };
+  const out = (file: string) => join(root, 'docs', 'content-review', file);
+
+  it('ghi Markdown + CSV cho môn còn vùng draft, báo môn không còn draft và xoá bảng cũ của môn đó', async () => {
+    mkdirSync(join(root, 'docs', 'content-review'), { recursive: true });
+    writeFileSync(out('draft-en.md'), 'cũ');
+    writeFileSync(out('draft-en.csv'), 'cũ');
+    expect(await main(['review-sheet'], { ...deps, content })).toBe(0);
+    expect(existsSync(out('draft-en.md'))).toBe(false);
+    expect(existsSync(out('draft-en.csv'))).toBe(false);
+    expect(readFileSync(out('draft-ja.md'), 'utf8')).toContain('## ja-r9 — Vùng thử — ためし');
+    expect(readFileSync(out('draft-ja.csv'), 'utf8')).toContain(ja[0]);
+    expect(lines).toContain('en: không còn vùng draft.');
+    expect(lines).toContain('ja: 1 vùng draft, 2 dòng → docs/content-review/draft-ja.{md,csv}');
+  });
+
+  it('chọn môn; môn lạ thì lỗi', async () => {
+    expect(await main(['review-sheet', 'ja'], { ...deps, content })).toBe(0);
+    expect(lines).not.toContain('en: không còn vùng draft.');
+    expect(await main(['review-sheet', 'fr'], { ...deps, content })).toBe(1);
+    expect(lines.at(-1)).toBe('Môn lạ: fr (có: en, ja, it)');
+  });
+
+  it('không truyền content thì dùng dữ liệu thật của @study/content', async () => {
+    expect(await main(['review-sheet', 'it'], deps)).toBe(0);
+    expect(lines.at(-1)).toMatch(/^it: /);
   });
 });
 

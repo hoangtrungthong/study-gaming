@@ -3557,10 +3557,11 @@
       "term": "need",
       "emoji": "🆘",
       "meaningVi": "cần",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "I need water.",
       "exampleVi": "Tôi cần nước.",
-      "explainVi": "Need là cần, khi thiếu một thứ gì đó."
+      "explainVi": "Need là cần, khi thiếu một thứ gì đó.",
+      "pos": "verb"
     },
     {
       "id": "en-how",
@@ -3621,10 +3622,11 @@
       "term": "dig",
       "emoji": "⛏️",
       "meaningVi": "đào",
-      "cefr": "A1",
+      "cefr": "B1",
       "example": "The dog digs in the garden.",
       "exampleVi": "Con chó đào đất trong vườn.",
-      "explainVi": "Dig là đào, làm một cái hố trong đất."
+      "explainVi": "Dig là đào, làm một cái hố trong đất.",
+      "pos": "verb"
     },
     {
       "id": "en-pig",
@@ -3807,10 +3809,11 @@
       "term": "stand",
       "emoji": "🧍",
       "meaningVi": "đứng",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "Stand up, please.",
       "exampleVi": "Mời con đứng lên.",
-      "explainVi": "Stand là đứng thẳng trên hai chân."
+      "explainVi": "Stand là đứng thẳng trên hai chân.",
+      "pos": "verb"
     },
     {
       "id": "en-sit",
@@ -3915,10 +3918,11 @@
       "term": "wake",
       "emoji": "🌄",
       "meaningVi": "thức dậy",
-      "cefr": "A1",
+      "cefr": "B1",
       "example": "I wake up at six.",
       "exampleVi": "Tôi thức dậy lúc sáu giờ.",
-      "explainVi": "Wake là thức dậy sau khi ngủ."
+      "explainVi": "Wake là thức dậy sau khi ngủ.",
+      "pos": "verb"
     },
     {
       "id": "en-everyday",
@@ -4486,10 +4490,11 @@
       "term": "touch",
       "emoji": "👉",
       "meaningVi": "chạm, sờ",
-      "cefr": "A1",
+      "cefr": "B1",
       "example": "Do not touch the fire.",
       "exampleVi": "Đừng chạm vào lửa.",
-      "explainVi": "Touch là chạm tay vào một vật."
+      "explainVi": "Touch là chạm tay vào một vật.",
+      "pos": "verb"
     },
     {
       "id": "en-exercise",
@@ -5739,10 +5744,11 @@
       "term": "spell",
       "emoji": "🔡",
       "meaningVi": "đánh vần",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "How do you spell your name?",
       "exampleVi": "Tên bạn đánh vần thế nào?",
-      "explainVi": "Spell là đánh vần, đọc từng chữ cái của một từ."
+      "explainVi": "Spell là đánh vần, đọc từng chữ cái của một từ.",
+      "pos": "verb"
     },
     {
       "id": "en-false",
@@ -5915,10 +5921,11 @@
       "term": "underline",
       "emoji": "➖",
       "meaningVi": "gạch chân",
-      "cefr": "A1",
+      "cefr": "B1",
       "example": "Underline the new words.",
       "exampleVi": "Gạch chân các từ mới.",
-      "explainVi": "Underline là gạch một đường dưới chữ."
+      "explainVi": "Underline là gạch một đường dưới chữ.",
+      "pos": "verb"
     },
     {
       "id": "en-elementary",
@@ -5980,10 +5987,11 @@
       "term": "drive",
       "emoji": "🚙",
       "meaningVi": "lái xe",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "Dad drives a car.",
       "exampleVi": "Bố lái ô tô.",
-      "explainVi": "Drive là lái xe, như lái ô tô."
+      "explainVi": "Drive là lái xe, như lái ô tô.",
+      "pos": "verb"
     },
     {
       "id": "en-music",
@@ -6199,10 +6207,11 @@
       "term": "throw",
       "emoji": "🥏",
       "meaningVi": "ném",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "Throw the ball to me.",
       "exampleVi": "Ném bóng cho tôi.",
-      "explainVi": "Throw là ném, dùng tay đẩy một vật bay đi."
+      "explainVi": "Throw là ném, dùng tay đẩy một vật bay đi.",
+      "pos": "verb"
     },
     {
       "id": "en-sing",
@@ -6406,10 +6415,11 @@
       "term": "climb",
       "emoji": "🧗‍♂️",
       "meaningVi": "leo, trèo",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "The monkey climbs the tree.",
       "exampleVi": "Con khỉ trèo cây.",
-      "explainVi": "Climb là leo, trèo lên cao."
+      "explainVi": "Climb là leo, trèo lên cao.",
+      "pos": "verb"
     },
     {
       "id": "en-kick",
@@ -8904,7 +8914,7 @@
       "id": "en-fun",
       "term": "fun",
       "emoji": "🎢",
-      "meaningVi": "vui",
+      "meaningVi": "thú vị",
       "cefr": "A1",
       "pos": "adjective",
       "example": "The game is fun.",
@@ -9973,10 +9983,11 @@
       "term": "move",
       "emoji": "🚚",
       "meaningVi": "di chuyển, dời chỗ",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "Move your chair here.",
       "exampleVi": "Kéo ghế của con lại đây.",
-      "explainVi": "Move là di chuyển, đổi chỗ từ nơi này sang nơi khác."
+      "explainVi": "Move là di chuyển, đổi chỗ từ nơi này sang nơi khác.",
+      "pos": "verb"
     },
     {
       "id": "en-happen",
@@ -10082,10 +10093,11 @@
       "term": "still",
       "emoji": "⏸️",
       "meaningVi": "vẫn",
-      "cefr": "A1",
+      "cefr": "A2",
       "example": "I am still hungry.",
       "exampleVi": "Tôi vẫn còn đói.",
-      "explainVi": "Still nghĩa là vẫn, vẫn còn như thế."
+      "explainVi": "Still nghĩa là vẫn, vẫn còn như thế.",
+      "pos": "adverb"
     },
     {
       "id": "en-never",
@@ -10213,10 +10225,11 @@
       "term": "shake",
       "emoji": "🤝",
       "meaningVi": "lắc, bắt tay",
-      "cefr": "A1",
+      "cefr": "B1",
       "example": "Shake the bottle.",
       "exampleVi": "Lắc cái chai đi.",
-      "explainVi": "Shake là lắc. Shake hands là bắt tay."
+      "explainVi": "Shake là lắc. Shake hands là bắt tay.",
+      "pos": "verb"
     },
     {
       "id": "en-there",
@@ -10453,7 +10466,7 @@
       "id": "en-lot",
       "term": "lot",
       "emoji": "🧮",
-      "meaningVi": "nhiều",
+      "meaningVi": "rất nhiều",
       "cefr": "A1",
       "pos": "adverb",
       "example": "I like it a lot.",
