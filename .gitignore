@@ -44,3 +44,6 @@ apps/game/tomo-audio-*.tar.gz
 
 # Worktree của agent Claude Code
 .claude/worktrees/
+
+# Ảnh chụp báo cáo UI / UX (ui-redesign UI-16)
+docs/ui-ux/screens*/
