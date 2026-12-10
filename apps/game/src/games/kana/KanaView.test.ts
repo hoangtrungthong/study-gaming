@@ -114,7 +114,7 @@ describe('KanaView', () => {
     const board = w.get('[data-testid="kana-board"]');
     await board.trigger('pointerdown', { clientX: 10 + s2![0]![0] * 2, clientY: 20 + s2![0]![1] * 2, pointerId: 1 });
     expect(w.find('.drawing').exists()).toBe(true);
-    await board.trigger('pointercancel');
+    await board.trigger('pointercancel', { pointerId: 1 });
     expect(w.find('.drawing').exists()).toBe(false);
     // Di chuyển hay thả tay khi chưa bấm xuống thì không có gì.
     await board.trigger('pointermove', { clientX: 50, clientY: 50 });
