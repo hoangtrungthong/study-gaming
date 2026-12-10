@@ -184,6 +184,8 @@ và lý do giữ lại để biết vì sao). Điểm nào gắn nhãn **Còn m�
     thiệt, cũng không có lợi hơn người xem.
 
 - **CC-16 Thời điểm hiện toàn màn hình ở màn tổng kết.**
+  - **Thay đổi 2026-12-10 (spec `ui-redesign` UI-12):** chỉ hiện khi bấm "Màn tiếp", không hiện khi "Về đảo" hay
+    "Chơi lại" (UI-14). Code chưa đổi (ui-redesign việc 8).
   - Tra cứu: khi hiện tổng kết, Mưa Chữ đang đọc lại từ bị lỡ (`RainView.vue:136-137`); "không quảng cáo khi đang nghe giải
     thích" đã chốt.
   - **Đề xuất:** hiện khi người chơi bấm "Chơi lại" hoặc "Về đảo" ở màn tổng kết (lúc chuyển màn), không hiện ngay khi tổng kết
