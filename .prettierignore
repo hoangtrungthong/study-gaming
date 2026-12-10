@@ -19,6 +19,8 @@ docs
 **/.impeccable
 # File sinh bởi pnpm kana-strokes (mỗi chữ một dòng)
 packages/content/data/kana-strokes.json
+# File sinh bởi pnpm letter-strokes (mỗi chữ một dòng)
+packages/content/data/letter-strokes.json
 
 # Nguồn tải về của tools/content-sources
 tools/content-sources/.cache

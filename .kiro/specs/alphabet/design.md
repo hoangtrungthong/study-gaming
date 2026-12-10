@@ -285,7 +285,9 @@ export interface TraceChar { char: string; strokes: [number, number][][] }
 ### 6.3. Nét chấm (`i`, `j`)
 
 `strokeMatch` coi chạm một chấm là chưa vẽ (`strokeMatch.ts:44-45`). Thêm: nét chuẩn có độ dài < `DOT_MAX` (đề xuất 6
-đơn vị khung) là **nét chấm**: nhận một lần chạm hoặc nét ngắn có điểm đầu cách tâm chấm ≤ ngưỡng. Test: chạm đúng /
+đơn vị khung) là **nét chấm**: nhận một lần chạm hoặc nét ngắn mà mọi điểm cách tâm chấm ≤ `DOT_ZONE` (10, cố định,
+nhỏ hơn khoảng cách 15,5 từ chấm tới đầu thân i / j để tô lại đầu thân không được tính là chấm). Nét khép kín (O, o) vẽ
+ngược chiều báo "hướng" (so với nét chuẩn đảo chiều). Test: chạm đúng /
 lệch chấm; mọi nét kana hiện có dài hơn `DOT_MAX` (kana không đổi hành vi). `validateLetterStrokes` chỉ cho nét chấm ở
 `i`, `j`.
 
@@ -306,6 +308,10 @@ lệch chấm; mọi nét kana hiện có dài hơn `DOT_MAX` (kana không đổ
 - Kết quả: `firstTry` / `wrong` theo `en-letter-<x>`; sao `starsByMistakes` (`result.ts:22-24`).
 
 ### 7.2. Tìm Chữ (`find`)
+
+Tìm Chữ và Chữ và Hình dùng chung luật `find/LetterChoiceGame.ts` (thay hai file `FindGame.ts` / `PictureGame.ts`) và màn
+`find/LetterChoiceView.vue` theo `mode`; `FIND_CONFIG` / `PICTURE_CONFIG` (`ageConfig.ts`) đặt `maxOptions`, `timesEach`.
+Đúng thì đọc "B … ball" rồi tự sang lượt sau (chờ đọc xong và ít nhất `FEEDBACK_MS`), không có nút "Tiếp".
 
 `FindGame.ts` (thuần, nhận `Rng` như `RainGame`):
 
@@ -338,7 +344,10 @@ Ghép kiểu chạm (không kéo) vì trẻ 3–4 tuổi kéo khó; trò chỉ d
   từ chối vì tuổi).
 - `firstScreen` (`App.vue:195-201`): hồ sơ Hạt → `'abc'` thay `'home'` (cảnh mở đầu giữ như hiện nay: `introSeen ===
   false` thì `'intro'` trước). Mọi chỗ "về trang chủ" / "về đảo" (`exitGame`, kết thúc lượt, đổi hồ sơ, Back) đi qua một
-  hàm `homeScreen()` trả `'abc'` cho Hạt.
+  hàm `homeScreen()` trả `'abc'` cho Hạt. Bản làm (việc 5): một watcher `[screen, hatCorner]` (`flush: 'sync'`) trong
+  `App.vue` đổi `'home'` / `'island'` thành `'abc'` cho Hạt và `'abc'` thành `'home'` cho nhóm khác, nên lệnh gán `screen`
+  thêm sau này cũng đi qua. `hatCorner` chỉ bật khi file chữ cái đã hiện (`alphabetHost`), trước đó Hạt dùng trang chủ thường.
+  Cài đặt của Hạt và màn Tài khoản mở từ dải báo đồng bộ (hồ sơ trẻ nhỏ đã đăng nhập) qua cổng phụ huynh (`parentGateNext`).
 - `views/AlphabetHomeView.vue` theo AB-Q1 (a): Tomo, nút "Chơi" lớn → `playLevel(nextAlphabetLevel(doc))`, dải
   26 chữ (chữ của màn đã xong sáng; chạm đọc `letterSegments`), nút đổi hồ sơ, nút Cài đặt. Mọi nút `isLittle` → đọc tên
   trước khi chuyển (`readLabel`, như `HomeView.vue:53-63`).

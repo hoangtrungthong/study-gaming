@@ -138,3 +138,33 @@ export const MAZE_CONFIG: Record<AgeGroup, MazeConfig> = {
   choi: { stepMs: 400, nestedRepeat: false },
   cay: { stepMs: 400, nestedRepeat: true },
 };
+
+/** Tô Chữ (alphabet design §7.1): ngưỡng như Vẽ Kana, Hạt dễ hơn Mầm. */
+export const TRACE_CONFIG: Record<AgeGroup, KanaConfig> = {
+  hat: { tolerance: 0.25, arrowsAlways: true },
+  mam: { tolerance: 0.2, arrowsAlways: true },
+  choi: { tolerance: 0.15, arrowsAlways: true },
+  cay: { tolerance: 0.1, arrowsAlways: false },
+};
+
+/** Tìm Chữ / Chữ và Hình (alphabet design §7.2, §7.3). */
+export interface LetterChoiceConfig {
+  /** Số lựa chọn tối đa; ít chữ đã học hơn thì bằng số chữ đã học (nhóm đầu 2 lựa chọn, AB-Q2). */
+  maxOptions: number;
+  /** Mỗi chữ của màn hỏi mấy lượt. */
+  timesEach: number;
+}
+
+export const FIND_CONFIG: Record<AgeGroup, LetterChoiceConfig> = {
+  hat: { maxOptions: 3, timesEach: 2 },
+  mam: { maxOptions: 3, timesEach: 2 },
+  choi: { maxOptions: 4, timesEach: 2 },
+  cay: { maxOptions: 4, timesEach: 2 },
+};
+
+export const PICTURE_CONFIG: Record<AgeGroup, LetterChoiceConfig> = {
+  hat: { maxOptions: 3, timesEach: 2 },
+  mam: { maxOptions: 3, timesEach: 2 },
+  choi: { maxOptions: 3, timesEach: 2 },
+  cay: { maxOptions: 3, timesEach: 2 },
+};

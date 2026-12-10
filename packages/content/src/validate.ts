@@ -1,4 +1,5 @@
 import { isKanaOnly, primaryAnswer } from './answer.js';
+import { DOT_LETTERS, isDotStroke } from './letterStrokes.js';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze.js';
 import { gameAllowed, isAlphabetGame, TIERS } from './regions.js';
 import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES } from './types.js';
@@ -14,6 +15,7 @@ import type {
   Sentence,
   SentenceDeck,
   Subject,
+  TraceChar,
 } from './types.js';
 
 const KANJI = /[一-龯㐀-䶿]/;
@@ -152,6 +154,35 @@ export function validateKanaStrokes(k: KanaStrokes): string[] {
     if (stroke.some(([x, y]) => x < 0 || y < 0 || x > 109 || y > 109))
       errors.push(`${where}: nét ${i + 1} ra ngoài khung`);
   });
+  return errors;
+}
+
+/** Đủ 52 hình chữ cái A–Z, a–z (alphabet design §6.3). */
+const LETTER_CHARS = [
+  ...Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)),
+  ...Array.from({ length: 26 }, (_, i) => String.fromCharCode(97 + i)),
+];
+
+/**
+ * Kiểm dữ liệu nét chữ cái: đủ 52 hình theo thứ tự A–Z, a–z, mỗi hình có nét, mỗi nét ít nhất 2 điểm trong khung, nét
+ * chấm (ngắn hơn `DOT_MAX`) chỉ ở `i`, `j`.
+ */
+export function validateLetterStrokes(letters: readonly TraceChar[]): string[] {
+  const errors: string[] = [];
+  if (letters.map((l) => l.char).join() !== LETTER_CHARS.join())
+    errors.push('letter-strokes: phải có đủ 52 hình A–Z, a–z theo thứ tự, không trùng');
+  for (const l of letters) {
+    const where = `letter-strokes/${l.char}`;
+    if (l.strokes.length === 0) errors.push(`${where}: không có nét`);
+    l.strokes.forEach((stroke, i) => {
+      if (stroke.length < 2) errors.push(`${where}: nét ${i + 1} cần ít nhất 2 điểm`);
+      if (stroke.some(([x, y]) => x < 0 || y < 0 || x > 109 || y > 109))
+        errors.push(`${where}: nét ${i + 1} ra ngoài khung`);
+      if (isDotStroke(stroke) && !DOT_LETTERS.has(l.char))
+        errors.push(`${where}: nét ${i + 1} quá ngắn (nét chấm chỉ ở i, j)`);
+    });
+    if (DOT_LETTERS.has(l.char) && !l.strokes.some(isDotStroke)) errors.push(`${where}: thiếu nét chấm`);
+  }
   return errors;
 }
 

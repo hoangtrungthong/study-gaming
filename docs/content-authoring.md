@@ -2,7 +2,7 @@
 
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
 Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8) và
-nét kana (`kana-strokes.json`, mục 9). Kiểu dữ liệu: `packages/content/src/types.ts`.
+nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -217,6 +217,29 @@ Thêm chữ kana mới:
 
 Ghi công KanjiVG nằm ở màn "Nguồn dữ liệu" (mở từ Cài đặt, `apps/game/src/views/CreditsView.vue`, đọc
 `data/credits.json`); giữ nguyên khi thêm chữ.
+
+## 9a. Chữ cái (Tô Chữ, Tìm Chữ, Chữ và Hình)
+
+Spec `.kiro/specs/alphabet/`. Hai file:
+
+- `packages/content/data/alphabet/en.json`: 26 chữ (chữ hoa, chữ thường, từ ví dụ + emoji + nghĩa tiếng Việt) và các
+  màn `en-r1-abc<số>` (`game`: `trace` / `find` / `picture`, `letters`, `letterCase: "lower"` cho Tìm Chữ chữ thường).
+  `validateAlphabet` kiểm (design §4.5). Màn chữ cái không nằm trong `regions/`.
+- `packages/content/data/letter-strokes.json`: nét để tô của 52 hình, **sinh ra**, không sửa tay.
+
+Nét do dự án tự vẽ (không chép đường viền phông, không cần ghi công, `credits.json` không đổi):
+
+1. Mỗi hình một file `packages/content/art/letters/<mã Unicode 5 chữ số hex>.svg` (`00041.svg` = A, `00061.svg` = a),
+   `viewBox="0 0 109 109"`, mỗi nét một `<path id="<mã>-s<số thứ tự>" d="…">`, chỉ lệnh M / L / C / S.
+2. Đường kẻ: chữ hoa từ y = 18 tới chân chữ y = 92; chữ thường cao tới y = 45, nét trên (b, d, h…) từ y = 18, nét dưới (g,
+   j, p, q, y) tới y = 107.
+3. Hình theo phông Andika (`a`, `g` một tầng, `l` có đuôi), thứ tự nét trên xuống, trái sang phải; nét liền khi có thể
+   (`b`, `h`, `m`, `n`, `p`, `r`, `u` một nét, đi ngược lại thân rồi vòng). Chữ hoa nhiều nét: nét thẳng đứng / nét trái
+   trước, nét ngang sau cùng (A: trái, phải, ngang; E: đứng, trên, giữa, dưới).
+4. Chấm của `i`, `j` là một nét rất ngắn (ngắn hơn `DOT_MAX` = 6), vẽ sau thân; bé chạm một lần là được. Chữ khác không
+   được có nét ngắn như vậy.
+5. Chạy `pnpm letter-strokes`: đọc SVG, kiểm `validateLetterStrokes` (đủ 52 hình, điểm trong khung, nét chấm chỉ ở i, j),
+   ghi `data/letter-strokes.json`. Test `letterStrokes.test.ts` đỏ nếu quên chạy lại sau khi sửa SVG.
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 

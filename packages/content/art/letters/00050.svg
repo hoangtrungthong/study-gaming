@@ -1,0 +1,5 @@
+<!-- Chữ "P" để tô: mỗi nét một path theo thứ tự tô (alphabet design §6.1). Tự vẽ, thuộc dự án. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109 109" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path id="00050-s1" d="M32,18 L32,92"/>
+  <path id="00050-s2" d="M32,18 L58,18 C73,18 79,28 79,38 C79,49 72,58 58,58 L32,58"/>
+</svg>

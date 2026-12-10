@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { AgeGroup } from '@study/content';
-import { muteSpeech, openIsland, playMatch, startNewProfile } from './helpers';
+import { muteSpeech, openIsland, passParentGate, playMatch, startNewProfile } from './helpers';
 
 // Bản build mặc định (ADS_ENABLED không đặt, nhà cung cấp `noop`, spec mvp-ads Yêu cầu 8.2): không có phần tử quảng cáo ở
 // màn nào, nhóm nào; không gọi mạng tới quảng cáo hay file cấu hình quảng cáo.
@@ -51,6 +51,8 @@ for (const age of ['hat', 'mam', 'choi', 'cay'] as const) {
     await page.getByRole('button', { name: '← Đảo' }).click();
     await page.getByRole('button', { name: '← Bản đồ' }).click();
     await page.getByTestId('open-settings').click();
+    // Cài đặt của Hạt sau cổng phụ huynh (spec alphabet AB-Q13 (a)).
+    if (age === 'hat') await passParentGate(page);
     await expect(page.getByRole('heading', { name: /Cài đặt/ })).toBeVisible();
     await noAds(page);
     expect(requests).toEqual([]);

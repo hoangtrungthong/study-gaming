@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { dayKey, decks, findLevel, phrases, type GameKind, type LevelProgress } from '@study/content';
+import { dayKey, decks, findLevel, phrases, showDraftRegions, type GameKind, type LevelProgress } from '@study/content';
 import { useDatabase } from './db';
 import { defaultSettings, settings } from './settings';
 import {
@@ -34,6 +34,8 @@ vi.mock('./games/rain/RainScene', () => ({
 
 const { default: App } = await import('./App.vue');
 const { default: HomeView } = await import('./views/HomeView.vue');
+const { default: AlphabetHomeView } = await import('./views/AlphabetHomeView.vue');
+const { default: ParentGate } = await import('./components/ParentGate.vue');
 const { default: IslandView } = await import('./views/IslandView.vue');
 const { default: SettingsView } = await import('./views/SettingsView.vue');
 const { default: CreditsView } = await import('./views/CreditsView.vue');
@@ -85,7 +87,7 @@ const result = (game: GameKind, extra: Record<string, unknown> = {}) => ({
 
 /** Hồ sơ đã xem cảnh mở đầu (vào thẳng trang chủ). */
 async function profile(
-  ageGroup: 'mam' | 'choi' | 'cay' = 'choi',
+  ageGroup: 'hat' | 'mam' | 'choi' | 'cay' = 'choi',
   done: Record<string, LevelProgress['bestStars']> = {},
 ) {
   const id = await createProfile({ ageGroup, avatar: 'cat' });
@@ -117,6 +119,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  showDraftRegions(false);
   while (wrappers.length) wrappers.pop()!.unmount();
   disposePlayTime();
   await flushProgress();
@@ -868,6 +871,52 @@ describe('App — tài khoản', () => {
     expect(w.findComponent(HomeView).exists()).toBe(true);
   });
 
+  it('lời báo đồng bộ với hồ sơ Mầm: "Mở Tài khoản" qua cổng phụ huynh; huỷ thì ở lại, qua thì mở', async () => {
+    await profile('mam');
+    const w = mountApp();
+    await settle();
+    Object.assign(account, { status: 'signedIn', userId: 'u1', emailMasked: 'a***@gmail.com', syncError: 'reauth' });
+    await flushPromises();
+    await w.get('[data-testid="sync-notice-open"]').trigger('click');
+    await flushPromises();
+    expect(w.findComponent(ParentGate).exists()).toBe(true);
+    w.getComponent(ParentGate).vm.$emit('cancel');
+    await flushPromises();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    await w.get('[data-testid="sync-notice-open"]').trigger('click');
+    await flushPromises();
+    w.getComponent(ParentGate).vm.$emit('pass');
+    await flushPromises();
+    expect(w.find('[data-testid="account-signed-in"]').exists()).toBe(true);
+  });
+
+  it('lời báo đồng bộ với hồ sơ Mầm chưa đăng nhập: màn Tài khoản tự mở bằng cổng, không chặn hai lần', async () => {
+    await profile('mam');
+    const w = mountApp();
+    await settle();
+    Object.assign(account, { deletedElsewhere: ['p1'] });
+    await flushPromises();
+    await w.get('[data-testid="sync-notice-open"]').trigger('click');
+    await flushPromises();
+    expect(w.findAllComponents(ParentGate)).toHaveLength(1);
+    expect(w.findComponent(HomeView).exists()).toBe(false);
+  });
+
+  it('cổng phụ huynh đang mở thì đổi màn bằng đường khác: cổng đóng', async () => {
+    await profile('mam');
+    const w = mountApp();
+    await settle();
+    Object.assign(account, { status: 'signedIn', userId: 'u1', emailMasked: 'a***@gmail.com', syncError: 'reauth' });
+    await flushPromises();
+    await w.get('[data-testid="sync-notice-open"]').trigger('click');
+    await flushPromises();
+    expect(w.findComponent(ParentGate).exists()).toBe(true);
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l1');
+    await flushPromises();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+  });
+
   it('đăng xuất rồi xoá dữ liệu trên máy: không còn hồ sơ thì về màn tạo hồ sơ', async () => {
     await profile('cay');
     vi.stubGlobal(
@@ -1200,5 +1249,93 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     wrappers.splice(wrappers.indexOf(w), 1);
     w.unmount();
     expect(handleBack()).toBe(false);
+  });
+});
+
+describe('App — góc chữ cái của Hạt (spec alphabet, design §8)', () => {
+  it('Hạt có màn chữ cái: vào góc chữ cái, không thấy trang chủ / đảo; Back thoát app; quảng cáo nền là trang chủ', async () => {
+    showDraftRegions(true);
+    await profile('hat');
+    const w = mountApp();
+    await settle();
+    expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
+    expect(w.findComponent(HomeView).exists()).toBe(false);
+    expect(adActivity.base).toBe('home');
+    expect(handleBack()).toBe(false);
+  });
+
+  it('"Chơi" mở Tô Chữ; xong thì "Màn tiếp" là màn chữ cái sau; rời trò về góc chữ cái; mã màn từ không mở', async () => {
+    showDraftRegions(true);
+    await profile('hat');
+    const w = mountApp();
+    w.getComponent(AlphabetHomeView).vm.$emit('playLevel', 'en-r1-abc1');
+    await settle();
+    expect(vmOf(w).gameLevel.id).toBe('en-r1-abc1');
+    expect(vmOf(w).gameLevel.game).toBe('trace');
+    await finish(w, result('trace', { firstTry: ['en-letter-a', 'en-letter-b'] }));
+    expect(vmOf(w).lastResult?.levelId).toBe('en-r1-abc1');
+    expect(vmOf(w).nextStep?.label).toBe('Màn tiếp');
+    vmOf(w).nextStep!.go();
+    await settle();
+    expect(vmOf(w).gameLevel.id).toBe('en-r1-abc2');
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
+    w.getComponent(AlphabetHomeView).vm.$emit('playLevel', 'en-r1-l1');
+    await settle();
+    expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
+  });
+
+  it('Cài đặt của Hạt qua cổng phụ huynh (AB-Q13 (a)); Back đóng cổng; đổi sang Mầm thì về trang chủ thường', async () => {
+    showDraftRegions(true);
+    await profile('hat');
+    const w = mountApp();
+    w.getComponent(AlphabetHomeView).vm.$emit('settings');
+    await settle();
+    expect(w.findComponent(ParentGate).exists()).toBe(true);
+    expect(w.findComponent(SettingsView).exists()).toBe(false);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+    w.getComponent(AlphabetHomeView).vm.$emit('settings');
+    await settle();
+    w.getComponent(ParentGate).vm.$emit('pass');
+    await settle();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    settings.ageGroup = 'mam';
+    await settle();
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    // Hồ sơ khác: Cài đặt mở thẳng
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+  });
+
+  it('Mầm chơi màn chữ cái: "Màn tiếp" là màn chữ cái sau, rời trò về đảo', async () => {
+    showDraftRegions(true);
+    await profile('mam');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-abc1');
+    await settle();
+    await finish(w, result('trace'));
+    expect(vmOf(w).nextStep?.label).toBe('Màn tiếp');
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('Hạt khi màn chữ cái chưa hiện (file chưa duyệt): trang chủ thường như hiện nay, Cài đặt vẫn qua cổng', async () => {
+    await profile('hat');
+    const w = mountApp();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    expect(w.findComponent(ParentGate).exists()).toBe(true);
+    w.getComponent(ParentGate).vm.$emit('cancel');
+    await settle();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
   });
 });
