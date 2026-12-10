@@ -116,7 +116,7 @@ describe('recordLevel', () => {
     }
   });
 
-  it('nhóm Mầm được quà Đèn Pin một lần mỗi ngày học; nhóm khác không', () => {
+  it('nhóm Mầm và Hạt được quà Đèn Pin một lần mỗi ngày học; Chồi / Cây không', () => {
     let doc = recordLevel(base(), play('a'), ctx(at(19, 8), { ageGroup: 'mam' }));
     doc = recordLevel(doc, play('b'), ctx(at(19, 9), { ageGroup: 'mam' }));
     expect(doc.hintGiftDays).toEqual(['2026-11-19']);
@@ -124,6 +124,8 @@ describe('recordLevel', () => {
     expect(doc.hintGiftDays).toEqual(['2026-11-19']);
     doc = recordLevel(doc, play('en-match-free'), ctx(at(21), { ageGroup: 'mam' }));
     expect(doc.hintGiftDays).toEqual(['2026-11-19', '2026-11-21']);
+    doc = recordLevel(doc, play('d'), ctx(at(22), { ageGroup: 'hat' }));
+    expect(doc.hintGiftDays).toEqual(['2026-11-19', '2026-11-21', '2026-11-22']);
   });
 
   it('đánh dấu task màn của nhiệm vụ hôm nay khi xong đúng màn đó', () => {

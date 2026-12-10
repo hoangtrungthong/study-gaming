@@ -64,7 +64,7 @@ Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cà
 | Gõ từ / Mưa Chữ | Không gõ: chỉ chạm và tô | Bàn phím ảo chữ to, chỉ hiện các chữ cái có trong từ | Bàn phím của máy, từ ngắn | Bàn phím của máy, từ và cụm từ dài |
 | Thời gian | Không đếm giờ | Không đếm giờ | Đếm giờ tuỳ chọn (lấy thêm sao) | Có chế độ "Thử thách tốc độ" |
 | Nội dung | Bảng chữ cái tiếng Anh A–Z (Tô Chữ, Tìm Chữ, Chữ và Hình) | Từ đơn, chữ cái, màu, số, con vật; IT là tư duy logic qua hình | Câu ngắn, hội thoại, ngữ pháp cơ bản; IT là lập trình khối | Ngữ pháp, đọc hiểu, thuật ngữ chuyên ngành, IT tiếng Anh/Nhật cho công việc |
-| Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
+| Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày, qua cổng thêm 15 phút | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
 
 ---
 

@@ -1,4 +1,5 @@
 import { FREE_PLAY_SUFFIX } from '../regions.js';
+import { isLittle } from '../ages.js';
 import type { AgeGroup } from '../types.js';
 import { dayKey, diffDays } from './day.js';
 import { parseReviewId, reviewRuns } from './review.js';
@@ -160,7 +161,8 @@ export function recordLevel<S extends object>(
     levels,
     activeDays: addSorted(doc.activeDays, today),
     missions: keepRecent(markMissions(doc.missions, input.levelId, today), today, MISSION_KEEP_DAYS),
-    hintGiftDays: ctx.ageGroup === 'mam' ? addSorted(doc.hintGiftDays, today) : [...doc.hintGiftDays],
+    // Hạt tạm nhận quà như Mầm khi còn chơi trò thường (chủ sản phẩm chốt 2026-12-10; bỏ khi có góc chữ cái, AB-Q5)
+    hintGiftDays: isLittle(ctx.ageGroup) ? addSorted(doc.hintGiftDays, today) : [...doc.hintGiftDays],
     byDevice,
     srs,
   };

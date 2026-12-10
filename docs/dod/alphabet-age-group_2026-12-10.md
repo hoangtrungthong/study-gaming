@@ -27,8 +27,8 @@ Nhánh `feat/alphabet-age-group` từ `main` `de3d2f1`, một commit.
 | # | Mục | Kết quả | Bằng chứng / thiếu gì |
 |---|---|---|---|
 | 1 | Đúng yêu cầu | Đạt | Yêu cầu 1.1–1.5, 9.1–9.4 và tasks 2.1–2.5 có code + test: `ages.test.ts`, `littleAges.test.ts`, `migrate/merge/review/mission.test.ts`, `repo/store/storeSync/playTime.test.ts`, `ProfileFormView`, `views` (Cài đặt), `AccountView`, `BuyAdFree`, `ListenView`, `sync.e2e.test.ts`. Góc chữ cái, ba trò: việc 3–7, PR sau |
-| 2 | Test xanh | Đạt | content `532 passed`; game `868 passed` (87 file; loại 2 file chỉ hỏng trên Windows do symlink / tar như `main`). Không thêm skip / todo |
-| 2a | Độ phủ 100% file bị đổi | Chưa đạt | `node scripts/coverage-changed.mjs origin/main`: 29 / 30 file 100%; `apps/server/src/sync/sync.service.ts` chưa đo vì máy này không có PostgreSQL / Docker. Dòng mới có test `sync.e2e.test.ts` "dòng đã lưu mang gói bản mới hơn"; chờ CI |
+| 2 | Test xanh | Đạt | content `532 passed`; game `869 passed` (87 file; loại 2 file chỉ hỏng trên Windows do symlink / tar như `main`). Không thêm skip / todo |
+| 2a | Độ phủ 100% file bị đổi | Đạt | Máy này: `coverage-changed` 30 / 31 file 100% (thiếu PostgreSQL cho `sync.service.ts`); CI job "Lint, kiểu, unit + API test + độ phủ, build" (chạy cả test API và `coverage:changed`) xanh trên PR #33 |
 | 2b | Lint, typecheck | Đạt | `pnpm lint` sạch; `pnpm typecheck` 5 gói sạch |
 | 3 | Chơi không cần mạng | Đạt | Không thêm file tĩnh; E2E `offline.spec.ts` xanh |
 | 4 | Song ngữ, giọng đọc | Đạt | Câu mới `profileAgeHat` nằm trong `phrases` nên có trong `pnpm speech-list` (`collectSpeech`, `speech.ts:156`); đang dùng giọng của máy tới lần chạy `tools/tts` sau |
@@ -54,14 +54,14 @@ Nhánh `feat/alphabet-age-group` từ `main` `de3d2f1`, một commit.
 Đã sửa: CSS trẻ nhỏ theo class `little`; test nhận gói Hạt từ máy chủ; test Cài đặt đổi sang Hạt qua cổng; máy chủ không
 ghi đè dòng mang gói mới hơn; test gói 4 có thể đỏ thật; test `updateProfile` đủ flush; tài liệu ghi phần đang làm; đoạn
 `deploy.md` đặt lại chỗ; đổi tên `isMam` → `little`, `MAM_LABEL_MAX_MS` → `LITTLE_LABEL_MAX_MS`, sửa chú thích.
-Chưa sửa (hỏi chủ sản phẩm): Low 7 — Hạt không có quà 1 Đèn Pin / ngày (`record.ts:163`, theo AB-Q5 (a)) mà tạm thời vẫn
-chơi trò thường qua trang chủ.
+Low 7 (điểm sản phẩm) hỏi chủ sản phẩm, chốt 2026-12-10 theo đề xuất: Hạt tạm nhận quà 1 Đèn Pin / ngày như Mầm
+(`record.ts`, `isLittle`) tới khi có góc chữ cái; qua cổng giờ chơi Hạt thêm 15 phút (`EXTRA_MINUTES.hat`).
 
 ## Còn lại
 
-- Test API máy chủ và độ phủ `sync.service.ts` chỉ chạy ở CI (máy này không có PostgreSQL).
+- Test API máy chủ và độ phủ `sync.service.ts` chạy ở CI (máy này không có PostgreSQL): xanh.
 - Lần chạy E2E đầu đỏ 8 test vì ổ C: đầy (`ENOSPC`); chạy lại sau khi có chỗ trống thì xanh.
 - Hạt tạm vào trang chủ / bản đồ thường tới khi có góc chữ cái (alphabet việc 5).
-- Sau khi bé hết 15 phút, phụ huynh qua cổng mở thêm 20 phút như Mầm (`EXTRA_MINUTES`); spec không nói số này.
+- Quà Đèn Pin của Hạt là tạm: bỏ khi góc chữ cái xong (alphabet việc 5, AB-Q5).
 - Câu `profileAgeHat` chưa có giọng tạo sẵn: chạy `pnpm speech-list` rồi `tools/tts` ở lần tạo âm thanh sau.
 - Thứ tự phát hành: máy chủ trước app cửa hàng (`docs/deploy.md` mục 6).

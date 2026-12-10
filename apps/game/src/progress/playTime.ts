@@ -9,8 +9,9 @@ export type PlayLimit = 'none' | 'remind' | 'gate';
 
 /** Số phút mỗi ngày trước khi nhắc (Chồi) hoặc chặn bằng cổng phụ huynh (Hạt, Mầm); Cây không giới hạn (CC-18, alphabet AB-Q10). */
 export const PLAY_LIMIT_MINUTES: Record<AgeGroup, number | null> = { hat: 15, mam: 20, choi: 30, cay: null };
-/** Qua cổng phụ huynh thì trẻ nhỏ (Hạt, Mầm) được chơi thêm bấy nhiêu phút. */
-export const EXTRA_MINUTES = 20;
+/** Qua cổng phụ huynh thì trẻ nhỏ được chơi thêm bấy nhiêu phút: Hạt 15 cho khớp giới hạn của Hạt (chủ sản phẩm chốt
+ * 2026-12-10), Mầm 20. Chồi / Cây không có cổng giờ chơi, giữ 20 cho đủ kiểu. */
+export const EXTRA_MINUTES: Record<AgeGroup, number> = { hat: 15, mam: 20, choi: 20, cay: 20 };
 
 const TICK_MS = 1000;
 const SECONDS_PER_MINUTE = 60;
@@ -139,13 +140,13 @@ export function stopPlayTime(): void {
 }
 
 /**
- * Phụ huynh đã qua cổng (`ParentGate` phát `pass`): mở thêm `EXTRA_MINUTES` phút hôm nay cho hồ sơ đang chơi, đếm tiếp.
+ * Phụ huynh đã qua cổng (`ParentGate` phát `pass`): mở thêm `EXTRA_MINUTES[nhóm]` phút hôm nay cho hồ sơ đang chơi, đếm tiếp.
  * Phút thêm lưu trên máy theo hồ sơ, tải lại app trong ngày vẫn còn (CC-26). Khoá từ hôm trước mà qua cổng sau nửa đêm thì
  * hôm nay chưa hết giờ: chỉ mở khoá, không cộng phút thêm vào ngày mới.
  */
 export function grantExtraTime(): void {
   if (!activeDoc.value) return;
-  if (playLocked()) void grantPlayExtra(dayKey(now()), EXTRA_MINUTES);
+  if (playLocked()) void grantPlayExtra(dayKey(now()), EXTRA_MINUTES[activeDoc.value.profile.ageGroup]);
   setGated(false);
   resume();
 }
