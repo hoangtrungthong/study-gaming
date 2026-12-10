@@ -74,8 +74,10 @@ tài liệu); việc 5 chưa commit.
 - Việc 5: chờ bộ âm thanh thật (content-sources 13.2, `tools/tts`), rồi `release-audio.mjs pack` → `gh release create` →
   commit `audio-release.json` → chạy tay workflow → AAB có pack, base không có âm thanh. Tới lúc đó job phát hành **dừng** ở
   bước "Bộ âm thanh thật" (trước đây ra AAB không có âm thanh).
-- Việc 4: thử cố ý bỏ `assetPacks` để thấy CI đỏ.
-- Test chập chờn chặn CI: `MemoryView.test.ts` (ngẫu nhiên, xem mục 15); nên sửa ở nhánh `fix/…` riêng.
+- ~~Việc 4: thử cố ý bỏ `assetPacks` để thấy CI đỏ.~~ Xong 2026-12-10: PR thử #26 đỏ ở bước "Kiểm dung lượng theo module"
+  (`thiếu pack audio_bundled`, base 24,4 MB), đã đóng và xoá nhánh.
+- ~~Test chập chờn chặn CI: `MemoryView.test.ts`~~ — đã sửa ở PR #23 (cùng `games.test.ts` RainView và lỗi EACCES của job E2E
+  tài khoản); CI trên `main` xanh lại từ `84f5889`.
 - Nhắc chủ sản phẩm cập nhật: `mvp-android` Yêu cầu 2.5 (đo theo module), `content-sources` 13.3 và việc 17 (pack theo tầng).
 - Low chưa sửa: `split-audio-pack` chạy lần hai sau khi đã tách thì xoá pack và báo
   "thiếu file"; `existsSync` không phân biệt hoa thường trên Windows (CI Linux bắt được); ZIP không ZIP64 có đúng 65.535 mục
