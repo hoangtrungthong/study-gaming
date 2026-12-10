@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
-import { levelItems, phrases, termSegment, viSegment, type Deck, type LearnItem, type Level } from '@study/content';
+import {
+  isLittle,
+  levelItems,
+  phrases,
+  termSegment,
+  viSegment,
+  type Deck,
+  type LearnItem,
+  type Level,
+} from '@study/content';
 import FeedbackMark from '../../components/FeedbackMark.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
@@ -108,7 +117,7 @@ onBeforeUnmount(() => speaker.stop());
 </script>
 
 <template>
-  <div class="listen" :class="`age-${settings.ageGroup}`">
+  <div class="listen" :class="[`age-${settings.ageGroup}`, { little: isLittle(settings.ageGroup) }]">
     <GameHud
       title="Nghe Chọn"
       :progress="{ value: view.index + 1, fill: view.index, max: game.rounds.length }"
@@ -187,7 +196,7 @@ onBeforeUnmount(() => speaker.stop());
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
-.age-mam .options {
+.little .options {
   grid-template-columns: repeat(3, 1fr);
 }
 .option {
@@ -237,7 +246,7 @@ onBeforeUnmount(() => speaker.stop());
 .text {
   font-weight: 600;
 }
-.age-mam .option {
+.little .option {
   min-height: 120px;
 }
 </style>

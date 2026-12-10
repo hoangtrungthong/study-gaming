@@ -21,7 +21,7 @@ const CONFIG = {
   platforms: { android: true, ios: false, web: true },
 };
 
-const PAIRS: Record<AgeGroup, number> = { mam: 3, choi: 4, cay: 5 };
+const PAIRS: Record<AgeGroup, number> = { hat: 3, mam: 3, choi: 4, cay: 5 };
 
 interface Setup {
   age: AgeGroup;

@@ -31,7 +31,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 
 | Yêu cầu | Trạng thái | Nơi triển khai |
 |---|---|---|
-| Ba nhóm tuổi (tốc độ, số lượng, cỡ chữ, Mầm không đồng hồ) | ✅ | `apps/game/src/games/ageConfig.ts`, `settings.ts` |
+| Bốn nhóm tuổi (tốc độ, số lượng, cỡ chữ, trẻ nhỏ không đồng hồ); Hạt 3–4 tuổi (spec `alphabet`) | ⚠️ | `packages/content/src/ages.ts` (`AGE_GROUPS`, `isLittle`), `apps/game/src/games/ageConfig.ts`, `settings.ts`. Hạt: chọn được, gói `schema: 3`, không quảng cáo, 15 phút / ngày; chưa có góc chữ cái và ba trò chữ cái (spec `alphabet` việc 3–7) |
 | Thẻ kiến thức song ngữ, đọc to, phụ đề tô sáng | ✅ | `apps/game/src/components/KnowledgeCard.vue`, `cardSegments` (`packages/content/src/speech.ts`) |
 | Ẩn tiếng Việt (chỉ bỏ dòng dịch, lời Tomo vẫn đọc) | ✅ | `translationSegment`, `Speaker` (`skipTranslations`) |
 | Chọn giọng theo ngôn ngữ, tốc độ đọc | ✅ | `apps/game/src/views/SettingsView.vue` |
@@ -59,12 +59,12 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Yêu cầu | Trạng thái |
 |---|---|
 | Sao 1–3 mỗi màn | ✅ (cả 9 trò; dùng Đèn Pin thì tối đa 2 sao) |
-| Đèn Pin (gợi ý) trong mọi trò | ✅ | Nút và hành vi từng trò (`games/hints.ts`); kho lưu theo hồ sơ (`packages/content/src/progress/hints.ts`), Mầm được tặng 1 / ngày học |
+| Đèn Pin (gợi ý) trong mọi trò | ✅ | Nút và hành vi từng trò (`games/hints.ts`); kho lưu theo hồ sơ (`packages/content/src/progress/hints.ts`), Mầm (và Hạt, tạm tới khi có góc chữ cái) được tặng 1 / ngày học |
 | Hồ sơ (tối đa 4), nhóm tuổi theo hồ sơ, cảnh mở đầu | ✅ | `ProfilePickerView`, `ProfileFormView`, `IntroView`, `progress/store.ts` |
 | Bản đồ đảo → tầng → vùng → màn, luật mở màn | ✅ | `IslandView.vue`, `packages/content/src/progress/unlock.ts`; MVP một tầng mỗi đảo |
 | Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay | ✅ | `progress/record.ts`, `streak.ts`, `mission.ts`; `MissionCard`, `StreakBadge`; lưu SQLite (`src/db/`) |
 | Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
-| Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
+| Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút, Hạt 15 phút; qua cổng thêm 20 / 15 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
 | Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
 | Ôn tập lặp lại ngắt quãng | ✅ | Spec `review-srs` (2026-12-02): lịch 1-3-7-14-30 ngày (`progress/srs.ts`), lượt ôn 1–2 phần xoay trò (`progress/review.ts`, `App.vue`), nút "Ôn" trên bản đồ (`ReviewButton.vue`), task ôn của nhiệm vụ, gói tiến độ `schema: 2`. Máy chủ đồng bộ gói bản 2 (`SyncService`, trần `SYNC_MAX_SRS_CARDS`). Góc phụ huynh dùng `srsSummary` sau |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |

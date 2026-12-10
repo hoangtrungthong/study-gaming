@@ -1,3 +1,4 @@
+import { isLittle } from '../ages.js';
 import { decks, subjects } from '../decks.js';
 import { gameAllowed } from '../regions.js';
 import type { AgeGroup, GameKind, Level, Subject } from '../types.js';
@@ -5,9 +6,9 @@ import { isDue } from './srs.js';
 import { REVIEW_PREFIX, type DayKey, type ProgressDoc } from './types.js';
 
 /** Số thẻ của một phần lượt ôn theo nhóm tuổi (SR-Q3; bằng số từ trận ôn của MVP). */
-export const REVIEW_PART_SIZE: Record<AgeGroup, number> = { mam: 5, choi: 8, cay: 8 };
+export const REVIEW_PART_SIZE: Record<AgeGroup, number> = { hat: 5, mam: 5, choi: 8, cay: 8 };
 /** Trần số thẻ ôn mỗi ngày của một hồ sơ (SR-Q3). Hết trần thì thẻ còn lại để sang mai, không hạ bậc. */
-export const REVIEW_DAILY_CAP: Record<AgeGroup, number> = { mam: 10, choi: 24, cay: 40 };
+export const REVIEW_DAILY_CAP: Record<AgeGroup, number> = { hat: 10, mam: 10, choi: 24, cay: 40 };
 
 /** Trò "nhận ra", theo thứ tự xoay (SR-Q4, SR-Q5). */
 export const RECOGNIZE_GAMES: readonly GameKind[] = ['listen', 'match', 'star', 'memory'];
@@ -120,6 +121,6 @@ export function planReview<S extends object>(
   if (itemIds.length === 0) return plan;
   // Nhận ra có Nghe Chọn, Hứng Sao chơi được với 1 thẻ; nhớ lại chơi được mọi số thẻ, nên luôn có trò.
   plan.parts.push({ game: pickGame(RECOGNIZE_GAMES, run, itemIds.length, subject)!, itemIds });
-  if (ageGroup !== 'mam') plan.parts.push({ game: pickGame(RECALL_GAMES, run, itemIds.length, subject)!, itemIds });
+  if (!isLittle(ageGroup)) plan.parts.push({ game: pickGame(RECALL_GAMES, run, itemIds.length, subject)!, itemIds });
   return plan;
 }

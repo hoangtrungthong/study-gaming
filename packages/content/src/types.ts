@@ -4,7 +4,8 @@ export type Subject = 'en' | 'ja' | 'it';
 /** Ngôn ngữ của một đoạn được đọc to. */
 export type SpeechLang = 'vi' | 'en' | 'ja';
 
-export type AgeGroup = 'mam' | 'choi' | 'cay';
+/** Nhóm tuổi: Hạt (khoảng 3–4), Mầm (5–8), Chồi (9–14), Cây (15+). Danh sách đầy đủ ở `AGE_GROUPS` (`ages.ts`). */
+export type AgeGroup = 'hat' | 'mam' | 'choi' | 'cay';
 
 /** Cấp CEFR của từ tiếng Anh, theo CEFR-J 1.6 (CS-2). */
 export const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2'] as const;

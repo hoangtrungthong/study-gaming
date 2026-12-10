@@ -6,6 +6,7 @@ import {
   mergeProgress,
   migrateProgress,
   recordLevel,
+  schemaOf,
   useHintIn,
   type AgeGroup,
   type DayKey,
@@ -577,11 +578,12 @@ watch(
     if (sameJson(next, settingsOf(doc))) return;
     const edit = { updatedAt: now().toISOString(), updatedBy: session.view.device.deviceId };
     // Gom trong SAVE_DELAY_MS: kéo thanh tốc độ đọc chỉ lưu file một lần (design §3.4)
-    void changeDoc(doc.profileId, (d) => ({
-      ...d,
-      profile: next.ageGroup === d.profile.ageGroup ? d.profile : { ...d.profile, ageGroup: next.ageGroup, ...edit },
-      settings: { ...next, ...edit },
-    }));
+    void changeDoc(doc.profileId, (d) => {
+      const profile =
+        next.ageGroup === d.profile.ageGroup ? d.profile : { ...d.profile, ageGroup: next.ageGroup, ...edit };
+      // Đổi Hạt ↔ nhóm khác đổi phiên bản ghi ra (alphabet AB-Q12)
+      return { ...d, schema: schemaOf({ profile }), profile, settings: { ...next, ...edit } };
+    });
   },
   { deep: true },
 );
@@ -794,7 +796,7 @@ export async function updateProfile(profileId: string, change: Partial<ProfileIn
       const ageGroup = change.ageGroup ?? doc.profile.ageGroup;
       const profile = { ...doc.profile, ageGroup, avatar: change.avatar ?? doc.profile.avatar, ...edit };
       const docSettings = ageGroup === doc.settings.ageGroup ? doc.settings : { ...doc.settings, ageGroup, ...edit };
-      return { ...doc, profile, settings: docSettings };
+      return { ...doc, schema: schemaOf({ profile }), profile, settings: docSettings };
     },
     'soon',
     true,

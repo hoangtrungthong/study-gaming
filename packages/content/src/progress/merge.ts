@@ -1,12 +1,13 @@
-import type {
-  DeviceCounters,
-  EditStamp,
-  Iso,
-  ItemCounter,
-  LevelProgress,
-  Mission,
-  ProgressDoc,
-  ReviewCounters,
+import {
+  schemaOf,
+  type DeviceCounters,
+  type EditStamp,
+  type Iso,
+  type ItemCounter,
+  type LevelProgress,
+  type Mission,
+  type ProgressDoc,
+  type ReviewCounters,
 } from './types.js';
 
 /** JSON với khoá sắp xếp, để so hai giá trị bằng nhau về nội dung mà khác thứ tự khoá. */
@@ -96,11 +97,12 @@ function mergeMission(a: Mission, b: Mission): Mission {
  */
 export function mergeProgress<S extends object>(a: ProgressDoc<S>, b: ProgressDoc<S>): ProgressDoc<S> {
   if (a.profileId !== b.profileId) throw new Error('mergeProgress: hai gói khác profileId');
+  const profile = latest(a.profile, b.profile);
   return {
-    schema: 2,
+    schema: schemaOf({ profile }),
     profileId: a.profileId,
     createdAt: earlier(a.createdAt, b.createdAt),
-    profile: latest(a.profile, b.profile),
+    profile,
     settings: latest(a.settings, b.settings),
     levels: mergeRecord(a.levels, b.levels, mergeLevel),
     activeDays: union(a.activeDays, b.activeDays),

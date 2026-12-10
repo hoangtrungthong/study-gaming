@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue';
-import { phrases, viSegment } from '@study/content';
+import { isLittle, phrases, viSegment } from '@study/content';
 import { speaker } from '../audio';
 import { ageOptions } from '../components/ageOptions';
 import { avatarOf } from '../components/avatars';
@@ -21,12 +21,12 @@ function sayInstruction() {
 }
 
 /** Mầm bấm Thêm hồ sơ / Quay lại: đọc tên nút (Yêu cầu 11.2) rồi mới rời màn, chờ tối đa chừng này. */
-const MAM_LABEL_MAX_MS = 1500;
+const LITTLE_LABEL_MAX_MS = 1500;
 let leaving = false;
 let alive = true;
 
 /**
- * Mầm chưa đọc được chữ: đọc tên hồ sơ để bé biết đã chọn đúng, đọc xong (tối đa `MAM_LABEL_MAX_MS`) mới sang màn sau, để
+ * Mầm chưa đọc được chữ: đọc tên hồ sơ để bé biết đã chọn đúng, đọc xong (tối đa `LITTLE_LABEL_MAX_MS`) mới sang màn sau, để
  * lời mở của trang chủ / cảnh mở đầu không cắt tên. Biệt danh chỉ đọc bằng giọng chạy trên máy (không bao giờ gửi lên giọng
  * online, CC-3); máy không có giọng như vậy thì chỉ hiện chữ. Không có biệt danh thì đọc tên hình (có file tạo sẵn). Bấm
  * thêm trong lúc đọc thì bỏ qua; bấm nút biết nói khác (🤖, Quay lại) thì lần bấm sau thắng. Hồ sơ khác thì dừng lời hướng
@@ -34,7 +34,7 @@ let alive = true;
  */
 async function pick(p: ProfileSummary) {
   if (leaving) return;
-  if (p.ageGroup !== 'mam') {
+  if (!isLittle(p.ageGroup)) {
     speaker.stop();
     await selectProfile(p.id);
     emit('pick', p.id);
@@ -45,7 +45,7 @@ async function pick(p: ProfileSummary) {
   const name = viSegment(p.nickname || avatarOf(p.avatar).label);
   const heard = await readLabel(
     () => (p.nickname ? speaker.say([name], undefined, 1, { localOnly: true }) : speaker.say([name])),
-    MAM_LABEL_MAX_MS,
+    LITTLE_LABEL_MAX_MS,
   );
   leaving = false;
   if (alive && heard) emit('pick', p.id);
@@ -54,10 +54,10 @@ async function pick(p: ProfileSummary) {
 /** Nhóm Mầm (hồ sơ đang chơi gần nhất) nghe tên nút rồi mới rời màn; bấm thêm trong lúc đọc thì bỏ qua. */
 async function leave(event: 'add' | 'back') {
   if (leaving) return;
-  if (settings.ageGroup === 'mam') {
+  if (isLittle(settings.ageGroup)) {
     leaving = true;
     const label = event === 'add' ? phrases.buttonAddProfile : phrases.buttonBack;
-    const heard = await readLabel(() => speaker.say([viSegment(label)]), MAM_LABEL_MAX_MS);
+    const heard = await readLabel(() => speaker.say([viSegment(label)]), LITTLE_LABEL_MAX_MS);
     leaving = false;
     if (!alive || !heard) return;
   }

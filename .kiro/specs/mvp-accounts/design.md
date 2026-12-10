@@ -83,6 +83,10 @@ apps/server/
 - **review-srs (2026-12-02):** gói tiến độ lên `schema: 2` (thêm `srs`, `byDevice[*].review`). Máy chủ phải chạy bản
   `@study/content` có `migrateProgress` đọc gói 2 (và nâng gói 1) **trước** khi app phát hành bản có lịch ôn; nếu không, máy
   chủ coi gói 2 là `'newer'` và bỏ qua. **Đã làm 2026-12-02** (`SyncService` dùng `ProgressDoc` bản 2, thêm `SYNC_MAX_SRS_CARDS`).
+- **alphabet (2026-12-10):** gói của hồ sơ Hạt mang `schema: 3` (cùng trường với gói 2, `schemaOf`); hồ sơ nhóm khác vẫn
+  `schema: 2`. Máy chủ không đổi code, không migration (cột `progress_docs.schema` nhận 2 hoặc 3), nhưng phải chạy bản
+  `@study/content` đọc gói 3 **trước** khi app có nhóm Hạt phát hành; nếu không, máy chủ coi gói Hạt là `'newer'` và bỏ
+  qua. Test: `apps/server/test/sync.e2e.test.ts` ca "gói hồ sơ Hạt".
 
 ### 2.3 TypeScript
 

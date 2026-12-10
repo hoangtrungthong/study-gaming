@@ -7,7 +7,7 @@ import { muteSpeech, openIsland, playMatch, startNewProfile } from './helpers';
 
 test.use({ serviceWorkers: 'block' });
 
-const PAIRS: Record<AgeGroup, number> = { mam: 3, choi: 4, cay: 5 };
+const PAIRS: Record<AgeGroup, number> = { hat: 3, mam: 3, choi: 4, cay: 5 };
 
 /** Mọi yêu cầu mạng tới quảng cáo / file cấu hình quảng cáo trong lúc test. */
 function watchAdRequests(page: Page): string[] {
@@ -20,7 +20,7 @@ function watchAdRequests(page: Page): string[] {
 
 const noAds = async (page: Page) => expect(page.locator('[data-testid^="ad-"]')).toHaveCount(0);
 
-for (const age of ['mam', 'choi', 'cay'] as const) {
+for (const age of ['hat', 'mam', 'choi', 'cay'] as const) {
   test(`Bản tắt quảng cáo, nhóm ${age}: không có quảng cáo ở trang chủ, bản đồ, màn chơi, tổng kết, cài đặt`, async ({
     page,
   }) => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import {
+  isLittle,
   levelItems,
   phrases,
   termSegment,
@@ -50,7 +51,7 @@ const items = computed(() => {
   const list = levelItems(props.deck.subject, props.level);
   return list.length > 0 ? list : props.deck.items;
 });
-const fontScale = computed(() => (settings.ageGroup === 'mam' ? 1.3 : 1));
+const fontScale = computed(() => (isLittle(settings.ageGroup) ? 1.3 : 1));
 const rounds = computed(() => game.value?.prompts.length ?? 0);
 const stars = computed(() => starsByMistakes(game.value?.mistakes ?? 0, rounds.value, usedHint.value));
 const message = computed(() => `Bạn hứng đúng ${rounds.value} ngôi sao, nhầm ${game.value?.mistakes ?? 0} lần.`);

@@ -153,12 +153,12 @@ emoji đàn xylophone. Xem AB-Q8.
 | AB-Q2 | Cỡ màn | Nhóm 2 chữ × 3 màn (Tô Chữ → Tìm Chữ → Chữ và Hình), 13 nhóm = 39 màn; Tìm Chữ 2 lựa chọn ở nhóm đầu, 3 từ nhóm 2 |
 | AB-Q3 | Thứ tự | A → Z |
 | AB-Q4 | Chữ thường | Tô Chữ hoa rồi thường trong màn; Tìm Chữ / Chữ và Hình chữ hoa; sau Z thêm 13 màn Tìm Chữ chữ thường |
-| AB-Q5 | Phần thưởng | Có sao màn; không chuỗi ngày, nhiệm vụ, Đèn Pin; sai 2 lần thì Tomo chỉ chữ đúng |
+| AB-Q5 | Phần thưởng | Có sao màn; không chuỗi ngày, nhiệm vụ, Đèn Pin; sai 2 lần thì Tomo chỉ chữ đúng. Tạm thời (chốt thêm 2026-12-10): khi Hạt còn vào trang chủ thường, nhận quà 1 Đèn Pin / ngày như Mầm, bỏ khi có góc chữ cái |
 | AB-Q6 | Lên Mầm | Không tự chuyển, phụ huynh đổi qua cổng; xong hết: "Chơi" chơi lại màn ngẫu nhiên đã xong, khu phụ huynh gợi ý chuyển Mầm |
 | AB-Q7 | Ngôn ngữ | "Find B!" rồi dòng dịch tiếng Việt (`translationSegment`), phụ huynh tắt được |
 | AB-Q8 | Từ ví dụ | Bảng 26 từ ở AB-Q8 bên dưới, X → fox 🦊 |
 | AB-Q9 | Nhóm khác | Mầm thấy nhóm màn chữ cái đầu `en-r1`, không bắt buộc; Chồi / Cây không thấy |
-| AB-Q10 | Giờ chơi | Không đồng hồ trong trò; 15 phút / ngày rồi cổng phụ huynh |
+| AB-Q10 | Giờ chơi | Không đồng hồ trong trò; 15 phút / ngày rồi cổng phụ huynh; qua cổng thêm 15 phút (chốt thêm 2026-12-10) |
 | AB-Q11 | Kiểu chữ | Chữ in khớp Andika (`a` / `g` một tầng), nét trên xuống, trái sang phải, vẽ tay |
 | AB-Q12 | Máy cũ | Chỉ gói hồ sơ Hạt mang `schema: 3` |
 | AB-Q13 | Thứ tự với `ui-redesign` | Làm song song; chưa có Cài đặt hai lớp thì Hạt mở Cài đặt qua cổng phụ huynh |

@@ -23,22 +23,23 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
   - [ ] 1.4 `progress/alphabet.ts`: `alphabetStates`, `nextAlphabetLevel`, `islandNext` (theo AB-Q9). Test: chuỗi mở;
         gói có `en-r1-l1…l3` xong vẫn "Chơi tiếp" vào màn từ; **mọi test `unlock.test.ts` cũ chạy lại không đổi**; gói
         mẫu có `en-r1` xong hết vẫn `done`, `en-r2` vẫn mở
-- [ ] 2. Nhóm tuổi Hạt + nâng gói + máy chủ
-  - [ ] 2.1 `ages.ts`: `AGE_GROUPS`, `isLittle`; `AgeGroup` thêm `hat`; bỏ hai danh sách viết tay (`settings.ts:21`,
+- [x] 2. Nhóm tuổi Hạt + nâng gói + máy chủ
+  - [x] 2.1 `ages.ts`: `AGE_GROUPS`, `isLittle`; `AgeGroup` thêm `hat`; bỏ hai danh sách viết tay (`settings.ts:21`,
         `migrate.ts:23`). Test `ages.test.ts`
-  - [ ] 2.2 `progress/types.ts` + `migrate.ts` + `merge.ts` + `record.ts`: `PROGRESS_SCHEMA = 3`, `schemaOf` (theo
+  - [x] 2.2 `progress/types.ts` + `migrate.ts` + `merge.ts` + `record.ts`: `PROGRESS_SCHEMA = 3`, `schemaOf` (theo
         AB-Q12), đọc gói 1 / 2 / 3, `readProfile` nhận `hat`, mọi chỗ trả gói mới gán `schemaOf`. Test: bảng design §12
         dòng "Gói" (giao hoán / kết hợp / chạy lại với gói Hạt, đổi Hạt ↔ Mầm, gói 4 `'newer'`, id `en-letter-*` không
         tạo thẻ ôn)
-  - [ ] 2.3 `apps/game`: mọi chỗ ở bảng design §2.2 (`ageOptions`, `phrases.profileAgeHat`, `DEFAULT_RATE`, 9 bảng
+  - [x] 2.3 `apps/game`: mọi chỗ ở bảng design §2.2 (`ageOptions`, `phrases.profileAgeHat`, `DEFAULT_RATE`, 9 bảng
         `ageConfig`, `WRITE_ROUNDS`, `REVIEW_*`, `PLAY_LIMIT_MINUTES` theo AB-Q10, `ads/rules.ts:122`,
         `AccountView.vue:34-37`, các `=== 'mam'` → `isLittle`). Test `littleAges.test.ts` (bảng mọi luật × 4 nhóm), sửa
         test hiện có nếu chỉ liệt kê 3 nhóm (không xoá test); `ProfileFormView.test` chọn Hạt không cần cổng;
         `SettingsView` đổi sang Hạt qua cổng
-  - [ ] 2.4 `repo.ts` / `store.ts`: gói Hạt lưu / đọc SQLite; gói `schema: 3` trong SQLite của máy mới đọc được; nhận từ
+  - [x] 2.4 `repo.ts` / `store.ts`: gói Hạt lưu / đọc SQLite; gói `schema: 3` trong SQLite của máy mới đọc được; nhận từ
         máy chủ. Test bằng `memoryDb()`
-  - [ ] 2.5 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca design §3.4 (`pnpm test:api`). Ghi vào
-        `.kiro/specs/mvp-accounts/design.md` và `docs/deploy.md`: lên máy chủ trước app
+  - [x] 2.5 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca design §3.4 (`pnpm test:api`). Ghi vào
+        `.kiro/specs/mvp-accounts/design.md` và `docs/deploy.md`: lên máy chủ trước app. Xong 2026-12-10 (PR
+        `feat/alphabet-age-group`; test máy chủ cần PostgreSQL, chạy ở CI)
 - [ ] 3. Dữ liệu chữ cái và nét (sau việc 0, 1)
   - [ ] 3.1 Nét: tách phần đọc SVG chung khỏi `kanjivg.ts`; `letterStrokes.ts` + `scripts/build-letter-strokes.ts` +
         lệnh `pnpm letter-strokes`; `validateLetterStrokes` (đủ 52 hình, điểm trong khung, nét chấm chỉ ở `i` / `j`).

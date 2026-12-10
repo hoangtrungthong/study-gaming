@@ -75,6 +75,7 @@ describe('MemoryView', () => {
     expect(layout(w).count).toBe(6);
     expect(w.get('.grid').attributes('style')).toContain('repeat(3, 1fr)');
     expect(w.classes()).toContain('mam');
+    expect(w.classes()).toContain('little');
   });
 
   it('lật thẻ từ đọc từ, thẻ nghĩa đọc dòng dịch; khớp thì giữ ngửa và đọc từ + nghĩa', async () => {

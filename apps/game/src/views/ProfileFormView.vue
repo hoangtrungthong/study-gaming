@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { phrases, viSegment, type AgeGroup } from '@study/content';
+import { isLittle, phrases, viSegment, type AgeGroup } from '@study/content';
 import { speaker } from '../audio';
 import { ageOptions, type AgeOption } from '../components/ageOptions';
 import { avatars, type Avatar } from '../components/avatars';
@@ -49,19 +49,19 @@ const nextLabel = computed(() =>
 );
 
 /** Mầm bấm nút chuyển bước: đọc tên nút (Yêu cầu 11.2) rồi mới chuyển, chờ tối đa chừng này để giọng hỏng không giữ bé. */
-const MAM_LABEL_MAX_MS = 1500;
+const LITTLE_LABEL_MAX_MS = 1500;
 let reading = false;
 let alive = true;
 
 /** Nhóm Mầm: đọc tên nút rồi mới `act`; bấm thêm trong lúc đọc thì bỏ qua. Nhóm khác làm ngay. */
 async function readThen(label: string, act: () => void): Promise<void> {
-  if (age.value !== 'mam') {
+  if (!isLittle(age.value)) {
     act();
     return;
   }
   if (reading) return;
   reading = true;
-  const heard = await readLabel(() => speaker.say([viSegment(label)]), MAM_LABEL_MAX_MS);
+  const heard = await readLabel(() => speaker.say([viSegment(label)]), LITTLE_LABEL_MAX_MS);
   reading = false;
   // Bấm nút biết nói khác trong lúc đọc (nhóm tuổi, hình): lần bấm sau thắng, không chuyển bước
   if (alive && heard) act();
@@ -98,7 +98,7 @@ function chooseAge(option: AgeOption) {
 function pickAvatar(option: Avatar) {
   avatar.value = option.id;
   // Yêu cầu 11.2: chỉ nhóm Mầm nghe tên nút.
-  if (age.value === 'mam') void speaker.say([viSegment(option.label)]);
+  if (isLittle(age.value)) void speaker.say([viSegment(option.label)]);
 }
 
 async function save() {

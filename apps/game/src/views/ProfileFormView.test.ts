@@ -121,6 +121,22 @@ describe('ProfileFormView — tạo hồ sơ', () => {
     w.unmount();
   });
 
+  it('nhóm Hạt: chọn không cần cổng, đọc tên nhóm và tên hình; tạo hồ sơ Hạt (alphabet Yêu cầu 1.2)', async () => {
+    const w = mount(ProfileFormView);
+    await w.get('[data-testid="profile-age-hat"]').trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(false);
+    expect(said().at(-1)).toBe(phrases.profileAgeHat);
+    await w.get('[data-testid="profile-next"]').trigger('click');
+    await flushPromises();
+    await w.get('[data-testid="profile-avatar-cat"]').trigger('click');
+    expect(said().at(-1)).toBe(phrases.profileAvatarCat);
+    await w.get('[data-testid="profile-next"]').trigger('click');
+    await flushPromises();
+    await w.get('[data-testid="profile-next"]').trigger('click');
+    await flushPromises();
+    expect(progress.profiles[0]).toMatchObject({ ageGroup: 'hat', avatar: 'cat' });
+  });
+
   it('nhóm Chồi không đọc tên hình; Enter ở ô biệt danh là Xong, bỏ trống biệt danh được', async () => {
     const w = mount(ProfileFormView);
     await w.get('[data-testid="profile-age-choi"]').trigger('click');

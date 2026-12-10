@@ -286,7 +286,17 @@ describe('AccountView — đăng nhập', () => {
     await flushPromises();
   });
 
-  it('nhóm Mầm / Chồi: qua cổng phụ huynh trước; huỷ cổng thì đóng màn', async () => {
+  it('nhóm Hạt / Mầm / Chồi: qua cổng phụ huynh trước; Cây không cổng; huỷ cổng thì đóng màn', async () => {
+    for (const ageGroup of ['hat', 'choi']) {
+      Object.assign(fake.progress, { profiles: [{ id: 'p1', ageGroup }], activeProfileId: 'p1' });
+      const gated = await mountView();
+      expect($(gated, 'parent-gate').exists()).toBe(true);
+      gated.unmount();
+    }
+    Object.assign(fake.progress, { profiles: [{ id: 'p1', ageGroup: 'cay' }], activeProfileId: 'p1' });
+    const open = await mountView();
+    expect($(open, 'parent-gate').exists()).toBe(false);
+    open.unmount();
     Object.assign(fake.progress, { profiles: [{ id: 'p1', ageGroup: 'mam' }], activeProfileId: 'p1' });
     const w = await mountView();
     expect($(w, 'parent-gate').exists()).toBe(true);

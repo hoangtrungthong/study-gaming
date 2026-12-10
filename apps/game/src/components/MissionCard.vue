@@ -11,6 +11,7 @@ export function resetMissionPraise(): void {
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
+  isLittle,
   dayKey,
   findLevel,
   makeMission,
@@ -85,7 +86,7 @@ function taskView(task: MissionTask): TaskView {
 }
 
 /** Mầm bấm Chơi: đọc tên nút (Yêu cầu 11.2) rồi mới mở trò, chờ tối đa chừng này để giọng hỏng không giữ bé. */
-const MAM_LABEL_MAX_MS = 1500;
+const LITTLE_LABEL_MAX_MS = 1500;
 let starting = false;
 let alive = true;
 
@@ -97,13 +98,13 @@ function start(): void {
 }
 
 async function play(): Promise<void> {
-  if (settings.ageGroup !== 'mam') {
+  if (!isLittle(settings.ageGroup)) {
     start();
     return;
   }
   if (starting) return;
   starting = true;
-  const heard = await readLabel(() => speaker.say([viSegment(phrases.buttonPlay)]), MAM_LABEL_MAX_MS);
+  const heard = await readLabel(() => speaker.say([viSegment(phrases.buttonPlay)]), LITTLE_LABEL_MAX_MS);
   starting = false;
   // Bấm nút biết nói khác trong lúc đọc (vd. một đảo): lần bấm sau thắng, không vào nhiệm vụ
   if (alive && heard) start();
@@ -149,7 +150,7 @@ function opening(): SpeechSegment[] {
     celebrate.value = true;
     return [viSegment(phrases.missionAllDone)];
   }
-  return settings.ageGroup === 'mam' && settings.autoRead ? readSegments() : [];
+  return isLittle(settings.ageGroup) && settings.autoRead ? readSegments() : [];
 }
 
 // Nhiệm vụ tạo một lần khi mở hồ sơ lần đầu trong ngày, không đổi trong ngày (Yêu cầu 6.2).

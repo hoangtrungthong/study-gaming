@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
+  isLittle,
   freePlayContent,
   isDraftRegion,
   numberSegments,
@@ -39,12 +40,12 @@ const emit = defineEmits<{ back: []; play: [levelId: string]; freePlay: [game: G
 /** Mầm chạm màn đang mở: đọc tên + trạng thái rồi mới mở trò; giọng hỏng không được giữ trẻ chờ mãi. */
 const MAM_READ_MAX_MS = 4000;
 /** Mầm bấm nút chuyển màn: đọc tên nút (Yêu cầu 11.2) rồi mới chuyển, chờ tối đa chừng này. */
-const MAM_LABEL_MAX_MS = 1500;
+const LITTLE_LABEL_MAX_MS = 1500;
 
 const subject = computed(() => props.deck.subject);
 const states = computed(() => islandStates(subject.value));
 const regionById = computed(() => new Map<string, Region>(regions[subject.value].map((r) => [r.id, r])));
-const isMam = computed(() => settings.ageGroup === 'mam');
+const little = computed(() => isLittle(settings.ageGroup));
 
 function initialTier(): string {
   const s = states.value;
@@ -91,7 +92,7 @@ let starting = false;
  * thắng, việc đang chờ bỏ. Nhóm khác làm ngay.
  */
 async function readThen(segments: SpeechSegment[], maxMs: number, act: () => void): Promise<void> {
-  if (!isMam.value) {
+  if (!little.value) {
     act();
     return;
   }
@@ -105,14 +106,14 @@ async function readThen(segments: SpeechSegment[], maxMs: number, act: () => voi
 function tapLevel(region: RegionStateInfo, level: LevelStateInfo, n: number): void {
   if (level.state === 'locked') {
     const hint = viSegment(region.state === 'locked' ? phrases.mapRegionLocked : phrases.mapLevelLocked);
-    void say(isMam.value ? [...levelSpeech(level, n), hint] : [hint]);
+    void say(little.value ? [...levelSpeech(level, n), hint] : [hint]);
     return;
   }
   void readThen(levelSpeech(level, n), MAM_READ_MAX_MS, () => emit('play', level.levelId));
 }
 
 function back(): void {
-  void readThen([viSegment(phrases.buttonMap)], MAM_LABEL_MAX_MS, () => emit('back'));
+  void readThen([viSegment(phrases.buttonMap)], LITTLE_LABEL_MAX_MS, () => emit('back'));
 }
 
 function regionSpeech(region: RegionStateInfo): SpeechSegment[] {
@@ -134,11 +135,11 @@ function tapTier(t: TierStateInfo, i: number): void {
   if (t.state === 'locked') {
     const prev = tierNameVi(states.value.tiers[i - 1]!.tier);
     const hint = [viSegment(phrases.mapTierLockedBefore), viSegment(prev), viSegment(phrases.mapTierLockedAfter)];
-    void say(isMam.value ? [...name, viSegment(phrases.mapLocked), ...hint] : hint);
+    void say(little.value ? [...name, viSegment(phrases.mapLocked), ...hint] : hint);
     return;
   }
   tier.value = t.tier;
-  if (isMam.value) void say(name);
+  if (little.value) void say(name);
 }
 
 // Chơi tự do (CC-22, CC-24): trò chơi được khi có nội dung từ các màn đã mở.
@@ -153,17 +154,17 @@ const freeGames = computed(() =>
 
 function toggleFree(): void {
   // Nhóm Mầm nghe tên nút vừa bấm (Yêu cầu 11.2) trước lời hướng dẫn.
-  const label = isMam.value ? [viSegment(freeOpen.value ? phrases.buttonSeeMap : phrases.buttonFreePlay)] : [];
+  const label = little.value ? [viSegment(freeOpen.value ? phrases.buttonSeeMap : phrases.buttonFreePlay)] : [];
   freeOpen.value = !freeOpen.value;
   const segments = freeOpen.value ? [...label, viSegment(phrases.mapFreePlay)] : label;
   if (segments.length > 0) void say(segments);
 }
 
 function tapFreeGame(g: GameInfo, playable: boolean): void {
-  if (playable) void readThen([viSegment(g.nameVi)], MAM_LABEL_MAX_MS, () => emit('freePlay', g.kind));
+  if (playable) void readThen([viSegment(g.nameVi)], LITTLE_LABEL_MAX_MS, () => emit('freePlay', g.kind));
   else
     void say([
-      ...(isMam.value ? [viSegment(g.nameVi), viSegment(phrases.mapLocked)] : []),
+      ...(little.value ? [viSegment(g.nameVi), viSegment(phrases.mapLocked)] : []),
       viSegment(phrases.mapGameLocked),
     ]);
 }
@@ -176,7 +177,7 @@ function tapReview(state: ReviewState, due: number): void {
   const label = viSegment(phrases.reviewButton);
   if (state !== 'open') {
     const why = viSegment(state === 'none' ? phrases.reviewNone : phrases.reviewDailyDone);
-    void say(isMam.value ? [label, why] : [why]);
+    void say(little.value ? [label, why] : [why]);
     return;
   }
   // Số từ của lượt này (tối đa một phần, trong trần ngày), không phải tổng số thẻ đến hạn của đảo

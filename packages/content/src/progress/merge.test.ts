@@ -153,6 +153,20 @@ describe('mergeProgress — từng trường', () => {
     });
   });
 
+  it('schema tính lại theo hồ sơ sau gộp: Hạt sửa sau → 3, đổi sang Mầm sau → 2 (alphabet AB-Q12)', () => {
+    const hat = doc({
+      schema: 3,
+      profile: { ageGroup: 'hat', avatar: 'fox', updatedAt: '2026-11-02T00:00:00Z', updatedBy: 'dev-a' },
+    });
+    const mamLater = doc({
+      profile: { ageGroup: 'mam', avatar: 'fox', updatedAt: '2026-11-03T00:00:00Z', updatedBy: 'dev-b' },
+    });
+    const choiEarlier = doc();
+    expect(mergeProgress(hat, choiEarlier)).toMatchObject({ schema: 3, profile: { ageGroup: 'hat' } });
+    expect(mergeProgress(hat, mamLater)).toMatchObject({ schema: 2, profile: { ageGroup: 'mam' } });
+    expect(mergeProgress(mamLater, hat).schema).toBe(2);
+  });
+
   it('báo lỗi khi hai gói khác profileId (không tự gộp hai hồ sơ)', () => {
     expect(() => mergeProgress(doc(), doc({ profileId: 'p2' }))).toThrow('profileId');
   });
@@ -264,6 +278,14 @@ const samples: Record<string, ProgressDoc> = {
       v: card(1, '2026-11-09', T0, 'dev-a', 2),
       u: card(0, '2026-11-05', T0, 'dev-b'),
     },
+  }),
+  // Hồ sơ Hạt (gói 3, alphabet AB-Q12): sửa hồ sơ trước mayC, nên gộp với mayC ra Cây, gói 2
+  mayHat: doc({
+    schema: 3,
+    profile: { ageGroup: 'hat', avatar: 'fox', updatedAt: '2026-11-02T00:00:00Z', updatedBy: 'dev-d' },
+    levels: { 'en-r1-abc1': { bestStars: 2, firstDoneAt: '2026-11-02T00:00:00Z' } },
+    activeDays: ['2026-11-02'],
+    byDevice: { 'dev-d': counters({ plays: { 'en-r1-abc1': 1 } }) },
   }),
 };
 const names = Object.keys(samples);

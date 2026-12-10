@@ -17,8 +17,10 @@ Bản đồ code: [docs/ai/00-overview.md](docs/ai/00-overview.md).
 2. **Nghe thay vì đọc.** Mọi giải thích (nghĩa, ví dụ, ngữ pháp, lời nhắc) phải được đọc thành tiếng. Chữ chỉ là phụ đề.
 3. **Song ngữ.** Nội dung có cả ngôn ngữ đang học và tiếng Việt. Dòng dịch tiếng Việt dùng `translationSegment`
    (người học tắt tiếng Việt thì bỏ dòng này); lời hướng dẫn của Tomo dùng `viSegment` (luôn đọc).
-4. **Dễ chơi cho mọi tuổi.** Ba nhóm Mầm (5–8) / Chồi (9–14) / Cây (15+) khác nhau ở tốc độ, số lượng, cỡ chữ
-   (`apps/game/src/games/ageConfig.ts`). Nhóm Mầm không đếm giờ, không quảng cáo.
+4. **Dễ chơi cho mọi tuổi.** Bốn nhóm Hạt (3–4) / Mầm (5–8) / Chồi (9–14) / Cây (15+) khác nhau ở tốc độ, số lượng,
+   cỡ chữ (`apps/game/src/games/ageConfig.ts`). Danh sách nhóm duy nhất là `AGE_GROUPS`, luật "trẻ nhỏ" (Hạt, Mầm) dùng
+   `isLittle` (`packages/content/src/ages.ts`). Trẻ nhỏ không đếm giờ, không quảng cáo. Đích của spec `alphabet` (đang làm): Hạt chỉ
+   học bảng chữ cái, không bản đồ; hiện Hạt vẫn vào trang chủ thường.
 5. **Không phạt nặng.** Sai thì gợi ý và làm lại; không khoá màn.
 6. **Tiếng Nhật nhận cả bộ gõ và romaji** (`nn` và `n` đều là ん). Kanji luôn có `reading` (かな) và `hanViet`.
 7. **Dữ liệu trẻ em:** không gửi dữ liệu cá nhân ra ngoài khi chưa cần; không log email, số điện thoại, OTP,

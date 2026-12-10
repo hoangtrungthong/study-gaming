@@ -62,8 +62,10 @@ describe('Đèn Pin', () => {
 });
 
 describe('cấu hình nhóm tuổi của các trò mới', () => {
-  it('đủ ba nhóm cho mọi trò; Mầm dễ hơn Cây', () => {
+  it('đủ bốn nhóm cho mọi trò, Hạt như Mầm; Mầm dễ hơn Cây', () => {
     const configs = [
+      ageConfig.RAIN_CONFIG,
+      ageConfig.MATCH_CONFIG,
       ageConfig.STAR_CONFIG,
       ageConfig.SENTENCE_CONFIG,
       ageConfig.LISTEN_CONFIG,
@@ -72,7 +74,10 @@ describe('cấu hình nhóm tuổi của các trò mới', () => {
       ageConfig.KANA_CONFIG,
       ageConfig.MAZE_CONFIG,
     ];
-    for (const c of configs) expect(Object.keys(c).sort()).toEqual(['cay', 'choi', 'mam']);
+    for (const c of configs) {
+      expect(Object.keys(c).sort()).toEqual(['cay', 'choi', 'hat', 'mam']);
+      expect(c.hat).toEqual(c.mam);
+    }
     expect(ageConfig.STAR_CONFIG.mam.speed).toBeLessThan(ageConfig.STAR_CONFIG.cay.speed);
     expect(ageConfig.LISTEN_CONFIG.mam.mode).toBe('picture');
     expect(ageConfig.MEMORY_CONFIG.mam.flipBackMs).toBeGreaterThan(ageConfig.MEMORY_CONFIG.cay.flipBackMs);

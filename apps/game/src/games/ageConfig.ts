@@ -21,12 +21,14 @@ export interface MatchConfig {
 }
 
 export const RAIN_CONFIG: Record<AgeGroup, RainConfig> = {
+  hat: { maxDrops: 1, spawnEvery: 3, speed: 0.06, speedUpPerMinute: 0, lives: 5, duration: 90 },
   mam: { maxDrops: 1, spawnEvery: 3, speed: 0.06, speedUpPerMinute: 0, lives: 5, duration: 90 },
   choi: { maxDrops: 2, spawnEvery: 2.5, speed: 0.09, speedUpPerMinute: 0.2, lives: 5, duration: 75 },
   cay: { maxDrops: 3, spawnEvery: 2, speed: 0.12, speedUpPerMinute: 0.3, lives: 5, duration: 60 },
 };
 
 export const MATCH_CONFIG: Record<AgeGroup, MatchConfig> = {
+  hat: { pairs: 3 },
   mam: { pairs: 3 },
   choi: { pairs: 4 },
   cay: { pairs: 5 },
@@ -89,42 +91,49 @@ export interface MazeConfig {
 }
 
 export const STAR_CONFIG: Record<AgeGroup, StarConfig> = {
+  hat: { rounds: 5, wrongStars: 1, speed: 0.08 },
   mam: { rounds: 5, wrongStars: 1, speed: 0.08 },
   choi: { rounds: 8, wrongStars: 2, speed: 0.11 },
   cay: { rounds: 10, wrongStars: 3, speed: 0.14 },
 };
 
 export const SENTENCE_CONFIG: Record<AgeGroup, SentenceConfig> = {
+  hat: { maxChunks: 3, sentences: 4, distractor: false },
   mam: { maxChunks: 3, sentences: 4, distractor: false },
   choi: { maxChunks: 5, sentences: 5, distractor: false },
   cay: { maxChunks: 8, sentences: 6, distractor: true },
 };
 
 export const LISTEN_CONFIG: Record<AgeGroup, ListenConfig> = {
+  hat: { options: 3, rounds: 5, mode: 'picture' },
   mam: { options: 3, rounds: 5, mode: 'picture' },
   choi: { options: 4, rounds: 8, mode: 'both' },
   cay: { options: 4, rounds: 10, mode: 'text' },
 };
 
 export const MEMORY_CONFIG: Record<AgeGroup, MemoryConfig> = {
+  hat: { pairs: 3, flipBackMs: 1800 },
   mam: { pairs: 3, flipBackMs: 1800 },
   choi: { pairs: 6, flipBackMs: 1200 },
   cay: { pairs: 8, flipBackMs: 1200 },
 };
 
 export const WRITE_CONFIG: Record<AgeGroup, WriteConfig> = {
+  hat: { defaultLevel: 'copy', virtualKeyboard: true },
   mam: { defaultLevel: 'copy', virtualKeyboard: true },
   choi: { defaultLevel: 'recall', virtualKeyboard: false },
   cay: { defaultLevel: 'recall', virtualKeyboard: false },
 };
 
 export const KANA_CONFIG: Record<AgeGroup, KanaConfig> = {
+  hat: { tolerance: 0.2, arrowsAlways: true },
   mam: { tolerance: 0.2, arrowsAlways: true },
   choi: { tolerance: 0.15, arrowsAlways: true },
   cay: { tolerance: 0.1, arrowsAlways: false },
 };
 
 export const MAZE_CONFIG: Record<AgeGroup, MazeConfig> = {
+  hat: { stepMs: 600, nestedRepeat: false },
   mam: { stepMs: 600, nestedRepeat: false },
   choi: { stepMs: 400, nestedRepeat: false },
   cay: { stepMs: 400, nestedRepeat: true },

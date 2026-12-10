@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isLittle } from '@study/content';
 import { computed } from 'vue';
 import { settings } from '../settings';
 
@@ -56,7 +57,7 @@ const percent = computed(() => {
     <button
       type="button"
       class="replay"
-      :class="{ big: settings.ageGroup === 'mam' }"
+      :class="{ big: isLittle(settings.ageGroup) }"
       :data-testid="replay"
       :disabled="replayDisabled"
       @click="$emit('replay')"

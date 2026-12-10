@@ -88,6 +88,22 @@ describe('kho tiến độ cho đồng bộ tài khoản', () => {
     expect((await receiveSyncedDocs([])).newer).toBe(false);
   });
 
+  it('nhận gói Hạt (schema 3): thêm hồ sơ Hạt; gộp vào hồ sơ Mầm trên máy theo hồ sơ sửa sau (alphabet AB-Q12)', async () => {
+    await open();
+    const mine = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    const hat = (profileId: string, at: string) => {
+      const doc = serverDoc(profileId);
+      return { ...doc, schema: 3, profile: { ...doc.profile, ageGroup: 'hat', updatedAt: at } };
+    };
+    const res = await receiveSyncedDocs([hat('from-other', NOW.toISOString()), hat(mine, '2026-11-21T00:00:00.000Z')]);
+    expect(res).toEqual({ newer: false });
+    expect(progress.profiles.map((p) => [p.id, p.ageGroup, p.readOnly])).toEqual([
+      [mine, 'hat', false],
+      ['from-other', 'hat', false],
+    ]);
+    expect(docsForSync().map((d) => d.schema)).toEqual([3, 3]);
+  });
+
   it('máy đã đủ hồ sơ thì không thêm hồ sơ từ máy chủ', async () => {
     await open();
     for (let i = 0; i < MAX_PROFILES; i++) await createProfile({ ageGroup: 'cay', avatar: 'cat' });

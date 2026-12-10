@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, triggerRef } from 'vue';
 import {
+  isLittle,
   findKana,
   kanaSegment,
   loadKanaStrokes,
@@ -217,7 +218,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="kana" :class="settings.ageGroup" :data-ready="view.ready">
+  <div class="kana" :class="[settings.ageGroup, { little: isLittle(settings.ageGroup) }]" :data-ready="view.ready">
     <GameHud
       title="Vẽ Kana"
       :progress="{ value: Math.min(view.index + 1, game.chars.length), fill: view.index, max: game.chars.length }"
@@ -372,7 +373,7 @@ onBeforeUnmount(() => {
 .board.celebrate {
   animation: pop 0.6s ease;
 }
-.mam .board {
+.little .board {
   width: min(100%, 80vh);
 }
 polyline {

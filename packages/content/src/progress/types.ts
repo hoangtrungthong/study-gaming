@@ -5,8 +5,11 @@ export type DayKey = string;
 /** Thời điểm ISO 8601 có múi giờ. */
 export type Iso = string;
 
-/** Số phiên bản gói hiện tại; bản sau thêm trường thì tăng số và thêm một bước vào `migrateProgress`. */
-export const PROGRESS_SCHEMA = 2;
+/**
+ * Phiên bản gói cao nhất bản này đọc được; bản sau thêm trường thì tăng số và thêm một bước vào `migrateProgress`.
+ * Gói 3 có cùng trường với gói 2, chỉ hồ sơ Hạt mang số 3 để máy cũ thấy `'newer'` thay vì bỏ hồ sơ (alphabet AB-Q12).
+ */
+export const PROGRESS_SCHEMA = 3;
 /**
  * Mã một phần của lượt ôn: `review-<DayKey>-<lượt>-<phần>` (review-srs design §4.3); mã cũ `review-<DayKey>` của MVP vẫn
  * đọc được. Không ghi sao màn.
@@ -116,6 +119,11 @@ export interface ProgressDocV2<S extends object = Record<string, unknown>> exten
   srs: Record<string, SrsCard>;
 }
 
+/** Gói bản 3: cùng trường với bản 2; `schema` là 3 khi hồ sơ là Hạt, còn lại 2 (`schemaOf`, alphabet design §3.2). */
+export interface ProgressDocV3<S extends object = Record<string, unknown>> extends Omit<ProgressDocV2<S>, 'schema'> {
+  schema: 2 | 3;
+}
+
 /**
  * Gói tiến độ của một hồ sơ, cũng là đơn vị đồng bộ với máy chủ (mvp-progress design §3.1). Tên dùng trong code; tăng
  * `PROGRESS_SCHEMA` sau này thì chỉ đổi alias này.
@@ -124,7 +132,12 @@ export interface ProgressDocV2<S extends object = Record<string, unknown>> exten
  * máy chủ nên không được import từ `apps`, vì vậy kiểu cài đặt là tham số: game dùng `ProgressDoc<Settings>`, máy chủ và
  * `migrateProgress` dùng mặc định `Record<string, unknown>` (chỉ cần dấu `updatedAt` / `updatedBy` để gộp).
  */
-export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV2<S>;
+export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV3<S>;
+
+/** Phiên bản ghi ra của một gói: 3 khi hồ sơ là Hạt (máy cũ phải thấy `'newer'`), còn lại 2 như trước. */
+export function schemaOf(doc: { profile: { ageGroup: AgeGroup } }): 2 | 3 {
+  return doc.profile.ageGroup === 'hat' ? 3 : 2;
+}
 
 /** Phần cần ghi của `LevelResult` (`apps/game/src/games/result.ts`); truyền thẳng `LevelResult` được. */
 export interface LevelRecordInput {

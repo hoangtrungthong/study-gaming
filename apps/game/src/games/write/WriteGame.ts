@@ -14,7 +14,7 @@ import { sample, type Rng } from '../random';
  * Số từ tối đa mỗi lượt Viết Lại Từ: màn có `newWords` thường chỉ 3 từ; màn riêng của W1 có 5 từ.
  * Giữ ngắn để một lượt dưới 3 phút (Yêu cầu 9.6), Mầm gõ chậm nên ít từ hơn.
  */
-export const WRITE_ROUNDS: Record<AgeGroup, number> = { mam: 3, choi: 4, cay: 5 };
+export const WRITE_ROUNDS: Record<AgeGroup, number> = { hat: 3, mam: 3, choi: 4, cay: 5 };
 
 /** Sai đến lần này thì hiện chữ đầu / cả từ để chép (Yêu cầu 6.3). */
 export const REVEAL_FIRST_AFTER = 2;

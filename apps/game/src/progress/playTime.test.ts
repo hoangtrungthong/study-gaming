@@ -25,6 +25,7 @@ const {
 } = await import('./store');
 const {
   EXTRA_MINUTES,
+  PLAY_LIMIT_MINUTES,
   addPlayMinute,
   disposePlayTime,
   grantExtraTime,
@@ -97,11 +98,20 @@ describe('playLimit', () => {
   it('Mầm: tới 20 phút (+ phút mở thêm) thì cần cổng; Chồi: 30 phút thì nhắc; Cây không giới hạn', () => {
     expect(playLimit('mam', 19)).toBe('none');
     expect(playLimit('mam', 20)).toBe('gate');
-    expect(playLimit('mam', 39, EXTRA_MINUTES)).toBe('none');
-    expect(playLimit('mam', 40, EXTRA_MINUTES)).toBe('gate');
+    expect(playLimit('mam', 39, EXTRA_MINUTES.mam)).toBe('none');
+    expect(playLimit('mam', 40, EXTRA_MINUTES.mam)).toBe('gate');
     expect(playLimit('choi', 29)).toBe('none');
     expect(playLimit('choi', 30)).toBe('remind');
     expect(playLimit('cay', 600)).toBe('none');
+  });
+
+  it('Hạt: tới 15 phút thì cần cổng như Mầm (alphabet AB-Q10)', () => {
+    expect(PLAY_LIMIT_MINUTES.hat).toBe(15);
+    expect(playLimit('hat', 14)).toBe('none');
+    expect(playLimit('hat', 15)).toBe('gate');
+    expect(EXTRA_MINUTES.hat).toBe(15);
+    expect(playLimit('hat', 29, EXTRA_MINUTES.hat)).toBe('none');
+    expect(playLimit('hat', 30, EXTRA_MINUTES.hat)).toBe('gate');
   });
 
   it('phút trong ngày cộng mọi máy; thêm phút chỉ tăng phần của máy này', () => {
@@ -213,6 +223,18 @@ describe('nhắc nghỉ', () => {
     expect(listener).toHaveBeenCalledTimes(1);
     minutes(1);
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('Hạt: hết 15 phút thì cổng; qua cổng chơi thêm 15 phút', async () => {
+    await start('hat');
+    await playedAlready(15);
+    expect(startPlayTime()).toBe('gate');
+    grantExtraTime();
+    expect(playLocked()).toBe(false);
+    minutes(14);
+    expect(playLocked()).toBe(false);
+    minutes(1);
+    expect(playLocked()).toBe(true);
   });
 
   it('Mầm đã hết giờ: vào màn là báo cổng ngay; rời màn rồi vào lại thì báo lại', async () => {

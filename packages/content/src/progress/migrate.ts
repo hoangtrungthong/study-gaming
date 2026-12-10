@@ -1,9 +1,11 @@
+import { AGE_GROUPS } from '../ages.js';
 import type { AgeGroup } from '../types.js';
 import { totalCounters } from './counters.js';
 import { addDays, isDayKey } from './day.js';
 import { SRS_LAST_STEP, isLearnItemId } from './srs.js';
 import {
   PROGRESS_SCHEMA,
+  schemaOf,
   type DeviceCounters,
   type DeviceCountersV1,
   type EditStamp,
@@ -19,8 +21,6 @@ import {
 
 /** Dấu thời điểm của trường thiếu khi đọc gói: sớm nhất, nên khi gộp bản có thật luôn thắng. */
 export const MISSING_STAMP_AT = '1970-01-01T00:00:00.000Z';
-
-const AGE_GROUPS: readonly AgeGroup[] = ['mam', 'choi', 'cay'];
 
 type Obj = Record<string, unknown>;
 
@@ -155,7 +155,7 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
   const settings = isObj(raw.settings) ? raw.settings : {};
   const byDevice = entries(raw.byDevice, readCounters);
   return {
-    schema: 2,
+    schema: schemaOf({ profile }),
     profileId: raw.profileId,
     createdAt: raw.createdAt,
     profile,
@@ -183,7 +183,7 @@ export interface NewProgressInit<S extends object> {
 export function emptyProgress<S extends object>(init: NewProgressInit<S>): ProgressDoc<S> {
   const edit: EditStamp = { updatedAt: init.now.toISOString(), updatedBy: init.deviceId };
   return {
-    schema: 2,
+    schema: schemaOf({ profile: init }),
     profileId: init.profileId,
     createdAt: edit.updatedAt,
     profile: { ageGroup: init.ageGroup, avatar: init.avatar, ...edit },

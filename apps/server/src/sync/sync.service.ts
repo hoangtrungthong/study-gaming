@@ -124,6 +124,12 @@ export class SyncService {
     }
     if (row!.deletedAt) return;
     const stored = migrateProgress(row!.doc);
+    // Dòng mang gói của bản game mới hơn máy chủ này (vd. gói Hạt schema 3 sau khi hạ bản máy chủ): giữ nguyên, không ghi
+    // đè bằng gói cũ hơn (alphabet design §3.4)
+    if (stored === 'newer') {
+      this.logger.warn({ profileId: doc.profileId }, 'Dòng của bản game mới hơn máy chủ, giữ nguyên');
+      return;
+    }
     const merged = typeof stored === 'object' ? mergeProgress(stored, doc) : doc;
     const json = JSON.stringify(merged);
     if (json === JSON.stringify(row!.doc)) return;
