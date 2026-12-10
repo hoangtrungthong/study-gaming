@@ -60,17 +60,24 @@ tài liệu); việc 5 chưa commit.
 | 1 | Bảo mật | 0 | 0 | 0 | 3 | 0 |
 | 2 | `fb20cb7..` chưa commit (việc 5: đúng sai + bảo mật) | 0 | 0 | 4 | 1 | 0 (không có Critical / High để phản biện) |
 
+## Chủ sản phẩm chốt 2026-12-10 (theo đề xuất)
+
+- PAD-Q11: chạy checklist `docs/mobile-app.md` ngay khi CI của PR xanh; việc 6 dùng một điện thoại Android 13+ và máy ảo API 24.
+- PAD-Q12: GitHub Release âm thanh tạo sau khi có âm thanh thật (việc 5 bên dưới).
+- PAD-Q13: ghim GitHub Action theo SHA ở một PR `ci/` riêng.
+- PAD-Q14: mở PR ngay để CI chạy sớm; review độc lập làm song song.
+
 ## Còn lại
 
 - Việc 1 phần chạy và việc 6: thử trên giả lập / máy thật rằng WebView phát được file trong pack, kể cả khi không có mạng.
-  Chờ chủ sản phẩm chọn người thử và máy.
+  Máy thử: một điện thoại Android 13+ và máy ảo API 24 (PAD-Q11).
 - Việc 5: chờ bộ âm thanh thật (content-sources 13.2, `tools/tts`), rồi `release-audio.mjs pack` → `gh release create` →
   commit `audio-release.json` → chạy tay workflow → AAB có pack, base không có âm thanh. Tới lúc đó job phát hành **dừng** ở
   bước "Bộ âm thanh thật" (trước đây ra AAB không có âm thanh).
 - Việc 4: thử cố ý bỏ `assetPacks` để thấy CI đỏ.
 - Test chập chờn chặn CI: `MemoryView.test.ts` (ngẫu nhiên, xem mục 15); nên sửa ở nhánh `fix/…` riêng.
 - Nhắc chủ sản phẩm cập nhật: `mvp-android` Yêu cầu 2.5 (đo theo module), `content-sources` 13.3 và việc 17 (pack theo tầng).
-- Low chưa sửa: pin action theo SHA (có sẵn từ trước); `split-audio-pack` chạy lần hai sau khi đã tách thì xoá pack và báo
+- Low chưa sửa: pin action theo SHA (có sẵn từ trước, làm ở PR `ci/` riêng — PAD-Q13); `split-audio-pack` chạy lần hai sau khi đã tách thì xoá pack và báo
   "thiếu file"; `existsSync` không phân biệt hoa thường trên Windows (CI Linux bắt được); ZIP không ZIP64 có đúng 65.535 mục
   bị từ chối (AAB thật không gặp); script không kiểm đường `packAudio` truyền tay nằm trong repo; test CLI dựa vào
   `process.cwd()` là `apps/game`.

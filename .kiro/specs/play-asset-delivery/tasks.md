@@ -2,8 +2,8 @@
 
 Nhánh: `feat/play-asset-delivery` (từ `main` mới nhất, AGENTS mục 8). Node 22 + pnpm 11 (AGENTS mục 4).
 
-PAD-Q1 … PAD-Q10 đã chốt ngày 2026-12-09 (`requirements.md`, "Quyết định đã thống nhất"). Còn chờ: người thử và máy thử của
-PAD-Q10 (việc 6).
+PAD-Q1 … PAD-Q10 đã chốt ngày 2026-12-09 (`requirements.md`, "Quyết định đã thống nhất"). PAD-Q11 … PAD-Q14 chốt 2026-12-10;
+máy thử của việc 6: một điện thoại Android 13+ và máy ảo API 24 (PAD-Q11).
 
 Mỗi việc xong: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm -r test:coverage`, `pnpm coverage:changed` (100% dòng
 file đổi) xanh, không cảnh báo.
@@ -13,7 +13,7 @@ Ký hiệu nơi làm: **[dev]** làm được trên máy dev hiện tại (khôn
 máy khác / ổ khác; **[máy thật]** cần điện thoại Android thật và / hoặc Play Console.
 
 - [x] 0. Hỏi chủ sản phẩm PAD-Q1 … PAD-Q10 — chốt 2026-12-09, đều theo đề xuất; đã chuyển vào "Quyết định đã thống nhất" của
-  `requirements.md`. Người thử và máy thử (PAD-Q10) chưa có trả lời: xem việc 6.
+  `requirements.md`. Người thử và máy thử chốt 2026-12-10 (PAD-Q11): xem việc 6.
 
 - [ ] 1. Thử sớm: Capacitor phục vụ được file trong pack install-time — **[CI] + [SDK]** — **phần build xong 2026-12-09**
   (`design.md` mục 3.1: AAB có pack, APK universal có âm thanh, Gradle build được khi chưa có thư mục assets sau khi sửa);
@@ -66,7 +66,7 @@ máy khác / ổ khác; **[máy thật]** cần điện thoại Android thật v
   - Làm sau việc 4.
 
 - [ ] 6. Thử máy thật và đo số thật — **[SDK] + [máy thật]**
-  - **Người thử và máy: chờ chủ sản phẩm cho biết** (PAD-Q10 chỉ chốt cách thử). Không bắt đầu khi chưa có trả lời.
+  - **Máy thử (PAD-Q11):** một điện thoại Android 13+ và máy ảo API 24; chạy ngay khi CI của PR xanh.
   - Sau content-sources 13.2 (âm thanh tầng đầu thật). Build AAB phát hành (việc 5).
   - `bundletool --local-testing` trên giả lập / máy API 24 và API 35–36: chế độ máy bay trước lần mở đầu → tự đọc, phát lại,
     đủ vi / en (UK) / ja; giọng tải thêm (nếu có) vẫn phát.
