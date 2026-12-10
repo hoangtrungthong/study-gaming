@@ -1,0 +1,515 @@
+{
+  "status": "draft",
+  "regionId": "en-r1",
+  "letters": [
+    {
+      "upper": "A",
+      "lower": "a",
+      "word": {
+        "term": "apple",
+        "emoji": "🍎",
+        "meaningVi": "quả táo"
+      }
+    },
+    {
+      "upper": "B",
+      "lower": "b",
+      "word": {
+        "term": "ball",
+        "emoji": "⚽",
+        "meaningVi": "quả bóng"
+      }
+    },
+    {
+      "upper": "C",
+      "lower": "c",
+      "word": {
+        "term": "cat",
+        "emoji": "🐱",
+        "meaningVi": "con mèo"
+      }
+    },
+    {
+      "upper": "D",
+      "lower": "d",
+      "word": {
+        "term": "dog",
+        "emoji": "🐶",
+        "meaningVi": "con chó"
+      }
+    },
+    {
+      "upper": "E",
+      "lower": "e",
+      "word": {
+        "term": "egg",
+        "emoji": "🥚",
+        "meaningVi": "quả trứng"
+      }
+    },
+    {
+      "upper": "F",
+      "lower": "f",
+      "word": {
+        "term": "fish",
+        "emoji": "🐟",
+        "meaningVi": "con cá"
+      }
+    },
+    {
+      "upper": "G",
+      "lower": "g",
+      "word": {
+        "term": "goat",
+        "emoji": "🐐",
+        "meaningVi": "con dê"
+      }
+    },
+    {
+      "upper": "H",
+      "lower": "h",
+      "word": {
+        "term": "house",
+        "emoji": "🏠",
+        "meaningVi": "ngôi nhà"
+      }
+    },
+    {
+      "upper": "I",
+      "lower": "i",
+      "word": {
+        "term": "ice",
+        "emoji": "🧊",
+        "meaningVi": "nước đá"
+      }
+    },
+    {
+      "upper": "J",
+      "lower": "j",
+      "word": {
+        "term": "juice",
+        "emoji": "🧃",
+        "meaningVi": "nước ép"
+      }
+    },
+    {
+      "upper": "K",
+      "lower": "k",
+      "word": {
+        "term": "key",
+        "emoji": "🔑",
+        "meaningVi": "chìa khóa"
+      }
+    },
+    {
+      "upper": "L",
+      "lower": "l",
+      "word": {
+        "term": "leaf",
+        "emoji": "🍁",
+        "meaningVi": "chiếc lá"
+      }
+    },
+    {
+      "upper": "M",
+      "lower": "m",
+      "word": {
+        "term": "moon",
+        "emoji": "🌙",
+        "meaningVi": "mặt trăng"
+      }
+    },
+    {
+      "upper": "N",
+      "lower": "n",
+      "word": {
+        "term": "nose",
+        "emoji": "👃",
+        "meaningVi": "cái mũi"
+      }
+    },
+    {
+      "upper": "O",
+      "lower": "o",
+      "word": {
+        "term": "octopus",
+        "emoji": "🐙",
+        "meaningVi": "con bạch tuộc"
+      }
+    },
+    {
+      "upper": "P",
+      "lower": "p",
+      "word": {
+        "term": "pig",
+        "emoji": "🐷",
+        "meaningVi": "con lợn"
+      }
+    },
+    {
+      "upper": "Q",
+      "lower": "q",
+      "word": {
+        "term": "queen",
+        "emoji": "👸",
+        "meaningVi": "nữ hoàng"
+      }
+    },
+    {
+      "upper": "R",
+      "lower": "r",
+      "word": {
+        "term": "rabbit",
+        "emoji": "🐰",
+        "meaningVi": "con thỏ"
+      }
+    },
+    {
+      "upper": "S",
+      "lower": "s",
+      "word": {
+        "term": "sun",
+        "emoji": "☀️",
+        "meaningVi": "mặt trời"
+      }
+    },
+    {
+      "upper": "T",
+      "lower": "t",
+      "word": {
+        "term": "tree",
+        "emoji": "🌳",
+        "meaningVi": "cái cây"
+      }
+    },
+    {
+      "upper": "U",
+      "lower": "u",
+      "word": {
+        "term": "umbrella",
+        "emoji": "☂️",
+        "meaningVi": "cái ô, cái dù"
+      }
+    },
+    {
+      "upper": "V",
+      "lower": "v",
+      "word": {
+        "term": "van",
+        "emoji": "🚐",
+        "meaningVi": "xe tải nhỏ"
+      }
+    },
+    {
+      "upper": "W",
+      "lower": "w",
+      "word": {
+        "term": "whale",
+        "emoji": "🐳",
+        "meaningVi": "cá voi"
+      }
+    },
+    {
+      "upper": "X",
+      "lower": "x",
+      "word": {
+        "term": "fox",
+        "emoji": "🦊",
+        "meaningVi": "con cáo"
+      }
+    },
+    {
+      "upper": "Y",
+      "lower": "y",
+      "word": {
+        "term": "yo-yo",
+        "emoji": "🪀",
+        "meaningVi": "cái yo-yo"
+      }
+    },
+    {
+      "upper": "Z",
+      "lower": "z",
+      "word": {
+        "term": "zebra",
+        "emoji": "🦓",
+        "meaningVi": "ngựa vằn"
+      }
+    }
+  ],
+  "levels": [
+    {
+      "id": "en-r1-abc1",
+      "game": "trace",
+      "letters": ["A", "B"]
+    },
+    {
+      "id": "en-r1-abc2",
+      "game": "find",
+      "letters": ["A", "B"]
+    },
+    {
+      "id": "en-r1-abc3",
+      "game": "picture",
+      "letters": ["A", "B"]
+    },
+    {
+      "id": "en-r1-abc4",
+      "game": "trace",
+      "letters": ["C", "D"]
+    },
+    {
+      "id": "en-r1-abc5",
+      "game": "find",
+      "letters": ["C", "D"]
+    },
+    {
+      "id": "en-r1-abc6",
+      "game": "picture",
+      "letters": ["C", "D"]
+    },
+    {
+      "id": "en-r1-abc7",
+      "game": "trace",
+      "letters": ["E", "F"]
+    },
+    {
+      "id": "en-r1-abc8",
+      "game": "find",
+      "letters": ["E", "F"]
+    },
+    {
+      "id": "en-r1-abc9",
+      "game": "picture",
+      "letters": ["E", "F"]
+    },
+    {
+      "id": "en-r1-abc10",
+      "game": "trace",
+      "letters": ["G", "H"]
+    },
+    {
+      "id": "en-r1-abc11",
+      "game": "find",
+      "letters": ["G", "H"]
+    },
+    {
+      "id": "en-r1-abc12",
+      "game": "picture",
+      "letters": ["G", "H"]
+    },
+    {
+      "id": "en-r1-abc13",
+      "game": "trace",
+      "letters": ["I", "J"]
+    },
+    {
+      "id": "en-r1-abc14",
+      "game": "find",
+      "letters": ["I", "J"]
+    },
+    {
+      "id": "en-r1-abc15",
+      "game": "picture",
+      "letters": ["I", "J"]
+    },
+    {
+      "id": "en-r1-abc16",
+      "game": "trace",
+      "letters": ["K", "L"]
+    },
+    {
+      "id": "en-r1-abc17",
+      "game": "find",
+      "letters": ["K", "L"]
+    },
+    {
+      "id": "en-r1-abc18",
+      "game": "picture",
+      "letters": ["K", "L"]
+    },
+    {
+      "id": "en-r1-abc19",
+      "game": "trace",
+      "letters": ["M", "N"]
+    },
+    {
+      "id": "en-r1-abc20",
+      "game": "find",
+      "letters": ["M", "N"]
+    },
+    {
+      "id": "en-r1-abc21",
+      "game": "picture",
+      "letters": ["M", "N"]
+    },
+    {
+      "id": "en-r1-abc22",
+      "game": "trace",
+      "letters": ["O", "P"]
+    },
+    {
+      "id": "en-r1-abc23",
+      "game": "find",
+      "letters": ["O", "P"]
+    },
+    {
+      "id": "en-r1-abc24",
+      "game": "picture",
+      "letters": ["O", "P"]
+    },
+    {
+      "id": "en-r1-abc25",
+      "game": "trace",
+      "letters": ["Q", "R"]
+    },
+    {
+      "id": "en-r1-abc26",
+      "game": "find",
+      "letters": ["Q", "R"]
+    },
+    {
+      "id": "en-r1-abc27",
+      "game": "picture",
+      "letters": ["Q", "R"]
+    },
+    {
+      "id": "en-r1-abc28",
+      "game": "trace",
+      "letters": ["S", "T"]
+    },
+    {
+      "id": "en-r1-abc29",
+      "game": "find",
+      "letters": ["S", "T"]
+    },
+    {
+      "id": "en-r1-abc30",
+      "game": "picture",
+      "letters": ["S", "T"]
+    },
+    {
+      "id": "en-r1-abc31",
+      "game": "trace",
+      "letters": ["U", "V"]
+    },
+    {
+      "id": "en-r1-abc32",
+      "game": "find",
+      "letters": ["U", "V"]
+    },
+    {
+      "id": "en-r1-abc33",
+      "game": "picture",
+      "letters": ["U", "V"]
+    },
+    {
+      "id": "en-r1-abc34",
+      "game": "trace",
+      "letters": ["W", "X"]
+    },
+    {
+      "id": "en-r1-abc35",
+      "game": "find",
+      "letters": ["W", "X"]
+    },
+    {
+      "id": "en-r1-abc36",
+      "game": "picture",
+      "letters": ["W", "X"]
+    },
+    {
+      "id": "en-r1-abc37",
+      "game": "trace",
+      "letters": ["Y", "Z"]
+    },
+    {
+      "id": "en-r1-abc38",
+      "game": "find",
+      "letters": ["Y", "Z"]
+    },
+    {
+      "id": "en-r1-abc39",
+      "game": "picture",
+      "letters": ["Y", "Z"]
+    },
+    {
+      "id": "en-r1-abc40",
+      "game": "find",
+      "letters": ["A", "B"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc41",
+      "game": "find",
+      "letters": ["C", "D"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc42",
+      "game": "find",
+      "letters": ["E", "F"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc43",
+      "game": "find",
+      "letters": ["G", "H"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc44",
+      "game": "find",
+      "letters": ["I", "J"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc45",
+      "game": "find",
+      "letters": ["K", "L"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc46",
+      "game": "find",
+      "letters": ["M", "N"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc47",
+      "game": "find",
+      "letters": ["O", "P"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc48",
+      "game": "find",
+      "letters": ["Q", "R"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc49",
+      "game": "find",
+      "letters": ["S", "T"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc50",
+      "game": "find",
+      "letters": ["U", "V"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc51",
+      "game": "find",
+      "letters": ["W", "X"],
+      "letterCase": "lower"
+    },
+    {
+      "id": "en-r1-abc52",
+      "game": "find",
+      "letters": ["Y", "Z"],
+      "letterCase": "lower"
+    }
+  ]
+}

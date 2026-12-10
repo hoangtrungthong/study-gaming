@@ -206,6 +206,18 @@ describe('validateRegions', () => {
     ]);
   });
 
+  it('màn vùng không được dùng trò chữ cái (chỉ ở file chữ cái, alphabet §4.5)', () => {
+    const levels: Region['levels'] = [{ id: 'en-r1-l1', game: 'find', letters: ['A', 'B'], items: ['en-apple'] }];
+    expect(validateRegions('en', [region({ levels })], content)).toEqual([
+      'en/en-r1-l1: trò chữ cái find chỉ ở file chữ cái',
+    ]);
+    const ja = region({ id: 'ja-r1', subject: 'ja', levels: [{ id: 'ja-r1-l1', game: 'trace', kana: ['あ'] }] });
+    expect(validateRegions('ja', [ja], content)).toEqual([
+      'ja/ja-r1-l1: trò trace không dùng cho môn ja',
+      'ja/ja-r1-l1: màn trace chưa có nội dung',
+    ]);
+  });
+
   it('kana phải có dữ liệu nét khi có danh sách nét', () => {
     const ja = region({
       id: 'ja-r1',
