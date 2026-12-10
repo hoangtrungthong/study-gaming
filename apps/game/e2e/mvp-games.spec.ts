@@ -22,6 +22,7 @@ import {
 import {
   LEVEL_NEXT,
   WRITE_NEXT,
+  expectNoHorizontalScroll,
   findItem,
   finishWithWrite,
   heardItem,
@@ -223,6 +224,7 @@ test('Xếp Câu (en): xếp đúng mọi câu thì được 3 sao', async ({ pa
   test.setTimeout(90_000);
   await playLevelsUntil(page, info, 'en', 'en-r1-l5');
   await expect(page.locator('[data-testid^="sentence-chunk-"]').first()).toBeVisible();
+  await expectNoHorizontalScroll(page);
   await shot(page, info, 'sentence-en');
   await playSentence(page, 'en');
   await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();
@@ -436,6 +438,7 @@ test('Vẽ Kana: tô đúng thứ tự nét của mọi chữ thì được 3 sa
   test.setTimeout(120_000);
   await playLevelsUntil(page, info, 'ja', KANA_LEVEL);
   await expect(page.locator('.kana')).toHaveAttribute('data-ready', 'true');
+  await expectNoHorizontalScroll(page);
   await shot(page, info, 'kana');
   await playKana(page, mapLevel(KANA_LEVEL), !!info.project.use.hasTouch);
   await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();
@@ -505,6 +508,9 @@ test('Đưa Bit Về Nhà: xếp đúng chương trình ngắn nhất, Bit về 
   expect(solution.length).toBeLessThanOrEqual(maze.optimal);
   await playLevelsUntil(page, info, 'it', MAZE_LEVEL);
   await buildProgram(page, solution);
+  // Thanh nút dính đáy: nút Chạy vẫn trong màn hình dù chương trình dài (audit F-28), và không tràn ngang ở 390 px.
+  await expect(page.getByTestId('maze-run')).toBeInViewport();
+  await expectNoHorizontalScroll(page);
   await shot(page, info, 'maze-program');
   await page.getByTestId('maze-run').click();
   await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();

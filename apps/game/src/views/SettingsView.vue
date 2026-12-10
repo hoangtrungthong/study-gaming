@@ -238,7 +238,9 @@ function preview(lang: SpeechLang) {
     <fieldset>
       <legend>Nguồn dữ liệu</legend>
       <p>Từ vựng, câu ví dụ và nét chữ trong game lấy từ các nguồn mở. Xem tên nguồn và giấy phép ở màn riêng.</p>
-      <button type="button" data-testid="open-credits" @click="emit('credits')">📚 Xem nguồn dữ liệu</button>
+      <button type="button" class="account-button" data-testid="open-credits" @click="emit('credits')">
+        📚 Xem nguồn dữ liệu
+      </button>
     </fieldset>
   </main>
 </template>
@@ -270,7 +272,7 @@ legend {
 }
 .ages button {
   font: inherit;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   border-radius: 16px;
   background: white;
   padding: 12px 6px;
@@ -290,7 +292,7 @@ legend {
 .accents button {
   font: inherit;
   min-height: 48px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   border-radius: 16px;
   background: white;
   padding: 8px 6px;
@@ -313,13 +315,27 @@ legend {
 .voice label {
   min-width: 96px;
 }
+/* Mọi phần tử bấm được ≥ 44 px (audit F-38). */
 select,
 .voice button {
   font: inherit;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--sea-200);
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--edge);
   background: white;
+}
+.voice button {
+  cursor: pointer;
+}
+label.row:has(input[type='checkbox']) {
+  min-height: 48px;
+  cursor: pointer;
+}
+input[type='range'] {
+  min-height: 44px;
+  min-width: 160px;
+  accent-color: var(--sea);
 }
 .who {
   display: flex;
@@ -343,7 +359,7 @@ select,
   min-height: 48px;
   padding: 8px 14px;
   border-radius: 12px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: white;
   cursor: pointer;
 }
@@ -364,8 +380,9 @@ button.danger {
   font-weight: 700;
 }
 input[type='checkbox'] {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
+  margin: 0;
   accent-color: var(--sea);
 }
 </style>

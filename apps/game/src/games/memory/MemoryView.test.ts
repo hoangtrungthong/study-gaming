@@ -90,6 +90,11 @@ describe('MemoryView', () => {
       { lang: 'vi', text: p!.item.meaningVi, translation: true },
     ]);
     expect(card(w, p!.meaning).classes()).toContain('done');
+    // Cả hai thẻ vừa khớp nảy và có ✓
+    for (const idx of [p!.term, p!.meaning]) {
+      expect(card(w, idx).classes()).toContain('fb-bounce');
+      expect(card(w, idx).get('[data-feedback="right"]').text()).toBe('✓');
+    }
     expect(card(w, p!.meaning).attributes('disabled')).toBeDefined();
     expect(card(w, p!.meaning).attributes('aria-label')).toBe(p!.item.meaningVi);
     expect(w.text()).toContain('1/6');
@@ -107,6 +112,11 @@ describe('MemoryView', () => {
       { lang: 'en', text: b!.item.term },
       { lang: 'vi', text: phrases.wrong },
     ]);
+    // Hai thẻ khác cặp: lắc và có ✗ (không chữ báo lỗi, kể cả nhóm Mầm)
+    for (const idx of [a!.meaning, b!.term]) {
+      expect(card(w, idx).classes()).toContain('fb-shake');
+      expect(card(w, idx).get('[data-feedback="wrong"]').text()).toBe('✗');
+    }
     const said = audio.mock!.said.length;
     await click(w, c!.term);
     expect(audio.mock!.said).toHaveLength(said);

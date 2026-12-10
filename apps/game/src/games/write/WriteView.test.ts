@@ -3,6 +3,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { toRomaji } from 'wanakana';
 import { decks, islandContent, phrases, regions, type Deck, type LearnItem, type Level } from '@study/content';
 import { defaultSettings, settings } from '../../settings';
+import { FEEDBACK_MS } from '../feedback';
 import { hints, START_HINTS } from '../hints';
 import type { LevelResult } from '../result';
 
@@ -113,9 +114,16 @@ describe('WriteView', () => {
     expect(w.get('form').classes()).toContain('bad');
     expect(lastSaid()).toEqual([{ lang: 'vi', text: phrases.wrong }, term(decks.en, first)]);
     expect(audio.mock!.speaker.say.mock.lastCall![2]).toBe(0.8);
+    // Thẻ đề lắc và có dấu ✗, giữ đủ FEEDBACK_MS rồi mới bỏ.
+    expect(w.get('[data-testid="write-card"]').classes()).toContain('fb-shake');
+    expect(w.get('[data-testid="write-card"] [data-feedback="wrong"]').text()).toBe('✗');
     vi.advanceTimersByTime(500);
     await flushPromises();
+    expect(w.get('form').classes()).toContain('bad');
+    vi.advanceTimersByTime(FEEDBACK_MS - 500);
+    await flushPromises();
     expect(w.get('form').classes()).not.toContain('bad');
+    expect(w.find('[data-testid="write-card"] [data-feedback]').exists()).toBe(false);
 
     // Ô trống: không chấm, không đọc gì.
     const before = said().length;
@@ -152,7 +160,11 @@ describe('WriteView', () => {
     expect(w.find('[data-testid="write-hint"]').exists()).toBe(false);
     expect(w.get('[data-testid="write-next"]').text()).toBe('Tiếp →');
 
+    // Đúng rồi bấm "Tiếp" ngay (dấu ✓ còn hiện): từ mới không mang ✓ / viền xanh của từ trước
+    expect(w.get('form.typing').classes()).toContain('ok');
     await next(w);
+    expect(w.find('[data-testid="write-card"] [data-feedback]').exists()).toBe(false);
+    expect(w.get('form.typing').classes()).not.toContain('ok');
     expect(input.element.value).toBe('');
     expect(document.activeElement).toBe(input.element);
     const second = current(decks.en);

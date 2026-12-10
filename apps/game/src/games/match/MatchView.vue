@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { levelItems, phrases, termSegment, viSegment, type Deck, type LearnItem, type Level } from '@study/content';
+import FeedbackMark from '../../components/FeedbackMark.vue';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import KnowledgeCard from '../../components/KnowledgeCard.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
 import { MATCH_CONFIG } from '../ageConfig';
+import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
 import { MatchGame } from './MatchGame';
@@ -23,9 +26,9 @@ const game = shallowRef(newGame());
 const view = reactive({
   selected: null as string | null,
   matched: [] as string[],
-  wrong: null as string | null,
   flash: null as string | null,
 });
+const fb = useFeedback();
 const lastMatched = ref<LearnItem | null>(null);
 const finished = computed(() => view.matched.length === game.value.left.length);
 
@@ -43,8 +46,9 @@ function clearFlash() {
 
 async function restart() {
   clearFlash();
+  fb.clear();
   game.value = newGame();
-  Object.assign(view, { selected: null, matched: [], wrong: null });
+  Object.assign(view, { selected: null, matched: [] });
   lastMatched.value = null;
   // Chờ thẻ cũ gỡ xong (nó gọi speaker.stop() khi gỡ) rồi mới đọc hướng dẫn.
   await nextTick();
@@ -66,6 +70,7 @@ function pickRight(item: LearnItem) {
   if (result === 'match') {
     view.matched = [...game.value.matched];
     view.selected = null;
+    fb.show(item.id, 'right');
     // Thẻ kiến thức tự đọc; ở cặp cuối, lời khen được đọc nối sau thẻ (prop tail).
     lastMatched.value = item;
     // Tắt tự đọc thì thẻ im lặng, nhưng lời khen cuối màn vẫn phải có. Chờ thẻ cũ gỡ xong
@@ -73,8 +78,7 @@ function pickRight(item: LearnItem) {
     if (game.value.done && !settings.autoRead) void nextTick(() => speaker.say(winTail));
     if (game.value.done) finish();
   } else if (result === 'wrong') {
-    view.wrong = item.id;
-    setTimeout(() => (view.wrong = null), 450);
+    fb.show(item.id, 'wrong');
     void speaker.say([viSegment(phrases.wrong)]);
   }
 }
@@ -112,11 +116,11 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="match">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Ghép Đôi</h2>
-      <span class="count">{{ view.matched.length }}/{{ game.left.length }}</span>
-    </header>
+    <GameHud title="Ghép Đôi" :progress="{ value: view.matched.length, max: game.left.length }" @exit="$emit('exit')">
+      <template v-if="!finished" #hint>
+        <HintButton data-testid="match-hint" :disabled="!view.selected" @use="hint" />
+      </template>
+    </GameHud>
 
     <ResultPanel
       v-if="finished"
@@ -127,10 +131,6 @@ onBeforeUnmount(() => {
     />
 
     <template v-else>
-      <div class="tools">
-        <HintButton data-testid="match-hint" :disabled="!view.selected" @use="hint" />
-      </div>
-
       <div class="board">
         <div class="column" aria-label="Từ cần ghép">
           <button
@@ -155,11 +155,14 @@ onBeforeUnmount(() => {
             :key="item.id"
             type="button"
             class="tile meaning"
-            :class="{
-              done: view.matched.includes(item.id),
-              wrong: view.wrong === item.id,
-              flash: view.flash === item.id,
-            }"
+            :class="[
+              {
+                done: view.matched.includes(item.id),
+                wrong: fb.of(item.id) === 'wrong',
+                flash: view.flash === item.id,
+              },
+              fb.classOf(item.id),
+            ]"
             :aria-describedby="view.flash === item.id ? 'match-flash-note' : undefined"
             :disabled="view.matched.includes(item.id)"
             :data-testid="`right-${item.id}`"
@@ -167,6 +170,7 @@ onBeforeUnmount(() => {
           >
             <span class="emoji" aria-hidden="true">{{ item.emoji }}</span>
             <span v-if="settings.showVietnamese" class="main">{{ item.meaningVi }}</span>
+            <FeedbackMark :kind="fb.of(item.id)" />
           </button>
         </div>
         <span id="match-flash-note" class="sr-only">Đèn Pin: đây là nghĩa đúng</span>
@@ -191,23 +195,6 @@ onBeforeUnmount(() => {
   max-width: 880px;
   margin: 0 auto;
 }
-.tools {
-  display: flex;
-  justify-content: flex-end;
-}
-.hint {
-  min-height: 48px;
-  padding: 0 16px;
-  border-radius: 24px;
-  border: 2px solid var(--sea-200);
-  background: var(--sun-soft);
-  font: inherit;
-  cursor: pointer;
-}
-.hint:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .board {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -219,9 +206,10 @@ onBeforeUnmount(() => {
   align-content: start;
 }
 .tile {
+  position: relative;
   min-height: 64px;
   border-radius: 16px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   font: inherit;
   font-size: 1.15rem;
@@ -232,7 +220,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   padding: 8px 10px;
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--sea-200);
+  box-shadow: 0 4px 0 var(--edge);
   transition:
     transform 0.12s ease,
     background 0.2s ease;
@@ -247,9 +235,8 @@ onBeforeUnmount(() => {
 }
 .tile.done {
   background: var(--leaf-soft);
-  border-color: var(--leaf);
+  border-color: var(--success);
   box-shadow: none;
-  opacity: 0.75;
   cursor: default;
 }
 .tile.flash {
@@ -258,8 +245,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 0 0 4px var(--sun-soft);
 }
 .tile.wrong {
-  animation: shake 0.4s;
-  border-color: var(--coral);
+  border-color: var(--berry);
 }
 .term .main {
   font-weight: 700;
@@ -273,17 +259,5 @@ onBeforeUnmount(() => {
 }
 .emoji {
   font-size: 1.8rem;
-}
-@keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-6px);
-  }
-  75% {
-    transform: translateX(6px);
-  }
 }
 </style>

@@ -12,12 +12,15 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
+import FeedbackMark from '../../components/FeedbackMark.vue';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
 import { WRITE_CONFIG } from '../ageConfig';
+import { FEEDBACK_MS, useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
 import { WRITE_ROUNDS, WriteGame } from './WriteGame';
@@ -35,6 +38,10 @@ const view = reactive({ index: 0, solved: false, revealCount: 0, canHint: true }
 const typed = ref('');
 const composing = ref(false);
 const flash = ref<'ok' | 'bad' | null>(null);
+/** Dấu ✓ / ✗ trên thẻ đề (một ô duy nhất). */
+const fb = useFeedback();
+const CARD = 'card';
+let flashTimer: ReturnType<typeof setTimeout> | undefined;
 const finished = ref(false);
 const usedHint = ref(false);
 const input = ref<HTMLInputElement | null>(null);
@@ -81,7 +88,9 @@ function replay() {
 
 function showFlash(kind: 'ok' | 'bad') {
   flash.value = kind;
-  setTimeout(() => (flash.value = null), 400);
+  fb.show(CARD, kind === 'ok' ? 'right' : 'wrong');
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => (flash.value = null), FEEDBACK_MS);
 }
 
 function check() {
@@ -109,6 +118,10 @@ function next() {
   if (g.done) return finish();
   g.next();
   typed.value = '';
+  // Từ mới không mang dấu ✓ / viền xanh của từ trước (bấm "Tiếp" khi dấu còn hiện)
+  fb.clear();
+  clearTimeout(flashTimer);
+  flash.value = null;
   sync();
   // Focus ngay trong lần chạm để iOS bật bàn phím.
   input.value?.focus();
@@ -171,16 +184,25 @@ onMounted(() => {
   input.value?.focus();
   void speaker.say([viSegment(phrases.writeIntro), ...prompt()]);
 });
-onBeforeUnmount(() => speaker.stop());
+onBeforeUnmount(() => {
+  clearTimeout(flashTimer);
+  speaker.stop();
+});
 </script>
 
 <template>
   <div class="write" :class="`age-${settings.ageGroup}`">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Viết Lại Từ</h2>
-      <span class="count">{{ view.index + 1 }}/{{ game.rounds.length }}</span>
-    </header>
+    <GameHud
+      title="Viết Lại Từ"
+      :progress="{ value: view.index + 1, fill: view.index, max: game.rounds.length }"
+      :replay="finished || view.solved ? undefined : 'write-replay'"
+      @exit="$emit('exit')"
+      @replay="replay"
+    >
+      <template v-if="!finished && !view.solved" #hint>
+        <HintButton data-testid="write-hint" :disabled="!view.canHint" @use="hint" />
+      </template>
+    </GameHud>
 
     <ResultPanel
       v-if="finished"
@@ -191,7 +213,7 @@ onBeforeUnmount(() => speaker.stop());
     />
 
     <template v-else>
-      <section class="card" data-testid="write-card">
+      <section class="card" :class="fb.classOf(CARD)" data-testid="write-card">
         <span v-if="game.mode !== 'dictation'" class="emoji" aria-hidden="true">{{ item.emoji }}</span>
         <p class="boxes" :lang="deck.termLang" aria-hidden="true" data-testid="write-boxes">
           <span
@@ -203,6 +225,7 @@ onBeforeUnmount(() => speaker.stop());
             >{{ b.state === 'ok' ? b.char : b.state === 'bad' ? b.typed : b.ghost ? b.char : '' }}</span
           >
         </p>
+        <FeedbackMark :kind="fb.of(CARD)" />
       </section>
 
       <section v-if="view.solved" class="done" aria-live="polite" data-testid="write-done">
@@ -219,13 +242,6 @@ onBeforeUnmount(() => speaker.stop());
           {{ isLast ? 'Xong' : 'Tiếp →' }}
         </button>
       </section>
-
-      <div v-else class="tools">
-        <button class="replay" type="button" aria-label="Nghe lại" data-testid="write-replay" @click="replay">
-          🔁
-        </button>
-        <HintButton data-testid="write-hint" :disabled="!view.canHint" @use="hint" />
-      </div>
 
       <form class="typing" :class="flash" @submit.prevent="check">
         <label class="sr-only" for="write-input">Gõ từ</label>
@@ -265,10 +281,15 @@ onBeforeUnmount(() => speaker.stop());
 <style scoped>
 .write {
   display: grid;
+  /* minmax(0, …): ô gõ có bề rộng nội tại lớn, cột `auto` phình ra làm trang tràn ngang ở khổ 390 px (audit F-01). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 12px 16px 24px;
   max-width: 880px;
   margin: 0 auto;
+}
+.card {
+  position: relative;
 }
 .card,
 .done {
@@ -306,12 +327,12 @@ onBeforeUnmount(() => speaker.stop());
   opacity: 0.35;
 }
 .box.ok {
-  border-color: var(--leaf);
+  border-color: var(--success);
   background: var(--leaf-soft);
 }
 .box.bad {
-  border-color: var(--coral);
-  color: var(--coral);
+  border-color: var(--berry);
+  color: var(--berry);
   animation: shake 0.35s;
 }
 .box.space {
@@ -349,41 +370,18 @@ onBeforeUnmount(() => speaker.stop());
 .example-vi {
   color: var(--ink-soft);
 }
-.tools {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.replay,
-.hint,
 .next {
   min-height: 56px;
   border-radius: 28px;
-  border: 2px solid var(--sea-200);
-  background: var(--paper);
-  font: inherit;
-  font-size: 1.2rem;
-  padding: 8px 20px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--sea-200);
-}
-.replay {
-  font-size: 2rem;
-  min-width: 88px;
-  min-height: 72px;
-  border-color: var(--sea);
-  background: var(--sea-50);
-}
-.hint:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.next {
+  border: 2px solid var(--sea);
   background: var(--sea);
   color: white;
-  border-color: var(--sea);
+  font: inherit;
+  font-size: 1.2rem;
   font-weight: 700;
+  padding: 8px 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
 }
 .typing {
   display: flex;
@@ -393,12 +391,13 @@ onBeforeUnmount(() => speaker.stop());
 }
 .typing input {
   flex: 1;
+  width: 100%;
   font: inherit;
   font-size: 1.4rem;
   padding: 12px 16px;
   min-height: 56px;
   border-radius: 16px;
-  border: 3px solid var(--sea-200);
+  border: 3px solid var(--edge);
   min-width: 0;
 }
 .typing input:focus {
@@ -409,10 +408,10 @@ onBeforeUnmount(() => speaker.stop());
   min-height: 56px;
 }
 .typing.ok input {
-  border-color: var(--leaf);
+  border-color: var(--success);
 }
 .typing.bad input {
-  border-color: var(--coral);
+  border-color: var(--berry);
   animation: shake 0.35s;
 }
 .preview {

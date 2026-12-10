@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 import { nextStepKey } from './nextStep';
 import { decks } from '@study/content';
 import { settings, defaultSettings } from '../settings';
@@ -18,6 +18,9 @@ const { default: KnowledgeCard } = await import('./KnowledgeCard.vue');
 const { default: ResultPanel } = await import('./ResultPanel.vue');
 const { default: HintButton } = await import('./HintButton.vue');
 const { hints, START_HINTS } = await import('../games/hints');
+const { default: GameHud } = await import('./GameHud.vue');
+const { default: FeedbackMark } = await import('./FeedbackMark.vue');
+const { FEEDBACK_MS, useFeedback } = await import('../games/feedback');
 
 const mizu = decks.ja.items.find((i) => i.id === 'ja-mizu')!;
 const apple = decks.en.items.find((i) => i.id === 'en-apple')!;
@@ -110,7 +113,18 @@ describe('ResultPanel', () => {
     expect(w.emitted('again')).toHaveLength(1);
     expect(w.emitted('exit')).toHaveLength(1);
     expect(w.find('[data-testid="result-next"]').exists()).toBe(false);
-    expect(w.findAll('button')[0]!.classes()).toContain('primary');
+    expect(w.findAll('button')[0]!.classes()).toEqual(expect.arrayContaining(['primary', 'main']));
+    expect(w.findAll('button')[1]!.classes()).toContain('secondary');
+  });
+
+  it('Tomo to ở trên, vui khi có sao; sao đạt / chưa đạt có lớp riêng', () => {
+    const w = mount(ResultPanel, { props: { stars: 2, message: 'Giỏi' } });
+    expect(w.get('.tomo').classes()).toContain('cheer');
+    expect(w.findAll('.star')).toHaveLength(3);
+    expect(w.findAll('.star.on')).toHaveLength(2);
+    expect(w.get('.stars').attributes('aria-label')).toBe('2 trên 3 sao');
+    const none = mount(ResultPanel, { props: { stars: 0, message: 'Thử lại nhé' } });
+    expect(none.get('.tomo').classes()).not.toContain('cheer');
   });
 
   it('có bước tiếp thì nút đó là nút chính, "Chơi lại" thành nút phụ', async () => {
@@ -121,8 +135,9 @@ describe('ResultPanel', () => {
     });
     const next = w.get('[data-testid="result-next"]');
     expect(next.text()).toBe('Tiếp: Viết Lại Từ');
-    expect(next.classes()).toContain('primary');
+    expect(next.classes()).toEqual(expect.arrayContaining(['primary', 'main']));
     expect(w.findAll('button')[1]!.classes()).not.toContain('primary');
+    expect(w.findAll('button')[1]!.classes()).toContain('secondary');
     await next.trigger('click');
     expect(go).toHaveBeenCalledOnce();
   });
@@ -157,5 +172,121 @@ describe('HintButton', () => {
   it('prop disabled thì tắt hẳn nút', () => {
     const w = mount(HintButton, { props: { disabled: true } });
     expect(w.get('button').attributes('disabled')).toBeDefined();
+  });
+});
+
+describe('GameHud', () => {
+  it('nút về đảo, tên trò, thanh tiến độ có số; Nghe lại và Đèn Pin ở chỗ cố định', async () => {
+    const w = mount(GameHud, {
+      props: { title: 'Nghe Chọn', progress: { value: 3, max: 4 }, replay: 'x-replay' },
+      slots: { hint: '<button class="slot-hint">Đèn</button>', stats: '<span class="slot-stats">⭐ 2</span>' },
+    });
+    expect(w.get('h2').text()).toBe('Nghe Chọn');
+    expect(w.get('.back').text()).toBe('← Đảo');
+    const bar = w.get('[role="progressbar"]');
+    expect(bar.attributes()).toMatchObject({
+      'aria-valuenow': '3',
+      'aria-valuemax': '4',
+      'aria-valuetext': '3/4',
+      'aria-label': 'Tiến độ Nghe Chọn',
+    });
+    expect(w.get<HTMLElement>('.fill').element.style.width).toBe('75%');
+    expect(w.get('.count').text()).toBe('3/4');
+    expect(w.find('.side .slot-hint').exists()).toBe(true);
+    expect(w.find('.mid .slot-stats').exists()).toBe(true);
+    const replay = w.get('[data-testid="x-replay"]');
+    expect(replay.text()).toBe('🔊 Nghe lại');
+    await replay.trigger('click');
+    await w.get('.back').trigger('click');
+    expect(w.emitted('replay')).toHaveLength(1);
+    expect(w.emitted('exit')).toHaveLength(1);
+  });
+
+  it('chữ riêng cạnh thanh, thanh không quá 0–100 %, không có tiến độ / Nghe lại thì không hiện', async () => {
+    const w = mount(GameHud, {
+      props: {
+        title: 'Đưa Bit Về Nhà',
+        progress: { value: 9, max: 6, text: '9/6 khối' },
+        replay: 'r',
+        replayDisabled: true,
+      },
+    });
+    expect(w.get('.count').text()).toBe('9/6 khối');
+    expect(w.get('[role="progressbar"]').attributes('aria-valuetext')).toBe('9/6 khối');
+    expect(w.get<HTMLElement>('.fill').element.style.width).toBe('100%');
+    expect(w.get('[data-testid="r"]').attributes('disabled')).toBeDefined();
+    await w.setProps({ progress: { value: 0, max: 0 } });
+    expect(w.get<HTMLElement>('.fill').element.style.width).toBe('0%');
+    await w.setProps({ progress: undefined, replay: undefined });
+    expect(w.find('[role="progressbar"]').exists()).toBe(false);
+    expect(w.find('.replay').exists()).toBe(false);
+  });
+
+  it('thanh tô theo số câu đã xong (`fill`), chữ vẫn là câu đang hỏi; Mầm có nút Nghe lại to', async () => {
+    settings.ageGroup = 'mam';
+    const w = mount(GameHud, { props: { title: 'Nghe Chọn', progress: { value: 1, fill: 0, max: 4 }, replay: 'r' } });
+    expect(w.get<HTMLElement>('.fill').element.style.width).toBe('0%');
+    expect(w.get('.count').text()).toBe('1/4');
+    expect(w.get('[data-testid="r"]').classes()).toContain('big');
+    settings.ageGroup = 'choi';
+    await w.setProps({ progress: { value: 4, fill: 3, max: 4 } });
+    expect(w.get<HTMLElement>('.fill').element.style.width).toBe('75%');
+    expect(w.get('[data-testid="r"]').classes()).not.toContain('big');
+  });
+});
+
+describe('Phản hồi đúng / sai (useFeedback + FeedbackMark)', () => {
+  const Host = defineComponent({
+    setup(_, { expose }) {
+      const fb = useFeedback();
+      expose(fb);
+      return () =>
+        ['a', 'b'].map((id) =>
+          h('button', { class: ['tile', fb.classOf(id)], 'data-id': id }, [h(FeedbackMark, { kind: fb.of(id) })]),
+        );
+    },
+  });
+  type Fb = ReturnType<typeof useFeedback>;
+
+  it('hiện ✓ / ✗ kèm hiệu ứng, giữ đủ FEEDBACK_MS rồi tự bỏ; hiện lại thì tính giờ lại từ đầu', async () => {
+    vi.useFakeTimers();
+    const w = mount(Host);
+    const fb = w.vm as unknown as Fb;
+    expect(w.find('[data-feedback]').exists()).toBe(false);
+    fb.show('a', 'right');
+    fb.show('b', 'wrong');
+    await w.vm.$nextTick();
+    expect(w.get('[data-id="a"]').classes()).toContain('fb-bounce');
+    expect(w.get('[data-id="b"]').classes()).toContain('fb-shake');
+    expect(w.get('[data-id="a"] [data-feedback="right"]').text()).toBe('✓');
+    expect(w.get('[data-id="b"] [data-feedback="wrong"]').text()).toBe('✗');
+    // Chỉ là hình: trình đọc màn hình bỏ qua, không có chữ báo lỗi
+    expect(w.get('[data-id="b"] [data-feedback]').attributes('aria-hidden')).toBe('true');
+    vi.advanceTimersByTime(FEEDBACK_MS - 100);
+    fb.show('a', 'wrong');
+    vi.advanceTimersByTime(100);
+    await w.vm.$nextTick();
+    expect(w.find('[data-id="b"] [data-feedback]').exists()).toBe(false);
+    expect(w.find('[data-id="a"] [data-feedback="wrong"]').exists()).toBe(true);
+    vi.advanceTimersByTime(FEEDBACK_MS);
+    await w.vm.$nextTick();
+    expect(w.find('[data-feedback]').exists()).toBe(false);
+    vi.useRealTimers();
+  });
+
+  it('clear bỏ hết ngay; gỡ màn thì huỷ hẹn giờ', async () => {
+    vi.useFakeTimers();
+    const w = mount(Host);
+    const fb = w.vm as unknown as Fb;
+    fb.show('a', 'right', 5000);
+    fb.show('b', 'wrong');
+    fb.clear();
+    await w.vm.$nextTick();
+    expect(w.find('[data-feedback]').exists()).toBe(false);
+    expect(fb.of('a')).toBeNull();
+    fb.show('a', 'right');
+    w.unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
   });
 });

@@ -12,6 +12,16 @@
   --leaf-soft: #e1f2e3;
   --coral: #e86a5c;
   /*
+   * Màu đạt tương phản WCAG (audit 2026-12-10 mục 3, hướng A "Đảo Giấy"): viền thành phần bấm được ≥ 3:1 trên nền sáng,
+   * sao đạt / chưa đạt ≥ 3:1, đúng / sai ≥ 3:1 (chữ trắng trên hai màu này ≥ 4,5:1).
+   */
+  --edge: #8c7650;
+  --star-on: var(--sun);
+  --star-edge: #9a5b00;
+  --star-off: #6f8793;
+  --success: #187a41;
+  --berry: #d2405a;
+  /*
    * Vùng an toàn (tai thỏ, thanh trạng thái / điều hướng). App Android vẽ tràn màn (edge-to-edge); plugin SystemBars đặt
    * --safe-area-inset-* vì WebView < 140 không trả env() đúng (capacitor.config.ts). Trình duyệt chỉ có env().
    */
@@ -44,10 +54,14 @@ button {
   color: inherit;
 }
 
+/* Viền focus màu chữ (≥ 10:1 trên mọi nền sáng của app), không dùng màu nắng (1,6:1, audit F-08). */
+a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--sun);
+select:focus-visible,
+summary:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -66,7 +80,7 @@ select:focus-visible {
 
 .back {
   font: inherit;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   border-radius: 999px;
   padding: 8px 14px;
@@ -85,7 +99,7 @@ select:focus-visible {
   min-height: 48px;
   cursor: pointer;
   background: var(--paper);
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
 }
 
 button.primary {
@@ -111,7 +125,42 @@ button.primary.big {
   border: 0;
 }
 
+/*
+ * Phản hồi đúng / sai dùng chung cho các trò có ô đáp án (`games/feedback.ts`, `components/FeedbackMark.vue`): đúng nảy nhẹ,
+ * sai lắc ngắn. Chỉ đặt `animation` để không đè màu riêng của từng trò; vòng màu và dấu ✓ / ✗ do FeedbackMark vẽ.
+ */
+.fb-bounce {
+  animation: fb-bounce 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.fb-shake {
+  animation: fb-shake 0.4s ease;
+}
+@keyframes fb-bounce {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes fb-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fb-bounce,
+  .fb-shake {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

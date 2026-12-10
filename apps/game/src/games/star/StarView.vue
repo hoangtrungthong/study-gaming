@@ -11,6 +11,7 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
@@ -186,15 +187,20 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="star">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Hứng Sao</h2>
-      <span v-if="phase === 'playing'" class="hud">
-        <span aria-label="Đề">⭐ {{ hud.round + 1 }}/{{ rounds }}</span>
+    <GameHud
+      title="Hứng Sao"
+      :progress="
+        phase === 'playing'
+          ? { value: hud.round + 1, fill: hud.round, max: rounds, text: `⭐ ${hud.round + 1}/${rounds}` }
+          : undefined
+      "
+      @exit="$emit('exit')"
+    >
+      <template v-if="phase === 'playing'" #hint>
         <!-- Đang rơi chậm thì tắt nút: bấm thêm chỉ tốn Đèn Pin vì không cộng dồn. -->
-        <HintButton data-testid="star-hint" :disabled="phase !== 'playing' || hud.slowed" @use="hint" />
-      </span>
-    </header>
+        <HintButton data-testid="star-hint" :disabled="hud.slowed" @use="hint" />
+      </template>
+    </GameHud>
 
     <section v-if="phase === 'setup'" class="setup">
       <p>Nghe Tomo đọc nghĩa, rồi kéo giỏ 🧺 hứng ngôi sao có từ đúng.</p>
@@ -240,24 +246,6 @@ onBeforeUnmount(() => {
   gap: 10px;
   max-width: 980px;
   margin: 0 auto;
-}
-.hud {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font-size: 1.1rem;
-}
-.hint {
-  font: inherit;
-  border: 2px solid var(--sea-200);
-  background: var(--paper);
-  border-radius: 999px;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-.hint:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .setup {
   display: grid;

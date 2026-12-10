@@ -10,11 +10,14 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
+import FeedbackMark from '../../components/FeedbackMark.vue';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
 import { MEMORY_CONFIG } from '../ageConfig';
+import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
 import { MemoryGame, type MemoryCard } from './MemoryGame';
@@ -29,6 +32,7 @@ const game = shallowRef(newGame());
 // Bản phản ứng của trạng thái game để giao diện cập nhật.
 const view = reactive({ faceUp: [] as number[], matched: [] as string[], peek: [] as number[], usedHint: false });
 const finished = computed(() => view.matched.length === game.value.pairs);
+const fb = useFeedback();
 // Lưới tối đa 4×4 (CC-15); 6 thẻ của nhóm Mầm xếp 3 cột cho thẻ to hơn.
 const columns = computed(() => (game.value.cards.length <= 6 ? 3 : 4));
 
@@ -51,6 +55,7 @@ function sync() {
 
 function restart() {
   clearTimers();
+  fb.clear();
   game.value = newGame();
   Object.assign(view, { faceUp: [], matched: [], peek: [], usedHint: false });
   void speaker.say([viSegment(phrases.memoryIntro)]);
@@ -69,11 +74,20 @@ function label(card: MemoryCard, idx: number): string {
   return settings.showVietnamese ? card.item.meaningVi : card.item.emoji;
 }
 
+/** Đánh dấu đúng / sai trên hai thẻ vừa lật (thẻ trước đó đang ngửa và thẻ vừa chạm). */
+function markPair(idx: number, kind: 'right' | 'wrong', other: number | undefined) {
+  for (const i of [other, idx]) if (i !== undefined) fb.show(String(i), kind);
+}
+
 function flip(idx: number) {
   const card = game.value.cards[idx]!;
+  // Thẻ đang ngửa chờ ghép cặp (trước lần lật này)
+  const other = game.value.faceUp[0];
   const result = game.value.flip(idx);
   if (result === 'ignored') return;
   sync();
+  if (result === 'match') markPair(idx, 'right', other);
+  else if (result !== 'first') markPair(idx, 'wrong', other);
   if (result === 'first') {
     void speaker.say([cardSegment(card)]);
   } else if (result === 'match') {
@@ -121,11 +135,11 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="memory" :class="settings.ageGroup">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Lật Thẻ Nhớ</h2>
-      <span class="count">{{ view.matched.length }}/{{ game.pairs }}</span>
-    </header>
+    <GameHud title="Lật Thẻ Nhớ" :progress="{ value: view.matched.length, max: game.pairs }" @exit="$emit('exit')">
+      <template v-if="!finished" #hint>
+        <HintButton data-testid="memory-hint" :disabled="view.peek.length > 0" @use="hint" />
+      </template>
+    </GameHud>
 
     <ResultPanel
       v-if="finished"
@@ -136,20 +150,20 @@ onBeforeUnmount(() => {
     />
 
     <template v-else>
-      <div class="tools">
-        <HintButton data-testid="memory-hint" :disabled="view.peek.length > 0" @use="hint" />
-      </div>
       <div class="grid" :style="{ gridTemplateColumns: `repeat(${columns}, 1fr)` }" aria-label="Các thẻ">
         <button
           v-for="(card, idx) in game.cards"
           :key="idx"
           type="button"
           class="card"
-          :class="{
-            up: isShown(idx),
-            done: view.matched.includes(card.item.id),
-            peek: view.peek.includes(idx),
-          }"
+          :class="[
+            {
+              up: isShown(idx),
+              done: view.matched.includes(card.item.id),
+              peek: view.peek.includes(idx),
+            },
+            fb.classOf(String(idx)),
+          ]"
           :aria-label="label(card, idx)"
           :disabled="view.matched.includes(card.item.id)"
           :data-testid="`memory-card-${idx}`"
@@ -168,6 +182,7 @@ onBeforeUnmount(() => {
               </template>
             </span>
           </span>
+          <FeedbackMark :kind="fb.of(String(idx))" />
         </button>
       </div>
     </template>
@@ -182,28 +197,13 @@ onBeforeUnmount(() => {
   max-width: 640px;
   margin: 0 auto;
 }
-.tools {
-  display: flex;
-  justify-content: flex-end;
-}
-.hint {
-  min-height: 48px;
-  padding: 0 16px;
-  border-radius: 24px;
-  border: 2px solid var(--sea-200);
-  background: var(--sun-soft);
-  font: inherit;
-  cursor: pointer;
-}
-.hint:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
 .grid {
   display: grid;
   gap: 10px;
 }
 .card {
+  position: relative;
+  border-radius: 14px;
   aspect-ratio: 3 / 4;
   min-height: 72px;
   padding: 0;
@@ -234,8 +234,8 @@ onBeforeUnmount(() => {
   gap: 4px;
   padding: 6px;
   border-radius: 14px;
-  border: 2px solid var(--sea-200);
-  box-shadow: 0 4px 0 var(--sea-200);
+  border: 2px solid var(--edge);
+  box-shadow: 0 4px 0 var(--edge);
   backface-visibility: hidden;
   overflow-wrap: anywhere;
   text-align: center;
@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
 }
 .card.done .front-side {
   background: var(--leaf-soft);
-  border-color: var(--leaf);
+  border-color: var(--success);
   box-shadow: none;
 }
 .term {

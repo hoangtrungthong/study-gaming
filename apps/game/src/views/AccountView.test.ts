@@ -149,6 +149,8 @@ describe('AccountView — đăng nhập', () => {
       expect.any(Function),
     );
     expect($(w, 'account-privacy').attributes('href')).toBe('/privacy.html');
+    // Lời giới thiệu chỉ hiện một lần (ở lời Tomo), không lặp trong thẻ
+    expect(w.text().split(phrases.accountIntro)).toHaveLength(2);
     await $(w, 'account-back').trigger('click');
     expect(w.emitted('done')).toHaveLength(1);
     w.unmount();
@@ -160,6 +162,8 @@ describe('AccountView — đăng nhập', () => {
     const w = await mountView();
     expect(message(w)).toBe(phrases.accountNeedsNetwork);
     expect($(w, 'account-offline').exists()).toBe(true);
+    // Tomo đang nói chuyện khác thì thẻ vẫn giải thích vì sao đăng nhập
+    expect($(w, 'account-choose').text()).toContain(phrases.accountIntro);
     expect($(w, 'account-email').attributes('disabled')).toBeDefined();
     window.dispatchEvent(new Event('online'));
     await flushPromises();

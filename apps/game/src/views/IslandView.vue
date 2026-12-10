@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
   min-width: 48px;
   font: inherit;
   font-weight: 700;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   border-radius: 999px;
   background: var(--paper);
   padding: 0 16px;
@@ -388,7 +388,7 @@ onBeforeUnmount(() => {
   gap: 14px;
 }
 .game {
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   border-radius: 24px;
   background: var(--paper);
   padding: 18px;
@@ -398,7 +398,7 @@ onBeforeUnmount(() => {
   text-align: left;
   font: inherit;
   cursor: pointer;
-  box-shadow: 0 6px 0 var(--sea-200);
+  box-shadow: 0 6px 0 var(--edge);
 }
 .game.locked {
   border-style: dashed;
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  border: 3px solid var(--sea-200);
+  border: 3px solid var(--edge);
   background: var(--paper);
   font: inherit;
   cursor: pointer;
@@ -479,7 +479,7 @@ onBeforeUnmount(() => {
   place-items: center;
   align-content: center;
   gap: 0;
-  box-shadow: 0 5px 0 var(--sea-200);
+  box-shadow: 0 5px 0 var(--edge);
 }
 .level:active {
   transform: translateY(2px);
@@ -493,8 +493,8 @@ onBeforeUnmount(() => {
   font-size: 1.1rem;
 }
 .level-done {
-  border-color: var(--leaf);
-  box-shadow: 0 5px 0 var(--leaf);
+  border-color: var(--success);
+  box-shadow: 0 5px 0 var(--success);
 }
 .level-locked {
   border-style: dashed;
@@ -506,22 +506,24 @@ onBeforeUnmount(() => {
   filter: saturate(0.55);
 }
 .level.next {
-  border-color: var(--sun);
+  border-color: var(--star-edge);
   background: var(--sun-soft);
   box-shadow:
-    0 5px 0 var(--sun),
+    0 5px 0 var(--star-edge),
     0 0 0 6px rgba(246, 196, 83, 0.35);
 }
 .stars {
   position: absolute;
   bottom: -12px;
   font-size: 0.95rem;
-  color: #c9d1d5;
+  color: var(--star-off);
   letter-spacing: 1px;
 }
+/* Sao đạt: vàng viền nâu đậm, sao chưa đạt xám xanh; cả hai ≥ 3:1 trên nền bản đồ (audit F-05). */
 .stars .on {
-  color: var(--sun);
-  text-shadow: 0 1px 0 #b58a1c;
+  color: var(--star-on);
+  -webkit-text-stroke: 1px var(--star-edge);
+  paint-order: stroke fill;
 }
 .next-tag {
   position: absolute;

@@ -63,11 +63,11 @@ defineExpose({ opening });
       @click="explain"
     >
       <span class="flame" aria-hidden="true">🔥</span>
-      <span class="now" data-testid="streak-current">{{ streak.current }}</span>
-      <span class="unit">ngày</span>
-      <span class="best" data-testid="streak-best">Kỷ lục {{ streak.best }}</span>
+      <span class="now" data-testid="streak-current">{{ streak.current }}</span><span class="unit"> ngày</span>
+      <!-- Chip gọn cạnh hình đại diện (audit việc 9): kỷ lục chỉ còn trong tên nút và lời Tomo giải thích khi chạm -->
+      <span class="sr-only" data-testid="streak-best">Kỷ lục {{ streak.best }}</span>
       <span class="tickets" data-testid="streak-tickets"
-        ><span aria-hidden="true">🎟️</span> {{ streak.tickets }} vé</span
+        ><span aria-hidden="true">🎟️</span> {{ streak.tickets }}<span class="unit"> vé</span></span
       >
     </button>
     <p v-if="notice" class="notice" role="status" data-testid="streak-notice">{{ notice }}</p>
@@ -75,37 +75,39 @@ defineExpose({ opening });
 </template>
 
 <style scoped>
+/* Chip nằm trong hàng công cụ của trang chủ; lời báo xuống dòng riêng bên dưới hàng đó. */
 .streak-box {
-  display: grid;
-  gap: 6px;
+  display: contents;
 }
 .streak {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  min-height: 52px;
-  padding: 10px 16px;
-  border-radius: 20px;
-  border: 2px solid var(--sun);
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--star-edge);
   background: var(--sun-soft);
   color: var(--ink);
   font: inherit;
+  white-space: nowrap;
   cursor: pointer;
-  text-align: left;
 }
 .flame {
-  font-size: 1.5rem;
+  font-size: 1.3rem;
 }
 .now {
-  font-size: 1.6rem;
+  font-size: 1.3rem;
   font-weight: 700;
 }
-.best,
 .tickets {
+  margin-left: 4px;
   color: var(--ink-soft);
+  font-size: 0.95rem;
 }
 .notice {
+  flex-basis: 100%;
+  order: 99;
   margin: 0;
   padding: 8px 12px;
   border-radius: 14px;

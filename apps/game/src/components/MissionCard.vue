@@ -49,6 +49,8 @@ const tasks = computed(() => mission.value?.tasks ?? []);
 const isDone = (task: MissionTask) => mission.value!.done.includes(task.id);
 const next = computed(() => tasks.value.find((t) => !isDone(t)) ?? null);
 const left = computed(() => tasks.value.filter((t) => !isDone(t)).length);
+/** Thẻ gọn trên trang chủ (audit việc 9): chỉ hiện "đã xong / tổng", bấm tiêu đề mới mở danh sách việc. */
+const open = ref(false);
 const allDone = computed(() => tasks.value.length > 0 && next.value === null);
 
 interface TaskView {
@@ -165,12 +167,34 @@ defineExpose({ opening });
 <template>
   <section v-if="mission" class="mission" :class="{ celebrate }" data-testid="mission" aria-labelledby="mission-title">
     <header class="head">
-      <h2 id="mission-title">Nhiệm vụ hôm nay</h2>
+      <h2 id="mission-title">
+        <button
+          type="button"
+          class="toggle"
+          :aria-expanded="open"
+          aria-controls="mission-tasks"
+          data-testid="mission-toggle"
+          @click="open = !open"
+        >
+          <span aria-hidden="true">📋</span> Nhiệm vụ hôm nay
+          <span
+            class="progress"
+            data-testid="mission-progress"
+            :aria-label="`đã xong ${tasks.length - left} trên ${tasks.length}`"
+            >{{ tasks.length - left }}/{{ tasks.length }}</span
+          >
+          <span class="chevron" aria-hidden="true">{{ open ? '▴' : '▾' }}</span>
+        </button>
+      </h2>
       <button type="button" class="listen" aria-label="Nghe nhiệm vụ" data-testid="mission-read" @click="read">
         🔊
       </button>
+      <p v-if="allDone" class="finished" data-testid="mission-finished">🎉 Đã xong hôm nay</p>
+      <button v-else type="button" class="play" data-testid="mission-play" @click="play">
+        {{ phrases.buttonPlay }}
+      </button>
     </header>
-    <ul class="tasks">
+    <ul v-show="open" id="mission-tasks" class="tasks">
       <li
         v-for="task in tasks"
         :key="task.id"
@@ -184,35 +208,62 @@ defineExpose({ opening });
         <span class="sr-only">{{ isDone(task) ? 'Đã xong' : 'Chưa xong' }}</span>
       </li>
     </ul>
-    <p v-if="allDone" class="finished" data-testid="mission-finished">🎉 Đã xong hôm nay</p>
-    <button v-else type="button" class="play" data-testid="mission-play" @click="play">{{ phrases.buttonPlay }}</button>
   </section>
 </template>
 
 <style scoped>
 .mission {
   background: var(--paper);
-  border: 2px solid var(--sea-200);
-  border-radius: 24px;
-  padding: 16px 18px;
+  border: 2px solid var(--edge);
+  border-radius: 20px;
+  padding: 10px 12px;
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 h2 {
   margin: 0;
-  font-size: 1.25rem;
+  flex: 1;
+  min-width: 0;
+  font-size: 1.05rem;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.progress {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--leaf-soft);
+  color: var(--success);
+  white-space: nowrap;
+}
+.chevron {
+  margin-left: auto;
 }
 .listen {
+  flex: none;
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--sea-50);
   font-size: 1.3rem;
   cursor: pointer;
@@ -239,9 +290,9 @@ h2 {
   color: var(--ink-soft);
 }
 .play {
-  justify-self: start;
+  flex: none;
   min-height: 48px;
-  padding: 0 28px;
+  padding: 0 22px;
   border-radius: 24px;
   border: none;
   background: var(--sea);
@@ -253,7 +304,7 @@ h2 {
 .finished {
   margin: 0;
   font-weight: 700;
-  color: var(--leaf);
+  color: var(--success);
 }
 .celebrate {
   animation: pop 0.6s ease;
@@ -268,6 +319,15 @@ h2 {
   .celebrate {
     animation: none;
     border-color: var(--sun);
+  }
+}
+/* Điện thoại: tiêu đề một dòng riêng, nút nghe + "Chơi" (kéo dài) xuống dòng dưới, không gãy chữ thành ba dòng */
+@media (max-width: 480px) {
+  h2 {
+    flex-basis: 100%;
+  }
+  .play {
+    flex: 1;
   }
 }
 </style>

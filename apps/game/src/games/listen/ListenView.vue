@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { levelItems, phrases, termSegment, viSegment, type Deck, type LearnItem, type Level } from '@study/content';
+import FeedbackMark from '../../components/FeedbackMark.vue';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import KnowledgeCard from '../../components/KnowledgeCard.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
 import { LISTEN_CONFIG } from '../ageConfig';
+import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
 import { ListenGame } from './ListenGame';
@@ -20,6 +23,7 @@ const game = shallowRef(newGame());
 const view = reactive({ index: 0, disabled: [] as string[], solved: false });
 const finished = ref(false);
 const usedHint = ref(false);
+const fb = useFeedback();
 const stars = computed(() => starsByMistakes(game.value.mistakes, game.value.rounds.length, usedHint.value));
 const answer = computed(() => game.value.rounds[view.index]!.answer);
 
@@ -51,6 +55,7 @@ function replay() {
 function choose(item: LearnItem) {
   const result = game.value.choose(item.id);
   sync();
+  if (result === 'correct' || result === 'wrong') fb.show(item.id, result === 'correct' ? 'right' : 'wrong');
   // Đúng: thẻ kiến thức tự đọc; tắt tự đọc thì vẫn khen một câu.
   if (result === 'correct' && !settings.autoRead) void speaker.say([viSegment(phrases.correct)]);
   else if (result === 'wrong') void speaker.say([viSegment(phrases.wrong), prompt()]);
@@ -65,6 +70,7 @@ function hint() {
 
 async function next() {
   if (game.value.done) return finish();
+  fb.clear();
   game.value.next();
   sync();
   // Chờ thẻ cũ gỡ xong (nó gọi speaker.stop() khi gỡ) rồi mới đọc đề mới.
@@ -89,6 +95,7 @@ async function finish() {
 
 async function restart() {
   game.value = newGame();
+  fb.clear();
   usedHint.value = false;
   finished.value = false;
   sync();
@@ -102,11 +109,17 @@ onBeforeUnmount(() => speaker.stop());
 
 <template>
   <div class="listen" :class="`age-${settings.ageGroup}`">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Nghe Chọn</h2>
-      <span class="count">{{ view.index + 1 }}/{{ game.rounds.length }}</span>
-    </header>
+    <GameHud
+      title="Nghe Chọn"
+      :progress="{ value: view.index + 1, fill: view.index, max: game.rounds.length }"
+      :replay="finished ? undefined : 'listen-replay'"
+      @exit="$emit('exit')"
+      @replay="replay"
+    >
+      <template v-if="!finished" #hint>
+        <HintButton data-testid="listen-hint" :disabled="view.solved || !game.canEliminate" @use="hint" />
+      </template>
+    </GameHud>
 
     <ResultPanel
       v-if="finished"
@@ -117,18 +130,16 @@ onBeforeUnmount(() => speaker.stop());
     />
 
     <template v-else>
-      <div class="tools">
-        <button class="replay" type="button" data-testid="listen-replay" @click="replay">🔁 Nghe lại</button>
-        <HintButton data-testid="listen-hint" :disabled="view.solved || !game.canEliminate" @use="hint" />
-      </div>
-
       <div class="options" :class="`mode-${config.mode}`" aria-label="Lựa chọn">
         <button
           v-for="(item, i) in game.rounds[view.index]!.options"
           :key="`${view.index}-${item.id}`"
           type="button"
           class="option"
-          :class="{ out: view.disabled.includes(item.id), right: view.solved && item.id === answer.id }"
+          :class="[
+            { out: view.disabled.includes(item.id), right: view.solved && item.id === answer.id },
+            fb.classOf(item.id),
+          ]"
           :disabled="view.solved || view.disabled.includes(item.id)"
           :aria-label="showText ? undefined : `Hình ${i + 1}: ${item.meaningVi}`"
           :data-testid="`listen-option-${item.id}`"
@@ -136,6 +147,8 @@ onBeforeUnmount(() => speaker.stop());
         >
           <span v-if="showEmoji" class="emoji" aria-hidden="true">{{ item.emoji }}</span>
           <span v-if="showText" class="text">{{ item.meaningVi }}</span>
+          <!-- Đáp án đúng giữ ✓ tới khi sang đề sau -->
+          <FeedbackMark :kind="fb.of(item.id) ?? (view.solved && item.id === answer.id ? 'right' : null)" />
         </button>
       </div>
 
@@ -155,42 +168,19 @@ onBeforeUnmount(() => speaker.stop());
   max-width: 880px;
   margin: 0 auto;
 }
-.tools {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.replay,
-.hint,
-.next {
-  min-height: 56px;
-  border-radius: 28px;
-  border: 2px solid var(--sea-200);
-  background: var(--paper);
-  font: inherit;
-  font-size: 1.2rem;
-  padding: 8px 20px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--sea-200);
-}
-.replay {
-  font-size: 1.5rem;
-  min-height: 72px;
-  padding: 8px 28px;
-  border-color: var(--sea);
-  background: var(--sea-50);
-}
-.hint:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .next {
   justify-self: center;
+  min-height: 56px;
+  border-radius: 28px;
+  border: 2px solid var(--sea);
   background: var(--sea);
   color: white;
-  border-color: var(--sea);
+  font: inherit;
+  font-size: 1.2rem;
   font-weight: 700;
+  padding: 8px 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink);
 }
 .options {
   display: grid;
@@ -201,9 +191,10 @@ onBeforeUnmount(() => speaker.stop());
   grid-template-columns: repeat(3, 1fr);
 }
 .option {
+  position: relative;
   min-height: 88px;
   border-radius: 18px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   font: inherit;
   font-size: 1.2rem;
@@ -214,7 +205,7 @@ onBeforeUnmount(() => speaker.stop());
   gap: 6px;
   padding: 10px;
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--sea-200);
+  box-shadow: 0 4px 0 var(--edge);
   transition:
     transform 0.12s ease,
     opacity 0.2s ease;
@@ -229,9 +220,13 @@ onBeforeUnmount(() => speaker.stop());
   opacity: 0.3;
   box-shadow: none;
 }
+/* Vừa chọn sai: rõ màu một lúc (FeedbackMark) rồi mới mờ đi như lựa chọn bị loại. */
+.option.out.fb-shake {
+  opacity: 1;
+}
 .option.right {
   background: var(--leaf-soft);
-  border-color: var(--leaf);
+  border-color: var(--success);
 }
 .emoji {
   font-size: 2.6rem;

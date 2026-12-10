@@ -75,6 +75,14 @@ describe('ListenView', () => {
     const wrongBtn = w.get(`[data-testid="listen-option-${wrongId}"]`);
     expect(wrongBtn.classes()).toContain('out');
     expect(wrongBtn.attributes('disabled')).toBeDefined();
+    // Phản hồi sai: lắc, viền đỏ + ✗ (không chữ báo lỗi)
+    expect(wrongBtn.classes()).toContain('fb-shake');
+    expect(wrongBtn.get('[data-feedback="wrong"]').text()).toBe('✗');
+    // Thanh tiến độ của HUD chung
+    expect(w.get('[data-testid="game-progress"]').attributes()).toMatchObject({
+      'aria-valuenow': '1',
+      'aria-valuemax': '8',
+    });
     expect(lastSaid()).toEqual([
       { lang: 'vi', text: phrases.wrong },
       { lang: 'en', text: item.term },
@@ -86,7 +94,10 @@ describe('ListenView', () => {
     expect(w.find('[data-testid="listen-next"]').exists()).toBe(false);
     await w.get(`[data-testid="listen-option-${answer}"]`).trigger('click');
     expect(w.get('[data-testid="knowledge-card"]').text()).toContain(item.meaningVi);
-    expect(w.get(`[data-testid="listen-option-${answer}"]`).classes()).toContain('right');
+    expect(w.get(`[data-testid="listen-option-${answer}"]`).classes()).toEqual(
+      expect.arrayContaining(['right', 'fb-bounce']),
+    );
+    expect(w.get(`[data-testid="listen-option-${answer}"] [data-feedback="right"]`).text()).toBe('✓');
     // Thẻ kiến thức tự đọc.
     expect(lastSaid()[0]).toEqual({ lang: 'en', text: item.term });
     expect(w.get('[data-testid="listen-hint"]').attributes('disabled')).toBeDefined();
