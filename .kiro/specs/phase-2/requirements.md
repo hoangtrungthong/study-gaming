@@ -1,7 +1,7 @@
 # Tài liệu yêu cầu — Giai đoạn 2 "Mở rộng" (phase-2)
 
-> Viết ngày 2026-12-10. Chưa code. Mọi câu P2-Q1…P2-Q40 **chờ chủ sản phẩm chốt**; phương án ghi "đề xuất" chỉ là đề xuất,
-> chưa phải quyết định.
+> Viết ngày 2026-12-10. Chưa code. Chủ sản phẩm chốt 2026-12-10: **mọi câu P2-Q1…P2-Q40 theo phương án đề xuất** (bảng
+> "Đã chốt" dưới; P2-Q9 là (b), còn lại (a)).
 
 ## Giới thiệu
 
@@ -132,9 +132,9 @@ Mỗi nhóm sẽ có `design.md` / `tasks.md` riêng (hoặc spec con) khi các 
 10. **Ôn tập**: đơn vị là từ (SR-Q6); số liệu cho phụ huynh là hàm `srsSummary` (SR-Q11).
 11. **Không thêm thư viện khi chưa hỏi** (`AGENTS.md` mục 6). Mọi thư viện mới nêu dưới là câu hỏi.
 
-## Chờ chốt — tóm tắt
+## Đã chốt — tóm tắt (2026-12-10, theo đề xuất)
 
-| Mã | Câu hỏi | Đề xuất |
+| Mã | Câu hỏi | Chốt |
 |---|---|---|
 | P2-Q1 | Luyện gõ đặt ở đâu | (a) góc "Luyện Gõ" riêng mở từ trang chủ |
 | P2-Q2 | Nhận phím thế nào | (a) QWERTY trên màn luôn hiện + nhận phím thật theo vị trí phím |
@@ -191,7 +191,7 @@ Không hỏi lại ở đây; chỉ ghi nhóm nào bị chặn.
 
 Q-31 (duyệt báo cáo đối chiếu nội dung MVP) không chặn trực tiếp, nhưng nên xong trước khi duyệt lô vùng của P2-C.
 
-## Nhóm việc và thứ tự làm (đề xuất, chờ P2-Q40)
+## Nhóm việc và thứ tự làm (P2-Q40 (a))
 
 | Nhóm | Phụ thuộc | Song song với spec `alphabet`? |
 |---|---|---|
@@ -202,7 +202,7 @@ Q-31 (duyệt báo cáo đối chiếu nội dung MVP) không chặn trực ti�
 | P2-D Nhà của Tomo | P2-Q24…P2-Q28; hình hoạ sĩ (UI-2); màn trùm (P2-Q25) | Sau `alphabet`: cùng tăng `schema` của gói, phải nối tiếp `schema: 3` của Hạt |
 | P2-F iOS | P2-Q34…P2-Q39; tài khoản Apple; Q-5 | **Song song** (nền tảng). Nên sau khi bản Android lên Google Play để không chia sức thử máy thật |
 
-## Các phương án (chờ chốt)
+## Các phương án (đã chốt theo đề xuất 2026-12-10)
 
 ### P2-A — Luyện gõ bàn phím
 
