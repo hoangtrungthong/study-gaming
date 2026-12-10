@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
-import { phrases, speechLangs, voiceSamples, type AgeGroup, type SpeechLang } from '@study/content';
+import { alphabetStates, phrases, speechLangs, voiceSamples, type AgeGroup, type SpeechLang } from '@study/content';
 import { manifest, speaker } from '../audio';
 import { ENGLISH_ACCENTS, type EnglishAccent } from '../audio/accent';
 import { DEFAULT_RATE, settings } from '../settings';
@@ -8,7 +8,7 @@ import { ageOptions as ages } from '../components/ageOptions';
 import { avatarOf } from '../components/avatars';
 import ParentGate from '../components/ParentGate.vue';
 import { ageAnswers } from '../progress/ageAnswer';
-import { deleteProfile, progress } from '../progress/store';
+import { activeDoc, deleteProfile, progress } from '../progress/store';
 import { account } from '../account/session';
 import { entitlement } from '../billing/entitlement';
 
@@ -24,6 +24,13 @@ const syncLine = computed(() => {
 const emit = defineEmits<{ back: []; editProfile: []; intro: []; deleted: []; credits: []; account: []; buy: [] }>();
 
 const profile = computed(() => progress.profiles.find((p) => p.id === progress.activeProfileId) ?? null);
+/** Hạt xong hết màn chữ cái: gợi ý phụ huynh chuyển sang Mầm (AB-Q6 (a), không tự chuyển). */
+const alphabetDone = computed(() => {
+  const doc = activeDoc.value;
+  if (settings.ageGroup !== 'hat' || !doc) return false;
+  const states = alphabetStates(doc);
+  return states.length > 0 && states.every((s) => s.state === 'done');
+});
 // Xoá hồ sơ (CC-19): cổng phụ huynh, rồi hỏi xác nhận hai lần.
 const deleteStep = ref<0 | 'gate' | 1 | 2>(0);
 const deleteButton = ref<HTMLButtonElement | null>(null);
@@ -168,6 +175,7 @@ function preview(lang: SpeechLang) {
           <small>{{ a.hint }}</small>
         </button>
       </div>
+      <p v-if="alphabetDone" class="hint" data-testid="settings-abc-done">🎉 {{ phrases.abcParentDone }}</p>
     </fieldset>
 
     <fieldset>
@@ -264,6 +272,12 @@ fieldset {
 legend {
   font-weight: 700;
   padding: 0 6px;
+}
+.hint {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--leaf-soft);
 }
 .ages {
   display: grid;

@@ -344,7 +344,10 @@ Ghép kiểu chạm (không kéo) vì trẻ 3–4 tuổi kéo khó; trò chỉ d
   từ chối vì tuổi).
 - `firstScreen` (`App.vue:195-201`): hồ sơ Hạt → `'abc'` thay `'home'` (cảnh mở đầu giữ như hiện nay: `introSeen ===
   false` thì `'intro'` trước). Mọi chỗ "về trang chủ" / "về đảo" (`exitGame`, kết thúc lượt, đổi hồ sơ, Back) đi qua một
-  hàm `homeScreen()` trả `'abc'` cho Hạt.
+  hàm `homeScreen()` trả `'abc'` cho Hạt. Bản làm (việc 5): một watcher `[screen, hatCorner]` (`flush: 'sync'`) trong
+  `App.vue` đổi `'home'` / `'island'` thành `'abc'` cho Hạt và `'abc'` thành `'home'` cho nhóm khác, nên lệnh gán `screen`
+  thêm sau này cũng đi qua. `hatCorner` chỉ bật khi file chữ cái đã hiện (`alphabetHost`), trước đó Hạt dùng trang chủ thường.
+  Cài đặt của Hạt và màn Tài khoản mở từ dải báo đồng bộ (hồ sơ trẻ nhỏ đã đăng nhập) qua cổng phụ huynh (`parentGateNext`).
 - `views/AlphabetHomeView.vue` theo AB-Q1 (a): Tomo, nút "Chơi" lớn → `playLevel(nextAlphabetLevel(doc))`, dải
   26 chữ (chữ của màn đã xong sáng; chạm đọc `letterSegments`), nút đổi hồ sơ, nút Cài đặt. Mọi nút `isLittle` → đọc tên
   trước khi chuyển (`readLabel`, như `HomeView.vue:53-63`).

@@ -39,8 +39,9 @@ describe('backAction (CC-11)', () => {
     expect(backAction(state('settings'))).toEqual({ action: 'go', to: 'home' });
   });
 
-  it('trang chủ thoát app, không hỏi', () => {
+  it('trang chủ (và góc chữ cái của Hạt) thoát app, không hỏi', () => {
     expect(backAction(state('home'))).toEqual({ action: 'exit-app' });
+    expect(backAction(state('abc'))).toEqual({ action: 'exit-app' });
   });
 
   it('màn hồ sơ / cảnh mở đầu: có nút quay lại thì làm như nút đó, không có thì thoát app', () => {

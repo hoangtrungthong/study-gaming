@@ -68,13 +68,14 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
     trước vì ba trò cần (test thứ tự đoạn ở `alphabet.test.ts`); gom vào danh sách âm thanh vẫn ở việc 6.2. E2E ba trò ở
     việc 7 (chưa có lối vào trước góc chữ cái việc 5)
 - [ ] 5. Điều hướng của Hạt (sau việc 2, 4)
-  - [ ] 5.1 `AppScreen` + `'abc'`, `AD_SCREEN.abc`, `homeScreen()`, `firstScreen` cho Hạt, Back Android. Test `App.test`
-        / `backButton.test`
-  - [ ] 5.2 `views/AlphabetHomeView.vue` theo AB-Q1: nút "Chơi" → `nextAlphabetLevel`, dải 26 chữ, đọc tên nút
+  - [x] 5.1 `AppScreen` + `'abc'`, `AD_SCREEN.abc`, `homeScreen()`, `firstScreen` cho Hạt, Back Android. Test `App.test`
+        / `backButton.test`. Thay `homeScreen()` bằng một watcher `[screen, hatCorner]` trong `App.vue` (mọi lệnh gán
+        `screen` đều đi qua); góc chữ cái chỉ bật khi màn chữ cái đã hiện (file duyệt hoặc bản xem trước)
+  - [x] 5.2 `views/AlphabetHomeView.vue` theo AB-Q1: nút "Chơi" → `nextAlphabetLevel`, dải 26 chữ, đọc tên nút
         (`readLabel`), hết màn theo AB-Q6. Test `AlphabetHomeView.test.ts`
-  - [ ] 5.3 Hạt không vào Home / Island / Chơi tự do / ôn / nhiệm vụ / chuỗi (AB-Q5); mã màn khác với hồ sơ Hạt về
+  - [x] 5.3 Hạt không vào Home / Island / Chơi tự do / ôn / nhiệm vụ / chuỗi (AB-Q5); mã màn khác với hồ sơ Hạt về
         `'abc'`; bảng kết quả "Màn tiếp" / "Về" cho Hạt, không `RewardOffer`. Test
-  - [ ] 5.4 Cài đặt của Hạt theo AB-Q13 (cổng cả màn hoặc lớp bé UI-8). Test
+  - [x] 5.4 Cài đặt của Hạt theo AB-Q13 (cổng cả màn hoặc lớp bé UI-8). Test
   - [ ] 5.5 Bản đồ của nhóm khác theo AB-Q9 (a) (nhóm "ABC" đầu `en-r1` cho Mầm, `islandNext`, tổng sao
         `HomeView.vue:30-39`). Test `IslandView.test`, `HomeView.test`
 - [ ] 6. Giọng đọc (sau việc 3.4, 5)
