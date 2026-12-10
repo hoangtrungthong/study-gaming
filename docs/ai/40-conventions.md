@@ -88,6 +88,9 @@
 - Prettier (`.prettierrc.json`): nháy đơn, 120 cột, dấu phẩy cuối. `pnpm format`.
 - ESLint flat config (`eslint.config.js`): `eslint-plugin-vue` essential + `@vue/eslint-config-typescript` recommended.
 - Thư mục cấu hình AI (`.agents`, `.claude`, `.cursor`, `.kiro`, `.github/agents|skills|hooks`, `.codex`) không lint, không format.
+- GitHub Actions trong `.github/workflows/*.yml` ghim theo SHA commit kèm phiên bản ở chú thích
+  (`uses: actions/checkout@<sha> # v4.4.0`), không dùng tag trôi như `@v4`. Nâng phiên bản: lấy SHA của tag mới
+  (`gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`), sửa cả SHA lẫn chú thích.
 
 ## 8. Git
 
