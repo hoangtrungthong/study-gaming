@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue';
 import {
+  alphabet,
+  alphabetHost,
   dayKey,
   findLevel,
+  isAlphabetGame,
+  isLittle,
+  nextAlphabetLevel,
   findPlayableLevel,
   isDraftRegion,
   playableDeck,
@@ -23,6 +28,7 @@ import { adActivity } from './ads/activity';
 import { adService } from './ads/adService';
 import type { AdScreen } from './ads/types';
 import { reloadToUpdate, updateReady } from './pwa';
+import AlphabetHomeView from './views/AlphabetHomeView.vue';
 import HomeView from './views/HomeView.vue';
 import IslandView from './views/IslandView.vue';
 import SettingsView from './views/SettingsView.vue';
@@ -50,6 +56,7 @@ import BuyAdFree from './billing/BuyAdFree.vue';
 import { initEntitlement, stopEntitlement } from './billing/entitlement';
 import { buyGatePassed, buyRequest, openAdFreeOffer } from './billing/offer';
 import { DraftBadge } from './preview/draftPreview';
+import { settings } from './settings';
 
 // Màn "Bỏ quảng cáo" mở từ Cài đặt hoặc từ liên kết cạnh quảng cáo (`openAdFreeOffer`, mvp-purchases CC-16); xong thì quay lại
 let buyFrom: Screen = 'settings';
@@ -107,7 +114,53 @@ const NEXT_PART_MAX_MS = 4000;
 /** Hồ sơ + ngày Tomo đã khen ôn hết thẻ đến hạn trong lần mở app này (một lần, Yêu cầu 5.3). */
 const reviewPraised = new Set<string>();
 
+/**
+ * Hồ sơ Hạt có góc chữ cái làm trang chủ (spec alphabet, design §8.1) khi màn chữ cái đã hiện (file đã duyệt, hoặc bản xem
+ * trước). Trước đó Hạt dùng trang chủ thường như hiện nay.
+ */
+const hatCorner = computed(() => settings.ageGroup === 'hat' && alphabetHost(alphabet) !== undefined);
 const screen = ref<Screen>(firstScreen());
+/**
+ * Việc chờ sau cổng phụ huynh của màn ngoài trò: Cài đặt của hồ sơ Hạt (AB-Q13 (a): chưa có Cài đặt hai lớp UI-8), màn Tài
+ * khoản mở từ dải báo đồng bộ với hồ sơ trẻ nhỏ (màn đó không tự có cổng khi đã đăng nhập). `null` khi cổng đóng.
+ */
+const parentGateNext = shallowRef<(() => void) | null>(null);
+const settingsGate = computed(() => parentGateNext.value !== null);
+
+// Thay cho hàm `homeScreen()` của design §8.1: một watcher chặn ở một chỗ, nên mọi lệnh gán `screen` sau này cũng đi qua.
+// Hạt không thấy trang chủ thường, bản đồ đảo (Chơi tự do, ôn), nhiệm vụ, chuỗi ngày (design §8.2): mọi đường về trang chủ /
+// đảo (rời trò, Back, đổi hồ sơ, đổi nhóm tuổi) với hồ sơ Hạt vào góc chữ cái; hồ sơ khác không ở góc chữ cái.
+watch(
+  [screen, hatCorner],
+  ([s, hat]) => {
+    if (hat && (s === 'home' || s === 'island')) screen.value = 'abc';
+    else if (!hat && s === 'abc') screen.value = 'home';
+  },
+  { immediate: true, flush: 'sync' },
+);
+// Màn đổi theo đường khác (yêu cầu mở Tài khoản, hồ sơ bị xoá qua đồng bộ) thì bỏ cổng đang mở, không để qua cổng lại nhảy màn.
+watch(screen, () => (parentGateNext.value = null), { flush: 'sync' });
+
+function openSettings() {
+  if (settings.ageGroup === 'hat') parentGateNext.value = () => (screen.value = 'settings');
+  else screen.value = 'settings';
+}
+
+/**
+ * Nút "Mở Tài khoản" của dải báo đồng bộ: hồ sơ trẻ nhỏ đã đăng nhập qua cổng phụ huynh trước (chưa đăng nhập thì màn Tài
+ * khoản tự mở bằng cổng, không chặn hai lần).
+ */
+function openAccountFromNotice() {
+  const open = () => openAccount({ reason: 'settings' });
+  if (isLittle(settings.ageGroup) && account.status === 'signedIn') parentGateNext.value = open;
+  else open();
+}
+
+function onParentGatePass() {
+  const next = parentGateNext.value;
+  parentGateNext.value = null;
+  next?.();
+}
 const subject = ref<Subject>(progress.lastSubject ?? 'en');
 const deck = computed(() => playableDeck(subject.value));
 
@@ -160,9 +213,17 @@ const countsForAds = computed(() => !reviewMidPart.value);
 provide(resultCountsForAdsKey, countsForAds);
 
 /** Màn sau trên bản đồ khi lượt vừa xong là màn thật và màn sau đã mở (Yêu cầu 5.2). */
-const nextLevel = computed(() =>
-  mode.value === 'level' && lastResult.value ? levelAfter(islandStates(subject.value), level.value.id) : null,
-);
+const nextLevel = computed(() => {
+  if (mode.value !== 'level' || !lastResult.value) return null;
+  // Màn chữ cái: màn chữ cái tiếp theo chưa xong (design §8.1)
+  // Màn chữ cái: màn chữ cái chưa xong kế tiếp. Hết màn chữ cái thì góc chữ cái của Hạt dừng ở đó, nhóm khác đi tiếp theo
+  // bản đồ.
+  if (isAlphabetGame(level.value.game)) {
+    const next = activeDoc.value ? nextAlphabetLevel(activeDoc.value) : null;
+    if (next !== null || hatCorner.value) return next;
+  }
+  return levelAfter(islandStates(subject.value), level.value.id);
+});
 // Bé thấy sao trước rồi mới đi tiếp (CK-6): bảng kết quả hiện nút "Tiếp: Viết Lại Từ" hoặc "Màn tiếp".
 const nextStep = computed<NextStep | null>(() => {
   if (mainResult.value && !writing.value) return { label: 'Tiếp: Viết Lại Từ', go: () => (writing.value = true) };
@@ -284,6 +345,8 @@ function playLevel(levelId: string) {
   const found = findPlayableLevel(levelId);
   // Trò chưa có màn chơi (trò chữ cái trước alphabet việc 4) thì không mở, kể cả ở bản xem trước
   if (!found || !games.some((g) => g.kind === found.level.game)) return;
+  // Hạt chỉ chơi màn chữ cái (AB-2): mã màn khác (lối tắt, nhiệm vụ cũ) thì ở lại góc chữ cái
+  if (hatCorner.value && !isAlphabetGame(found.level.game)) return;
   start(found.region.subject, found.level, 'level');
 }
 
@@ -400,6 +463,8 @@ defineExpose({ lastResult, nextStep, gameLevel, mode, countsForAds });
 /** Màn nền cho bộ luật quảng cáo (spec mvp-ads); bảng kết quả, lời mời thưởng, cổng phụ huynh chồng lớp riêng. */
 const AD_SCREEN: Record<Screen, AdScreen> = {
   home: 'home',
+  // Quảng cáo vẫn bị từ chối vì tuổi (Hạt)
+  abc: 'home',
   island: 'island-map',
   game: 'playing',
   settings: 'settings',
@@ -495,6 +560,10 @@ function onVisibility(visible: boolean) {
 
 /** Đóng hộp thoại đang mở, như nút huỷ / Esc của chính hộp thoại đó. */
 function closeDialog() {
+  if (settingsGate.value) {
+    parentGateNext.value = null;
+    return;
+  }
   const own = screenDialog();
   if (lock.value === null && !safariPrompt.value && own) {
     // Hộp thoại của màn tự đóng khi nhấn Esc (như ParentGate)
@@ -519,7 +588,7 @@ function onBack(): boolean {
     screen.value === 'buy';
   const next = backAction({
     screen: screen.value,
-    dialogOpen: lock.value !== null || safariPrompt.value || screenDialog() !== null,
+    dialogOpen: lock.value !== null || safariPrompt.value || settingsGate.value || screenDialog() !== null,
     inGame: inRound(),
     hasScreenBack,
   });
@@ -637,13 +706,13 @@ onBeforeUnmount(() => {
   </p>
   <p v-if="syncNotice && screen !== 'account'" class="save-notice" role="status" data-testid="sync-notice">
     <span aria-hidden="true">🤖</span> {{ syncNotice }}
-    <button type="button" class="primary" data-testid="sync-notice-open" @click="openAccount({ reason: 'settings' })">
+    <button type="button" class="primary" data-testid="sync-notice-open" @click="openAccountFromNotice">
       Mở Tài khoản
     </button>
   </p>
   <component :is="DraftBadge" v-if="DraftBadge && screen === 'game' && playingDraft" banner />
   <!-- Lớp nghỉ / cổng phụ huynh / hộp nhắc Safari đang mở: màn bên dưới vẫn gắn (giữ lượt chơi) nhưng không bấm, không focus được. -->
-  <div class="screens" :inert="lock !== null || safariPrompt || undefined">
+  <div class="screens" :inert="lock !== null || safariPrompt || settingsGate || undefined">
     <ProfileFormView
       v-if="screen === 'profileForm'"
       :key="formProfileId ?? 'new'"
@@ -663,10 +732,16 @@ onBeforeUnmount(() => {
     <HomeView
       v-else-if="screen === 'home'"
       @open="openIsland"
-      @settings="screen = 'settings'"
+      @settings="openSettings"
       @switch-profile="openPicker(true)"
       @play-level="playLevel"
       @play-review="playReview"
+    />
+    <AlphabetHomeView
+      v-else-if="screen === 'abc'"
+      @settings="openSettings"
+      @switch-profile="openPicker(true)"
+      @play-level="playLevel"
     />
     <IslandView
       v-else-if="screen === 'island'"
@@ -726,6 +801,7 @@ onBeforeUnmount(() => {
   <ParentGate v-else-if="lock === 'gate'" :ask="false" @pass="onGatePass" @cancel="onGateCancel" />
   <GameHoldDialog v-else-if="lock === 'quit' || lock === 'resume'" :kind="lock" @stay="closeLock" @quit="quitRound" />
   <SafariSavePrompt v-if="safariPrompt" @close="closeSafariPrompt" @account="safariToAccount" />
+  <ParentGate v-if="settingsGate" @pass="onParentGatePass" @cancel="parentGateNext = null" />
 </template>
 
 <style scoped>
