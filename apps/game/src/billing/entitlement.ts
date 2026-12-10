@@ -83,7 +83,8 @@ export async function loadEntitlement(): Promise<void> {
   } catch {
     return;
   }
-  const storage = safeLocalStorage();
+  // Bản xem trước bản nháp dùng kho riêng: không chuyển (rồi xoá) cờ cũ của kho thật sang kho xem trước.
+  const storage = __SHOW_DRAFTS__ ? null : safeLocalStorage();
   if (!readStoredEntitlement(storage).noAds) return;
   const legacy: StoredEntitlement = {
     ...EMPTY_ENTITLEMENT,

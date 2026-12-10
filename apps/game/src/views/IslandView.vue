@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   freePlayContent,
+  isDraftRegion,
   numberSegments,
   openLevelIds as openIdsOf,
   phrases,
@@ -25,6 +26,7 @@ import { readLabel } from '../components/readLabel';
 import ReviewButton, { type ReviewState } from '../components/ReviewButton.vue';
 import { gameInfo, gamesFor, type GameInfo } from '../games/registry';
 import { islandStates, reviewPlan } from '../progress/map';
+import { DraftBadge } from '../preview/draftPreview';
 import { settings } from '../settings';
 
 const props = defineProps<{
@@ -276,6 +278,7 @@ onBeforeUnmount(() => {
             <span v-else-if="region.state === 'done'" aria-hidden="true">🌈</span>
             {{ regionById.get(region.regionId)!.titleVi }}
             <span class="sr-only">, {{ stateText[region.state] }}</span>
+            <component :is="DraftBadge" v-if="DraftBadge && isDraftRegion(regionById.get(region.regionId)!)" />
           </h3>
           <span class="target" :lang="deck.termLang">{{ regionById.get(region.regionId)!.titleTarget }}</span>
           <button

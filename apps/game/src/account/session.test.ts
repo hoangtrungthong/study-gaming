@@ -365,6 +365,20 @@ describe('đồng bộ', () => {
     await savedSignIn();
   }
 
+  it('bản xem trước bản nháp: không gửi gì lên tài khoản (tiến độ chơi thử không lẫn vào tiến độ thật)', async () => {
+    await signedInQuiet();
+    const api = server({ 'POST /sync/progress': synced() });
+    (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = true;
+    try {
+      await syncNow();
+    } finally {
+      (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = false;
+    }
+    expect(api.calls).toEqual([]);
+    await syncNow();
+    expect(api.keys()).toEqual(['POST /sync/progress']);
+  });
+
   it('xong màn: gom thành một lần sau 30 giây', async () => {
     await signedInQuiet();
     vi.useFakeTimers();

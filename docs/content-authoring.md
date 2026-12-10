@@ -143,7 +143,8 @@ Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vù
 Vùng `draft` không hiện trên bản đồ, nhiệm vụ, Chơi tự do (`regionsOf`, `playableRegions`) và không mở được bằng mã màn
 (`findPlayableLevel` trong `playLevel`); thẻ chỉ có ở vùng `draft` bị bỏ khỏi bộ từ đưa vào màn trò (`playableDeck`) và câu
 Tatoeba của chúng chưa hiện ở màn Nguồn dữ liệu (`visibleCredits`). Mã màn của vùng `draft` không có trong `released-level-ids.json`; khi chủ sản phẩm
-duyệt vùng thì đổi `status` sang `reviewed` và nối mã màn vào cuối file đó (`released.test.ts` kiểm cả hai chiều).
+duyệt vùng thì đổi `status` sang `reviewed` và nối mã màn vào cuối file đó (`released.test.ts` kiểm cả hai chiều). Chủ sản
+phẩm chơi thử vùng `draft` bằng bản xem trước `VITE_SHOW_DRAFTS=1` (mục 10, "Chơi thử vùng `draft` trước khi duyệt").
 
 ## 7. Câu (Xếp Câu)
 
@@ -294,3 +295,27 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    `docs/content-review/draft-<môn>.md` (đọc trên GitHub) và `.csv` (mở bằng Google Sheets / Excel): mỗi vùng draft liệt kê
    thẻ mới ở màn dạy nó lần đầu, câu Xếp Câu ở màn dùng lần đầu, kana, mê cung, trò của màn, kèm cột Duyệt / Ghi chú. Chạy lại
    sau mỗi lần sửa nội dung để bảng khớp dữ liệu.
+
+#### Chơi thử vùng `draft` trước khi duyệt (bản xem trước)
+
+Để duyệt bằng cách chơi thật, chạy game với cờ build `VITE_SHOW_DRAFTS=1` (chỉ cho máy dev / bản xem thử, không phải bản
+phát hành):
+
+- Chạy dev: `VITE_SHOW_DRAFTS=1 pnpm dev` (PowerShell: `$env:VITE_SHOW_DRAFTS='1'; pnpm dev`), hoặc ghi
+  `VITE_SHOW_DRAFTS=1` vào `apps/game/.env.local` (không commit). Bản xem thử đã build:
+  `VITE_SHOW_DRAFTS=1 pnpm --filter @study/game build` (cờ bật thì luôn build ra `apps/game/dist-drafts`, không ghi đè
+  `dist` của bản phát hành) rồi `pnpm --filter @study/game exec vite preview --outDir dist-drafts --port 4176` (cổng riêng,
+  để service worker của bản xem trước không phục vụ nhầm cho `pnpm preview` ở cổng 4173).
+- Tài khoản dùng chung với bản thường cùng địa chỉ: đăng xuất ở bản xem trước là đăng xuất cả bản thường, **xoá tài khoản ở
+  bản xem trước là xoá tài khoản thật**. Đăng nhập ở bản xem trước vẫn hiện đã đăng nhập nhưng không đồng bộ gì.
+- Bản đồ hiện cả vùng `draft` sau vùng đã duyệt (theo `order`), tên vùng có nhãn **"Bản nháp"**; **mọi màn của vùng `draft`
+  mở sẵn** để mở thẳng màn bất kỳ; màn trò của vùng `draft` có dải "Bản nháp" ở trên, nên ảnh chụp không lẫn với nội dung đã
+  phát hành. Nhiệm vụ hôm nay, Chơi tự do, bộ từ và màn Nguồn dữ liệu cũng tính cả vùng `draft` (`showDraftRegions`,
+  `packages/content/src/regions.ts`).
+- Tiến độ chơi thử nằm ở **kho riêng** (IndexedDB `tomo-draft-preview`, kênh / khoá giữa các tab có đuôi `-draft-preview`,
+  `apps/game/src/preview/draftPreview.ts`), không đọc / xoá khoá cũ trong `localStorage` của kho thật, và **không đồng bộ lên
+  tài khoản** (`account/sync.ts`): tiến độ thật trên máy và trên máy chủ không bị đụng. Chơi lại từ đầu: chỉ xoá DB
+  `tomo-draft-preview` (DevTools → Application → IndexedDB), không xoá cả dữ liệu trang (mất luôn kho thật cùng origin).
+- Không bật cờ thì như cũ (vùng `draft` ẩn): hằng `__SHOW_DRAFTS__` thay lúc build nên bản thường không có mã / chữ của bản
+  xem trước. Bản cửa hàng (mode `capacitor`, `STORE_BUILD=true`) bật cờ thì build lỗi (`src/preview/buildFlags.ts`).
+- E2E: `e2e/draft-preview.spec.ts` chạy trên bản build có cờ ở cổng 4176 (`playwright.config.ts`).

@@ -1,4 +1,5 @@
 import { isNativeApp } from '../platform';
+import { storageName } from '../preview/draftPreview';
 import { migrate } from './schema';
 import type { Db } from './types';
 
@@ -28,7 +29,7 @@ export function idbFileStore(key = DB_FILE): FileStore {
   let opening: Promise<IDBDatabase> | null = null;
   const open = () =>
     (opening ??= new Promise<IDBDatabase>((resolve, reject) => {
-      const req = indexedDB.open(IDB_NAME, 1);
+      const req = indexedDB.open(storageName(IDB_NAME), 1);
       req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
       req.onsuccess = () => {
         const idb = req.result;
@@ -163,7 +164,7 @@ export function loadDbEngine(): Promise<string> {
 async function openPlatformDb(): Promise<Db> {
   if (isNativeApp()) {
     const { openCapacitorSqlite } = await import('./capacitor');
-    return openCapacitorSqlite(NATIVE_DB_NAME);
+    return openCapacitorSqlite(storageName(NATIVE_DB_NAME));
   }
   const wasmUrl = await loadDbEngine();
   browser = await openBrowserDb({ store: deviceFileStore(), wasmUrl });

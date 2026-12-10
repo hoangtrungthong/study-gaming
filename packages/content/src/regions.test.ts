@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { decks } from './decks';
 import {
   FREE_PLAY_SUFFIX,
@@ -15,12 +15,15 @@ import {
   levelSentences,
   mazes,
   mergeTiers,
+  draftRegionsShown,
+  isDraftRegion,
   playableDeck,
   playableRegions,
   regionTier,
   regions,
   regionsOf,
   sentenceDecks,
+  showDraftRegions,
   TIERS,
   TIER_FILES,
   TIER_NAMES_VI,
@@ -313,5 +316,39 @@ describe('tên tầng (CC-25)', () => {
     expect(tierLabel('ja', 'N4')).toBe('N4 · Sơ cấp');
     expect(tierLabel('it', 'pro')).toBe('Chuyên nghiệp');
     expect(tierLabel('en', 'C1')).toBe('C1');
+  });
+});
+
+describe('xem trước bản nháp (showDraftRegions)', () => {
+  afterEach(() => showDraftRegions(false));
+  const level = { id: 'en-r1-l1', game: 'match' as const, items: ['en-apple'] };
+  const base = { subject: 'en' as const, titleVi: 'v', titleTarget: 'v' };
+  const list: Region[] = [
+    { ...base, id: 'en-r1', order: 1, levels: [level] },
+    { ...base, id: 'en-r2', order: 2, status: 'draft', levels: [{ ...level, id: 'en-r2-l1' }] },
+  ];
+  const all = { en: list, ja: [], it: [] };
+
+  it('mặc định tắt: vùng draft bị ẩn như bản phát hành', () => {
+    expect(draftRegionsShown()).toBe(false);
+    expect(playableRegions('en', list).map((r) => r.id)).toEqual(['en-r1']);
+    expect(regionsOf('en', 'A1', list).map((r) => r.id)).toEqual(['en-r1']);
+    expect(findPlayableLevel('en-r2-l1', all)).toBeUndefined();
+  });
+
+  it('bật thì vùng draft hiện theo order và màn của nó mở được; tắt lại thì ẩn', () => {
+    showDraftRegions(true);
+    expect(draftRegionsShown()).toBe(true);
+    expect(playableRegions('en', list).map((r) => r.id)).toEqual(['en-r1', 'en-r2']);
+    expect(regionsOf('en', 'A1', list).map((r) => r.id)).toEqual(['en-r1', 'en-r2']);
+    expect(findPlayableLevel('en-r2-l1', all)?.region.id).toBe('en-r2');
+    expect(playableDeck('en').items).toHaveLength(decks.en.items.length);
+    showDraftRegions(false);
+    expect(findPlayableLevel('en-r2-l1', all)).toBeUndefined();
+  });
+
+  it('isDraftRegion: chỉ status draft; thiếu status là đã duyệt', () => {
+    expect(list.map(isDraftRegion)).toEqual([false, true]);
+    expect(isDraftRegion({ ...list[0]!, status: 'reviewed' })).toBe(false);
   });
 });

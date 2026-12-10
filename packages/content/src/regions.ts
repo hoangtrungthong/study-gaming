@@ -58,9 +58,36 @@ export function regionTier(region: Region): string {
   return region.tier ?? TIERS[region.subject][0]!;
 }
 
-/** Các vùng người chơi thấy ở một tầng: bỏ vùng `draft` (thiếu `status` là `reviewed`). */
+let draftsShown = false;
+
+/**
+ * Chế độ xem trước vùng `draft` cho chủ sản phẩm duyệt (chỉ bản dev / xem thử build với `VITE_SHOW_DRAFTS=1`,
+ * `apps/game/src/preview/draftPreview.ts`): bật thì các hàm "người chơi thấy" coi vùng `draft` như đã duyệt và mọi màn của
+ * vùng `draft` mở sẵn (`tierStates`). Mặc định tắt; máy chủ và bản phát hành không bao giờ bật.
+ */
+export function showDraftRegions(on: boolean): void {
+  draftsShown = on;
+}
+
+/** Đang ở chế độ xem trước vùng `draft` (`showDraftRegions`). */
+export function draftRegionsShown(): boolean {
+  return draftsShown;
+}
+
+/** Vùng chưa duyệt (`status: 'draft'`, CC-23). */
+export function isDraftRegion(region: Region): boolean {
+  return region.status === 'draft';
+}
+
+/** Người chơi thấy vùng này: đã duyệt (thiếu `status` là `reviewed`), hoặc đang xem trước bản nháp. */
+function regionShown(region: Region): boolean {
+  // So với `reviewed` (không phải "khác draft"): `status` gõ sai thì vùng vẫn ẩn
+  return draftsShown || (region.status ?? 'reviewed') === 'reviewed';
+}
+
+/** Các vùng người chơi thấy ở một tầng: bỏ vùng `draft` (thiếu `status` là `reviewed`), trừ khi `showDraftRegions(true)`. */
 export function regionsOf(subject: Subject, tier: string, list: Region[] = regions[subject]): Region[] {
-  return list.filter((r) => regionTier(r) === tier && (r.status ?? 'reviewed') === 'reviewed');
+  return list.filter((r) => regionTier(r) === tier && regionShown(r));
 }
 
 /** File vùng của một tầng: `data/regions/<môn>/<tầng>.json`. */
@@ -89,9 +116,9 @@ export const regions: Record<Subject, Region[]> = {
   it: mergeTiers(TIERS.it, TIER_FILES.it),
 };
 
-/** Vùng người chơi thấy của cả đảo (mọi tầng): bỏ vùng `draft` chưa duyệt (CS-11). */
+/** Vùng người chơi thấy của cả đảo (mọi tầng): bỏ vùng `draft` chưa duyệt (CS-11), trừ khi `showDraftRegions(true)`. */
 export function playableRegions(subject: Subject, list: Region[] = regions[subject]): Region[] {
-  return list.filter((r) => (r.status ?? 'reviewed') === 'reviewed');
+  return list.filter(regionShown);
 }
 
 /**
@@ -139,7 +166,7 @@ export function findPlayableLevel(
   all: Record<Subject, Region[]> = regions,
 ): { region: Region; level: Level } | undefined {
   const found = findLevel(levelId, all);
-  return found && (found.region.status ?? 'reviewed') === 'reviewed' ? found : undefined;
+  return found && regionShown(found.region) ? found : undefined;
 }
 
 /** Trò chơi dựa trên bộ từ vựng. */

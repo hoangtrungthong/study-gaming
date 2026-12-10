@@ -2,7 +2,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue';
 import {
   dayKey,
+  findLevel,
   findPlayableLevel,
+  isDraftRegion,
   playableDeck,
   freePlayContent,
   levelAfter,
@@ -47,6 +49,7 @@ import { account, accountRequest, initAccount, levelDone, openAccount, stopAccou
 import BuyAdFree from './billing/BuyAdFree.vue';
 import { initEntitlement, stopEntitlement } from './billing/entitlement';
 import { buyGatePassed, buyRequest, openAdFreeOffer } from './billing/offer';
+import { DraftBadge } from './preview/draftPreview';
 
 // Màn "Bỏ quảng cáo" mở từ Cài đặt hoặc từ liên kết cạnh quảng cáo (`openAdFreeOffer`, mvp-purchases CC-16); xong thì quay lại
 let buyFrom: Screen = 'settings';
@@ -137,6 +140,12 @@ const writeLevel = computed<Level>(() => {
   return { ...level.value, game: 'write', newWords: met.length > 0 ? met : all };
 });
 const gameLevel = computed(() => (writing.value ? writeLevel.value : level.value));
+/** Bản xem trước bản nháp: đang chơi màn của vùng `draft` thì hiện dải "Bản nháp" trên màn trò. */
+const playingDraft = computed(() => {
+  if (!__SHOW_DRAFTS__) return false;
+  const found = mode.value === 'level' ? findLevel(level.value.id) : undefined;
+  return found !== undefined && isDraftRegion(found.region);
+});
 
 /**
  * Lượt ôn đang chơi: kế hoạch giữ suốt lượt (không tính lại giữa hai phần vì phần 1 vừa đổi lịch), phần đang chơi (đếm
@@ -631,6 +640,7 @@ onBeforeUnmount(() => {
       Mở Tài khoản
     </button>
   </p>
+  <component :is="DraftBadge" v-if="DraftBadge && screen === 'game' && playingDraft" banner />
   <!-- Lớp nghỉ / cổng phụ huynh / hộp nhắc Safari đang mở: màn bên dưới vẫn gắn (giữ lượt chơi) nhưng không bấm, không focus được. -->
   <div class="screens" :inert="lock !== null || safariPrompt || undefined">
     <ProfileFormView

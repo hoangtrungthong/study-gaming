@@ -4,6 +4,9 @@ const PORT = 4173;
 /** Bản build có quảng cáo bằng nhà cung cấp giả (spec mvp-ads, `e2e/ads.spec.ts`). */
 const ADS_PORT = 4174;
 const ADS_SPEC = /ads\.spec\.ts$/;
+/** Bản xem trước bản nháp (`VITE_SHOW_DRAFTS=1`, `e2e/draft-preview.spec.ts`); 4175 là trang quản trị. */
+const DRAFTS_PORT = 4176;
+const DRAFTS_SPEC = /draft-preview\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -18,10 +21,10 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testIgnore: ADS_SPEC,
+      testIgnore: [ADS_SPEC, DRAFTS_SPEC],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
-    { name: 'phone', testIgnore: ADS_SPEC, use: { ...devices['Pixel 7'] } },
+    { name: 'phone', testIgnore: [ADS_SPEC, DRAFTS_SPEC], use: { ...devices['Pixel 7'] } },
     {
       name: 'ads-desktop',
       testMatch: ADS_SPEC,
@@ -32,6 +35,20 @@ export default defineConfig({
       },
     },
     { name: 'ads-phone', testMatch: ADS_SPEC, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${ADS_PORT}` } },
+    {
+      name: 'drafts-desktop',
+      testMatch: DRAFTS_SPEC,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        baseURL: `http://localhost:${DRAFTS_PORT}`,
+      },
+    },
+    {
+      name: 'drafts-phone',
+      testMatch: DRAFTS_SPEC,
+      use: { ...devices['Pixel 7'], baseURL: `http://localhost:${DRAFTS_PORT}` },
+    },
   ],
   webServer: [
     {
@@ -42,12 +59,16 @@ export default defineConfig({
       timeout: 180_000,
       // E2E tài khoản (`E2E_API=1`, account.spec.ts): nút Google dùng client ID giả (script GIS bị thay trong test); preview
       // chuyển `/api` tới máy chủ compose (`VITE_API_PROXY`, mặc định http://localhost:3000).
-      env: process.env.E2E_API
-        ? {
-            VITE_GOOGLE_WEB_CLIENT_ID:
-              process.env.VITE_GOOGLE_WEB_CLIENT_ID ?? 'fake-client.apps.googleusercontent.com',
-          }
-        : {},
+      // `VITE_SHOW_DRAFTS: '0'`: bản thường luôn tắt xem trước, dù máy dev có cờ trong `.env.local` / biến môi trường.
+      env: {
+        VITE_SHOW_DRAFTS: '0',
+        ...(process.env.E2E_API
+          ? {
+              VITE_GOOGLE_WEB_CLIENT_ID:
+                process.env.VITE_GOOGLE_WEB_CLIENT_ID ?? 'fake-client.apps.googleusercontent.com',
+            }
+          : {}),
+      },
     },
     {
       // Bản bật quảng cáo với nhà cung cấp giả; file cấu hình từ xa do test trả bằng `page.route`.
@@ -58,8 +79,17 @@ export default defineConfig({
         ADS_PROVIDER: 'fake',
         // Cờ riêng của E2E: thiếu thì vite.config.ts từ chối build nhà cung cấp giả
         ADS_E2E: '1',
+        VITE_SHOW_DRAFTS: '0',
         VITE_ADS_CONFIG_URL: `http://localhost:${ADS_PORT}/ads-config.json`,
       },
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      // Bản xem trước bản nháp: vùng `draft` hiện và chơi được, có nhãn "Bản nháp", kho tiến độ riêng.
+      command: `npx vite build --outDir dist-drafts && npx vite preview --outDir dist-drafts --port ${DRAFTS_PORT} --strictPort`,
+      url: `http://localhost:${DRAFTS_PORT}`,
+      env: { VITE_SHOW_DRAFTS: '1' },
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },

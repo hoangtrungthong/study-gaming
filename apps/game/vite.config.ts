@@ -1,11 +1,12 @@
 /// <reference types="vitest/config" />
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { defaultClientConditions, defaultServerConditions, defineConfig, type Plugin } from 'vite';
+import { defaultClientConditions, defaultServerConditions, defineConfig, loadEnv, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 import { adsDefines } from './src/ads/buildFlags.ts';
 import { dropClips, pickBundledVoices } from './src/audio/bundle.ts';
+import { draftBuild, draftDefines } from './src/preview/buildFlags.ts';
 // Nguồn TS thuần, không phụ thuộc: đọc thẳng để biết câu nào của luồng chuyển khoản phải bỏ khỏi bản app
 import { transferPhrases } from '../../packages/content/src/phrases.ts';
 
@@ -82,6 +83,9 @@ export default defineConfig(({ mode }) => ({
     ...adsDefines(process.env),
     // Vitest đặt hằng thành biến toàn cục: unit test đổi `globalThis.__STORE_BUILD__` để thử cả hai nhánh.
     __STORE_BUILD__: JSON.stringify(mode === 'capacitor' || process.env.STORE_BUILD === 'true'),
+    // Xem trước vùng `draft` (`VITE_SHOW_DRAFTS=1`, docs/content-authoring.md mục 10): đọc cả biến môi trường lẫn
+    // `apps/game/.env*.local`. Không đặt = tắt, Rollup bỏ hẳn mã xem trước. Bản cửa hàng bật cờ thì build lỗi.
+    ...draftDefines({ ...process.env, ...loadEnv(mode, process.cwd(), 'VITE_SHOW_DRAFTS') }, mode),
   },
   plugins: [
     vue(),
@@ -133,6 +137,8 @@ export default defineConfig(({ mode }) => ({
   ],
   build: {
     chunkSizeWarningLimit: 2000,
+    // Bản xem trước bản nháp build ra `dist-drafts`, không ghi đè `dist` của bản phát hành (src/preview/buildFlags.ts).
+    ...draftBuild({ ...process.env, ...loadEnv(mode, process.cwd(), 'VITE_SHOW_DRAFTS') }),
   },
   test: {
     environment: 'jsdom',

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { TIERS, regions as realRegions } from '../regions';
+import { TIERS, regions as realRegions, showDraftRegions } from '../regions';
 import type { Level, Region } from '../types';
 import { emptyProgress } from './migrate';
 import type { ProgressDoc } from './types';
@@ -37,6 +37,7 @@ const stateOf = (doc: ProgressDoc, list: Region[] = map) =>
 const tiersBackup = [...TIERS.en];
 afterEach(() => {
   TIERS.en = [...tiersBackup];
+  showDraftRegions(false);
 });
 
 describe('levelStates', () => {
@@ -115,6 +116,38 @@ describe('levelStates', () => {
     expect(Object.keys(s.regions)).toEqual(['r1', 'r2']);
     expect(s.levels.d1).toBeUndefined();
     expect(Object.keys(s.levels)).toEqual(['a1', 'a2', 'a3', 'b1']);
+  });
+
+  it('xem trước bản nháp: vùng draft hiện theo order, mọi màn của nó mở sẵn; vùng đã duyệt giữ luật mở', () => {
+    showDraftRegions(true);
+    const list = [map[0]!, map[1]!, region('rd', 3, ['d1', 'd2'], { status: 'draft' })];
+    const s = states(withDone(base(), { d1: 2 }), list);
+    expect(Object.keys(s.regions)).toEqual(['r1', 'r2', 'rd']);
+    expect(stateOf(withDone(base(), { d1: 2 }), list)).toEqual({
+      a1: 'open',
+      a2: 'locked',
+      a3: 'locked',
+      b1: 'locked',
+      b2: 'locked',
+      d1: 'done',
+      d2: 'open',
+    });
+    expect(s.regions.rd!.state).toBe('open');
+    expect(s.nextLevelId).toBe('a1');
+  });
+
+  it('xem trước bản nháp: vùng draft không làm cổng, vùng đã duyệt khoá / mở như bản phát hành', () => {
+    const first = [region('rd', 1, ['d1'], { status: 'draft' }), region('r2', 2, ['b1'])];
+    const middle = [map[0]!, region('rd', 2, ['d1'], { status: 'draft' }), region('r3', 3, ['b1'])];
+    const off = [stateOf(base(), first), stateOf(withDone(base(), { d1: 2 }), middle)];
+    showDraftRegions(true);
+    // Vùng draft đứng đầu: vùng đã duyệt sau nó vẫn mở như khi tắt xem trước
+    expect(stateOf(base(), first)).toEqual({ d1: 'open', b1: off[0]!.b1 });
+    expect(off[0]!.b1).toBe('open');
+    // Vùng draft ở giữa: xong màn draft không mở vùng sau; cổng vẫn là màn cuối vùng đã duyệt phía trước
+    expect(stateOf(withDone(base(), { d1: 2 }), middle).b1).toBe('locked');
+    expect(off[1]!.b1).toBe('locked');
+    expect(stateOf(withDone(base(), { a1: 1, a2: 1, a3: 1 }), middle).b1).toBe('open');
   });
 
   it('đổi nhóm tuổi không đổi trạng thái màn', () => {

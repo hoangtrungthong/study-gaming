@@ -424,6 +424,28 @@ describe('khoá giữa các tab', () => {
     expect(request).toHaveBeenCalledWith(LOCK_NAME, expect.any(Function));
   });
 
+  it('bản xem trước bản nháp: khoá và kênh giữa các tab tách khỏi kho thật', async () => {
+    const request = vi.fn((_name: string, callback: () => Promise<unknown>) => callback());
+    const names: string[] = [];
+    class Fake {
+      postMessage = vi.fn();
+      close = vi.fn();
+      onmessage = null;
+      constructor(name: string) {
+        names.push(name);
+      }
+    }
+    (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = true;
+    try {
+      await webLock({ request } as unknown as Pick<LockManager, 'request'>)(async () => 1);
+      openChannel(Fake)!.close();
+    } finally {
+      (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = false;
+    }
+    expect(request).toHaveBeenCalledWith(`${LOCK_NAME}-draft-preview`, expect.any(Function));
+    expect(names).toEqual([`${CHANNEL_NAME}-draft-preview`]);
+  });
+
   it('không có Web Locks (trình duyệt cũ, jsdom) thì chạy luôn', async () => {
     expect(await webLock(undefined)(async () => 'xong')).toBe('xong');
     expect(await webLock()(async () => 'mặc định')).toBe('mặc định');

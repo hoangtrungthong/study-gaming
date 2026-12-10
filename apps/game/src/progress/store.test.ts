@@ -181,6 +181,20 @@ describe('mở app', () => {
     expect(progress.ready).toBe(true);
   });
 
+  it('bản xem trước bản nháp: không đọc / xoá khoá cài đặt cũ trong localStorage của kho thật', async () => {
+    const legacy = JSON.stringify({ ...defaultSettings(), ageGroup: 'mam' });
+    localStorage.setItem(LEGACY_SETTINGS_KEY, legacy);
+    (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = true;
+    try {
+      await start({ storage: undefined });
+    } finally {
+      (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = false;
+    }
+    expect(progress.ready).toBe(true);
+    expect(localStorage.getItem(LEGACY_SETTINGS_KEY)).toBe(legacy);
+    localStorage.removeItem(LEGACY_SETTINGS_KEY);
+  });
+
   it('gói hỏng không làm hỏng việc mở app; bản sửa được lưu xuống máy', async () => {
     const db = await memoryDb();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
