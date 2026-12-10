@@ -1,6 +1,7 @@
 import {
   gameAllowed,
   kanaToRomaji,
+  PARTS_OF_SPEECH,
   TIERS,
   validateRegionShape,
   type Deck,
@@ -147,6 +148,8 @@ export function parseTopics(csv: string): Map<string, string> {
 
 const lower = (s: string) => s.trim().toLowerCase();
 
+const isPartOfSpeech = (pos: string): pos is PartOfSpeech => (PARTS_OF_SPEECH as readonly string[]).includes(pos);
+
 /** Chọn id không trùng: id gốc, thêm `-2`, `-3`… khi đã có. */
 function uniqueId(base: string, taken: Set<string>): string {
   let id = base;
@@ -172,7 +175,9 @@ function englishWords(tier: string, deck: Deck, sources: TierSources): TierWord[
         .flatMap((e) => e.forms)
         .map((f) => byTerm.get(lower(f)))
         .find(Boolean);
-    const entry = entries.find((e) => e.pos === item?.pos) ?? entries[0]!;
+    // Từ loại CEFR-J ngoài `PARTS_OF_SPEECH` (be-verb, modal auxiliary, infinitive-to…) không ghi được vào thẻ: chọn mục
+    // có từ loại hợp lệ nếu có (to → preposition), không thì thẻ không có `pos`.
+    const entry = entries.find((e) => e.pos === item?.pos) ?? entries.find((e) => isPartOfSpeech(e.pos)) ?? entries[0]!;
     const term = item?.term ?? entry.forms[0]!;
     const topic =
       entries.flatMap((e) => e.topics)[0] ??
@@ -185,7 +190,7 @@ function englishWords(tier: string, deck: Deck, sources: TierSources): TierWord[
       rank: sources.ngslRank?.get(key) ?? 10_000 + term.length,
       existing: Boolean(item),
     };
-    if (entry.pos) word.pos = entry.pos as PartOfSpeech;
+    if (isPartOfSpeech(entry.pos)) word.pos = entry.pos;
     if (topic) word.topic = topic;
     return word;
   });

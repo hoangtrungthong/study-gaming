@@ -262,7 +262,8 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    (vùng đã có, duyệt hay chưa, giữ nguyên) và thêm thẻ trống (`emoji`, `meaningVi` rỗng) vào `<môn>.json` cho từ chưa có.
    Từ đã có giữ id và nội dung (chỉ thêm `cefr` / `jlpt` / `itLevel` nếu thiếu). `--regions N` dựng N vùng mỗi lô. Lệnh in
    việc còn phải soạn (thẻ, câu Xếp Câu, mê cung, tên vùng, từ chưa có nhóm chủ đề).
-   - **Tiếng Anh:** mục CEFR-J của cấp tầng, mỗi chữ một thẻ (từ loại theo thẻ đã có hoặc mục đầu, CS-18); gom theo nhóm chủ đề
+   - **Tiếng Anh:** mục CEFR-J của cấp tầng, mỗi chữ một thẻ (từ loại theo thẻ đã có hoặc mục đầu có từ loại thuộc `PARTS_OF_SPEECH`, CS-18; từ chỉ có
+     từ loại ngữ pháp như `be-verb`, `modal auxiliary` thì thẻ không có `pos`); gom theo nhóm chủ đề
      CEFR-J (thứ tự `TOPIC_ORDER`), mục không có nhóm lấy nhóm AI gắn ở `tools/content-sources/data/topics/en-<tầng>.csv`
      (`key,topic`, CS-Q11); hạn định từ, đại từ, giới từ, liên từ không có nhóm là **từ chức năng**: rải ≈ 4 từ mỗi vùng
      (để câu Xếp Câu dùng được). Trong vùng xếp từ dễ trước theo hạng NGSL (khi đã tải `ngsl`).

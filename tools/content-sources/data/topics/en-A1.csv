@@ -1,0 +1,509 @@
+key,topic
+become,Actions
+begin,Actions
+change,Actions
+choose,Actions
+end,Actions
+find,Actions
+finish,Actions
+get,Actions
+give,Actions
+happen,Actions
+keep,Actions
+let,Actions
+look,Actions
+make,Actions
+move,Actions
+pick,Actions
+set,Actions
+shake,Actions
+show,Actions
+start,Actions
+step,Actions
+take,Actions
+try,Actions
+use,Actions
+afraid,"Adjectives: personality, description, feelings"
+angry,"Adjectives: personality, description, feelings"
+bad,"Adjectives: personality, description, feelings"
+beautiful,"Adjectives: personality, description, feelings"
+best,"Adjectives: personality, description, feelings"
+better,"Adjectives: personality, description, feelings"
+boring,"Adjectives: personality, description, feelings"
+careful,"Adjectives: personality, description, feelings"
+clever,"Adjectives: personality, description, feelings"
+cute,"Adjectives: personality, description, feelings"
+different,"Adjectives: personality, description, feelings"
+excellent,"Adjectives: personality, description, feelings"
+excited,"Adjectives: personality, description, feelings"
+exciting,"Adjectives: personality, description, feelings"
+fair,"Adjectives: personality, description, feelings"
+famous,"Adjectives: personality, description, feelings"
+fat,"Adjectives: personality, description, feelings"
+feeling,"Adjectives: personality, description, feelings"
+fine,"Adjectives: personality, description, feelings"
+free,"Adjectives: personality, description, feelings"
+funny,"Adjectives: personality, description, feelings"
+glad,"Adjectives: personality, description, feelings"
+great,"Adjectives: personality, description, feelings"
+handsome,"Adjectives: personality, description, feelings"
+happy,"Adjectives: personality, description, feelings"
+ideal,"Adjectives: personality, description, feelings"
+important,"Adjectives: personality, description, feelings"
+interested,"Adjectives: personality, description, feelings"
+interesting,"Adjectives: personality, description, feelings"
+large,"Adjectives: personality, description, feelings"
+lazy,"Adjectives: personality, description, feelings"
+little,"Adjectives: personality, description, feelings"
+lonely,"Adjectives: personality, description, feelings"
+long,"Adjectives: personality, description, feelings"
+lovely,"Adjectives: personality, description, feelings"
+lucky,"Adjectives: personality, description, feelings"
+new,"Adjectives: personality, description, feelings"
+nice,"Adjectives: personality, description, feelings"
+old,"Adjectives: personality, description, feelings"
+own,"Adjectives: personality, description, feelings"
+poor,"Adjectives: personality, description, feelings"
+pretty,"Adjectives: personality, description, feelings"
+quiet,"Adjectives: personality, description, feelings"
+real,"Adjectives: personality, description, feelings"
+rich,"Adjectives: personality, description, feelings"
+rude,"Adjectives: personality, description, feelings"
+sad,"Adjectives: personality, description, feelings"
+same,"Adjectives: personality, description, feelings"
+short,"Adjectives: personality, description, feelings"
+shy,"Adjectives: personality, description, feelings"
+smart,"Adjectives: personality, description, feelings"
+strange,"Adjectives: personality, description, feelings"
+strict,"Adjectives: personality, description, feelings"
+super,"Adjectives: personality, description, feelings"
+sure,"Adjectives: personality, description, feelings"
+tall,"Adjectives: personality, description, feelings"
+terrible,"Adjectives: personality, description, feelings"
+thick,"Adjectives: personality, description, feelings"
+thin,"Adjectives: personality, description, feelings"
+ugly,"Adjectives: personality, description, feelings"
+wonderful,"Adjectives: personality, description, feelings"
+young,"Adjectives: personality, description, feelings"
+again,Adverbs and connectors
+almost,Adverbs and connectors
+also,Adverbs and connectors
+always,Adverbs and connectors
+carefully,Adverbs and connectors
+either,Adverbs and connectors
+else,Adverbs and connectors
+just,Adverbs and connectors
+maybe,Adverbs and connectors
+never,Adverbs and connectors
+often,Adverbs and connectors
+only,Adverbs and connectors
+quickly,Adverbs and connectors
+really,Adverbs and connectors
+still,Adverbs and connectors
+too,Adverbs and connectors
+usually,Adverbs and connectors
+well,Adverbs and connectors
+clothes,Clothes
+pair,Clothes
+ribbon,Clothes
+tight,Clothes
+wear,Clothes
+bright,Colours
+dark,Colours
+gold,Colours
+afternoon,Daily life
+awake,Daily life
+busy,Daily life
+come,Daily life
+dream,Daily life
+early,Daily life
+evening,Daily life
+everyday,Daily life
+go,Daily life
+good,Daily life
+good afternoon,Daily life
+good morning,Daily life
+good night,Daily life
+late,Daily life
+morning,Daily life
+night,Daily life
+ready,Daily life
+sit,Daily life
+sleep,Daily life
+stand,Daily life
+tired,Daily life
+wake,Daily life
+above,Directions and position
+along,Directions and position
+away,Directions and position
+behind,Directions and position
+below,Directions and position
+bottom,Directions and position
+down,Directions and position
+everywhere,Directions and position
+front,Directions and position
+here,Directions and position
+high,Directions and position
+left,Directions and position
+middle,Directions and position
+off,Directions and position
+out,Directions and position
+outside,Directions and position
+right,Directions and position
+side,Directions and position
+straight,Directions and position
+there,Directions and position
+top,Directions and position
+add,Education
+answer,Education
+ask,Education
+blank,Education
+circle,Education
+code,Education
+correct,Education
+difference,Education
+difficult,Education
+due,Education
+easy,Education
+elementary,Education
+example,Education
+false,Education
+focus,Education
+following,Education
+forget,Education
+form,Education
+guess,Education
+hard,Education
+idea,Education
+imagine,Education
+know,Education
+learn,Education
+line,Education
+listen,Education
+memory,Education
+period,Education
+point,Education
+read,Education
+reason,Education
+remember,Education
+repeat,Education
+result,Education
+rule,Education
+section,Education
+solve,Education
+spell,Education
+study,Education
+suggestion,Education
+sum,Education
+survey,Education
+teach,Education
+think,Education
+topic,Education
+true,Education
+type,Education
+underline,Education
+write,Education
+wrong,Education
+kiss,Family life
+life,Family life
+love,Family life
+cut,Food and drink
+delicious,Food and drink
+eat,Food and drink
+full,Food and drink
+hungry,Food and drink
+piece,Food and drink
+sweet,Food and drink
+action,"Free time, entertainment"
+role,"Free time, entertainment"
+site,"Free time, entertainment"
+bone,Health and body care
+breathe,Health and body care
+exercise,Health and body care
+feel,Health and body care
+healthy,Health and body care
+hear,Health and body care
+hurt,Health and body care
+see,Health and body care
+sick,Health and body care
+sight,Health and body care
+strong,Health and body care
+touch,Health and body care
+catch,Hobbies and pastimes
+collect,Hobbies and pastimes
+draw,Hobbies and pastimes
+enjoy,Hobbies and pastimes
+hide,Hobbies and pastimes
+jump,Hobbies and pastimes
+kick,Hobbies and pastimes
+sing,Hobbies and pastimes
+throw,Hobbies and pastimes
+win,Hobbies and pastimes
+celebrate,Holidays
+ghost,Holidays
+merry,Holidays
+special,Holidays
+surprise,Holidays
+animal,"House and home, environment"
+bear,"House and home, environment"
+build,"House and home, environment"
+clean,"House and home, environment"
+cow,"House and home, environment"
+dig,"House and home, environment"
+dirty,"House and home, environment"
+fire,"House and home, environment"
+grow,"House and home, environment"
+horse,"House and home, environment"
+lily,"House and home, environment"
+lion,"House and home, environment"
+live,"House and home, environment"
+monkey,"House and home, environment"
+mouse,"House and home, environment"
+noise,"House and home, environment"
+pig,"House and home, environment"
+rat,"House and home, environment"
+rose,"House and home, environment"
+sheep,"House and home, environment"
+snake,"House and home, environment"
+stone,"House and home, environment"
+tiger,"House and home, environment"
+conversation,Language
+describe,Language
+discuss,Language
+mean,Language
+say,Language
+speak,Language
+talk,Language
+tell,Language
+contest,Leisure activities
+foreign,Nationalities and countries
+eight,Numbers
+eighteen,Numbers
+eighty,Numbers
+eleven,Numbers
+fifteen,Numbers
+fifty,Numbers
+first,Numbers
+forty,Numbers
+fourteen,Numbers
+half,Numbers
+lot,Numbers
+much,Numbers
+nine,Numbers
+nineteen,Numbers
+ninety,Numbers
+once,Numbers
+quarter,Numbers
+second,Numbers
+seven,Numbers
+seventeen,Numbers
+seventy,Numbers
+six,Numbers
+sixteen,Numbers
+sixty,Numbers
+ten,Numbers
+thirteen,Numbers
+thirty,Numbers
+twelve,Numbers
+twenty,Numbers
+big,Objects and rooms
+break,Objects and rooms
+bring,Objects and rooms
+broken,Objects and rooms
+carry,Objects and rooms
+close,Objects and rooms
+drop,Objects and rooms
+fill,Objects and rooms
+heavy,Objects and rooms
+hold,Objects and rooms
+open,Objects and rooms
+push,Objects and rooms
+put,Objects and rooms
+ring,Objects and rooms
+small,Objects and rooms
+thing,Objects and rooms
+tube,Objects and rooms
+last name,Personal information
+personal,Personal information
+spot,Places
+agree,Relations with other people
+all right,Relations with other people
+alone,Relations with other people
+believe,Relations with other people
+bye,Relations with other people
+cry,Relations with other people
+dear,Relations with other people
+excuse,Relations with other people
+greet,Relations with other people
+help,Relations with other people
+hi,Relations with other people
+hope,Relations with other people
+introduce,Relations with other people
+join,Relations with other people
+laugh,Relations with other people
+luck,Relations with other people
+matter,Relations with other people
+meet,Relations with other people
+mind,Relations with other people
+ok,Relations with other people
+pardon,Relations with other people
+peace,Relations with other people
+people,Relations with other people
+please,Relations with other people
+pleasure,Relations with other people
+share,Relations with other people
+smile,Relations with other people
+social,Relations with other people
+sorry,Relations with other people
+thank,Relations with other people
+together,Relations with other people
+welcome,Relations with other people
+wish,Relations with other people
+worry,Relations with other people
+borrow,Shopping
+buy,Shopping
+expensive,Shopping
+kind,Shopping
+save,Shopping
+sell,Shopping
+spend,Shopping
+want,Shopping
+closed,"Things in the town, shops and shopping"
+a.m.,Time
+ago,Time
+already,Time
+april,Time
+august,Time
+day,Time
+december,Time
+february,Time
+friday,Time
+future,Time
+hour,Time
+january,Time
+july,Time
+june,Time
+later,Time
+march,Time
+minute,Time
+moment,Time
+monday,Time
+month,Time
+november,Time
+now,Time
+o'clock,Time
+october,Time
+p.m.,Time
+past,Time
+saturday,Time
+september,Time
+soon,Time
+sunday,Time
+then,Time
+thursday,Time
+time,Time
+today,Time
+tomorrow,Time
+tonight,Time
+tuesday,Time
+wednesday,Time
+week,Time
+weekend,Time
+year,Time
+yesterday,Time
+yet,Time
+arrive,Travel
+hurry,Travel
+leave,Travel
+stay,Travel
+stop,Travel
+travel,Travel
+turn,Travel
+visit,Travel
+wait,Travel
+fast,Ways of travelling
+slow,Ways of travelling
+autumn,Weather
+blow,Weather
+cloudy,Weather
+cool,Weather
+dry,Weather
+foggy,Weather
+hot,Weather
+moon,Weather
+rainy,Weather
+snowy,Weather
+spring,Weather
+summer,Weather
+sunny,Weather
+warm,Weather
+winter,Weather
+judge,Work and jobs
+skill,Work and jobs
+successful,Work and jobs
+about,function
+be,function
+before,function
+both,function
+can,function
+could,function
+do,function
+have,function
+have to,function
+how,function
+may,function
+must,function
+need,function
+no,function
+not,function
+should,function
+to,function
+very,function
+when,function
+where,function
+why,function
+will,function
+would,function
+yes,function
+'m,skip
+'re,skip
+'s,skip
+airplane,skip
+am,skip
+are,skip
+bar,skip
+being,skip
+bicycle,skip
+burger,skip
+coke,skip
+daddy,skip
+dancing,skip
+did,skip
+does,skip
+doing,skip
+had,skip
+has,skip
+having,skip
+is,skip
+kill,skip
+living,skip
+mobile,skip
+mommy,skip
+pray,skip
+reading,skip
+self,skip
+smoking,skip
+swimming,skip
+telephone,skip
+television,skip
+thanks,skip
+war,skip
+was,skip
+were,skip
+couch,skip
+mobile phone,skip
+trousers,skip
+soccer,skip
+store,skip
+church,skip
+temple,skip

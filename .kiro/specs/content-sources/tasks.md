@@ -91,13 +91,20 @@ Thứ tự: 7 → 8 → 10 → 11 → 13 → 14; 12 làm song song sau 7. Việc
     たべる trùng 食べます, ゆく trùng 行く, ふろ trùng おふろ, おさけ, たばこ, はいざら, すう, しぬ); en A1 thêm en-r5…en-r7 (60 từ;
     còn 929 từ ≈ 47 vùng, 488 từ chưa có nhóm ở `data/topics/en-A1.csv` — gắn trước lô en sau). Công cụ: nhóm `skip`
     (`SKIP_TOPIC`), `wallerForms` tách cả khoảng trắng (`じゅう とお`, `見る 観る`), `formatJson` tính dấu phẩy cuối như Prettier
+    **2026-12-09 lượt 2 (nhánh `feat/content-tier1-en`):** en A1 đủ tầng — nhóm chủ đề AI gắn cho 488 từ còn thiếu ở
+    `data/topics/en-A1.csv` (34 nhóm CEFR-J + 5 nhóm thêm như ja: Actions, Adverbs and connectors, Directions and position,
+    Numbers, Time; trợ động từ / từ để hỏi gắn `function`), 42 từ nhóm `skip` chờ chủ sản phẩm (dạng của be / do / have, rút gọn
+    'm / 're / 's, từ trùng thẻ như mommy, thanks, couch, trousers, soccer, store, và kill, pray, war, smoking, coke, bar,
+    church, temple); `build-tiers en A1` → en-r8…en-r52 (45 vùng, 887 từ). Công cụ: `build-tiers` bỏ từ loại CEFR-J ngoài
+    `PARTS_OF_SPEECH` (be-verb, modal auxiliary…; `to` lấy preposition)
   - [ ] 11.2 (một phần: soạn xong mọi thẻ / tên vùng / câu của it-r3…r6, en-r3…r4, ja-r3…r4 — 70 thẻ IT, 40 thẻ en, 40 thẻ
     ja, 19 câu Xếp Câu en, 11 câu ja; mê cung dùng lại `it-m-03`…`it-m-06`, chưa cần mê cung mới; 2026-12-09: ja-r5…r34 — 582
-    thẻ, 221 câu Xếp Câu, 24 câu Tatoeba giữ lại; en-r5…r7 — 60 thẻ, 30 câu) AI soạn cả tầng: nhóm chủ đề cho mục chưa có (CS-Q11, CS-Q12), `meaningVi`, ví dụ (Tatoeba qua bộ lọc hoặc tự
+    thẻ, 221 câu Xếp Câu, 24 câu Tatoeba giữ lại; en-r5…r7 — 60 thẻ, 30 câu; lượt 2: en-r8…r52 — 887 thẻ, 450 câu Xếp Câu
+    tự viết, chưa có câu Tatoeba tiếng Anh vì chưa tải `tatoeba-eng`) AI soạn cả tầng: nhóm chủ đề cho mục chưa có (CS-Q11, CS-Q12), `meaningVi`, ví dụ (Tatoeba qua bộ lọc hoặc tự
     viết), `explainVi`, emoji ≤ Unicode 12, `hanViet`, tên vùng vi + ngôn ngữ đích, ≈ 880 câu Xếp Câu, mê cung mới (CS-Q9) —
     viết cho trẻ nghe (`docs/content-authoring.md` mục 3)
   - [ ] 11.3 (đã chạy cho lô này: `docs/content-review/2026-12-03.md`, test `@study/content` xanh; lô 2026-12-09:
-    `docs/content-review/2026-12-09.md`) `pnpm content-check` + `pnpm --filter @study/content test` xanh → báo cáo `docs/content-review/<ngày>.md`
+    `docs/content-review/2026-12-09.md`, chạy lại sau lượt en 2: 222 dòng) `pnpm content-check` + `pnpm --filter @study/content test` xanh → báo cáo `docs/content-review/<ngày>.md`
   - [ ] 11.4 Chủ sản phẩm duyệt một lần (D-3) → sửa theo duyệt → vùng được duyệt đổi `status: 'reviewed'`, nối mã màn vào cuối
     `released-level-ids.json`. Test: `released.test.ts`, `content.test.ts`, E2E bản đồ với dữ liệu thật.
 - [ ] 12. App — sau 7, song song với 8–11

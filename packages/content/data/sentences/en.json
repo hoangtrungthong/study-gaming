@@ -452,6 +452,2717 @@
       "chunks": ["The sugar", "is", "for", "the coffee"],
       "textVi": "Đường dành cho cà phê.",
       "emoji": "🍬"
+    },
+    {
+      "id": "en-s-i-eat-cheese",
+      "chunks": ["I", "eat", "cheese"],
+      "textVi": "Tôi ăn phô mai.",
+      "emoji": "🧀"
+    },
+    {
+      "id": "en-s-chocolate-is-sweet",
+      "chunks": ["The chocolate", "is", "sweet"],
+      "textVi": "Sô-cô-la ngọt.",
+      "emoji": "🍫"
+    },
+    {
+      "id": "en-s-we-have-cake",
+      "chunks": ["We", "have", "a cake"],
+      "textVi": "Chúng tôi có một cái bánh.",
+      "emoji": "🎂"
+    },
+    {
+      "id": "en-s-sun-is-bright",
+      "chunks": ["The sun", "is", "bright"],
+      "textVi": "Mặt trời sáng chói.",
+      "emoji": "☀️"
+    },
+    {
+      "id": "en-s-bottle-is-full",
+      "chunks": ["The bottle", "is", "full"],
+      "textVi": "Cái chai đầy rồi.",
+      "emoji": "🍼"
+    },
+    {
+      "id": "en-s-dad-cuts-bread",
+      "chunks": ["Dad", "cuts", "the bread"],
+      "textVi": "Bố cắt bánh mì.",
+      "emoji": "🍞"
+    },
+    {
+      "id": "en-s-it-is-not-dark",
+      "chunks": ["It", "is not", "dark"],
+      "textVi": "Trời không tối.",
+      "emoji": "🌤️"
+    },
+    {
+      "id": "en-s-mom-kiss-baby",
+      "chunks": ["Mom", "has", "a kiss", "for the baby"],
+      "textVi": "Mẹ có một nụ hôn cho em bé.",
+      "emoji": "😘"
+    },
+    {
+      "id": "en-s-piece-of-cheese",
+      "chunks": ["They eat", "a piece", "of cheese"],
+      "textVi": "Họ ăn một miếng phô mai.",
+      "emoji": "🧩"
+    },
+    {
+      "id": "en-s-coffee-has-cream",
+      "chunks": ["The coffee", "has", "cream"],
+      "textVi": "Cà phê có kem sữa.",
+      "emoji": "☕"
+    },
+    {
+      "id": "en-s-i-do-not-eat-beef",
+      "chunks": ["I", "do not", "eat", "beef"],
+      "textVi": "Tôi không ăn thịt bò.",
+      "emoji": "🥩"
+    },
+    {
+      "id": "en-s-baby-is-hungry",
+      "chunks": ["The baby", "is", "hungry"],
+      "textVi": "Em bé đói.",
+      "emoji": "🍼"
+    },
+    {
+      "id": "en-s-we-will-have-pizza",
+      "chunks": ["We", "will", "have", "pizza"],
+      "textVi": "Chúng tôi sẽ ăn pizza.",
+      "emoji": "🍕"
+    },
+    {
+      "id": "en-s-soup-from-grandma",
+      "chunks": ["The soup", "is", "from grandma"],
+      "textVi": "Bát canh là bà gửi.",
+      "emoji": "🍲"
+    },
+    {
+      "id": "en-s-rice-and-beans",
+      "chunks": ["They eat", "rice", "and", "beans"],
+      "textVi": "Họ ăn cơm và đậu.",
+      "emoji": "🍚",
+      "accept": [["They eat", "beans", "and", "rice"]]
+    },
+    {
+      "id": "en-s-cookie-is-sweet",
+      "chunks": ["The cookie", "is", "sweet"],
+      "textVi": "Bánh quy ngọt.",
+      "emoji": "🍪"
+    },
+    {
+      "id": "en-s-banana-and-tomato",
+      "chunks": ["She has", "a banana", "and", "a tomato"],
+      "textVi": "Cô ấy có một quả chuối và một quả cà chua.",
+      "emoji": "🍌",
+      "accept": [["She has", "a tomato", "and", "a banana"]]
+    },
+    {
+      "id": "en-s-i-will-eat-salad",
+      "chunks": ["I", "will", "eat", "the salad"],
+      "textVi": "Tôi sẽ ăn món sa-lát.",
+      "emoji": "🥗"
+    },
+    {
+      "id": "en-s-mom-cuts-corn",
+      "chunks": ["Mom", "cuts", "the corn"],
+      "textVi": "Mẹ cắt bắp ngô.",
+      "emoji": "🌽"
+    },
+    {
+      "id": "en-s-juice-for-kid",
+      "chunks": ["The juice", "is", "for the kid"],
+      "textVi": "Nước ép là cho bé.",
+      "emoji": "🧃"
+    },
+    {
+      "id": "en-s-hamburger-or-sandwich",
+      "chunks": ["I eat", "a hamburger", "or", "a sandwich"],
+      "textVi": "Tôi ăn bánh hăm-bơ-gơ hoặc bánh mì kẹp.",
+      "emoji": "🍔",
+      "accept": [["I eat", "a sandwich", "or", "a hamburger"]]
+    },
+    {
+      "id": "en-s-ice-cream-delicious",
+      "chunks": ["The ice cream", "is", "delicious"],
+      "textVi": "Kem ngon tuyệt.",
+      "emoji": "🍦"
+    },
+    {
+      "id": "en-s-put-milk-in-bottle",
+      "chunks": ["Put", "the milk", "in the bottle"],
+      "textVi": "Đổ sữa vào chai.",
+      "emoji": "🍼"
+    },
+    {
+      "id": "en-s-dog-big-cat-small",
+      "chunks": ["The dog is big", "but", "the cat is small"],
+      "textVi": "Con chó to nhưng con mèo nhỏ.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-bring-sandwich-dad",
+      "chunks": ["Bring", "a sandwich", "for dad"],
+      "textVi": "Mang một chiếc bánh mì kẹp cho bố.",
+      "emoji": "🥪"
+    },
+    {
+      "id": "en-s-we-open-book",
+      "chunks": ["We", "open", "the book"],
+      "textVi": "Chúng tôi mở sách.",
+      "emoji": "📖"
+    },
+    {
+      "id": "en-s-all-kids-yogurt",
+      "chunks": ["All", "the kids", "eat", "yogurt"],
+      "textVi": "Tất cả các bạn nhỏ ăn sữa chua.",
+      "emoji": "🥣"
+    },
+    {
+      "id": "en-s-hungry-so-biscuit",
+      "chunks": ["I am hungry", "so", "I eat", "a biscuit"],
+      "textVi": "Tôi đói nên tôi ăn một cái bánh quy.",
+      "emoji": "🍘"
+    },
+    {
+      "id": "en-s-turkey-is-big",
+      "chunks": ["The turkey", "is", "big"],
+      "textVi": "Con gà tây to.",
+      "emoji": "🦃"
+    },
+    {
+      "id": "en-s-if-hungry-eat",
+      "chunks": ["If you are hungry", "eat", "a sandwich"],
+      "textVi": "Nếu con đói thì ăn bánh mì kẹp nhé.",
+      "emoji": "😋"
+    },
+    {
+      "id": "en-s-close-door-room",
+      "chunks": ["Close", "the door", "of the room"],
+      "textVi": "Đóng cửa phòng lại.",
+      "emoji": "🚪"
+    },
+    {
+      "id": "en-s-i-can-carry-table",
+      "chunks": ["I", "can", "carry", "the table"],
+      "textVi": "Tôi có thể khiêng cái bàn.",
+      "emoji": "🍴"
+    },
+    {
+      "id": "en-s-key-on-table",
+      "chunks": ["The key", "is", "on the table"],
+      "textVi": "Chìa khóa ở trên bàn.",
+      "emoji": "🔑"
+    },
+    {
+      "id": "en-s-computer-and-phone",
+      "chunks": ["Dad has", "a computer", "and", "a phone"],
+      "textVi": "Bố có một cái máy tính và một cái điện thoại.",
+      "emoji": "💻",
+      "accept": [["Dad has", "a phone", "and", "a computer"]]
+    },
+    {
+      "id": "en-s-letter-from-grandma",
+      "chunks": ["The letter", "is", "from grandma"],
+      "textVi": "Lá thư là bà gửi.",
+      "emoji": "✉️"
+    },
+    {
+      "id": "en-s-do-not-drop-watch",
+      "chunks": ["Do not", "drop", "the watch"],
+      "textVi": "Đừng làm rơi đồng hồ.",
+      "emoji": "⌚"
+    },
+    {
+      "id": "en-s-book-about-cat",
+      "chunks": ["The book", "is", "about", "a cat"],
+      "textVi": "Quyển sách nói về một con mèo.",
+      "emoji": "📖"
+    },
+    {
+      "id": "en-s-eat-in-this-room",
+      "chunks": ["We", "can", "eat", "in this room"],
+      "textVi": "Chúng tôi có thể ăn trong phòng này.",
+      "emoji": "🛋️"
+    },
+    {
+      "id": "en-s-note-on-door",
+      "chunks": ["She puts", "the note", "on the door"],
+      "textVi": "Cô ấy dán mẩu giấy lên cửa.",
+      "emoji": "🗒️"
+    },
+    {
+      "id": "en-s-paper-is-white",
+      "chunks": ["The paper", "is", "white"],
+      "textVi": "Tờ giấy màu trắng.",
+      "emoji": "📄"
+    },
+    {
+      "id": "en-s-i-like-garden",
+      "chunks": ["I", "like", "the garden"],
+      "textVi": "Tôi thích khu vườn.",
+      "emoji": "🏡"
+    },
+    {
+      "id": "en-s-clock-on-wall",
+      "chunks": ["The clock", "is", "on the wall"],
+      "textVi": "Đồng hồ ở trên tường.",
+      "emoji": "🕰️"
+    },
+    {
+      "id": "en-s-cat-on-bed",
+      "chunks": ["The cat", "is", "on the bed"],
+      "textVi": "Con mèo ở trên giường.",
+      "emoji": "🛏️"
+    },
+    {
+      "id": "en-s-push-box-wall",
+      "chunks": ["Push", "the box", "to the wall"],
+      "textVi": "Đẩy cái hộp sát vào tường.",
+      "emoji": "📦"
+    },
+    {
+      "id": "en-s-newspaper-magazine",
+      "chunks": ["Dad has", "a newspaper", "and", "a magazine"],
+      "textVi": "Bố có một tờ báo và một cuốn tạp chí.",
+      "emoji": "📰",
+      "accept": [["Dad has", "a magazine", "and", "a newspaper"]]
+    },
+    {
+      "id": "en-s-phone-rings-room",
+      "chunks": ["The phone", "rings", "in the room"],
+      "textVi": "Điện thoại reo trong phòng.",
+      "emoji": "📞"
+    },
+    {
+      "id": "en-s-fill-box-paper",
+      "chunks": ["She fills", "the box", "with paper"],
+      "textVi": "Cô ấy bỏ đầy giấy vào hộp.",
+      "emoji": "📄"
+    },
+    {
+      "id": "en-s-would-like-more-cake",
+      "chunks": ["I", "would like", "more", "cake"],
+      "textVi": "Tôi muốn thêm bánh.",
+      "emoji": "🍰"
+    },
+    {
+      "id": "en-s-dog-on-floor",
+      "chunks": ["The dog", "is", "on the floor"],
+      "textVi": "Con chó nằm trên sàn nhà.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-eat-when-dad-home",
+      "chunks": ["We eat", "when", "dad is home"],
+      "textVi": "Chúng tôi ăn khi bố về nhà.",
+      "emoji": "🏠"
+    },
+    {
+      "id": "en-s-gift-in-bedroom",
+      "chunks": ["The gift", "is", "in the bedroom"],
+      "textVi": "Món quà ở trong phòng ngủ.",
+      "emoji": "🎁"
+    },
+    {
+      "id": "en-s-box-is-heavy",
+      "chunks": ["The box", "is", "heavy"],
+      "textVi": "Cái hộp nặng.",
+      "emoji": "📦"
+    },
+    {
+      "id": "en-s-cups-in-kitchen",
+      "chunks": ["Mom has", "some cups", "in the kitchen"],
+      "textVi": "Mẹ có vài cái cốc trong bếp.",
+      "emoji": "☕"
+    },
+    {
+      "id": "en-s-chair-in-corner",
+      "chunks": ["The chair", "is", "in the corner"],
+      "textVi": "Cái ghế ở trong góc.",
+      "emoji": "🪑"
+    },
+    {
+      "id": "en-s-photo-on-desk",
+      "chunks": ["I", "put", "the photo", "on the desk"],
+      "textVi": "Tôi để tấm ảnh lên bàn học.",
+      "emoji": "🖼️"
+    },
+    {
+      "id": "en-s-camera-and-map",
+      "chunks": ["Dad has", "a camera", "and", "a map"],
+      "textVi": "Bố có một cái máy ảnh và một tấm bản đồ.",
+      "emoji": "🗺️",
+      "accept": [["Dad has", "a map", "and", "a camera"]]
+    },
+    {
+      "id": "en-s-glass-full-water",
+      "chunks": ["The glass", "is full", "of water"],
+      "textVi": "Cái cốc đầy nước.",
+      "emoji": "🥤"
+    },
+    {
+      "id": "en-s-other-cup-red",
+      "chunks": ["The other cup", "is", "red"],
+      "textVi": "Cái cốc kia màu đỏ.",
+      "emoji": "☕"
+    },
+    {
+      "id": "en-s-grandpa-carry-radio",
+      "chunks": ["Grandpa", "can", "carry", "the radio"],
+      "textVi": "Ông có thể xách cái đài.",
+      "emoji": "📻"
+    },
+    {
+      "id": "en-s-eat-in-kitchen",
+      "chunks": ["We", "eat", "in the kitchen"],
+      "textVi": "Chúng tôi ăn trong bếp.",
+      "emoji": "🍳"
+    },
+    {
+      "id": "en-s-toy-on-shelf",
+      "chunks": ["The toy", "is", "on the shelf"],
+      "textVi": "Đồ chơi ở trên kệ.",
+      "emoji": "🧸"
+    },
+    {
+      "id": "en-s-soup-very-delicious",
+      "chunks": ["The soup", "is", "very", "delicious"],
+      "textVi": "Bát canh rất ngon.",
+      "emoji": "🍲"
+    },
+    {
+      "id": "en-s-eat-because-hungry",
+      "chunks": ["I eat", "because", "I am hungry"],
+      "textVi": "Tôi ăn vì tôi đói.",
+      "emoji": "🍽️"
+    },
+    {
+      "id": "en-s-baby-in-bath",
+      "chunks": ["The baby", "is", "in the bath"],
+      "textVi": "Em bé đang ở trong bồn tắm.",
+      "emoji": "🛁"
+    },
+    {
+      "id": "en-s-dad-big-guitar",
+      "chunks": ["Dad", "has", "a big", "guitar"],
+      "textVi": "Bố có một cây đàn ghi-ta to.",
+      "emoji": "🎸"
+    },
+    {
+      "id": "en-s-knife-not-toy",
+      "chunks": ["The knife", "is not", "a toy"],
+      "textVi": "Con dao không phải đồ chơi.",
+      "emoji": "🔪"
+    },
+    {
+      "id": "en-s-put-pen-desk",
+      "chunks": ["Put", "the pen", "on the desk"],
+      "textVi": "Đặt bút lên bàn học.",
+      "emoji": "🖊️"
+    },
+    {
+      "id": "en-s-bell-rings-door",
+      "chunks": ["The bell", "rings", "at the door"],
+      "textVi": "Chuông reo ở cửa.",
+      "emoji": "🔔"
+    },
+    {
+      "id": "en-s-no-tv",
+      "chunks": ["We", "do not", "have", "a TV"],
+      "textVi": "Nhà chúng tôi không có ti vi.",
+      "emoji": "📺"
+    },
+    {
+      "id": "en-s-mail-on-table",
+      "chunks": ["The mail", "is", "on the table"],
+      "textVi": "Thư ở trên bàn.",
+      "emoji": "📮"
+    },
+    {
+      "id": "en-s-pencil-into-case",
+      "chunks": ["Put", "the pencil", "into", "the case"],
+      "textVi": "Bỏ bút chì vào hộp bút.",
+      "emoji": "✏️"
+    },
+    {
+      "id": "en-s-cup-is-broken",
+      "chunks": ["The cup", "is", "broken"],
+      "textVi": "Cái cốc bị vỡ.",
+      "emoji": "💔"
+    },
+    {
+      "id": "en-s-not-any-candy",
+      "chunks": ["I", "do not", "have", "any candy"],
+      "textVi": "Tôi không có cái kẹo nào.",
+      "emoji": "🍬"
+    },
+    {
+      "id": "en-s-towel-in-bathroom",
+      "chunks": ["The towel", "is", "in the bathroom"],
+      "textVi": "Khăn tắm ở trong phòng tắm.",
+      "emoji": "🧖"
+    },
+    {
+      "id": "en-s-glasses-on-notebook",
+      "chunks": ["The glasses", "are", "on the notebook"],
+      "textVi": "Cái kính ở trên quyển vở.",
+      "emoji": "👓"
+    },
+    {
+      "id": "en-s-umbrella-by-door",
+      "chunks": ["The umbrella", "is", "by the door"],
+      "textVi": "Cái ô ở cạnh cửa.",
+      "emoji": "☂️"
+    },
+    {
+      "id": "en-s-mom-red-apron",
+      "chunks": ["Mom", "has", "a red apron"],
+      "textVi": "Mẹ có một cái tạp dề màu đỏ.",
+      "emoji": "👩‍🍳"
+    },
+    {
+      "id": "en-s-vase-on-table",
+      "chunks": ["The vase", "is", "on the table"],
+      "textVi": "Lọ hoa ở trên bàn.",
+      "emoji": "🏺"
+    },
+    {
+      "id": "en-s-cat-on-sofa",
+      "chunks": ["The cat", "is", "on the sofa"],
+      "textVi": "Con mèo ở trên ghế sô-pha.",
+      "emoji": "🛋️"
+    },
+    {
+      "id": "en-s-bird-over-garden",
+      "chunks": ["The bird", "is", "over", "the garden"],
+      "textVi": "Con chim ở trên khu vườn.",
+      "emoji": "🐦"
+    },
+    {
+      "id": "en-s-i-live-in-city",
+      "chunks": ["I", "live", "in the city"],
+      "textVi": "Tôi sống ở thành phố.",
+      "emoji": "🏙️"
+    },
+    {
+      "id": "en-s-bear-big-animal",
+      "chunks": ["The bear", "is", "a big", "animal"],
+      "textVi": "Con gấu là một con vật to.",
+      "emoji": "🐻"
+    },
+    {
+      "id": "en-s-mouse-living-room",
+      "chunks": ["The mouse", "is", "in the living room"],
+      "textVi": "Con chuột ở trong phòng khách.",
+      "emoji": "🐭"
+    },
+    {
+      "id": "en-s-you-should-eat-rice",
+      "chunks": ["You", "should", "eat", "rice"],
+      "textVi": "Con nên ăn cơm.",
+      "emoji": "🍚"
+    },
+    {
+      "id": "en-s-eat-dining-room",
+      "chunks": ["We", "eat", "in the dining room"],
+      "textVi": "Chúng tôi ăn ở phòng ăn.",
+      "emoji": "🥢"
+    },
+    {
+      "id": "en-s-horse-eats-grass",
+      "chunks": ["The horse", "eats", "grass"],
+      "textVi": "Con ngựa ăn cỏ.",
+      "emoji": "🐴"
+    },
+    {
+      "id": "en-s-stone-heavy-paper-light",
+      "chunks": ["The stone is heavy", "but", "the paper is light"],
+      "textVi": "Hòn đá nặng nhưng tờ giấy nhẹ.",
+      "emoji": "🗿"
+    },
+    {
+      "id": "en-s-fire-is-bright",
+      "chunks": ["The fire", "is", "bright"],
+      "textVi": "Ngọn lửa sáng rực.",
+      "emoji": "🔥"
+    },
+    {
+      "id": "en-s-room-is-clean",
+      "chunks": ["The room", "is", "clean"],
+      "textVi": "Căn phòng sạch sẽ.",
+      "emoji": "✨"
+    },
+    {
+      "id": "en-s-cake-after-dinner",
+      "chunks": ["We eat cake", "after", "dinner"],
+      "textVi": "Chúng tôi ăn bánh sau bữa tối.",
+      "emoji": "🍰"
+    },
+    {
+      "id": "en-s-cow-black-white",
+      "chunks": ["The cow", "is", "black and white"],
+      "textVi": "Con bò màu đen và trắng.",
+      "emoji": "🐄"
+    },
+    {
+      "id": "en-s-i-go-to-garden",
+      "chunks": ["I", "go", "to the garden"],
+      "textVi": "Tôi đi ra vườn.",
+      "emoji": "🏡"
+    },
+    {
+      "id": "en-s-many-sheep-grass",
+      "chunks": ["Many", "sheep", "eat", "grass"],
+      "textVi": "Nhiều con cừu ăn cỏ.",
+      "emoji": "🐑"
+    },
+    {
+      "id": "en-s-pig-is-dirty",
+      "chunks": ["The pig", "is", "dirty"],
+      "textVi": "Con lợn bẩn.",
+      "emoji": "🐷"
+    },
+    {
+      "id": "en-s-monkey-eats-banana",
+      "chunks": ["The monkey", "eats", "a banana"],
+      "textVi": "Con khỉ ăn một quả chuối.",
+      "emoji": "🐵"
+    },
+    {
+      "id": "en-s-come-to-table",
+      "chunks": ["Come", "to the table", "and", "eat"],
+      "textVi": "Lại bàn và ăn đi.",
+      "emoji": "🍴"
+    },
+    {
+      "id": "en-s-lion-and-tiger",
+      "chunks": ["The lion", "and", "the tiger", "are big"],
+      "textVi": "Con sư tử và con hổ to lớn.",
+      "emoji": "🦁"
+    },
+    {
+      "id": "en-s-i-need-pencil",
+      "chunks": ["I", "need", "a pencil"],
+      "textVi": "Tôi cần một cây bút chì.",
+      "emoji": "✏️"
+    },
+    {
+      "id": "en-s-rose-red-lily-white",
+      "chunks": ["The rose is red", "and", "the lily is white"],
+      "textVi": "Hoa hồng màu đỏ còn hoa ly màu trắng.",
+      "emoji": "🌹"
+    },
+    {
+      "id": "en-s-dog-digs-garden",
+      "chunks": ["The dog", "digs", "in the garden"],
+      "textVi": "Con chó đào đất trong vườn.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-sleep-at-night",
+      "chunks": ["I", "sleep", "at night"],
+      "textVi": "Tôi ngủ vào ban đêm.",
+      "emoji": "😴"
+    },
+    {
+      "id": "en-s-wash-cup-before-dinner",
+      "chunks": ["Wash", "the cup", "before", "dinner"],
+      "textVi": "Rửa cốc trước bữa tối.",
+      "emoji": "🧴"
+    },
+    {
+      "id": "en-s-cat-between-dog-bird",
+      "chunks": ["The cat", "is between", "the dog", "and", "the bird"],
+      "textVi": "Con mèo ở giữa con chó và con chim.",
+      "emoji": "🐈"
+    },
+    {
+      "id": "en-s-dad-busy-morning",
+      "chunks": ["Dad", "is", "busy", "in the morning"],
+      "textVi": "Buổi sáng bố bận rộn.",
+      "emoji": "🌅"
+    },
+    {
+      "id": "en-s-go-to-bed-early",
+      "chunks": ["We", "go", "to bed", "early"],
+      "textVi": "Chúng tôi đi ngủ sớm.",
+      "emoji": "🛏️"
+    },
+    {
+      "id": "en-s-both-cats-awake",
+      "chunks": ["Both", "cats", "are awake"],
+      "textVi": "Cả hai con mèo đều thức.",
+      "emoji": "👀"
+    },
+    {
+      "id": "en-s-sit-on-chair-eat",
+      "chunks": ["Sit", "on the chair", "and", "eat"],
+      "textVi": "Ngồi lên ghế và ăn đi.",
+      "emoji": "💺"
+    },
+    {
+      "id": "en-s-baby-sleeps-afternoon",
+      "chunks": ["The baby", "sleeps", "in the afternoon"],
+      "textVi": "Em bé ngủ vào buổi chiều.",
+      "emoji": "🌇"
+    },
+    {
+      "id": "en-s-dog-through-door",
+      "chunks": ["The dog", "goes", "through", "the door"],
+      "textVi": "Con chó đi qua cửa.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-celebration-evening",
+      "chunks": ["We have", "a celebration", "in the evening"],
+      "textVi": "Buổi tối chúng tôi có tiệc ăn mừng.",
+      "emoji": "🎉"
+    },
+    {
+      "id": "en-s-i-wear-hat",
+      "chunks": ["I", "wear", "a hat"],
+      "textVi": "Tôi đội mũ.",
+      "emoji": "👒"
+    },
+    {
+      "id": "en-s-dress-is-pink",
+      "chunks": ["The dress", "is", "pink"],
+      "textVi": "Chiếc váy màu hồng.",
+      "emoji": "👗"
+    },
+    {
+      "id": "en-s-shoes-very-tight",
+      "chunks": ["The shoes", "are", "very", "tight"],
+      "textVi": "Đôi giày rất chật.",
+      "emoji": "👟"
+    },
+    {
+      "id": "en-s-each-kid-coat",
+      "chunks": ["Each", "kid", "has", "a coat"],
+      "textVi": "Mỗi bạn nhỏ có một cái áo khoác.",
+      "emoji": "🧥"
+    },
+    {
+      "id": "en-s-tired-so-sleep",
+      "chunks": ["I am tired", "so", "I sleep"],
+      "textVi": "Tôi mệt nên tôi đi ngủ.",
+      "emoji": "😫"
+    },
+    {
+      "id": "en-s-dad-white-shirt",
+      "chunks": ["Dad", "wears", "a white", "shirt"],
+      "textVi": "Bố mặc một chiếc áo sơ mi trắng.",
+      "emoji": "👔"
+    },
+    {
+      "id": "en-s-mom-pair-shoes",
+      "chunks": ["Mom", "has", "a pair of", "red shoes"],
+      "textVi": "Mẹ có một đôi giày đỏ.",
+      "emoji": "👟"
+    },
+    {
+      "id": "en-s-candy-in-pocket",
+      "chunks": ["The candy", "is", "in the pocket"],
+      "textVi": "Cái kẹo ở trong túi áo.",
+      "emoji": "👛"
+    },
+    {
+      "id": "en-s-good-morning-mom",
+      "chunks": ["Good morning", "Mom"],
+      "textVi": "Chào mẹ buổi sáng.",
+      "emoji": "🌞"
+    },
+    {
+      "id": "en-s-another-cookie-baby",
+      "chunks": ["Another cookie", "is", "for the baby"],
+      "textVi": "Thêm một cái bánh quy cho em bé.",
+      "emoji": "🍪"
+    },
+    {
+      "id": "en-s-see-big-animal",
+      "chunks": ["I", "see", "a big", "animal"],
+      "textVi": "Tôi nhìn thấy một con vật to.",
+      "emoji": "👁️"
+    },
+    {
+      "id": "en-s-cat-under-table",
+      "chunks": ["The cat", "is", "under the table"],
+      "textVi": "Con mèo ở dưới gầm bàn.",
+      "emoji": "🐈"
+    },
+    {
+      "id": "en-s-sit-around-table",
+      "chunks": ["We", "sit", "around", "the table"],
+      "textVi": "Chúng tôi ngồi quanh bàn.",
+      "emoji": "🎠"
+    },
+    {
+      "id": "en-s-every-kid-must-wash",
+      "chunks": ["Every kid", "must", "wash", "hands"],
+      "textVi": "Mọi bạn nhỏ đều phải rửa tay.",
+      "emoji": "🧴"
+    },
+    {
+      "id": "en-s-i-hear-bell",
+      "chunks": ["I", "hear", "the bell"],
+      "textVi": "Tôi nghe thấy tiếng chuông.",
+      "emoji": "🔔"
+    },
+    {
+      "id": "en-s-ribbon-on-hat",
+      "chunks": ["The ribbon", "is", "on the hat"],
+      "textVi": "Cái nơ ở trên mũ.",
+      "emoji": "🎀"
+    },
+    {
+      "id": "en-s-jeans-and-t-shirt",
+      "chunks": ["Dad wears", "jeans", "and", "a T-shirt"],
+      "textVi": "Bố mặc quần bò và áo phông.",
+      "emoji": "👕",
+      "accept": [["Dad wears", "a T-shirt", "and", "jeans"]]
+    },
+    {
+      "id": "en-s-i-feel-tired",
+      "chunks": ["I", "feel", "tired"],
+      "textVi": "Tôi cảm thấy mệt.",
+      "emoji": "😪"
+    },
+    {
+      "id": "en-s-cap-on-bed",
+      "chunks": ["The cap", "is", "on the bed"],
+      "textVi": "Mũ lưỡi trai ở trên giường.",
+      "emoji": "🧢"
+    },
+    {
+      "id": "en-s-come-back-after-lunch",
+      "chunks": ["Come", "back", "after", "lunch"],
+      "textVi": "Quay lại sau bữa trưa nhé.",
+      "emoji": "🔙"
+    },
+    {
+      "id": "en-s-i-have-two-eyes",
+      "chunks": ["I", "have", "two", "eyes"],
+      "textVi": "Tôi có hai con mắt.",
+      "emoji": "👁️"
+    },
+    {
+      "id": "en-s-dog-has-bone",
+      "chunks": ["The dog", "has", "a bone"],
+      "textVi": "Con chó có một khúc xương.",
+      "emoji": "🦴"
+    },
+    {
+      "id": "en-s-exercise-good-body",
+      "chunks": ["Exercise", "is good", "for the body"],
+      "textVi": "Tập thể dục tốt cho cơ thể.",
+      "emoji": "🤸"
+    },
+    {
+      "id": "en-s-boy-is-sick",
+      "chunks": ["The boy", "is", "sick"],
+      "textVi": "Cậu bé bị ốm.",
+      "emoji": "🤒"
+    },
+    {
+      "id": "en-s-do-not-touch-fire",
+      "chunks": ["Do not", "touch", "the fire"],
+      "textVi": "Đừng chạm vào lửa.",
+      "emoji": "🔥"
+    },
+    {
+      "id": "en-s-rabbit-big-ears",
+      "chunks": ["The rabbit", "has", "big", "ears"],
+      "textVi": "Con thỏ có đôi tai to.",
+      "emoji": "🐰"
+    },
+    {
+      "id": "en-s-tiger-very-strong",
+      "chunks": ["The tiger", "is", "very", "strong"],
+      "textVi": "Con hổ rất khỏe.",
+      "emoji": "🐯"
+    },
+    {
+      "id": "en-s-yes-i-am-healthy",
+      "chunks": ["Yes", "I am", "healthy"],
+      "textVi": "Vâng, tôi khỏe mạnh.",
+      "emoji": "💚"
+    },
+    {
+      "id": "en-s-sleep-until-morning",
+      "chunks": ["We", "sleep", "until", "morning"],
+      "textVi": "Chúng tôi ngủ đến sáng.",
+      "emoji": "🌅"
+    },
+    {
+      "id": "en-s-box-has-nothing",
+      "chunks": ["The box", "has", "nothing", "in it"],
+      "textVi": "Trong hộp không có gì.",
+      "emoji": "📦"
+    },
+    {
+      "id": "en-s-hot-in-summer",
+      "chunks": ["It", "is", "hot", "in summer"],
+      "textVi": "Mùa hè trời nóng.",
+      "emoji": "🏖️"
+    },
+    {
+      "id": "en-s-wind-is-cool",
+      "chunks": ["The wind", "is", "cool"],
+      "textVi": "Gió mát.",
+      "emoji": "🌬️"
+    },
+    {
+      "id": "en-s-moon-bright-night",
+      "chunks": ["The moon", "is", "bright", "at night"],
+      "textVi": "Ban đêm mặt trăng sáng.",
+      "emoji": "🌕"
+    },
+    {
+      "id": "en-s-everyone-likes-spring",
+      "chunks": ["Everyone", "likes", "spring"],
+      "textVi": "Mọi người đều thích mùa xuân.",
+      "emoji": "🌷"
+    },
+    {
+      "id": "en-s-i-blow-on-soup",
+      "chunks": ["I", "blow", "on the soup"],
+      "textVi": "Tôi thổi bát canh cho nguội.",
+      "emoji": "🍲"
+    },
+    {
+      "id": "en-s-weather-is-warm",
+      "chunks": ["The weather", "is", "warm"],
+      "textVi": "Thời tiết ấm áp.",
+      "emoji": "🌦️"
+    },
+    {
+      "id": "en-s-everything-white-winter",
+      "chunks": ["Everything", "is", "white", "in winter"],
+      "textVi": "Mùa đông mọi thứ đều trắng.",
+      "emoji": "⛄"
+    },
+    {
+      "id": "en-s-garden-near-city",
+      "chunks": ["The garden", "is", "near", "the city"],
+      "textVi": "Khu vườn ở gần thành phố.",
+      "emoji": "🏡"
+    },
+    {
+      "id": "en-s-towel-is-dry",
+      "chunks": ["The towel", "is", "dry"],
+      "textVi": "Khăn tắm khô rồi.",
+      "emoji": "🧖"
+    },
+    {
+      "id": "en-s-someone-at-door",
+      "chunks": ["Someone", "is", "at the door"],
+      "textVi": "Có ai đó ở cửa.",
+      "emoji": "🚪"
+    },
+    {
+      "id": "en-s-i-can-write-letter",
+      "chunks": ["I", "can", "write", "a letter"],
+      "textVi": "Tôi có thể viết một lá thư.",
+      "emoji": "✍️"
+    },
+    {
+      "id": "en-s-read-book-morning",
+      "chunks": ["We", "read", "a book", "in the morning"],
+      "textVi": "Chúng tôi đọc sách vào buổi sáng.",
+      "emoji": "📖"
+    },
+    {
+      "id": "en-s-sunny-and-warm",
+      "chunks": ["It is", "sunny", "and", "warm"],
+      "textVi": "Trời nắng và ấm.",
+      "emoji": "☀️",
+      "accept": [["It is", "warm", "and", "sunny"]]
+    },
+    {
+      "id": "en-s-ask-mom-cake",
+      "chunks": ["Ask", "mom", "about", "the cake"],
+      "textVi": "Hỏi mẹ về cái bánh đi.",
+      "emoji": "🗨️"
+    },
+    {
+      "id": "en-s-know-name-dog",
+      "chunks": ["I", "know", "the name", "of the dog"],
+      "textVi": "Tôi biết tên con chó.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-cat-inside-box",
+      "chunks": ["The cat", "is", "inside", "the box"],
+      "textVi": "Con mèo ở bên trong hộp.",
+      "emoji": "📦"
+    },
+    {
+      "id": "en-s-everybody-sunshine",
+      "chunks": ["Everybody", "likes", "sunshine"],
+      "textVi": "Mọi người đều thích ánh nắng.",
+      "emoji": "🌻"
+    },
+    {
+      "id": "en-s-study-after-lunch",
+      "chunks": ["We", "study", "after", "lunch"],
+      "textVi": "Chúng tôi học sau bữa trưa.",
+      "emoji": "📝"
+    },
+    {
+      "id": "en-s-morning-is-foggy",
+      "chunks": ["The morning", "is", "foggy"],
+      "textVi": "Buổi sáng có sương mù.",
+      "emoji": "🌫️"
+    },
+    {
+      "id": "en-s-think-will-be-rainy",
+      "chunks": ["I think", "it will be", "rainy"],
+      "textVi": "Tôi nghĩ trời sẽ mưa.",
+      "emoji": "🌧️"
+    },
+    {
+      "id": "en-s-student-ready-test",
+      "chunks": ["The student", "is", "ready", "for the test"],
+      "textVi": "Bạn học sinh đã sẵn sàng làm bài kiểm tra.",
+      "emoji": "👩‍🎓"
+    },
+    {
+      "id": "en-s-learn-history-class",
+      "chunks": ["I", "learn", "history", "in class"],
+      "textVi": "Tôi học lịch sử ở lớp.",
+      "emoji": "🏛️"
+    },
+    {
+      "id": "en-s-this-test-easy",
+      "chunks": ["This test", "is", "easy"],
+      "textVi": "Bài kiểm tra này dễ.",
+      "emoji": "📃"
+    },
+    {
+      "id": "en-s-test-hard-know-answer",
+      "chunks": ["The test is hard", "but", "I know", "the answer"],
+      "textVi": "Bài kiểm tra khó nhưng tôi biết câu trả lời.",
+      "emoji": "😓"
+    },
+    {
+      "id": "en-s-i-have-an-idea",
+      "chunks": ["I", "have", "an idea"],
+      "textVi": "Tôi có một ý tưởng.",
+      "emoji": "💡"
+    },
+    {
+      "id": "en-s-apple-every-day",
+      "chunks": ["I eat", "an apple", "every morning"],
+      "textVi": "Sáng nào tôi cũng ăn một quả táo.",
+      "emoji": "🍎"
+    },
+    {
+      "id": "en-s-cat-beside-dog",
+      "chunks": ["The cat", "sits", "beside", "the dog"],
+      "textVi": "Con mèo ngồi cạnh con chó.",
+      "emoji": "🐈"
+    },
+    {
+      "id": "en-s-pencil-is-mine",
+      "chunks": ["This pencil", "is", "mine"],
+      "textVi": "Cây bút chì này là của tôi.",
+      "emoji": "✏️"
+    },
+    {
+      "id": "en-s-stand-in-line",
+      "chunks": ["We", "stand", "in a line"],
+      "textVi": "Chúng tôi đứng thành hàng.",
+      "emoji": "〰️"
+    },
+    {
+      "id": "en-s-remember-name-student",
+      "chunks": ["I", "remember", "the name", "of the student"],
+      "textVi": "Tôi nhớ tên của bạn học sinh đó.",
+      "emoji": "🎗️"
+    },
+    {
+      "id": "en-s-teacher-teaches-us",
+      "chunks": ["The teacher", "teaches", "us", "history"],
+      "textVi": "Cô giáo dạy chúng tôi môn lịch sử.",
+      "emoji": "👩‍🏫"
+    },
+    {
+      "id": "en-s-listen-to-teacher",
+      "chunks": ["I", "listen", "to my teacher"],
+      "textVi": "Tôi lắng nghe cô giáo của tôi.",
+      "emoji": "🎵"
+    },
+    {
+      "id": "en-s-my-answer-wrong",
+      "chunks": ["My answer", "is", "wrong"],
+      "textVi": "Câu trả lời của tôi sai.",
+      "emoji": "❌"
+    },
+    {
+      "id": "en-s-forget-her-name",
+      "chunks": ["I", "forget", "her name"],
+      "textVi": "Tôi quên tên cô ấy.",
+      "emoji": "🙈"
+    },
+    {
+      "id": "en-s-add-two-and-three",
+      "chunks": ["Add", "two", "and", "three"],
+      "textVi": "Cộng hai với ba.",
+      "emoji": "🧮"
+    },
+    {
+      "id": "en-s-mom-paints-wall",
+      "chunks": ["Mom", "paints", "the wall"],
+      "textVi": "Mẹ sơn bức tường.",
+      "emoji": "🎨"
+    },
+    {
+      "id": "en-s-test-very-difficult",
+      "chunks": ["The test", "is", "very", "difficult"],
+      "textVi": "Bài kiểm tra rất khó.",
+      "emoji": "🧗"
+    },
+    {
+      "id": "en-s-my-dog-likes-me",
+      "chunks": ["My dog", "likes", "me"],
+      "textVi": "Con chó của tôi thích tôi.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-teacher-rule-us",
+      "chunks": ["The teacher", "has", "a rule", "for us"],
+      "textVi": "Cô giáo có một quy định cho chúng tôi.",
+      "emoji": "📜"
+    },
+    {
+      "id": "en-s-her-dress-pink",
+      "chunks": ["Her dress", "is", "pink"],
+      "textVi": "Chiếc váy của cô ấy màu hồng.",
+      "emoji": "👗"
+    },
+    {
+      "id": "en-s-like-science-class",
+      "chunks": ["We", "like", "science", "class"],
+      "textVi": "Chúng tôi thích giờ khoa học.",
+      "emoji": "🔬"
+    },
+    {
+      "id": "en-s-repeat-sentence-me",
+      "chunks": ["Repeat", "the sentence", "after", "me"],
+      "textVi": "Nhắc lại câu này theo tôi.",
+      "emoji": "🔁"
+    },
+    {
+      "id": "en-s-his-answer-correct",
+      "chunks": ["His answer", "is", "correct"],
+      "textVi": "Câu trả lời của cậu ấy đúng.",
+      "emoji": "✅"
+    },
+    {
+      "id": "en-s-dog-likes-its-bone",
+      "chunks": ["The dog", "likes", "its", "bone"],
+      "textVi": "Con chó thích khúc xương của nó.",
+      "emoji": "🐶"
+    },
+    {
+      "id": "en-s-our-lesson-animals",
+      "chunks": ["Our lesson", "is", "about", "animals"],
+      "textVi": "Bài học của chúng tôi nói về các con vật.",
+      "emoji": "📗"
+    },
+    {
+      "id": "en-s-i-can-solve-sum",
+      "chunks": ["I", "can", "solve", "the sum"],
+      "textVi": "Tôi giải được bài cộng.",
+      "emoji": "🔢"
+    },
+    {
+      "id": "en-s-imagine-big-red-dog",
+      "chunks": ["Imagine", "a big", "red", "dog"],
+      "textVi": "Hãy tưởng tượng một con chó to màu đỏ.",
+      "emoji": "🦄"
+    },
+    {
+      "id": "en-s-i-guess-answer",
+      "chunks": ["I", "guess", "the answer"],
+      "textVi": "Tôi đoán câu trả lời.",
+      "emoji": "🔮"
+    },
+    {
+      "id": "en-s-copy-sentence-notebook",
+      "chunks": ["We", "copy", "the sentence", "in the notebook"],
+      "textVi": "Chúng tôi chép câu vào vở.",
+      "emoji": "🖨️"
+    },
+    {
+      "id": "en-s-see-him-every-day",
+      "chunks": ["I", "see", "him", "every morning"],
+      "textVi": "Sáng nào tôi cũng gặp cậu ấy.",
+      "emoji": "👦"
+    },
+    {
+      "id": "en-s-homework-after-dinner",
+      "chunks": ["I", "do", "my homework", "after dinner"],
+      "textVi": "Tôi làm bài tập về nhà sau bữa tối.",
+      "emoji": "📙"
+    },
+    {
+      "id": "en-s-play-with-classmates",
+      "chunks": ["We play", "with", "our classmates"],
+      "textVi": "Chúng tôi chơi với các bạn cùng lớp.",
+      "emoji": "👭"
+    },
+    {
+      "id": "en-s-spell-your-name",
+      "chunks": ["Spell", "your", "name"],
+      "textVi": "Hãy đánh vần tên của con.",
+      "emoji": "🔡"
+    },
+    {
+      "id": "en-s-math-easy-for-him",
+      "chunks": ["Math", "is", "easy", "for him"],
+      "textVi": "Môn toán dễ với cậu ấy.",
+      "emoji": "➗"
+    },
+    {
+      "id": "en-s-circle-correct-answer",
+      "chunks": ["Circle", "the correct", "answer"],
+      "textVi": "Khoanh tròn câu trả lời đúng.",
+      "emoji": "⭕"
+    },
+    {
+      "id": "en-s-book-is-hers",
+      "chunks": ["This book", "is", "hers"],
+      "textVi": "Quyển sách này là của cô ấy.",
+      "emoji": "👩‍🦰"
+    },
+    {
+      "id": "en-s-underline-sentence-red",
+      "chunks": ["Underline", "the sentence", "in red"],
+      "textVi": "Gạch chân câu đó bằng màu đỏ.",
+      "emoji": "➖"
+    },
+    {
+      "id": "en-s-classroom-is-clean",
+      "chunks": ["The classroom", "is", "clean"],
+      "textVi": "Phòng học sạch sẽ.",
+      "emoji": "🏫"
+    },
+    {
+      "id": "en-s-grandma-loves-them",
+      "chunks": ["Grandma", "loves", "them"],
+      "textVi": "Bà yêu thương họ.",
+      "emoji": "👵"
+    },
+    {
+      "id": "en-s-answer-is-false",
+      "chunks": ["This answer", "is", "false"],
+      "textVi": "Câu trả lời này sai.",
+      "emoji": "❎"
+    },
+    {
+      "id": "en-s-enjoy-the-party",
+      "chunks": ["We", "enjoy", "the party"],
+      "textVi": "Chúng tôi vui chơi ở bữa tiệc.",
+      "emoji": "🥳"
+    },
+    {
+      "id": "en-s-can-draw-picture",
+      "chunks": ["I", "can", "draw", "a picture"],
+      "textVi": "Tôi có thể vẽ một bức tranh.",
+      "emoji": "🖍️"
+    },
+    {
+      "id": "en-s-these-are-my-toys",
+      "chunks": ["These", "are", "my toys"],
+      "textVi": "Đây là những đồ chơi của tôi.",
+      "emoji": "🧸"
+    },
+    {
+      "id": "en-s-their-dog-big",
+      "chunks": ["Their dog", "is", "big"],
+      "textVi": "Con chó của họ to.",
+      "emoji": "🐕"
+    },
+    {
+      "id": "en-s-play-game-after-lunch",
+      "chunks": ["We", "play", "a game", "after lunch"],
+      "textVi": "Chúng tôi chơi một trò chơi sau bữa trưa.",
+      "emoji": "🎮"
+    },
+    {
+      "id": "en-s-player-wins-game",
+      "chunks": ["The player", "wins", "the game"],
+      "textVi": "Người chơi thắng trò chơi.",
+      "emoji": "🏆"
+    },
+    {
+      "id": "en-s-music-and-art",
+      "chunks": ["I like", "music", "and", "art"],
+      "textVi": "Tôi thích âm nhạc và mỹ thuật.",
+      "emoji": "🎶",
+      "accept": [["I like", "art", "and", "music"]]
+    },
+    {
+      "id": "en-s-those-her-pictures",
+      "chunks": ["Those", "are", "her pictures"],
+      "textVi": "Kia là những bức tranh của cô ấy.",
+      "emoji": "🖼️"
+    },
+    {
+      "id": "en-s-dad-drives-party",
+      "chunks": ["Dad", "drives", "to the party"],
+      "textVi": "Bố lái xe tới bữa tiệc.",
+      "emoji": "🚙"
+    },
+    {
+      "id": "en-s-practice-every-evening",
+      "chunks": ["We", "practice", "every evening"],
+      "textVi": "Tối nào chúng tôi cũng luyện tập.",
+      "emoji": "🥋"
+    },
+    {
+      "id": "en-s-we-sing-song",
+      "chunks": ["We", "sing", "a song"],
+      "textVi": "Chúng tôi hát một bài.",
+      "emoji": "🎙️"
+    },
+    {
+      "id": "en-s-kids-dance-party",
+      "chunks": ["The kids", "dance", "at the party"],
+      "textVi": "Các bạn nhỏ nhảy ở bữa tiệc.",
+      "emoji": "💃"
+    },
+    {
+      "id": "en-s-have-to-go-bed",
+      "chunks": ["I", "have to", "go", "to bed"],
+      "textVi": "Tôi phải đi ngủ.",
+      "emoji": "🛏️"
+    },
+    {
+      "id": "en-s-dog-catch-ball",
+      "chunks": ["The dog", "can", "catch", "the ball"],
+      "textVi": "Con chó có thể bắt bóng.",
+      "emoji": "🥎"
+    },
+    {
+      "id": "en-s-football-after-lunch",
+      "chunks": ["We", "play", "football", "after lunch"],
+      "textVi": "Chúng tôi đá bóng sau bữa trưa.",
+      "emoji": "⚽"
+    },
+    {
+      "id": "en-s-cat-hides-bed",
+      "chunks": ["The cat", "hides", "under", "the bed"],
+      "textVi": "Con mèo trốn dưới gầm giường.",
+      "emoji": "🙈"
+    },
+    {
+      "id": "en-s-ball-is-yours",
+      "chunks": ["This ball", "is", "yours"],
+      "textVi": "Quả bóng này là của bạn.",
+      "emoji": "🎁"
+    },
+    {
+      "id": "en-s-sisters-each-other",
+      "chunks": ["The sisters", "love", "each other"],
+      "textVi": "Hai chị em yêu thương nhau.",
+      "emoji": "💞"
+    },
+    {
+      "id": "en-s-i-collect-stones",
+      "chunks": ["I", "collect", "stones"],
+      "textVi": "Tôi sưu tầm đá.",
+      "emoji": "🐚"
+    },
+    {
+      "id": "en-s-driver-holiday-summer",
+      "chunks": ["The driver", "has", "a holiday", "in summer"],
+      "textVi": "Bác tài xế được nghỉ vào mùa hè.",
+      "emoji": "🏝️"
+    },
+    {
+      "id": "en-s-swim-and-climb",
+      "chunks": ["I can", "swim", "and", "climb"],
+      "textVi": "Tôi biết bơi và leo trèo.",
+      "emoji": "🏊",
+      "accept": [["I can", "climb", "and", "swim"]]
+    },
+    {
+      "id": "en-s-sister-has-doll",
+      "chunks": ["My sister", "has", "a doll"],
+      "textVi": "Em gái tôi có một con búp bê.",
+      "emoji": "🎎"
+    },
+    {
+      "id": "en-s-watch-cartoon-dinner",
+      "chunks": ["We", "watch", "a cartoon", "after dinner"],
+      "textVi": "Chúng tôi xem phim hoạt hình sau bữa tối.",
+      "emoji": "🦸"
+    },
+    {
+      "id": "en-s-kick-ball-to-me",
+      "chunks": ["Kick", "the ball", "to me"],
+      "textVi": "Đá bóng cho tôi.",
+      "emoji": "🦶"
+    },
+    {
+      "id": "en-s-my-hobby-painting",
+      "chunks": ["My hobby", "is", "painting"],
+      "textVi": "Sở thích của tôi là vẽ tranh.",
+      "emoji": "🧶"
+    },
+    {
+      "id": "en-s-he-plays-piano",
+      "chunks": ["He", "plays", "the piano"],
+      "textVi": "Anh ấy chơi đàn pi-a-nô.",
+      "emoji": "🎹"
+    },
+    {
+      "id": "en-s-go-to-cinema",
+      "chunks": ["We", "go", "to the cinema"],
+      "textVi": "Chúng tôi đi xem phim ở rạp.",
+      "emoji": "🎦"
+    },
+    {
+      "id": "en-s-my-bike-blue",
+      "chunks": ["My bike", "is", "blue"],
+      "textVi": "Xe đạp của tôi màu xanh.",
+      "emoji": "🚲"
+    },
+    {
+      "id": "en-s-festival-in-spring",
+      "chunks": ["We have", "a festival", "in spring"],
+      "textVi": "Chúng tôi có lễ hội vào mùa xuân.",
+      "emoji": "🎏"
+    },
+    {
+      "id": "en-s-tennis-and-baseball",
+      "chunks": ["I play", "tennis", "and", "baseball"],
+      "textVi": "Tôi chơi quần vợt và bóng chày.",
+      "emoji": "🎾",
+      "accept": [["I play", "baseball", "and", "tennis"]]
+    },
+    {
+      "id": "en-s-walk-to-school",
+      "chunks": ["We", "walk", "to school"],
+      "textVi": "Chúng tôi đi bộ đến trường.",
+      "emoji": "🚶‍♀️"
+    },
+    {
+      "id": "en-s-team-wins-contest",
+      "chunks": ["Our team", "wins", "the contest"],
+      "textVi": "Đội chúng tôi thắng cuộc thi.",
+      "emoji": "🏁"
+    },
+    {
+      "id": "en-s-ticket-concert",
+      "chunks": ["I have", "a ticket", "for the concert"],
+      "textVi": "Tôi có một vé xem hòa nhạc.",
+      "emoji": "🎫"
+    },
+    {
+      "id": "en-s-kite-in-sky",
+      "chunks": ["The kite", "is", "in the sky"],
+      "textVi": "Con diều ở trên trời.",
+      "emoji": "🪁"
+    },
+    {
+      "id": "en-s-dad-and-i-fishing",
+      "chunks": ["Dad and I", "go", "fishing"],
+      "textVi": "Bố và tôi đi câu cá.",
+      "emoji": "🎣"
+    },
+    {
+      "id": "en-s-picnic-in-garden",
+      "chunks": ["We have", "a picnic", "in the garden"],
+      "textVi": "Chúng tôi dã ngoại trong vườn.",
+      "emoji": "🍱"
+    },
+    {
+      "id": "en-s-star-is-bright",
+      "chunks": ["The star", "is", "bright"],
+      "textVi": "Ngôi sao sáng.",
+      "emoji": "⭐"
+    },
+    {
+      "id": "en-s-he-plays-drum",
+      "chunks": ["He", "plays", "the drum"],
+      "textVi": "Anh ấy chơi trống.",
+      "emoji": "🥁"
+    },
+    {
+      "id": "en-s-swim-in-pool",
+      "chunks": ["They", "swim", "in the sea"],
+      "textVi": "Họ bơi ở biển.",
+      "emoji": "🏊‍♀️"
+    },
+    {
+      "id": "en-s-sport-good-body",
+      "chunks": ["Sport", "is good", "for the body"],
+      "textVi": "Thể thao tốt cho cơ thể.",
+      "emoji": "🎽"
+    },
+    {
+      "id": "en-s-car-on-street",
+      "chunks": ["The car", "is", "on the street"],
+      "textVi": "Chiếc ô tô ở trên đường.",
+      "emoji": "🚗"
+    },
+    {
+      "id": "en-s-mom-at-office",
+      "chunks": ["Mom", "is", "at the office"],
+      "textVi": "Mẹ đang ở văn phòng.",
+      "emoji": "🏢"
+    },
+    {
+      "id": "en-s-go-to-library",
+      "chunks": ["We", "go", "to the library"],
+      "textVi": "Chúng tôi đi thư viện.",
+      "emoji": "📚"
+    },
+    {
+      "id": "en-s-farm-many-cows",
+      "chunks": ["The farm", "has", "many", "cows"],
+      "textVi": "Nông trại có nhiều con bò.",
+      "emoji": "🚜"
+    },
+    {
+      "id": "en-s-hospital-near-station",
+      "chunks": ["The hospital", "is", "near", "the station"],
+      "textVi": "Bệnh viện ở gần nhà ga.",
+      "emoji": "🏥"
+    },
+    {
+      "id": "en-s-pizza-at-restaurant",
+      "chunks": ["I", "eat", "pizza", "at the restaurant"],
+      "textVi": "Tôi ăn pizza ở nhà hàng.",
+      "emoji": "🍝"
+    },
+    {
+      "id": "en-s-kids-play-park",
+      "chunks": ["The kids", "play", "in the park"],
+      "textVi": "Các bạn nhỏ chơi trong công viên.",
+      "emoji": "⛲"
+    },
+    {
+      "id": "en-s-house-by-river",
+      "chunks": ["Our house", "is", "by the river"],
+      "textVi": "Nhà chúng tôi ở cạnh sông.",
+      "emoji": "🛶"
+    },
+    {
+      "id": "en-s-shop-is-open",
+      "chunks": ["The shop", "is", "open"],
+      "textVi": "Cửa hàng đang mở cửa.",
+      "emoji": "🏪"
+    },
+    {
+      "id": "en-s-dad-goes-bank",
+      "chunks": ["Dad", "goes", "to the bank"],
+      "textVi": "Bố đi ngân hàng.",
+      "emoji": "🏦"
+    },
+    {
+      "id": "en-s-want-some-ice-cream",
+      "chunks": ["I", "want", "some", "ice cream"],
+      "textVi": "Tôi muốn một ít kem.",
+      "emoji": "🥺"
+    },
+    {
+      "id": "en-s-bridge-over-river",
+      "chunks": ["The bridge", "is", "over", "the river"],
+      "textVi": "Cây cầu bắc qua sông.",
+      "emoji": "🌉"
+    },
+    {
+      "id": "en-s-mom-supermarket",
+      "chunks": ["Mom", "goes", "to the supermarket"],
+      "textVi": "Mẹ đi siêu thị.",
+      "emoji": "🛒"
+    },
+    {
+      "id": "en-s-truck-very-big",
+      "chunks": ["The truck", "is", "very", "big"],
+      "textVi": "Chiếc xe tải rất to.",
+      "emoji": "🚚"
+    },
+    {
+      "id": "en-s-cafe-is-closed",
+      "chunks": ["The cafe", "is", "closed"],
+      "textVi": "Quán cà phê đóng cửa rồi.",
+      "emoji": "⛔"
+    },
+    {
+      "id": "en-s-dog-digs-hole",
+      "chunks": ["The dog", "digs", "a hole"],
+      "textVi": "Con chó đào một cái hố.",
+      "emoji": "🕳️"
+    },
+    {
+      "id": "en-s-flag-on-tower",
+      "chunks": ["The flag", "is", "on the tower"],
+      "textVi": "Lá cờ ở trên tòa tháp.",
+      "emoji": "🚩"
+    },
+    {
+      "id": "en-s-school-by-subway",
+      "chunks": ["We go", "to school", "by subway"],
+      "textVi": "Chúng tôi đi học bằng tàu điện ngầm.",
+      "emoji": "🚇"
+    },
+    {
+      "id": "en-s-i-have-no-money",
+      "chunks": ["I", "have", "no", "money"],
+      "textVi": "Tôi không có tiền.",
+      "emoji": "💰"
+    },
+    {
+      "id": "en-s-bookstore-near-park",
+      "chunks": ["The bookstore", "is", "near", "the park"],
+      "textVi": "Hiệu sách ở gần công viên.",
+      "emoji": "📕"
+    },
+    {
+      "id": "en-s-buy-bag-for-mom",
+      "chunks": ["I", "buy", "a bag", "for mom"],
+      "textVi": "Tôi mua một cái túi cho mẹ.",
+      "emoji": "👜"
+    },
+    {
+      "id": "en-s-price-five-dollars",
+      "chunks": ["The price", "is", "five", "dollars"],
+      "textVi": "Giá là năm đô la.",
+      "emoji": "💵"
+    },
+    {
+      "id": "en-s-dress-very-expensive",
+      "chunks": ["This dress", "is", "very", "expensive"],
+      "textVi": "Chiếc váy này rất đắt.",
+      "emoji": "🤑"
+    },
+    {
+      "id": "en-s-borrow-ruler-her",
+      "chunks": ["I", "borrow", "a ruler", "from her"],
+      "textVi": "Tôi mượn cô ấy một cái thước.",
+      "emoji": "📏"
+    },
+    {
+      "id": "en-s-we-go-to-zoo",
+      "chunks": ["We", "go", "to the zoo"],
+      "textVi": "Chúng tôi đi sở thú.",
+      "emoji": "🦓"
+    },
+    {
+      "id": "en-s-mom-likes-shopping",
+      "chunks": ["Mom", "likes", "shopping"],
+      "textVi": "Mẹ thích mua sắm.",
+      "emoji": "🛍️"
+    },
+    {
+      "id": "en-s-shop-sells-toys",
+      "chunks": ["The shop", "sells", "toys"],
+      "textVi": "Cửa hàng bán đồ chơi.",
+      "emoji": "💱"
+    },
+    {
+      "id": "en-s-i-save-my-money",
+      "chunks": ["I", "save", "my money"],
+      "textVi": "Tôi để dành tiền của mình.",
+      "emoji": "🐖"
+    },
+    {
+      "id": "en-s-card-for-grandma",
+      "chunks": ["This card", "is", "for", "grandma"],
+      "textVi": "Tấm thiệp này dành cho bà.",
+      "emoji": "🃏"
+    },
+    {
+      "id": "en-s-cat-white-spot",
+      "chunks": ["The cat", "has", "a white", "spot"],
+      "textVi": "Con mèo có một đốm trắng.",
+      "emoji": "🐞"
+    },
+    {
+      "id": "en-s-travel-by-train",
+      "chunks": ["We", "travel", "by train"],
+      "textVi": "Chúng tôi đi bằng tàu hỏa.",
+      "emoji": "🚆"
+    },
+    {
+      "id": "en-s-bus-stops-station",
+      "chunks": ["The bus", "stops", "at the station"],
+      "textVi": "Xe buýt dừng ở nhà ga.",
+      "emoji": "🚌"
+    },
+    {
+      "id": "en-s-wait-for-me-door",
+      "chunks": ["Wait", "for me", "at the door"],
+      "textVi": "Đợi tôi ở cửa nhé.",
+      "emoji": "🕐"
+    },
+    {
+      "id": "en-s-snail-is-slow",
+      "chunks": ["The snail", "is", "slow"],
+      "textVi": "Con ốc sên chậm chạp.",
+      "emoji": "🐌"
+    },
+    {
+      "id": "en-s-plane-fly-fast",
+      "chunks": ["The plane", "can fly", "very fast"],
+      "textVi": "Máy bay bay rất nhanh.",
+      "emoji": "🛩️"
+    },
+    {
+      "id": "en-s-visit-grandma-summer",
+      "chunks": ["We", "visit", "grandma", "in summer"],
+      "textVi": "Mùa hè chúng tôi đi thăm bà.",
+      "emoji": "💐"
+    },
+    {
+      "id": "en-s-turn-at-bank",
+      "chunks": ["Turn", "at the bank"],
+      "textVi": "Rẽ ở chỗ ngân hàng.",
+      "emoji": "↪️"
+    },
+    {
+      "id": "en-s-ride-bike-school",
+      "chunks": ["I", "ride", "my bike", "to school"],
+      "textVi": "Tôi đạp xe đến trường.",
+      "emoji": "🚲"
+    },
+    {
+      "id": "en-s-ship-arrives-evening",
+      "chunks": ["The ship", "arrives", "in the evening"],
+      "textVi": "Con tàu đến nơi vào buổi tối.",
+      "emoji": "🚢"
+    },
+    {
+      "id": "en-s-stay-home-rainy",
+      "chunks": ["We stay", "at home", "when", "it is rainy"],
+      "textVi": "Chúng tôi ở nhà khi trời mưa.",
+      "emoji": "🌧️"
+    },
+    {
+      "id": "en-s-celebrate-my-birthday",
+      "chunks": ["We", "celebrate", "my birthday"],
+      "textVi": "Chúng tôi ăn mừng sinh nhật tôi.",
+      "emoji": "🎊"
+    },
+    {
+      "id": "en-s-baby-has-fever",
+      "chunks": ["The baby", "has", "a fever"],
+      "textVi": "Em bé bị sốt.",
+      "emoji": "🌡️"
+    },
+    {
+      "id": "en-s-i-have-headache",
+      "chunks": ["I", "have", "a headache"],
+      "textVi": "Tôi bị đau đầu.",
+      "emoji": "🤯"
+    },
+    {
+      "id": "en-s-medicine-not-candy",
+      "chunks": ["Medicine", "is not", "candy"],
+      "textVi": "Thuốc không phải là kẹo.",
+      "emoji": "💊"
+    },
+    {
+      "id": "en-s-cold-in-winter",
+      "chunks": ["It", "is", "cold", "in winter"],
+      "textVi": "Mùa đông trời lạnh.",
+      "emoji": "🥶"
+    },
+    {
+      "id": "en-s-hotel-by-beach",
+      "chunks": ["We stay", "at a hotel", "by the beach"],
+      "textVi": "Chúng tôi ở khách sạn cạnh bãi biển.",
+      "emoji": "🏨"
+    },
+    {
+      "id": "en-s-surprise-for-you",
+      "chunks": ["I have", "a surprise", "for you"],
+      "textVi": "Tôi có một điều bất ngờ cho bạn.",
+      "emoji": "😲"
+    },
+    {
+      "id": "en-s-dad-goes-airport",
+      "chunks": ["Dad", "goes", "to the airport"],
+      "textVi": "Bố ra sân bay.",
+      "emoji": "🛫"
+    },
+    {
+      "id": "en-s-baby-one-tooth",
+      "chunks": ["The baby", "has", "one", "tooth"],
+      "textVi": "Em bé có một cái răng.",
+      "emoji": "🦷"
+    },
+    {
+      "id": "en-s-mom-calls-grandma",
+      "chunks": ["Mom", "calls", "grandma"],
+      "textVi": "Mẹ gọi điện cho bà.",
+      "emoji": "☎️"
+    },
+    {
+      "id": "en-s-mother-is-doctor",
+      "chunks": ["My mother", "is", "a doctor"],
+      "textVi": "Mẹ tôi là bác sĩ.",
+      "emoji": "👨‍⚕️"
+    },
+    {
+      "id": "en-s-nurse-works-hospital",
+      "chunks": ["The nurse", "works", "at the hospital"],
+      "textVi": "Cô y tá làm việc ở bệnh viện.",
+      "emoji": "👩‍⚕️"
+    },
+    {
+      "id": "en-s-dad-cook-restaurant",
+      "chunks": ["Dad", "is", "a cook", "at the restaurant"],
+      "textVi": "Bố là đầu bếp ở nhà hàng.",
+      "emoji": "👨‍🍳"
+    },
+    {
+      "id": "en-s-machine-is-broken",
+      "chunks": ["The machine", "is", "broken"],
+      "textVi": "Cái máy bị hỏng.",
+      "emoji": "⚙️"
+    },
+    {
+      "id": "en-s-writer-writes-poem",
+      "chunks": ["The writer", "writes", "a poem"],
+      "textVi": "Nhà văn viết một bài thơ.",
+      "emoji": "✒️"
+    },
+    {
+      "id": "en-s-beach-on-vacation",
+      "chunks": ["We go", "to the beach", "on vacation"],
+      "textVi": "Kỳ nghỉ chúng tôi đi biển.",
+      "emoji": "🌴"
+    },
+    {
+      "id": "en-s-ghost-in-cartoon",
+      "chunks": ["The ghost", "in the cartoon", "is white"],
+      "textVi": "Con ma trong phim hoạt hình màu trắng.",
+      "emoji": "👻"
+    },
+    {
+      "id": "en-s-uncle-is-engineer",
+      "chunks": ["My uncle", "is", "an engineer"],
+      "textVi": "Chú tôi là kỹ sư.",
+      "emoji": "👨‍🔧"
+    },
+    {
+      "id": "en-s-owner-of-shop-busy",
+      "chunks": ["The owner", "of the shop", "is", "busy"],
+      "textVi": "Chủ cửa hàng đang bận.",
+      "emoji": "🤵"
+    },
+    {
+      "id": "en-s-leader-of-our-team",
+      "chunks": ["She", "is", "the leader", "of our team"],
+      "textVi": "Cô ấy là trưởng nhóm của chúng tôi.",
+      "emoji": "🎖️"
+    },
+    {
+      "id": "en-s-we-help-each-other",
+      "chunks": ["We", "help", "each other"],
+      "textVi": "Chúng tôi giúp đỡ nhau.",
+      "emoji": "🤝"
+    },
+    {
+      "id": "en-s-meet-friend-park",
+      "chunks": ["I", "meet", "my friend", "at the park"],
+      "textVi": "Tôi gặp bạn ở công viên.",
+      "emoji": "👋"
+    },
+    {
+      "id": "en-s-thank-you-present",
+      "chunks": ["We", "thank", "the teacher"],
+      "textVi": "Chúng tôi cảm ơn cô giáo.",
+      "emoji": "💝"
+    },
+    {
+      "id": "en-s-farmer-many-cows",
+      "chunks": ["The farmer", "has", "many", "cows"],
+      "textVi": "Bác nông dân có nhiều con bò.",
+      "emoji": "👨‍🌾"
+    },
+    {
+      "id": "en-s-singer-sings-stage",
+      "chunks": ["The singer", "sings", "on the stage"],
+      "textVi": "Ca sĩ hát trên sân khấu.",
+      "emoji": "👩‍🎤"
+    },
+    {
+      "id": "en-s-play-together-school",
+      "chunks": ["We", "play", "together", "after school"],
+      "textVi": "Chúng tôi chơi cùng nhau sau giờ học.",
+      "emoji": "👨‍👩‍👧"
+    },
+    {
+      "id": "en-s-sailor-on-ship",
+      "chunks": ["The sailor", "is", "on the ship"],
+      "textVi": "Người thủy thủ ở trên tàu.",
+      "emoji": "⚓"
+    },
+    {
+      "id": "en-s-waiter-brings-soup",
+      "chunks": ["The waiter", "brings", "the soup"],
+      "textVi": "Anh phục vụ mang bát súp tới.",
+      "emoji": "🍽️"
+    },
+    {
+      "id": "en-s-i-believe-you",
+      "chunks": ["I", "believe", "you"],
+      "textVi": "Tôi tin bạn.",
+      "emoji": "💫"
+    },
+    {
+      "id": "en-s-scientist-big-problem",
+      "chunks": ["The scientist", "has", "a big", "problem"],
+      "textVi": "Nhà khoa học có một vấn đề lớn.",
+      "emoji": "😟"
+    },
+    {
+      "id": "en-s-share-cake-with-you",
+      "chunks": ["I", "share", "my cake", "with you"],
+      "textVi": "Tôi chia bánh với bạn.",
+      "emoji": "🥧"
+    },
+    {
+      "id": "en-s-please-sit-chair",
+      "chunks": ["Please", "sit", "on the chair"],
+      "textVi": "Mời con ngồi lên ghế.",
+      "emoji": "🙇"
+    },
+    {
+      "id": "en-s-baby-laughs-smiles",
+      "chunks": ["The baby", "laughs", "and", "smiles"],
+      "textVi": "Em bé cười to và mỉm cười.",
+      "emoji": "😂"
+    },
+    {
+      "id": "en-s-i-am-sorry-mom",
+      "chunks": ["I am", "sorry", "mom"],
+      "textVi": "Con xin lỗi mẹ.",
+      "emoji": "😔"
+    },
+    {
+      "id": "en-s-welcome-our-home",
+      "chunks": ["Welcome", "to", "our home"],
+      "textVi": "Chào mừng đến nhà chúng tôi.",
+      "emoji": "🤗"
+    },
+    {
+      "id": "en-s-do-not-worry-test",
+      "chunks": ["Do not", "worry", "about", "the test"],
+      "textVi": "Đừng lo về bài kiểm tra.",
+      "emoji": "😰"
+    },
+    {
+      "id": "en-s-agree-with-teacher",
+      "chunks": ["We", "agree", "with", "the teacher"],
+      "textVi": "Chúng tôi đồng ý với cô giáo.",
+      "emoji": "🙆‍♂️"
+    },
+    {
+      "id": "en-s-introduce-friend-mom",
+      "chunks": ["I", "introduce", "my friend", "to mom"],
+      "textVi": "Tôi giới thiệu bạn tôi với mẹ.",
+      "emoji": "🤝"
+    },
+    {
+      "id": "en-s-cat-sleeps-alone",
+      "chunks": ["The cat", "sleeps", "alone"],
+      "textVi": "Con mèo ngủ một mình.",
+      "emoji": "🐈"
+    },
+    {
+      "id": "en-s-join-art-club",
+      "chunks": ["I", "join", "the art club"],
+      "textVi": "Tôi tham gia câu lạc bộ mỹ thuật.",
+      "emoji": "🙋‍♂️"
+    },
+    {
+      "id": "en-s-i-have-new-bag",
+      "chunks": ["I", "have", "a new", "bag"],
+      "textVi": "Tôi có một cái cặp mới.",
+      "emoji": "🆕"
+    },
+    {
+      "id": "en-s-snake-is-long",
+      "chunks": ["The snake", "is", "long"],
+      "textVi": "Con rắn dài.",
+      "emoji": "🐍"
+    },
+    {
+      "id": "en-s-same-shoes",
+      "chunks": ["We", "have", "the same", "shoes"],
+      "textVi": "Chúng tôi có giày giống nhau.",
+      "emoji": "👯‍♀️"
+    },
+    {
+      "id": "en-s-grandpa-old-strong",
+      "chunks": ["Grandpa is old", "but", "strong"],
+      "textVi": "Ông đã già nhưng vẫn khỏe.",
+      "emoji": "👴"
+    },
+    {
+      "id": "en-s-little-cat",
+      "chunks": ["This is", "a little", "cat"],
+      "textVi": "Đây là một con mèo nhỏ.",
+      "emoji": "🐣"
+    },
+    {
+      "id": "en-s-hi-everyone",
+      "chunks": ["Hi", "everyone"],
+      "textVi": "Chào mọi người.",
+      "emoji": "🙂"
+    },
+    {
+      "id": "en-s-water-important-life",
+      "chunks": ["Water", "is important", "for life"],
+      "textVi": "Nước rất quan trọng cho sự sống.",
+      "emoji": "💧"
+    },
+    {
+      "id": "en-s-good-luck-test",
+      "chunks": ["Good luck", "on", "your test"],
+      "textVi": "Chúc bạn làm bài kiểm tra may mắn.",
+      "emoji": "🧧"
+    },
+    {
+      "id": "en-s-guest-for-dinner",
+      "chunks": ["We", "have", "a guest", "for dinner"],
+      "textVi": "Nhà chúng tôi có khách ăn tối.",
+      "emoji": "🛋️"
+    },
+    {
+      "id": "en-s-i-am-all-right",
+      "chunks": ["The baby", "is", "OK"],
+      "textVi": "Em bé ổn rồi.",
+      "emoji": "👍"
+    },
+    {
+      "id": "en-s-truck-is-large",
+      "chunks": ["The truck", "is", "large"],
+      "textVi": "Chiếc xe tải rất to.",
+      "emoji": "🚚"
+    },
+    {
+      "id": "en-s-happy-together",
+      "chunks": ["We", "are", "happy", "together"],
+      "textVi": "Chúng tôi vui khi ở cùng nhau.",
+      "emoji": "😁"
+    },
+    {
+      "id": "en-s-flower-very-beautiful",
+      "chunks": ["The flower", "is", "very", "beautiful"],
+      "textVi": "Bông hoa rất đẹp.",
+      "emoji": "🌺"
+    },
+    {
+      "id": "en-s-game-is-fun",
+      "chunks": ["The game", "is", "fun"],
+      "textVi": "Trò chơi vui lắm.",
+      "emoji": "🎢"
+    },
+    {
+      "id": "en-s-singer-is-famous",
+      "chunks": ["The singer", "is", "famous"],
+      "textVi": "Ca sĩ đó nổi tiếng.",
+      "emoji": "🤩"
+    },
+    {
+      "id": "en-s-wonderful-party",
+      "chunks": ["This is", "a wonderful", "party"],
+      "textVi": "Đây là một bữa tiệc tuyệt vời.",
+      "emoji": "🌈"
+    },
+    {
+      "id": "en-s-candy-bad-teeth",
+      "chunks": ["Candy", "is bad", "for your teeth"],
+      "textVi": "Kẹo không tốt cho răng.",
+      "emoji": "👎"
+    },
+    {
+      "id": "en-s-baby-young-small",
+      "chunks": ["The baby", "is", "young and small"],
+      "textVi": "Em bé còn nhỏ và bé xíu.",
+      "emoji": "🐥"
+    },
+    {
+      "id": "en-s-ticket-is-free",
+      "chunks": ["The ticket", "is", "free"],
+      "textVi": "Vé miễn phí.",
+      "emoji": "🆓"
+    },
+    {
+      "id": "en-s-sister-is-short",
+      "chunks": ["My sister", "is", "short"],
+      "textVi": "Em gái tôi thấp.",
+      "emoji": "🐁"
+    },
+    {
+      "id": "en-s-cartoon-very-funny",
+      "chunks": ["The cartoon", "is", "very", "funny"],
+      "textVi": "Phim hoạt hình rất buồn cười.",
+      "emoji": "😆"
+    },
+    {
+      "id": "en-s-be-quiet-library",
+      "chunks": ["Be", "quiet", "in the library"],
+      "textVi": "Hãy yên lặng trong thư viện.",
+      "emoji": "🤫"
+    },
+    {
+      "id": "en-s-afraid-of-snakes",
+      "chunks": ["I am", "afraid", "of snakes"],
+      "textVi": "Tôi sợ rắn.",
+      "emoji": "😨"
+    },
+    {
+      "id": "en-s-careful-with-knife",
+      "chunks": ["Be", "careful", "with", "the knife"],
+      "textVi": "Cẩn thận với con dao.",
+      "emoji": "🦺"
+    },
+    {
+      "id": "en-s-tiger-is-angry",
+      "chunks": ["The tiger", "is", "angry"],
+      "textVi": "Con hổ đang tức giận.",
+      "emoji": "😠"
+    },
+    {
+      "id": "en-s-brother-tall-thin",
+      "chunks": ["My brother", "is", "tall and thin"],
+      "textVi": "Anh tôi cao và gầy.",
+      "emoji": "🦒"
+    },
+    {
+      "id": "en-s-girl-is-sad",
+      "chunks": ["The girl", "is", "sad"],
+      "textVi": "Cô bé buồn.",
+      "emoji": "😞"
+    },
+    {
+      "id": "en-s-glad-to-see-you",
+      "chunks": ["I am", "glad", "to see you"],
+      "textVi": "Tôi mừng được gặp bạn.",
+      "emoji": "☺️"
+    },
+    {
+      "id": "en-s-book-very-thick",
+      "chunks": ["The book", "is", "very", "thick"],
+      "textVi": "Quyển sách rất dày.",
+      "emoji": "📚"
+    },
+    {
+      "id": "en-s-lucky-boy",
+      "chunks": ["You", "are", "a lucky", "boy"],
+      "textVi": "Con là một cậu bé may mắn.",
+      "emoji": "🍀"
+    },
+    {
+      "id": "en-s-cat-is-lazy",
+      "chunks": ["The cat", "is", "lazy"],
+      "textVi": "Con mèo lười biếng.",
+      "emoji": "🦥"
+    },
+    {
+      "id": "en-s-book-is-boring",
+      "chunks": ["The book", "is", "boring"],
+      "textVi": "Quyển sách chán quá.",
+      "emoji": "🥱"
+    },
+    {
+      "id": "en-s-interested-in-science",
+      "chunks": ["I am", "interested", "in science"],
+      "textVi": "Tôi thích môn khoa học.",
+      "emoji": "🧐"
+    },
+    {
+      "id": "en-s-best-cake",
+      "chunks": ["This is", "the best", "cake"],
+      "textVi": "Đây là cái bánh ngon nhất.",
+      "emoji": "🥇"
+    },
+    {
+      "id": "en-s-baby-very-cute",
+      "chunks": ["The baby", "is", "very", "cute"],
+      "textVi": "Em bé rất dễ thương.",
+      "emoji": "👶"
+    },
+    {
+      "id": "en-s-my-town-small",
+      "chunks": ["My town", "is", "small"],
+      "textVi": "Thị trấn của tôi nhỏ.",
+      "emoji": "🏘️"
+    },
+    {
+      "id": "en-s-interesting-language",
+      "chunks": ["English", "is", "an interesting", "language"],
+      "textVi": "Tiếng Anh là một ngôn ngữ thú vị.",
+      "emoji": "💡"
+    },
+    {
+      "id": "en-s-do-not-be-rude",
+      "chunks": ["Do not", "be", "rude"],
+      "textVi": "Đừng bất lịch sự.",
+      "emoji": "😛"
+    },
+    {
+      "id": "en-s-monkey-is-clever",
+      "chunks": ["The monkey", "is", "clever"],
+      "textVi": "Con khỉ rất khôn.",
+      "emoji": "🐵"
+    },
+    {
+      "id": "en-s-excited-about-trip",
+      "chunks": ["I am", "excited", "about", "the trip"],
+      "textVi": "Tôi háo hức về chuyến đi.",
+      "emoji": "🎉"
+    },
+    {
+      "id": "en-s-king-lives-palace",
+      "chunks": ["The king", "lives", "in a palace"],
+      "textVi": "Nhà vua sống trong cung điện.",
+      "emoji": "👑"
+    },
+    {
+      "id": "en-s-princess-talks-prince",
+      "chunks": ["The princess", "talks", "to the prince"],
+      "textVi": "Công chúa nói chuyện với hoàng tử.",
+      "emoji": "👸"
+    },
+    {
+      "id": "en-s-i-can-speak-english",
+      "chunks": ["I", "can", "speak", "English"],
+      "textVi": "Tôi nói được tiếng Anh.",
+      "emoji": "🗣️"
+    },
+    {
+      "id": "en-s-tell-me-hometown",
+      "chunks": ["Tell", "me", "about", "your hometown"],
+      "textVi": "Kể cho tôi về quê của bạn đi.",
+      "emoji": "🏡"
+    },
+    {
+      "id": "en-s-mountain-very-tall",
+      "chunks": ["The mountain", "is", "very", "tall"],
+      "textVi": "Ngọn núi rất cao.",
+      "emoji": "🏔️"
+    },
+    {
+      "id": "en-s-conversation-english",
+      "chunks": ["We", "have", "a conversation", "in English"],
+      "textVi": "Chúng tôi trò chuyện bằng tiếng Anh.",
+      "emoji": "💭"
+    },
+    {
+      "id": "en-s-island-beautiful",
+      "chunks": ["The island", "is", "beautiful"],
+      "textVi": "Hòn đảo thật đẹp.",
+      "emoji": "🏝️"
+    },
+    {
+      "id": "en-s-mom-says-good-night",
+      "chunks": ["Mom", "says", "good night"],
+      "textVi": "Mẹ chúc ngủ ngon.",
+      "emoji": "💬"
+    },
+    {
+      "id": "en-s-question-for-teacher",
+      "chunks": ["I have", "a question", "for the teacher"],
+      "textVi": "Tôi có một câu hỏi cho cô giáo.",
+      "emoji": "❓"
+    },
+    {
+      "id": "en-s-discuss-topic-class",
+      "chunks": ["We", "discuss", "the topic", "in class"],
+      "textVi": "Chúng tôi thảo luận chủ đề trong lớp.",
+      "emoji": "👥"
+    },
+    {
+      "id": "en-s-mom-reads-story",
+      "chunks": ["Mom", "reads", "me", "a story"],
+      "textVi": "Mẹ đọc truyện cho tôi.",
+      "emoji": "📖"
+    },
+    {
+      "id": "en-s-we-make-cake",
+      "chunks": ["We", "make", "a cake"],
+      "textVi": "Chúng tôi làm một cái bánh.",
+      "emoji": "🎂"
+    },
+    {
+      "id": "en-s-message-from-dad",
+      "chunks": ["I", "get", "a message", "from dad"],
+      "textVi": "Tôi nhận được tin nhắn của bố.",
+      "emoji": "📨"
+    },
+    {
+      "id": "en-s-snow-is-white",
+      "chunks": ["The snow", "is", "white"],
+      "textVi": "Tuyết màu trắng.",
+      "emoji": "❄️"
+    },
+    {
+      "id": "en-s-do-not-fight-brother",
+      "chunks": ["Do not", "fight", "with", "your brother"],
+      "textVi": "Đừng đánh nhau với anh con.",
+      "emoji": "💢"
+    },
+    {
+      "id": "en-s-fairy-is-pretty",
+      "chunks": ["The fairy", "in the story", "is pretty"],
+      "textVi": "Nàng tiên trong truyện rất xinh.",
+      "emoji": "🧚"
+    },
+    {
+      "id": "en-s-watch-movie-evening",
+      "chunks": ["We", "watch", "a movie", "in the evening"],
+      "textVi": "Chúng tôi xem phim vào buổi tối.",
+      "emoji": "🎬"
+    },
+    {
+      "id": "en-s-words-on-page",
+      "chunks": ["Read", "the words", "on this page"],
+      "textVi": "Đọc các từ trên trang này.",
+      "emoji": "📃"
+    },
+    {
+      "id": "en-s-email-to-grandma",
+      "chunks": ["I", "write", "an email", "to grandma"],
+      "textVi": "Tôi viết thư điện tử cho bà.",
+      "emoji": "📧"
+    },
+    {
+      "id": "en-s-pollution-bad-sea",
+      "chunks": ["Pollution", "is bad", "for the sea"],
+      "textVi": "Ô nhiễm có hại cho biển.",
+      "emoji": "🏭"
+    },
+    {
+      "id": "en-s-look-at-moon",
+      "chunks": ["Look", "at", "the moon"],
+      "textVi": "Nhìn mặt trăng kìa.",
+      "emoji": "👀"
+    },
+    {
+      "id": "en-s-give-me-ball",
+      "chunks": ["Give", "me", "the ball"],
+      "textVi": "Đưa tôi quả bóng.",
+      "emoji": "🎁"
+    },
+    {
+      "id": "en-s-find-my-key",
+      "chunks": ["I", "can", "find", "my key"],
+      "textVi": "Tôi tìm được chìa khóa của tôi.",
+      "emoji": "🔍"
+    },
+    {
+      "id": "en-s-class-begins-lunch",
+      "chunks": ["The class", "begins", "after lunch"],
+      "textVi": "Giờ học bắt đầu sau bữa trưa.",
+      "emoji": "▶️"
+    },
+    {
+      "id": "en-s-keep-room-clean",
+      "chunks": ["Keep", "the room", "clean"],
+      "textVi": "Giữ căn phòng sạch sẽ.",
+      "emoji": "🔐"
+    },
+    {
+      "id": "en-s-choose-book-shelf",
+      "chunks": ["Choose", "a book", "from", "the shelf"],
+      "textVi": "Chọn một quyển sách trên kệ.",
+      "emoji": "👆"
+    },
+    {
+      "id": "en-s-show-me-picture",
+      "chunks": ["Show", "me", "your", "picture"],
+      "textVi": "Cho tôi xem bức tranh của bạn.",
+      "emoji": "👉"
+    },
+    {
+      "id": "en-s-use-pencil-test",
+      "chunks": ["Use", "a pencil", "for", "the test"],
+      "textVi": "Dùng bút chì để làm bài kiểm tra.",
+      "emoji": "🔧"
+    },
+    {
+      "id": "en-s-let-me-help-you",
+      "chunks": ["Let", "me", "help", "you"],
+      "textVi": "Để tôi giúp bạn.",
+      "emoji": "🚦"
+    },
+    {
+      "id": "en-s-take-umbrella",
+      "chunks": ["Take", "your", "umbrella", "with you"],
+      "textVi": "Mang ô theo bên mình nhé.",
+      "emoji": "☂️"
+    },
+    {
+      "id": "en-s-always-eat-breakfast",
+      "chunks": ["I", "always", "eat", "breakfast"],
+      "textVi": "Tôi luôn ăn sáng.",
+      "emoji": "♾️"
+    },
+    {
+      "id": "en-s-she-sings-well",
+      "chunks": ["She", "sings", "very", "well"],
+      "textVi": "Cô ấy hát rất hay.",
+      "emoji": "👍"
+    },
+    {
+      "id": "en-s-often-go-park",
+      "chunks": ["We", "often", "go", "to the park"],
+      "textVi": "Chúng tôi hay đi công viên.",
+      "emoji": "🔁"
+    },
+    {
+      "id": "en-s-never-drink-coffee",
+      "chunks": ["I", "never", "drink", "coffee"],
+      "textVi": "Tôi không bao giờ uống cà phê.",
+      "emoji": "🚫"
+    },
+    {
+      "id": "en-s-say-it-again",
+      "chunks": ["Please", "say", "it", "again"],
+      "textVi": "Làm ơn nói lại lần nữa.",
+      "emoji": "🔂"
+    },
+    {
+      "id": "en-s-maybe-it-will-rain",
+      "chunks": ["Maybe", "it", "will", "rain"],
+      "textVi": "Có lẽ trời sẽ mưa.",
+      "emoji": "🤷"
+    },
+    {
+      "id": "en-s-still-hungry",
+      "chunks": ["I am", "still", "hungry"],
+      "textVi": "Tôi vẫn còn đói.",
+      "emoji": "⏸️"
+    },
+    {
+      "id": "en-s-pick-flower-mom",
+      "chunks": ["Pick", "a flower", "for mom"],
+      "textVi": "Hái một bông hoa tặng mẹ.",
+      "emoji": "🍒"
+    },
+    {
+      "id": "en-s-finish-homework",
+      "chunks": ["I", "finish", "my homework"],
+      "textVi": "Tôi làm xong bài tập về nhà.",
+      "emoji": "🏁"
+    },
+    {
+      "id": "en-s-like-cats-too",
+      "chunks": ["I", "like", "cats", "too"],
+      "textVi": "Tôi cũng thích mèo.",
+      "emoji": "👯"
+    },
+    {
+      "id": "en-s-cat-behind-door",
+      "chunks": ["The cat", "is", "behind", "the door"],
+      "textVi": "Con mèo ở sau cánh cửa.",
+      "emoji": "🔙"
+    },
+    {
+      "id": "en-s-come-here-please",
+      "chunks": ["Come", "here", "please"],
+      "textVi": "Lại đây nào.",
+      "emoji": "📍"
+    },
+    {
+      "id": "en-s-bird-high-sky",
+      "chunks": ["The bird", "is", "high", "in the sky"],
+      "textVi": "Con chim ở trên cao giữa bầu trời.",
+      "emoji": "🎈"
+    },
+    {
+      "id": "en-s-turn-off-tv",
+      "chunks": ["Turn", "off", "the TV"],
+      "textVi": "Tắt ti vi đi.",
+      "emoji": "📴"
+    },
+    {
+      "id": "en-s-ball-is-outside",
+      "chunks": ["The ball", "is", "outside"],
+      "textVi": "Quả bóng ở bên ngoài.",
+      "emoji": "🌳"
+    },
+    {
+      "id": "en-s-sit-down-and-eat",
+      "chunks": ["Sit", "down", "and", "eat"],
+      "textVi": "Ngồi xuống và ăn đi.",
+      "emoji": "⬇️"
+    },
+    {
+      "id": "en-s-school-on-right",
+      "chunks": ["The school", "is", "on the right"],
+      "textVi": "Trường học ở bên phải.",
+      "emoji": "➡️"
+    },
+    {
+      "id": "en-s-walk-carefully-street",
+      "chunks": ["Walk", "carefully", "on the street"],
+      "textVi": "Đi cẩn thận trên đường.",
+      "emoji": "🦺"
+    },
+    {
+      "id": "en-s-dog-runs-away",
+      "chunks": ["The dog", "runs", "away"],
+      "textVi": "Con chó chạy đi mất.",
+      "emoji": "🏃"
+    },
+    {
+      "id": "en-s-box-top-shelf",
+      "chunks": ["Put", "the box", "on the top shelf"],
+      "textVi": "Đặt cái hộp lên kệ trên cùng.",
+      "emoji": "🔝"
+    },
+    {
+      "id": "en-s-six-pencils",
+      "chunks": ["I", "have", "six", "pencils"],
+      "textVi": "Tôi có sáu cây bút chì.",
+      "emoji": "6️⃣"
+    },
+    {
+      "id": "en-s-cat-nine-lives",
+      "chunks": ["The cat", "has", "nine", "lives"],
+      "textVi": "Con mèo có chín mạng.",
+      "emoji": "9️⃣"
+    },
+    {
+      "id": "en-s-straight-turn-left",
+      "chunks": ["Go", "straight", "and", "turn left"],
+      "textVi": "Đi thẳng rồi rẽ trái.",
+      "emoji": "⏫"
+    },
+    {
+      "id": "en-s-half-of-cake",
+      "chunks": ["I eat", "half", "of the cake"],
+      "textVi": "Tôi ăn một nửa cái bánh.",
+      "emoji": "🌓"
+    },
+    {
+      "id": "en-s-first-in-class",
+      "chunks": ["She", "is", "first", "in class"],
+      "textVi": "Cô ấy đứng đầu lớp.",
+      "emoji": "🥇"
+    },
+    {
+      "id": "en-s-like-you-a-lot",
+      "chunks": ["I like", "you", "a lot"],
+      "textVi": "Tôi rất quý bạn.",
+      "emoji": "🧮"
+    },
+    {
+      "id": "en-s-box-ten-toys",
+      "chunks": ["The box", "has", "ten", "toys"],
+      "textVi": "Cái hộp có mười món đồ chơi.",
+      "emoji": "🔟"
+    },
+    {
+      "id": "en-s-grandma-is-sixty",
+      "chunks": ["My grandma", "is", "sixty"],
+      "textVi": "Bà tôi sáu mươi tuổi.",
+      "emoji": "🕕"
+    },
+    {
+      "id": "en-s-flowers-everywhere",
+      "chunks": ["There are", "flowers", "everywhere"],
+      "textVi": "Ở đâu cũng có hoa.",
+      "emoji": "🌐"
+    },
+    {
+      "id": "en-s-fish-bottom-sea",
+      "chunks": ["The fish", "is", "at the bottom", "of the sea"],
+      "textVi": "Con cá ở dưới đáy biển.",
+      "emoji": "⬇️"
+    },
+    {
+      "id": "en-s-time-for-bed",
+      "chunks": ["It", "is", "time", "for bed"],
+      "textVi": "Đến giờ đi ngủ rồi.",
+      "emoji": "⏱️"
+    },
+    {
+      "id": "en-s-brother-is-eleven",
+      "chunks": ["My brother", "is", "eleven"],
+      "textVi": "Anh tôi mười một tuổi.",
+      "emoji": "🕚"
+    },
+    {
+      "id": "en-s-twenty-kids-class",
+      "chunks": ["There are", "twenty", "kids", "in my class"],
+      "textVi": "Lớp tôi có hai mươi bạn.",
+      "emoji": "👐"
+    },
+    {
+      "id": "en-s-grandpa-is-eighty",
+      "chunks": ["Grandpa", "is", "eighty"],
+      "textVi": "Ông tám mươi tuổi.",
+      "emoji": "👴"
+    },
+    {
+      "id": "en-s-go-to-bed-now",
+      "chunks": ["I", "go", "to bed", "now"],
+      "textVi": "Bây giờ tôi đi ngủ.",
+      "emoji": "⌚"
+    },
+    {
+      "id": "en-s-eat-then-play",
+      "chunks": ["We eat", "and then", "we play"],
+      "textVi": "Chúng tôi ăn rồi chơi.",
+      "emoji": "⏭️"
+    },
+    {
+      "id": "en-s-day-is-sunny",
+      "chunks": ["The day", "is", "sunny"],
+      "textVi": "Ngày hôm đó trời nắng.",
+      "emoji": "🌞"
+    },
+    {
+      "id": "en-s-year-four-seasons",
+      "chunks": ["The year", "has", "four", "seasons"],
+      "textVi": "Một năm có bốn mùa.",
+      "emoji": "📅"
+    },
+    {
+      "id": "en-s-sister-is-sixteen",
+      "chunks": ["My sister", "is", "sixteen"],
+      "textVi": "Chị tôi mười sáu tuổi.",
+      "emoji": "🎂"
+    },
+    {
+      "id": "en-s-thirty-kids-park",
+      "chunks": ["Thirty", "kids", "are", "in the park"],
+      "textVi": "Ba mươi bạn nhỏ đang ở công viên.",
+      "emoji": "⛲"
+    },
+    {
+      "id": "en-s-test-tomorrow",
+      "chunks": ["I", "have", "a test", "tomorrow"],
+      "textVi": "Ngày mai tôi có bài kiểm tra.",
+      "emoji": "➡️"
+    },
+    {
+      "id": "en-s-football-weekend",
+      "chunks": ["We", "play", "football", "on the weekend"],
+      "textVi": "Cuối tuần chúng tôi đá bóng.",
+      "emoji": "⚽"
+    },
+    {
+      "id": "en-s-today-my-birthday",
+      "chunks": ["Today", "is", "my birthday"],
+      "textVi": "Hôm nay là sinh nhật tôi.",
+      "emoji": "📌"
+    },
+    {
+      "id": "en-s-wait-a-minute",
+      "chunks": ["Wait", "a minute", "please"],
+      "textVi": "Làm ơn đợi một phút.",
+      "emoji": "⏲️"
+    },
+    {
+      "id": "en-s-be-back-soon",
+      "chunks": ["I will", "be back", "soon"],
+      "textVi": "Tôi sẽ sớm quay lại.",
+      "emoji": "🔜"
+    },
+    {
+      "id": "en-s-birthday-in-july",
+      "chunks": ["My birthday", "is", "in July"],
+      "textVi": "Sinh nhật tôi vào tháng Bảy.",
+      "emoji": "🎆"
+    },
+    {
+      "id": "en-s-get-up-six-am",
+      "chunks": ["I get up", "at six", "a.m."],
+      "textVi": "Tôi dậy lúc sáu giờ sáng.",
+      "emoji": "🌅"
+    },
+    {
+      "id": "en-s-dinner-home-tonight",
+      "chunks": ["We", "eat", "dinner", "at home", "tonight"],
+      "textVi": "Tối nay chúng tôi ăn tối ở nhà.",
+      "emoji": "🌃"
+    },
+    {
+      "id": "en-s-rainy-yesterday",
+      "chunks": ["It", "was", "rainy", "yesterday"],
+      "textVi": "Hôm qua trời mưa.",
+      "emoji": "⬅️"
+    },
+    {
+      "id": "en-s-bus-in-an-hour",
+      "chunks": ["The bus", "comes", "in an hour"],
+      "textVi": "Một tiếng nữa xe buýt tới.",
+      "emoji": "⏳"
+    },
+    {
+      "id": "en-s-school-on-monday",
+      "chunks": ["We", "go", "to school", "on Monday"],
+      "textVi": "Thứ Hai chúng tôi đi học.",
+      "emoji": "🎒"
+    },
+    {
+      "id": "en-s-birthday-in-june",
+      "chunks": ["My birthday", "is", "in June"],
+      "textVi": "Sinh nhật tôi vào tháng Sáu.",
+      "emoji": "☀️"
+    },
+    {
+      "id": "en-s-cold-in-january",
+      "chunks": ["It", "is", "cold", "in January"],
+      "textVi": "Tháng Một trời lạnh.",
+      "emoji": "❄️"
+    },
+    {
+      "id": "en-s-class-eight-oclock",
+      "chunks": ["The class", "starts", "at eight o'clock"],
+      "textVi": "Giờ học bắt đầu lúc tám giờ.",
+      "emoji": "🕐"
+    },
+    {
+      "id": "en-s-visit-grandma-sunday",
+      "chunks": ["We", "visit", "grandma", "on Sunday"],
+      "textVi": "Chủ nhật chúng tôi đi thăm bà.",
+      "emoji": "⛱️"
+    },
+    {
+      "id": "en-s-see-you-later",
+      "chunks": ["See", "you", "later"],
+      "textVi": "Lát nữa gặp lại nhé.",
+      "emoji": "⏩"
+    },
+    {
+      "id": "en-s-october-after-september",
+      "chunks": ["October", "comes", "after", "September"],
+      "textVi": "Tháng Mười đến sau tháng Chín.",
+      "emoji": "🎃"
+    },
+    {
+      "id": "en-s-friday-favorite-day",
+      "chunks": ["Friday", "is", "my favorite", "day"],
+      "textVi": "Thứ Sáu là ngày tôi thích nhất.",
+      "emoji": "🎉"
+    },
+    {
+      "id": "en-s-snows-in-december",
+      "chunks": ["It", "snows", "in December"],
+      "textVi": "Tháng Mười Hai có tuyết rơi.",
+      "emoji": "⛄"
+    },
+    {
+      "id": "en-s-party-seven-pm",
+      "chunks": ["The party", "is", "at seven", "p.m."],
+      "textVi": "Bữa tiệc lúc bảy giờ tối.",
+      "emoji": "🌆"
     }
   ]
 }
