@@ -1,0 +1,98 @@
+# Kế hoạch triển khai — Bảng chữ cái tiếng Anh và nhóm tuổi Hạt (alphabet)
+
+Nhánh `feat/alphabet` từ `main` mới nhất. Thứ tự theo phụ thuộc: hỏi chờ chốt → mô hình nội dung → nhóm tuổi, nâng gói,
+máy chủ → dữ liệu chữ cái + nét → ba trò → điều hướng của Hạt → giọng đọc → E2E → tài liệu → DoD.
+
+Mỗi việc kèm test; file code bị đổi đạt 100% dòng (`pnpm -r test:coverage` rồi `pnpm coverage:changed`). E2E chạy khổ
+điện thoại (390 × 844) và máy tính (1280 × 800). Không thêm thư viện. Lint, format, typecheck, build, test sạch, không
+cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
+
+- [x] 0. Hỏi chủ sản phẩm AB-Q1…AB-Q15 (`requirements.md`, mục "Chờ chốt"); ghi câu trả lời vào `docs/game-design.md`
+      mục 12.1 (chưa chốt thì 12.2), chuyển điểm đã chốt sang "Quyết định đã thống nhất" của spec, sửa design các mục
+      ghi "đề xuất" nếu chủ sản phẩm chọn khác. Chặn: 1.3 (AB-Q2…Q4), 2 (AB-Q10, Q12, Q14), 3 (AB-Q8, Q11, Q15), 4
+      (AB-Q2, Q4, Q5, Q7), 5 (AB-Q1, Q5, Q6, Q9, Q13), 6 (AB-Q7, Q15).
+- [ ] 1. Mô hình nội dung (`packages/content`)
+  - [ ] 1.1 `types.ts`: `GameKind` thêm `trace` / `find` / `picture`, `Level.letters`, `TraceChar`, `AlphabetLetter`,
+        `AlphabetFile`; `KanaStrokes` dựa trên `TraceChar`; `gameNamesVi` + 3 tên; `gameAllowed` 3 trò chỉ `en`. Test:
+        `pnpm typecheck`, test khớp `gameNamesVi` ↔ `registry` (giữ), `gameAllowed` từng môn
+  - [ ] 1.2 `validate.ts`: `validateAlphabet` (design §4.5), `validateRegions` báo lỗi khi màn vùng dùng trò chữ cái;
+        `validateRegionShape` / `gameOrderErrors` không đổi. Test từng lỗi bằng file mẫu nhỏ
+  - [ ] 1.3 `alphabet.ts`: nạp `data/alphabet/en.json` (khung rỗng, `status: draft`), `letterById`, `alphabetLevels`,
+        `findPlayableLevel` tìm cả màn chữ cái (bỏ khi `draft`, trừ xem trước); `released.test.ts` tính màn chữ cái khi
+        `reviewed`. Test: file `draft` không hiện, không phát hành; bản xem trước thấy
+  - [ ] 1.4 `progress/alphabet.ts`: `alphabetStates`, `nextAlphabetLevel`, `islandNext` (theo AB-Q9). Test: chuỗi mở;
+        gói có `en-r1-l1…l3` xong vẫn "Chơi tiếp" vào màn từ; **mọi test `unlock.test.ts` cũ chạy lại không đổi**; gói
+        mẫu có `en-r1` xong hết vẫn `done`, `en-r2` vẫn mở
+- [ ] 2. Nhóm tuổi Hạt + nâng gói + máy chủ
+  - [ ] 2.1 `ages.ts`: `AGE_GROUPS`, `isLittle`; `AgeGroup` thêm `hat`; bỏ hai danh sách viết tay (`settings.ts:21`,
+        `migrate.ts:23`). Test `ages.test.ts`
+  - [ ] 2.2 `progress/types.ts` + `migrate.ts` + `merge.ts` + `record.ts`: `PROGRESS_SCHEMA = 3`, `schemaOf` (theo
+        AB-Q12), đọc gói 1 / 2 / 3, `readProfile` nhận `hat`, mọi chỗ trả gói mới gán `schemaOf`. Test: bảng design §12
+        dòng "Gói" (giao hoán / kết hợp / chạy lại với gói Hạt, đổi Hạt ↔ Mầm, gói 4 `'newer'`, id `en-letter-*` không
+        tạo thẻ ôn)
+  - [ ] 2.3 `apps/game`: mọi chỗ ở bảng design §2.2 (`ageOptions`, `phrases.profileAgeHat`, `DEFAULT_RATE`, 9 bảng
+        `ageConfig`, `WRITE_ROUNDS`, `REVIEW_*`, `PLAY_LIMIT_MINUTES` theo AB-Q10, `ads/rules.ts:122`,
+        `AccountView.vue:34-37`, các `=== 'mam'` → `isLittle`). Test `littleAges.test.ts` (bảng mọi luật × 4 nhóm), sửa
+        test hiện có nếu chỉ liệt kê 3 nhóm (không xoá test); `ProfileFormView.test` chọn Hạt không cần cổng;
+        `SettingsView` đổi sang Hạt qua cổng
+  - [ ] 2.4 `repo.ts` / `store.ts`: gói Hạt lưu / đọc SQLite; gói `schema: 3` trong SQLite của máy mới đọc được; nhận từ
+        máy chủ. Test bằng `memoryDb()`
+  - [ ] 2.5 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca design §3.4 (`pnpm test:api`). Ghi vào
+        `.kiro/specs/mvp-accounts/design.md` và `docs/deploy.md`: lên máy chủ trước app
+- [ ] 3. Dữ liệu chữ cái và nét (sau việc 0, 1)
+  - [ ] 3.1 Nét: tách phần đọc SVG chung khỏi `kanjivg.ts`; `letterStrokes.ts` + `scripts/build-letter-strokes.ts` +
+        lệnh `pnpm letter-strokes`; `validateLetterStrokes` (đủ 52 hình, điểm trong khung, nét chấm chỉ ở `i` / `j`).
+        Test với 2–3 SVG mẫu trong `fixtures/`; `pnpm kana-strokes` sinh lại `kana-strokes.json` không đổi byte
+  - [ ] 3.2 `strokeMatch.ts`: nét chấm (`DOT_MAX`, design §6.3). Test chạm đúng / lệch; mọi nét kana dài hơn `DOT_MAX`
+  - [ ] 3.3 Vẽ 52 SVG ở `packages/content/art/letters/` theo AB-Q11; sinh `data/letter-strokes.json`; kiểm bằng
+        `VITE_SHOW_DRAFTS=1 pnpm dev` (tô thử từng chữ)
+  - [ ] 3.4 Soạn `data/alphabet/en.json`: 26 chữ, từ ví dụ theo AB-Q8, màn theo AB-Q2…Q4 (`status: draft`). Test
+        `validateAlphabet` trên dữ liệu thật; `pnpm content-check` không lỗi mới
+- [ ] 4. Ba trò (`apps/game/src/games/`, sau việc 1, 3.1, 3.2)
+  - [ ] 4.1 `trace/TraceGame.ts` tách từ `KanaTrace`; `trace/TraceBoard.vue` tách từ `KanaView.vue`; `KanaView` dùng
+        lại. Test: `KanaTrace.test.ts`, `KanaView.test.ts` giữ nguyên và xanh; `TraceGame.test.ts` (hình hoa → thường,
+        nét chấm)
+  - [ ] 4.2 Tô Chữ `trace/TraceView.vue` + `TRACE_CONFIG`; đọc chữ khi xong (§9.2); `finish` với id `en-letter-*`. Test
+        `TraceView.test.ts` (lời đọc theo thứ tự, sai → nhắc, sai 2 lần → nét mẫu nháy theo AB-Q5, `finish`)
+  - [ ] 4.3 Tìm Chữ `find/FindGame.ts` + `FindView.vue` + `FIND_CONFIG` (số lựa chọn AB-Q2, hoa / thường AB-Q4). Test
+        luật với `seededRng` (lựa chọn có chữ đúng, không trùng, chữ nhiễu đã học, sai 2 lần → reveal, sao) và màn
+        ("Nghe lại", ✓ / ✗)
+  - [ ] 4.4 Chữ và Hình `picture/PictureGame.ts` + `PictureView.vue` + `PICTURE_CONFIG`. Test như 4.3
+  - [ ] 4.5 `registry.ts` 3 dòng; `gamesFor` bỏ 3 trò chữ cái khỏi Chơi tự do. Test `games.test.ts`
+- [ ] 5. Điều hướng của Hạt (sau việc 2, 4)
+  - [ ] 5.1 `AppScreen` + `'abc'`, `AD_SCREEN.abc`, `homeScreen()`, `firstScreen` cho Hạt, Back Android. Test `App.test`
+        / `backButton.test`
+  - [ ] 5.2 `views/AlphabetHomeView.vue` theo AB-Q1: nút "Chơi" → `nextAlphabetLevel`, dải 26 chữ, đọc tên nút
+        (`readLabel`), hết màn theo AB-Q6. Test `AlphabetHomeView.test.ts`
+  - [ ] 5.3 Hạt không vào Home / Island / Chơi tự do / ôn / nhiệm vụ / chuỗi (AB-Q5); mã màn khác với hồ sơ Hạt về
+        `'abc'`; bảng kết quả "Màn tiếp" / "Về" cho Hạt, không `RewardOffer`. Test
+  - [ ] 5.4 Cài đặt của Hạt theo AB-Q13 (cổng cả màn hoặc lớp bé UI-8). Test
+  - [ ] 5.5 Bản đồ của nhóm khác theo AB-Q9 (a) (nhóm "ABC" đầu `en-r1` cho Mầm, `islandNext`, tổng sao
+        `HomeView.vue:30-39`). Test `IslandView.test`, `HomeView.test`
+- [ ] 6. Giọng đọc (sau việc 3.4, 5)
+  - [ ] 6.1 `phrases.ts` câu mới (design §9.1) theo AB-Q7; `letterSegments`, `letterIntroSegments`. Test thứ tự đoạn, có
+        / không `phoneme`, tắt tiếng Việt thì bỏ dòng dịch
+  - [ ] 6.2 `SpeechSegment.say`; `collectSpeech` gom chữ cái (design §9.4); `export-speech-list` ghi `say` theo giọng;
+        `tools/tts/generate.py` dùng `say`. Test `speech-alphabet.test.ts`, `python -m unittest`
+  - [ ] 6.3 `pnpm speech-list` → `cd tools/tts && python generate.py` (UK + US); chủ sản phẩm nghe duyệt theo AB-Q15,
+        ghi `say` cho chữ sai, tạo lại. Bộ âm thanh phát hành (`scripts/release-audio.mjs`) có clip mới; ghi bước vào
+        `docs/audio.md`
+- [ ] 7. E2E (khổ máy tính + điện thoại)
+  - [ ] 7.1 `apps/game/e2e/alphabet.spec.ts`: tạo hồ sơ Hạt (không cổng) → góc chữ cái → Tô Chữ (nút ẩn "Tô giúp nét" +
+        một nét bằng chuột) → Tìm Chữ (sai một lần rồi đúng) → Chữ và Hình → sao, "Màn tiếp"; không có phần tử quảng
+        cáo; đổi nhóm ở Cài đặt qua cổng; ảnh `shot()`
+  - [ ] 7.2 Hồ sơ Mầm có sẵn tiến độ `en-r1` (nạp gói mẫu): không mất sao, `en-r1-l1` vẫn mở, "Chơi tiếp" như cũ; nhóm
+        ABC theo AB-Q9
+  - [ ] 7.3 `offline.spec.ts`: hồ sơ Hạt tắt mạng chơi đủ ba trò, tải lại giữ sao; `ads-off.spec.ts` chạy cả Hạt;
+        `helpers.ts` `profile-age-hat`
+- [ ] 8. Tài liệu (cùng commit): design §13 — `AGENTS.md` mục 2.4 + mục 4 (`pnpm letter-strokes`), `docs/game-design.md`
+      mục 4, 5.4, 7.1, 12.1 / 12.2, `.kiro/specs/ui-redesign/requirements.md` (UI-11 được AB-2 sửa), `docs/ads.md` mục
+      4, `docs/content-authoring.md` mục "Chữ cái", `docs/feature-checklist.md`, `docs/ai/00-overview.md`,
+      `docs/ai/40-conventions.md`, `.kiro/specs/mvp-accounts/design.md`, `docs/deploy.md` (thứ tự máy chủ trước app),
+      spec này (đánh dấu `- [x]`)
+- [ ] 9. Duyệt nội dung: chủ sản phẩm chơi thử bản xem trước (`VITE_SHOW_DRAFTS=1`), duyệt 26 chữ, từ ví dụ, nét, âm
+      thanh; đổi `status` sang `reviewed`, nối mã màn `en-r1-abc*` vào cuối `released-level-ids.json`;
+      `released.test.ts` xanh
+- [ ] 10. DoD: lint, format, typecheck, test, `coverage:changed`, `test:api`, build, `ads:check`, `store:check`, E2E đều
+      sạch không cảnh báo; skill `dod-report`, báo cáo `docs/dod/alphabet_<ngày>.md`; mở PR vào `main` khi người dùng
+      bảo
