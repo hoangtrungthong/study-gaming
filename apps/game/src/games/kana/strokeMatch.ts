@@ -1,3 +1,5 @@
+import { isDotStroke } from '@study/content';
+
 /** Điểm trong khung 109×109 (khung của KanjiVG và của bảng vẽ). */
 export type Point = [number, number];
 
@@ -41,9 +43,10 @@ export function resample(points: readonly Point[], n = SAMPLES): Point[] {
  * khoảng cách trung bình sau khi lấy mẫu lại nhỏ hơn ngưỡng. Ngưỡng là phần cạnh khung (`KANA_CONFIG.tolerance`).
  */
 export function strokeMatch(user: readonly Point[], expected: readonly Point[], tolerance: number): StrokeCheck {
+  const limit = tolerance * BOX;
+  if (isDotStroke(expected)) return dotMatch(user, expected, limit);
   // Chạm một chấm (không kéo) thì chưa phải nét.
   if (user.length < 2) return { ok: false, reason: 'shape' };
-  const limit = tolerance * BOX;
   const a = resample(user);
   const b = resample(expected);
   const aStart = a[0]!;
@@ -56,7 +59,30 @@ export function strokeMatch(user: readonly Point[], expected: readonly Point[], 
     return { ok: false, reason: reversed ? 'direction' : 'start' };
   }
   if (dist(aEnd, bEnd) > limit) return { ok: false, reason: 'direction' };
-  const mean = a.reduce((sum, p, i) => sum + dist(p, b[i]!), 0) / a.length;
-  if (mean > limit) return { ok: false, reason: 'shape' };
+  const mean = meanDist(a, b);
+  if (mean > limit) {
+    // Nét khép kín (O, o): đầu trùng cuối nên chỉ nhận ra vẽ ngược chiều khi so với nét chuẩn đảo chiều.
+    const closed = dist(bStart, bEnd) <= limit;
+    return { ok: false, reason: closed && meanDist(a, [...b].reverse()) <= limit ? 'direction' : 'shape' };
+  }
+  return { ok: true, reason: null };
+}
+
+const meanDist = (a: readonly Point[], b: readonly Point[]) =>
+  a.reduce((sum, p, i) => sum + dist(p, b[i]!), 0) / a.length;
+
+/**
+ * Vùng chấm (đơn vị khung): mọi điểm của lần chạm phải nằm trong vòng này quanh tâm chấm. Cố định, không theo ngưỡng của
+ * nhóm tuổi, và nhỏ hơn khoảng cách từ chấm tới đầu thân chữ i / j (15,5) để tô lại đầu thân không được tính là chấm.
+ */
+export const DOT_ZONE = 10;
+
+/** Nét chấm (chấm của `i`, `j`, alphabet design §6.3): một lần chạm hoặc nét ngắn nằm gọn trong vùng chấm. */
+function dotMatch(user: readonly Point[], expected: readonly Point[], limit: number): StrokeCheck {
+  if (user.length === 0) return { ok: false, reason: 'shape' };
+  const zone = Math.min(limit, DOT_ZONE);
+  const center: Point = [(expected[0]![0] + expected.at(-1)![0]) / 2, (expected[0]![1] + expected.at(-1)![1]) / 2];
+  if (dist(user[0]!, center) > zone) return { ok: false, reason: 'start' };
+  if (user.some((p) => dist(p, center) > zone)) return { ok: false, reason: 'shape' };
   return { ok: true, reason: null };
 }

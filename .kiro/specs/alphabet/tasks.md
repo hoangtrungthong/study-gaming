@@ -41,13 +41,14 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
   - [x] 2.5 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca design §3.4 (`pnpm test:api`). Ghi vào
         `.kiro/specs/mvp-accounts/design.md` và `docs/deploy.md`: lên máy chủ trước app. Xong 2026-12-10 (PR
         `feat/alphabet-age-group`; test máy chủ cần PostgreSQL, chạy ở CI)
-- [ ] 3. Dữ liệu chữ cái và nét (sau việc 0, 1)
-  - [ ] 3.1 Nét: tách phần đọc SVG chung khỏi `kanjivg.ts`; `letterStrokes.ts` + `scripts/build-letter-strokes.ts` +
+- [x] 3. Dữ liệu chữ cái và nét (sau việc 0, 1)
+  - [x] 3.1 Nét: tách phần đọc SVG chung khỏi `kanjivg.ts`; `letterStrokes.ts` + `scripts/build-letter-strokes.ts` +
         lệnh `pnpm letter-strokes`; `validateLetterStrokes` (đủ 52 hình, điểm trong khung, nét chấm chỉ ở `i` / `j`).
         Test với 2–3 SVG mẫu trong `fixtures/`; `pnpm kana-strokes` sinh lại `kana-strokes.json` không đổi byte
-  - [ ] 3.2 `strokeMatch.ts`: nét chấm (`DOT_MAX`, design §6.3). Test chạm đúng / lệch; mọi nét kana dài hơn `DOT_MAX`
-  - [ ] 3.3 Vẽ 52 SVG ở `packages/content/art/letters/` theo AB-Q11; sinh `data/letter-strokes.json`; kiểm bằng
-        `VITE_SHOW_DRAFTS=1 pnpm dev` (tô thử từng chữ)
+  - [x] 3.2 `strokeMatch.ts`: nét chấm (`DOT_MAX`, design §6.3). Test chạm đúng / lệch; mọi nét kana dài hơn `DOT_MAX`
+  - [x] 3.3 Vẽ 52 SVG ở `packages/content/art/letters/` theo AB-Q11; sinh `data/letter-strokes.json`; kiểm bằng
+        `VITE_SHOW_DRAFTS=1 pnpm dev` (tô thử từng chữ). Xong 2026-12-10 (nhánh `feat/alphabet-strokes`; ảnh 52 hình tự
+        kiểm; tô thử trong trò khi có Tô Chữ ở việc 4)
   - [x] 3.4 Soạn `data/alphabet/en.json`: 26 chữ, từ ví dụ theo AB-Q8, màn theo AB-Q2…Q4 (`status: draft`). Test
         `validateAlphabet` trên dữ liệu thật; `pnpm content-check` không lỗi mới
 - [ ] 4. Ba trò (`apps/game/src/games/`, sau việc 1, 3.1, 3.2)
