@@ -47,8 +47,9 @@ máy khác / ổ khác; **[máy thật]** cần điện thoại Android thật v
     pack, base còn `.m4a`, ZIP64, file hỏng, ngưỡng tham số). Giữ các case cũ còn đúng nghĩa, không xoá test.
   - Làm sau việc 2 (tên pack).
 
-- [ ] 4. Bundletool + APK thử ở PR — **[CI]** — workflow đã viết (bundletool 1.18.3 ghim SHA-256, bộ âm thanh giả 3 file ở
-  `apps/game/scripts/fixtures/audio`); các bước đã chạy thử tay trên máy dev; **chờ chạy thật trên PR** và thử bỏ `assetPacks`
+- [x] 4. Bundletool + APK thử ở PR — **[CI]** — workflow đã viết (bundletool 1.18.3 ghim SHA-256, bộ âm thanh giả 3 file ở
+  `apps/game/scripts/fixtures/audio`); **xong 2026-12-10:** "Build APK debug" xanh trên PR #21, #23 (APK universal có 3 file
+  âm thanh); PR thử #26 bỏ `assetPacks` → đỏ ở bước "Kiểm dung lượng theo module" (`thiếu pack audio_bundled`), đã đóng
   - `android.yml` (PR): bộ âm thanh giả (`apps/game/scripts/fixtures/`, vài `.m4a` nhỏ + manifest mẫu, PAD-Q9) → `build:app`
     → `bundleDebug` → `app:size` → bundletool (ghim phiên bản + SHA-256) `build-apks --mode=universal` → kiểm APK có
     `assets/public/audio/<giọng>/…` → artifact APK universal; in `get-size total` ra log.
