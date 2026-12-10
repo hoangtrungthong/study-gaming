@@ -217,8 +217,12 @@ describe('MemoryView', () => {
   });
 
   it('tiếng Nhật: thẻ từ có かな và đọc theo かな', async () => {
+    // Màn ja-r1-l3 có 8 từ, chỉ 2 từ kanji (có かな). Nhóm Chồi lấy ngẫu nhiên 6 cặp nên ~1/28 lần không có từ kanji nào và
+    // test đỏ; nhóm Cây lấy 8 cặp = đủ cả màn, kết quả không còn tuỳ lần chạy.
+    settings.ageGroup = 'cay';
     const w = play(decks.ja, findLevel('ja-r1-l3')!.level);
     const idx = w.findAll('[data-testid^="memory-card-"]').findIndex((c) => c.find('.sub').exists());
+    expect(idx).toBeGreaterThanOrEqual(0);
     const reading = card(w, idx).get('.sub').text();
     expect(card(w, idx).get('.term').attributes('lang')).toBe('ja');
     await click(w, idx);
