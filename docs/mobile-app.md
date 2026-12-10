@@ -128,11 +128,12 @@ trong vài ngày; sau đó thay 4 secret ở bước 3.
 | Khi | Việc | Artifact |
 |---|---|---|
 | PR đổi `apps/game/**`, `packages/content/**`, `pnpm-lock.yaml` hoặc workflow | Chép bộ âm thanh giả (`apps/game/scripts/fixtures/audio`) → `build:app` → `bundleDebug` → `app:size` → bundletool `build-apks --mode=universal`, kiểm APK có ≥ 3 file âm thanh → `get-size total` (log) | `app-debug-universal-apk`, 7 ngày |
-| Chạy tay (Actions → Android → Run workflow) hoặc đẩy tag `android-v*` | `build:app` → giải keystore vào `$RUNNER_TEMP` → `bundleRelease` → `app:size` → `get-size total` (log) | `app-release-aab`, 30 ngày |
+| Chạy tay (Actions → Android → Run workflow) hoặc đẩy tag `android-v*` | Tải bộ âm thanh thật theo `apps/game/audio-release.json` (`gh release download`) → kiểm SHA-256 → giải vào `public/audio` → kiểm manifest (`release-audio.mjs check`) → `build:app` → giải keystore vào `$RUNNER_TEMP` → `bundleRelease` → `app:size` → `get-size total` (log) | `app-release-aab`, 30 ngày |
 
 bundletool ghim phiên bản + SHA-256 ở `env` của workflow (`BUNDLETOOL_VERSION`, `BUNDLETOOL_SHA256`); đổi phiên bản thì cập
-nhật cả SHA-256. Bộ âm thanh thật cho bản phát hành (tải từ GitHub Release): spec `play-asset-delivery` việc 5, **chưa làm** —
-bản phát hành hiện chưa có âm thanh.
+nhật cả SHA-256. Bộ âm thanh thật cho bản phát hành: cách tạo và tải lên GitHub Release ở [audio.md](audio.md) mục 4.
+`audio-release.json` còn `"tag": null` (chưa tải bộ nào) thì job phát hành **dừng** ở bước "Bộ âm thanh thật", không ra AAB
+im lặng.
 
 PR chỉ đổi `docs/**` không chạy job này. Keystore xoá ở bước cuối (`always()`); PR từ fork không có secrets nên không build
 bản phát hành.

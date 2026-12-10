@@ -1,6 +1,6 @@
 # App Android (spec mvp-android, play-asset-delivery, docs/mobile-app.md). PR: AAB debug với bộ âm thanh giả + APK universal
 # (không cần khoá ký). Chạy tay / tag android-v*: AAB phát
-# hành ký bằng upload key (CC-8), số phiên bản tự tăng (CC-14), lưu làm artifact; tải lên Play Console bằng tay (CC-20).
+# hành có bộ âm thanh thật từ GitHub Release (apps/game/audio-release.json), ký bằng upload key (CC-8), số phiên bản tự tăng (CC-14), lưu làm artifact; tải lên Play Console bằng tay (CC-20).
 name: Android
 
 on:
@@ -50,7 +50,25 @@ jobs:
         run: |
           cp apps/game/scripts/fixtures/audio/manifest.json apps/game/public/audio/manifest.json
           cp -r apps/game/scripts/fixtures/audio/*/ apps/game/public/audio/
+      # Phát hành: bộ âm thanh thật từ tài sản GitHub Release (PAD-Q8), tag / tên tệp / SHA-256 ở apps/game/audio-release.json.
+      # Chưa có bộ (tag null), sai SHA-256, manifest rỗng hay thiếu file đều dừng: không ra AAB im lặng (Yêu cầu 4.4).
+      - name: Bộ âm thanh thật (chỉ phát hành)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # In tag=… / asset=… (đã kiểm chỉ gồm chữ, số, . _ -); gán riêng để lỗi của script dừng bước này
+          INFO=$(node apps/game/scripts/release-audio.mjs info) || exit 1
+          eval "$INFO"
+          gh release download "$tag" --pattern "$asset" --dir "$RUNNER_TEMP" --clobber
+          node apps/game/scripts/release-audio.mjs verify "$RUNNER_TEMP/$asset"
+          tar -xzf "$RUNNER_TEMP/$asset" -C apps/game/public/audio --no-same-owner --no-same-permissions
+          # Chỉ manifest + file manifest ghi; symlink / file thừa là lỗi (kẻo kéo file ngoài thư mục, vd. upload key, vào AAB)
+          node apps/game/scripts/release-audio.mjs check
       - name: Build bản app (vite --mode capacitor), tách âm thanh vào pack, chép vào project Android
+        # Manifest sau plugin bundleAudio phải có giọng mang sẵn và giọng nào cũng có đoạn (split-audio-pack): không ra app im lặng
+        env:
+          TOMO_REQUIRE_AUDIO: '1'
         run: pnpm --filter @study/game build:app
       # Project tạo trên Windows: git có thể không giữ quyền chạy của gradlew
       - run: chmod +x apps/game/android/gradlew

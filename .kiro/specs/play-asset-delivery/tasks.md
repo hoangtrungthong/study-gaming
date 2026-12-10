@@ -55,7 +55,8 @@ máy khác / ổ khác; **[máy thật]** cần điện thoại Android thật v
   - Test: workflow xanh trên PR; cố ý bỏ `assetPacks` ở một commit thử → `app:size` đỏ (ghi kết quả vào PR, rồi bỏ commit).
   - Làm sau việc 2, 3.
 
-- [ ] 5. AAB phát hành có âm thanh thật — **[CI]**
+- [ ] 5. AAB phát hành có âm thanh thật — **[CI]** — code + test xong 2026-12-10 (`scripts/release-audio.mjs`, `audio-release.json`,
+  bước "Bộ âm thanh thật" trong `android.yml`); chờ bộ âm thanh thật (content-sources 13.2) để chạy tay workflow
   - Bộ âm thanh theo PAD-Q8 (tệp nén trên GitHub Release + `apps/game/audio-release.json` ghi tag, tên tệp, SHA-256);
     workflow phát hành tải, kiểm SHA-256, giải vào `apps/game/public/audio/`, manifest rỗng → lỗi; `bundleRelease` →
     `app:size` (chặn) → artifact AAB.

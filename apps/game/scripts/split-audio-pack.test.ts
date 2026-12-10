@@ -1,5 +1,14 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -122,6 +131,37 @@ describe('split-audio-pack', () => {
     expect(tree(packAudio)).toEqual([]);
   });
 
+  it('symlink trong dist/audio là file lạ, dù tên giống file âm thanh (không kéo file ngoài thư mục vào pack)', () => {
+    writeManifest({ voices: [voice('vi-a', 'vi')], clips: { 'vi-a': { 'vi|a': 'audio/vi-a/1.m4a' } } });
+    write(join(distAudio, 'vi-a', '1.m4a'));
+    write(join(root, 'secret.keystore'), 'k');
+    symlinkSync(join(root, 'secret.keystore'), join(distAudio, 'vi-a', 'z.m4a'));
+    const result = splitAudioPack({ distAudio, packAudio });
+    expect(result.code).toBe(1);
+    expect(result.message).toContain(': vi-a/z.m4a');
+    expect(tree(packAudio)).toEqual([]);
+  });
+
+  it('requireAudio (CI): không có giọng mang sẵn, hoặc giọng mang sẵn không có đoạn thì thoát 1', () => {
+    writeManifest({ voices: [voice('vi-a', 'vi', false)], clips: {} });
+    expect(splitAudioPack({ distAudio, packAudio }).code).toBe(0);
+    expect(splitAudioPack({ distAudio, packAudio, requireAudio: true })).toMatchObject({
+      code: 1,
+      message: 'Bản app không có âm thanh (không có giọng mang sẵn nào).',
+    });
+    writeManifest({
+      voices: [voice('vi-a', 'vi'), voice('en-b', 'en')],
+      clips: { 'vi-a': { 'vi|a': 'audio/vi-a/1.m4a' }, 'en-b': {} },
+    });
+    write(join(distAudio, 'vi-a', '1.m4a'));
+    expect(splitAudioPack({ distAudio, packAudio, requireAudio: true }).message).toBe(
+      'Bản app không có âm thanh (giọng không có đoạn: en-b).',
+    );
+    writeManifest({ voices: [voice('vi-a', 'vi')], clips: { 'vi-a': { 'vi|a': 'audio/vi-a/1.m4a' } } });
+    write(join(distAudio, 'vi-a', '1.m4a'));
+    expect(splitAudioPack({ distAudio, packAudio, requireAudio: true }).code).toBe(0);
+  });
+
   it('thiếu manifest, JSON hỏng, manifest sai dạng: lỗi đầu vào, không đụng tới đích', () => {
     write(join(packAudio, 'giu', 'nguyen.m4a'));
     expect(splitAudioPack({ distAudio, packAudio }).code).toBe(2);
@@ -172,6 +212,10 @@ describe('split-audio-pack', () => {
     writeManifest({ voices: [], clips: {} });
     expect(execFileSync(process.execPath, [script, distAudio, packAudio], { encoding: 'utf8' })).toContain(
       'manifest rỗng',
+    );
+    const env = { ...process.env, TOMO_REQUIRE_AUDIO: '1' };
+    expect(() => execFileSync(process.execPath, [script, distAudio, packAudio], { stdio: 'pipe', env })).toThrow(
+      expect.objectContaining({ status: 1 }),
     );
     rmSync(join(distAudio, 'manifest.json'));
     expect(() => execFileSync(process.execPath, [script, distAudio, packAudio], { stdio: 'pipe' })).toThrow(
