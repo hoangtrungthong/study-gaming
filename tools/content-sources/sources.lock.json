@@ -193,6 +193,28 @@
       "sha256": "c6a2945e201db4d83a29c0d28df5e13eab3b157925ddd2bf7fd96cba0f9e2471"
     },
     {
+      "name": "tatoeba-eng",
+      "title": "Tatoeba eng_sentences_detailed.tsv.bz2",
+      "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_detailed.tsv.bz2",
+      "retrieved": "2026-12-10",
+      "license": "CC BY 2.0 FR (câu trong *_sentences_CC0 là CC0)",
+      "licenseUrl": "https://tatoeba.org/en/terms_of_use",
+      "attribution": "Câu ví dụ từ Tatoeba (https://tatoeba.org), ghi công từng câu theo người viết",
+      "bytes": 35032607,
+      "sha256": "ee9eda9177f28eae95eaa3c4a88f4ac57db02095c9061374c89c23054bbcfcb6"
+    },
+    {
+      "name": "tatoeba-eng-cc0",
+      "title": "Tatoeba eng_sentences_CC0.tsv.bz2",
+      "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2",
+      "retrieved": "2026-12-10",
+      "license": "CC BY 2.0 FR (câu trong *_sentences_CC0 là CC0)",
+      "licenseUrl": "https://tatoeba.org/en/terms_of_use",
+      "attribution": "Câu ví dụ từ Tatoeba (https://tatoeba.org), ghi công từng câu theo người viết",
+      "bytes": 1288887,
+      "sha256": "5f618742ccf2485934b2f56573d6b4f61bc7a6ccc6e87e0c12ddb6a47f554cfa"
+    },
+    {
       "name": "ngsl",
       "title": "New General Service List 1.2 (thống kê tần suất)",
       "url": "https://www.newgeneralservicelist.com/s/NGSL_12_stats.csv",
