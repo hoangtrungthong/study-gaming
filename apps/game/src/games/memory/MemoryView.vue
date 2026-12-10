@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, shallowRef } from 'vue';
 import {
+  isLittle,
   levelItems,
   phrases,
   termSegment,
@@ -134,7 +135,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="memory" :class="settings.ageGroup">
+  <div class="memory" :class="[settings.ageGroup, { little: isLittle(settings.ageGroup) }]">
     <GameHud title="Lật Thẻ Nhớ" :progress="{ value: view.matched.length, max: game.pairs }" @exit="$emit('exit')">
       <template v-if="!finished" #hint>
         <HintButton data-testid="memory-hint" :disabled="view.peek.length > 0" @use="hint" />
@@ -276,13 +277,13 @@ onBeforeUnmount(() => {
 .meaning {
   font-size: 0.95rem;
 }
-.mam .term {
+.little .term {
   font-size: 1.35rem;
 }
-.mam .emoji {
+.little .emoji {
   font-size: 2.2rem;
 }
-.mam .meaning {
+.little .meaning {
   font-size: 1.1rem;
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import type { AgeGroup } from '@study/content';
+import { isLittle, type AgeGroup } from '@study/content';
 import type {
   AdContext,
   AdCounters,
@@ -119,7 +119,7 @@ export function decide(placement: Placement, ctx: AdContext): AdDecision {
   const deny = (reason: AdDenyReason): AdDecision => ({ allowed: false, reason, treatment });
   if (!ctx.buildEnabled) return deny('build-off');
   if (ctx.noAdsEntitlement) return deny('entitled');
-  if (ctx.ageGroup === null || ctx.ageGroup === 'mam') return deny('age');
+  if (ctx.ageGroup === null || isLittle(ctx.ageGroup)) return deny('age');
   if (ctx.screen === 'parent' || ctx.screen === 'settings') return deny('screen');
   const { playing, typing, listening } = ctx.activity;
   if (playing || typing || listening) return deny('busy');

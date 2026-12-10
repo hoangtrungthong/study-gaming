@@ -78,6 +78,7 @@ export const phrases = {
   mapGameLocked: 'Trò này chưa mở. Chơi tiếp trên bản đồ để mở trò này nhé.',
   profileWho: 'Ai đang chơi đấy? Chạm vào hình của bạn nhé.',
   profileChooseAge: 'Bạn thuộc nhóm tuổi nào? Chạm vào một nhóm, rồi bấm Tiếp nhé.',
+  profileAgeHat: 'Hạt, khoảng 3 đến 4 tuổi.',
   profileAgeMam: 'Mầm, khoảng 5 đến 8 tuổi.',
   profileAgeChoi: 'Chồi, khoảng 9 đến 14 tuổi.',
   profileAgeCay: 'Cây, từ 15 tuổi trở lên.',

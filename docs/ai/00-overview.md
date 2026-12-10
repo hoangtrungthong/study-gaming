@@ -35,7 +35,7 @@ màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 | Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 9 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`) |
 | Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng; nút mở "Nguồn dữ liệu" |
 | Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
-| Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ Mầm/Chồi; đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
+| Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ không phải Cây (Hạt / Mầm / Chồi); đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
 | Kết quả | `src/components/ResultPanel.vue` | Sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" / "Màn tiếp" khi App `provide` bước tiếp (`components/nextStep.ts`) |
 
 Hợp đồng chung của màn trò chơi: nhận `deck` + `level` (`Level` của `@study/content`), phát `exit` và `finish` với
@@ -64,7 +64,7 @@ Tài khoản phía game ở `src/account/`: `api.ts` (`apiFetch`: web cookie cù
 Mua hàng phía game ở `src/billing/` (spec mvp-purchases): `entitlement.ts` (store `entitlement` — `mvp-ads` đọc
 `entitlement.value.noAds`; lưu ở bảng SQLite `entitlement_state` qua `entitlementDb.ts`; làm mới từ `GET /me/entitlements` khi mở
 app, có mạng lại, đăng nhập; đăng xuất bỏ quyền nguồn tài khoản, giữ quyền Google Play trên máy), `offer.ts`
-(`openAdFreeOffer()` mở màn `buy` của `App.vue`), `BuyAdFree.vue` (màn mua: cổng phụ huynh Mầm / Chồi, chọn luồng theo hằng
+(`openAdFreeOffer()` mở màn `buy` của `App.vue`), `BuyAdFree.vue` (màn mua: cổng phụ huynh Hạt / Mầm / Chồi, chọn luồng theo hằng
 `__STORE_BUILD__`), `WebPurchase.vue` + `TransferOrder.vue` + `order.ts` (chỉ bản web: QR SVG bằng `qrcode`, hỏi trạng thái 3 giây,
 đơn chờ lưu `localStorage` `tomo.order.v1`), `GooglePlayPurchase.vue` + `playStore.ts` (chỉ bản cửa hàng: bọc
 `capacitor-plugin-cdv-purchase`, máy chủ xác minh rồi mới `finish`). `__STORE_BUILD__` = mode `capacitor` hoặc

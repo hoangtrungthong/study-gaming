@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import {
+  isLittle,
   levelItems,
   levelNewWords,
   phrases,
@@ -191,7 +192,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="write" :class="`age-${settings.ageGroup}`">
+  <div class="write" :class="[`age-${settings.ageGroup}`, { little: isLittle(settings.ageGroup) }]">
     <GameHud
       title="Viết Lại Từ"
       :progress="{ value: view.index + 1, fill: view.index, max: game.rounds.length }"
@@ -340,7 +341,7 @@ onBeforeUnmount(() => {
   border: none;
   background: none;
 }
-.age-mam .box {
+.little .box {
   min-width: 60px;
   min-height: 68px;
   font-size: 2.2rem;
@@ -421,7 +422,7 @@ onBeforeUnmount(() => {
   font-size: 1.2rem;
   pointer-events: none;
 }
-.age-mam .typing input {
+.little .typing input {
   font-size: 1.8rem;
 }
 @keyframes shake {

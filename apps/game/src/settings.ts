@@ -1,5 +1,5 @@
 import { reactive } from 'vue';
-import type { AgeGroup, SpeechLang } from '@study/content';
+import { AGE_GROUPS, type AgeGroup, type SpeechLang } from '@study/content';
 import { DEFAULT_ENGLISH_ACCENT, isEnglishAccent, type EnglishAccent } from './audio/accent';
 
 export interface Settings {
@@ -16,9 +16,8 @@ export interface Settings {
   englishAccent: EnglishAccent;
 }
 
-export const DEFAULT_RATE: Record<AgeGroup, number> = { mam: 0.8, choi: 1, cay: 1 };
+export const DEFAULT_RATE: Record<AgeGroup, number> = { hat: 0.8, mam: 0.8, choi: 1, cay: 1 };
 
-const AGE_GROUPS: readonly AgeGroup[] = ['mam', 'choi', 'cay'];
 const SPEECH_LANGS: readonly SpeechLang[] = ['vi', 'en', 'ja'];
 
 export function defaultSettings(): Settings {

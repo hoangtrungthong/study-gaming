@@ -42,6 +42,15 @@ describe('SettingsView', () => {
     expect(settings.ageGroup).toBe('mam');
     expect(settings.rate).toBe(0.8);
     expect(w.get('[data-testid="age-mam"]').attributes('aria-pressed')).toBe('true');
+    // Sang Hạt cũng qua cổng, tốc độ đọc 0,8 (alphabet Yêu cầu 1.2, AB-Q14)
+    settings.rate = 1;
+    await w.get('[data-testid="age-hat"]').trigger('click');
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    const [, a, op2, b] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+    await w.get('[data-testid="gate-answer"]').setValue(String(op2 === '+' ? +a! + +b! : +a! * +b!));
+    await w.get('[data-testid="parent-gate"] form').trigger('submit');
+    expect(settings.ageGroup).toBe('hat');
+    expect(settings.rate).toBe(0.8);
     await w.get('.back').trigger('click');
     expect(w.emitted('back')).toHaveLength(1);
     w.unmount();

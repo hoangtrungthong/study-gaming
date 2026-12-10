@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phrases } from '@study/content';
+import { AGE_GROUPS, phrases } from '@study/content';
 import { ageOptions } from './ageOptions';
 import { avatarOf, avatars } from './avatars';
 
@@ -17,9 +17,11 @@ describe('bộ hình đại diện và nhóm tuổi', () => {
     expect(avatarOf('rong-tu-ban-moi')).toBe(avatars[0]);
   });
 
-  it('ba nhóm tuổi theo thứ tự Mầm, Chồi, Cây, mỗi nhóm có câu đọc tên', () => {
-    expect(ageOptions.map((a) => a.id)).toEqual(['mam', 'choi', 'cay']);
+  it('bốn nhóm tuổi theo thứ tự Hạt, Mầm, Chồi, Cây (như AGE_GROUPS), mỗi nhóm có câu đọc tên', () => {
+    expect(ageOptions.map((a) => a.id)).toEqual(['hat', 'mam', 'choi', 'cay']);
+    expect(ageOptions.map((a) => a.id)).toEqual([...AGE_GROUPS]);
     expect(ageOptions.map((a) => a.phrase)).toEqual([
+      phrases.profileAgeHat,
       phrases.profileAgeMam,
       phrases.profileAgeChoi,
       phrases.profileAgeCay,

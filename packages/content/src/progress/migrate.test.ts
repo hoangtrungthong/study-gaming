@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MISSING_STAMP_AT, emptyProgress, migrateProgress } from './migrate';
-import type { ProgressDoc } from './types';
+import { PROGRESS_SCHEMA, schemaOf, type ProgressDoc } from './types';
 
 const now = new Date('2026-11-19T03:00:00.000Z');
 const fresh = () =>
@@ -29,6 +29,22 @@ describe('emptyProgress', () => {
       byDevice: {},
       srs: {},
     });
+  });
+});
+
+describe('emptyProgress — hồ sơ Hạt', () => {
+  it('hồ sơ Hạt mang schema 3, nhóm khác 2 (alphabet AB-Q12)', () => {
+    const hat = emptyProgress({
+      profileId: 'p2',
+      deviceId: 'dev-a',
+      now,
+      ageGroup: 'hat',
+      avatar: 'fox',
+      settings: {},
+    });
+    expect(hat).toMatchObject({ schema: 3, profile: { ageGroup: 'hat' } });
+    expect(schemaOf(hat)).toBe(3);
+    expect(schemaOf(fresh())).toBe(2);
   });
 });
 
@@ -92,9 +108,17 @@ describe('migrateProgress', () => {
     expect(migrateProgress(raw)).toBe('invalid');
   });
 
+  it('đọc gói 3 của hồ sơ Hạt; gói 3 mang nhóm khác được ghi lại thành 2; gói 2 mang Hạt thành 3', () => {
+    expect(PROGRESS_SCHEMA).toBe(3);
+    const hat = { ...fresh(), schema: 3, profile: { ...fresh().profile, ageGroup: 'hat' } };
+    expect(migrateProgress(JSON.parse(JSON.stringify(hat)))).toEqual(hat);
+    expect(migrateProgress({ ...fresh(), schema: 3 })).toEqual(fresh());
+    expect(migrateProgress({ ...hat, schema: 2 })).toEqual(hat);
+  });
+
   it('schema mới hơn bản app hiểu là newer, kể cả khi thiếu trường', () => {
-    expect(migrateProgress({ schema: 3 })).toBe('newer');
-    expect(migrateProgress({ ...fresh(), schema: 3 })).toBe('newer');
+    expect(migrateProgress({ schema: 4 })).toBe('newer');
+    expect(migrateProgress({ ...fresh(), schema: 4 })).toBe('newer');
     expect(migrateProgress({ ...fresh(), schema: 99 })).toBe('newer');
   });
 

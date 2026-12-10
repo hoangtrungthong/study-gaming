@@ -52,19 +52,19 @@ Người chơi chọn đảo đầu tiên. Cả ba đảo mở từ đầu, khô
 
 ---
 
-## 4. Ba nhóm tuổi
+## 4. Bốn nhóm tuổi
 
-Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cài đặt. Nội dung kiến thức giữ nguyên, thay đổi cách trình bày và độ khó.
+Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cài đặt. Nội dung kiến thức giữ nguyên, thay đổi cách trình bày và độ khó. Nhóm Hạt (spec `alphabet`, AB-2) chỉ học bảng chữ cái, không quảng cáo; cột Hạt dưới là đích của spec (đang làm: đã có nhóm tuổi, giới hạn giờ, không quảng cáo; chưa có góc chữ cái và ba trò).
 
-| | 🌱 **Mầm** (khoảng 5–8 tuổi) | 🌿 **Chồi** (khoảng 9–14 tuổi) | 🌳 **Cây** (15 tuổi trở lên, gồm người đi làm) |
-|---|---|---|---|
-| Giao diện | Nút to, nhiều hình, ít chữ | Cân bằng hình và chữ | Gọn, nhiều thông tin |
-| Giọng đọc | Tự đọc mọi thứ, kể cả tên nút và hướng dẫn | Tự đọc giải thích, đề bài, thẻ kiến thức | Tự đọc giải thích và thẻ kiến thức; tắt được |
-| Tốc độ đọc | Chậm (0.8×) | Bình thường | Bình thường, chỉnh được 0.75×–1.5× |
-| Gõ từ / Mưa Chữ | Bàn phím ảo chữ to, chỉ hiện các chữ cái có trong từ | Bàn phím của máy, từ ngắn | Bàn phím của máy, từ và cụm từ dài |
-| Thời gian | Không đếm giờ | Đếm giờ tuỳ chọn (lấy thêm sao) | Có chế độ "Thử thách tốc độ" |
-| Nội dung | Từ đơn, chữ cái, màu, số, con vật; IT là tư duy logic qua hình | Câu ngắn, hội thoại, ngữ pháp cơ bản; IT là lập trình khối | Ngữ pháp, đọc hiểu, thuật ngữ chuyên ngành, IT tiếng Anh/Nhật cho công việc |
-| Giới hạn thời gian chơi | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
+| | 🌰 **Hạt** (khoảng 3–4 tuổi) | 🌱 **Mầm** (khoảng 5–8 tuổi) | 🌿 **Chồi** (khoảng 9–14 tuổi) | 🌳 **Cây** (15 tuổi trở lên, gồm người đi làm) |
+|---|---|---|---|---|
+| Giao diện | Chỉ góc chữ cái: Tomo và một nút "Chơi" lớn, không bản đồ | Nút to, nhiều hình, ít chữ | Cân bằng hình và chữ | Gọn, nhiều thông tin |
+| Giọng đọc | Như Mầm, mọi lời đều đọc | Tự đọc mọi thứ, kể cả tên nút và hướng dẫn | Tự đọc giải thích, đề bài, thẻ kiến thức | Tự đọc giải thích và thẻ kiến thức; tắt được |
+| Tốc độ đọc | Chậm (0.8×) | Chậm (0.8×) | Bình thường | Bình thường, chỉnh được 0.75×–1.5× |
+| Gõ từ / Mưa Chữ | Không gõ: chỉ chạm và tô | Bàn phím ảo chữ to, chỉ hiện các chữ cái có trong từ | Bàn phím của máy, từ ngắn | Bàn phím của máy, từ và cụm từ dài |
+| Thời gian | Không đếm giờ | Không đếm giờ | Đếm giờ tuỳ chọn (lấy thêm sao) | Có chế độ "Thử thách tốc độ" |
+| Nội dung | Bảng chữ cái tiếng Anh A–Z (Tô Chữ, Tìm Chữ, Chữ và Hình) | Từ đơn, chữ cái, màu, số, con vật; IT là tư duy logic qua hình | Câu ngắn, hội thoại, ngữ pháp cơ bản; IT là lập trình khối | Ngữ pháp, đọc hiểu, thuật ngữ chuyên ngành, IT tiếng Anh/Nhật cho công việc |
+| Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
 
 ---
 

@@ -71,6 +71,43 @@ describe('POST /api/sync/progress', () => {
     expect(warns.join('')).not.toContain('levels');
   });
 
+  it('gói hồ sơ Hạt (schema 3) được lưu; đổi sang Mầm sau thì về schema 2; gói schema 4 bị bỏ (alphabet AB-Q12)', async () => {
+    const base = progressDoc(PROFILE_A, 'dev-1', 2);
+    const hat = { ...base, schema: 3, profile: { ...base.profile, ageGroup: 'hat' } };
+    const saved = await sync([hat]).expect(200);
+    expect(saved.body.docs[0]).toMatchObject({ schema: 3, profile: { ageGroup: 'hat' } });
+    const [row] = await t.db.select().from(progressDocs);
+    expect(row!.schema).toBe(3);
+
+    const mam = { ...base, profile: { ...base.profile, ageGroup: 'mam', updatedAt: '2026-11-20T01:00:00.000Z' } };
+    const merged = await sync([mam], bearer, 'dev-2').expect(200);
+    expect(merged.body.docs[0]).toMatchObject({ schema: 2, profile: { ageGroup: 'mam' } });
+
+    const [afterMam] = await t.db.select().from(progressDocs);
+    expect(afterMam!.schema).toBe(2);
+
+    // Gói 4 (bản game mới hơn) dù sửa sau và có màn mới vẫn bị bỏ, không gộp
+    const later = { ...hat.profile, updatedAt: '2026-11-22T01:00:00.000Z' };
+    const newerDoc = { ...hat, schema: 4, profile: later, levels: { 'en-r1-l9': hat.levels['en-r1-l1'] } };
+    const newer = await sync([newerDoc]).expect(200);
+    expect(newer.body.docs[0]).toMatchObject({ schema: 2, profile: { ageGroup: 'mam' } });
+    expect(Object.keys(newer.body.docs[0].levels)).toEqual(['en-r1-l1']);
+    expect(t.logs.some((line) => line.includes('Gói của bản game mới hơn máy chủ'))).toBe(true);
+  });
+
+  it('dòng đã lưu mang gói bản mới hơn máy chủ (máy chủ bị hạ bản): giữ nguyên, không ghi đè', async () => {
+    const doc = progressDoc(PROFILE_A, 'dev-1', 3);
+    await sync([doc]).expect(200);
+    const future = { ...doc, schema: 9, extra: 'trường của bản mới' };
+    await t.db.update(progressDocs).set({ doc: future, schema: 9 });
+    const res = await sync([progressDoc(PROFILE_A, 'dev-2', 1, 'en-r1-l2')], bearer, 'dev-2').expect(200);
+    const [row] = await t.db.select().from(progressDocs);
+    expect(row!.doc).toEqual(future);
+    expect(row!.schema).toBe(9);
+    expect(res.body.docs).toEqual([]);
+    expect(t.logs.some((line) => line.includes('Dòng của bản game mới hơn máy chủ'))).toBe(true);
+  });
+
   it('gói quá 512 KB → 413 doc_too_large; quá 20 gói / thiếu trường → 400; thân quá 2 MB → 413', async () => {
     const big = { ...progressDoc(PROFILE_A, 'dev-1'), pad: 'x'.repeat(600_000) };
     expect((await sync([big]).expect(413)).body.code).toBe('doc_too_large');

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { decks, phrases, regionsOf, subjects, tiersOf, viSegment, type Subject } from '@study/content';
+import { isLittle, decks, phrases, regionsOf, subjects, tiersOf, viSegment, type Subject } from '@study/content';
 import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
 import MissionCard from '../components/MissionCard.vue';
@@ -42,7 +42,7 @@ const streak = ref<InstanceType<typeof StreakBadge> | null>(null);
 const mission = ref<InstanceType<typeof MissionCard> | null>(null);
 
 /** Mầm bấm nút rời trang chủ: đọc tên nút (Yêu cầu 11.2) rồi mới chuyển, chờ tối đa chừng này để giọng hỏng không giữ bé. */
-const MAM_LABEL_MAX_MS = 1500;
+const LITTLE_LABEL_MAX_MS = 1500;
 let leaving = false;
 let alive = true;
 
@@ -51,13 +51,13 @@ let alive = true;
  * thì lần bấm sau thắng, việc đang chờ bỏ. Nhóm khác làm ngay.
  */
 async function readThen(label: string, act: () => void): Promise<void> {
-  if (settings.ageGroup !== 'mam') {
+  if (!isLittle(settings.ageGroup)) {
     act();
     return;
   }
   if (leaving) return;
   leaving = true;
-  const heard = await readLabel(() => speaker.say([viSegment(label)]), MAM_LABEL_MAX_MS);
+  const heard = await readLabel(() => speaker.say([viSegment(label)]), LITTLE_LABEL_MAX_MS);
   leaving = false;
   if (alive && heard) act();
 }

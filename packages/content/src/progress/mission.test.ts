@@ -113,7 +113,7 @@ describe('makeMission', () => {
     const words = ['en-apple', 'en-cat', 'en-dog', 'en-fish', 'en-bird', 'en-sun', 'en-tree', 'en-red', 'en-book'];
     const items = Object.fromEntries(words.map((w) => [w, { seen: 1, wrong: 0, lastDay: today }]));
     const doc = withItems(base(), { a: items });
-    expect(REVIEW_ITEM_COUNT).toEqual({ mam: 5, choi: 8, cay: 8 });
+    expect(REVIEW_ITEM_COUNT).toEqual({ hat: 5, mam: 5, choi: 8, cay: 8 });
     expect(review(makeMission(doc, today, 'en', opts())).itemIds).toHaveLength(8);
     expect(review(makeMission(doc, today, 'en', opts({ ageGroup: 'mam' }))).itemIds).toHaveLength(5);
     expect(review(makeMission(withItems(base('mam'), { a: items }), today, 'en', opts())).itemIds).toHaveLength(5);

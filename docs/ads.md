@@ -86,7 +86,7 @@ Một hàm thuần `decide()` (`apps/game/src/ads/rules.ts`) quyết định, m�
 
 | Nhóm | Quảng cáo |
 |---|---|
-| Mầm, hoặc chưa có hồ sơ | Không có |
+| Hạt, Mầm, hoặc chưa có hồ sơ | Không có |
 | Chồi | Chỉ quảng cáo có thưởng, tự bấm xem; cờ trẻ em, nội dung G, không cá nhân hoá. Web chưa có (MVP) |
 | Cây | Không gắn cờ trẻ em (mức T) nhưng **không cá nhân hoá** (CK-5; web: `requestNonPersonalizedAds`). Có thưởng + toàn màn hình khi rời màn tổng kết (tối đa 1 lần mỗi 3 màn, cách nhau ≥ 3 phút, không ở lần tổng kết đầu sau khi mở app) + banner ở đáy bản đồ đảo. Web: khối trong trang ở tổng kết thay cho toàn màn hình |
 | Cài đặt, cổng phụ huynh | Không có |

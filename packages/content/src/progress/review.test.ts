@@ -83,8 +83,8 @@ describe('dueCards', () => {
 
 describe('dailyLeft', () => {
   it('trần theo nhóm tuổi trừ số thẻ mọi máy đã ôn hôm nay, không âm', () => {
-    expect(REVIEW_DAILY_CAP).toEqual({ mam: 10, choi: 24, cay: 40 });
-    expect(REVIEW_PART_SIZE).toEqual({ mam: 5, choi: 8, cay: 8 });
+    expect(REVIEW_DAILY_CAP).toEqual({ hat: 10, mam: 10, choi: 24, cay: 40 });
+    expect(REVIEW_PART_SIZE).toEqual({ hat: 5, mam: 5, choi: 8, cay: 8 });
     const doc = withReview(base(), {
       'dev-a': { runs: 2, cards: { [today]: 8, '2026-11-30': 20 } },
       'dev-b': { runs: 1, cards: { [today]: 5 } },
@@ -114,6 +114,7 @@ describe('planReview', () => {
       expect(plan.parts[1]!.itemIds).toEqual(plan.parts[0]!.itemIds);
       expect(plan.parts[0]!.itemIds).toHaveLength(8);
     }
+    expect(planReview(doc, 'en', today, 'hat').parts).toHaveLength(1);
     const mam = planReview(doc, 'en', today, 'mam');
     expect(mam.parts).toHaveLength(1);
     expect(RECOGNIZE_GAMES).toContain(mam.parts[0]!.game);

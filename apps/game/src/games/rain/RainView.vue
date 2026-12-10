@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import {
+  isLittle,
   levelItems,
   phrases,
   primaryAnswer,
@@ -40,7 +41,7 @@ const SLOW_SECONDS = 5;
 // `revive`: hết chậu hoa, đang mời hồi 1 chậu bằng quảng cáo có thưởng (spec mvp-ads, mỗi trận 1 lần).
 type Phase = 'setup' | 'playing' | 'revive' | 'over';
 const phase = ref<Phase>('setup');
-const mode = ref<PromptMode>(settings.ageGroup === 'mam' ? 'meaning' : 'term');
+const mode = ref<PromptMode>(isLittle(settings.ageGroup) ? 'meaning' : 'term');
 const typed = ref('');
 const flash = ref<'ok' | 'bad' | null>(null);
 const composing = ref(false);
@@ -48,7 +49,7 @@ const playArea = ref<HTMLElement | null>(null);
 const input = ref<HTMLInputElement | null>(null);
 const usedHint = ref(false);
 // Nhóm Mầm gõ bằng bàn phím ảo chữ to, không bật bàn phím của máy [CC-19].
-const virtualKeyboard = computed(() => settings.ageGroup === 'mam');
+const virtualKeyboard = computed(() => isLittle(settings.ageGroup));
 
 const game = shallowRef<RainGame | null>(null);
 // Bản sao phản ứng để vẽ HUD và danh sách đọc màn hình.
@@ -84,7 +85,7 @@ const preview = computed(() => (props.deck.subject === 'ja' ? romajiPreview(type
 const keyboardAnswer = computed(() =>
   [...new Set(hud.value.drops.flatMap((d) => [...primaryAnswer(d.item)]))].sort().join(''),
 );
-const fontScale = computed(() => (settings.ageGroup === 'mam' ? 1.3 : 1));
+const fontScale = computed(() => (isLittle(settings.ageGroup) ? 1.3 : 1));
 const result = computed(() => {
   const g = game.value;
   if (!g) return { stars: 0, message: '' };
@@ -334,7 +335,7 @@ onBeforeUnmount(() => {
             >⭐ <b data-testid="rain-score">{{ hud.score }}</b></span
           >
           <span aria-label="Chậu hoa còn lại">🌼 {{ hud.lives }}</span>
-          <span v-if="settings.ageGroup !== 'mam'" aria-label="Thời gian còn lại">⏱ {{ hud.timeLeft }}s</span>
+          <span v-if="!isLittle(settings.ageGroup)" aria-label="Thời gian còn lại">⏱ {{ hud.timeLeft }}s</span>
         </span>
       </template>
       <template v-if="phase === 'playing'" #hint>

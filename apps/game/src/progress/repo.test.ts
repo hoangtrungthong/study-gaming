@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { recordLevel } from '@study/content';
+import { recordLevel, type AgeGroup } from '@study/content';
 import { useDatabase, type Db } from '../db';
 import { openSqlJs } from '../db/sqljs';
 import { migrate } from '../db/schema';
@@ -42,7 +42,7 @@ const NOW = new Date('2026-11-19T08:00:00Z');
 const ctx = { deviceId: 'dev-1', now: NOW };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-const doc = (profileId = 'p1', ageGroup: 'mam' | 'choi' | 'cay' = 'choi'): GameDoc =>
+const doc = (profileId = 'p1', ageGroup: AgeGroup = 'choi'): GameDoc =>
   newProfileDoc({ profileId, deviceId: 'dev-1', now: NOW, ageGroup, avatar: 'cat' });
 
 async function insertRaw(db: Db, id: string, raw: string) {
@@ -254,6 +254,14 @@ describe('gói tiến độ', () => {
     expect(await readProgressRows(db, ctx)).toEqual([]);
   });
 
+  it('hồ sơ Hạt: gói schema 3, đọc chậm 0,8; ghi rồi đọc lại y nguyên (alphabet AB-Q12, AB-Q14)', async () => {
+    const db = await memoryDb();
+    const hat = doc('p1', 'hat');
+    expect(hat).toMatchObject({ schema: 3, settings: { rate: 0.8, ageGroup: 'hat' } });
+    expect(await saveProgress(db, hat, NOW)).toBe(true);
+    expect(await readProgressRows(db, ctx)).toEqual([{ id: 'p1', kind: 'ok', doc: hat }]);
+  });
+
   it('gói bản 1 (MVP) trong SQLite được nâng lên bản 2 khi đọc, có lịch ôn từ bộ đếm; lần ghi sau lưu bản 2', async () => {
     const db = await memoryDb();
     const counters = { plays: {}, minutes: {}, hintsUsed: 0, adHints: 0 };
@@ -283,7 +291,7 @@ describe('gói tiến độ', () => {
     const db = await memoryDb();
     const newer = {
       ...doc('p1', 'cay'),
-      schema: 3,
+      schema: 4,
       levels: { 'ja-1': { bestStars: 2, firstDoneAt: NOW.toISOString() } },
     };
     await insertRaw(db, 'p1', JSON.stringify(newer));
@@ -300,7 +308,7 @@ describe('gói tiến độ', () => {
 
     expect(await saveProgress(db, doc('p1'), NOW)).toBe(false);
     const row = await db.get<{ doc: string }>('SELECT doc FROM progress WHERE profile_id = ?', ['p1']);
-    expect(JSON.parse(row!.doc).schema).toBe(3);
+    expect(JSON.parse(row!.doc).schema).toBe(4);
   });
 
   it('gói hỏng: chép bản gốc vào progress_corrupt, thay bằng gói trống, console.warn chỉ có mã hồ sơ', async () => {

@@ -199,11 +199,21 @@ describe('ListenView', () => {
     expect(w.get('.option').attributes('aria-label')).toBe(`Hình 1: ${first.meaningVi}`);
     expect(w.text()).toContain('1/5');
     expect(w.classes()).toContain('age-mam');
+    // Ô to của trẻ nhỏ theo class `little` (Hạt cũng có)
+    expect(w.classes()).toContain('little');
+  });
+
+  it('Hạt: ô to như Mầm (class little), 3 lựa chọn', () => {
+    settings.ageGroup = 'hat';
+    const w = mountView();
+    expect(w.classes()).toEqual(expect.arrayContaining(['age-hat', 'little']));
+    expect(w.findAll('.option')).toHaveLength(3);
   });
 
   it('Cây chỉ hiện nghĩa; ẩn tiếng Việt thì quay về hình', async () => {
     settings.ageGroup = 'cay';
     const w = mountView();
+    expect(w.classes()).not.toContain('little');
     expect(optionIds(w)).toHaveLength(4);
     expect(w.text()).toContain('1/10');
     expect(w.find('.option .emoji').exists()).toBe(false);

@@ -155,6 +155,11 @@ Migration chỉ tiến (không có bước lùi): bản mới phải chạy đư
 image, đẩy GHCR, SSH kéo về) để sau MVP. Bản game mới: người chơi thấy banner "Đã có bản mới" và bấm Tải lại
 (`apps/game/src/pwa.ts`).
 
+Gói tiến độ đổi `schema` (vd. gói 3 của hồ sơ Hạt, spec `alphabet`): máy chủ phải chạy bản `@study/content` mới **trước**
+khi app Android / iOS có bản đó phát hành. Bản web build cùng lúc với máy chủ trong `deploy-prod.sh` nên không lệch; app
+cửa hàng thì chỉ gửi duyệt sau khi `deploy-prod.sh` của bản mới đã chạy. Hạ bản máy chủ sau khi đã có gói mới: máy chủ cũ
+giữ nguyên dòng mang gói mới hơn nó, không ghi đè (`sync.service.ts`), hồ sơ đó ngừng đồng bộ tới khi lên lại bản mới.
+
 ## 7. Sao lưu, khôi phục và giám sát
 
 **Sao lưu (CC-23, `docker/backup/backup.sh`):** mỗi 24 giờ `pg_dump -Fc` → kiểm `pg_restore --list` đọc được → mã hoá bằng `age`

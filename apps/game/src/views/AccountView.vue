@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { phrases, viSegment } from '@study/content';
+import { isLittle, phrases, viSegment } from '@study/content';
 import { speaker } from '../audio';
 import { settings } from '../settings';
 import ParentGate from '../components/ParentGate.vue';
@@ -25,7 +25,7 @@ import { resolveDeletedElsewhere, syncNow } from '../account/sync';
 
 const emit = defineEmits<{ done: [] }>();
 
-const MAM_LABEL_MAX_MS = 1500;
+const LITTLE_LABEL_MAX_MS = 1500;
 const CONFIRM_WORD = 'XOÁ';
 const clientId = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID ?? '';
 
@@ -33,10 +33,10 @@ type Step = 'choose' | 'email' | 'code' | 'consent' | 'signedIn' | 'deleteExplai
 
 const youngProfile = computed(() => {
   const active = progress.profiles.find((p) => p.id === progress.activeProfileId);
-  return active?.ageGroup === 'mam' || active?.ageGroup === 'choi';
+  return !!active && active.ageGroup !== 'cay';
 });
 
-/** Hồ sơ đang chơi là Mầm / Chồi thì người lớn qua cổng phụ huynh trước khi đăng nhập (CC-12). */
+/** Hồ sơ đang chơi không phải Cây (Hạt / Mầm / Chồi) thì người lớn qua cổng phụ huynh trước khi đăng nhập (CC-12). */
 const step = ref<Step>(account.status === 'signedIn' ? 'signedIn' : youngProfile.value ? 'gate' : 'choose');
 /** Việc chờ sau khi qua cổng phụ huynh. */
 let afterGate: () => void = () => (step.value = 'choose');
@@ -65,7 +65,7 @@ function say(text: string) {
 
 /** Nhóm Mầm nghe tên nút rồi mới làm (Yêu cầu 12.8). */
 async function act(label: string, fn: () => unknown) {
-  if (settings.ageGroup === 'mam' && !(await readLabel(() => speaker.say([viSegment(label)]), MAM_LABEL_MAX_MS))) {
+  if (isLittle(settings.ageGroup) && !(await readLabel(() => speaker.say([viSegment(label)]), LITTLE_LABEL_MAX_MS))) {
     return;
   }
   await fn();

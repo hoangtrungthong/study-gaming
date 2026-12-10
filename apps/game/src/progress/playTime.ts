@@ -1,5 +1,5 @@
 import { readonly, ref } from 'vue';
-import { dayKey, emptyCounters, phrases, viSegment, type AgeGroup, type DayKey } from '@study/content';
+import { dayKey, emptyCounters, isLittle, phrases, viSegment, type AgeGroup, type DayKey } from '@study/content';
 import { speaker } from '../audio';
 import { now } from './clock';
 import { activeDoc, grantPlayExtra, playExtraToday, progress, updateActiveDoc, type GameDoc } from './store';
@@ -7,19 +7,19 @@ import { activeDoc, grantPlayExtra, playExtraToday, progress, updateActiveDoc, t
 /** Kết quả luật thời gian chơi (design §4.5): không gì / nhắc nghỉ (chơi tiếp được) / cần cổng phụ huynh. */
 export type PlayLimit = 'none' | 'remind' | 'gate';
 
-/** Số phút mỗi ngày trước khi nhắc (Chồi) hoặc chặn bằng cổng phụ huynh (Mầm); Cây không giới hạn (CC-18). */
-export const PLAY_LIMIT_MINUTES: Record<AgeGroup, number | null> = { mam: 20, choi: 30, cay: null };
-/** Qua cổng phụ huynh thì Mầm được chơi thêm bấy nhiêu phút. */
+/** Số phút mỗi ngày trước khi nhắc (Chồi) hoặc chặn bằng cổng phụ huynh (Hạt, Mầm); Cây không giới hạn (CC-18, alphabet AB-Q10). */
+export const PLAY_LIMIT_MINUTES: Record<AgeGroup, number | null> = { hat: 15, mam: 20, choi: 30, cay: null };
+/** Qua cổng phụ huynh thì trẻ nhỏ (Hạt, Mầm) được chơi thêm bấy nhiêu phút. */
 export const EXTRA_MINUTES = 20;
 
 const TICK_MS = 1000;
 const SECONDS_PER_MINUTE = 60;
 
-/** Luật nhắc nghỉ (CC-18): Mầm tới giới hạn + phút đã mở thêm thì `gate`; Chồi tới 30 phút thì `remind`; Cây không giới hạn. */
+/** Luật nhắc nghỉ (CC-18): trẻ nhỏ (Hạt, Mầm) tới giới hạn + phút đã mở thêm thì `gate`; Chồi tới 30 phút thì `remind`; Cây không giới hạn. */
 export function playLimit(ageGroup: AgeGroup, minutesToday: number, extraGranted = 0): PlayLimit {
   const limit = PLAY_LIMIT_MINUTES[ageGroup];
   if (limit === null || minutesToday < limit + extraGranted) return 'none';
-  return ageGroup === 'mam' ? 'gate' : 'remind';
+  return isLittle(ageGroup) ? 'gate' : 'remind';
 }
 
 /** Phút chơi trong ngày của hồ sơ, cộng mọi máy (mỗi máy chỉ tăng phần của mình). */

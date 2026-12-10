@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import {
+  isLittle,
   countBlocks,
   levelMaze,
   phrases,
@@ -338,7 +339,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="maze" :class="`age-${settings.ageGroup}`">
+  <div ref="root" class="maze" :class="[`age-${settings.ageGroup}`, { little: isLittle(settings.ageGroup) }]">
     <GameHud title="Đưa Bit Về Nhà" @exit="$emit('exit')">
       <!-- Số khối là giới hạn, không phải tiến độ: chữ thường, không vẽ thanh xanh "đã xong" -->
       <template v-if="maze" #stats>
@@ -592,7 +593,7 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-.age-mam .tile {
+.little .tile {
   min-height: 64px;
   font-size: 1.3rem;
 }

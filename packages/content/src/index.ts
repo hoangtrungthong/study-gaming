@@ -1,4 +1,5 @@
 export * from './types.js';
+export * from './ages.js';
 export * from './decks.js';
 export * from './answer.js';
 export * from './phrases.js';

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
-import { phrases } from '@study/content';
+import { phrases, type AgeGroup } from '@study/content';
 import { ORDER_KEY } from './order';
 
 const audio = vi.hoisted(() => ({
@@ -60,7 +60,7 @@ const online = (on: boolean) => vi.stubGlobal('navigator', { ...navigator, onLin
 const said = () => audio.mock!.said.map((s) => s[0]!.text);
 
 /** Nạp lại màn (hằng `__STORE_BUILD__` đọc lúc nạp module) với nhóm tuổi của hồ sơ. */
-async function load(store = false, age: 'mam' | 'choi' | 'cay' = 'cay') {
+async function load(store = false, age: AgeGroup = 'cay') {
   (globalThis as { __STORE_BUILD__?: boolean }).__STORE_BUILD__ = store;
   vi.resetModules();
   (await import('../settings')).settings.ageGroup = age;
@@ -81,6 +81,14 @@ afterEach(() => {
 });
 
 describe('BuyAdFree (Yêu cầu 7, CC-16, CC-17)', () => {
+  it('Hạt: cổng phụ huynh trước như Mầm', async () => {
+    server(() => OFFER());
+    const w = mount(await load(false, 'hat'), { attachTo: document.body });
+    expect(w.findComponent({ name: 'ParentGate' }).exists()).toBe(true);
+    expect(w.find('[data-testid="buy-sign-in"]').exists()).toBe(false);
+    w.unmount();
+  });
+
   it('Mầm / Chồi: cổng phụ huynh trước; Thôi thì quay lại; qua cổng thì vào màn mua', async () => {
     server(() => OFFER());
     const BuyAdFree = await load(false, 'mam');

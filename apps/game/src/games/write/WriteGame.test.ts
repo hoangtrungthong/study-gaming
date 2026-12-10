@@ -16,7 +16,7 @@ const states = (g: WriteGame, input: string) => g.boxes(input).map((b) => b.stat
 
 describe('WriteGame', () => {
   it('lấy tối đa số từ theo nhóm tuổi, không trùng, và không vượt số từ của màn', () => {
-    expect(WRITE_ROUNDS).toEqual({ mam: 3, choi: 4, cay: 5 });
+    expect(WRITE_ROUNDS).toEqual({ hat: 3, mam: 3, choi: 4, cay: 5 });
     expect([REVEAL_FIRST_AFTER, REVEAL_ALL_AFTER]).toEqual([2, 3]);
     const g = new WriteGame('en', en, 2, 'recall', seededRng(1));
     expect(g.rounds).toHaveLength(2);
