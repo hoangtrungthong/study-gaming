@@ -73,6 +73,14 @@ describe('MissionCard', () => {
     expect(mission.tasks.map((t) => t.kind)).toEqual(['level', 'level', 'level', 'review']);
     expect(mission.tasks[0]).toMatchObject({ levelId: enL1.id });
     expect(w.findAll('.task')).toHaveLength(4);
+    // Thẻ gọn: chỉ hiện "đã xong / tổng", bấm tiêu đề mới mở danh sách
+    const toggle = w.get('[data-testid="mission-toggle"]');
+    expect(toggle.attributes('aria-expanded')).toBe('false');
+    expect(w.get('[data-testid="mission-progress"]').text()).toBe('0/4');
+    expect(w.get<HTMLElement>('#mission-tasks').element.style.display).toBe('none');
+    await toggle.trigger('click');
+    expect(toggle.attributes('aria-expanded')).toBe('true');
+    expect(w.get<HTMLElement>('#mission-tasks').element.style.display).toBe('');
     expect(w.text()).toContain(`${regions.en[0]!.titleVi} · Màn 1`);
     const reviewIds = (mission.tasks[3] as { itemIds: string[] }).itemIds;
     expect(w.text()).toContain(`Ôn tập · Nghe Chọn · ${reviewIds.length} từ`);
@@ -81,6 +89,7 @@ describe('MissionCard', () => {
     await w.get('[data-testid="mission-play"]').trigger('click');
     await markDone(mission.tasks[0]!.id);
     expect(w.get(`[data-testid="mission-task-${mission.tasks[0]!.id}"]`).classes()).toContain('done');
+    expect(w.get('[data-testid="mission-progress"]').text()).toBe('1/4');
     await w.get('[data-testid="mission-play"]').trigger('click');
     const levelIds = mission.tasks.slice(0, 2).map((t) => (t.kind === 'level' ? t.levelId : ''));
     expect(w.emitted('playLevel')).toEqual([[levelIds[0]], [levelIds[1]]]);

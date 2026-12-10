@@ -292,7 +292,8 @@ onBeforeUnmount(() => {
     </p>
 
     <section v-if="step === 'choose'" class="card" data-testid="account-choose">
-      <p>{{ phrases.accountIntro }}</p>
+      <!-- Câu giới thiệu đã ở lời Tomo phía trên thì không lặp lại trong thẻ (audit F-40) -->
+      <p v-if="message !== phrases.accountIntro">{{ phrases.accountIntro }}</p>
       <p v-if="!online" class="warn" data-testid="account-offline">{{ phrases.accountNeedsNetwork }}</p>
       <div
         v-if="clientId && !isNative()"
@@ -501,7 +502,7 @@ input:not([type='checkbox']) {
   min-height: 48px;
   padding: 8px 14px;
   border-radius: 12px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: white;
 }
 button {
@@ -538,6 +539,11 @@ button.danger {
 }
 .google {
   min-height: 48px;
+}
+a {
+  color: var(--sea);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 .elsewhere {
   border: 2px dashed var(--coral);

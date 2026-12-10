@@ -12,6 +12,7 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
@@ -326,19 +327,21 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="rain">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Mưa Chữ</h2>
-      <span v-if="phase === 'playing'" class="hud" data-testid="rain-hud">
-        <span aria-label="Điểm"
-          >⭐ <b data-testid="rain-score">{{ hud.score }}</b></span
-        >
-        <span aria-label="Chậu hoa còn lại">🌼 {{ hud.lives }}</span>
-        <span v-if="settings.ageGroup !== 'mam'" aria-label="Thời gian còn lại">⏱ {{ hud.timeLeft }}s</span>
+    <GameHud title="Mưa Chữ" @exit="$emit('exit')">
+      <template v-if="phase === 'playing'" #stats>
+        <span class="hud" data-testid="rain-hud">
+          <span aria-label="Điểm"
+            >⭐ <b data-testid="rain-score">{{ hud.score }}</b></span
+          >
+          <span aria-label="Chậu hoa còn lại">🌼 {{ hud.lives }}</span>
+          <span v-if="settings.ageGroup !== 'mam'" aria-label="Thời gian còn lại">⏱ {{ hud.timeLeft }}s</span>
+        </span>
+      </template>
+      <template v-if="phase === 'playing'" #hint>
         <!-- Đang rơi chậm thì tắt nút: bấm thêm chỉ tốn Đèn Pin vì không cộng dồn. -->
-        <HintButton class="lamp" data-testid="rain-hint" :disabled="phase !== 'playing' || hud.slowed" @use="hint" />
-      </span>
-    </header>
+        <HintButton data-testid="rain-hint" :disabled="hud.slowed" @use="hint" />
+      </template>
+    </GameHud>
 
     <section v-if="phase === 'setup'" class="setup">
       <p>Hạt mưa sẽ hiện:</p>
@@ -436,18 +439,7 @@ onBeforeUnmount(() => {
   gap: 14px;
   align-items: center;
   font-size: 1.1rem;
-}
-.lamp {
-  font: inherit;
-  border: 2px solid var(--sea-200);
-  background: var(--paper);
-  border-radius: 999px;
-  padding: 6px 12px;
-  cursor: pointer;
-}
-.lamp:disabled {
-  opacity: 0.5;
-  cursor: default;
+  white-space: nowrap;
 }
 .setup {
   display: grid;

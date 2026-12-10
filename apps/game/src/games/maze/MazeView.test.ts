@@ -99,7 +99,7 @@ describe('MazeView', () => {
     // Click chuột (detail 1) đã do pointer xử lý: không thêm lần nữa.
     await w.get(sel('maze-palette-left')).trigger('click', { detail: 1 });
     expect(kinds(w)).toHaveLength(2);
-    expect(w.get('.count').text()).toBe('2/6 khối');
+    expect(w.get('[data-testid="maze-blocks"]').text()).toBe('2/6 khối');
 
     // Chạm / bấm phím vào khối trong chương trình thì nghe tên khối.
     await tap(w, `${sel('maze-block-1')} .grip`);

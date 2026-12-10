@@ -13,6 +13,7 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
@@ -217,11 +218,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="kana" :class="settings.ageGroup" :data-ready="view.ready">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Vẽ Kana</h2>
-      <span class="count">{{ Math.min(view.index + 1, game.chars.length) }}/{{ game.chars.length }}</span>
-    </header>
+    <GameHud
+      title="Vẽ Kana"
+      :progress="{ value: Math.min(view.index + 1, game.chars.length), fill: view.index, max: game.chars.length }"
+      @exit="$emit('exit')"
+    >
+      <template v-if="shown && !view.finished" #hint>
+        <HintButton data-testid="kana-hint" :disabled="busy || view.hintStroke >= 0" @use="hint" />
+      </template>
+    </GameHud>
 
     <p v-if="view.ready && game.chars.length === 0" class="empty">Màn này chưa có chữ để tô.</p>
 
@@ -241,7 +246,6 @@ onBeforeUnmount(() => {
         <button type="button" class="tool" data-testid="kana-replay" :disabled="view.replaying" @click="replay">
           🔁 Xem thứ tự nét
         </button>
-        <HintButton class="tool" data-testid="kana-hint" :disabled="busy || view.hintStroke >= 0" @use="hint" />
       </div>
 
       <svg
@@ -342,16 +346,14 @@ onBeforeUnmount(() => {
   min-height: 48px;
   padding: 0 14px;
   border-radius: 24px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   font: inherit;
   cursor: pointer;
 }
-.tool.hint {
-  background: var(--sun-soft);
-}
 .tool:disabled {
-  opacity: 0.6;
+  border-style: dashed;
+  color: var(--ink-soft);
   cursor: default;
 }
 .board {

@@ -69,8 +69,10 @@ onMounted(() => {
 
 <template>
   <section ref="root" class="result" data-testid="result" aria-live="polite" tabindex="-1">
+    <!-- Tomo tạm là emoji tới khi có hình riêng (audit Q-3); vui khi có sao, động viên khi chưa -->
+    <p class="tomo" :class="{ cheer: stars > 0 }" aria-hidden="true">🤖</p>
     <p class="stars" :aria-label="`${stars} trên 3 sao`">
-      <span v-for="n in 3" :key="n" :class="{ on: n <= stars }" aria-hidden="true">★</span>
+      <span v-for="n in 3" :key="n" class="star" :class="{ on: n <= stars }" aria-hidden="true">★</span>
     </p>
     <p class="msg">{{ message }}</p>
     <slot />
@@ -82,11 +84,11 @@ onMounted(() => {
       @declined="hintOffer = 'done'"
     />
     <div class="actions">
-      <button v-if="next" type="button" class="primary" data-testid="result-next" @click="next.go()">
+      <button v-if="next" type="button" class="primary main" data-testid="result-next" @click="next.go()">
         {{ next.label }}
       </button>
-      <button type="button" :class="{ primary: !next }" @click="leave('again')">Chơi lại</button>
-      <button type="button" @click="leave('exit')">Về đảo</button>
+      <button type="button" :class="next ? 'secondary' : 'primary main'" @click="leave('again')">Chơi lại</button>
+      <button type="button" class="secondary" @click="leave('exit')">Về đảo</button>
     </div>
     <AdBanner v-if="countsForAds" placement="interstitial" screen="result" />
   </section>
@@ -96,20 +98,54 @@ onMounted(() => {
 .result {
   background: var(--paper);
   border-radius: 24px;
-  padding: 24px;
+  padding: 20px 20px 24px;
   text-align: center;
   display: grid;
   gap: 12px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
+  box-shadow: 0 6px 0 var(--edge);
+}
+.tomo {
+  margin: 0 auto;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 4.5rem;
+  line-height: 1;
+  background: var(--sun-soft);
+  animation: rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.tomo.cheer {
+  animation:
+    rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    hop 0.5s ease 0.9s 2;
 }
 .stars {
-  font-size: 3rem;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
-  letter-spacing: 6px;
-  color: var(--sea-200);
+  font-size: 4rem;
+  line-height: 1;
 }
-.stars .on {
-  color: var(--sun);
+/* Sao đạt: vàng có viền nâu đậm (≥ 3:1 trên giấy); sao chưa đạt: xám xanh ≥ 3:1 (audit F-03). */
+.star {
+  color: var(--star-off);
+}
+.star.on {
+  color: var(--star-on);
+  -webkit-text-stroke: 2px var(--star-edge);
+  paint-order: stroke fill;
+  animation: star-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+/* Sao hiện lần lượt, lệch 180 ms (hướng A, audit mục 5) */
+.star.on:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.star.on:nth-child(3) {
+  animation-delay: 0.36s;
 }
 .msg {
   margin: 0;
@@ -117,8 +153,51 @@ onMounted(() => {
 }
 .actions {
   display: flex;
-  gap: 12px;
+  gap: 8px 12px;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
+}
+/* Nút chính to gấp rưỡi; "Chơi lại" / "Về đảo" khi có bước tiếp là nút phụ dạng chữ. */
+.actions .main {
+  flex-basis: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  min-height: 72px;
+  font-size: 1.5rem;
+  border-radius: 24px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.actions .secondary {
+  min-height: 48px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--sea);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@keyframes star-in {
+  from {
+    transform: scale(0.2) rotate(-30deg);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tomo,
+  .tomo.cheer,
+  .star.on {
+    animation: none;
+  }
 }
 </style>

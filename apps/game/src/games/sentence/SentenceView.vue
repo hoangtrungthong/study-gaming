@@ -11,12 +11,15 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
+import FeedbackMark from '../../components/FeedbackMark.vue';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
 import { SENTENCE_CONFIG } from '../ageConfig';
 import { useDrag } from '../drag';
+import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
 import { SentenceGame, type Piece } from './SentenceGame';
@@ -34,8 +37,8 @@ const view = reactive({
   done: false,
 });
 const selected = ref<number | null>(null);
-/** Khối vừa bị trả về khay vì sai chỗ: rung đỏ một lúc. */
-const bounced = ref<number[]>([]);
+/** Khối vừa bị trả về khay vì sai chỗ: rung, viền đỏ và dấu ✗ một lúc. */
+const fb = useFeedback();
 /** Câu đã xếp đúng, đang đọc lại trước khi sang câu mới. */
 const solved = ref(false);
 const usedHint = ref(false);
@@ -145,8 +148,7 @@ async function submit() {
     else void speaker.say(promptSegments());
     return;
   }
-  bounced.value = result.wrongSlots.map((slot) => before[slot]!);
-  setTimeout(() => (bounced.value = []), 450);
+  for (const slot of result.wrongSlots) fb.show(String(before[slot]!), 'wrong');
   sync();
   void speaker.say([viSegment(phrases.sentenceWrong), ...promptSegments()]);
 }
@@ -181,7 +183,7 @@ async function restart() {
   game.value = newGame();
   usedHint.value = false;
   selected.value = null;
-  bounced.value = [];
+  fb.clear();
   sync();
   // Chờ màn kết quả gỡ xong rồi mới đọc.
   await nextTick();
@@ -197,11 +199,22 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="sentence">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Xếp Câu</h2>
-      <span class="count">{{ Math.min(view.index + 1, game.sentences.length) }}/{{ game.sentences.length }}</span>
-    </header>
+    <GameHud
+      title="Xếp Câu"
+      :progress="{
+        value: Math.min(view.index + 1, game.sentences.length),
+        fill: view.index,
+        max: game.sentences.length,
+      }"
+      :replay="view.done || !current ? undefined : 'sentence-replay'"
+      :replay-disabled="solved"
+      @exit="$emit('exit')"
+      @replay="replay"
+    >
+      <template v-if="!view.done && current" #hint>
+        <HintButton data-testid="sentence-hint" :disabled="solved" @use="hint" />
+      </template>
+    </GameHud>
 
     <ResultPanel
       v-if="view.done"
@@ -215,12 +228,9 @@ onBeforeUnmount(() => {
       <div class="prompt">
         <span v-if="current.emoji" class="emoji" aria-hidden="true">{{ current.emoji }}</span>
         <p v-if="settings.showVietnamese" class="vi">{{ current.textVi }}</p>
-        <button type="button" class="replay" data-testid="sentence-replay" :disabled="solved" @click="replay">
-          🔊 Nghe lại
-        </button>
       </div>
 
-      <div class="slots" :class="{ solved }" aria-label="Câu đang xếp">
+      <div class="slots" :class="{ solved, 'fb-bounce': solved }" aria-label="Câu đang xếp">
         <button
           v-for="(piece, i) in view.slots"
           :key="i"
@@ -238,6 +248,7 @@ onBeforeUnmount(() => {
             <span v-if="view.pieces[piece]!.reading" class="sub" lang="ja">{{ view.pieces[piece]!.reading }}</span>
           </template>
         </button>
+        <FeedbackMark :kind="solved ? 'right' : null" />
       </div>
 
       <div class="tray" data-drop="tray" aria-label="Khay khối chữ">
@@ -246,7 +257,7 @@ onBeforeUnmount(() => {
             v-if="inTray"
             type="button"
             class="chunk"
-            :class="{ selected: selected === i, wrong: bounced.includes(i) }"
+            :class="[{ selected: selected === i, wrong: fb.of(String(i)) === 'wrong' }, fb.classOf(String(i))]"
             :aria-pressed="selected === i"
             :data-testid="`sentence-chunk-${i}`"
             @pointerdown="onPointerDown($event, i)"
@@ -254,13 +265,13 @@ onBeforeUnmount(() => {
           >
             <span class="main" :lang="deck.termLang">{{ view.pieces[i]!.text }}</span>
             <span v-if="view.pieces[i]!.reading" class="sub" lang="ja">{{ view.pieces[i]!.reading }}</span>
+            <FeedbackMark :kind="fb.of(String(i))" />
           </button>
           <span v-else class="chunk ghost" aria-hidden="true"></span>
         </template>
       </div>
 
       <div class="actions">
-        <HintButton data-testid="sentence-hint" :disabled="solved" @use="hint" />
         <button type="button" class="primary" data-testid="sentence-done" :disabled="!full || solved" @click="submit">
           Xong
         </button>
@@ -306,19 +317,6 @@ onBeforeUnmount(() => {
   font-size: 1.2rem;
   color: var(--ink-soft);
 }
-.replay {
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 2px solid var(--sea-200);
-  background: var(--paper);
-  font: inherit;
-  cursor: pointer;
-}
-.replay:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 .slots,
 .tray {
   display: flex;
@@ -332,15 +330,19 @@ onBeforeUnmount(() => {
   background: var(--sea-50);
   border: 2px dashed var(--sea-200);
 }
+.slots {
+  position: relative;
+}
 .slots.solved {
   background: var(--leaf-soft);
-  border-color: var(--leaf);
+  border-color: var(--success);
 }
 .tray {
   min-height: 80px;
 }
 .slot,
 .chunk {
+  position: relative;
   min-width: 72px;
   min-height: 56px;
   border-radius: 14px;
@@ -361,9 +363,9 @@ onBeforeUnmount(() => {
 }
 .slot.filled,
 .chunk {
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
-  box-shadow: 0 4px 0 var(--sea-200);
+  box-shadow: 0 4px 0 var(--edge);
   cursor: grab;
 }
 .chunk.selected {
@@ -372,9 +374,8 @@ onBeforeUnmount(() => {
   box-shadow: 0 4px 0 var(--sea);
 }
 .chunk.wrong {
-  animation: shake 0.4s;
-  border-color: var(--coral);
-  color: var(--coral);
+  border-color: var(--berry);
+  color: var(--ink);
 }
 .chunk.ghost {
   visibility: hidden;
@@ -405,7 +406,7 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: 1.1rem;
   cursor: pointer;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
 }
 .actions .primary {
@@ -416,17 +417,5 @@ onBeforeUnmount(() => {
 .actions button:disabled {
   opacity: 0.5;
   cursor: default;
-}
-@keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-6px);
-  }
-  75% {
-    transform: translateX(6px);
-  }
 }
 </style>

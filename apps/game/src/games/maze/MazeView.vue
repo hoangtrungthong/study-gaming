@@ -12,6 +12,7 @@ import {
   type Level,
   type MazeRun,
 } from '@study/content';
+import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
@@ -338,11 +339,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" class="maze" :class="`age-${settings.ageGroup}`">
-    <header class="bar">
-      <button class="back" type="button" @click="$emit('exit')">← Đảo</button>
-      <h2 tabindex="-1">Đưa Bit Về Nhà</h2>
-      <span class="count">{{ blockCount }}/{{ maze?.maxBlocks ?? 0 }} khối</span>
-    </header>
+    <GameHud title="Đưa Bit Về Nhà" @exit="$emit('exit')">
+      <!-- Số khối là giới hạn, không phải tiến độ: chữ thường, không vẽ thanh xanh "đã xong" -->
+      <template v-if="maze" #stats>
+        <span class="blocks" data-testid="maze-blocks">{{ blockCount }}/{{ maze.maxBlocks }} khối</span>
+      </template>
+      <template v-if="maze && game && !finished" #hint>
+        <HintButton data-testid="maze-hint" :disabled="ctx.busy || !canHint" @use="hint" />
+      </template>
+    </GameHud>
 
     <p v-if="!maze || !game" class="empty" data-testid="maze-empty">Màn này chưa có mê cung. Bạn quay lại đảo nhé!</p>
 
@@ -427,8 +432,8 @@ onBeforeUnmount(() => {
 
       <MazeProgram :blocks="program" :prefix="[]" :ctx="ctx" />
 
-      <div class="actions">
-        <HintButton data-testid="maze-hint" :disabled="ctx.busy || !canHint" @use="hint" />
+      <!-- Thanh dính đáy màn: nút Chạy luôn thấy dù chương trình dài (audit F-28) -->
+      <div class="actions" data-testid="maze-actions">
         <button type="button" data-testid="maze-reset" @click="reset">↺ Về chỗ cũ</button>
         <button
           type="button"
@@ -517,12 +522,21 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 10px;
 }
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 -16px;
+  padding: 10px 16px calc(10px + var(--safe-bottom));
+  background: rgb(243 247 250 / 0.96);
+  border-top: 2px solid var(--edge);
+}
 .tile {
   min-height: 56px;
   min-width: 48px;
   padding: 0 16px;
   border-radius: 16px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   font: inherit;
   font-size: 1.1rem;
@@ -532,7 +546,7 @@ onBeforeUnmount(() => {
   gap: 8px;
   cursor: grab;
   touch-action: none;
-  box-shadow: 0 4px 0 var(--sea-200);
+  box-shadow: 0 4px 0 var(--edge);
 }
 .tile.hinted {
   border-color: var(--sun);
@@ -563,7 +577,7 @@ onBeforeUnmount(() => {
   min-height: 52px;
   padding: 0 18px;
   border-radius: 999px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   font: inherit;
   font-size: 1.1rem;
@@ -586,5 +600,14 @@ button:disabled {
   50% {
     transform: scale(1.06);
   }
+}
+.blocks {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+/* Khối đang focus không bị thanh nút dính đáy che (WCAG 2.4.11) */
+.maze :deep(li),
+.maze :deep(button) {
+  scroll-margin-bottom: 104px;
 }
 </style>

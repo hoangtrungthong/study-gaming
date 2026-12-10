@@ -45,9 +45,9 @@ const keys = computed(() => shuffle([...new Set([...props.answer].filter((c) => 
   font-size: 1.8rem;
   font-weight: 700;
   border-radius: 16px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
-  box-shadow: 0 4px 0 var(--sea-200);
+  box-shadow: 0 4px 0 var(--edge);
   cursor: pointer;
 }
 .key:active {

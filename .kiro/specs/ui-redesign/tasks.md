@@ -7,14 +7,14 @@ trước / sau. Không thêm thư viện (UI-3).
 
 - [x] 0. Hỏi chủ sản phẩm UI-1…UI-13. Xong 2026-12-10: chốt theo đề xuất, cả UI-Q1…UI-Q3 (thành UI-14…UI-16).
 - [ ] 1. Sửa nhanh, nhánh `feat/ui-quick-fixes` (audit §6, Yêu cầu 1)
-  - [ ] 1.1 Viết Lại Từ không tràn ngang; E2E "không tràn ngang ở 390 px" cho cả 9 trò
-  - [ ] 1.2 Thanh nút Đưa Bit dính đáy
-  - [ ] 1.3 Viền focus, sao, viền thẻ ≥ 3:1; chữ phụ thẻ đảo ≥ 4,5:1
-  - [ ] 1.4 Phản hồi đúng / sai: ✓ / ✗, giữ màu ≥ 900 ms, nảy / rung, tôn trọng reduced-motion
-  - [ ] 1.5 Màn kết quả: sao lần lượt, Tomo to, "Màn tiếp" là nút chính
-  - [ ] 1.6 `GameHud.vue` cho 9 trò: nút về, thanh tiến độ, Đèn Pin, "Nghe lại" cùng chỗ
-  - [ ] 1.7 Trang chủ: đảo lên trước, nhiệm vụ gọn, chuỗi ngày thành chip
-  - [ ] 1.8 Màn người lớn: nút nguồn dữ liệu, bỏ câu lặp, điều khiển ≥ 44 px
+  - [x] 1.1 Viết Lại Từ không tràn ngang; E2E "không tràn ngang ở 390 px" cho cả 9 trò
+  - [x] 1.2 Thanh nút Đưa Bit dính đáy
+  - [x] 1.3 Viền focus, sao, viền thẻ ≥ 3:1; chữ phụ thẻ đảo ≥ 4,5:1
+  - [x] 1.4 Phản hồi đúng / sai: ✓ / ✗, giữ màu ≥ 900 ms, nảy / rung, tôn trọng reduced-motion
+  - [x] 1.5 Màn kết quả: sao lần lượt, Tomo to, "Màn tiếp" là nút chính
+  - [x] 1.6 `GameHud.vue` cho 9 trò: nút về, thanh tiến độ, Đèn Pin, "Nghe lại" cùng chỗ
+  - [x] 1.7 Trang chủ: đảo lên trước, nhiệm vụ gọn, chuỗi ngày thành chip
+  - [x] 1.8 Màn người lớn: nút nguồn dữ liệu, bỏ câu lặp, điều khiển ≥ 44 px
 - [ ] 2. Token và phông (Yêu cầu 2)
   - [ ] 2.1 Token màu / chữ / bo / khoảng cách / độ sâu / chuyển động theo hướng A, thay màu viết cứng trong `.vue` và Phaser
   - [ ] 2.2 Ba mật độ theo nhóm tuổi (UI-7)

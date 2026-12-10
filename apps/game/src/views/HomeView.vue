@@ -99,6 +99,7 @@ onBeforeUnmount(() => {
           <span class="avatar" aria-hidden="true">{{ profile.emoji }}</span>
           <span class="nickname">{{ profile.name }}</span>
         </button>
+        <StreakBadge v-if="activeDoc" ref="streak" />
         <button
           class="settings"
           type="button"
@@ -110,15 +111,6 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </header>
-
-    <div v-if="activeDoc" class="today">
-      <StreakBadge ref="streak" />
-      <MissionCard
-        ref="mission"
-        @play-level="(id: string) => $emit('playLevel', id)"
-        @play-review="(ids: string[], day: string) => $emit('playReview', ids, day)"
-      />
-    </div>
 
     <nav class="islands" aria-label="Các hòn đảo">
       <button
@@ -139,6 +131,14 @@ onBeforeUnmount(() => {
         </span>
       </button>
     </nav>
+
+    <!-- Đảo là hành động chính nên đứng trước; nhiệm vụ hôm nay gọn một thẻ bên dưới (audit việc 9) -->
+    <MissionCard
+      v-if="activeDoc"
+      ref="mission"
+      @play-level="(id: string) => $emit('playLevel', id)"
+      @play-review="(ids: string[], day: string) => $emit('playReview', ids, day)"
+    />
   </main>
 </template>
 
@@ -146,9 +146,9 @@ onBeforeUnmount(() => {
 .home {
   max-width: 980px;
   margin: 0 auto;
-  padding: 20px 16px 32px;
+  padding: 16px 16px 32px;
   display: grid;
-  gap: 24px;
+  gap: 18px;
 }
 .hero {
   display: grid;
@@ -176,8 +176,12 @@ h1 {
 }
 .tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
+  /* Lời báo chuỗi ngày (StreakBadge) xuống dòng trong hàng này thay vì kéo rộng cột */
+  max-width: 400px;
 }
 .profile {
   display: flex;
@@ -187,7 +191,7 @@ h1 {
   max-width: 180px;
   padding: 4px 14px 4px 6px;
   border-radius: 26px;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -206,21 +210,17 @@ h1 {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  border: 2px solid var(--sea-200);
+  border: 2px solid var(--edge);
   background: var(--paper);
   cursor: pointer;
 }
-.today {
-  display: grid;
-  gap: 14px;
-}
 .islands {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 .island {
-  border: none;
+  border: 2px solid var(--edge);
   border-radius: 28px;
   padding: 22px 18px;
   min-height: 180px;
@@ -257,9 +257,10 @@ h1 {
   font-size: 1.35rem;
   font-weight: 700;
 }
+/* Chữ phụ màu chữ chính: ≥ 6:1 trên cả ba màu đảo (trước đây 75 % chỉ 3,8:1, audit F-23). */
 .target,
 .count {
-  color: rgba(23, 59, 77, 0.75);
+  color: var(--ink);
 }
 @media (max-width: 560px) {
   .hero {
@@ -267,7 +268,31 @@ h1 {
   }
   .tools {
     grid-column: 1 / -1;
-    justify-content: space-between;
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .settings {
+    margin-left: auto;
+  }
+  /* Điện thoại: hai cột đảo để cả ba đảo nằm trong màn đầu */
+  .islands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .island {
+    min-height: 140px;
+    padding: 14px 12px;
+    border-radius: 22px;
+  }
+  .icon {
+    font-size: 2.2rem;
+  }
+  .name {
+    font-size: 1.1rem;
+  }
+  .target,
+  .count {
+    font-size: 0.9rem;
   }
 }
 </style>

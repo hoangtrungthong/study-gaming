@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { decks, findLevel, islandContent, levelSentences, phrases, type Level, type Sentence } from '@study/content';
 import { defaultSettings, settings } from '../../settings';
+import { FEEDBACK_MS } from '../feedback';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('../../test/audioMock').createAudioMock>,
@@ -139,7 +140,11 @@ describe('SentenceView', () => {
     ]);
     const wrongCount = reversed.filter((t, i) => t !== s.chunks[i]).length;
     expect(w.findAll('.chunk.wrong')).toHaveLength(wrongCount);
+    expect(w.findAll('.chunk.fb-shake [data-feedback="wrong"]')).toHaveLength(wrongCount);
     vi.advanceTimersByTime(500);
+    await flushPromises();
+    expect(w.findAll('.chunk.wrong')).toHaveLength(wrongCount);
+    vi.advanceTimersByTime(FEEDBACK_MS - 500);
     await flushPromises();
     expect(w.findAll('.chunk.wrong')).toHaveLength(0);
     // Chỗ còn trống nên chưa bấm Xong được; bấm (bàn phím) cũng không chấm.
@@ -348,6 +353,9 @@ describe('SentenceView', () => {
     const replayBtn = w.get('[data-testid="sentence-replay"]');
     expect(replayBtn.attributes('disabled')).toBeDefined();
     expect(w.get('[data-testid="sentence-hint"]').attributes('disabled')).toBeDefined();
+    // Câu đúng: hàng câu nảy và có ✓ trong lúc đọc lại
+    expect(w.get('.slots').classes()).toContain('fb-bounce');
+    expect(w.get('.slots [data-feedback="right"]').text()).toBe('✓');
     const count = said().length;
     await replayBtn.trigger('click');
     expect(said()).toHaveLength(count);
@@ -356,6 +364,7 @@ describe('SentenceView', () => {
     release();
     await flushPromises();
     expect(w.get('.count').text()).toBe('2/5');
+    expect(w.find('.slots [data-feedback]').exists()).toBe(false);
     expect(w.get('[data-testid="sentence-replay"]').attributes('disabled')).toBeUndefined();
     const second = current(w, enLevel, 'en');
     expect(lastSaid()).toEqual([{ lang: 'vi', text: second.textVi, translation: true }]);

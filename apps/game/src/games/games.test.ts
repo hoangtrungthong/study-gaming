@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { decks, phrases, type Level } from '@study/content';
 import { defaultSettings, settings } from '../settings';
+import { FEEDBACK_MS } from './feedback';
 import { hints, START_HINTS } from './hints';
 import type { LevelResult } from './result';
 import type { RainController } from './rain/RainScene';
@@ -96,17 +97,27 @@ describe('MatchView', () => {
     expect(lastSaid()).toEqual([{ lang: 'vi', text: phrases.matchIntro }]);
   });
 
-  it('ghép sai thì rung, đọc câu nhắc, bỏ hiệu ứng rung sau 450ms', async () => {
+  it('ghép sai thì lắc, hiện ✗, đọc câu nhắc; giữ phản hồi đủ 900ms rồi bỏ; ghép đúng thì nảy và hiện ✓', async () => {
     vi.useFakeTimers();
     const w = mount(MatchView, { props: { deck: decks.it } });
     const ids = leftIds(w);
+    const right = (id: string) => w.get(`[data-testid="right-${id}"]`);
     await w.get(`[data-testid="left-${ids[0]}"]`).trigger('click');
-    await w.get(`[data-testid="right-${ids[1]}"]`).trigger('click');
-    expect(w.get(`[data-testid="right-${ids[1]}"]`).classes()).toContain('wrong');
+    await right(ids[1]!).trigger('click');
+    expect(right(ids[1]!).classes()).toEqual(expect.arrayContaining(['wrong', 'fb-shake']));
+    expect(right(ids[1]!).get('[data-feedback="wrong"]').text()).toBe('✗');
     expect(lastSaid()).toEqual([{ lang: 'vi', text: phrases.wrong }]);
+    // Trẻ nhỏ cần thấy phản hồi đủ lâu: nửa giây sau vẫn còn.
     vi.advanceTimersByTime(450);
     await w.vm.$nextTick();
-    expect(w.get(`[data-testid="right-${ids[1]}"]`).classes()).not.toContain('wrong');
+    expect(right(ids[1]!).classes()).toContain('wrong');
+    vi.advanceTimersByTime(FEEDBACK_MS - 450);
+    await w.vm.$nextTick();
+    expect(right(ids[1]!).classes()).not.toContain('wrong');
+    expect(right(ids[1]!).find('[data-feedback]').exists()).toBe(false);
+    await right(ids[0]!).trigger('click');
+    expect(right(ids[0]!).classes()).toContain('fb-bounce');
+    expect(right(ids[0]!).get('[data-feedback="right"]').text()).toBe('✓');
   });
 
   it('chạm nghĩa khi chưa chọn từ thì không có gì xảy ra; ẩn tiếng Việt thì chỉ còn hình', async () => {

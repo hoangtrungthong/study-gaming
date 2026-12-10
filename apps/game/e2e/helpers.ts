@@ -18,7 +18,28 @@ export async function shot(page: Page, info: TestInfo, name: string): Promise<vo
   await page.screenshot({ path: info.outputPath(`${name}-${info.project.name}.png`), fullPage: true });
 }
 
-/** Một câu giọng đọc đã "đọc": `lang` là hai chữ đầu mã ngôn ngữ (`vi`, `en`, `ja`). */
+/** Khổ điện thoại hẹp nhất app phải vừa (audit 2026-12-10, F-01). */
+export const PHONE_SIZE = { width: 390, height: 844 };
+
+/**
+ * Ở khổ điện thoại 390 px, màn đang mở không trượt ngang (độ tràn `scrollWidth - clientWidth` như audit đo). Đổi khổ màn tạm
+ * thời rồi trả lại khổ cũ, nên gọi được giữa bất kỳ test nào (máy tính hay điện thoại).
+ */
+export async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  const before = page.viewportSize()!;
+  await page.setViewportSize(PHONE_SIZE);
+  try {
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), {
+        message: 'trang tràn ngang ở khổ 390 px',
+      })
+      .toBe(0);
+  } finally {
+    await page.setViewportSize(before);
+  }
+}
+
+/** Một câu giọng đọc đã "đọc":`lang` là hai chữ đầu mã ngôn ngữ (`vi`, `en`, `ja`). */
 export interface Spoken {
   lang: string;
   text: string;
