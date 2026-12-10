@@ -117,7 +117,9 @@ giữ lại để biết vì sao):
 
 ### Chờ chốt
 
-Không còn câu nào. Riêng PAD-Q10: cách thử đã chốt; **người thử và máy thử chờ chủ sản phẩm cho biết** (`tasks.md` việc 6).
+Không còn câu nào. Chốt thêm 2026-12-10 (theo đề xuất): PAD-Q11 — chạy checklist ngay khi CI của PR xanh, việc 6 dùng một
+điện thoại Android 13+ và máy ảo API 24; PAD-Q12 — GitHub Release âm thanh tạo sau khi có âm thanh thật; PAD-Q13 — ghim GitHub
+Action theo SHA ở một PR `ci/` riêng; PAD-Q14 — mở PR ngay, review độc lập làm song song.
 
 ## Thuật ngữ
 

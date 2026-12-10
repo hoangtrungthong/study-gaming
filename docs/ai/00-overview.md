@@ -132,7 +132,7 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
 `apps/game/vite.config.ts`:
 - Precache Workbox: js, css, html, svg, png, woff2, json, wasm (file `.wasm` của sql.js). Phông Noto Sans + Noto Sans JP đóng gói qua `@fontsource`.
-- Âm thanh: **không** precache; `runtimeCaching` CacheFirst có `rangeRequests` (`:29`) vì Safari tải `<audio>` bằng Range.
+- Âm thanh: **không** precache; `runtimeCaching` CacheFirst có `rangeRequests` (`:112`) vì Safari tải `<audio>` bằng Range.
   `warmAudioCache` (`src/audio/offlineCache.ts`) tải sẵn mọi file trong manifest khi có mạng.
 - Cập nhật: chế độ hỏi trước (`registerType: 'prompt'`), banner "Đã có bản mới" (`src/pwa.ts`, `App.vue`);
   `clientsClaim: true` để lần cài đầu chơi offline được ngay.
@@ -140,7 +140,8 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
 **Bản app Android** (`vite build --mode capacitor`, spec `mvp-android`): không có service worker (`VitePWA({ disable })`),
 mọi file nằm trong app. `dist/audio` chỉ giữ giọng mặc định của mỗi ngôn ngữ (`src/audio/bundle.ts`, plugin `bundleAudio`
-trong `vite.config.ts`), không `warmAudioCache`; giọng tải thêm phát từ Cache Storage bằng URL `blob:` (`src/audio/clipSource.ts`).
+trong `vite.config.ts`), rồi `scripts/split-audio-pack.mjs` chuyển file âm thanh sang asset pack `audio_bundled`
+(`android/audio_bundled/`, giao lúc cài, cùng URL; spec `play-asset-delivery`), không `warmAudioCache`; giọng tải thêm phát từ Cache Storage bằng URL `blob:` (`src/audio/clipSource.ts`).
 Tiến độ lưu bằng SQLite gốc (`src/db/capacitor.ts`). Mọi nhánh web / app đi qua `isNativeApp()` (`src/platform.ts`);
 khởi động ở `src/bootstrap.ts`, plugin (Back, vào nền, splash) ở `src/native/`. App / tab ẩn giữa Mưa Chữ, Hứng Sao thì
 trò dừng và chờ "Chơi tiếp" (`src/lifecycle.ts`, `App.vue`).

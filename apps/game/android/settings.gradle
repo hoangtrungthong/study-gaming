@@ -1,4 +1,6 @@
 include ':app'
+// Asset pack âm thanh (spec play-asset-delivery). File này không bị `cap sync` sinh lại.
+include ':audio_bundled'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 

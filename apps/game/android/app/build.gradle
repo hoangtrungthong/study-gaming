@@ -2,6 +2,8 @@ apply plugin: 'com.android.application'
 
 android {
     namespace = "com.trungthong.tomo"
+    // Âm thanh đóng gói nằm trong asset pack install-time, không nằm trong base (spec play-asset-delivery).
+    assetPacks = [":audio_bundled"]
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.trungthong.tomo"

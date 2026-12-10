@@ -89,6 +89,25 @@ Trong apps/game/android:
 - Khi việc 1 cho thấy (b) không chạy: **dừng, hỏi lại PAD-Q3** giữa plugin native riêng (d) và chép ra `filesDir` (e). Hai
   hướng đó đổi `clipSource.ts` (thêm nhánh lấy URL từ plugin / `convertFileSrc`) và cần unit test mới — chưa thiết kế ở đây.
 
+### 3.1 Kết quả việc 1 (2026-12-09)
+
+Phần build — **đạt**, chạy trên máy dev trong container `ghcr.io/cirruslabs/android-sdk:36` (AGP 8.13.0, Gradle 8.14.3,
+Capacitor 8.6.3, bundletool 1.18.3) với bộ âm thanh giả (`apps/game/scripts/fixtures/audio`, 3 file):
+
+| Kiểm | Kết quả |
+|---|---|
+| `build:app` → `split-audio-pack` | 3 file vào `audio_bundled/src/main/assets/public/audio/<giọng>/`; `dist/audio` và `app/src/main/assets/public/audio` chỉ còn `manifest.json` |
+| `./gradlew bundleDebug` | Được; AAB có `audio_bundled/assets/public/audio/<giọng>/*.m4a` + `audio_bundled/manifest/AndroidManifest.xml`; base không có file âm thanh |
+| `app:size` (script mới) | base 24,0 MB, pack 0,0 MB (≈ 10 KB), đạt |
+| `bundletool build-apks --mode=universal` | APK universal có `assets/public/audio/<giọng>/*.m4a` cùng `manifest.json` — cờ gộp của AGP có tác dụng (PAD-Q5 giữ nguyên) |
+| `bundletool build-apks` (theo máy) | Pack thành `asset-slices/audio_bundled-master.apk`; `get-size total`: SDK 24–28 ≈ 21,3–21,9 MB |
+| Gradle khi chưa có `audio_bundled/src/main/assets/` | **Lỗi** ở `:app:assetPackDebugPreBundleTask` → sửa: `audio_bundled/build.gradle` tạo thư mục lúc cấu hình (không dùng `.gitkeep` vì file đó lọt vào pack); kiểm lại: build được |
+
+Phần chạy — **chưa làm**: máy dev không chạy được giả lập Android (Docker trên Windows không có KVM). Còn phải thử
+`install-apks` lên giả lập / máy API 24 và API 35–36, phát `new Audio('/audio/<giọng>/<file>.m4a')` ở chế độ máy bay, phát
+lại nhanh nhiều lần. Cần máy có Android SDK + giả lập hoặc máy thật (**[SDK]**). Việc 2–4 làm trước trên giả định (b) chạy;
+nếu phần chạy thất bại thì dừng và hỏi lại PAD-Q3 như trên.
+
 ## 4. Kiểm dung lượng (PAD-Q6)
 
 Viết lại `apps/game/scripts/check-app-size.mjs` (giữ tên lệnh `app:size`, giữ mã thoát 0/1/2):

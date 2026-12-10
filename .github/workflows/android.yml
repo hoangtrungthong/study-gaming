@@ -1,5 +1,6 @@
-# App Android (spec mvp-android, docs/mobile-app.md). PR: APK debug (không cần khoá ký). Chạy tay / tag android-v*: AAB phát
-# hành ký bằng upload key (CC-8), số phiên bản tự tăng (CC-14), lưu làm artifact; tải lên Play Console bằng tay (CC-20).
+# App Android (spec mvp-android, play-asset-delivery, docs/mobile-app.md). PR: AAB debug với bộ âm thanh giả + APK universal
+# (không cần khoá ký). Chạy tay / tag android-v*: AAB phát
+# hành có bộ âm thanh thật từ GitHub Release (apps/game/audio-release.json), ký bằng upload key (CC-8), số phiên bản tự tăng (CC-14), lưu làm artifact; tải lên Play Console bằng tay (CC-20).
 name: Android
 
 on:
@@ -20,6 +21,11 @@ concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Đổi phiên bản thì cập nhật SHA-256 (sha256sum của bundletool-all-<phiên bản>.jar trên GitHub Releases của google/bundletool)
+  BUNDLETOOL_VERSION: '1.18.3'
+  BUNDLETOOL_SHA256: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+
 jobs:
   build:
     name: Build ${{ github.event_name == 'pull_request' && 'APK debug' || 'AAB phát hành' }}
@@ -37,20 +43,83 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Build bản app (vite --mode capacitor) và chép vào project Android
+      # PR: bộ âm thanh giả (vài .m4a ngắn, PAD-Q9) để kiểm đường gói âm thanh vào asset pack mà không cần âm thanh thật.
+      # Chỉ chép manifest + thư mục giọng (README không được lẫn vào dist/audio: split-audio-pack báo file lạ).
+      - name: Bộ âm thanh giả (chỉ PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          cp apps/game/scripts/fixtures/audio/manifest.json apps/game/public/audio/manifest.json
+          cp -r apps/game/scripts/fixtures/audio/*/ apps/game/public/audio/
+      # Phát hành: bộ âm thanh thật từ tài sản GitHub Release (PAD-Q8), tag / tên tệp / SHA-256 ở apps/game/audio-release.json.
+      # Chưa có bộ (tag null), sai SHA-256, manifest rỗng hay thiếu file đều dừng: không ra AAB im lặng (Yêu cầu 4.4).
+      - name: Bộ âm thanh thật (chỉ phát hành)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # In tag=… / asset=… (đã kiểm chỉ gồm chữ, số, . _ -); gán riêng để lỗi của script dừng bước này
+          INFO=$(node apps/game/scripts/release-audio.mjs info) || exit 1
+          eval "$INFO"
+          gh release download "$tag" --pattern "$asset" --dir "$RUNNER_TEMP" --clobber
+          node apps/game/scripts/release-audio.mjs verify "$RUNNER_TEMP/$asset"
+          tar -xzf "$RUNNER_TEMP/$asset" -C apps/game/public/audio --no-same-owner --no-same-permissions
+          # Chỉ manifest + file manifest ghi; symlink / file thừa là lỗi (kẻo kéo file ngoài thư mục, vd. upload key, vào AAB)
+          node apps/game/scripts/release-audio.mjs check
+      - name: Build bản app (vite --mode capacitor), tách âm thanh vào pack, chép vào project Android
+        # Manifest sau plugin bundleAudio phải có giọng mang sẵn và giọng nào cũng có đoạn (split-audio-pack): không ra app im lặng
+        env:
+          TOMO_REQUIRE_AUDIO: '1'
         run: pnpm --filter @study/game build:app
       # Project tạo trên Windows: git có thể không giữ quyền chạy của gradlew
       - run: chmod +x apps/game/android/gradlew
 
-      - name: APK debug
+      # bundletool ghim phiên bản + SHA-256 (play-asset-delivery, PAD-Q4): dựng APK universal từ AAB, đo get-size.
+      - uses: actions/cache@v4
+        with:
+          path: ~/bundletool
+          key: bundletool-${{ env.BUNDLETOOL_VERSION }}
+      - name: Tải bundletool
+        run: |
+          JAR="$HOME/bundletool/bundletool-all-$BUNDLETOOL_VERSION.jar"
+          if [ ! -f "$JAR" ]; then
+            mkdir -p "$HOME/bundletool"
+            curl -fsSL -o "$JAR" "https://github.com/google/bundletool/releases/download/$BUNDLETOOL_VERSION/bundletool-all-$BUNDLETOOL_VERSION.jar"
+          fi
+          echo "$BUNDLETOOL_SHA256  $JAR" | sha256sum -c -
+          echo "BUNDLETOOL=$JAR" >> "$GITHUB_ENV"
+
+      - name: AAB debug
         if: github.event_name == 'pull_request'
         working-directory: apps/game/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew bundleDebug --no-daemon
+      - name: Kiểm dung lượng theo module (base, asset pack)
+        if: github.event_name == 'pull_request'
+        run: pnpm --filter @study/game app:size android/app/build/outputs/bundle/debug/app-debug.aab
+      # APK universal (một file cài tay được) phải mang cả âm thanh của pack install-time (PAD-Q5). Ký bằng keystore debug
+      # ~/.android/debug.keystore: `bundleDebug` không tạo file này (chỉ bước ký APK mới tạo), nên tạo khi chưa có.
+      - name: APK universal và kiểm có âm thanh
+        if: github.event_name == 'pull_request'
+        working-directory: apps/game/android/app/build/outputs/bundle/debug
+        run: |
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          java -jar "$BUNDLETOOL" build-apks --bundle=app-debug.aab --output=universal.apks --mode=universal \
+            --ks="$HOME/.android/debug.keystore" --ks-key-alias=androiddebugkey --ks-pass=pass:android --key-pass=pass:android
+          unzip -o -q universal.apks universal.apk
+          COUNT=$(unzip -l universal.apk | grep -cE 'assets/public/audio/[^/]+/[^/]+\.m4a$' || true)
+          echo "APK universal có $COUNT file âm thanh"
+          if [ "$COUNT" -lt 3 ]; then echo "APK universal thiếu âm thanh của pack audio_bundled"; exit 1; fi
+          java -jar "$BUNDLETOOL" build-apks --bundle=app-debug.aab --output=device.apks \
+            --ks="$HOME/.android/debug.keystore" --ks-key-alias=androiddebugkey --ks-pass=pass:android --key-pass=pass:android
+          java -jar "$BUNDLETOOL" get-size total --apks=device.apks --dimensions=SDK || true
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
         with:
-          name: app-debug-apk
-          path: apps/game/android/app/build/outputs/apk/debug/app-debug.apk
+          name: app-debug-universal-apk
+          path: apps/game/android/app/build/outputs/bundle/debug/universal.apk
           retention-days: 7
 
       - name: Giải upload key vào thư mục tạm của runner
@@ -72,9 +141,15 @@ jobs:
           export ANDROID_VERSION_CODE=$((1000 + ${{ github.run_number }}))
           export ANDROID_VERSION_NAME=$(node -p "require('../package.json').version")
           ./gradlew bundleRelease --no-daemon
-      - name: Kiểm dung lượng AAB (ngưỡng ở docs/mobile-app.md)
+      - name: Kiểm dung lượng theo module (ngưỡng ở docs/mobile-app.md mục 9)
         if: github.event_name != 'pull_request'
         run: pnpm --filter @study/game app:size android/app/build/outputs/bundle/release/app-release.aab
+      - name: Dung lượng tải về theo bundletool (chỉ ghi log, không chặn)
+        if: github.event_name != 'pull_request'
+        working-directory: apps/game/android/app/build/outputs/bundle/release
+        run: |
+          java -jar "$BUNDLETOOL" build-apks --bundle=app-release.aab --output=device.apks
+          java -jar "$BUNDLETOOL" get-size total --apks=device.apks --dimensions=SDK || true
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:

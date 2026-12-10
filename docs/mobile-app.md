@@ -35,20 +35,32 @@ Chạy ở gốc repo:
 
 ```bash
 pnpm install
-pnpm --filter @study/game build:app      # vue-tsc + vite build --mode capacitor + cap sync android
+pnpm --filter @study/game build:app      # vue-tsc + vite build --mode capacitor + split-audio-pack + cap sync android
 pnpm --filter @study/game app:android    # mở project trong Android Studio (máy có cài)
 ```
 
 Trong `apps/game/android` (máy có SDK, hoặc CI):
 
 ```bash
-./gradlew assembleDebug    # APK debug: app/build/outputs/apk/debug/app-debug.apk (không cần khoá ký)
+./gradlew bundleDebug      # AAB debug: app/build/outputs/bundle/debug/app-debug.aab (không cần khoá ký)
+./gradlew assembleDebug    # APK debug của base, KHÔNG có âm thanh (âm thanh nằm trong asset pack, chỉ có trong AAB)
 ./gradlew bundleRelease    # AAB phát hành: cần biến ký ở mục 5 (không có thì ra AAB chưa ký)
 ```
 
 Mode `capacitor` (`apps/game/vite.config.ts`): tắt `vite-plugin-pwa` (không `sw.js`, không `manifest.webmanifest`), plugin
 `bundleAudio` giữ âm thanh của giọng mặc định mỗi ngôn ngữ trong `dist/audio`, ghi `bundled: true` vào manifest
 (chi tiết: [audio.md](audio.md) mục 4).
+
+**Âm thanh nằm trong asset pack `audio_bundled`** (spec `play-asset-delivery`, giao `install-time`: Google Play cài cùng app,
+offline ngay lần mở đầu). Bước `scripts/split-audio-pack.mjs` chuyển `dist/audio/<giọng>/*` sang
+`android/audio_bundled/src/main/assets/public/audio/<giọng>/*` (không commit); `manifest.json` ở lại base. URL lúc chạy không
+đổi (`https://localhost/audio/<giọng>/<file>`). Module: `android/audio_bundled/build.gradle`, `include ':audio_bundled'` ở
+`settings.gradle`, `assetPacks = [":audio_bundled"]` ở `app/build.gradle` (hai file này `cap sync` không sinh lại). Tên và kiểu
+giao pack khai một chỗ ở `scripts/asset-packs.mjs` (test canh khớp với Gradle).
+
+Muốn cài thử một file trên máy: dựng APK universal từ AAB bằng [bundletool](https://github.com/google/bundletool)
+(`java -jar bundletool-all-1.18.3.jar build-apks --bundle=app-debug.aab --output=app.apks --mode=universal`, rồi giải nén
+`universal.apk`) — file này có cả âm thanh của pack. Hoặc tải artifact `app-debug-universal-apk` của PR (mục 6).
 
 ### Icon và splash
 
@@ -78,7 +90,12 @@ Có quyền vị trí, danh bạ hay `AD_ID` là lỗi (trừ khi spec `mvp-ads`
 
 1. Điện thoại: Cài đặt → Thông tin điện thoại → bấm 7 lần "Số hiệu bản dựng" → Tuỳ chọn nhà phát triển → bật
    "Gỡ lỗi USB". Cắm cáp, chấp nhận máy tính.
-2. Android Studio: chọn máy ở thanh trên, bấm Run. Hoặc cài APK từ CI: `adb install -r app-debug.apk`.
+2. Android Studio: chọn máy ở thanh trên, Run → Edit Configurations → Deploy: **APK from app bundle**, rồi bấm Run. Cấu hình
+   mặc định (APK thường), `assembleDebug` và `cap run android` **không có âm thanh** vì âm thanh nằm trong asset pack
+   `audio_bundled` (mục 3): app vẫn chạy nhưng im lặng, không báo lỗi. Hoặc cài APK universal từ CI (artifact
+   `app-debug-universal-apk`, có âm thanh giả của CI): `adb install -r universal.apk`.
+   Luôn build bằng `build:app`; chạy `cap sync` ngay sau `vite build` mà bỏ bước tách thì âm thanh nằm cả ở base lẫn pack
+   (`app:size` báo lỗi). Ngoài Google Play (APK `assembleRelease`, cửa hàng khác) app không có âm thanh mang sẵn.
 3. Xem log WebView: Chrome trên máy tính → `chrome://inspect` → chọn WebView của `com.trungthong.tomo`.
 
 ## 5. Khoá ký (CC-8)
@@ -110,8 +127,13 @@ trong vài ngày; sau đó thay 4 secret ở bước 3.
 
 | Khi | Việc | Artifact |
 |---|---|---|
-| PR đổi `apps/game/**`, `packages/content/**`, `pnpm-lock.yaml` hoặc workflow | `build:app` → `assembleDebug` | `app-debug-apk`, 7 ngày |
-| Chạy tay (Actions → Android → Run workflow) hoặc đẩy tag `android-v*` | `build:app` → giải keystore vào `$RUNNER_TEMP` → `bundleRelease` → `app:size` | `app-release-aab`, 30 ngày |
+| PR đổi `apps/game/**`, `packages/content/**`, `pnpm-lock.yaml` hoặc workflow | Chép bộ âm thanh giả (`apps/game/scripts/fixtures/audio`) → `build:app` → `bundleDebug` → `app:size` → bundletool `build-apks --mode=universal`, kiểm APK có ≥ 3 file âm thanh → `get-size total` (log) | `app-debug-universal-apk`, 7 ngày |
+| Chạy tay (Actions → Android → Run workflow) hoặc đẩy tag `android-v*` | Tải bộ âm thanh thật theo `apps/game/audio-release.json` (`gh release download`) → kiểm SHA-256 → giải vào `public/audio` → kiểm manifest (`release-audio.mjs check`) → `build:app` → giải keystore vào `$RUNNER_TEMP` → `bundleRelease` → `app:size` → `get-size total` (log) | `app-release-aab`, 30 ngày |
+
+bundletool ghim phiên bản + SHA-256 ở `env` của workflow (`BUNDLETOOL_VERSION`, `BUNDLETOOL_SHA256`); đổi phiên bản thì cập
+nhật cả SHA-256. Bộ âm thanh thật cho bản phát hành: cách tạo và tải lên GitHub Release ở [audio.md](audio.md) mục 4.
+`audio-release.json` còn `"tag": null` (chưa tải bộ nào) thì job phát hành **dừng** ở bước "Bộ âm thanh thật", không ra AAB
+im lặng.
 
 PR chỉ đổi `docs/**` không chạy job này. Keystore xoá ở bước cuối (`always()`); PR từ fork không có secrets nên không build
 bản phát hành.
@@ -186,9 +208,18 @@ Kiểm bảng này trước khi gửi closed test / production.
 
 ## 9. Dung lượng và Play Asset Delivery
 
-Ngưỡng: **150 MB** cho AAB (CC-7). CI chạy `pnpm --filter @study/game app:size <aab>` (`apps/game/scripts/check-app-size.mjs`,
-tham số thứ hai đổi ngưỡng, MB). Vượt ngưỡng thì chuyển âm thanh sang Play Asset Delivery gói `install-time` (vẫn offline
-ngay khi cài, giới hạn 1,5 GB / gói) — phải làm spec riêng trước khi code. Giới hạn của Google Play: module gốc 500 MB (nén).
+Âm thanh đã nằm trong asset pack `install-time` `audio_bundled` (spec `play-asset-delivery`, mục 3). Ngưỡng đo **theo module**
+(PAD-Q6): base ≤ **150 MB**, mỗi asset pack ≤ **1,5 GB**, base + mọi pack `install-time` ≤ **4 GB**.
+
+```bash
+pnpm --filter @study/game app:size <aab> [ngưỡng base MB]
+```
+
+`apps/game/scripts/check-app-size.mjs` đọc central directory của AAB (ZIP, cả ZIP64) bằng Node thuần, cộng kích thước nén theo
+thư mục đầu (`base/`, `audio_bundled/`), in bảng module / kiểu giao / MB. Báo lỗi (thoát 1) khi vượt ngưỡng, thiếu pack khai
+ở `scripts/asset-packs.mjs`, có module chưa khai, hoặc base còn file âm thanh (`build:app` chưa tách). Đây là kích thước nén
+trong AAB, gần với số Google tính nhưng không trùng (Google tính trên APK sinh cho từng máy): CI in thêm
+`bundletool get-size total`; số chính thức xem ở Play Console → App bundle explorer.
 
 ## 10. Checklist thử máy thật
 
@@ -196,6 +227,10 @@ Chạy trên: Android 7 (hoặc giả lập API 24), 13, 15, 16; một máy tín
 DoD của `mvp-android`.
 
 - [ ] Cài từ link internal testing; bật chế độ máy bay **trước** lần mở đầu: vào được, chơi được, có tiếng.
+- [ ] Âm thanh từ asset pack (spec `play-asset-delivery` việc 1, 6): trước khi lên Play, cài bằng
+      `bundletool build-apks --local-testing --bundle=<aab> --output=app.apks` rồi `bundletool install-apks --apks=app.apks`
+      trên giả lập / máy API 24 và API 35–36; chế độ máy bay → có tiếng đủ vi / en (UK) / ja, phát lại nhanh nhiều lần không lỗi.
+      Sau đó internal app sharing trên ≥ 1 máy thật; cài bản `versionCode` mới đè lên → vẫn có tiếng.
 - [ ] Tự đọc khi vào màn, không cần chạm (`autoRead`); file `.m4a` phát được, phát lại một đoạn được.
 - [ ] Xác nhận WebView không có `speechSynthesis` (`chrome://inspect` → console: `'speechSynthesis' in window`); đoạn không
       có file thì im lặng, không treo lượt đọc. Ghi kết quả vào spec (CC-10).

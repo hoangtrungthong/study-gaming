@@ -91,7 +91,33 @@ Dung lượng cần: khoảng 5 GB trống cho cả ba bộ đọc.
   chưa tải thì coi như không có file. Màn tải gói giọng thuộc spec riêng (CC-9).
 - WebView Android không có giọng của máy (`speechSynthesis`): đoạn không có file sẽ im lặng. Test
   `src/audio/bundle.test.ts` báo đỏ khi manifest thật có giọng mà một câu cố định / thẻ bài thiếu file trong giọng mặc định.
-- Dung lượng gói app kiểm bằng `pnpm --filter @study/game app:size <file.aab>` (ngưỡng 150 MB, [mobile-app.md](mobile-app.md)).
+- File âm thanh mang sẵn nằm trong **asset pack `audio_bundled`** (Play Asset Delivery, giao lúc cài, spec
+  `play-asset-delivery`), không nằm trong module base. `build:app` chạy `scripts/split-audio-pack.mjs` sau `vite build`: chuyển
+  file âm thanh từ `dist/audio/` sang `android/audio_bundled/src/main/assets/public/audio/`, `manifest.json` ở lại base.
+  Google Play gộp pack vào cùng thư mục assets, nên URL vẫn là `audio/<giọng>/<file>`; game không đổi code. Script báo lỗi
+  khi manifest hỏng, có file lạ, hoặc manifest liệt kê file của giọng mặc định mà không có file.
+- Dung lượng kiểm bằng `pnpm --filter @study/game app:size <file.aab>` theo từng module: base ≤ 150 MB, mỗi pack ≤ 1,5 GB,
+  tổng giao lúc cài ≤ 4 GB; base còn file âm thanh là lỗi ([mobile-app.md](mobile-app.md) mục 9).
+- CI của PR dùng **bộ âm thanh giả** `apps/game/scripts/fixtures/audio/` (3 file beep 0,4 s, một file mỗi giọng mặc định, manifest
+  khớp câu thật) để kiểm pack có âm thanh mà không cần chạy `tools/tts`. Không dùng cho bản phát hành.
+- **Bộ âm thanh cho bản phát hành** (spec `play-asset-delivery` việc 5, PAD-Q8): âm thanh không commit vào git, CI phát hành
+  tải một tệp `.tar.gz` đính kèm GitHub Release. `apps/game/audio-release.json` ghi `tag`, `asset`, `sha256`; đổi bộ là một
+  commit, biết bản AAB nào dùng bộ nào. Trên máy nhóm, sau khi chạy `tools/tts` (manifest + file trong
+  `apps/game/public/audio/`):
+
+  ```bash
+  cd apps/game
+  node scripts/release-audio.mjs pack audio-20261215      # kiểm manifest đủ file, nén tomo-audio-20261215.tar.gz, ghi audio-release.json
+  gh release create audio-20261215 tomo-audio-20261215.tar.gz --title "Âm thanh audio-20261215" --notes "Bộ âm thanh cho AAB phát hành"
+  git add audio-release.json   # commit trên nhánh feat/…, mở PR như thường
+  ```
+
+  Tag dạng `audio-<yyyymmdd>[-hậu tố]`; tệp nén không commit (`.gitignore`). `pack` chỉ nén `manifest.json` và đúng các
+  file manifest ghi; thư mục có file thừa (đoạn cũ, `Thumbs.db`) hay symlink thì `pack` dừng, dọn rồi chạy lại. Trên Windows
+  script gọi `tar.exe` của System32 (chạy được cả trong Git Bash). Workflow phát hành: `release-audio.mjs info` →
+  `gh release download` → `verify` (SHA-256) → giải vào `public/audio/` → `check` (manifest có giọng, có đoạn, đủ file, không
+  file thừa, không symlink) → `build:app` với `TOMO_REQUIRE_AUDIO=1` (`split-audio-pack` báo lỗi khi manifest sau plugin
+  `bundleAudio` không có giọng mang sẵn hoặc có giọng mang sẵn không có đoạn). Giới hạn một tài sản Release: 2 GiB.
 
 ## 5. Ghi công
 
