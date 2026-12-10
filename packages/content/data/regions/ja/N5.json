@@ -293,16 +293,10 @@
           "game": "sentence",
           "sentences": [
             "ja-s-tamago-tabemasu",
-            "ja-s-ocha-nomimasu",
             "ja-s-asagohan-tabemasu",
-            "ja-s-yasai-oishii",
-            "ja-s-gyuunyuu-kudasai",
             "ja-s-hashi-gohan",
-            "ja-s-okashi-suki",
             "ja-s-niku-yasai",
-            "ja-s-okaasan-obentou",
-            "ja-s-kudamono-kaimasu",
-            "ja-s-satou-shio"
+            "ja-s-okaasan-obentou"
           ]
         }
       ]
@@ -586,7 +580,8 @@
             "ja-s-dore-isu",
             "ja-s-ocha-nurui",
             "ja-s-tsumetai-gyuunyuu",
-            "ja-s-sono-kabin-shiroi"
+            "ja-s-sono-kabin-shiroi",
+            "ja-s-yasai-oishii"
           ]
         }
       ]
@@ -734,7 +729,8 @@
             "ja-s-ani-tsukaremashita",
             "ja-s-toire-doko",
             "ja-s-koko-genkan",
-            "ja-s-otousan-okimashita"
+            "ja-s-otousan-okimashita",
+            "ja-s-ocha-nomimasu"
           ]
         }
       ]
@@ -1356,7 +1352,8 @@
             "ja-s-kawa-soba",
             "ja-s-eigakan-chikaku",
             "ja-s-depaato-kutsu",
-            "ja-s-tatemono-takai"
+            "ja-s-tatemono-takai",
+            "ja-s-kudamono-kaimasu"
           ]
         }
       ]
@@ -1762,7 +1759,8 @@
             "ja-s-raion-tsuyoi",
             "ja-s-kouen-hiroi",
             "ja-s-kaban-hoshii",
-            "ja-s-jitensha-benri"
+            "ja-s-jitensha-benri",
+            "ja-s-okashi-suki"
           ]
         }
       ]
@@ -1984,7 +1982,8 @@
             "ja-s-otousan-shinbun-yomimasu",
             "ja-s-ani-sensei-narimashita",
             "ja-s-iroiro-kudamono-kaimasu",
-            "ja-s-eigo-dekimasu"
+            "ja-s-eigo-dekimasu",
+            "ja-s-gyuunyuu-kudasai"
           ]
         },
         {
@@ -2066,7 +2065,8 @@
             "ja-s-konna-kaban-hoshii",
             "ja-s-dareka-kimashita",
             "ja-s-tesuto-dou",
-            "ja-s-tabun-ame"
+            "ja-s-tabun-ame",
+            "ja-s-satou-shio"
           ]
         }
       ]

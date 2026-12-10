@@ -290,4 +290,7 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    Việt, không chèn chữ かな vì giọng Việt đọc), `hanViet`, tên vùng, ≈ 10 câu Xếp Câu mỗi vùng, mê cung mới. Rồi
    `pnpm --filter @study/content test` và `pnpm content-check`.
 4. Chủ sản phẩm duyệt cả tầng một lần (D-3); vùng được duyệt đổi `status: 'reviewed'` và nối mã màn vào cuối
-   `released-level-ids.json`.
+   `released-level-ids.json`. Bảng duyệt: `pnpm content-sources review-sheet [en|ja|it]` (`src/reviewSheet.ts`) ghi
+   `docs/content-review/draft-<môn>.md` (đọc trên GitHub) và `.csv` (mở bằng Google Sheets / Excel): mỗi vùng draft liệt kê
+   thẻ mới ở màn dạy nó lần đầu, câu Xếp Câu ở màn dùng lần đầu, kana, mê cung, trò của màn, kèm cột Duyệt / Ghi chú. Chạy lại
+   sau mỗi lần sửa nội dung để bảng khớp dữ liệu.

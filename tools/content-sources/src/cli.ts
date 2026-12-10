@@ -9,7 +9,7 @@ import {
   type Region,
   type Subject,
 } from '@study/content';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildTier, parseTopics, type TierSources } from './buildTiers';
@@ -21,6 +21,7 @@ import { formatJson } from './json';
 import { loadCheckSources } from './load';
 import { parseLock, serializeLock } from './lock';
 import { readSource } from './read';
+import { buildReviewSheet, renderReviewCsv, renderReviewMarkdown } from './reviewSheet';
 import { parseCefrj } from './parse/cefrj';
 import { parseGdpt } from './parse/gdpt';
 import { parseNgsl } from './parse/ngsl';
@@ -47,6 +48,7 @@ const HELP = `Dùng:
   pnpm content-sources build-tiers <môn> <tầng> [--regions N]    nối vùng draft cho tầng (en A1, ja N5, it kids)
   pnpm content-sources examples <en|ja>                          câu Tatoeba cho thẻ còn trống ví dụ + credits.json
   pnpm content-check                                             đối chiếu → docs/content-review/<ngày>.md
+  pnpm content-sources review-sheet [en|ja|it ...]               bảng duyệt vùng draft → docs/content-review/draft-<môn>.md, .csv
 Nhóm: check, examples, it, frequency. Nguồn: ${SOURCES.map((s) => s.name).join(', ')}`;
 
 /** Điểm vào của lệnh; trả về mã thoát. */
@@ -58,6 +60,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (command === 'tag-levels') return tagCommand(deps);
     if (command === 'build-tiers') return buildTiersCommand(args, deps);
     if (command === 'examples') return examplesCommand(args, deps);
+    if (command === 'review-sheet') return reviewSheetCommand(args, deps);
   } catch (error) {
     deps.log((error as Error).message);
     return 1;
@@ -121,6 +124,40 @@ function checkCommand(deps: CliDeps): number {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, report);
   deps.log(`Đã ghi ${out}: ${result.findings.length} dòng cần xem, ${result.missing.length} phần thiếu nguồn.`);
+  return 0;
+}
+
+/** Bảng duyệt vùng draft (D-3): Markdown + CSV mỗi môn; không ghi môn không còn vùng draft. */
+function reviewSheetCommand(args: string[], deps: CliDeps): number {
+  const content = deps.content ?? { decks, regions, sentenceDecks };
+  const all = Object.keys(content.decks) as Subject[];
+  const subjects = args.length ? (args as Subject[]) : all;
+  const unknown = subjects.filter((s) => !all.includes(s));
+  if (unknown.length) {
+    deps.log(`Môn lạ: ${unknown.join(', ')} (có: ${all.join(', ')})`);
+    return 1;
+  }
+  const dir = join(deps.repoRoot, 'docs', 'content-review');
+  mkdirSync(dir, { recursive: true });
+  for (const subject of subjects) {
+    const sheet = buildReviewSheet(
+      subject,
+      content.regions[subject],
+      content.decks[subject],
+      content.sentenceDecks[subject],
+    );
+    if (!sheet.regions) {
+      // Bảng cũ của môn đã duyệt xong không còn đúng: xoá để không ai duyệt nhầm
+      for (const ext of ['md', 'csv']) rmSync(join(dir, `draft-${subject}.${ext}`), { force: true });
+      deps.log(`${subject}: không còn vùng draft.`);
+      continue;
+    }
+    writeFileSync(join(dir, `draft-${subject}.md`), renderReviewMarkdown(sheet, deps.today));
+    writeFileSync(join(dir, `draft-${subject}.csv`), renderReviewCsv(sheet));
+    deps.log(
+      `${subject}: ${sheet.regions} vùng draft, ${sheet.rows.length} dòng → docs/content-review/draft-${subject}.{md,csv}`,
+    );
+  }
   return 0;
 }
 
