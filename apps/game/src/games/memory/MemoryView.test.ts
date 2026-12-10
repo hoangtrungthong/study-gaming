@@ -217,7 +217,14 @@ describe('MemoryView', () => {
   });
 
   it('tiếng Nhật: thẻ từ có かな và đọc theo かな', async () => {
-    const w = play(decks.ja, findLevel('ja-r1-l3')!.level);
+    // Màn chỉ gồm từ có かな riêng: màn thật lấy ngẫu nhiên vài từ, có lần không trúng từ kanji nào (test hỏng ngẫu nhiên)
+    const base = findLevel('ja-r1-l3')!.level;
+    const kanjiLevel = {
+      ...base,
+      items: (base.items ?? []).filter((id) => decks.ja.items.find((i) => i.id === id)?.reading),
+    };
+    expect(kanjiLevel.items.length).toBeGreaterThanOrEqual(2);
+    const w = play(decks.ja, kanjiLevel);
     const idx = w.findAll('[data-testid^="memory-card-"]').findIndex((c) => c.find('.sub').exists());
     const reading = card(w, idx).get('.sub').text();
     expect(card(w, idx).get('.term').attributes('lang')).toBe('ja');
