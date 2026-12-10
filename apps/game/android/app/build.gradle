@@ -3,7 +3,7 @@ apply plugin: 'com.android.application'
 android {
     namespace = "com.trungthong.tomo"
     // Âm thanh đóng gói nằm trong asset pack install-time, không nằm trong base (spec play-asset-delivery).
-    assetPacks = [":audio_bundled"]
+    // THỬ (play-asset-delivery việc 4): cố ý bỏ assetPacks — CI phải đỏ ở app:size. Không merge.
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.trungthong.tomo"
