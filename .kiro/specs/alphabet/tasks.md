@@ -51,17 +51,22 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
         kiểm; tô thử trong trò khi có Tô Chữ ở việc 4)
   - [x] 3.4 Soạn `data/alphabet/en.json`: 26 chữ, từ ví dụ theo AB-Q8, màn theo AB-Q2…Q4 (`status: draft`). Test
         `validateAlphabet` trên dữ liệu thật; `pnpm content-check` không lỗi mới
-- [ ] 4. Ba trò (`apps/game/src/games/`, sau việc 1, 3.1, 3.2)
-  - [ ] 4.1 `trace/TraceGame.ts` tách từ `KanaTrace`; `trace/TraceBoard.vue` tách từ `KanaView.vue`; `KanaView` dùng
+- [x] 4. Ba trò (`apps/game/src/games/`, sau việc 1, 3.1, 3.2)
+  - [x] 4.1 `trace/TraceGame.ts` tách từ `KanaTrace`; `trace/TraceBoard.vue` tách từ `KanaView.vue`; `KanaView` dùng
         lại. Test: `KanaTrace.test.ts`, `KanaView.test.ts` giữ nguyên và xanh; `TraceGame.test.ts` (hình hoa → thường,
         nét chấm)
-  - [ ] 4.2 Tô Chữ `trace/TraceView.vue` + `TRACE_CONFIG`; đọc chữ khi xong (§9.2); `finish` với id `en-letter-*`. Test
+  - [x] 4.2 Tô Chữ `trace/TraceView.vue` + `TRACE_CONFIG`; đọc chữ khi xong (§9.2); `finish` với id `en-letter-*`. Test
         `TraceView.test.ts` (lời đọc theo thứ tự, sai → nhắc, sai 2 lần → nét mẫu nháy theo AB-Q5, `finish`)
-  - [ ] 4.3 Tìm Chữ `find/FindGame.ts` + `FindView.vue` + `FIND_CONFIG` (số lựa chọn AB-Q2, hoa / thường AB-Q4). Test
+  - [x] 4.3 Tìm Chữ `find/FindGame.ts` + `FindView.vue` + `FIND_CONFIG` (số lựa chọn AB-Q2, hoa / thường AB-Q4). Test
         luật với `seededRng` (lựa chọn có chữ đúng, không trùng, chữ nhiễu đã học, sai 2 lần → reveal, sao) và màn
         ("Nghe lại", ✓ / ✗)
-  - [ ] 4.4 Chữ và Hình `picture/PictureGame.ts` + `PictureView.vue` + `PICTURE_CONFIG`. Test như 4.3
-  - [ ] 4.5 `registry.ts` 3 dòng; `gamesFor` bỏ 3 trò chữ cái khỏi Chơi tự do. Test `games.test.ts`
+  - [x] 4.4 Chữ và Hình `picture/PictureGame.ts` + `PictureView.vue` + `PICTURE_CONFIG`. Test như 4.3
+  - [x] 4.5 `registry.ts` 3 dòng; `gamesFor` bỏ 3 trò chữ cái khỏi Chơi tự do. Test `games.test.ts`
+  - Ghi chú việc 4 (xong 2026-12-10, nhánh `feat/alphabet-games`): Tìm Chữ và Chữ và Hình dùng chung luật
+    `find/LetterChoiceGame.ts` và màn `find/LetterChoiceView.vue` (`FindView` / `PictureView` là vỏ mỏng); `letterSegments`,
+    `letterIntroSegments` và câu `traceIntro`, `traceWrong`, `traceLower`, `findIntro`, `pictureIntro` của việc 6.1 làm
+    trước vì ba trò cần (test thứ tự đoạn ở `alphabet.test.ts`); gom vào danh sách âm thanh vẫn ở việc 6.2. E2E ba trò ở
+    việc 7 (chưa có lối vào trước góc chữ cái việc 5)
 - [ ] 5. Điều hướng của Hạt (sau việc 2, 4)
   - [ ] 5.1 `AppScreen` + `'abc'`, `AD_SCREEN.abc`, `homeScreen()`, `firstScreen` cho Hạt, Back Android. Test `App.test`
         / `backButton.test`

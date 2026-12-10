@@ -85,6 +85,15 @@ describe('cấu hình nhóm tuổi của các trò mới', () => {
     expect(ageConfig.KANA_CONFIG.mam.tolerance).toBeGreaterThan(ageConfig.KANA_CONFIG.cay.tolerance);
     expect(ageConfig.MAZE_CONFIG.cay.nestedRepeat).toBe(true);
   });
+
+  it('ba trò chữ cái đủ bốn nhóm; Tô Chữ của Hạt dễ hơn Mầm; Tìm Chữ tối đa 3 lựa chọn cho trẻ nhỏ', () => {
+    for (const c of [ageConfig.TRACE_CONFIG, ageConfig.FIND_CONFIG, ageConfig.PICTURE_CONFIG])
+      expect(Object.keys(c).sort()).toEqual(['cay', 'choi', 'hat', 'mam']);
+    expect(ageConfig.TRACE_CONFIG.hat.tolerance).toBeGreaterThan(ageConfig.TRACE_CONFIG.mam.tolerance);
+    expect(ageConfig.TRACE_CONFIG.mam).toEqual(ageConfig.KANA_CONFIG.mam);
+    expect(ageConfig.FIND_CONFIG.hat.maxOptions).toBe(3);
+    expect(ageConfig.PICTURE_CONFIG.hat.maxOptions).toBe(3);
+  });
 });
 
 describe('useDrag', () => {
@@ -174,7 +183,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(9);
+    expect(games).toHaveLength(12);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -193,6 +202,16 @@ describe('registry và lối vào tạm', () => {
     expect(kinds('it')).toContain('maze');
     expect(kinds('it')).not.toContain('sentence');
     expect(kinds('en')).toContain('sentence');
+  });
+
+  it('ba trò chữ cái có trong registry nhưng không có ở Chơi tự do (alphabet design §7.4)', () => {
+    expect(['trace', 'find', 'picture'].map((k) => gameInfo(k as 'trace').nameVi)).toEqual([
+      'Tô Chữ',
+      'Tìm Chữ',
+      'Chữ và Hình',
+    ]);
+    for (const s of ['en', 'ja', 'it'] as const)
+      expect(gamesFor(s).some((g) => ['trace', 'find', 'picture'].includes(g.kind))).toBe(false);
   });
 
   it('IslandView: Chơi tự do liệt kê trò của đảo và phát freePlay theo loại', async () => {

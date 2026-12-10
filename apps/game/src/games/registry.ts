@@ -1,5 +1,5 @@
 import { defineAsyncComponent, type Component } from 'vue';
-import { gameAllowed, type GameKind, type Subject } from '@study/content';
+import { gameAllowed, isAlphabetGame, type GameKind, type Subject } from '@study/content';
 
 export interface GameInfo {
   kind: GameKind;
@@ -83,13 +83,38 @@ export const games: GameInfo[] = [
     icon: '🐱',
     ...lazy(() => import('./maze/MazeView.vue')),
   },
+  // Ba trò chữ cái (spec alphabet): chỉ chơi qua màn chữ cái, không có ở Chơi tự do. Icon tạm tới khi có icon hoạ sĩ (UI-2).
+  {
+    kind: 'trace',
+    nameVi: 'Tô Chữ',
+    descVi: 'Tô chữ hoa rồi chữ thường',
+    icon: '✍️',
+    ...lazy(() => import('./trace/TraceView.vue')),
+  },
+  {
+    kind: 'find',
+    nameVi: 'Tìm Chữ',
+    descVi: 'Nghe rồi chạm đúng chữ',
+    icon: '🔍',
+    ...lazy(() => import('./find/FindView.vue')),
+  },
+  {
+    kind: 'picture',
+    nameVi: 'Chữ và Hình',
+    descVi: 'Chạm hình bắt đầu bằng chữ',
+    icon: '🖼️',
+    ...lazy(() => import('./picture/PictureView.vue')),
+  },
 ];
 
 export function gameInfo(kind: GameKind): GameInfo {
   return games.find((g) => g.kind === kind)!;
 }
 
-/** Các trò của một đảo (Vẽ Kana chỉ đảo Nhật, Đưa Bit Về Nhà chỉ đảo IT, Xếp Câu không có ở đảo IT). */
+/**
+ * Các trò của một đảo ở Chơi tự do (Vẽ Kana chỉ đảo Nhật, Đưa Bit Về Nhà chỉ đảo IT, Xếp Câu không có ở đảo IT). Ba trò chữ
+ * cái chỉ chơi qua màn chữ cái nên không có ở đây (alphabet design §7.4).
+ */
 export function gamesFor(subject: Subject): GameInfo[] {
-  return games.filter((g) => gameAllowed(g.kind, subject));
+  return games.filter((g) => gameAllowed(g.kind, subject) && !isAlphabetGame(g.kind));
 }

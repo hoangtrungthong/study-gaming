@@ -309,6 +309,10 @@ lệch chấm; mọi nét kana hiện có dài hơn `DOT_MAX` (kana không đổ
 
 ### 7.2. Tìm Chữ (`find`)
 
+Tìm Chữ và Chữ và Hình dùng chung luật `find/LetterChoiceGame.ts` (thay hai file `FindGame.ts` / `PictureGame.ts`) và màn
+`find/LetterChoiceView.vue` theo `mode`; `FIND_CONFIG` / `PICTURE_CONFIG` (`ageConfig.ts`) đặt `maxOptions`, `timesEach`.
+Đúng thì đọc "B … ball" rồi tự sang lượt sau (chờ đọc xong và ít nhất `FEEDBACK_MS`), không có nút "Tiếp".
+
 `FindGame.ts` (thuần, nhận `Rng` như `RainGame`):
 
 - mỗi lượt hỏi một chữ của màn; mỗi chữ hỏi 2 lần (tổng ≈ 4–6 lượt, 1–2 phút); lựa chọn = chữ đúng + chữ nhiễu lấy từ
