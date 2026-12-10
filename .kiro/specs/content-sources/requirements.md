@@ -257,9 +257,20 @@ khác"; việc tương ứng ở `tasks.md`.
   thứ tự かな); ngữ pháp nền です / ます / います / でした / じ trong câu Xếp Câu; emoji trùng giữa vùng và emoji gợi ý; xưng hô
   trong `exampleVi`; chính tả Mỹ theo CEFR-J (chấp nhận cách viết Anh khi trả lời).
 
+**Nội dung A1 tiếng Anh (chủ sản phẩm chốt 2026-12-10, theo đề xuất):**
+
+- **CS-26 — Từ nhóm `skip`:** bỏ hẳn 42 từ (dạng biến đổi của be / do / have, từ trùng thẻ có sẵn, từ không hợp trẻ như kill,
+  war, smoking, bar, church, temple). Giữ dòng `skip` trong `topics/en-A1.csv`; câu Xếp Câu vẫn dùng dạng biến đổi làm ngữ pháp nền.
+- **CS-27 — Nghĩa dạy:** từ CEFR-J chỉ ghi A1 cho danh từ / tính từ (run, swim, walk, drive…) vẫn dạy nghĩa động từ; chấp nhận
+  cấp A2 / B1 của CEFR-J nằm trong tầng A1.
+- **CS-28 — Trợ động từ** (can, will, must…) để trống `pos`, không thêm loại từ mới vào `PARTS_OF_SPEECH`.
+- **CS-29 — Giữ như bản nháp:** thứ tự vùng (số, ngày, tháng ở r49–r52; đại từ ở r25–r27, như CS-25); emoji gợi ý khi không có
+  emoji đúng nghĩa; từ nhạy cảm (fat, ugly, fight, ghost, kiss…) với ví dụ viết nhẹ nhàng; chưa dùng câu Tatoeba tiếng Anh —
+  tải `tatoeba-eng` sau khi dọn ổ.
+
 ## Chờ chốt
 
-Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02, mục trên).
+Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02; CS-23…CS-29 chốt 2026-12-09 / 2026-12-10, mục trên).
 
 **Đã kiểm (2026-11-19, không phải tư vấn pháp lý):** Luật SHTT điều 15 theo văn bản hợp nhất 160/2026/VBHN-VPQH
 (https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf) vẫn giữ khoản 2: văn bản quy phạm pháp luật

@@ -131,3 +131,63 @@ trỏ, các điểm còn lại dưới đây giữ nguyên như bản nháp. Vi�
 - Emoji trùng giữa các vùng khác nhau (≈ 120 nhóm, không trùng trong cùng vùng); vài emoji gợi ý thay vì đúng nghĩa (📶 cầu
   thang, 🔼 thang máy, 🍹 cốc, ✒️ bút bi). Xưng hô trong `exampleVi` chưa đồng nhất (tôi / em / mình).
 - Chính tả Mỹ tiếp tục theo CEFR-J: `favorite` (thêm `accept: favourite`), `gray` trong câu Xếp Câu.
+
+## Lượt 2026-12-09 (2): en A1 đủ tầng (việc 11, nhánh `feat/content-tier1-en` từ `main` 3b276a8)
+
+Chưa commit (chờ người dùng). Mọi vùng mới `status: 'draft'`, chưa vùng nào đổi `reviewed`, `released-level-ids.json` không đổi.
+
+### Đã làm
+
+- **Nhóm chủ đề:** AI gắn nhóm cho 488 từ còn thiếu ở `tools/content-sources/data/topics/en-A1.csv` — động từ / tính từ gắn vào
+  nhóm CEFR-J gần nghĩa (eat → Food and drink, sleep → Daily life, see / hear → Health and body care…) để câu Xếp Câu có động từ
+  sớm; nhóm thêm như ja N5 (Actions, Adverbs and connectors, Directions and position, Numbers, Time); trợ động từ (be, do,
+  have, can, will…), từ để hỏi (how, why, when, where), not / no / yes / very / to gắn `function` (CS-24 cho ja).
+- **42 từ nhóm `skip`** (đề xuất bỏ, chờ chủ sản phẩm): dạng của be / do / have và rút gọn (am, is, are, was, were, being, 'm,
+  're, 's, does, did, doing, has, had, having, living) — câu Xếp Câu dùng is / are như ngữ pháp nền, thẻ be / do / have dạy
+  chung; trùng thẻ (mommy, daddy, thanks, couch = sofa, mobile, mobile phone, telephone = phone, television = TV, bicycle = bike,
+  airplane = plane, burger = hamburger, dancing, swimming, reading, trousers = pants, soccer = football, store = shop — từ
+  Anh / Mỹ còn lại thành `accept`); khó dạy riêng (self); không hợp trẻ em (kill, war, pray, smoking, coke, bar, church, temple).
+- **Vùng:** `build-tiers en A1` theo lô → en-r8…en-r52 (45 vùng, 887 thẻ mới, 450 câu Xếp Câu tự viết chỉ dùng từ đã dạy —
+  kiểm cả với từ A1 chưa thành thẻ để câu cũ không vỡ khi thêm vùng sau). Hết từ A1 (`còn 0 từ chưa vào vùng`).
+- **Chính tả:** theo CEFR-J (Mỹ); cách viết Anh / từ Anh vào `accept`: yoghurt, maths, programme, theatre, jewellery, café,
+  aeroplane, okay, e-mail, trousers, soccer, bicycle, store, airplane.
+- **Công cụ (`tools/content-sources/src/buildTiers.ts`)**, kèm test: thẻ trống không còn nhận từ loại CEFR-J ngoài
+  `PARTS_OF_SPEECH` (be-verb, modal auxiliary, infinitive-to — trước đây làm `validateDeck` đỏ); `to` lấy mục preposition.
+- Báo cáo `docs/content-review/2026-12-09.md` chạy lại (222 dòng nghi vấn, 0 emoji > Unicode 12).
+
+### Checklist (lượt này)
+
+| # | Mục | Kết quả | Bằng chứng / thiếu gì |
+|---|---|---|---|
+| 1 | Đúng yêu cầu | Đạt | en A1 đủ tầng (r3…r52), ja N5 / IT trẻ em đã đủ từ lượt trước |
+| 2 | Test xanh | Đạt | `test:coverage`: content 442, content-sources 128, game 830 passed, 0 failed, 0 cảnh báo |
+| 2a | Độ phủ 100% file bị đổi | Đạt | `node scripts/coverage-changed.mjs origin/main`: "Đạt: mọi file bị đổi phủ 100%" |
+| 2b | Lint, format, typecheck | Đạt | sạch, không cảnh báo |
+| 3 | Chơi không cần mạng | Không đổi | Chỉ dữ liệu; vùng `draft` không hiện |
+| 4 | Song ngữ, giọng đọc | Đạt (nháp) | Thẻ mới đủ nghĩa Việt, ví dụ + dịch, `explainVi` chỉ chữ Việt (từ tiếng Anh đọc đầu câu như lượt trước); `pnpm speech-list` chạy lại, chưa chạy `tools/tts` |
+| 6 | Nội dung bài học | Đạt (chờ duyệt) | `validateDeck` / `validateRegions` / `validateRegionShape` xanh; emoji ≤ Unicode 12; không emoji trùng trong cùng vùng |
+| 7 | Quảng cáo | Đạt | `pnpm ads:check`: 40 file không có mã quảng cáo |
+| 9 | Build | Đạt | `pnpm build` xanh |
+| 10 | E2E | Đạt | Playwright cấu hình tạm cổng 4693/4694 (`reuseExistingServer: false`, đã xoá): 96 passed, 0 failed, 8 skipped (ca cần máy chủ `E2E_API`: account, purchases) |
+| 13 | Review | Chưa đạt | Theo chỉ đạo không mở agent phụ; tự rà bằng script: câu Xếp Câu với toàn bộ từ A1, emoji theo `emoji-test.txt`, emoji trùng trong vùng, ngoặc trong chữ đọc |
+| 15 | CI | Chưa đạt | Chưa push |
+
+### Cần chủ sản phẩm duyệt (lượt này, mỗi điểm kèm đề xuất)
+
+**Đã chốt 2026-12-10 theo đề xuất** (spec CS-26…CS-29): cả 7 điểm dưới đây giữ như đề xuất.
+
+- **42 từ `skip`** ở trên — đề xuất bỏ hẳn như CS-23 (giữ dòng trong `en-A1.csv`).
+- **Từ loại dạy khác cấp CEFR-J:** thẻ dạy nghĩa động từ thông dụng nhưng CEFR-J chỉ ghi A1 cho danh từ / tính từ (dig, stand,
+  wash, wake, touch, spell, underline, run, drive, throw, swim, climb, walk, pay, fly, ride, move, shake, still; hold giữ
+  `pos: noun` nhưng dạy "cầm") — thẻ để trống `pos`, `content-check` báo "nhiều cấp". Đề xuất: giữ nghĩa động từ (trẻ dùng
+  nhiều hơn) và đặt `pos` theo nghĩa dạy, chấp nhận cấp A2 / B1 của CEFR-J nằm trong tầng A1.
+- **Trợ động từ không có `pos`** (be, have, do, will, would, can, could, should, must, need, may, have to): `PARTS_OF_SPEECH`
+  chưa có loại này. Đề xuất: giữ như vậy (không thêm loại từ mới vào kiểu dữ liệu).
+- **Thứ tự:** số đếm 6–90, ngày, tháng, giờ rơi vào 4 vùng cuối (r49…r52) vì nhóm thêm xếp sau `TOPIC_ORDER` (như ja, CS-25);
+  my / me / your… tới r25–r27 mới dạy (hạng NGSL của đại từ trống). Đề xuất: giữ (đã chốt cho ja); nếu muốn số và đại từ sớm
+  hơn thì thêm Numbers / Time vào đầu `TOPIC_ORDER`.
+- **Emoji gợi ý** (không có emoji đúng ≤ Unicode 12): window 🖼️, saw 🔨, stone 🗿, bucket 🧺, lily ⚜️, pants 🩳, skirt 💃,
+  pocket 👛, row 🚃, spot 🐞, số 11–90 (🕚, 🐢, 👐…). Đề xuất: giữ, thay khi có hình riêng.
+- **Từ người lớn / nhạy cảm còn giữ:** fat, ugly, rude, fight, ghost, kiss, cop, credit card, merry (ví dụ không nhắc Giáng
+  sinh). Đề xuất: giữ (ví dụ đã viết nhẹ nhàng, fight dạy "đừng đánh nhau").
+- **Câu Tatoeba tiếng Anh:** chưa có (cần tải `tatoeba-eng` ≈ 100 MB, ổ C còn < 1 GB). Đề xuất: để ví dụ tự viết, tải khi dọn ổ.

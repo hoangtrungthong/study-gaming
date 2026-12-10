@@ -515,6 +515,3642 @@
           ]
         }
       ]
+    },
+    {
+      "id": "en-r8",
+      "subject": "en",
+      "order": 8,
+      "titleVi": "Tiệm Bánh Ngọt Ngào",
+      "titleTarget": "Sweet Bakery",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r8-l1",
+          "game": "star",
+          "items": [
+            "en-be",
+            "en-to",
+            "en-have",
+            "en-not",
+            "en-life",
+            "en-chicken",
+            "en-bread",
+            "en-sugar",
+            "en-vegetable",
+            "en-cake"
+          ],
+          "newWords": ["en-be", "en-to", "en-have", "en-not", "en-life"]
+        },
+        {
+          "id": "en-r8-l2",
+          "game": "rain",
+          "items": [
+            "en-love",
+            "en-full",
+            "en-cut",
+            "en-eat",
+            "en-personal",
+            "en-life",
+            "en-not",
+            "en-have",
+            "en-to",
+            "en-be"
+          ],
+          "newWords": ["en-love", "en-full", "en-cut", "en-eat", "en-personal"]
+        },
+        {
+          "id": "en-r8-l3",
+          "game": "match",
+          "items": ["en-piece", "en-dark", "en-gold", "en-bright", "en-kiss", "en-personal"],
+          "newWords": ["en-piece", "en-dark", "en-gold", "en-bright", "en-kiss"]
+        },
+        {
+          "id": "en-r8-l4",
+          "game": "listen",
+          "items": [
+            "en-sweet",
+            "en-cream",
+            "en-cheese",
+            "en-chocolate",
+            "en-last-name",
+            "en-kiss",
+            "en-bright",
+            "en-gold"
+          ],
+          "newWords": ["en-sweet", "en-cream", "en-cheese", "en-chocolate", "en-last-name"]
+        },
+        {
+          "id": "en-r8-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-eat-cheese",
+            "en-s-chocolate-is-sweet",
+            "en-s-we-have-cake",
+            "en-s-sun-is-bright",
+            "en-s-bottle-is-full",
+            "en-s-dad-cuts-bread",
+            "en-s-it-is-not-dark",
+            "en-s-mom-kiss-baby",
+            "en-s-piece-of-cheese",
+            "en-s-coffee-has-cream"
+          ]
+        },
+        {
+          "id": "en-r8-l6",
+          "game": "write",
+          "items": ["en-be", "en-have", "en-love", "en-cut", "en-piece", "en-gold", "en-sweet", "en-cheese"]
+        }
+      ]
+    },
+    {
+      "id": "en-r9",
+      "subject": "en",
+      "order": 9,
+      "titleVi": "Bữa Tiệc Ngon",
+      "titleTarget": "Yummy Feast",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r9-l1",
+          "game": "rain",
+          "items": [
+            "en-do",
+            "en-from",
+            "en-by",
+            "en-will",
+            "en-potato",
+            "en-last-name",
+            "en-chocolate",
+            "en-cheese",
+            "en-cream",
+            "en-sweet"
+          ],
+          "newWords": ["en-do", "en-from", "en-by", "en-will", "en-potato"]
+        },
+        {
+          "id": "en-r9-l2",
+          "game": "match",
+          "items": ["en-rice", "en-bean", "en-beef", "en-corn", "en-soup", "en-potato"],
+          "newWords": ["en-rice", "en-bean", "en-beef", "en-corn", "en-soup"]
+        },
+        {
+          "id": "en-r9-l3",
+          "game": "listen",
+          "items": ["en-candy", "en-grape", "en-juice", "en-pizza", "en-salad", "en-soup", "en-corn", "en-beef"],
+          "newWords": ["en-candy", "en-grape", "en-juice", "en-pizza", "en-salad"]
+        },
+        {
+          "id": "en-r9-l4",
+          "game": "memory",
+          "items": [
+            "en-banana",
+            "en-butter",
+            "en-cookie",
+            "en-hungry",
+            "en-tomato",
+            "en-salad",
+            "en-pizza",
+            "en-juice"
+          ],
+          "newWords": ["en-banana", "en-butter", "en-cookie", "en-hungry", "en-tomato"]
+        },
+        {
+          "id": "en-r9-l5",
+          "game": "write",
+          "items": ["en-do", "en-by", "en-rice", "en-beef", "en-candy", "en-juice", "en-banana", "en-cookie"]
+        },
+        {
+          "id": "en-r9-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-do-not-eat-beef",
+            "en-s-baby-is-hungry",
+            "en-s-we-will-have-pizza",
+            "en-s-soup-from-grandma",
+            "en-s-rice-and-beans",
+            "en-s-cookie-is-sweet",
+            "en-s-banana-and-tomato",
+            "en-s-i-will-eat-salad",
+            "en-s-mom-cuts-corn",
+            "en-s-juice-for-kid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r10",
+      "subject": "en",
+      "order": 10,
+      "titleVi": "Hộp Cơm Trưa",
+      "titleTarget": "Lunch Box",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r10-l1",
+          "game": "match",
+          "items": ["en-or", "en-so", "en-all", "en-if", "en-thing", "en-tomato"],
+          "newWords": ["en-or", "en-so", "en-all", "en-if", "en-thing"]
+        },
+        {
+          "id": "en-r10-l2",
+          "game": "listen",
+          "items": ["en-put", "en-case", "en-book", "en-big", "en-small", "en-thing", "en-if", "en-all"],
+          "newWords": ["en-put", "en-case", "en-book", "en-big", "en-small"]
+        },
+        {
+          "id": "en-r10-l3",
+          "game": "memory",
+          "items": ["en-bring", "en-open", "en-hold", "en-turkey", "en-yogurt", "en-small", "en-big", "en-book"],
+          "newWords": ["en-bring", "en-open", "en-hold", "en-turkey", "en-yogurt"]
+        },
+        {
+          "id": "en-r10-l4",
+          "game": "star",
+          "items": [
+            "en-biscuit",
+            "en-sandwich",
+            "en-delicious",
+            "en-hamburger",
+            "en-ice-cream",
+            "en-yogurt",
+            "en-turkey",
+            "en-hold",
+            "en-open",
+            "en-bring"
+          ],
+          "newWords": ["en-biscuit", "en-sandwich", "en-delicious", "en-hamburger", "en-ice-cream"]
+        },
+        {
+          "id": "en-r10-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-hamburger-or-sandwich",
+            "en-s-ice-cream-delicious",
+            "en-s-put-milk-in-bottle",
+            "en-s-dog-big-cat-small",
+            "en-s-bring-sandwich-dad",
+            "en-s-we-open-book",
+            "en-s-all-kids-yogurt",
+            "en-s-hungry-so-biscuit",
+            "en-s-turkey-is-big",
+            "en-s-if-hungry-eat"
+          ]
+        },
+        {
+          "id": "en-r10-l6",
+          "game": "write",
+          "items": ["en-or", "en-all", "en-put", "en-book", "en-bring", "en-hold", "en-biscuit", "en-delicious"]
+        }
+      ]
+    },
+    {
+      "id": "en-r11",
+      "subject": "en",
+      "order": 11,
+      "titleVi": "Căn Phòng Bí Mật",
+      "titleTarget": "Secret Room",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r11-l1",
+          "game": "listen",
+          "items": [
+            "en-would",
+            "en-about",
+            "en-can",
+            "en-which",
+            "en-close",
+            "en-ice-cream",
+            "en-hamburger",
+            "en-delicious"
+          ],
+          "newWords": ["en-would", "en-about", "en-can", "en-which", "en-close"]
+        },
+        {
+          "id": "en-r11-l2",
+          "game": "memory",
+          "items": ["en-room", "en-watch", "en-letter", "en-break", "en-note", "en-close", "en-which", "en-can"],
+          "newWords": ["en-room", "en-watch", "en-letter", "en-break", "en-note"]
+        },
+        {
+          "id": "en-r11-l3",
+          "game": "star",
+          "items": [
+            "en-cover",
+            "en-paper",
+            "en-computer",
+            "en-carry",
+            "en-table",
+            "en-note",
+            "en-break",
+            "en-letter",
+            "en-watch",
+            "en-room"
+          ],
+          "newWords": ["en-cover", "en-paper", "en-computer", "en-carry", "en-table"]
+        },
+        {
+          "id": "en-r11-l4",
+          "game": "rain",
+          "items": [
+            "en-phone",
+            "en-door",
+            "en-list",
+            "en-drop",
+            "en-key",
+            "en-table",
+            "en-carry",
+            "en-computer",
+            "en-paper",
+            "en-cover"
+          ],
+          "newWords": ["en-phone", "en-door", "en-list", "en-drop", "en-key"]
+        },
+        {
+          "id": "en-r11-l5",
+          "game": "write",
+          "items": ["en-would", "en-can", "en-room", "en-letter", "en-cover", "en-computer", "en-phone", "en-list"]
+        },
+        {
+          "id": "en-r11-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-close-door-room",
+            "en-s-i-can-carry-table",
+            "en-s-key-on-table",
+            "en-s-computer-and-phone",
+            "en-s-letter-from-grandma",
+            "en-s-do-not-drop-watch",
+            "en-s-book-about-cat",
+            "en-s-eat-in-this-room",
+            "en-s-note-on-door",
+            "en-s-paper-is-white"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r12",
+      "subject": "en",
+      "order": 12,
+      "titleVi": "Ngôi Nhà Xinh Xắn",
+      "titleTarget": "Cozy House",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r12-l1",
+          "game": "memory",
+          "items": ["en-more", "en-who", "en-like", "en-when", "en-bed", "en-key", "en-drop", "en-list"],
+          "newWords": ["en-more", "en-who", "en-like", "en-when", "en-bed"]
+        },
+        {
+          "id": "en-r12-l2",
+          "game": "star",
+          "items": [
+            "en-wall",
+            "en-window",
+            "en-board",
+            "en-item",
+            "en-floor",
+            "en-bed",
+            "en-when",
+            "en-like",
+            "en-who",
+            "en-more"
+          ],
+          "newWords": ["en-wall", "en-window", "en-board", "en-item", "en-floor"]
+        },
+        {
+          "id": "en-r12-l3",
+          "game": "rain",
+          "items": [
+            "en-file",
+            "en-fill",
+            "en-seat",
+            "en-box",
+            "en-push",
+            "en-floor",
+            "en-item",
+            "en-board",
+            "en-window",
+            "en-wall"
+          ],
+          "newWords": ["en-file", "en-fill", "en-seat", "en-box", "en-push"]
+        },
+        {
+          "id": "en-r12-l4",
+          "game": "match",
+          "items": ["en-newspaper", "en-clock", "en-ring", "en-garden", "en-magazine", "en-push"],
+          "newWords": ["en-newspaper", "en-clock", "en-ring", "en-garden", "en-magazine"]
+        },
+        {
+          "id": "en-r12-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-like-garden",
+            "en-s-clock-on-wall",
+            "en-s-cat-on-bed",
+            "en-s-push-box-wall",
+            "en-s-newspaper-magazine",
+            "en-s-phone-rings-room",
+            "en-s-fill-box-paper",
+            "en-s-would-like-more-cake",
+            "en-s-dog-on-floor",
+            "en-s-eat-when-dad-home"
+          ]
+        },
+        {
+          "id": "en-r12-l6",
+          "game": "write",
+          "items": ["en-more", "en-like", "en-wall", "en-board", "en-file", "en-seat", "en-newspaper", "en-ring"]
+        }
+      ]
+    },
+    {
+      "id": "en-r13",
+      "subject": "en",
+      "order": 13,
+      "titleVi": "Kho Báu Trong Nhà",
+      "titleTarget": "Home Treasures",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r13-l1",
+          "game": "star",
+          "items": [
+            "en-what",
+            "en-up",
+            "en-some",
+            "en-other",
+            "en-glass",
+            "en-magazine",
+            "en-garden",
+            "en-ring",
+            "en-clock",
+            "en-newspaper"
+          ],
+          "newWords": ["en-what", "en-up", "en-some", "en-other", "en-glass"]
+        },
+        {
+          "id": "en-r13-l2",
+          "game": "rain",
+          "items": [
+            "en-radio",
+            "en-heavy",
+            "en-chair",
+            "en-video",
+            "en-corner",
+            "en-glass",
+            "en-other",
+            "en-some",
+            "en-up",
+            "en-what"
+          ],
+          "newWords": ["en-radio", "en-heavy", "en-chair", "en-video", "en-corner"]
+        },
+        {
+          "id": "en-r13-l3",
+          "game": "match",
+          "items": ["en-photo", "en-map", "en-tool", "en-fan", "en-kitchen", "en-corner"],
+          "newWords": ["en-photo", "en-map", "en-tool", "en-fan", "en-kitchen"]
+        },
+        {
+          "id": "en-r13-l4",
+          "game": "listen",
+          "items": ["en-camera", "en-gift", "en-bedroom", "en-cup", "en-desk", "en-kitchen", "en-fan", "en-tool"],
+          "newWords": ["en-camera", "en-gift", "en-bedroom", "en-cup", "en-desk"]
+        },
+        {
+          "id": "en-r13-l5",
+          "game": "write",
+          "items": ["en-what", "en-some", "en-radio", "en-chair", "en-photo", "en-tool", "en-camera", "en-bedroom"]
+        },
+        {
+          "id": "en-r13-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-gift-in-bedroom",
+            "en-s-box-is-heavy",
+            "en-s-cups-in-kitchen",
+            "en-s-chair-in-corner",
+            "en-s-photo-on-desk",
+            "en-s-camera-and-map",
+            "en-s-glass-full-water",
+            "en-s-other-cup-red",
+            "en-s-grandpa-carry-radio",
+            "en-s-eat-in-kitchen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r14",
+      "subject": "en",
+      "order": 14,
+      "titleVi": "Ngăn Kệ Bí Ẩn",
+      "titleTarget": "Mystery Shelf",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r14-l1",
+          "game": "rain",
+          "items": [
+            "en-no",
+            "en-because",
+            "en-very",
+            "en-could",
+            "en-mail",
+            "en-desk",
+            "en-cup",
+            "en-bedroom",
+            "en-gift",
+            "en-camera"
+          ],
+          "newWords": ["en-no", "en-because", "en-very", "en-could", "en-mail"]
+        },
+        {
+          "id": "en-r14-l2",
+          "game": "match",
+          "items": ["en-yard", "en-dish", "en-toy", "en-album", "en-bowl", "en-mail"],
+          "newWords": ["en-yard", "en-dish", "en-toy", "en-album", "en-bowl"]
+        },
+        {
+          "id": "en-r14-l3",
+          "game": "listen",
+          "items": ["en-bath", "en-pen", "en-tube", "en-shower", "en-shelf", "en-bowl", "en-album", "en-toy"],
+          "newWords": ["en-bath", "en-pen", "en-tube", "en-shower", "en-shelf"]
+        },
+        {
+          "id": "en-r14-l4",
+          "game": "memory",
+          "items": ["en-guitar", "en-knife", "en-bell", "en-tv", "en-saw", "en-shelf", "en-shower", "en-tube"],
+          "newWords": ["en-guitar", "en-knife", "en-bell", "en-tv", "en-saw"]
+        },
+        {
+          "id": "en-r14-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-toy-on-shelf",
+            "en-s-soup-very-delicious",
+            "en-s-eat-because-hungry",
+            "en-s-baby-in-bath",
+            "en-s-dad-big-guitar",
+            "en-s-knife-not-toy",
+            "en-s-put-pen-desk",
+            "en-s-bell-rings-door",
+            "en-s-no-tv",
+            "en-s-mail-on-table"
+          ]
+        },
+        {
+          "id": "en-r14-l6",
+          "game": "write",
+          "items": ["en-no", "en-very", "en-yard", "en-toy", "en-bath", "en-tube", "en-guitar", "en-bell"]
+        }
+      ]
+    },
+    {
+      "id": "en-r15",
+      "subject": "en",
+      "order": 15,
+      "titleVi": "Ngăn Nắp Mỗi Ngày",
+      "titleTarget": "Tidy Day",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r15-l1",
+          "game": "match",
+          "items": ["en-than", "en-into", "en-over", "en-any", "en-sofa", "en-saw"],
+          "newWords": ["en-than", "en-into", "en-over", "en-any", "en-sofa"]
+        },
+        {
+          "id": "en-r15-l2",
+          "game": "listen",
+          "items": ["en-vase", "en-apron", "en-cloth", "en-towel", "en-broken", "en-sofa", "en-any", "en-over"],
+          "newWords": ["en-vase", "en-apron", "en-cloth", "en-towel", "en-broken"]
+        },
+        {
+          "id": "en-r15-l3",
+          "game": "memory",
+          "items": [
+            "en-bucket",
+            "en-pencil",
+            "en-toilet",
+            "en-garbage",
+            "en-glasses",
+            "en-broken",
+            "en-towel",
+            "en-cloth"
+          ],
+          "newWords": ["en-bucket", "en-pencil", "en-toilet", "en-garbage", "en-glasses"]
+        },
+        {
+          "id": "en-r15-l4",
+          "game": "star",
+          "items": [
+            "en-bathroom",
+            "en-notebook",
+            "en-umbrella",
+            "en-cd-player",
+            "en-dictionary",
+            "en-glasses",
+            "en-garbage",
+            "en-toilet",
+            "en-pencil",
+            "en-bucket"
+          ],
+          "newWords": ["en-bathroom", "en-notebook", "en-umbrella", "en-cd-player", "en-dictionary"]
+        },
+        {
+          "id": "en-r15-l5",
+          "game": "write",
+          "items": ["en-than", "en-over", "en-vase", "en-cloth", "en-bucket", "en-toilet", "en-bathroom", "en-umbrella"]
+        },
+        {
+          "id": "en-r15-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-pencil-into-case",
+            "en-s-cup-is-broken",
+            "en-s-not-any-candy",
+            "en-s-towel-in-bathroom",
+            "en-s-glasses-on-notebook",
+            "en-s-umbrella-by-door",
+            "en-s-mom-red-apron",
+            "en-s-vase-on-table",
+            "en-s-cat-on-sofa",
+            "en-s-bird-over-garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r16",
+      "subject": "en",
+      "order": 16,
+      "titleVi": "Khu Rừng Cạnh Thành Phố",
+      "titleTarget": "Forest by the City",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r16-l1",
+          "game": "listen",
+          "items": [
+            "en-after",
+            "en-where",
+            "en-most",
+            "en-should",
+            "en-live",
+            "en-dictionary",
+            "en-cd-player",
+            "en-umbrella"
+          ],
+          "newWords": ["en-after", "en-where", "en-most", "en-should", "en-live"]
+        },
+        {
+          "id": "en-r16-l2",
+          "game": "memory",
+          "items": ["en-build", "en-city", "en-grow", "en-light", "en-bear", "en-live", "en-should", "en-most"],
+          "newWords": ["en-build", "en-city", "en-grow", "en-light", "en-bear"]
+        },
+        {
+          "id": "en-r16-l3",
+          "game": "star",
+          "items": [
+            "en-animal",
+            "en-fire",
+            "en-clean",
+            "en-horse",
+            "en-stone",
+            "en-bear",
+            "en-light",
+            "en-grow",
+            "en-city",
+            "en-build"
+          ],
+          "newWords": ["en-animal", "en-fire", "en-clean", "en-horse", "en-stone"]
+        },
+        {
+          "id": "en-r16-l4",
+          "game": "rain",
+          "items": [
+            "en-noise",
+            "en-sky",
+            "en-mouse",
+            "en-dining-room",
+            "en-living-room",
+            "en-stone",
+            "en-horse",
+            "en-clean",
+            "en-fire",
+            "en-animal"
+          ],
+          "newWords": ["en-noise", "en-sky", "en-mouse", "en-dining-room", "en-living-room"]
+        },
+        {
+          "id": "en-r16-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-live-in-city",
+            "en-s-bear-big-animal",
+            "en-s-mouse-living-room",
+            "en-s-you-should-eat-rice",
+            "en-s-eat-dining-room",
+            "en-s-horse-eats-grass",
+            "en-s-stone-heavy-paper-light",
+            "en-s-fire-is-bright",
+            "en-s-room-is-clean",
+            "en-s-cake-after-dinner"
+          ]
+        },
+        {
+          "id": "en-r16-l6",
+          "game": "write",
+          "items": ["en-after", "en-most", "en-build", "en-grow", "en-animal", "en-clean", "en-noise", "en-mouse"]
+        }
+      ]
+    },
+    {
+      "id": "en-r17",
+      "subject": "en",
+      "order": 17,
+      "titleVi": "Nông Trại Và Sở Thú",
+      "titleTarget": "Farm and Zoo",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r17-l1",
+          "game": "memory",
+          "items": ["en-go", "en-good", "en-come", "en-need", "en-how", "en-living-room", "en-dining-room", "en-mouse"],
+          "newWords": ["en-go", "en-good", "en-come", "en-need", "en-how"]
+        },
+        {
+          "id": "en-r17-l2",
+          "game": "star",
+          "items": [
+            "en-may",
+            "en-many",
+            "en-late",
+            "en-dirty",
+            "en-dig",
+            "en-how",
+            "en-need",
+            "en-come",
+            "en-good",
+            "en-go"
+          ],
+          "newWords": ["en-may", "en-many", "en-late", "en-dirty", "en-dig"]
+        },
+        {
+          "id": "en-r17-l3",
+          "game": "rain",
+          "items": [
+            "en-pig",
+            "en-cow",
+            "en-sheep",
+            "en-rat",
+            "en-rose",
+            "en-dig",
+            "en-dirty",
+            "en-late",
+            "en-many",
+            "en-may"
+          ],
+          "newWords": ["en-pig", "en-cow", "en-sheep", "en-rat", "en-rose"]
+        },
+        {
+          "id": "en-r17-l4",
+          "game": "match",
+          "items": ["en-lily", "en-lion", "en-snake", "en-tiger", "en-monkey", "en-rose"],
+          "newWords": ["en-lily", "en-lion", "en-snake", "en-tiger", "en-monkey"]
+        },
+        {
+          "id": "en-r17-l5",
+          "game": "write",
+          "items": ["en-go", "en-come", "en-may", "en-late", "en-pig", "en-sheep", "en-lily", "en-snake"]
+        },
+        {
+          "id": "en-r17-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-cow-black-white",
+            "en-s-i-go-to-garden",
+            "en-s-many-sheep-grass",
+            "en-s-pig-is-dirty",
+            "en-s-monkey-eats-banana",
+            "en-s-come-to-table",
+            "en-s-lion-and-tiger",
+            "en-s-i-need-pencil",
+            "en-s-rose-red-lily-white",
+            "en-s-dog-digs-garden"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r18",
+      "subject": "en",
+      "order": 18,
+      "titleVi": "Một Ngày Bận Rộn",
+      "titleTarget": "My Busy Day",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r18-l1",
+          "game": "star",
+          "items": [
+            "en-before",
+            "en-through",
+            "en-between",
+            "en-both",
+            "en-early",
+            "en-monkey",
+            "en-tiger",
+            "en-snake",
+            "en-lion",
+            "en-lily"
+          ],
+          "newWords": ["en-before", "en-through", "en-between", "en-both", "en-early"]
+        },
+        {
+          "id": "en-r18-l2",
+          "game": "rain",
+          "items": [
+            "en-night",
+            "en-stand",
+            "en-sit",
+            "en-morning",
+            "en-evening",
+            "en-early",
+            "en-both",
+            "en-between",
+            "en-through",
+            "en-before"
+          ],
+          "newWords": ["en-night", "en-stand", "en-sit", "en-morning", "en-evening"]
+        },
+        {
+          "id": "en-r18-l3",
+          "game": "match",
+          "items": ["en-ready", "en-sleep", "en-afternoon", "en-dream", "en-busy", "en-evening"],
+          "newWords": ["en-ready", "en-sleep", "en-afternoon", "en-dream", "en-busy"]
+        },
+        {
+          "id": "en-r18-l4",
+          "game": "listen",
+          "items": [
+            "en-wash",
+            "en-wake",
+            "en-everyday",
+            "en-celebration",
+            "en-awake",
+            "en-busy",
+            "en-dream",
+            "en-afternoon"
+          ],
+          "newWords": ["en-wash", "en-wake", "en-everyday", "en-celebration", "en-awake"]
+        },
+        {
+          "id": "en-r18-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-sleep-at-night",
+            "en-s-wash-cup-before-dinner",
+            "en-s-cat-between-dog-bird",
+            "en-s-dad-busy-morning",
+            "en-s-go-to-bed-early",
+            "en-s-both-cats-awake",
+            "en-s-sit-on-chair-eat",
+            "en-s-baby-sleeps-afternoon",
+            "en-s-dog-through-door",
+            "en-s-celebration-evening"
+          ]
+        },
+        {
+          "id": "en-r18-l6",
+          "game": "write",
+          "items": [
+            "en-before",
+            "en-between",
+            "en-night",
+            "en-sit",
+            "en-ready",
+            "en-afternoon",
+            "en-wash",
+            "en-everyday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r19",
+      "subject": "en",
+      "order": 19,
+      "titleVi": "Tủ Quần Áo",
+      "titleTarget": "Wardrobe",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r19-l1",
+          "game": "rain",
+          "items": [
+            "en-something",
+            "en-another",
+            "en-each",
+            "en-why",
+            "en-wear",
+            "en-awake",
+            "en-celebration",
+            "en-everyday",
+            "en-wake",
+            "en-wash"
+          ],
+          "newWords": ["en-something", "en-another", "en-each", "en-why", "en-wear"]
+        },
+        {
+          "id": "en-r19-l2",
+          "game": "match",
+          "items": ["en-size", "en-dress", "en-clothes", "en-band", "en-pair", "en-wear"],
+          "newWords": ["en-size", "en-dress", "en-clothes", "en-band", "en-pair"]
+        },
+        {
+          "id": "en-r19-l3",
+          "game": "listen",
+          "items": ["en-shoe", "en-hat", "en-coat", "en-pocket", "en-shirt", "en-pair", "en-band", "en-clothes"],
+          "newWords": ["en-shoe", "en-hat", "en-coat", "en-pocket", "en-shirt"]
+        },
+        {
+          "id": "en-r19-l4",
+          "game": "memory",
+          "items": [
+            "en-tight",
+            "en-tired",
+            "en-good-night",
+            "en-good-morning",
+            "en-good-afternoon",
+            "en-shirt",
+            "en-pocket",
+            "en-coat"
+          ],
+          "newWords": ["en-tight", "en-tired", "en-good-night", "en-good-morning", "en-good-afternoon"]
+        },
+        {
+          "id": "en-r19-l5",
+          "game": "write",
+          "items": [
+            "en-something",
+            "en-each",
+            "en-size",
+            "en-clothes",
+            "en-shoe",
+            "en-coat",
+            "en-tight",
+            "en-good-night"
+          ]
+        },
+        {
+          "id": "en-r19-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-wear-hat",
+            "en-s-dress-is-pink",
+            "en-s-shoes-very-tight",
+            "en-s-each-kid-coat",
+            "en-s-tired-so-sleep",
+            "en-s-dad-white-shirt",
+            "en-s-mom-pair-shoes",
+            "en-s-candy-in-pocket",
+            "en-s-good-morning-mom",
+            "en-s-another-cookie-baby"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r20",
+      "subject": "en",
+      "order": 20,
+      "titleVi": "Từ Đầu Tới Chân",
+      "titleTarget": "Head to Toe",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r20-l1",
+          "game": "match",
+          "items": ["en-see", "en-back", "en-feel", "en-must", "en-around", "en-good-afternoon"],
+          "newWords": ["en-see", "en-back", "en-feel", "en-must", "en-around"]
+        },
+        {
+          "id": "en-r20-l2",
+          "game": "listen",
+          "items": ["en-hear", "en-every", "en-under", "en-hand", "en-face", "en-around", "en-must", "en-feel"],
+          "newWords": ["en-hear", "en-every", "en-under", "en-hand", "en-face"]
+        },
+        {
+          "id": "en-r20-l3",
+          "game": "memory",
+          "items": ["en-head", "en-care", "en-jacket", "en-button", "en-cap", "en-face", "en-hand", "en-under"],
+          "newWords": ["en-head", "en-care", "en-jacket", "en-button", "en-cap"]
+        },
+        {
+          "id": "en-r20-l4",
+          "game": "star",
+          "items": [
+            "en-skirt",
+            "en-jeans",
+            "en-pants",
+            "en-ribbon",
+            "en-t-shirt",
+            "en-cap",
+            "en-button",
+            "en-jacket",
+            "en-care",
+            "en-head"
+          ],
+          "newWords": ["en-skirt", "en-jeans", "en-pants", "en-ribbon", "en-t-shirt"]
+        },
+        {
+          "id": "en-r20-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-see-big-animal",
+            "en-s-cat-under-table",
+            "en-s-sit-around-table",
+            "en-s-every-kid-must-wash",
+            "en-s-i-hear-bell",
+            "en-s-ribbon-on-hat",
+            "en-s-jeans-and-t-shirt",
+            "en-s-i-feel-tired",
+            "en-s-cap-on-bed",
+            "en-s-come-back-after-lunch"
+          ]
+        },
+        {
+          "id": "en-r20-l6",
+          "game": "write",
+          "items": ["en-see", "en-feel", "en-hear", "en-under", "en-head", "en-jacket", "en-skirt", "en-pants"]
+        }
+      ]
+    },
+    {
+      "id": "en-r21",
+      "subject": "en",
+      "order": 21,
+      "titleVi": "Cơ Thể Khỏe Mạnh",
+      "titleTarget": "Healthy Body",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r21-l1",
+          "game": "listen",
+          "items": ["en-yes", "en-until", "en-anything", "en-nothing", "en-eye", "en-t-shirt", "en-ribbon", "en-pants"],
+          "newWords": ["en-yes", "en-until", "en-anything", "en-nothing", "en-eye"]
+        },
+        {
+          "id": "en-r21-l2",
+          "game": "memory",
+          "items": [
+            "en-body",
+            "en-strong",
+            "en-heart",
+            "en-touch",
+            "en-exercise",
+            "en-eye",
+            "en-nothing",
+            "en-anything"
+          ],
+          "newWords": ["en-body", "en-strong", "en-heart", "en-touch", "en-exercise"]
+        },
+        {
+          "id": "en-r21-l3",
+          "game": "star",
+          "items": [
+            "en-leg",
+            "en-brain",
+            "en-healthy",
+            "en-hurt",
+            "en-sight",
+            "en-exercise",
+            "en-touch",
+            "en-heart",
+            "en-strong",
+            "en-body"
+          ],
+          "newWords": ["en-leg", "en-brain", "en-healthy", "en-hurt", "en-sight"]
+        },
+        {
+          "id": "en-r21-l4",
+          "game": "rain",
+          "items": [
+            "en-mouth",
+            "en-shoulder",
+            "en-ear",
+            "en-sick",
+            "en-bone",
+            "en-sight",
+            "en-hurt",
+            "en-healthy",
+            "en-brain",
+            "en-leg"
+          ],
+          "newWords": ["en-mouth", "en-shoulder", "en-ear", "en-sick", "en-bone"]
+        },
+        {
+          "id": "en-r21-l5",
+          "game": "write",
+          "items": ["en-yes", "en-anything", "en-body", "en-heart", "en-leg", "en-healthy", "en-mouth", "en-ear"]
+        },
+        {
+          "id": "en-r21-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-have-two-eyes",
+            "en-s-dog-has-bone",
+            "en-s-exercise-good-body",
+            "en-s-boy-is-sick",
+            "en-s-do-not-touch-fire",
+            "en-s-rabbit-big-ears",
+            "en-s-tiger-very-strong",
+            "en-s-yes-i-am-healthy",
+            "en-s-sleep-until-morning",
+            "en-s-box-has-nothing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r22",
+      "subject": "en",
+      "order": 22,
+      "titleVi": "Bốn Mùa Thời Tiết",
+      "titleTarget": "Four Seasons",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r22-l1",
+          "game": "memory",
+          "items": [
+            "en-everything",
+            "en-near",
+            "en-someone",
+            "en-everyone",
+            "en-summer",
+            "en-bone",
+            "en-sick",
+            "en-ear"
+          ],
+          "newWords": ["en-everything", "en-near", "en-someone", "en-everyone", "en-summer"]
+        },
+        {
+          "id": "en-r22-l2",
+          "game": "star",
+          "items": [
+            "en-hot",
+            "en-wind",
+            "en-warm",
+            "en-weather",
+            "en-dry",
+            "en-summer",
+            "en-everyone",
+            "en-someone",
+            "en-near",
+            "en-everything"
+          ],
+          "newWords": ["en-hot", "en-wind", "en-warm", "en-weather", "en-dry"]
+        },
+        {
+          "id": "en-r22-l3",
+          "game": "rain",
+          "items": [
+            "en-cool",
+            "en-winter",
+            "en-spring",
+            "en-blow",
+            "en-breathe",
+            "en-dry",
+            "en-weather",
+            "en-warm",
+            "en-wind",
+            "en-hot"
+          ],
+          "newWords": ["en-cool", "en-winter", "en-spring", "en-blow", "en-breathe"]
+        },
+        {
+          "id": "en-r22-l4",
+          "game": "match",
+          "items": ["en-neck", "en-nose", "en-knee", "en-moon", "en-autumn", "en-breathe"],
+          "newWords": ["en-neck", "en-nose", "en-knee", "en-moon", "en-autumn"]
+        },
+        {
+          "id": "en-r22-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-hot-in-summer",
+            "en-s-wind-is-cool",
+            "en-s-moon-bright-night",
+            "en-s-everyone-likes-spring",
+            "en-s-i-blow-on-soup",
+            "en-s-weather-is-warm",
+            "en-s-everything-white-winter",
+            "en-s-garden-near-city",
+            "en-s-towel-is-dry",
+            "en-s-someone-at-door"
+          ]
+        },
+        {
+          "id": "en-r22-l6",
+          "game": "write",
+          "items": ["en-everything", "en-someone", "en-hot", "en-warm", "en-cool", "en-spring", "en-neck", "en-knee"]
+        }
+      ]
+    },
+    {
+      "id": "en-r23",
+      "subject": "en",
+      "order": 23,
+      "titleVi": "Lớp Học Ngày Mưa Nắng",
+      "titleTarget": "Rain or Shine Class",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r23-l1",
+          "game": "star",
+          "items": [
+            "en-know",
+            "en-think",
+            "en-write",
+            "en-point",
+            "en-ask",
+            "en-autumn",
+            "en-moon",
+            "en-knee",
+            "en-nose",
+            "en-neck"
+          ],
+          "newWords": ["en-know", "en-think", "en-write", "en-point", "en-ask"]
+        },
+        {
+          "id": "en-r23-l2",
+          "game": "rain",
+          "items": [
+            "en-course",
+            "en-study",
+            "en-read",
+            "en-result",
+            "en-example",
+            "en-ask",
+            "en-point",
+            "en-write",
+            "en-think",
+            "en-know"
+          ],
+          "newWords": ["en-course", "en-study", "en-read", "en-result", "en-example"]
+        },
+        {
+          "id": "en-r23-l3",
+          "game": "match",
+          "items": ["en-inside", "en-anyone", "en-yourself", "en-everybody", "en-foggy", "en-example"],
+          "newWords": ["en-inside", "en-anyone", "en-yourself", "en-everybody", "en-foggy"]
+        },
+        {
+          "id": "en-r23-l4",
+          "game": "listen",
+          "items": [
+            "en-rainy",
+            "en-snowy",
+            "en-sunny",
+            "en-cloudy",
+            "en-sunshine",
+            "en-foggy",
+            "en-everybody",
+            "en-yourself"
+          ],
+          "newWords": ["en-rainy", "en-snowy", "en-sunny", "en-cloudy", "en-sunshine"]
+        },
+        {
+          "id": "en-r23-l5",
+          "game": "write",
+          "items": ["en-know", "en-write", "en-course", "en-read", "en-inside", "en-yourself", "en-rainy", "en-sunny"]
+        },
+        {
+          "id": "en-r23-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-can-write-letter",
+            "en-s-read-book-morning",
+            "en-s-sunny-and-warm",
+            "en-s-ask-mom-cake",
+            "en-s-know-name-dog",
+            "en-s-cat-inside-box",
+            "en-s-everybody-sunshine",
+            "en-s-study-after-lunch",
+            "en-s-morning-is-foggy",
+            "en-s-think-will-be-rainy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r24",
+      "subject": "en",
+      "order": 24,
+      "titleVi": "Giờ Học Vui",
+      "titleTarget": "Fun Class Time",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r24-l1",
+          "game": "rain",
+          "items": [
+            "en-student",
+            "en-idea",
+            "en-reason",
+            "en-form",
+            "en-learn",
+            "en-sunshine",
+            "en-cloudy",
+            "en-sunny",
+            "en-snowy",
+            "en-rainy"
+          ],
+          "newWords": ["en-student", "en-idea", "en-reason", "en-form", "en-learn"]
+        },
+        {
+          "id": "en-r24-l2",
+          "game": "match",
+          "items": ["en-line", "en-hard", "en-test", "en-remember", "en-answer", "en-learn"],
+          "newWords": ["en-line", "en-hard", "en-test", "en-remember", "en-answer"]
+        },
+        {
+          "id": "en-r24-l3",
+          "game": "listen",
+          "items": [
+            "en-subject",
+            "en-class",
+            "en-period",
+            "en-history",
+            "en-type",
+            "en-answer",
+            "en-remember",
+            "en-test"
+          ],
+          "newWords": ["en-subject", "en-class", "en-period", "en-history", "en-type"]
+        },
+        {
+          "id": "en-r24-l4",
+          "game": "memory",
+          "items": ["en-easy", "en-mine", "en-anybody", "en-beside", "en-an", "en-type", "en-history", "en-period"],
+          "newWords": ["en-easy", "en-mine", "en-anybody", "en-beside", "en-an"]
+        },
+        {
+          "id": "en-r24-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-student-ready-test",
+            "en-s-learn-history-class",
+            "en-s-this-test-easy",
+            "en-s-test-hard-know-answer",
+            "en-s-i-have-an-idea",
+            "en-s-apple-every-day",
+            "en-s-cat-beside-dog",
+            "en-s-pencil-is-mine",
+            "en-s-stand-in-line",
+            "en-s-remember-name-student"
+          ]
+        },
+        {
+          "id": "en-r24-l6",
+          "game": "write",
+          "items": ["en-student", "en-reason", "en-line", "en-test", "en-subject", "en-period", "en-easy", "en-anybody"]
+        }
+      ]
+    },
+    {
+      "id": "en-r25",
+      "subject": "en",
+      "order": 25,
+      "titleVi": "Cô Giáo Của Em",
+      "titleTarget": "Our Teacher",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r25-l1",
+          "game": "match",
+          "items": ["en-add", "en-rule", "en-difficult", "en-difference", "en-true", "en-an"],
+          "newWords": ["en-add", "en-rule", "en-difficult", "en-difference", "en-true"]
+        },
+        {
+          "id": "en-r25-l2",
+          "game": "listen",
+          "items": [
+            "en-teacher",
+            "en-teach",
+            "en-focus",
+            "en-listen",
+            "en-due",
+            "en-true",
+            "en-difference",
+            "en-difficult"
+          ],
+          "newWords": ["en-teacher", "en-teach", "en-focus", "en-listen", "en-due"]
+        },
+        {
+          "id": "en-r25-l3",
+          "game": "memory",
+          "items": ["en-wrong", "en-forget", "en-section", "en-paint", "en-review", "en-due", "en-listen", "en-focus"],
+          "newWords": ["en-wrong", "en-forget", "en-section", "en-paint", "en-review"]
+        },
+        {
+          "id": "en-r25-l4",
+          "game": "star",
+          "items": [
+            "en-college",
+            "en-me",
+            "en-my",
+            "en-us",
+            "en-her",
+            "en-review",
+            "en-paint",
+            "en-section",
+            "en-forget",
+            "en-wrong"
+          ],
+          "newWords": ["en-college", "en-me", "en-my", "en-us", "en-her"]
+        },
+        {
+          "id": "en-r25-l5",
+          "game": "write",
+          "items": ["en-add", "en-difficult", "en-teacher", "en-focus", "en-wrong", "en-section", "en-college", "en-my"]
+        },
+        {
+          "id": "en-r25-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-teacher-teaches-us",
+            "en-s-listen-to-teacher",
+            "en-s-my-answer-wrong",
+            "en-s-forget-her-name",
+            "en-s-add-two-and-three",
+            "en-s-mom-paints-wall",
+            "en-s-test-very-difficult",
+            "en-s-my-dog-likes-me",
+            "en-s-teacher-rule-us",
+            "en-s-her-dress-pink"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r26",
+      "subject": "en",
+      "order": 26,
+      "titleVi": "Phòng Thí Nghiệm Nhỏ",
+      "titleTarget": "Little Lab",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r26-l1",
+          "game": "listen",
+          "items": ["en-guess", "en-science", "en-imagine", "en-memory", "en-survey", "en-her", "en-us", "en-my"],
+          "newWords": ["en-guess", "en-science", "en-imagine", "en-memory", "en-survey"]
+        },
+        {
+          "id": "en-r26-l2",
+          "game": "memory",
+          "items": [
+            "en-correct",
+            "en-copy",
+            "en-sentence",
+            "en-solve",
+            "en-lesson",
+            "en-survey",
+            "en-memory",
+            "en-imagine"
+          ],
+          "newWords": ["en-correct", "en-copy", "en-sentence", "en-solve", "en-lesson"]
+        },
+        {
+          "id": "en-r26-l3",
+          "game": "star",
+          "items": [
+            "en-repeat",
+            "en-suggestion",
+            "en-topic",
+            "en-code",
+            "en-sum",
+            "en-lesson",
+            "en-solve",
+            "en-sentence",
+            "en-copy",
+            "en-correct"
+          ],
+          "newWords": ["en-repeat", "en-suggestion", "en-topic", "en-code", "en-sum"]
+        },
+        {
+          "id": "en-r26-l4",
+          "game": "rain",
+          "items": [
+            "en-grade",
+            "en-him",
+            "en-his",
+            "en-its",
+            "en-our",
+            "en-sum",
+            "en-code",
+            "en-topic",
+            "en-suggestion",
+            "en-repeat"
+          ],
+          "newWords": ["en-grade", "en-him", "en-his", "en-its", "en-our"]
+        },
+        {
+          "id": "en-r26-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-like-science-class",
+            "en-s-repeat-sentence-me",
+            "en-s-his-answer-correct",
+            "en-s-dog-likes-its-bone",
+            "en-s-our-lesson-animals",
+            "en-s-i-can-solve-sum",
+            "en-s-imagine-big-red-dog",
+            "en-s-i-guess-answer",
+            "en-s-copy-sentence-notebook",
+            "en-s-see-him-every-day"
+          ]
+        },
+        {
+          "id": "en-r26-l6",
+          "game": "write",
+          "items": [
+            "en-guess",
+            "en-imagine",
+            "en-correct",
+            "en-sentence",
+            "en-repeat",
+            "en-topic",
+            "en-grade",
+            "en-his"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r27",
+      "subject": "en",
+      "order": 27,
+      "titleVi": "Bài Tập Về Nhà",
+      "titleTarget": "Homework Time",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r27-l1",
+          "game": "memory",
+          "items": ["en-play", "en-circle", "en-spell", "en-false", "en-poem", "en-our", "en-its", "en-his"],
+          "newWords": ["en-play", "en-circle", "en-spell", "en-false", "en-poem"]
+        },
+        {
+          "id": "en-r27-l2",
+          "game": "star",
+          "items": [
+            "en-brush",
+            "en-paragraph",
+            "en-grammar",
+            "en-hers",
+            "en-ours",
+            "en-poem",
+            "en-false",
+            "en-spell",
+            "en-circle",
+            "en-play"
+          ],
+          "newWords": ["en-brush", "en-paragraph", "en-grammar", "en-hers", "en-ours"]
+        },
+        {
+          "id": "en-r27-l3",
+          "game": "rain",
+          "items": [
+            "en-them",
+            "en-your",
+            "en-math",
+            "en-blank",
+            "en-homework",
+            "en-ours",
+            "en-hers",
+            "en-grammar",
+            "en-paragraph",
+            "en-brush"
+          ],
+          "newWords": ["en-them", "en-your", "en-math", "en-blank", "en-homework"]
+        },
+        {
+          "id": "en-r27-l4",
+          "game": "match",
+          "items": ["en-classmate", "en-classroom", "en-following", "en-underline", "en-elementary", "en-homework"],
+          "newWords": ["en-classmate", "en-classroom", "en-following", "en-underline", "en-elementary"]
+        },
+        {
+          "id": "en-r27-l5",
+          "game": "write",
+          "items": [
+            "en-play",
+            "en-spell",
+            "en-brush",
+            "en-grammar",
+            "en-them",
+            "en-math",
+            "en-classmate",
+            "en-following"
+          ]
+        },
+        {
+          "id": "en-r27-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-homework-after-dinner",
+            "en-s-play-with-classmates",
+            "en-s-spell-your-name",
+            "en-s-math-easy-for-him",
+            "en-s-circle-correct-answer",
+            "en-s-book-is-hers",
+            "en-s-underline-sentence-red",
+            "en-s-classroom-is-clean",
+            "en-s-grandma-loves-them",
+            "en-s-answer-is-false"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r28",
+      "subject": "en",
+      "order": 28,
+      "titleVi": "Ngày Hội Vui Chơi",
+      "titleTarget": "Fun Fair Day",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r28-l1",
+          "game": "star",
+          "items": [
+            "en-run",
+            "en-program",
+            "en-party",
+            "en-win",
+            "en-drive",
+            "en-elementary",
+            "en-underline",
+            "en-following",
+            "en-classroom",
+            "en-classmate"
+          ],
+          "newWords": ["en-run", "en-program", "en-party", "en-win", "en-drive"]
+        },
+        {
+          "id": "en-r28-l2",
+          "game": "rain",
+          "items": [
+            "en-music",
+            "en-game",
+            "en-event",
+            "en-draw",
+            "en-practice",
+            "en-drive",
+            "en-win",
+            "en-party",
+            "en-program",
+            "en-run"
+          ],
+          "newWords": ["en-music", "en-game", "en-event", "en-draw", "en-practice"]
+        },
+        {
+          "id": "en-r28-l3",
+          "game": "match",
+          "items": ["en-enjoy", "en-picture", "en-stage", "en-art", "en-catch", "en-practice"],
+          "newWords": ["en-enjoy", "en-picture", "en-stage", "en-art", "en-catch"]
+        },
+        {
+          "id": "en-r28-l4",
+          "game": "listen",
+          "items": ["en-player", "en-their", "en-these", "en-those", "en-whose", "en-catch", "en-art", "en-stage"],
+          "newWords": ["en-player", "en-their", "en-these", "en-those", "en-whose"]
+        },
+        {
+          "id": "en-r28-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-enjoy-the-party",
+            "en-s-can-draw-picture",
+            "en-s-these-are-my-toys",
+            "en-s-their-dog-big",
+            "en-s-play-game-after-lunch",
+            "en-s-player-wins-game",
+            "en-s-music-and-art",
+            "en-s-those-her-pictures",
+            "en-s-dad-drives-party",
+            "en-s-practice-every-evening"
+          ]
+        },
+        {
+          "id": "en-r28-l6",
+          "game": "write",
+          "items": ["en-run", "en-party", "en-music", "en-event", "en-enjoy", "en-stage", "en-player", "en-these"]
+        }
+      ]
+    },
+    {
+      "id": "en-r29",
+      "subject": "en",
+      "order": 29,
+      "titleVi": "Câu Lạc Bộ Âm Nhạc",
+      "titleTarget": "Music Club",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r29-l1",
+          "game": "rain",
+          "items": [
+            "en-holiday",
+            "en-club",
+            "en-trip",
+            "en-match",
+            "en-throw",
+            "en-whose",
+            "en-those",
+            "en-these",
+            "en-their",
+            "en-player"
+          ],
+          "newWords": ["en-holiday", "en-club", "en-trip", "en-match", "en-throw"]
+        },
+        {
+          "id": "en-r29-l2",
+          "game": "match",
+          "items": ["en-sing", "en-song", "en-dance", "en-collect", "en-collection", "en-throw"],
+          "newWords": ["en-sing", "en-song", "en-dance", "en-collect", "en-collection"]
+        },
+        {
+          "id": "en-r29-l3",
+          "game": "listen",
+          "items": [
+            "en-reader",
+            "en-driver",
+            "en-ball",
+            "en-football",
+            "en-hide",
+            "en-collection",
+            "en-collect",
+            "en-dance"
+          ],
+          "newWords": ["en-reader", "en-driver", "en-ball", "en-football", "en-hide"]
+        },
+        {
+          "id": "en-r29-l4",
+          "game": "memory",
+          "items": [
+            "en-jump",
+            "en-concert",
+            "en-yours",
+            "en-have-to",
+            "en-each-other",
+            "en-hide",
+            "en-football",
+            "en-ball"
+          ],
+          "newWords": ["en-jump", "en-concert", "en-yours", "en-have-to", "en-each-other"]
+        },
+        {
+          "id": "en-r29-l5",
+          "game": "write",
+          "items": ["en-holiday", "en-trip", "en-sing", "en-dance", "en-reader", "en-ball", "en-jump", "en-yours"]
+        },
+        {
+          "id": "en-r29-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-we-sing-song",
+            "en-s-kids-dance-party",
+            "en-s-have-to-go-bed",
+            "en-s-dog-catch-ball",
+            "en-s-football-after-lunch",
+            "en-s-cat-hides-bed",
+            "en-s-ball-is-yours",
+            "en-s-sisters-each-other",
+            "en-s-i-collect-stones",
+            "en-s-driver-holiday-summer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r30",
+      "subject": "en",
+      "order": 30,
+      "titleVi": "Thế Giới Sở Thích",
+      "titleTarget": "Hobby World",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r30-l1",
+          "game": "match",
+          "items": ["en-activity", "en-camp", "en-swim", "en-climb", "en-kick", "en-each-other"],
+          "newWords": ["en-activity", "en-camp", "en-swim", "en-climb", "en-kick"]
+        },
+        {
+          "id": "en-r30-l2",
+          "game": "listen",
+          "items": ["en-tennis", "en-bike", "en-drama", "en-festival", "en-opera", "en-kick", "en-climb", "en-swim"],
+          "newWords": ["en-tennis", "en-bike", "en-drama", "en-festival", "en-opera"]
+        },
+        {
+          "id": "en-r30-l3",
+          "game": "memory",
+          "items": ["en-piano", "en-cd", "en-dvd", "en-doll", "en-hobby", "en-opera", "en-festival", "en-drama"],
+          "newWords": ["en-piano", "en-cd", "en-dvd", "en-doll", "en-hobby"]
+        },
+        {
+          "id": "en-r30-l4",
+          "game": "star",
+          "items": [
+            "en-cinema",
+            "en-cartoon",
+            "en-baseball",
+            "en-painting",
+            "en-basketball",
+            "en-hobby",
+            "en-doll",
+            "en-dvd",
+            "en-cd",
+            "en-piano"
+          ],
+          "newWords": ["en-cinema", "en-cartoon", "en-baseball", "en-painting", "en-basketball"]
+        },
+        {
+          "id": "en-r30-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-swim-and-climb",
+            "en-s-sister-has-doll",
+            "en-s-watch-cartoon-dinner",
+            "en-s-kick-ball-to-me",
+            "en-s-my-hobby-painting",
+            "en-s-he-plays-piano",
+            "en-s-go-to-cinema",
+            "en-s-my-bike-blue",
+            "en-s-festival-in-spring",
+            "en-s-tennis-and-baseball"
+          ]
+        },
+        {
+          "id": "en-r30-l6",
+          "game": "write",
+          "items": ["en-activity", "en-swim", "en-tennis", "en-drama", "en-piano", "en-dvd", "en-cinema", "en-baseball"]
+        }
+      ]
+    },
+    {
+      "id": "en-r31",
+      "subject": "en",
+      "order": 31,
+      "titleVi": "Sân Chơi Thể Thao",
+      "titleTarget": "Sports Field",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r31-l1",
+          "game": "listen",
+          "items": [
+            "en-school",
+            "en-walk",
+            "en-team",
+            "en-role",
+            "en-action",
+            "en-basketball",
+            "en-painting",
+            "en-baseball"
+          ],
+          "newWords": ["en-school", "en-walk", "en-team", "en-role", "en-action"]
+        },
+        {
+          "id": "en-r31-l2",
+          "game": "memory",
+          "items": ["en-site", "en-sport", "en-star", "en-goal", "en-ticket", "en-action", "en-role", "en-team"],
+          "newWords": ["en-site", "en-sport", "en-star", "en-goal", "en-ticket"]
+        },
+        {
+          "id": "en-r31-l3",
+          "game": "star",
+          "items": [
+            "en-pop",
+            "en-contest",
+            "en-bat",
+            "en-drum",
+            "en-kite",
+            "en-ticket",
+            "en-goal",
+            "en-star",
+            "en-sport",
+            "en-site"
+          ],
+          "newWords": ["en-pop", "en-contest", "en-bat", "en-drum", "en-kite"]
+        },
+        {
+          "id": "en-r31-l4",
+          "game": "rain",
+          "items": [
+            "en-surf",
+            "en-picnic",
+            "en-fishing",
+            "en-volleyball",
+            "en-swimming-pool",
+            "en-kite",
+            "en-drum",
+            "en-bat",
+            "en-contest",
+            "en-pop"
+          ],
+          "newWords": ["en-surf", "en-picnic", "en-fishing", "en-volleyball", "en-swimming-pool"]
+        },
+        {
+          "id": "en-r31-l5",
+          "game": "write",
+          "items": ["en-school", "en-team", "en-site", "en-star", "en-pop", "en-bat", "en-surf", "en-fishing"]
+        },
+        {
+          "id": "en-r31-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-walk-to-school",
+            "en-s-team-wins-contest",
+            "en-s-ticket-concert",
+            "en-s-kite-in-sky",
+            "en-s-dad-and-i-fishing",
+            "en-s-picnic-in-garden",
+            "en-s-star-is-bright",
+            "en-s-he-plays-drum",
+            "en-s-swim-in-pool",
+            "en-s-sport-good-body"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r32",
+      "subject": "en",
+      "order": 32,
+      "titleVi": "Phố Phường Nhộn Nhịp",
+      "titleTarget": "Busy Town",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r32-l1",
+          "game": "memory",
+          "items": [
+            "en-house",
+            "en-car",
+            "en-office",
+            "en-shop",
+            "en-field",
+            "en-swimming-pool",
+            "en-volleyball",
+            "en-fishing"
+          ],
+          "newWords": ["en-house", "en-car", "en-office", "en-shop", "en-field"]
+        },
+        {
+          "id": "en-r32-l2",
+          "game": "star",
+          "items": [
+            "en-ground",
+            "en-street",
+            "en-bank",
+            "en-park",
+            "en-station",
+            "en-field",
+            "en-shop",
+            "en-office",
+            "en-car",
+            "en-house"
+          ],
+          "newWords": ["en-ground", "en-street", "en-bank", "en-park", "en-station"]
+        },
+        {
+          "id": "en-r32-l3",
+          "game": "rain",
+          "items": [
+            "en-hospital",
+            "en-restaurant",
+            "en-post",
+            "en-block",
+            "en-flat",
+            "en-station",
+            "en-park",
+            "en-bank",
+            "en-street",
+            "en-ground"
+          ],
+          "newWords": ["en-hospital", "en-restaurant", "en-post", "en-block", "en-flat"]
+        },
+        {
+          "id": "en-r32-l4",
+          "game": "match",
+          "items": ["en-farm", "en-library", "en-river", "en-pool", "en-theater", "en-flat"],
+          "newWords": ["en-farm", "en-library", "en-river", "en-pool", "en-theater"]
+        },
+        {
+          "id": "en-r32-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-car-on-street",
+            "en-s-mom-at-office",
+            "en-s-go-to-library",
+            "en-s-farm-many-cows",
+            "en-s-hospital-near-station",
+            "en-s-pizza-at-restaurant",
+            "en-s-kids-play-park",
+            "en-s-house-by-river",
+            "en-s-shop-is-open",
+            "en-s-dad-goes-bank"
+          ]
+        },
+        {
+          "id": "en-r32-l6",
+          "game": "write",
+          "items": ["en-house", "en-office", "en-ground", "en-bank", "en-hospital", "en-post", "en-farm", "en-river"]
+        }
+      ]
+    },
+    {
+      "id": "en-r33",
+      "subject": "en",
+      "order": 33,
+      "titleVi": "Dạo Quanh Thị Trấn",
+      "titleTarget": "Town Walk",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r33-l1",
+          "game": "star",
+          "items": [
+            "en-want",
+            "en-kind",
+            "en-money",
+            "en-order",
+            "en-pay",
+            "en-theater",
+            "en-pool",
+            "en-river",
+            "en-library",
+            "en-farm"
+          ],
+          "newWords": ["en-want", "en-kind", "en-money", "en-order", "en-pay"]
+        },
+        {
+          "id": "en-r33-l2",
+          "game": "rain",
+          "items": [
+            "en-hall",
+            "en-hole",
+            "en-factory",
+            "en-bridge",
+            "en-hill",
+            "en-pay",
+            "en-order",
+            "en-money",
+            "en-kind",
+            "en-want"
+          ],
+          "newWords": ["en-hall", "en-hole", "en-factory", "en-bridge", "en-hill"]
+        },
+        {
+          "id": "en-r33-l3",
+          "game": "match",
+          "items": ["en-truck", "en-tower", "en-flag", "en-cafe", "en-closed", "en-hill"],
+          "newWords": ["en-truck", "en-tower", "en-flag", "en-cafe", "en-closed"]
+        },
+        {
+          "id": "en-r33-l4",
+          "game": "listen",
+          "items": [
+            "en-poster",
+            "en-subway",
+            "en-building",
+            "en-bookstore",
+            "en-supermarket",
+            "en-closed",
+            "en-cafe",
+            "en-flag"
+          ],
+          "newWords": ["en-poster", "en-subway", "en-building", "en-bookstore", "en-supermarket"]
+        },
+        {
+          "id": "en-r33-l5",
+          "game": "write",
+          "items": ["en-want", "en-money", "en-hall", "en-factory", "en-truck", "en-flag", "en-poster", "en-building"]
+        },
+        {
+          "id": "en-r33-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-want-some-ice-cream",
+            "en-s-bridge-over-river",
+            "en-s-mom-supermarket",
+            "en-s-truck-very-big",
+            "en-s-cafe-is-closed",
+            "en-s-dog-digs-hole",
+            "en-s-flag-on-tower",
+            "en-s-school-by-subway",
+            "en-s-i-have-no-money",
+            "en-s-bookstore-near-park"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r34",
+      "subject": "en",
+      "order": 34,
+      "titleVi": "Phiên Chợ Mua Sắm",
+      "titleTarget": "Shopping Day",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r34-l1",
+          "game": "rain",
+          "items": [
+            "en-place",
+            "en-buy",
+            "en-spend",
+            "en-present",
+            "en-price",
+            "en-supermarket",
+            "en-bookstore",
+            "en-building",
+            "en-subway",
+            "en-poster"
+          ],
+          "newWords": ["en-place", "en-buy", "en-spend", "en-present", "en-price"]
+        },
+        {
+          "id": "en-r34-l2",
+          "game": "match",
+          "items": ["en-sale", "en-sell", "en-save", "en-article", "en-card", "en-price"],
+          "newWords": ["en-sale", "en-sell", "en-save", "en-article", "en-card"]
+        },
+        {
+          "id": "en-r34-l3",
+          "game": "listen",
+          "items": ["en-dollar", "en-expensive", "en-spot", "en-bag", "en-borrow", "en-card", "en-article", "en-save"],
+          "newWords": ["en-dollar", "en-expensive", "en-spot", "en-bag", "en-borrow"]
+        },
+        {
+          "id": "en-r34-l4",
+          "game": "memory",
+          "items": [
+            "en-zoo",
+            "en-ruler",
+            "en-jewelry",
+            "en-shopping",
+            "en-credit-card",
+            "en-borrow",
+            "en-bag",
+            "en-spot"
+          ],
+          "newWords": ["en-zoo", "en-ruler", "en-jewelry", "en-shopping", "en-credit-card"]
+        },
+        {
+          "id": "en-r34-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-buy-bag-for-mom",
+            "en-s-price-five-dollars",
+            "en-s-dress-very-expensive",
+            "en-s-borrow-ruler-her",
+            "en-s-we-go-to-zoo",
+            "en-s-mom-likes-shopping",
+            "en-s-shop-sells-toys",
+            "en-s-i-save-my-money",
+            "en-s-card-for-grandma",
+            "en-s-cat-white-spot"
+          ]
+        },
+        {
+          "id": "en-r34-l6",
+          "game": "write",
+          "items": ["en-place", "en-spend", "en-sale", "en-save", "en-dollar", "en-spot", "en-zoo", "en-jewelry"]
+        }
+      ]
+    },
+    {
+      "id": "en-r35",
+      "subject": "en",
+      "order": 35,
+      "titleVi": "Chuyến Đi Xa",
+      "titleTarget": "Off We Go",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r35-l1",
+          "game": "match",
+          "items": ["en-way", "en-leave", "en-turn", "en-train", "en-visit", "en-credit-card"],
+          "newWords": ["en-way", "en-leave", "en-turn", "en-train", "en-visit"]
+        },
+        {
+          "id": "en-r35-l2",
+          "game": "listen",
+          "items": ["en-stay", "en-stop", "en-wait", "en-travel", "en-arrive", "en-visit", "en-train", "en-turn"],
+          "newWords": ["en-stay", "en-stop", "en-wait", "en-travel", "en-arrive"]
+        },
+        {
+          "id": "en-r35-l3",
+          "game": "memory",
+          "items": ["en-fast", "en-bus", "en-fly", "en-ride", "en-ship", "en-arrive", "en-travel", "en-wait"],
+          "newWords": ["en-fast", "en-bus", "en-fly", "en-ride", "en-ship"]
+        },
+        {
+          "id": "en-r35-l4",
+          "game": "star",
+          "items": [
+            "en-slow",
+            "en-taxi",
+            "en-plane",
+            "en-coach",
+            "en-jet",
+            "en-ship",
+            "en-ride",
+            "en-fly",
+            "en-bus",
+            "en-fast"
+          ],
+          "newWords": ["en-slow", "en-taxi", "en-plane", "en-coach", "en-jet"]
+        },
+        {
+          "id": "en-r35-l5",
+          "game": "write",
+          "items": ["en-way", "en-turn", "en-stay", "en-wait", "en-fast", "en-fly", "en-slow", "en-plane"]
+        },
+        {
+          "id": "en-r35-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-travel-by-train",
+            "en-s-bus-stops-station",
+            "en-s-wait-for-me-door",
+            "en-s-snail-is-slow",
+            "en-s-plane-fly-fast",
+            "en-s-visit-grandma-summer",
+            "en-s-turn-at-bank",
+            "en-s-ride-bike-school",
+            "en-s-ship-arrives-evening",
+            "en-s-stay-home-rainy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r36",
+      "subject": "en",
+      "order": 36,
+      "titleVi": "Ngày Đặc Biệt",
+      "titleTarget": "Special Day",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r36-l1",
+          "game": "listen",
+          "items": ["en-call", "en-plan", "en-special", "en-health", "en-check", "en-jet", "en-coach", "en-plane"],
+          "newWords": ["en-call", "en-plan", "en-special", "en-health", "en-check"]
+        },
+        {
+          "id": "en-r36-l2",
+          "game": "memory",
+          "items": ["en-surprise", "en-hotel", "en-cold", "en-beach", "en-row", "en-check", "en-health", "en-special"],
+          "newWords": ["en-surprise", "en-hotel", "en-cold", "en-beach", "en-row"]
+        },
+        {
+          "id": "en-r36-l3",
+          "game": "star",
+          "items": [
+            "en-celebrate",
+            "en-medicine",
+            "en-wheel",
+            "en-tooth",
+            "en-sir",
+            "en-row",
+            "en-beach",
+            "en-cold",
+            "en-hotel",
+            "en-surprise"
+          ],
+          "newWords": ["en-celebrate", "en-medicine", "en-wheel", "en-tooth", "en-sir"]
+        },
+        {
+          "id": "en-r36-l4",
+          "game": "rain",
+          "items": [
+            "en-hurry",
+            "en-fever",
+            "en-airport",
+            "en-haircut",
+            "en-headache",
+            "en-sir",
+            "en-tooth",
+            "en-wheel",
+            "en-medicine",
+            "en-celebrate"
+          ],
+          "newWords": ["en-hurry", "en-fever", "en-airport", "en-haircut", "en-headache"]
+        },
+        {
+          "id": "en-r36-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-celebrate-my-birthday",
+            "en-s-baby-has-fever",
+            "en-s-i-have-headache",
+            "en-s-medicine-not-candy",
+            "en-s-cold-in-winter",
+            "en-s-hotel-by-beach",
+            "en-s-surprise-for-you",
+            "en-s-dad-goes-airport",
+            "en-s-baby-one-tooth",
+            "en-s-mom-calls-grandma"
+          ]
+        },
+        {
+          "id": "en-r36-l6",
+          "game": "write",
+          "items": [
+            "en-call",
+            "en-special",
+            "en-surprise",
+            "en-cold",
+            "en-celebrate",
+            "en-wheel",
+            "en-hurry",
+            "en-airport"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r37",
+      "subject": "en",
+      "order": 37,
+      "titleVi": "Nghề Em Mơ Ước",
+      "titleTarget": "Dream Jobs",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r37-l1",
+          "game": "memory",
+          "items": [
+            "en-work",
+            "en-business",
+            "en-job",
+            "en-technology",
+            "en-leader",
+            "en-headache",
+            "en-haircut",
+            "en-airport"
+          ],
+          "newWords": ["en-work", "en-business", "en-job", "en-technology", "en-leader"]
+        },
+        {
+          "id": "en-r37-l2",
+          "game": "star",
+          "items": [
+            "en-worker",
+            "en-skill",
+            "en-machine",
+            "en-doctor",
+            "en-successful",
+            "en-leader",
+            "en-technology",
+            "en-job",
+            "en-business",
+            "en-work"
+          ],
+          "newWords": ["en-worker", "en-skill", "en-machine", "en-doctor", "en-successful"]
+        },
+        {
+          "id": "en-r37-l3",
+          "game": "rain",
+          "items": [
+            "en-officer",
+            "en-judge",
+            "en-writer",
+            "en-cook",
+            "en-owner",
+            "en-successful",
+            "en-doctor",
+            "en-machine",
+            "en-skill",
+            "en-worker"
+          ],
+          "newWords": ["en-officer", "en-judge", "en-writer", "en-cook", "en-owner"]
+        },
+        {
+          "id": "en-r37-l4",
+          "game": "match",
+          "items": ["en-engineer", "en-nurse", "en-ghost", "en-merry", "en-vacation", "en-owner"],
+          "newWords": ["en-engineer", "en-nurse", "en-ghost", "en-merry", "en-vacation"]
+        },
+        {
+          "id": "en-r37-l5",
+          "game": "write",
+          "items": [
+            "en-work",
+            "en-job",
+            "en-worker",
+            "en-machine",
+            "en-officer",
+            "en-writer",
+            "en-engineer",
+            "en-ghost"
+          ]
+        },
+        {
+          "id": "en-r37-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-mother-is-doctor",
+            "en-s-nurse-works-hospital",
+            "en-s-dad-cook-restaurant",
+            "en-s-machine-is-broken",
+            "en-s-writer-writes-poem",
+            "en-s-beach-on-vacation",
+            "en-s-ghost-in-cartoon",
+            "en-s-uncle-is-engineer",
+            "en-s-owner-of-shop-busy",
+            "en-s-leader-of-our-team"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r38",
+      "subject": "en",
+      "order": 38,
+      "titleVi": "Những Người Quanh Em",
+      "titleTarget": "People Around Us",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r38-l1",
+          "game": "star",
+          "items": [
+            "en-people",
+            "en-problem",
+            "en-help",
+            "en-meet",
+            "en-group",
+            "en-vacation",
+            "en-merry",
+            "en-ghost",
+            "en-nurse",
+            "en-engineer"
+          ],
+          "newWords": ["en-people", "en-problem", "en-help", "en-meet", "en-group"]
+        },
+        {
+          "id": "en-r38-l2",
+          "game": "rain",
+          "items": [
+            "en-believe",
+            "en-thank",
+            "en-hope",
+            "en-together",
+            "en-actor",
+            "en-group",
+            "en-meet",
+            "en-help",
+            "en-problem",
+            "en-people"
+          ],
+          "newWords": ["en-believe", "en-thank", "en-hope", "en-together", "en-actor"]
+        },
+        {
+          "id": "en-r38-l3",
+          "game": "match",
+          "items": ["en-scientist", "en-farmer", "en-reporter", "en-singer", "en-musician", "en-actor"],
+          "newWords": ["en-scientist", "en-farmer", "en-reporter", "en-singer", "en-musician"]
+        },
+        {
+          "id": "en-r38-l4",
+          "game": "listen",
+          "items": [
+            "en-cop",
+            "en-smith",
+            "en-sailor",
+            "en-waiter",
+            "en-waitress",
+            "en-musician",
+            "en-singer",
+            "en-reporter"
+          ],
+          "newWords": ["en-cop", "en-smith", "en-sailor", "en-waiter", "en-waitress"]
+        },
+        {
+          "id": "en-r38-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-we-help-each-other",
+            "en-s-meet-friend-park",
+            "en-s-thank-you-present",
+            "en-s-farmer-many-cows",
+            "en-s-singer-sings-stage",
+            "en-s-play-together-school",
+            "en-s-sailor-on-ship",
+            "en-s-waiter-brings-soup",
+            "en-s-i-believe-you",
+            "en-s-scientist-big-problem"
+          ]
+        },
+        {
+          "id": "en-r38-l6",
+          "game": "write",
+          "items": [
+            "en-people",
+            "en-help",
+            "en-believe",
+            "en-hope",
+            "en-scientist",
+            "en-reporter",
+            "en-cop",
+            "en-sailor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r39",
+      "subject": "en",
+      "order": 39,
+      "titleVi": "Bạn Bè Thân Thiết",
+      "titleTarget": "Good Friends",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r39-l1",
+          "game": "rain",
+          "items": [
+            "en-matter",
+            "en-mind",
+            "en-share",
+            "en-social",
+            "en-agree",
+            "en-waitress",
+            "en-waiter",
+            "en-sailor",
+            "en-smith",
+            "en-cop"
+          ],
+          "newWords": ["en-matter", "en-mind", "en-share", "en-social", "en-agree"]
+        },
+        {
+          "id": "en-r39-l2",
+          "game": "match",
+          "items": ["en-join", "en-please", "en-wish", "en-laugh", "en-worry", "en-agree"],
+          "newWords": ["en-join", "en-please", "en-wish", "en-laugh", "en-worry"]
+        },
+        {
+          "id": "en-r39-l3",
+          "game": "listen",
+          "items": [
+            "en-alone",
+            "en-sorry",
+            "en-introduce",
+            "en-interview",
+            "en-welcome",
+            "en-worry",
+            "en-laugh",
+            "en-wish"
+          ],
+          "newWords": ["en-alone", "en-sorry", "en-introduce", "en-interview", "en-welcome"]
+        },
+        {
+          "id": "en-r39-l4",
+          "game": "memory",
+          "items": [
+            "en-smile",
+            "en-peace",
+            "en-cry",
+            "en-pleasure",
+            "en-dear",
+            "en-welcome",
+            "en-interview",
+            "en-introduce"
+          ],
+          "newWords": ["en-smile", "en-peace", "en-cry", "en-pleasure", "en-dear"]
+        },
+        {
+          "id": "en-r39-l5",
+          "game": "write",
+          "items": ["en-matter", "en-share", "en-join", "en-wish", "en-alone", "en-introduce", "en-smile", "en-cry"]
+        },
+        {
+          "id": "en-r39-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-share-cake-with-you",
+            "en-s-please-sit-chair",
+            "en-s-baby-laughs-smiles",
+            "en-s-i-am-sorry-mom",
+            "en-s-welcome-our-home",
+            "en-s-do-not-worry-test",
+            "en-s-agree-with-teacher",
+            "en-s-introduce-friend-mom",
+            "en-s-cat-sleeps-alone",
+            "en-s-join-art-club"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r40",
+      "subject": "en",
+      "order": 40,
+      "titleVi": "Lời Chào Thân Thiện",
+      "titleTarget": "Friendly Hello",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r40-l1",
+          "game": "match",
+          "items": ["en-new", "en-long", "en-same", "en-great", "en-dear", "en-pleasure"],
+          "newWords": ["en-new", "en-long", "en-same", "en-great"]
+        },
+        {
+          "id": "en-r40-l2",
+          "game": "listen",
+          "items": ["en-own", "en-little", "en-old", "en-different", "en-important", "en-great", "en-same", "en-long"],
+          "newWords": ["en-own", "en-little", "en-old", "en-different", "en-important"]
+        },
+        {
+          "id": "en-r40-l3",
+          "game": "memory",
+          "items": ["en-guest", "en-hi", "en-excuse", "en-luck", "en-greet", "en-important", "en-different", "en-old"],
+          "newWords": ["en-guest", "en-hi", "en-excuse", "en-luck", "en-greet"]
+        },
+        {
+          "id": "en-r40-l4",
+          "game": "star",
+          "items": [
+            "en-ok",
+            "en-bye",
+            "en-pardon",
+            "en-meeting",
+            "en-all-right",
+            "en-greet",
+            "en-luck",
+            "en-excuse",
+            "en-hi",
+            "en-guest"
+          ],
+          "newWords": ["en-ok", "en-bye", "en-pardon", "en-meeting", "en-all-right"]
+        },
+        {
+          "id": "en-r40-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-i-have-new-bag",
+            "en-s-snake-is-long",
+            "en-s-same-shoes",
+            "en-s-grandpa-old-strong",
+            "en-s-little-cat",
+            "en-s-hi-everyone",
+            "en-s-water-important-life",
+            "en-s-good-luck-test",
+            "en-s-guest-for-dinner",
+            "en-s-i-am-all-right"
+          ]
+        },
+        {
+          "id": "en-r40-l6",
+          "game": "write",
+          "items": ["en-new", "en-same", "en-own", "en-different", "en-guest", "en-excuse", "en-ok", "en-pardon"]
+        }
+      ]
+    },
+    {
+      "id": "en-r41",
+      "subject": "en",
+      "order": 41,
+      "titleVi": "Vui Vẻ Mỗi Ngày",
+      "titleTarget": "Happy Every Day",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r41-l1",
+          "game": "listen",
+          "items": ["en-large", "en-young", "en-bad", "en-sure", "en-all-right", "en-meeting", "en-pardon", "en-bye"],
+          "newWords": ["en-large", "en-young", "en-bad", "en-sure"]
+        },
+        {
+          "id": "en-r41-l2",
+          "game": "memory",
+          "items": ["en-real", "en-free", "en-short", "en-nice", "en-happy", "en-sure", "en-bad", "en-young"],
+          "newWords": ["en-real", "en-free", "en-short", "en-nice", "en-happy"]
+        },
+        {
+          "id": "en-r41-l3",
+          "game": "star",
+          "items": [
+            "en-fine",
+            "en-poor",
+            "en-pretty",
+            "en-beautiful",
+            "en-fun",
+            "en-happy",
+            "en-nice",
+            "en-short",
+            "en-free",
+            "en-real"
+          ],
+          "newWords": ["en-fine", "en-poor", "en-pretty", "en-beautiful", "en-fun"]
+        },
+        {
+          "id": "en-r41-l4",
+          "game": "rain",
+          "items": [
+            "en-rich",
+            "en-famous",
+            "en-wonderful",
+            "en-fair",
+            "en-excellent",
+            "en-fun",
+            "en-beautiful",
+            "en-pretty",
+            "en-poor",
+            "en-fine"
+          ],
+          "newWords": ["en-rich", "en-famous", "en-wonderful", "en-fair", "en-excellent"]
+        },
+        {
+          "id": "en-r41-l5",
+          "game": "write",
+          "items": ["en-large", "en-bad", "en-real", "en-nice", "en-fine", "en-pretty", "en-rich", "en-wonderful"]
+        },
+        {
+          "id": "en-r41-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-truck-is-large",
+            "en-s-happy-together",
+            "en-s-flower-very-beautiful",
+            "en-s-game-is-fun",
+            "en-s-singer-is-famous",
+            "en-s-wonderful-party",
+            "en-s-candy-bad-teeth",
+            "en-s-baby-young-small",
+            "en-s-ticket-is-free",
+            "en-s-sister-is-short"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r42",
+      "subject": "en",
+      "order": 42,
+      "titleVi": "Cảm Xúc Của Em",
+      "titleTarget": "My Feelings",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r42-l1",
+          "game": "memory",
+          "items": [
+            "en-funny",
+            "en-quiet",
+            "en-strange",
+            "en-afraid",
+            "en-excellent",
+            "en-fair",
+            "en-wonderful",
+            "en-famous"
+          ],
+          "newWords": ["en-funny", "en-quiet", "en-strange", "en-afraid"]
+        },
+        {
+          "id": "en-r42-l2",
+          "game": "star",
+          "items": [
+            "en-glad",
+            "en-lovely",
+            "en-careful",
+            "en-terrible",
+            "en-fat",
+            "en-afraid",
+            "en-strange",
+            "en-quiet",
+            "en-funny",
+            "en-excellent"
+          ],
+          "newWords": ["en-glad", "en-lovely", "en-careful", "en-terrible", "en-fat"]
+        },
+        {
+          "id": "en-r42-l3",
+          "game": "rain",
+          "items": [
+            "en-ideal",
+            "en-thin",
+            "en-sad",
+            "en-tall",
+            "en-angry",
+            "en-fat",
+            "en-terrible",
+            "en-careful",
+            "en-lovely",
+            "en-glad"
+          ],
+          "newWords": ["en-ideal", "en-thin", "en-sad", "en-tall", "en-angry"]
+        },
+        {
+          "id": "en-r42-l4",
+          "game": "match",
+          "items": ["en-lucky", "en-thick", "en-smart", "en-strict", "en-ugly", "en-angry"],
+          "newWords": ["en-lucky", "en-thick", "en-smart", "en-strict", "en-ugly"]
+        },
+        {
+          "id": "en-r42-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-cartoon-very-funny",
+            "en-s-be-quiet-library",
+            "en-s-afraid-of-snakes",
+            "en-s-careful-with-knife",
+            "en-s-tiger-is-angry",
+            "en-s-brother-tall-thin",
+            "en-s-girl-is-sad",
+            "en-s-glad-to-see-you",
+            "en-s-book-very-thick",
+            "en-s-lucky-boy"
+          ]
+        },
+        {
+          "id": "en-r42-l6",
+          "game": "write",
+          "items": ["en-funny", "en-strange", "en-glad", "en-terrible", "en-ideal", "en-sad", "en-lucky", "en-smart"]
+        }
+      ]
+    },
+    {
+      "id": "en-r43",
+      "subject": "en",
+      "order": 43,
+      "titleVi": "Thế Giới Rộng Lớn",
+      "titleTarget": "Big Wide World",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r43-l1",
+          "game": "star",
+          "items": [
+            "en-world",
+            "en-language",
+            "en-town",
+            "en-lazy",
+            "en-ugly",
+            "en-strict",
+            "en-smart",
+            "en-thick",
+            "en-lucky",
+            "en-angry"
+          ],
+          "newWords": ["en-world", "en-language", "en-town", "en-lazy"]
+        },
+        {
+          "id": "en-r43-l2",
+          "game": "rain",
+          "items": [
+            "en-shy",
+            "en-best",
+            "en-cute",
+            "en-rude",
+            "en-super",
+            "en-lazy",
+            "en-town",
+            "en-language",
+            "en-world",
+            "en-ugly"
+          ],
+          "newWords": ["en-shy", "en-best", "en-cute", "en-rude", "en-super"]
+        },
+        {
+          "id": "en-r43-l3",
+          "game": "match",
+          "items": ["en-better", "en-boring", "en-clever", "en-lonely", "en-excited", "en-super"],
+          "newWords": ["en-better", "en-boring", "en-clever", "en-lonely", "en-excited"]
+        },
+        {
+          "id": "en-r43-l4",
+          "game": "listen",
+          "items": [
+            "en-feeling",
+            "en-exciting",
+            "en-handsome",
+            "en-interested",
+            "en-interesting",
+            "en-excited",
+            "en-lonely",
+            "en-clever"
+          ],
+          "newWords": ["en-feeling", "en-exciting", "en-handsome", "en-interested", "en-interesting"]
+        },
+        {
+          "id": "en-r43-l5",
+          "game": "write",
+          "items": ["en-world", "en-town", "en-shy", "en-rude", "en-better", "en-clever", "en-feeling", "en-handsome"]
+        },
+        {
+          "id": "en-r43-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-cat-is-lazy",
+            "en-s-book-is-boring",
+            "en-s-interested-in-science",
+            "en-s-best-cake",
+            "en-s-baby-very-cute",
+            "en-s-my-town-small",
+            "en-s-interesting-language",
+            "en-s-do-not-be-rude",
+            "en-s-monkey-is-clever",
+            "en-s-excited-about-trip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r44",
+      "subject": "en",
+      "order": 44,
+      "titleVi": "Vương Quốc Trên Đảo",
+      "titleTarget": "Island Kingdom",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r44-l1",
+          "game": "rain",
+          "items": [
+            "en-say",
+            "en-mean",
+            "en-tell",
+            "en-talk",
+            "en-interesting",
+            "en-interested",
+            "en-handsome",
+            "en-exciting",
+            "en-feeling",
+            "en-excited"
+          ],
+          "newWords": ["en-say", "en-mean", "en-tell", "en-talk"]
+        },
+        {
+          "id": "en-r44-l2",
+          "game": "match",
+          "items": ["en-question", "en-speak", "en-describe", "en-culture", "en-discuss", "en-talk"],
+          "newWords": ["en-question", "en-speak", "en-describe", "en-culture", "en-discuss"]
+        },
+        {
+          "id": "en-r44-l3",
+          "game": "listen",
+          "items": [
+            "en-foreign",
+            "en-conversation",
+            "en-island",
+            "en-mountain",
+            "en-king",
+            "en-discuss",
+            "en-culture",
+            "en-describe"
+          ],
+          "newWords": ["en-foreign", "en-conversation", "en-island", "en-mountain", "en-king"]
+        },
+        {
+          "id": "en-r44-l4",
+          "game": "memory",
+          "items": [
+            "en-palace",
+            "en-prince",
+            "en-hometown",
+            "en-princess",
+            "en-nationality",
+            "en-king",
+            "en-mountain",
+            "en-island"
+          ],
+          "newWords": ["en-palace", "en-prince", "en-hometown", "en-princess", "en-nationality"]
+        },
+        {
+          "id": "en-r44-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-king-lives-palace",
+            "en-s-princess-talks-prince",
+            "en-s-i-can-speak-english",
+            "en-s-tell-me-hometown",
+            "en-s-mountain-very-tall",
+            "en-s-conversation-english",
+            "en-s-island-beautiful",
+            "en-s-mom-says-good-night",
+            "en-s-question-for-teacher",
+            "en-s-discuss-topic-class"
+          ]
+        },
+        {
+          "id": "en-r44-l6",
+          "game": "write",
+          "items": [
+            "en-say",
+            "en-tell",
+            "en-question",
+            "en-culture",
+            "en-foreign",
+            "en-island",
+            "en-palace",
+            "en-hometown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r45",
+      "subject": "en",
+      "order": 45,
+      "titleVi": "Tin Tức Và Câu Chuyện",
+      "titleTarget": "News and Stories",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r45-l1",
+          "game": "match",
+          "items": ["en-get", "en-make", "en-information", "en-word", "en-nationality", "en-princess"],
+          "newWords": ["en-get", "en-make", "en-information", "en-word"]
+        },
+        {
+          "id": "en-r45-l2",
+          "game": "listen",
+          "items": ["en-story", "en-design", "en-news", "en-vote", "en-fight", "en-word", "en-information", "en-make"],
+          "newWords": ["en-story", "en-design", "en-news", "en-vote", "en-fight"]
+        },
+        {
+          "id": "en-r45-l3",
+          "game": "memory",
+          "items": ["en-page", "en-movie", "en-message", "en-speech", "en-email", "en-fight", "en-vote", "en-news"],
+          "newWords": ["en-page", "en-movie", "en-message", "en-speech", "en-email"]
+        },
+        {
+          "id": "en-r45-l4",
+          "game": "star",
+          "items": [
+            "en-snow",
+            "en-pollution",
+            "en-fairy",
+            "en-internet",
+            "en-olympics",
+            "en-email",
+            "en-speech",
+            "en-message",
+            "en-movie",
+            "en-page"
+          ],
+          "newWords": ["en-snow", "en-pollution", "en-fairy", "en-internet", "en-olympics"]
+        },
+        {
+          "id": "en-r45-l5",
+          "game": "write",
+          "items": ["en-get", "en-information", "en-story", "en-vote", "en-page", "en-message", "en-snow", "en-fairy"]
+        },
+        {
+          "id": "en-r45-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-mom-reads-story",
+            "en-s-we-make-cake",
+            "en-s-message-from-dad",
+            "en-s-snow-is-white",
+            "en-s-do-not-fight-brother",
+            "en-s-fairy-is-pretty",
+            "en-s-watch-movie-evening",
+            "en-s-words-on-page",
+            "en-s-email-to-grandma",
+            "en-s-pollution-bad-sea"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r46",
+      "subject": "en",
+      "order": 46,
+      "titleVi": "Bắt Đầu Hành Động",
+      "titleTarget": "Let's Go",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r46-l1",
+          "game": "listen",
+          "items": [
+            "en-take",
+            "en-use",
+            "en-look",
+            "en-give",
+            "en-olympics",
+            "en-internet",
+            "en-fairy",
+            "en-pollution"
+          ],
+          "newWords": ["en-take", "en-use", "en-look", "en-give"]
+        },
+        {
+          "id": "en-r46-l2",
+          "game": "memory",
+          "items": ["en-find", "en-show", "en-change", "en-try", "en-start", "en-give", "en-look", "en-use"],
+          "newWords": ["en-find", "en-show", "en-change", "en-try", "en-start"]
+        },
+        {
+          "id": "en-r46-l3",
+          "game": "star",
+          "items": [
+            "en-become",
+            "en-end",
+            "en-let",
+            "en-keep",
+            "en-set",
+            "en-start",
+            "en-try",
+            "en-change",
+            "en-show",
+            "en-find"
+          ],
+          "newWords": ["en-become", "en-end", "en-let", "en-keep", "en-set"]
+        },
+        {
+          "id": "en-r46-l4",
+          "game": "rain",
+          "items": [
+            "en-begin",
+            "en-move",
+            "en-happen",
+            "en-choose",
+            "en-step",
+            "en-set",
+            "en-keep",
+            "en-let",
+            "en-end",
+            "en-become"
+          ],
+          "newWords": ["en-begin", "en-move", "en-happen", "en-choose", "en-step"]
+        },
+        {
+          "id": "en-r46-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-look-at-moon",
+            "en-s-give-me-ball",
+            "en-s-find-my-key",
+            "en-s-class-begins-lunch",
+            "en-s-keep-room-clean",
+            "en-s-choose-book-shelf",
+            "en-s-show-me-picture",
+            "en-s-use-pencil-test",
+            "en-s-let-me-help-you",
+            "en-s-take-umbrella"
+          ]
+        },
+        {
+          "id": "en-r46-l6",
+          "game": "write",
+          "items": ["en-take", "en-look", "en-find", "en-try", "en-become", "en-let", "en-begin", "en-happen"]
+        }
+      ]
+    },
+    {
+      "id": "en-r47",
+      "subject": "en",
+      "order": 47,
+      "titleVi": "Lúc Nào Cũng Vui",
+      "titleTarget": "Always Fun",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r47-l1",
+          "game": "memory",
+          "items": ["en-well", "en-just", "en-also", "en-only", "en-step", "en-choose", "en-happen", "en-move"],
+          "newWords": ["en-well", "en-just", "en-also", "en-only"]
+        },
+        {
+          "id": "en-r47-l2",
+          "game": "star",
+          "items": [
+            "en-really",
+            "en-too",
+            "en-still",
+            "en-never",
+            "en-again",
+            "en-only",
+            "en-also",
+            "en-just",
+            "en-well",
+            "en-step"
+          ],
+          "newWords": ["en-really", "en-too", "en-still", "en-never", "en-again"]
+        },
+        {
+          "id": "en-r47-l3",
+          "game": "rain",
+          "items": [
+            "en-always",
+            "en-often",
+            "en-almost",
+            "en-either",
+            "en-maybe",
+            "en-again",
+            "en-never",
+            "en-still",
+            "en-too",
+            "en-really"
+          ],
+          "newWords": ["en-always", "en-often", "en-almost", "en-either", "en-maybe"]
+        },
+        {
+          "id": "en-r47-l4",
+          "game": "match",
+          "items": ["en-else", "en-usually", "en-pick", "en-finish", "en-shake", "en-maybe"],
+          "newWords": ["en-else", "en-usually", "en-pick", "en-finish", "en-shake"]
+        },
+        {
+          "id": "en-r47-l5",
+          "game": "write",
+          "items": ["en-well", "en-also", "en-really", "en-never", "en-always", "en-almost", "en-else", "en-pick"]
+        },
+        {
+          "id": "en-r47-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-always-eat-breakfast",
+            "en-s-she-sings-well",
+            "en-s-often-go-park",
+            "en-s-never-drink-coffee",
+            "en-s-say-it-again",
+            "en-s-maybe-it-will-rain",
+            "en-s-still-hungry",
+            "en-s-pick-flower-mom",
+            "en-s-finish-homework",
+            "en-s-like-cats-too"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r48",
+      "subject": "en",
+      "order": 48,
+      "titleVi": "Trên Dưới Trước Sau",
+      "titleTarget": "Up and Down",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r48-l1",
+          "game": "star",
+          "items": [
+            "en-there",
+            "en-out",
+            "en-right",
+            "en-here",
+            "en-shake",
+            "en-finish",
+            "en-pick",
+            "en-usually",
+            "en-else",
+            "en-maybe"
+          ],
+          "newWords": ["en-there", "en-out", "en-right", "en-here"]
+        },
+        {
+          "id": "en-r48-l2",
+          "game": "rain",
+          "items": [
+            "en-down",
+            "en-high",
+            "en-off",
+            "en-away",
+            "en-side",
+            "en-here",
+            "en-right",
+            "en-out",
+            "en-there",
+            "en-shake"
+          ],
+          "newWords": ["en-down", "en-high", "en-off", "en-away", "en-side"]
+        },
+        {
+          "id": "en-r48-l3",
+          "game": "match",
+          "items": ["en-top", "en-along", "en-above", "en-front", "en-outside", "en-side"],
+          "newWords": ["en-top", "en-along", "en-above", "en-front", "en-outside"]
+        },
+        {
+          "id": "en-r48-l4",
+          "game": "listen",
+          "items": [
+            "en-behind",
+            "en-below",
+            "en-quickly",
+            "en-middle",
+            "en-carefully",
+            "en-outside",
+            "en-front",
+            "en-above"
+          ],
+          "newWords": ["en-behind", "en-below", "en-quickly", "en-middle", "en-carefully"]
+        },
+        {
+          "id": "en-r48-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-cat-behind-door",
+            "en-s-come-here-please",
+            "en-s-bird-high-sky",
+            "en-s-turn-off-tv",
+            "en-s-ball-is-outside",
+            "en-s-sit-down-and-eat",
+            "en-s-school-on-right",
+            "en-s-walk-carefully-street",
+            "en-s-dog-runs-away",
+            "en-s-box-top-shelf"
+          ]
+        },
+        {
+          "id": "en-r48-l6",
+          "game": "write",
+          "items": ["en-there", "en-right", "en-down", "en-away", "en-top", "en-above", "en-behind", "en-quickly"]
+        }
+      ]
+    },
+    {
+      "id": "en-r49",
+      "subject": "en",
+      "order": 49,
+      "titleVi": "Đếm Số Thật Vui",
+      "titleTarget": "Count with Me",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r49-l1",
+          "game": "rain",
+          "items": [
+            "en-first",
+            "en-much",
+            "en-lot",
+            "en-second",
+            "en-carefully",
+            "en-middle",
+            "en-quickly",
+            "en-below",
+            "en-behind",
+            "en-outside"
+          ],
+          "newWords": ["en-first", "en-much", "en-lot", "en-second"]
+        },
+        {
+          "id": "en-r49-l2",
+          "game": "match",
+          "items": ["en-once", "en-half", "en-quarter", "en-straight", "en-left", "en-second"],
+          "newWords": ["en-once", "en-half", "en-quarter", "en-straight", "en-left"]
+        },
+        {
+          "id": "en-r49-l3",
+          "game": "listen",
+          "items": [
+            "en-bottom",
+            "en-everywhere",
+            "en-six",
+            "en-ten",
+            "en-nine",
+            "en-left",
+            "en-straight",
+            "en-quarter"
+          ],
+          "newWords": ["en-bottom", "en-everywhere", "en-six", "en-ten", "en-nine"]
+        },
+        {
+          "id": "en-r49-l4",
+          "game": "memory",
+          "items": ["en-eight", "en-fifty", "en-forty", "en-seven", "en-sixty", "en-nine", "en-ten", "en-six"],
+          "newWords": ["en-eight", "en-fifty", "en-forty", "en-seven", "en-sixty"]
+        },
+        {
+          "id": "en-r49-l5",
+          "game": "write",
+          "items": ["en-first", "en-lot", "en-once", "en-straight", "en-bottom", "en-six", "en-eight", "en-forty"]
+        },
+        {
+          "id": "en-r49-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-six-pencils",
+            "en-s-cat-nine-lives",
+            "en-s-straight-turn-left",
+            "en-s-half-of-cake",
+            "en-s-first-in-class",
+            "en-s-like-you-a-lot",
+            "en-s-box-ten-toys",
+            "en-s-grandma-is-sixty",
+            "en-s-flowers-everywhere",
+            "en-s-fish-bottom-sea"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r50",
+      "subject": "en",
+      "order": 50,
+      "titleVi": "Đồng Hồ Và Con Số",
+      "titleTarget": "Clock and Numbers",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r50-l1",
+          "game": "match",
+          "items": ["en-time", "en-year", "en-now", "en-then", "en-sixty", "en-seven"],
+          "newWords": ["en-time", "en-year", "en-now", "en-then"]
+        },
+        {
+          "id": "en-r50-l2",
+          "game": "listen",
+          "items": ["en-day", "en-eighty", "en-eleven", "en-ninety", "en-thirty", "en-then", "en-now", "en-year"],
+          "newWords": ["en-day", "en-eighty", "en-eleven", "en-ninety", "en-thirty"]
+        },
+        {
+          "id": "en-r50-l3",
+          "game": "memory",
+          "items": [
+            "en-twelve",
+            "en-twenty",
+            "en-fifteen",
+            "en-seventy",
+            "en-sixteen",
+            "en-thirty",
+            "en-ninety",
+            "en-eleven"
+          ],
+          "newWords": ["en-twelve", "en-twenty", "en-fifteen", "en-seventy", "en-sixteen"]
+        },
+        {
+          "id": "en-r50-l4",
+          "game": "star",
+          "items": [
+            "en-eighteen",
+            "en-fourteen",
+            "en-nineteen",
+            "en-thirteen",
+            "en-seventeen",
+            "en-sixteen",
+            "en-seventy",
+            "en-fifteen",
+            "en-twenty",
+            "en-twelve"
+          ],
+          "newWords": ["en-eighteen", "en-fourteen", "en-nineteen", "en-thirteen", "en-seventeen"]
+        },
+        {
+          "id": "en-r50-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-time-for-bed",
+            "en-s-brother-is-eleven",
+            "en-s-twenty-kids-class",
+            "en-s-grandpa-is-eighty",
+            "en-s-go-to-bed-now",
+            "en-s-eat-then-play",
+            "en-s-day-is-sunny",
+            "en-s-year-four-seasons",
+            "en-s-sister-is-sixteen",
+            "en-s-thirty-kids-park"
+          ]
+        },
+        {
+          "id": "en-r50-l6",
+          "game": "write",
+          "items": ["en-time", "en-now", "en-day", "en-ninety", "en-twelve", "en-fifteen", "en-eighteen", "en-nineteen"]
+        }
+      ]
+    },
+    {
+      "id": "en-r51",
+      "subject": "en",
+      "order": 51,
+      "titleVi": "Hôm Qua, Hôm Nay, Ngày Mai",
+      "titleTarget": "Yesterday, Today, Tomorrow",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r51-l1",
+          "game": "listen",
+          "items": [
+            "en-week",
+            "en-month",
+            "en-today",
+            "en-hour",
+            "en-seventeen",
+            "en-thirteen",
+            "en-nineteen",
+            "en-fourteen"
+          ],
+          "newWords": ["en-week", "en-month", "en-today", "en-hour"]
+        },
+        {
+          "id": "en-r51-l2",
+          "game": "memory",
+          "items": ["en-already", "en-yet", "en-soon", "en-past", "en-minute", "en-hour", "en-today", "en-month"],
+          "newWords": ["en-already", "en-yet", "en-soon", "en-past", "en-minute"]
+        },
+        {
+          "id": "en-r51-l3",
+          "game": "star",
+          "items": [
+            "en-future",
+            "en-ago",
+            "en-moment",
+            "en-yesterday",
+            "en-tomorrow",
+            "en-minute",
+            "en-past",
+            "en-soon",
+            "en-yet",
+            "en-already"
+          ],
+          "newWords": ["en-future", "en-ago", "en-moment", "en-yesterday", "en-tomorrow"]
+        },
+        {
+          "id": "en-r51-l4",
+          "game": "rain",
+          "items": [
+            "en-weekend",
+            "en-tonight",
+            "en-march",
+            "en-a-m",
+            "en-july",
+            "en-tomorrow",
+            "en-yesterday",
+            "en-moment",
+            "en-ago",
+            "en-future"
+          ],
+          "newWords": ["en-weekend", "en-tonight", "en-march", "en-a-m", "en-july"]
+        },
+        {
+          "id": "en-r51-l5",
+          "game": "write",
+          "items": ["en-week", "en-today", "en-already", "en-past", "en-future", "en-moment", "en-weekend", "en-march"]
+        },
+        {
+          "id": "en-r51-l6",
+          "game": "sentence",
+          "sentences": [
+            "en-s-test-tomorrow",
+            "en-s-football-weekend",
+            "en-s-today-my-birthday",
+            "en-s-wait-a-minute",
+            "en-s-be-back-soon",
+            "en-s-birthday-in-july",
+            "en-s-get-up-six-am",
+            "en-s-dinner-home-tonight",
+            "en-s-rainy-yesterday",
+            "en-s-bus-in-an-hour"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-r52",
+      "subject": "en",
+      "order": 52,
+      "titleVi": "Lịch Cả Năm",
+      "titleTarget": "Calendar Year",
+      "status": "draft",
+      "levels": [
+        {
+          "id": "en-r52-l1",
+          "game": "memory",
+          "items": ["en-june", "en-p-m", "en-april", "en-later", "en-july", "en-a-m", "en-march", "en-tonight"],
+          "newWords": ["en-june", "en-p-m", "en-april", "en-later"]
+        },
+        {
+          "id": "en-r52-l2",
+          "game": "star",
+          "items": [
+            "en-august",
+            "en-friday",
+            "en-monday",
+            "en-sunday",
+            "en-january",
+            "en-later",
+            "en-april",
+            "en-p-m",
+            "en-june",
+            "en-july"
+          ],
+          "newWords": ["en-august", "en-friday", "en-monday", "en-sunday", "en-january"]
+        },
+        {
+          "id": "en-r52-l3",
+          "game": "rain",
+          "items": [
+            "en-o-clock",
+            "en-october",
+            "en-tuesday",
+            "en-december",
+            "en-february",
+            "en-january",
+            "en-sunday",
+            "en-monday",
+            "en-friday",
+            "en-august"
+          ],
+          "newWords": ["en-o-clock", "en-october", "en-tuesday", "en-december", "en-february"]
+        },
+        {
+          "id": "en-r52-l4",
+          "game": "match",
+          "items": ["en-november", "en-saturday", "en-thursday", "en-september", "en-wednesday", "en-february"],
+          "newWords": ["en-november", "en-saturday", "en-thursday", "en-september", "en-wednesday"]
+        },
+        {
+          "id": "en-r52-l5",
+          "game": "sentence",
+          "sentences": [
+            "en-s-school-on-monday",
+            "en-s-birthday-in-june",
+            "en-s-cold-in-january",
+            "en-s-class-eight-oclock",
+            "en-s-visit-grandma-sunday",
+            "en-s-see-you-later",
+            "en-s-october-after-september",
+            "en-s-friday-favorite-day",
+            "en-s-snows-in-december",
+            "en-s-party-seven-pm"
+          ]
+        },
+        {
+          "id": "en-r52-l6",
+          "game": "write",
+          "items": [
+            "en-june",
+            "en-april",
+            "en-august",
+            "en-sunday",
+            "en-o-clock",
+            "en-tuesday",
+            "en-november",
+            "en-thursday"
+          ]
+        }
+      ]
     }
   ]
 }
