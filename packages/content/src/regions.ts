@@ -4,8 +4,21 @@ import itKids from '../data/regions/it/kids.json' with { type: 'json' };
 import enSentences from '../data/sentences/en.json' with { type: 'json' };
 import jaSentences from '../data/sentences/ja.json' with { type: 'json' };
 import mazeData from '../data/mazes.json' with { type: 'json' };
+import alphabetEn from '../data/alphabet/en.json' with { type: 'json' };
 import { decks } from './decks.js';
-import type { Deck, GameKind, LearnItem, Level, MazeLevel, Region, Sentence, SentenceDeck, Subject } from './types.js';
+import {
+  ALPHABET_GAMES,
+  type AlphabetFile,
+  type Deck,
+  type GameKind,
+  type LearnItem,
+  type Level,
+  type MazeLevel,
+  type Region,
+  type Sentence,
+  type SentenceDeck,
+  type Subject,
+} from './types.js';
 
 /** IT chưa có câu cho Xếp Câu ở vùng 1–2. */
 export const sentenceDecks: Partial<Record<Subject, SentenceDeck>> = {
@@ -136,8 +149,33 @@ export function playableDeck(subject: Subject, deck: Deck = decks[subject], list
 
 export const mazes: MazeLevel[] = (mazeData as { mazes: MazeLevel[] }).mazes;
 
-/** Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà chỉ IT, Xếp Câu không có ở IT). */
+/** Trò chữ cái (Tô Chữ, Tìm Chữ, Chữ và Hình): chỉ chơi qua màn chữ cái, không ở màn vùng hay Chơi tự do. */
+export function isAlphabetGame(game: GameKind): boolean {
+  return (ALPHABET_GAMES as readonly GameKind[]).includes(game);
+}
+
+/** File chữ cái theo môn (spec `alphabet` §4): màn chữ cái nằm ngoài `region.levels`, hiện ở đầu vùng `regionId`. */
+export const alphabets: Partial<Record<Subject, AlphabetFile>> = { en: alphabetEn as AlphabetFile };
+
+/** Người chơi thấy file chữ cái: đã duyệt (thiếu `status` là `reviewed`), hoặc đang xem trước bản nháp. */
+export function alphabetShown(file: AlphabetFile): boolean {
+  return draftsShown || (file.status ?? 'reviewed') === 'reviewed';
+}
+
+/**
+ * Vùng chứa màn chữ cái nếu người chơi chơi được chúng: file chữ cái và vùng `regionId` đều hiện (đã duyệt hoặc xem
+ * trước); không thì `undefined`. Dùng chung cho `findPlayableLevel` và `alphabetStates` để hai nơi không lệch nhau.
+ */
+export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> = regions): Region | undefined {
+  const region = Object.values(all)
+    .flat()
+    .find((r) => r.id === file.regionId);
+  return region && alphabetShown(file) && regionShown(region) ? region : undefined;
+}
+
+/** Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà chỉ IT, Xếp Câu không có ở IT, trò chữ cái chỉ tiếng Anh). */
 export function gameAllowed(game: GameKind, subject: Subject): boolean {
+  if (isAlphabetGame(game)) return subject === 'en';
   if (game === 'kana') return subject === 'ja';
   if (game === 'maze') return subject === 'it';
   if (game === 'sentence') return subject !== 'it';
@@ -164,9 +202,17 @@ export function findLevel(
 export function findPlayableLevel(
   levelId: string,
   all: Record<Subject, Region[]> = regions,
+  alpha: Partial<Record<Subject, AlphabetFile>> = alphabets,
 ): { region: Region; level: Level } | undefined {
   const found = findLevel(levelId, all);
-  return found && regionShown(found.region) ? found : undefined;
+  if (found) return regionShown(found.region) ? found : undefined;
+  // Màn chữ cái: thuộc vùng `regionId` của file chữ cái; file hoặc vùng `draft` thì không mở được (trừ xem trước)
+  for (const file of Object.values(alpha)) {
+    const level = file.levels.find((l) => l.id === levelId);
+    const region = level && alphabetHost(file, all);
+    if (region) return { region, level };
+  }
+  return undefined;
 }
 
 /** Trò chơi dựa trên bộ từ vựng. */

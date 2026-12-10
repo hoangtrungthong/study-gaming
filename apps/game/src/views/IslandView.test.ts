@@ -4,6 +4,7 @@ import {
   TIERS,
   decks,
   emptyProgress,
+  ALPHABET_GAMES,
   gameNamesVi,
   phrases,
   regions,
@@ -480,6 +481,9 @@ describe('IslandView: nút "Ôn" (SR-Q2, SR-Q3)', () => {
 describe('tên trò trong registry khớp danh sách đọc tạo sẵn', () => {
   it('nameVi của mọi trò bằng gameNamesVi (collectSpeech)', () => {
     for (const g of games) expect(g.nameVi).toBe(gameNamesVi[g.kind]);
-    expect(games).toHaveLength(Object.keys(gameNamesVi).length);
+    // Ba trò chữ cái (spec alphabet) có tên trước, màn chơi thêm vào registry ở việc 4: khi đó bỏ ngoại lệ này
+    const pending: string[] = [...ALPHABET_GAMES];
+    expect(games.map((g) => g.kind).filter((k) => pending.includes(k))).toEqual([]);
+    expect(games).toHaveLength(Object.keys(gameNamesVi).length - pending.length);
   });
 });

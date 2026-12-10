@@ -95,8 +95,13 @@ export interface SpeechSegment {
   translation?: boolean;
 }
 
+/** Ba trò chữ cái (spec `alphabet` AB-3): Tô Chữ, Tìm Chữ, Chữ và Hình. Chỉ có trong file chữ cái, không ở màn vùng. */
+export const ALPHABET_GAMES = ['trace', 'find', 'picture'] as const;
+export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
+
 /** Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). */
-export type GameKind = 'match' | 'rain' | 'star' | 'sentence' | 'listen' | 'memory' | 'write' | 'kana' | 'maze';
+export type GameKind =
+  'match' | 'rain' | 'star' | 'sentence' | 'listen' | 'memory' | 'write' | 'kana' | 'maze' | AlphabetGame;
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -128,6 +133,10 @@ export interface Level {
   kana?: string[];
   /** Id `MazeLevel` (Đưa Bit Về Nhà). */
   maze?: string;
+  /** Chữ cái của màn chữ cái (chữ hoa, `AlphabetLetter.upper`): Tô Chữ, Tìm Chữ, Chữ và Hình. */
+  letters?: string[];
+  /** Tìm Chữ hỏi chữ thường (lượt chữ thường sau chữ Z, AB-Q4); thiếu = chữ hoa. */
+  letterCase?: 'lower';
   /** Từ mới của màn: có thì sau trò chính chuyển sang Viết Lại Từ với các từ này. */
   newWords?: string[];
 }
@@ -153,10 +162,36 @@ export interface SentenceDeck {
 }
 
 /** Nét của một chữ kana: mỗi nét là dãy điểm đã lấy mẫu, toạ độ trong khung 0–109. */
-export interface KanaStrokes {
+/** Một hình để tô (Vẽ Kana, Tô Chữ): chữ kana, chữ hoa hoặc chữ thường; mỗi nét là dãy điểm trong khung 109 × 109. */
+export interface TraceChar {
   char: string;
-  romaji: string;
   strokes: [number, number][][];
+}
+
+export interface KanaStrokes extends TraceChar {
+  romaji: string;
+}
+
+/** Một chữ cái (spec `alphabet` §4.1). */
+export interface AlphabetLetter {
+  /** 'A'…'Z'. */
+  upper: string;
+  lower: string;
+  /** Từ ví dụ có hình (AB-Q8). */
+  word: { term: string; emoji: string; meaningVi: string };
+  /** Chữ đưa cho công cụ tạo âm thanh khi giọng máy đọc tên chữ sai (AB-Q15), theo giọng; thiếu = đọc `upper`. */
+  say?: Partial<Record<'uk' | 'us', string>>;
+  /** Âm đơn lẻ (AB-4): để trống tới khi có giọng thu thật. */
+  phoneme?: string;
+}
+
+/** File chữ cái của một môn (`data/alphabet/<môn>.json`): chữ và các màn chữ cái, hiện ở đầu vùng `regionId` (AB-5). */
+export interface AlphabetFile {
+  /** Thiếu = `reviewed`; `draft` thì không hiện, không phát hành (như vùng `draft`). */
+  status?: RegionStatus;
+  regionId: string;
+  letters: AlphabetLetter[];
+  levels: Level[];
 }
 
 export type BlockKind = 'forward' | 'left' | 'right' | 'repeat';
