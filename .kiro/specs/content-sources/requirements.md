@@ -267,10 +267,14 @@ khác"; việc tương ứng ở `tasks.md`.
 - **CS-29 — Giữ như bản nháp:** thứ tự vùng (số, ngày, tháng ở r49–r52; đại từ ở r25–r27, như CS-25); emoji gợi ý khi không có
   emoji đúng nghĩa; từ nhạy cảm (fat, ugly, fight, ghost, kiss…) với ví dụ viết nhẹ nhàng; chưa dùng câu Tatoeba tiếng Anh —
   tải `tatoeba-eng` sau khi dọn ổ.
+- **CS-30 — Câu ví dụ tiếng Anh giữ câu tự viết (chốt 2026-12-10, theo đề xuất):** đã tải `tatoeba-eng` (35 MB) và ghi vào
+  `sources.lock.json`; `examples en` không thêm câu nào vì mọi thẻ đã có ví dụ. Chạy thử (không giữ): bỏ câu tự viết thì 663 / 987
+  thẻ có câu Tatoeba đạt bộ lọc, nhưng chất lượng không đều (câu người lớn, bản dịch thiếu dấu) và phải ghi công từng câu → không
+  thay. Nguồn giữ cho thẻ mới sau này.
 
 ## Chờ chốt
 
-Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02; CS-23…CS-29 chốt 2026-12-09 / 2026-12-10, mục trên).
+Không còn câu nào (CS-Q1…CS-Q3, CS-Q1b chốt thành CS-18…CS-20; CS-Q5…CS-Q22 chốt 2026-12-02; CS-23…CS-30 chốt 2026-12-09 / 2026-12-10, mục trên).
 
 **Đã kiểm (2026-11-19, không phải tư vấn pháp lý):** Luật SHTT điều 15 theo văn bản hợp nhất 160/2026/VBHN-VPQH
 (https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/160-vbhn-vpqh.signed.pdf) vẫn giữ khoản 2: văn bản quy phạm pháp luật

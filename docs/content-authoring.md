@@ -230,7 +230,7 @@ phiên bản / ngày tải, giấy phép, sha256 từng nguồn.
 | JMdict, KANJIDIC2 (EDRDG) | Cách đọc, nghĩa tiếng Anh, âm Hán Việt (`vietnam`) | CC BY-SA 4.0 |
 | Unihan `kVietnamese` | Âm Hán Việt (kiểm chéo) | Unicode License v3 |
 | Unicode `emoji-test.txt` | Phiên bản Unicode của emoji | Unicode License v3 |
-| Tatoeba (vie, jpn + liên kết dịch; eng khai báo nhưng chưa tải, ≈ 100 MB) | Câu ví dụ (`pnpm content-sources examples`) | CC BY 2.0 FR / CC0 |
+| Tatoeba (vie, jpn + liên kết dịch; eng 35 MB, đã tải 2026-12-10) | Câu ví dụ (`pnpm content-sources examples`) | CC BY 2.0 FR / CC0 |
 | NGSL 1.2 | Tần suất (tham khảo khi từ không có trong CEFR-J) | CC BY-SA 4.0 |
 | Wikipedia "Glossary of computer science" | Thuật ngữ IT có trong glossary | CC BY-SA 4.0 |
 | Chương trình GDPT 2018 môn Tin học (`tools/content-sources/data/gdpt-2018-informatics.csv`, chép tay từ PDF) | Thuật ngữ IT theo lớp (đợt 2) | Văn bản quy phạm pháp luật, không được bảo hộ quyền tác giả; không lấy SGK |
@@ -284,7 +284,8 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    đồng viết, có câu người lớn). Ghi `example` / `exampleVi` / `exampleSource`, `data/examples/<môn>.json` (cả người viết bản
    dịch Việt) và sinh lại `data/credits.json` (màn "Nguồn dữ liệu"). Không đè ví dụ đã có. Người soạn **đọc từng câu**: câu
    không hợp trẻ em hoặc bản dịch lệch thì thay bằng câu tự viết (bỏ `exampleSource`) rồi chạy lại lệnh để dọn ghi công.
-   Tiếng Anh cần nguồn `tatoeba-eng` (`eng_sentences_detailed`, ≈ 100 MB nén) — chỉ tải khi ổ còn chỗ.
+   Tiếng Anh dùng nguồn `tatoeba-eng` (`eng_sentences_detailed`, 35 MB nén). Tầng A1 giữ câu tự viết (CS-30): lệnh chỉ điền
+   thẻ còn trống ví dụ.
 3. AI soạn phần còn lại (D-4): `emoji` (≤ Unicode 12), `meaningVi`, ví dụ khi không có câu Tatoeba, `explainVi` (chỉ chữ tiếng
    Việt, không chèn chữ かな vì giọng Việt đọc), `hanViet`, tên vùng, ≈ 10 câu Xếp Câu mỗi vùng, mê cung mới. Rồi
    `pnpm --filter @study/content test` và `pnpm content-check`.

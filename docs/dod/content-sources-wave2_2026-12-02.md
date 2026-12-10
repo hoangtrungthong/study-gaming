@@ -174,7 +174,8 @@ Chưa commit (chờ người dùng). Mọi vùng mới `status: 'draft'`, chưa 
 
 ### Cần chủ sản phẩm duyệt (lượt này, mỗi điểm kèm đề xuất)
 
-**Đã chốt 2026-12-10 theo đề xuất** (spec CS-26…CS-29): cả 7 điểm dưới đây giữ như đề xuất.
+**Đã chốt 2026-12-10 theo đề xuất** (spec CS-26…CS-29): cả 7 điểm dưới đây giữ như đề xuất. Sau đó (CS-30): đã tải
+`tatoeba-eng`, `examples en` thêm 0 câu; giữ câu tự viết.
 
 - **42 từ `skip`** ở trên — đề xuất bỏ hẳn như CS-23 (giữ dòng trong `en-A1.csv`).
 - **Từ loại dạy khác cấp CEFR-J:** thẻ dạy nghĩa động từ thông dụng nhưng CEFR-J chỉ ghi A1 cho danh từ / tính từ (dig, stand,
