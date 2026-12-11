@@ -16,6 +16,7 @@ import {
   type SpeechSegment,
   type TraceChar,
 } from '@study/content';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
@@ -208,7 +209,7 @@ onBeforeUnmount(() => {
       <div class="tools">
         <p class="char" data-testid="trace-char" lang="en">{{ shown.char }}</p>
         <p v-if="showWord" class="word" data-testid="trace-word" aria-live="polite">
-          <span aria-hidden="true">{{ shownLetter!.word.emoji }}</span>
+          <span aria-hidden="true"><EmojiIcon :char="shownLetter!.word.emoji" /></span>
           <span lang="en">{{ shownLetter!.word.term }}</span>
         </p>
         <button

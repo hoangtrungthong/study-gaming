@@ -66,7 +66,8 @@ eslint_bin=node_modules/eslint/bin/eslint.js
 if printf '%s\n' "$staged" | grep -qE '^packages/content/(data|src)/'; then
   if [ -d packages/content/node_modules ]; then
     echo "pre-commit: kiểm nội dung bài học"
-    (cd packages/content && node node_modules/vitest/vitest.mjs run src/content.test.ts >/dev/null 2>&1) \
+    # emoji.test.ts: emoji mới của bài học phải có SVG Twemoji đóng gói (pnpm twemoji)
+    (cd packages/content && node node_modules/vitest/vitest.mjs run src/content.test.ts src/emoji.test.ts >/dev/null 2>&1) \
       || fail "Nội dung bài học chưa hợp lệ. Xem lỗi: pnpm --filter @study/content test"
   else
     echo "pre-commit: ⚠ bỏ qua kiểm nội dung: chưa pnpm install. CI vẫn kiểm."

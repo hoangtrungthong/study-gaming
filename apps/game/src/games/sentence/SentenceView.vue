@@ -12,6 +12,7 @@ import {
   type SpeechSegment,
 } from '@study/content';
 import FeedbackMark from '../../components/FeedbackMark.vue';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
@@ -226,7 +227,7 @@ onBeforeUnmount(() => {
 
     <div v-else-if="current" class="board">
       <div class="prompt">
-        <span v-if="current.emoji" class="emoji" aria-hidden="true">{{ current.emoji }}</span>
+        <span v-if="current.emoji" class="emoji" aria-hidden="true"><EmojiIcon :char="current.emoji" /></span>
         <p v-if="settings.showVietnamese" class="vi">{{ current.textVi }}</p>
       </div>
 

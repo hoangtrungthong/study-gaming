@@ -8,6 +8,7 @@ import {
   EXAMPLE_LIMITS,
   IN_APP_SOURCES,
   KANJIVG_CREDIT,
+  TWEMOJI_CREDIT,
   passesFilter,
   type ChosenExample,
   type TatoebaCorpus,
@@ -160,8 +161,9 @@ describe('buildCredits', () => {
       { subject: 'ja', examples: [example({}), example({ itemId: 'ja-x', tatoebaId: 21 })] },
       { subject: 'en', examples: [example({ tatoebaId: 30, text: 'Hi.', viFrom: 'ai', viTatoebaId: undefined })] },
     ]);
-    expect(credits.sources.map((s) => s.name)).toEqual([...IN_APP_SOURCES, 'kanjivg', 'tatoeba']);
+    expect(credits.sources.map((s) => s.name)).toEqual([...IN_APP_SOURCES, 'kanjivg', 'twemoji', 'tatoeba']);
     expect(credits.sources).toContainEqual(KANJIVG_CREDIT);
+    expect(credits.sources).toContainEqual(TWEMOJI_CREDIT);
     expect(credits.tatoeba.map((t) => [t.id, t.lang, t.author])).toEqual([
       [5, 'vie', 'lan'],
       [20, 'jpn', 'ken'],
@@ -175,7 +177,7 @@ describe('buildCredits', () => {
       SOURCES.filter((s) => s.name !== 'cefrj'),
       [],
     );
-    expect(credits.sources.map((s) => s.name)).toEqual(['waller-n5-vocab', 'gdpt-informatics', 'kanjivg']);
+    expect(credits.sources.map((s) => s.name)).toEqual(['waller-n5-vocab', 'gdpt-informatics', 'kanjivg', 'twemoji']);
     expect(credits.tatoeba).toEqual([]);
   });
 });

@@ -12,6 +12,7 @@ import {
   type SpeechSegment,
 } from '@study/content';
 import FeedbackMark from '../../components/FeedbackMark.vue';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
@@ -178,7 +179,7 @@ onBeforeUnmount(() => {
                 <span v-if="card.item.reading" class="sub" lang="ja">{{ card.item.reading }}</span>
               </template>
               <template v-else>
-                <span class="emoji">{{ card.item.emoji }}</span>
+                <span class="emoji"><EmojiIcon :char="card.item.emoji" /></span>
                 <span v-if="settings.showVietnamese" class="meaning">{{ card.item.meaningVi }}</span>
               </template>
             </span>

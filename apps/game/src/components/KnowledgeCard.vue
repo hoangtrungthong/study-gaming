@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { cardSegments, type Deck, type LearnItem, type SpeechSegment } from '@study/content';
 import { toRomaji } from 'wanakana';
+import EmojiIcon from './EmojiIcon.vue';
 import { speaker } from '../audio';
 import { settings } from '../settings';
 
@@ -42,7 +43,7 @@ const lit = (text: string | undefined) => speaking.value >= 0 && speaking.value 
 <template>
   <section class="card" data-testid="knowledge-card" aria-live="polite">
     <div class="term-row">
-      <span class="emoji" aria-hidden="true">{{ item.emoji }}</span>
+      <span class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
       <div>
         <p class="term" :class="{ lit: speaking === 0 }" :lang="deck.termLang">{{ item.term }}</p>
         <p v-if="item.reading || romaji" class="reading">

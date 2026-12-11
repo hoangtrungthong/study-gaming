@@ -27,7 +27,7 @@ nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alpha
 | `term` | Có | Từ đang học, hiện to nhất |
 | `reading` | Tiếng Nhật có kanji | Cách đọc bằng かな. Dùng để đọc to và làm đáp án khi gõ |
 | `hanViet` | Tiếng Nhật có kanji | Âm Hán Việt, viết hoa (`THỦY`, `TIÊN SINH`) |
-| `emoji` | Có | Hình minh hoạ. Không trùng với từ khác trong cùng bộ (khi ẩn tiếng Việt, chỉ còn hình) |
+| `emoji` | Có | Hình minh hoạ. Không trùng với từ khác trong cùng bộ (khi ẩn tiếng Việt, chỉ còn hình). Game vẽ bằng SVG Twemoji đóng gói (mục 4a) |
 | `meaningVi` | Có | Nghĩa tiếng Việt, ngắn |
 | `example` + `exampleVi` | Đi cùng nhau | Câu ví dụ bằng ngôn ngữ đang học và bản dịch |
 | `explainVi` | Không | Giải thích ngắn, được đọc to — tối đa khoảng 15 giây đọc, câu đơn, dễ nghe |
@@ -73,6 +73,22 @@ cd tools/tts && python generate.py  # tạo âm thanh cho câu mới (xem docs/a
 
 Hook pre-commit cũng chạy kiểm nội dung khi `packages/content/data/` hoặc `src/` thay đổi.
 Chưa tạo âm thanh thì game đọc bằng giọng có sẵn trên máy (nếu máy có giọng ngôn ngữ đó).
+
+### 4a. Emoji đóng gói (Twemoji)
+
+Emoji của bài học được vẽ bằng SVG Twemoji (CC-BY 4.0, ui-redesign UI-4, UI-15) để mọi máy thấy cùng một hình, kể cả khi
+offline. File nằm ở `apps/game/public/emoji/<mã>.svg` (precache cùng bản build, vào cả app Android), component
+`apps/game/src/components/EmojiIcon.vue` (thiếu file thì hiện emoji của máy).
+
+- Chỉ đóng gói emoji **người chơi thấy**: thẻ và câu không chỉ thuộc vùng `draft`, cùng từ ví dụ của file chữ cái
+  (`playerEmoji`, `packages/content/src/emoji.ts`). Vùng `draft` chưa duyệt hiện emoji của máy khi xem trước.
+- Đổi emoji, thêm từ hoặc duyệt một vùng `draft` thì chạy `pnpm twemoji` (cần mạng): tải SVG còn thiếu từ bản Twemoji
+  đã ghim (`TWEMOJI_VERSION` / `TWEMOJI_COMMIT`) vào thư mục tạm, kiểm là SVG thuần rồi mới chép; xoá SVG không còn dùng;
+  in số file và dung lượng. Commit cả thư mục `public/emoji/`.
+- `src/emoji.test.ts` (chạy trong hook pre-commit và CI) báo emoji thiếu SVG hoặc SVG thừa. Emoji Twemoji không có thì
+  lệnh báo lỗi: chọn emoji khác.
+- Ghi công Twemoji nằm ở màn "Nguồn dữ liệu" (`data/credits.json`, nguồn `twemoji`, sinh từ
+  `tools/content-sources/src/examples.ts`).
 
 ## 5. Câu cố định của Tomo
 

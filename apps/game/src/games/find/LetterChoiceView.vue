@@ -18,6 +18,7 @@ import {
   type SpeechSegment,
 } from '@study/content';
 import FeedbackMark from '../../components/FeedbackMark.vue';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
@@ -173,7 +174,7 @@ onBeforeUnmount(() => {
           @click="choose(opt.upper)"
         >
           <span v-if="mode === 'find'" class="glyph" lang="en">{{ shown(opt) }}</span>
-          <span v-else class="emoji" aria-hidden="true">{{ opt.word.emoji }}</span>
+          <span v-else class="emoji" aria-hidden="true"><EmojiIcon :char="opt.word.emoji" /></span>
           <FeedbackMark :kind="fb.of(opt.upper) ?? (view.solved && opt.upper === answer.upper ? 'right' : null)" />
         </button>
       </div>

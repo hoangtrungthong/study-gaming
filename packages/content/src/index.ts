@@ -12,6 +12,7 @@ export * from './maze.js';
 export * from './kana.js';
 export * from './letterStrokes.js';
 export * from './alphabet.js';
+export * from './emoji.js';
 export * from './progress/types.js';
 export * from './progress/day.js';
 export * from './progress/record.js';

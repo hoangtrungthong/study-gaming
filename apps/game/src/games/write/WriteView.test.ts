@@ -75,7 +75,7 @@ describe('WriteView', () => {
     expect(newWordsLevel.newWords).toContain(item.id);
     expect(said()[0]).toEqual([{ lang: 'vi', text: phrases.writeIntro }, meaning(item), term(decks.en, item)]);
     expect(w.text()).toContain(`1/${newWordsLevel.newWords!.length}`);
-    expect(w.get('[data-testid="write-card"]').text()).toContain(item.emoji);
+    expect(w.get('[data-testid="write-card"] [data-emoji]').attributes('data-emoji')).toBe(item.emoji);
     // Mức Nhớ: chỉ hình + tiếng, ô trống không có chữ mờ.
     expect(boxTexts(w)).toEqual([...item.term].map(() => ''));
     expect(w.find('.ghost').exists()).toBe(false);

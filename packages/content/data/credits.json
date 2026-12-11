@@ -30,6 +30,13 @@
       "attribution": "Dữ liệu nét chữ lấy từ KanjiVG của Ulrich Apel, https://kanjivg.tagaini.net, đã chỉnh sửa (lấy mẫu điểm của nét); dữ liệu nét trong game chia sẻ lại theo cùng giấy phép CC BY-SA 3.0."
     },
     {
+      "name": "twemoji",
+      "title": "Twemoji (hình emoji)",
+      "license": "CC-BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Hình emoji lấy từ Twemoji, Copyright 2020 Twitter, Inc and other contributors, bản do jdecked duy trì, https://github.com/jdecked/twemoji. Không chỉnh sửa hình."
+    },
+    {
       "name": "tatoeba",
       "title": "Tatoeba (câu ví dụ)",
       "license": "CC BY 2.0 FR / CC0",

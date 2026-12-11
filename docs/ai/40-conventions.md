@@ -11,6 +11,7 @@
 | Màn chơi Vue | `apps/game/src/games/match/MatchView.vue` | `<script setup lang="ts">` trước `<template>`, `speaker.say`, `settings`, `ResultPanel`, `data-testid` |
 | Trò DOM có Đèn Pin và `finish` | `apps/game/src/games/listen/ListenView.vue` | Nhận `deck` + `level`, nút `*-hint` gọi `useHint()`, phát `finish` với `LevelResult` (`games/result.ts`) |
 | Thanh đầu trò, phản hồi đúng / sai | `apps/game/src/components/GameHud.vue` + `games/feedback.ts` (`useFeedback`, `FeedbackMark.vue`) | Mọi trò dùng `GameHud` (← Đảo, thanh tiến độ, Đèn Pin ở slot `hint`, "🔊 Nghe lại" qua prop `replay`); ô đáp án nhận `fb.classOf(id)` + `<FeedbackMark>`, giữ ✓ / ✗ `FEEDBACK_MS`, không có chữ báo lỗi |
+| Hiện emoji của bài học | `apps/game/src/components/EmojiIcon.vue` | `<EmojiIcon :char="item.emoji" />` vẽ SVG Twemoji đóng gói cỡ 1em (cỡ chữ cha), thiếu file thì emoji của máy; `label` tiếng Việt khi hình không nằm trong vùng `aria-hidden` |
 | Kéo-thả (chuột + ngón tay) | `apps/game/src/games/sentence/SentenceView.vue` + `games/drag.ts` | `useDrag`: Pointer Events, ô thả `data-drop`, chạm nhẹ = chọn, `touch-action: none` |
 | Vẽ trên SVG | `apps/game/src/games/kana/KanaView.vue` | Pointer Events trên khung SVG, đổi toạ độ bằng `getBoundingClientRect`, nút ẩn cho bàn phím |
 | Thêm một trò | `apps/game/src/games/registry.ts` | Một dòng `GameInfo` với `defineAsyncComponent`; trò chỉ dùng cho một số môn thì sửa `gameAllowed` (`packages/content/src/regions.ts`) |

@@ -5,9 +5,10 @@ import { decks, subjects } from './decks';
 import { TATOEBA_LICENSES } from './types';
 
 describe('credits.json', () => {
-  it('có nguồn bắt buộc ghi công: CEFR-J, Waller, GDPT, KanjiVG; mỗi nguồn đủ giấy phép và link', () => {
+  it('có nguồn bắt buộc ghi công: CEFR-J, Waller, GDPT, KanjiVG, Twemoji; mỗi nguồn đủ giấy phép và link', () => {
     const names = credits.sources.map((s) => s.name);
-    for (const name of ['cefrj', 'waller-n5-vocab', 'gdpt-informatics', 'kanjivg']) expect(names).toContain(name);
+    for (const name of ['cefrj', 'waller-n5-vocab', 'gdpt-informatics', 'kanjivg', 'twemoji'])
+      expect(names).toContain(name);
     for (const s of credits.sources) {
       expect(s.title && s.license && s.attribution).toBeTruthy();
       expect(s.licenseUrl).toMatch(/^https:\/\//);

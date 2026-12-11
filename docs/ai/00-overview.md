@@ -34,7 +34,7 @@ màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 | Đảo (bản đồ) | `src/views/IslandView.vue` | Hàng nút tầng (`tierLabel`), vùng / màn của tầng (`levelStates`), màn khoá / mở / xong + sao; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
 | Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 9 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`) |
 | Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng; nút mở "Nguồn dữ liệu" |
-| Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
+| Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`, cả Twemoji), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
 | Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ không phải Cây (Hạt / Mầm / Chồi); đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
 | Kết quả | `src/components/ResultPanel.vue` | Sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" / "Màn tiếp" khi App `provide` bước tiếp (`components/nextStep.ts`) |
 
@@ -102,6 +102,9 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
   `pnpm content-sources examples`, đọc qua `src/credits.ts`).
 - Nét kana: `data/kana-strokes.json` (sinh từ `vendor/kanjivg/` bằng `pnpm kana-strokes`), nạp lazy `loadKanaStrokes`
   (`src/kana.ts`) để trang chủ không phải tải.
+- Emoji đóng gói (ui-redesign UI-15): SVG Twemoji ở `apps/game/public/emoji/<mã>.svg` (precache), tải bằng `pnpm twemoji`
+  (`scripts/vendor-twemoji.ts`); danh sách emoji người chơi thấy và tên file ở `src/emoji.ts` (`playerEmoji`,
+  `twemojiCode`), test `src/emoji.test.ts` báo thiếu / thừa. Game vẽ bằng `apps/game/src/components/EmojiIcon.vue`.
 - Chạy mê cung: `packages/content/src/maze.ts` (`parseMaze`, `runMaze`, `shortestPlainProgram`), dùng chung cho game và
   kiểm dữ liệu.
 - Kiểu: `packages/content/src/types.ts`.

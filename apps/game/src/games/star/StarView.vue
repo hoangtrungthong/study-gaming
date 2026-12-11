@@ -12,6 +12,7 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
@@ -220,7 +221,7 @@ onBeforeUnmount(() => {
         data-testid="star-prompt"
         @click="speaker.say(promptSegments())"
       >
-        <span class="emoji" aria-hidden="true">{{ hud.prompt.emoji }}</span>
+        <span class="emoji" aria-hidden="true"><EmojiIcon :char="hud.prompt.emoji" /></span>
         <span v-if="settings.showVietnamese">{{ hud.prompt.meaningVi }}</span>
         <span v-else class="sr-only">Hình {{ hud.prompt.emoji }}</span>
         <span aria-hidden="true">🔊</span>

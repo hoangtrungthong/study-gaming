@@ -204,6 +204,17 @@ export const KANJIVG_CREDIT: CreditSource = {
     'dữ liệu nét trong game chia sẻ lại theo cùng giấy phép CC BY-SA 3.0.',
 };
 
+/** Hình emoji đóng gói của bài học (ui-redesign UI-15, `packages/content/src/emoji.ts`). */
+export const TWEMOJI_CREDIT: CreditSource = {
+  name: 'twemoji',
+  title: 'Twemoji (hình emoji)',
+  license: 'CC-BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  attribution:
+    'Hình emoji lấy từ Twemoji, Copyright 2020 Twitter, Inc and other contributors, bản do jdecked duy trì, ' +
+    'https://github.com/jdecked/twemoji. Không chỉnh sửa hình.',
+};
+
 const TATOEBA_CREDIT: CreditSource = {
   name: 'tatoeba',
   title: 'Tatoeba (câu ví dụ)',
@@ -230,7 +241,7 @@ export function buildCredits(sources: readonly SourceDef[], files: readonly Exam
       },
     ];
   });
-  list.push(KANJIVG_CREDIT);
+  list.push(KANJIVG_CREDIT, TWEMOJI_CREDIT);
   const tatoeba = new Map<number, CreditSentence>();
   for (const file of files) {
     for (const e of file.examples) {

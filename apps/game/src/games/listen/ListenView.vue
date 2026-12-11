@@ -11,6 +11,7 @@ import {
   type Level,
 } from '@study/content';
 import FeedbackMark from '../../components/FeedbackMark.vue';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import KnowledgeCard from '../../components/KnowledgeCard.vue';
@@ -154,7 +155,7 @@ onBeforeUnmount(() => speaker.stop());
           :data-testid="`listen-option-${item.id}`"
           @click="choose(item)"
         >
-          <span v-if="showEmoji" class="emoji" aria-hidden="true">{{ item.emoji }}</span>
+          <span v-if="showEmoji" class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
           <span v-if="showText" class="text">{{ item.meaningVi }}</span>
           <!-- Đáp án đúng giữ ✓ tới khi sang đề sau -->
           <FeedbackMark :kind="fb.of(item.id) ?? (view.solved && item.id === answer.id ? 'right' : null)" />
