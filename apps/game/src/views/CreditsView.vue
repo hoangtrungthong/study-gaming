@@ -11,16 +11,20 @@ import {
 } from '@study/content';
 import ParentGate from '../components/ParentGate.vue';
 import { FONT_CREDITS } from '../theme/fonts';
+import { SFX_CREDIT } from '../audio/sfx';
 
 // Màn "Nguồn dữ liệu" (spec content-sources CS-Q17): nguồn có dữ liệu trong app kèm giấy phép, ghi công từng câu Tatoeba.
 // Dữ liệu nằm trong gói (credits.json được precache) nên xem được khi không có mạng.
 // Câu của thẻ vùng draft (chưa duyệt) chưa hiện ở đây, như thẻ đó chưa hiện trong game.
+// Nguồn của file đi kèm game (âm thanh hiệu ứng, UI-10) không do `content-sources` sinh nên nối thêm ở đây.
 const props = withDefaults(defineProps<{ data?: CreditsFile }>(), {
-  data: () =>
-    visibleCredits(
+  data: () => {
+    const shown = visibleCredits(
       credits,
       subjects.flatMap((s) => playableDeck(s).items),
-    ),
+    );
+    return { ...shown, sources: [...shown.sources, SFX_CREDIT] };
+  },
 });
 const emit = defineEmits<{ back: [] }>();
 

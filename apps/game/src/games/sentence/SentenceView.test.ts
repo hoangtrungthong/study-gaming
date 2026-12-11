@@ -13,6 +13,9 @@ vi.mock('../../audio', async () => {
   return audio.mock;
 });
 
+const sfx = vi.hoisted(() => ({ playSfx: vi.fn() }));
+vi.mock('../../audio/sfx', () => sfx);
+
 const { default: SentenceView } = await import('./SentenceView.vue');
 const { hints, START_HINTS } = await import('../hints');
 
@@ -24,6 +27,7 @@ beforeEach(() => {
   hints.value = START_HINTS;
   audio.mock!.said.length = 0;
   audio.mock!.speaker.stop.mockClear();
+  sfx.playSfx.mockClear();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -91,8 +95,10 @@ describe('SentenceView', () => {
 
     for (let i = 0; i < 5; i++) {
       const s = current(w, enLevel, 'en');
+      sfx.playSfx.mockClear();
       await solve(w, s.chunks);
-      // Đọc câu gốc + bản dịch khi đúng.
+      // Tiếng "đúng" (UI-10), rồi đọc câu gốc + bản dịch.
+      expect(sfx.playSfx.mock.calls[0]).toEqual(['correct']);
       expect(said()).toContainEqual([
         { lang: 'en', text: s.chunks.join(' ') },
         { lang: 'vi', text: s.textVi, translation: true },

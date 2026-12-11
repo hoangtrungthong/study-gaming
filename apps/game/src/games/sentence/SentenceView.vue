@@ -17,6 +17,7 @@ import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import { speaker } from '../../audio';
+import { playSfx } from '../../audio/sfx';
 import { settings } from '../../settings';
 import { SENTENCE_CONFIG } from '../ageConfig';
 import { useDrag } from '../drag';
@@ -138,6 +139,7 @@ async function submit() {
   selected.value = null;
   if (result.ok) {
     solved.value = true;
+    playSfx('correct');
     sync();
     const token = ++readBack;
     await speaker.say(sentenceSegments(props.deck, current.value!));

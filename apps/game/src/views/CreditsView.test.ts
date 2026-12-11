@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { credits, playableDeck, subjects, visibleCredits, type CreditsFile } from '@study/content';
 import CreditsView from './CreditsView.vue';
+import { SFX_CREDIT } from '../audio/sfx';
 
 const data: CreditsFile = {
   note: '',
@@ -47,6 +48,14 @@ describe('CreditsView', () => {
     expect(twemoji.get('[data-testid="license-twemoji"]').attributes('href')).toBe(
       'https://creativecommons.org/licenses/by/4.0/',
     );
+  });
+
+  it('mặc định ghi cả nguồn âm thanh hiệu ứng (Kenney, CC0) ở cuối danh sách', () => {
+    const w = mount(CreditsView);
+    const cards = w.findAll('[data-testid^="credit-"]');
+    expect(cards.at(-1)!.attributes('data-testid')).toBe(`credit-${SFX_CREDIT.name}`);
+    expect(cards.at(-1)!.text()).toContain('Kenney');
+    expect(w.get(`[data-testid="license-${SFX_CREDIT.name}"]`).text()).toBe('CC0 1.0');
   });
 
   it('ghi công từng câu Tatoeba (số câu, ngôn ngữ, người viết, giấy phép), ô tìm lọc danh sách', async () => {

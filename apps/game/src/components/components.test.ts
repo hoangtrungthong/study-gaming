@@ -13,6 +13,8 @@ vi.mock('../audio', async () => {
   audio.mock = createAudioMock();
   return audio.mock;
 });
+const sfx = vi.hoisted(() => ({ playSfx: vi.fn() }));
+vi.mock('../audio/sfx', () => sfx);
 
 const { default: KnowledgeCard } = await import('./KnowledgeCard.vue');
 const { default: ResultPanel } = await import('./ResultPanel.vue');
@@ -30,6 +32,7 @@ beforeEach(() => {
   audio.mock!.said.length = 0;
   audio.mock!.speaker.say.mockClear();
   audio.mock!.speaker.stop.mockClear();
+  sfx.playSfx.mockClear();
   hints.value = START_HINTS;
 });
 
@@ -125,6 +128,26 @@ describe('ResultPanel', () => {
     expect(w.get('.stars').attributes('aria-label')).toBe('2 trên 3 sao');
     const none = mount(ResultPanel, { props: { stars: 0, message: 'Thử lại nhé' } });
     expect(none.get('.tomo').classes()).not.toContain('cheer');
+  });
+
+  it('mỗi sao một tiếng theo nhịp hoạt hình; đủ 3 sao thêm tiếng "xong"; không có sao thì im lặng', () => {
+    vi.useFakeTimers();
+    mount(ResultPanel, { props: { stars: 3, message: 'Giỏi' } });
+    vi.advanceTimersByTime(1000);
+    expect(sfx.playSfx.mock.calls).toEqual([['star'], ['star'], ['star'], ['complete']]);
+    sfx.playSfx.mockClear();
+    mount(ResultPanel, { props: { stars: 2, message: 'Giỏi' } });
+    vi.advanceTimersByTime(1000);
+    expect(sfx.playSfx.mock.calls).toEqual([['star'], ['star']]);
+    sfx.playSfx.mockClear();
+    mount(ResultPanel, { props: { stars: 0, message: 'Thử lại nhé' } });
+    // Gỡ bảng trước khi sao hiện hết: không phát tiếp
+    const gone = mount(ResultPanel, { props: { stars: 3, message: 'Giỏi' } });
+    vi.advanceTimersByTime(200);
+    gone.unmount();
+    vi.advanceTimersByTime(1000);
+    expect(sfx.playSfx.mock.calls).toEqual([['star'], ['star']]);
+    vi.useRealTimers();
   });
 
   it('có bước tiếp thì nút đó là nút chính, "Chơi lại" thành nút phụ', async () => {
@@ -272,6 +295,13 @@ describe('Phản hồi đúng / sai (useFeedback + FeedbackMark)', () => {
     await w.vm.$nextTick();
     expect(w.find('[data-feedback]').exists()).toBe(false);
     vi.useRealTimers();
+  });
+
+  it('kèm tiếng đúng / sai (UI-10)', () => {
+    const fb = mount(Host).vm as unknown as Fb;
+    fb.show('a', 'right');
+    fb.show('b', 'wrong');
+    expect(sfx.playSfx.mock.calls).toEqual([['correct'], ['wrong']]);
   });
 
   it('clear bỏ hết ngay; gỡ màn thì huỷ hẹn giờ', async () => {

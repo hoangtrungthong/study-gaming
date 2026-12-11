@@ -133,3 +133,46 @@ Dung lượng cần: khoảng 5 GB trống cho cả ba bộ đọc.
 
 Màn Cài đặt → "Ghi công giọng đọc" liệt kê `credit` của mọi giọng có trong manifest. Thêm cùng dòng đó vào mô tả trên
 Google Play / App Store và trang giới thiệu bản web.
+
+## 6. Âm thanh hiệu ứng (spec `ui-redesign` Yêu cầu 4, UI-10)
+
+- Tiếng ngắn không lời: đúng, sai, mỗi ngôi sao ở màn kết quả, và tiếng "xong" khi đủ 3 sao. Không có sao thì im lặng (không
+  phạt). Cùng một bộ cho mọi nhóm tuổi (spec không phân theo tuổi); âm lượng thấp hơn giọng đọc (`SFX_GAIN` 0,5), nhân thêm
+  `DUCK_GAIN` 0,4 khi Tomo đang nói (`speaker.speaking`). Tắt bằng "Tiếng đúng, sai và sao" trong Cài đặt
+  (`settings.soundEffects`, mặc định bật).
+- Code: `apps/game/src/audio/sfx.ts` (`SfxPlayer`, `playSfx`). Phát bằng Web Audio: tải + giải mã một lần, phát chồng được, độ
+  trễ thấp; hết tiếng 5 giây thì tạm dừng `AudioContext` cho đỡ tốn pin (`IDLE_SUSPEND_MS`). Chỉ phát khi `AudioContext` chạy
+  thật: Safari / iOS không cho chạy lại ngoài lượt chạm, tiếng không xếp hàng để phát dồn ở lần chạm sau. Thử `.ogg` trước (máy phát được Ogg Vorbis), không giải mã
+  được thì `.m4a` (Safari / iOS). Đã gắn ở `useFeedback` (`games/feedback.ts`, các trò có ô đáp án), câu đúng của Xếp Câu
+  (`SentenceView.vue`) và `ResultPanel.vue`.
+- **Giới hạn đã biết:** trên iPhone, Web Audio im khi bật công tắc im lặng (giọng đọc `<audio>` vẫn kêu). Lúc Tomo đang nói,
+  tiếng "đúng" chỉ còn khoảng 0,08 mức tối đa: cần nghe thử trên loa điện thoại (`DUCK_GAIN`).
+- **Offline:** `public/sfx/*.{ogg,m4a}` nằm trong **precache** (`globPatterns` ở `vite.config.ts`). Khác giọng đọc: Web Audio
+  tải cả file bằng `fetch` thường, không yêu cầu Range, nên precache trả lời được trên Safari.
+- **App Android:** file ở `dist/sfx/`, nằm trong module base (52 KB). Không đặt trong `public/audio/`: thư mục đó chỉ dành cho
+  giọng đọc (manifest, `bundleAudio`), `split-audio-pack` coi file khác là file lạ và dừng build; `app:size` chỉ báo lỗi âm
+  thanh trong `base/assets/public/audio/`.
+
+| Tên | File | Thời lượng | `gain` | Cỡ `.ogg` / `.m4a` |
+|---|---|---|---|---|
+| `correct` | `confirmation_001` | 0,29 s | 0,4 | 8 968 / 4 895 B |
+| `wrong` | `bong_001` | 0,12 s | 0,65 | 4 848 / 2 687 B |
+| `star` | `glass_001` | 0,28 s | 1 | 6 103 / 4 609 B |
+| `complete` | `confirmation_004` | 0,49 s | 0,4 | 12 391 / 7 246 B |
+
+Tổng 51 747 byte (~51 KB).
+
+**Nguồn và giấy phép:** bộ "Interface Sounds" 1.0 của Kenney (www.kenney.nl), **CC0 1.0**
+(https://creativecommons.org/publicdomain/zero/1.0/; `License.txt` trong gói: "free to use in personal, educational and
+commercial projects", ghi công không bắt buộc). Tải ngày 2026-12-10 từ https://opengameart.org/content/interface-sounds
+(`kenney_interfaceSounds.zip`, 834 536 byte, SHA-256 `f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232`).
+File `.ogg` giữ nguyên byte của gói; `.m4a` chuyển từ `.ogg` bằng ffmpeg (`-ac 1 -c:a aac -b:a 96k -movflags +faststart
+-map_metadata -1`). Bản gốc to không đều (RMS từ -11 tới -20 dB, đo bằng ffmpeg `astats`), nên `gain` trong `SFX` đưa về cùng
+độ to thay vì sửa file. Ghi công hiện ở màn Nguồn dữ liệu (`SFX_CREDIT`, nối thêm trong `CreditsView.vue` vì `credits.json` do
+`content-sources` sinh).
+
+**Thêm tiếng:** chỉ lấy nguồn CC0 (hoặc giấy phép đã ghi công được trong màn Nguồn dữ liệu), ngắn (< 0,5 s), không chói;
+chép cả `.ogg` và `.m4a` vào `public/sfx/`, thêm vào `SFX`, ghi bảng trên.
+
+**Chưa làm:** tiếng chạm nút (chờ nút dùng chung, việc 3), tiếng trong trò Phaser (Hứng Sao, Mưa Chữ, Mê Cung), Vẽ Kana, Tô
+Chữ; nhạc nền chỉ ở bản đồ (UI-10, cùng việc bản đồ 7).
