@@ -2,6 +2,7 @@
 import { inject, nextTick, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
 import { phrases, viSegment } from '@study/content';
 import { speaker } from '../audio';
+import { playSfx } from '../audio/sfx';
 import { hintsLeft } from '../progress/store';
 import RewardOffer from './RewardOffer.vue';
 import { useAdScreen } from '../ads/activity';
@@ -9,7 +10,7 @@ import { INTERSTITIAL_MAX_MS, adService } from '../ads/adService';
 import AdBanner from './AdBanner.vue';
 import { nextStepKey, resultCountsForAdsKey } from './nextStep';
 
-defineProps<{ stars: number; message: string }>();
+const props = defineProps<{ stars: number; message: string }>();
 const emit = defineEmits<{ again: []; exit: [] }>();
 
 // Bảng giữa hai phần của lượt ôn là "đang chơi" (kịch bản 10.5, SR-Q10): không quảng cáo, không đếm. App cung cấp giá trị
@@ -66,8 +67,19 @@ function hintGranted(): void {
 const root = ref<HTMLElement | null>(null);
 // Màn còn bước sau (Viết Lại Từ) thì nút đó là nút chính; "Chơi lại" lùi xuống nút phụ.
 const next = inject(nextStepKey, ref(null));
+// Mỗi sao một tiếng, cùng nhịp lệch `STAR_STEP_MS` của hoạt hình (`animation-delay` của `.star.on` bên dưới); đủ 3 sao thêm tiếng "xong" sau sao cuối. Không có sao thì
+// im lặng (không phạt).
+const STAR_STEP_MS = 180;
+const sfxTimers: ReturnType<typeof setTimeout>[] = [];
+function starSounds(): void {
+  for (let n = 0; n < Math.min(props.stars, 3); n++)
+    sfxTimers.push(setTimeout(() => playSfx('star'), n * STAR_STEP_MS));
+  if (props.stars === 3) sfxTimers.push(setTimeout(() => playSfx('complete'), 3 * STAR_STEP_MS + 80));
+}
+onBeforeUnmount(() => sfxTimers.forEach(clearTimeout));
 onMounted(() => {
   root.value?.focus();
+  starSounds();
   // Lời đọc kết quả bắt đầu trong cùng lượt hiện màn: xét "đang đọc" sau một nhịp
   void nextTick(() => (settled.value = true));
 });

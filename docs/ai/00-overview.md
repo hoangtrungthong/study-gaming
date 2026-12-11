@@ -138,7 +138,9 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
 `apps/game/vite.config.ts`:
 - Precache Workbox: js, css, html, svg, png, woff2, json, wasm (file `.wasm` của sql.js). Phông Noto Sans + Noto Sans JP đóng gói qua `@fontsource`.
-- Âm thanh: **không** precache; `runtimeCaching` CacheFirst có `rangeRequests` (`:112`) vì Safari tải `<audio>` bằng Range.
+- Âm thanh hiệu ứng (`public/sfx/*.{ogg,m4a}`, `src/audio/sfx.ts`): **có** precache, vì phát bằng Web Audio (`fetch` cả file,
+  không Range). Không đặt trong `public/audio/` (thư mục của giọng đọc, `split-audio-pack` báo lỗi file lạ).
+- Giọng đọc: **không** precache; `runtimeCaching` CacheFirst có `rangeRequests` (`:112`) vì Safari tải `<audio>` bằng Range.
   `warmAudioCache` (`src/audio/offlineCache.ts`) tải sẵn mọi file trong manifest khi có mạng.
 - Cập nhật: chế độ hỏi trước (`registerType: 'prompt'`), banner "Đã có bản mới" (`src/pwa.ts`, `App.vue`);
   `clientsClaim: true` để lần cài đầu chơi offline được ngay.

@@ -155,4 +155,12 @@ describe('SettingsView', () => {
     expect(settings.showVietnamese).toBe(false);
     expect(settings.rate).toBe(1.25);
   });
+
+  it('công tắc âm thanh hiệu ứng (UI-10): mặc định bật, bỏ chọn thì tắt', async () => {
+    const w = mount(SettingsView);
+    const box = w.get('[data-testid="settings-sfx"]');
+    expect((box.element as HTMLInputElement).checked).toBe(true);
+    await box.setValue(false);
+    expect(settings.soundEffects).toBe(false);
+  });
 });

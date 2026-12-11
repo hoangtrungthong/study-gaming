@@ -16,6 +16,7 @@ describe('settings', () => {
       autoRead: false,
       voices: { ja: 'voicevox-3' },
       englishAccent: 'us' as const,
+      soundEffects: false,
     };
     expect(parseSettings(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
@@ -44,5 +45,12 @@ describe('settings', () => {
     expect(parseSettings({ ageGroup: 'cay', voices: { en: 'en-kokoro-heart' } }).englishAccent).toBe('uk');
     expect(parseSettings({ englishAccent: 'au' }).englishAccent).toBe('uk');
     expect(parseSettings({ englishAccent: 'us' }).englishAccent).toBe('us');
+  });
+
+  it('âm thanh hiệu ứng mặc định bật; cài đặt cũ chưa có trường hoặc sai kiểu cũng bật', () => {
+    expect(defaultSettings().soundEffects).toBe(true);
+    expect(parseSettings({ ageGroup: 'mam' }).soundEffects).toBe(true);
+    expect(parseSettings({ soundEffects: 'tắt' }).soundEffects).toBe(true);
+    expect(parseSettings({ soundEffects: false }).soundEffects).toBe(false);
   });
 });

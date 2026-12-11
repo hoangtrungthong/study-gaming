@@ -213,6 +213,13 @@ function preview(lang: SpeechLang) {
       </div>
     </fieldset>
 
+    <fieldset>
+      <legend>Âm thanh</legend>
+      <label class="row">
+        <input v-model="settings.soundEffects" type="checkbox" data-testid="settings-sfx" /> Tiếng đúng, sai và sao
+      </label>
+    </fieldset>
+
     <fieldset data-testid="settings-ad-free">
       <legend>Bỏ quảng cáo</legend>
       <p v-if="entitlement.noAds" data-testid="settings-ad-free-done">💛 {{ phrases.buyThanks }}</p>
@@ -245,7 +252,10 @@ function preview(lang: SpeechLang) {
 
     <fieldset>
       <legend>Nguồn dữ liệu</legend>
-      <p>Từ vựng, câu ví dụ và nét chữ trong game lấy từ các nguồn mở. Xem tên nguồn và giấy phép ở màn riêng.</p>
+      <p>
+        Từ vựng, câu ví dụ, nét chữ và âm thanh hiệu ứng trong game lấy từ các nguồn mở. Xem tên nguồn và giấy phép ở
+        màn riêng.
+      </p>
       <button type="button" class="account-button" data-testid="open-credits" @click="emit('credits')">
         📚 Xem nguồn dữ liệu
       </button>

@@ -39,6 +39,8 @@
 - `clientsClaim: true`, không `skipWaiting`: lần cài đầu nắm quyền trang ngay, bản cập nhật chờ người chơi bấm Tải lại.
 - Âm thanh dùng `runtimeCaching` CacheFirst `rangeRequests: true`, tên cache `tomo-audio-v1` (trùng `AUDIO_CACHE` trong
   `src/audio/offlineCache.ts`). Đổi tên cache thì đổi cả hai.
+- Âm thanh hiệu ứng nằm ở `public/sfx/` và trong `globPatterns` (`'sfx/*.{ogg,m4a}'`); thêm tiếng mới thì thêm vào `SFX`
+  (`src/audio/sfx.ts`), test `sfx.test.ts` đỏ khi file và danh sách lệch nhau. Màn chơi gọi `playSfx(tên)`, không `new Audio`.
 - Thêm định dạng âm thanh vào `tools/tts/generate.py` (`CLIP_EXTS`) thì thêm vào `urlPattern`; test
   `test_every_clip_format_is_cached_for_offline` sẽ đỏ nếu quên.
 

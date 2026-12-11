@@ -111,7 +111,9 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         // Toàn bộ game và phông chữ được lưu sẵn để chơi không cần mạng; wasm là bộ máy SQLite (sql.js) giữ tiến độ.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,wasm}'],
+        // Âm thanh hiệu ứng (`public/sfx/`, src/audio/sfx.ts) được precache: chúng phát qua Web Audio (`fetch` cả file,
+        // không yêu cầu Range) nên khác giọng đọc bên dưới. Chỉ vài file nhỏ, chung một bản cho mọi giọng.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,wasm}', 'sfx/*.{ogg,m4a}'],
         // Âm thanh: không precache (precache không trả lời được yêu cầu Range mà Safari/iOS dùng cho <audio>).
         // Phục vụ bằng CacheFirst có rangeRequests; src/audio/offlineCache.ts tải sẵn khi có mạng.
         runtimeCaching: [

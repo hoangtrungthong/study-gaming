@@ -26,7 +26,10 @@ trước / sau. Không thêm thư viện (UI-3).
     E2E offline kiểm phông nạp được khi mất mạng; ghi công ở màn "Nguồn dữ liệu"
   - [x] 2.4 Reduced-motion cho cả Phaser. Xong 2026-12-10: `theme/motion.ts` (`sceneMotion`), Mưa Chữ và Hứng Sao chỉ mờ dần
 - [ ] 3. Thành phần dùng chung (Yêu cầu 3): nút, thẻ, ô đáp án, lớp phủ kết quả, bong bóng lời Tomo
-- [ ] 4. Âm thanh hiệu ứng CC0 (Yêu cầu 4, UI-10). Chọn file, ghi nguồn, precache, công tắc
+- [x] 4. Âm thanh hiệu ứng CC0 (Yêu cầu 4, UI-10). Chọn file, ghi nguồn, precache, công tắc. Xong 2026-12-10, nhánh
+  `feat/ui-sfx`: 4 tiếng Kenney Interface Sounds (CC0) ở `public/sfx/`, `src/audio/sfx.ts`, công tắc trong Cài đặt, ghi công ở
+  màn Nguồn dữ liệu (docs/audio.md mục 6). Còn lại (việc sau): tiếng chạm nút (cùng nút dùng chung, việc 3), tiếng trong trò
+  Phaser / Vẽ Kana / Tô Chữ, nhạc nền bản đồ (việc 7)
 - [x] 5. Bộ emoji đóng gói (Yêu cầu 5, UI-4, UI-15): Twemoji, ghi công CC-BY. Xong 2026-12-10, nhánh `feat/ui-emoji`:
   SVG Twemoji 17.0.3 cho emoji người chơi thấy ở `apps/game/public/emoji/` (precache), `EmojiIcon.vue` ở 9 chỗ hiện emoji
   bài học, `pnpm twemoji` + `packages/content/src/emoji.test.ts` (báo thiếu / thừa), nguồn `twemoji` trong `credits.json`.

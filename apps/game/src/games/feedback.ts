@@ -1,4 +1,5 @@
 import { onBeforeUnmount, reactive } from 'vue';
+import { playSfx } from '../audio/sfx';
 
 /** Phản hồi trên một ô đáp án: đúng (✓, nảy) hoặc sai (✗, lắc). */
 export type Feedback = 'right' | 'wrong';
@@ -12,7 +13,7 @@ export const FEEDBACK_MS = 900;
 /**
  * Trạng thái phản hồi đúng / sai theo mã ô, dùng chung cho các trò có ô đáp án (Ghép Đôi, Nghe Chọn, Lật Thẻ Nhớ, Xếp Câu,
  * Viết Lại Từ). Ô nhận `classOf(id)` (hiệu ứng nảy / lắc ở style.css) và vẽ `<FeedbackMark :kind="of(id)" />`. Không có
- * chữ báo lỗi: nhóm Mầm chưa biết đọc, lời nhắc đã được Tomo đọc.
+ * chữ báo lỗi: nhóm Mầm chưa biết đọc, lời nhắc đã được Tomo đọc. Kèm tiếng đúng / sai (`playSfx`, UI-10).
  */
 export function useFeedback() {
   const marks = reactive<Record<string, Feedback>>({});
@@ -28,6 +29,7 @@ export function useFeedback() {
   function show(id: string, kind: Feedback, ms = FEEDBACK_MS): void {
     hide(id);
     marks[id] = kind;
+    playSfx(kind === 'right' ? 'correct' : 'wrong');
     timers.set(
       id,
       setTimeout(() => hide(id), ms),

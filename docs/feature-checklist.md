@@ -40,6 +40,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Âm thanh tạo sẵn (VieNeu, VOICEVOX, Kokoro) | ⚠️ | Công cụ xong (`tools/tts/`); **chưa tạo file** (cần ~5 GB trống) — đang dùng giọng của máy |
 | Giọng tiếng Anh: VieNeu hay Kokoro | ⏳ đã chốt Kokoro UK `bf_emma` (Q-17, 2026-12-02), chờ tạo âm thanh | |
 | Giọng tiếng Anh Anh (UK, mặc định) / Mỹ (US) | ✅ | `settings.englishAccent`, `resolveClip`, `pickVoice`, nút ở `SettingsView.vue` (spec `english-accent`); file giọng Anh `en-kokoro-emma` chưa tạo (cùng việc tạo âm thanh) |
+| Âm thanh hiệu ứng CC0 (ui-redesign UI-10) | ⚠️ | `apps/game/src/audio/sfx.ts` (Web Audio, nhỏ lại khi Tomo nói), file `apps/game/public/sfx/` (Kenney, CC0, precache), công tắc "Tiếng đúng, sai và sao" trong Cài đặt, ghi công ở màn Nguồn dữ liệu. Đã gắn: đúng / sai ở các trò dùng `useFeedback` và câu đúng của Xếp Câu, sao + đủ 3 sao ở `ResultPanel`. Chưa có: tiếng chạm nút, tiếng trong trò Phaser / Vẽ Kana / Tô Chữ, nhạc nền bản đồ ([audio.md](audio.md) mục 6) |
 | Ghi công giọng VOICEVOX | ✅ | Màn Cài đặt; [voicevox-voices.md](voicevox-voices.md) |
 | Karaoke tô sáng từng chữ | ⏳ | Hiện tô theo đoạn; cần mốc thời gian từ bộ đọc |
 

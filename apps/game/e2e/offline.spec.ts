@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { credits, playableDeck, subjects, visibleCredits } from '@study/content';
 import {
@@ -109,6 +111,43 @@ test('Mất mạng: màn Nguồn dữ liệu vẫn đọc được, tìm đượ
     await expect(page.getByTestId('credits-tatoeba')).toHaveCount(0);
   }
   await shot(page, info, 'credits-offline');
+});
+
+test('Mất mạng: âm thanh hiệu ứng (UI-10) có sẵn và giải mã được, có ghi công, công tắc trong Cài đặt giữ sau tải lại', async ({
+  page,
+  context,
+}, info) => {
+  await goOffline(page, context);
+  await createProfileOffline(page);
+  // Mọi file trong public/sfx phải trả lời được từ precache; .ogg (định dạng phát trước trên Chromium) giải mã được
+  const files = readdirSync(join(process.cwd(), 'public', 'sfx'));
+  expect(files.length).toBeGreaterThan(0);
+  const results = await page.evaluate(async (names) => {
+    const ctx = new OfflineAudioContext(1, 44100, 44100);
+    return Promise.all(
+      names.map(async (name) => {
+        const res = await fetch(`/sfx/${name}`);
+        if (!res.ok) return `${name}: ${res.status}`;
+        if (!name.endsWith('.ogg')) return 'ok';
+        const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+        return buf.duration > 0 ? 'ok' : `${name}: rỗng`;
+      }),
+    );
+  }, files);
+  expect(results).toEqual(files.map(() => 'ok'));
+
+  await page.getByTestId('open-settings').click();
+  const toggle = page.getByTestId('settings-sfx');
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  await shot(page, info, 'settings-sfx');
+  await page.getByTestId('open-credits').click();
+  await expect(page.getByTestId('credit-kenney-interface-sounds')).toContainText('Kenney');
+  await expect(page.getByTestId('license-kenney-interface-sounds')).toHaveText('CC0 1.0');
+  await waitSaved(page, ([doc]) => doc?.settings.soundEffects === false);
+  await page.reload();
+  await page.getByTestId('open-settings').click();
+  await expect(page.getByTestId('settings-sfx')).not.toBeChecked();
 });
 
 test('Mất mạng: thẻ ôn đến hạn hôm sau ôn được, tải lại vẫn giữ lịch ôn (review-srs)', async ({ page, context }) => {
