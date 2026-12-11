@@ -1,6 +1,7 @@
 import { phrases, transferPhrases } from './phrases.js';
 import { tierNameVi } from './regions.js';
 import type {
+  AlphabetLetter,
   Deck,
   GameKind,
   KanaStrokes,
@@ -73,6 +74,35 @@ export function termLetters(deck: Deck): string[] {
   );
   return [...letters].sort();
 }
+
+/**
+ * Tên chữ cái (giọng tiếng Anh): đoạn `en|B`, khác đoạn chữ thường `en|b` của Đèn Pin. Mang `say` của chữ (AB-Q15) để
+ * danh sách âm thanh đưa chữ đọc thay cho công cụ tạo âm thanh.
+ */
+export function letterNameSegment(letter: AlphabetLetter): SpeechSegment {
+  return letter.say ? { lang: 'en', text: letter.upper, say: letter.say } : { lang: 'en', text: letter.upper };
+}
+
+/** "B … ball" (AB-4, design §9.2): tên chữ, âm (nếu có), từ ví dụ, rồi nghĩa tiếng Việt (dòng dịch). */
+export function letterSegments(letter: AlphabetLetter): SpeechSegment[] {
+  return [
+    letterNameSegment(letter),
+    ...(letter.phoneme ? [{ lang: 'en' as const, text: letter.phoneme }] : []),
+    { lang: 'en', text: letter.word.term },
+    translationSegment(letter.word.meaningVi),
+  ];
+}
+
+/** Đoạn "is for" ghép giữa tên chữ và từ ví dụ. */
+export const IS_FOR: SpeechSegment = { lang: 'en', text: 'is for' };
+
+/** "A is for apple" (Chữ và Hình, design §7.3): ba đoạn tạo sẵn ghép lại. */
+export function letterIntroSegments(letter: AlphabetLetter): SpeechSegment[] {
+  return [letterNameSegment(letter), IS_FOR, { lang: 'en', text: letter.word.term }];
+}
+
+/** Đoạn "Find" của lời mời Tìm Chữ ("Find B!", AB-Q7). */
+export const FIND: SpeechSegment = { lang: 'en', text: 'Find' };
 
 /** Câu chào ba thứ tiếng của cảnh mở đầu (kịch bản mục 3), đọc giữa hai câu tiếng Việt của Tomo. */
 export const introGreetings: SpeechSegment[] = [
@@ -148,13 +178,20 @@ export interface ExtraSpeech {
   regions?: { deck: Deck; regions: Region[] }[];
   /** Mã tầng (A1, N5…): gom tên tiếng Việt của tầng (`tierNameVi`), như Tomo đọc ở nút tầng (CC-25). */
   tiers?: string[];
+  /** Chữ cái của góc chữ cái (spec `alphabet` §9.4): tên chữ (kèm `say`), âm, từ ví dụ, nghĩa, "is for", "Find". */
+  alphabet?: AlphabetLetter[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
 export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSegment[] {
   const seen = new Map<string, SpeechSegment>();
   const add = (s: SpeechSegment) => {
-    if (s.text.trim() !== '' && !seen.has(speechKey(s))) seen.set(speechKey(s), { lang: s.lang, text: s.text });
+    if (s.text.trim() === '') return;
+    const key = speechKey(s);
+    const had = seen.get(key);
+    // Cùng khoá đã có từ chỗ khác (vd. từ "I" của bộ từ) mà chưa có chữ đọc thay: giữ `say` của chữ cái.
+    if (!had) seen.set(key, s.say ? { lang: s.lang, text: s.text, say: s.say } : { lang: s.lang, text: s.text });
+    else if (s.say && !had.say) had.say = s.say;
   };
   for (const text of Object.values(phrases)) {
     if (text !== phrases.hanVietPrefix) add(viSegment(text));
@@ -184,6 +221,8 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
     for (const region of regions) regionTitleSegments(deck, region).forEach(add);
   }
   for (const tier of extra.tiers ?? []) add(viSegment(tierNameVi(tier)));
+  if (extra.alphabet?.length) [FIND, IS_FOR].forEach(add);
+  for (const letter of extra.alphabet ?? []) letterSegments(letter).forEach(add);
   return [...seen.values()];
 }
 

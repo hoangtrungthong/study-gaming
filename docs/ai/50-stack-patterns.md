@@ -100,6 +100,8 @@
 - Chỉ dùng thư viện chuẩn trong phần lõi; bộ đọc nạp lazy trong `vieneu_engine` / `kokoro_engine` / `voicevox_engine`.
 - Nén AAC bằng ffmpeg trong PATH hoặc `imageio-ffmpeg`; ghi ra `*.part.m4a` rồi đổi tên.
 - Kokoro cần PyTorch: nên để môi trường ảo riêng với VieNeu.
+- Đoạn có `say` (chữ đọc thay theo `accent`): bộ đọc nhận `Segment.spoken(voice)`, khoá manifest vẫn là `lang|text`; tên file
+  chỉ thêm chữ đọc thay khi nó khác `text`, nên file cũ không phải tạo lại.
 
 ## Pointer Events (kéo-thả, vẽ)
 

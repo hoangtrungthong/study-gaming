@@ -155,5 +155,66 @@ class GenerateTest(unittest.TestCase):
         self.assertFalse(out.exists())
 
 
+class SayTest(unittest.TestCase):
+    """Chữ đọc thay `say` theo giọng (spec alphabet AB-Q15, design §9.3)."""
+
+    UK = {"id": "en-uk", "lang": "en", "engine": "kokoro", "label": "UK", "voice": "bf_emma", "langCode": "b", "accent": "uk"}
+    US = {"id": "en-us", "lang": "en", "engine": "kokoro", "label": "US", "voice": "af_heart", "langCode": "a", "accent": "us"}
+    PLAIN = {"id": "en-v", "lang": "en", "engine": "vieneu", "label": "V"}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_spoken_uses_say_of_voice_accent_else_text(self):
+        z = g.Segment("en", "Z", {"uk": "zed"})
+        self.assertEqual(z.spoken(self.UK), "zed")
+        self.assertEqual(z.spoken(self.US), "Z")
+        self.assertEqual(z.spoken(self.PLAIN), "Z")
+        self.assertEqual(z.spoken(), "Z")
+        self.assertEqual(g.Segment("en", "A").spoken(self.UK), "A")
+
+    def test_say_does_not_change_key_or_equality(self):
+        z = g.Segment("en", "Z", {"uk": "zed"})
+        self.assertEqual(z.key, "en|Z")
+        self.assertEqual(z, g.Segment("en", "Z"))
+        self.assertEqual(len({z, g.Segment("en", "Z")}), 1)
+
+    def test_clip_name_changes_only_when_say_applies(self):
+        plain, said = g.Segment("en", "Z"), g.Segment("en", "Z", {"uk": "zed"})
+        # Không có `say` cho giọng này: tên như cũ (file đã tạo không phải tạo lại)
+        self.assertEqual(g.clip_name(plain, "m4a", self.US), g.clip_name(said, "m4a", self.US))
+        self.assertNotEqual(g.clip_name(plain, "m4a", self.UK), g.clip_name(said, "m4a", self.UK))
+        # Sửa `say` thì tên đổi, nên chạy lại tạo file mới
+        edited = g.Segment("en", "Z", {"uk": "zedd"})
+        self.assertNotEqual(g.clip_name(said, "m4a", self.UK), g.clip_name(edited, "m4a", self.UK))
+
+    def test_load_segments_reads_say(self):
+        speech = self.dir / "speech.json"
+        rows = [{"lang": "en", "text": "Z", "say": {"uk": "zed", "us": "zee"}}, {"lang": "en", "text": "A"}]
+        speech.write_text(json.dumps({"segments": rows}), encoding="utf-8")
+        z, a = g.load_segments(speech)
+        self.assertEqual((z.say, a.say), ({"uk": "zed", "us": "zee"}, None))
+
+    def test_run_sends_say_to_engine_and_manifest_maps_text_key(self):
+        said = []
+
+        def synth(voice, text, wav):
+            said.append((voice["id"], text))
+            wav.write_bytes(b"wav")
+
+        segments = [g.Segment("en", "Z", {"uk": "zed", "us": "zee"}), g.Segment("en", "apple")]
+        jobs = g.plan(segments, [self.UK, self.US], self.dir, "wav")
+        with mock.patch("builtins.print"):
+            self.assertEqual(g.run(jobs, {"kokoro": synth}), 4)
+        self.assertEqual(said, [("en-uk", "zed"), ("en-uk", "apple"), ("en-us", "zee"), ("en-us", "apple")])
+        manifest = g.build_manifest(segments, [self.UK, self.US], self.dir)
+        self.assertEqual(sorted(manifest["clips"]["en-uk"]), ["en|Z", "en|apple"])
+        self.assertEqual(g.plan(segments, [self.UK, self.US], self.dir, "wav"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

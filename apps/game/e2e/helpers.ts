@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import initSqlJs, { type SqlJsStatic } from 'sql.js';
 import { toRomaji } from 'wanakana';
 import { decks, type AgeGroup, type GameKind, type LearnItem, type Subject } from '@study/content';
@@ -121,6 +121,35 @@ export async function startNewProfile(page: Page, profile: NewProfile = {}): Pro
   await fillProfileForm(page, profile);
   await page.getByTestId('intro-skip').click();
   await expect(homeHeading(page)).toBeVisible();
+}
+
+export const abcHeading = (page: Page): Locator => page.getByRole('heading', { name: 'Góc chữ cái', level: 1 });
+
+/**
+ * Mở app lần đầu với hồ sơ Hạt (`profile-age-hat`, không qua cổng phụ huynh), bỏ qua cảnh mở đầu, tới góc chữ cái. Góc chữ
+ * cái chỉ có khi màn chữ cái đã hiện (file đã duyệt, hoặc bản xem trước bản nháp); trước đó Hạt vào trang chủ thường.
+ */
+export async function startHatProfile(page: Page, profile: Omit<NewProfile, 'age'> = {}): Promise<void> {
+  await page.goto('/');
+  await fillProfileForm(page, { ...profile, age: 'hat' });
+  await page.getByTestId('intro-skip').click();
+  await expect(abcHeading(page)).toBeVisible();
+}
+
+/** Mở app lần đầu khi có mạng, chờ service worker cài xong và nắm quyền trang, rồi tắt mạng và tải lại. */
+export async function goOffline(page: Page, context: BrowserContext): Promise<void> {
+  await muteSpeech(page);
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }),
+      );
+    }
+  });
+  await context.setOffline(true);
+  await page.reload();
 }
 
 /** Từ trang chủ mở bản đồ một đảo. */
@@ -248,6 +277,60 @@ export async function finishWithWrite(page: Page, subject: Subject): Promise<Loc
     await expect(result).toBeVisible();
   }
   return result;
+}
+
+// ---------- Bảng tô nét (Vẽ Kana, Tô Chữ) ----------
+
+/** Điểm trong khung toạ độ nét (0…109). */
+export type Point = [number, number];
+const BOX = 109; // khung toạ độ nét của KanjiVG và của bảng vẽ
+
+/** Lấy thưa các điểm của nét mẫu (giữ điểm đầu, điểm cuối). */
+function sparse(points: readonly Point[], step = 8): Point[] {
+  const out: Point[] = [points[0]!];
+  for (const p of points.slice(1, -1)) {
+    const last = out.at(-1)!;
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= step) out.push(p);
+  }
+  out.push(points.at(-1)!);
+  return out;
+}
+
+const nextFrame = (page: Page) => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+
+/** Vẽ một nét lên bảng tô (`kana-board`, `trace-board`): chuột trên máy tính, chạm thật (touch) trên điện thoại. */
+export async function drawStroke(
+  page: Page,
+  points: readonly Point[],
+  touch: boolean,
+  boardId = 'kana-board',
+): Promise<void> {
+  const board = page.getByTestId(boardId);
+  const box = (await board.boundingBox())!;
+  const screen = sparse(points).map(([x, y]) => ({
+    x: box.x + (x / BOX) * box.width,
+    y: box.y + (y / BOX) * box.height,
+  }));
+  if (touch) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [screen[0]!] });
+    for (const p of screen.slice(1)) {
+      await nextFrame(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] });
+    }
+    await nextFrame(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+    return;
+  }
+  await page.mouse.move(screen[0]!.x, screen[0]!.y);
+  await page.mouse.down();
+  for (const p of screen.slice(1)) {
+    await nextFrame(page);
+    await page.mouse.move(p.x, p.y);
+  }
+  await nextFrame(page);
+  await page.mouse.up();
 }
 
 // ---------- Đọc tiến độ app đã lưu xuống máy (file SQLite trong IndexedDB, chỉ đọc) ----------

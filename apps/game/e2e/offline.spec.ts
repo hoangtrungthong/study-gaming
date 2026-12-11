@@ -1,33 +1,17 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { credits, playableDeck, subjects, visibleCredits } from '@study/content';
 import {
   LEVEL_NEXT,
   fillProfileForm,
   finishWithWrite,
+  goOffline,
   homeHeading,
-  muteSpeech,
   openIsland,
   playListen,
   playMatch,
   shot,
   waitSaved,
 } from './helpers';
-
-/** Mở app lần đầu khi có mạng, chờ service worker cài xong và nắm quyền trang, rồi tắt mạng và tải lại. */
-async function goOffline(page: Page, context: BrowserContext): Promise<void> {
-  await muteSpeech(page);
-  await page.goto('/');
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await new Promise<void>((resolve) =>
-        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true }),
-      );
-    }
-  });
-  await context.setOffline(true);
-  await page.reload();
-}
 
 /** Tạo hồ sơ khi mất mạng: kho tiến độ (sql.js + .wasm) phải mở được từ bộ nhớ đệm, nếu không app vào thẳng trang chủ. */
 async function createProfileOffline(page: Page): Promise<void> {

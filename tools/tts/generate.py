@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable
 
@@ -36,11 +36,20 @@ CLIP_EXTS = ("m4a", "ogg", "wav")
 class Segment:
     lang: str
     text: str
+    # Chữ đọc thay theo giọng tiếng Anh ({"uk": "zed"}), alphabet design §9.3: giọng máy đọc sai chữ đứng riêng.
+    say: dict[str, str] | None = field(default=None, compare=False)
 
     @property
     def key(self) -> str:
         """Phải khớp speechKey() ở packages/content/src/speech.ts."""
         return f"{self.lang}|{self.text}"
+
+    def spoken(self, voice: dict | None = None) -> str:
+        """Chữ đưa cho bộ đọc: `say` của accent giọng này nếu có, không thì `text` (giọng không ghi accent đọc `text`)."""
+        accent = (voice or {}).get("accent")
+        if not accent or not self.say:
+            return self.text
+        return self.say.get(accent) or self.text
 
 
 @dataclass(frozen=True)
@@ -59,12 +68,16 @@ def clip_name(segment: Segment, ext: str, voice: dict | None = None) -> str:
     """Tên file theo nội dung câu + cấu hình giọng: đổi giọng hay tham số thì tên đổi, bộ nhớ đệm không giữ bản cũ."""
     identity = json.dumps({k: (voice or {}).get(k) for k in VOICE_IDENTITY_KEYS}, sort_keys=True)
     raw = f"{segment.key}|{identity}|{AUDIO_FORMAT_VERSION}"
+    # Có chữ đọc thay: tên file theo cả chữ đó, nên ghi / sửa `say` thì file được tạo lại; đoạn không có `say` giữ tên cũ.
+    spoken = segment.spoken(voice)
+    if spoken != segment.text:
+        raw += f"|say={spoken}"
     return f"{hashlib.sha1(raw.encode('utf-8')).hexdigest()[:16]}.{ext}"
 
 
 def load_segments(path: Path) -> list[Segment]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    return [Segment(s["lang"], s["text"]) for s in data["segments"]]
+    return [Segment(s["lang"], s["text"], s.get("say")) for s in data["segments"]]
 
 
 ENGLISH_ACCENTS = ("uk", "us")
@@ -228,9 +241,11 @@ def run(jobs: list[Job], engines: dict[str, Synth]) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         for i, job in enumerate(jobs, 1):
             wav = Path(tmp) / f"{i}.wav"
-            print(f"[{i}/{len(jobs)}] {job.voice['id']}: {job.segment.text[:60]}")
+            spoken = job.segment.spoken(job.voice)
+            said = "" if spoken == job.segment.text else f" (đọc: {spoken})"
+            print(f"[{i}/{len(jobs)}] {job.voice['id']}: {job.segment.text[:60]}{said}")
             try:
-                engines[job.voice["engine"]](job.voice, job.segment.text, wav)
+                engines[job.voice["engine"]](job.voice, spoken, wav)
                 encode(wav, job.path)
                 done += 1
             except Exception as err:  # một câu lỗi không làm dừng cả lượt

@@ -394,8 +394,9 @@ nghỉ sẵn có giữa các đoạn của `speaker.say`.
 
 ### 9.3. Chữ đọc thay (`say`)
 
-- `SpeechSegment` thêm `say?: string` (chữ đưa cho công cụ tạo âm thanh); khoá vẫn là `lang|text` (`speech.ts:44-46`),
-  phụ đề vẫn là `text`.
+- `SpeechSegment` thêm `say?: SpokenAs` (`{ uk?, us? }`, chữ đưa cho công cụ tạo âm thanh theo giọng; bản làm việc 6.2 dùng
+  kiểu theo giọng như `AlphabetLetter.say` thay cho một chuỗi); khoá vẫn là `lang|text`, phụ đề vẫn là `text`. Tên file tạo
+  sẵn thêm chữ đọc thay khi nó khác `text`, nên sửa `say` thì `generate.py` tạo lại file đó.
 - `export-speech-list` ghi `say` theo giọng (UK / US) vào `tools/tts/speech-list.json`; `generate.py` dùng `say` nếu có,
   không thì `text` (test `test_generate.py`).
 - Theo AB-Q15 (a): chủ sản phẩm nghe 26 tên chữ × 2 giọng + 26 từ ví dụ, ghi `say` cho chữ sai.
