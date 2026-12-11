@@ -50,7 +50,8 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Bộ mẫu 3 đảo | ✅ | en 45, ja 40, it 41 từ; câu en 24, ja 28; 6 mê cung (bản nháp AI, chờ chủ dự án duyệt — CC-3) |
 | 2 vùng × 6 màn mỗi đảo (MVP) | ✅ | `packages/content/data/regions/`; vào chơi tạm theo đảo (CC-25) cho tới `mvp-progress` |
 | Đủ vùng 1–8 mỗi đảo | ⚠️ | Q-4 đã chốt: vùng theo tầng CEFR / JLPT / IT. Spec `content-sources` đợt 2: khuôn theo tầng, "mỗi màn một trò khác", `build-tiers`, `examples` đã code; nội dung nháp (`draft`, chưa hiện cho người chơi): IT trẻ em đủ tầng (it-r3…r6), en A1 2 / ≈ 54 vùng (en-r3, en-r4), ja N5 2 / ≈ 34 vùng (ja-r3, ja-r4); chờ soạn tiếp và chủ sản phẩm duyệt cả tầng |
-| Màn "Nguồn dữ liệu" | ✅ | `CreditsView.vue` mở từ Cài đặt, đọc `credits.json` (CEFR-J, Waller, GDPT, KanjiVG, ghi công từng câu Tatoeba có ô tìm), offline (spec `content-sources` CS-Q17) |
+| Màn "Nguồn dữ liệu" | ✅ | `CreditsView.vue` mở từ Cài đặt, đọc `credits.json` (CEFR-J, Waller, GDPT, KanjiVG, Twemoji, ghi công từng câu Tatoeba có ô tìm), offline (spec `content-sources` CS-Q17) |
+| Emoji bài học giống nhau mọi máy, offline (ui-redesign UI-4, UI-15) | ⚠️ | SVG Twemoji 17.0.3 (CC-BY 4.0) cho emoji người chơi thấy ở `apps/game/public/emoji/` (precache), `components/EmojiIcon.vue` ở 9 chỗ hiện emoji bài học (DOM); `pnpm twemoji`, `packages/content/src/emoji.test.ts` báo thiếu / thừa. Chưa: nhãn "nghĩa" của Mưa Chữ (vẽ bằng Phaser) vẫn dùng emoji của máy; emoji giao diện (Tomo, đảo, avatar) chờ hình hoạ sĩ (việc 9) |
 | Gắn cấp CEFR / JLPT cho từ, đối chiếu nguồn mở | ⚠️ | `tools/content-sources/` (`pnpm content-sources`, `pnpm content-check`), báo cáo `docs/content-review/`; chờ chủ sản phẩm duyệt báo cáo (spec `content-sources` đợt 1, việc 4) |
 | Nhánh chứng chỉ AWS / Google Cloud (vùng 9, 10) | ⏳ chờ Q-30 | 4 thẻ đám mây mẫu trong `it.json` |
 

@@ -106,7 +106,7 @@ describe('TraceView (Tô Chữ)', () => {
 
     await finishShape(w, 'a');
     expect(lastSaid()).toEqual(letterSegments(letterById('A')!));
-    expect(w.get('[data-testid="trace-word"]').text()).toContain('🍎');
+    expect(w.get('[data-testid="trace-word"] [data-emoji]').attributes('data-emoji')).toBe('🍎');
     expect(w.get('[data-testid="trace-word"]').text()).toContain('apple');
     vi.advanceTimersByTime(1600);
     await flushPromises();
@@ -207,7 +207,7 @@ describe('TraceView (Tô Chữ)', () => {
     await finishShape(w, 'b');
     // Chữ cuối cũng được khen với hình từ ví dụ trước khi hiện bảng kết quả
     expect(lastSaid()).toEqual(letterSegments(letterById('B')!));
-    expect(w.get('[data-testid="trace-word"]').text()).toContain(letterById('B')!.word.emoji);
+    expect(w.get('[data-testid="trace-word"] [data-emoji]').attributes('data-emoji')).toBe(letterById('B')!.word.emoji);
     expect(w.emitted('finish')).toBeUndefined();
     vi.advanceTimersByTime(1600);
     await flushPromises();

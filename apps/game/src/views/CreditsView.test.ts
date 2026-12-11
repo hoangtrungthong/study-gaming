@@ -25,7 +25,7 @@ const data: CreditsFile = {
 afterEach(() => vi.restoreAllMocks());
 
 describe('CreditsView', () => {
-  it('mặc định đọc credits.json của gói, bỏ câu Tatoeba của thẻ vùng draft: đủ nguồn, KanjiVG kèm giấy phép', () => {
+  it('mặc định đọc credits.json của gói, bỏ câu Tatoeba của thẻ vùng draft: đủ nguồn, KanjiVG và Twemoji kèm giấy phép', () => {
     const w = mount(CreditsView);
     const shown = visibleCredits(
       credits,
@@ -33,13 +33,19 @@ describe('CreditsView', () => {
     );
     for (const s of shown.sources) expect(w.get(`[data-testid="credit-${s.name}"]`).text()).toContain(s.title);
     expect(w.findAll('[data-testid^="tatoeba-link-"]')).toHaveLength(shown.tatoeba.length);
-    for (const name of ['cefrj', 'waller-n5-vocab', 'gdpt-informatics', 'kanjivg']) {
+    for (const name of ['cefrj', 'waller-n5-vocab', 'gdpt-informatics', 'kanjivg', 'twemoji']) {
       expect(w.find(`[data-testid="credit-${name}"]`).exists()).toBe(true);
     }
     const kanjivg = w.get('[data-testid="credit-kanjivg"]');
     expect(kanjivg.text()).toContain('KanjiVG của Ulrich Apel');
     expect(kanjivg.get('[data-testid="license-kanjivg"]').attributes('href')).toBe(
       'https://creativecommons.org/licenses/by-sa/3.0/',
+    );
+    const twemoji = w.get('[data-testid="credit-twemoji"]');
+    expect(twemoji.text()).toContain('CC-BY 4.0');
+    expect(twemoji.text()).toContain('Twitter, Inc and other contributors');
+    expect(twemoji.get('[data-testid="license-twemoji"]').attributes('href')).toBe(
+      'https://creativecommons.org/licenses/by/4.0/',
     );
   });
 

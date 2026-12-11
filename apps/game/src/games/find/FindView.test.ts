@@ -136,7 +136,7 @@ describe('Chữ và Hình', () => {
     expect(big).toBe(`${letter.upper}${letter.lower}`);
     expect(said()[0]).toEqual([en(letter.upper), en('is for'), en(letter.word.term), tr(phrases.pictureIntro)]);
     const opt = w.get(`[data-testid="picture-option-${letter.upper}"]`);
-    expect(opt.text()).toContain(letter.word.emoji);
+    expect(opt.get('[data-emoji]').attributes('data-emoji')).toBe(letter.word.emoji);
     expect(opt.attributes('aria-label')).toBe(letter.word.meaningVi);
     for (let k = 0; k < 4; k++) await chooseRight(w, 'picture');
     expect((w.emitted('finish')![0]![0] as LevelResult).game).toBe('picture');

@@ -27,7 +27,10 @@ trước / sau. Không thêm thư viện (UI-3).
   - [x] 2.4 Reduced-motion cho cả Phaser. Xong 2026-12-10: `theme/motion.ts` (`sceneMotion`), Mưa Chữ và Hứng Sao chỉ mờ dần
 - [ ] 3. Thành phần dùng chung (Yêu cầu 3): nút, thẻ, ô đáp án, lớp phủ kết quả, bong bóng lời Tomo
 - [ ] 4. Âm thanh hiệu ứng CC0 (Yêu cầu 4, UI-10). Chọn file, ghi nguồn, precache, công tắc
-- [ ] 5. Bộ emoji đóng gói (Yêu cầu 5, UI-4, UI-15): Twemoji, ghi công CC-BY
+- [x] 5. Bộ emoji đóng gói (Yêu cầu 5, UI-4, UI-15): Twemoji, ghi công CC-BY. Xong 2026-12-10, nhánh `feat/ui-emoji`:
+  SVG Twemoji 17.0.3 cho emoji người chơi thấy ở `apps/game/public/emoji/` (precache), `EmojiIcon.vue` ở 9 chỗ hiện emoji
+  bài học, `pnpm twemoji` + `packages/content/src/emoji.test.ts` (báo thiếu / thừa), nguồn `twemoji` trong `credits.json`.
+  Chưa: nhãn nghĩa của Mưa Chữ (Phaser) vẫn dùng emoji của máy
 - [ ] 6. Theo tuổi (Yêu cầu 6): trang chủ Mầm, Cài đặt hai lớp + cổng giữ 2 giây, chuỗi ngày Mầm ở khu phụ huynh
 - [ ] 7. Bản đồ đường đi (Yêu cầu 7, UI-6)
 - [x] 8. Quảng cáo theo UI-12 (Yêu cầu 9, UI-14): chỉ "Màn tiếp" hiện toàn màn hình. Cập nhật `mvp-ads` CC-16, `docs/ads.md`, E2E ads

@@ -14,6 +14,7 @@ import {
   type SpeechSegment,
 } from '@study/content';
 import FeedbackMark from '../../components/FeedbackMark.vue';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
@@ -215,7 +216,7 @@ onBeforeUnmount(() => {
 
     <template v-else>
       <section class="card" :class="fb.classOf(CARD)" data-testid="write-card">
-        <span v-if="game.mode !== 'dictation'" class="emoji" aria-hidden="true">{{ item.emoji }}</span>
+        <span v-if="game.mode !== 'dictation'" class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
         <p class="boxes" :lang="deck.termLang" aria-hidden="true" data-testid="write-boxes">
           <span
             v-for="(b, i) in boxes"

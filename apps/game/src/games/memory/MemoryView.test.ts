@@ -249,7 +249,7 @@ describe('MemoryView', () => {
     expect(w.find('.meaning').exists()).toBe(false);
     const idx = w.findAll('[data-testid^="memory-card-"]').findIndex((c) => !c.find('.term').exists());
     await click(w, idx);
-    const emoji = card(w, idx).get('.emoji').text();
+    const emoji = card(w, idx).get('.emoji [data-emoji]').attributes('data-emoji');
     expect(card(w, idx).attributes('aria-label')).toBe(emoji);
   });
 

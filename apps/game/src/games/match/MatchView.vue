@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { levelItems, phrases, termSegment, viSegment, type Deck, type LearnItem, type Level } from '@study/content';
 import FeedbackMark from '../../components/FeedbackMark.vue';
+import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import KnowledgeCard from '../../components/KnowledgeCard.vue';
@@ -168,7 +169,7 @@ onBeforeUnmount(() => {
             :data-testid="`right-${item.id}`"
             @click="pickRight(item)"
           >
-            <span class="emoji" aria-hidden="true">{{ item.emoji }}</span>
+            <span class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
             <span v-if="settings.showVietnamese" class="main">{{ item.meaningVi }}</span>
             <FeedbackMark :kind="fb.of(item.id)" />
           </button>
