@@ -1,0 +1,163 @@
+# Kế hoạch triển khai — Giai đoạn 2 "Mở rộng" (phase-2)
+
+Mỗi nhóm một hoặc nhiều nhánh từ `main` mới nhất (AGENTS mục 8), mỗi trò một PR nhỏ. Thứ tự theo P2-Q40 (a): P2-A trước; P2-C
+song song ngay; rồi P2-B → P2-E → P2-D; P2-F song song khi có tài khoản Apple và bản Android đã lên Google Play.
+
+Mỗi việc kèm test; file code bị đổi đạt 100% dòng (`pnpm -r test:coverage` rồi `pnpm coverage:changed`). E2E chạy khổ điện thoại
+(390 × 844) và máy tính (1280 × 800). Lint, format, typecheck, build, test sạch, không cảnh báo. Không thêm thư viện, trừ hai thư
+viện của P2-F sau khi chủ sản phẩm xác nhận (design §12, X-1).
+
+Ký hiệu nơi làm: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm trên workflow; **[mac]** cần máy macOS / Xcode (CI
+macOS); **[máy thật]** cần điện thoại / iPhone thật, Play Console hoặc App Store Connect; **chờ chủ sản phẩm** khi cần duyệt nội
+dung, hình hoặc một điểm ở design §12.
+
+Việc **bắt đầu ngay, song song được**: 0, 1, 2.1, 2.2, 10.1, 10.2 (P2-C chỉ dữ liệu), 20.1 (chuẩn bị tài khoản Apple). Việc đụng
+`GameKind`, `registry.ts`, `ageConfig.ts`, `App.vue` (2.4 trở đi) rẽ nhánh sau khi alphabet việc 6–8 và ui-redesign việc 2–3 đã
+merge, hoặc rebase theo chúng.
+
+- [ ] 0. Hỏi chủ sản phẩm các điểm "đề xuất" ở design §12 (X-1, X-2, A-1…A-5, B-1…B-4, C-1, D-1, E-1, F-1); ghi câu trả lời vào
+      `requirements.md` ("Quyết định đã thống nhất") và `docs/game-design.md` mục 12.1; sửa design nếu chủ sản phẩm chọn khác.
+      **chờ chủ sản phẩm**. Chặn: 1 (X-2), 2.1 (A-1), 4 (A-3), 11 (B-1), 15 (B-2, B-3), 10.2 (C-1), 19 (D-1), 20 (X-1, F-1)
+
+## P2-A — Luyện gõ bàn phím (nhánh `feat/typing-*`)
+
+- [ ] 1. Gói `schema: 4` (design §3) — **[dev]**, sau việc 0 (X-2)
+  - [ ] 1.1 `progress/types.ts`: `PROGRESS_SCHEMA = 4`, `ProgressDocV4` (`typingBest`, `decor`), `schemaOf` trả 4;
+        `migrate.ts` đọc 1…4; `merge.ts` luật `typingBest` (max), `decor.bonus` (hợp), `decor.room` (sửa sau cùng). Test
+        `migrate.test.ts`, `merge.test.ts`: gói 2 / 3 lên 4, gói 5 `'newer'`, gộp giao hoán / kết hợp / chạy lại
+  - [ ] 1.2 `apps/game/src/settings.ts`: `playLimit?`, `playExtra?`, `littleQwerty?` (kiểm giá trị theo nhóm, thiếu = mặc định).
+        Test `settings.test.ts`
+  - [ ] 1.3 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca gói 4 lưu được, gói 5 giữ nguyên (`pnpm
+        test:api`, **[CI]**). Ghi vào `docs/deploy.md`: lên máy chủ trước app
+- [ ] 2. Bài và bàn phím (luật thuần, không đụng file danh sách trò) — **[dev]**
+  - [ ] 2.1 `packages/content/src/typing.ts`: `TYPING_LESSONS` (theo A-1), `FINGER_OF`, `keysUpTo`, `typingWords`,
+        `qwertyDone`. Test `typing.test.ts`: phím tích luỹ, từ chỉ gồm phím đã học, chỉ từ vùng đã duyệt, mã bài chỉ thêm cuối.
+        Làm ngay được (A-1 chỉ đổi bảng)
+  - [ ] 2.2 `components/QwertyKeyboard.vue` + `keyFromCode` (design §2.3): ba hàng, gờ F / J, màu ngón, cỡ theo khổ màn.
+        Test `QwertyKeyboard.test.ts`: phím thật theo `event.code`, bỏ Ctrl / Alt / lặp, chạm phím, ⌫
+  - [ ] 2.3 `games/typing/TypingGame.ts` (design §2.4): lượt, sai không trừ, `mistakes`, sao, Đèn Pin. Test `TypingGame.test.ts`
+        với `seededRng`
+  - [ ] 2.4 `GameKind` + `'typing'`, `gameNamesVi`, `registry.ts`, `isCornerGame`, `gamesFor` bỏ trò, `validateRegions` báo lỗi màn
+        vùng dùng `typing`, `TYPING_CONFIG`. Test `games.test.ts`, `regions.test.ts`. Alphabet việc 1–5 đã ở `main` (`88002c6`); rebase theo alphabet 6–8 (cùng `gameNamesVi`, `phrases.ts`)
+- [ ] 3. Màn — **[dev]**, sau 2
+  - [ ] 3.1 `games/typing/TypingView.vue`: `GameHud`, "Nghe lại", lời đọc (`letterNameSegment` + câu mới trong `phrases.ts`),
+        `finish` với `firstTry` / `wrong` rỗng. Test `TypingView.test.ts`: thứ tự lời đọc, sai → phím đúng nhấp nháy, `finish`
+  - [ ] 3.2 `AppScreen` + `'typing'`, `AD_SCREEN.typing` (A-5), Back Android, nút trên `HomeView.vue` (ẩn với Hạt),
+        `views/TypingHomeView.vue` (dải bài, mở bài kế, "Chơi"). Test `App.test`, `backButton.test`, `HomeView.test`,
+        `TypingHomeView.test.ts`. Rebase theo ui-redesign việc 6 nếu đã merge (cùng `HomeView`, `App.vue`)
+- [ ] 4. Tốc độ (design §2.5) — **[dev]**, sau 1, 3 và việc 0 (A-3): Chồi công tắc đồng hồ; Cây "Thử thách tốc độ", từ / phút,
+      độ chính xác, kỷ lục `typingBest`. Test luật đo tốc độ (đồng hồ giả), lưu / gộp kỷ lục
+- [ ] 5. Bàn phím của Mầm trong Mưa Chữ và Viết Lại Từ (P2-Q9, P2-Q10, design §2.6) — **[dev]**, sau 1.2, 2.2, 2.1
+  - [ ] 5.1 `games/keyboardMode.ts` `littleKeyboard`. Test bảng nhóm × xong chặng × công tắc
+  - [ ] 5.2 `RainView.vue`, `WriteView.vue` đổi thành phần theo `littleKeyboard`; vùng mưa không bị che. Test `RainView.test.ts`,
+        `WriteView.test.ts` (Mầm chưa xong chặng giữ bàn phím chữ; xong chặng thấy QWERTY không sáng phím; tiếng Nhật gõ romaji
+        trúng hạt); Chồi / Cây không đổi
+  - [ ] 5.3 Công tắc "QWERTY cho Mầm" sau cổng trong Cài đặt (A-4). Test `SettingsView` qua cổng
+- [ ] 6. Giọng đọc — **[dev]**, sau alphabet việc 6.2–6.3 (âm thanh tên chữ): câu mới của Luyện gõ vào `pnpm speech-list` →
+      `tools/tts`; chủ sản phẩm nghe duyệt (**chờ chủ sản phẩm**); bộ âm thanh phát hành có clip mới
+- [ ] 7. E2E — **[dev]**, sau 3, 4, 5: `e2e/typing.spec.ts` (hồ sơ Mầm vào Luyện Gõ, gõ bài 1 bằng `page.keyboard` và chạm phím
+      trên màn, sai một lần vẫn 3 sao; Cây Thử thách tốc độ; Hạt không thấy nút); Mầm xong chặng QWERTY thấy QWERTY trong Mưa
+      Chữ; `offline.spec.ts` một bài khi tắt mạng; ảnh `shot()` khổ 390 px (phím không tràn)
+- [ ] 8. Tài liệu + DoD nhóm P2-A: design §13 phần Luyện gõ, `docs/feature-checklist.md`; skill `dod-report` →
+      `docs/dod/phase-2-typing_<ngày>.md`
+
+## P2-C — Vùng mới (nhánh `content/regions-batch-1`, song song ngay)
+
+- [ ] 10. Lô 3 vùng mỗi đảo (P2-Q21, P2-Q22) — **[dev]** + **chờ chủ sản phẩm**
+  - [ ] 10.1 Rà nội dung `en-r3…r5`, `ja-r3…r5`, `it-r3…r5` (AI soạn phần thiếu theo `docs/content-authoring.md` mục 10);
+        `pnpm --filter @study/content test`, `pnpm content-check` không lỗi mới. Làm ngay được; nên xong Q-31 trước khi duyệt
+  - [ ] 10.2 `review-sheet --regions` và lệnh `content-sources release` (C-1). Test `reviewSheet.test.ts`, `cli.test.ts` với file
+        mẫu. Không đồng ý C-1 thì làm tay như hiện nay
+  - [ ] 10.3 Chủ sản phẩm duyệt bảng (**chờ chủ sản phẩm**); đổi `status: 'reviewed'`, nối mã màn cuối
+        `released-level-ids.json`; `released.test.ts` xanh; vùng `r1`, `r2` không đổi
+  - [ ] 10.4 Âm thanh vùng mới: `pnpm speech-list` → `tools/tts`, nghe duyệt (**chờ chủ sản phẩm**); bộ âm thanh phát hành mới
+        (`scripts/release-audio.mjs`); đo `app:size` (**[CI]**, phần đo trên máy thật theo play-asset-delivery việc 6)
+  - [ ] 10.5 Tài liệu: `docs/content-authoring.md:316` (D-3 → duyệt theo lô), `docs/feature-checklist.md`; E2E `progress.spec.ts`
+        hồ sơ có tiến độ `r2` thấy `r3` mở
+
+## P2-B — Khuôn trò mới (sau P2-A việc 2.4; mỗi trò một nhánh `feat/game-<kind>`)
+
+- [ ] 11. Khung chung — **[dev]**, sau việc 0 (B-1): `gamesFor` lọc trò chưa có nội dung (B-4); bảng `need` của
+      `validateRegions` nhận trò mới; mẫu `reviewSheet` có cột theo loại nội dung. Test `games.test.ts`, `validate.test.ts`
+- [ ] 12. Trò không cần nội dung mới (P2-Q12), làm lần lượt hoặc song song từng PR — **[dev]**
+  - [ ] 12.1 I2 Đèn Nhị Phân `binary`. Test luật (số trong khoảng theo tuổi, Đèn Pin), màn
+  - [ ] 12.2 G7 Đúng / Sai `truefalse`: vuốt + hai nút. Test luật (tỉ lệ đúng / sai, không lặp), vuốt bằng Pointer Events
+  - [ ] 12.3 G8 Điền Chỗ Trống `blank` (en, ja). Test luật (khối đúng có trong lựa chọn, nhiễu không trùng)
+- [ ] 13. Nhóm chủ đề `topic` (P2-Q13) — **[dev]** + **chờ chủ sản phẩm**: `LearnItem.topic`, `TOPICS`, kiểm mã trong
+      `validate.ts`; AI gắn cho từ của vùng đã duyệt và lô P2-C; cột trong bảng duyệt; chủ sản phẩm duyệt. Test validate
+  - [ ] 13.1 E1 Thư Viện Bay `library` (sau 13). Test luật + màn
+  - [ ] 13.2 I5 Dọn Kho `sort` (sau 13). Test luật + kéo-thả
+- [ ] 14. Trò cần loại nội dung mới (sau 11) — **[dev]** + **chờ chủ sản phẩm** (duyệt nội dung từng trò)
+  - [ ] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh
+  - [ ] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`
+  - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
+  - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)
+  - [ ] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17)
+  - [ ] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng
+  - [ ] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
+  - Mỗi trò: kiểu + kiểm trong `validate.ts` (test lỗi bằng file mẫu nhỏ), luật + test `seededRng`, màn + test lời đọc / `finish`,
+    tên trong `gameNamesVi`, `gameAllowed`, cấu hình tuổi, âm thanh mới (`collectSpeech`)
+  - [ ] 14.8 `build-tiers` xoay trò mới cho vùng draft, tối đa 1 trò mới / vùng (P2-Q23). Test `buildTiers.test.ts`: vùng
+        `reviewed` không đổi byte
+- [ ] 15. Màn trùm (P2-Q18…P2-Q20) — **[dev]**, sau 12–14 (cần đủ trò), sau P2-C 10.3 (không đổi vùng đang duyệt), sau việc 0 (B-2,
+      B-3)
+  - [ ] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
+  - [ ] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
+        không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở
+  - [ ] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
+  - [ ] 15.4 Dữ liệu: thêm `<vùng>-l7` cho mọi vùng đã duyệt, nối mã cuối `released-level-ids.json` (**chờ chủ sản phẩm** chơi
+        thử); nút trùm trên bản đồ (sau ui-redesign việc 7)
+  - [ ] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test
+  - [ ] 15.6 E2E `boss.spec.ts`: thắng, thua chơi lại, hồ sơ có tiến độ cũ không bị khoá; `offline.spec.ts`
+- [ ] 17. Tài liệu + DoD nhóm P2-B: design §13, `docs/feature-checklist.md` (dòng G6–G8, E1, E3, J2, J3, I2–I6, màn trùm),
+      `docs/content-authoring.md`; `docs/dod/phase-2-games_<ngày>.md`
+
+## P2-E — Góc phụ huynh (sau P2-B; cần ui-redesign việc 6; phần tài khoản chờ Q-5)
+
+- [ ] 18. Góc phụ huynh — **[dev]**
+  - [ ] 18.1 `progress/report.ts` `parentReport` (design §8.2). Test `report.test.ts` với gói mẫu (phút 7 / 30 ngày, chuỗi,
+        `srsSummary`, sao mỗi đảo, bài gõ, Hạt)
+  - [ ] 18.2 `playTime.ts` nhận giới hạn của hồ sơ (P2-Q31), dùng `settings.playLimit` / `playExtra` của việc 1.2. Test
+        `playTime.test.ts` bảng nhóm × giá trị; mặc định không đổi
+  - [ ] 18.3 `switchNeedsGate` + cổng ở `ProfilePickerView.vue:39, 44` (P2-Q33). Test `ProfilePickerView.test.ts`
+  - [ ] 18.4 `AppScreen` + `'parent'`, `views/ParentCornerView.vue` bốn thẻ, nút trong lớp sau cổng (UI-8). Test màn, không quảng
+        cáo (`ads-off`)
+  - [ ] 18.5 E2E `parent.spec.ts`: vào qua cổng, đặt giới hạn 10 phút cho Mầm (đồng hồ giả), hết giờ ra cổng; Mầm đổi sang hồ
+        sơ Cây phải qua cổng; Mầm ↔ Hạt không
+  - [ ] 18.6 Tài liệu + DoD: `docs/feature-checklist.md`, `docs/game-design.md` mục 4, 9; `docs/dod/phase-2-parent_<ngày>.md`
+
+## P2-D — Nhà của Tomo (sau P2-E và màn trùm 15; hình chờ hoạ sĩ)
+
+- [ ] 19. Nhà của Tomo — **[dev]**, sau việc 0 (D-1), 1, 15
+  - [ ] 19.1 `data/decor.json` (đồ mỗi vùng, ô, emoji tạm) + kiểm trong `validate.ts`; `progress/decor.ts` `ownedDecor`,
+        `placeDecor`. Test: đồ suy từ `levels`, gộp không mất đồ, bày đồ đổi ô
+  - [ ] 19.2 `views/TomoHouseView.vue` + nút trang chủ (ẩn với Hạt); màn nhận đồ cuối vùng. Test màn, vùng chạm theo tuổi
+  - [ ] 19.3 Nhân đôi: `ads/rewards.ts` cộng `decor.bonus`; người đã mua nhận ngay. Test `rewards.test.ts`; sau ui-redesign việc 8
+  - [ ] 19.4 Hình hoạ sĩ thay emoji (**chờ chủ sản phẩm**: thuê hoạ sĩ, UI-2), ghi nguồn trong màn Nguồn dữ liệu
+  - [ ] 19.5 E2E `house.spec.ts`: xong vùng nhận đồ, bày, tải lại còn; `offline.spec.ts`
+  - [ ] 19.6 Tài liệu + DoD: `docs/ads.md` (nhân đôi), `docs/feature-checklist.md`; `docs/dod/phase-2-house_<ngày>.md`
+
+## P2-F — Bản iOS (song song khi có tài khoản Apple và Android đã lên Google Play; chờ Q-5 trước khi nộp)
+
+- [ ] 20. iOS
+  - [ ] 20.1 Tài khoản Apple Developer cùng loại với Google Play, Small Business Program, chứng chỉ ký, App ID
+        `com.trungthong.tomo` (P2-Q39). **chờ chủ sản phẩm**. Làm ngay được
+  - [ ] 20.2 `@capacitor/ios`, `apps/game/ios/`, lệnh `build:ios` (design §9.1), khoá dọc, vùng an toàn. Sau X-1. **[mac]**
+  - [ ] 20.3 `ios.yml` trên máy macOS: build, ký, xuất `.ipa` (P2-Q37), action ghim SHA; chạy tay / theo tag. **[CI]**
+  - [ ] 20.4 "Đăng nhập với Apple": `account/appleNative.ts`, `POST /auth/apple` kiểm token bằng `node:crypto`, migration
+        `auth_identities.provider` + `'apple'`. Test unit + `auth-apple.e2e.test.ts` (token sai / hết hạn, log không lộ token).
+        Phần máy chủ **[dev]**, phần app **[mac]**
+  - [ ] 20.5 Mua qua App Store: `billing/appStore.ts`, `POST /billing/apple/verify`, `POST /billing/apple/notifications`,
+        migration `store_purchases.store` / `entitlement_grants.source` + `'app_store'`, `FakeAppStore`. Test
+        `billing-apple.e2e.test.ts` (xác minh, chống trùng, hoàn tiền thu hồi); `pnpm store:check` bản iOS. Sau X-1, F-1.
+        Phần máy chủ **[dev]**
+  - [ ] 20.6 Thử máy thật: TestFlight trên iPhone + iPad; chế độ máy bay từ lần mở đầu vẫn có tiếng (P2-Q38); mua sandbox,
+        khôi phục giao dịch, hoàn tiền thử; đo dung lượng. **[máy thật]**
+  - [ ] 20.7 Khai báo App Store: tuổi, quyền riêng tư (chờ Q-5), không Kids Category (P2-Q34); nộp duyệt. **chờ chủ sản phẩm**
+  - [ ] 20.8 Tài liệu + DoD: `docs/mobile-app.md` (iOS), `docs/deploy.md` (biến môi trường Apple), `AGENTS.md` mục 4
+        (`build:ios`), `docs/feature-checklist.md`; `docs/dod/phase-2-ios_<ngày>.md`
+
+## Kết thúc giai đoạn
+
+- [ ] 21. Rà chung: `docs/game-design.md` mục 11, 12; `docs/feature-checklist.md` hết dòng "⏳ giai đoạn 2" trừ trò bị chặn bởi
+      Q-7, Q-13, Q-30; đánh dấu `- [x]` trong file này; mở PR vào `main` khi người dùng bảo
