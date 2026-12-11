@@ -4,9 +4,12 @@ const PORT = 4173;
 /** Bản build có quảng cáo bằng nhà cung cấp giả (spec mvp-ads, `e2e/ads.spec.ts`). */
 const ADS_PORT = 4174;
 const ADS_SPEC = /ads\.spec\.ts$/;
-/** Bản xem trước bản nháp (`VITE_SHOW_DRAFTS=1`, `e2e/draft-preview.spec.ts`); 4175 là trang quản trị. */
+/**
+ * Bản xem trước bản nháp (`VITE_SHOW_DRAFTS=1`, `e2e/draft-preview.spec.ts`); 4175 là trang quản trị. `alphabet.spec.ts`
+ * chạy ở đây tới khi file chữ cái được duyệt (spec alphabet việc 9): trước đó bản thường không có góc chữ cái.
+ */
 const DRAFTS_PORT = 4176;
-const DRAFTS_SPEC = /draft-preview\.spec\.ts$/;
+const DRAFTS_SPEC = /(draft-preview|alphabet)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',

@@ -1,18 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import released from '../data/released-level-ids.json' with { type: 'json' };
-import {
-  alphabet,
-  alphabetLevels,
-  FIND,
-  learnedLetters,
-  letterById,
-  letterIntroSegments,
-  letterItemId,
-  letterNameSegment,
-  letterSegments,
-} from './alphabet';
+import { alphabet, alphabetLevels, learnedLetters, letterById, letterItemId } from './alphabet';
 import { alphabets, findPlayableLevel, gameAllowed, isAlphabetGame, regions, showDraftRegions } from './regions';
-import { gameNamesVi } from './speech';
+import { FIND, gameNamesVi, letterIntroSegments, letterNameSegment, letterSegments } from './speech';
 import { ALPHABET_GAMES, type AlphabetFile } from './types';
 import { validateAlphabet } from './validate';
 

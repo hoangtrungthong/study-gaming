@@ -121,7 +121,9 @@ Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 ## 5. Giọng đọc
 
 - Câu cần đọc: `cardSegments` (`packages/content/src/speech.ts:23`) theo thứ tự từ → nghĩa → Hán Việt → ví dụ → dịch → giải thích;
-  câu cố định của Tomo ở `phrases.ts`. `collectSpeech` gom tất cả cho công cụ tạo âm thanh.
+  câu cố định của Tomo ở `phrases.ts`; chữ cái: `letterSegments` / `letterIntroSegments` ("B … ball", "B is for ball").
+  `collectSpeech` gom tất cả cho công cụ tạo âm thanh (`extra.alphabet` gom chữ cái; đoạn tên chữ mang `say`, chữ đọc thay
+  theo giọng UK / US mà `tools/tts/generate.py` đưa cho bộ đọc).
 - Phát: `Speaker` (`apps/game/src/audio/speaker.ts:51`). Có file tạo sẵn trong manifest thì phát file
   (`browserBackend.ts`, `<audio>`); không có file hoặc phát lỗi thì đọc bằng giọng của máy (`speechSynthesis`, ưu tiên giọng
   chạy trên máy). Lượt đọc mới huỷ lượt cũ.

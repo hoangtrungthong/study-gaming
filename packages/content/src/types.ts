@@ -93,7 +93,15 @@ export interface SpeechSegment {
   text: string;
   /** Dòng dịch / giải thích tiếng Việt của nội dung: bị bỏ khi người học tắt tiếng Việt. */
   translation?: boolean;
+  /**
+   * Chữ đưa cho công cụ tạo âm thanh thay cho `text`, theo giọng tiếng Anh UK / US (alphabet AB-Q15, design §9.3): giọng
+   * máy đọc sai một chữ cái đứng riêng thì ghi cách viết đọc đúng. Khoá file vẫn là `lang|text`, phụ đề vẫn là `text`.
+   */
+  say?: SpokenAs;
 }
+
+/** Chữ đọc thay theo giọng tiếng Anh (`voices.json` trường `accent`). */
+export type SpokenAs = Partial<Record<'uk' | 'us', string>>;
 
 /** Ba trò chữ cái (spec `alphabet` AB-3): Tô Chữ, Tìm Chữ, Chữ và Hình. Chỉ có trong file chữ cái, không ở màn vùng. */
 export const ALPHABET_GAMES = ['trace', 'find', 'picture'] as const;
@@ -180,7 +188,7 @@ export interface AlphabetLetter {
   /** Từ ví dụ có hình (AB-Q8). */
   word: { term: string; emoji: string; meaningVi: string };
   /** Chữ đưa cho công cụ tạo âm thanh khi giọng máy đọc tên chữ sai (AB-Q15), theo giọng; thiếu = đọc `upper`. */
-  say?: Partial<Record<'uk' | 'us', string>>;
+  say?: SpokenAs;
   /** Âm đơn lẻ (AB-4): để trống tới khi có giọng thu thật. */
   phoneme?: string;
 }

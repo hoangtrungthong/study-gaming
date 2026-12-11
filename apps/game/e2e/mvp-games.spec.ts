@@ -34,6 +34,8 @@ import {
   shot,
   startNewProfile,
   testIds,
+  drawStroke,
+  type Point,
 } from './helpers';
 
 // Chặn service worker để bản kê âm thanh dưới đây luôn trống: mọi câu đọc đi qua giọng giả của `muteSpeech`.
@@ -360,52 +362,6 @@ test('Viết Lại Từ (en): gõ sai một từ thì còn 2 sao', async ({ page
 
 /** Màn Vẽ Kana đầu của đảo Nhật (mở sau màn 1). */
 const KANA_LEVEL = 'ja-r1-l2';
-
-type Point = [number, number];
-const BOX = 109; // khung toạ độ nét của KanjiVG và của bảng vẽ
-
-/** Lấy thưa các điểm của nét mẫu (giữ điểm đầu, điểm cuối). */
-function sparse(points: readonly Point[], step = 8): Point[] {
-  const out: Point[] = [points[0]!];
-  for (const p of points.slice(1, -1)) {
-    const last = out.at(-1)!;
-    if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= step) out.push(p);
-  }
-  out.push(points.at(-1)!);
-  return out;
-}
-
-const nextFrame = (page: Page) => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
-
-/** Vẽ một nét lên bảng: chuột trên máy tính, chạm thật (touch) trên điện thoại. */
-async function drawStroke(page: Page, points: readonly Point[], touch: boolean): Promise<void> {
-  const board = page.getByTestId('kana-board');
-  const box = (await board.boundingBox())!;
-  const screen = sparse(points).map(([x, y]) => ({
-    x: box.x + (x / BOX) * box.width,
-    y: box.y + (y / BOX) * box.height,
-  }));
-  if (touch) {
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [screen[0]!] });
-    for (const p of screen.slice(1)) {
-      await nextFrame(page);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [p] });
-    }
-    await nextFrame(page);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await cdp.detach();
-    return;
-  }
-  await page.mouse.move(screen[0]!.x, screen[0]!.y);
-  await page.mouse.down();
-  for (const p of screen.slice(1)) {
-    await nextFrame(page);
-    await page.mouse.move(p.x, p.y);
-  }
-  await nextFrame(page);
-  await page.mouse.up();
-}
 
 async function playKana(page: Page, level: Level, touch: boolean, mistake = false): Promise<void> {
   const all = await loadKanaStrokes();

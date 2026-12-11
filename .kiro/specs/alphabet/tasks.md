@@ -79,21 +79,31 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
   - [ ] 5.5 Bản đồ của nhóm khác theo AB-Q9 (a) (nhóm "ABC" đầu `en-r1` cho Mầm, `islandNext`, tổng sao
         `HomeView.vue:30-39`). Test `IslandView.test`, `HomeView.test`
 - [ ] 6. Giọng đọc (sau việc 3.4, 5)
-  - [ ] 6.1 `phrases.ts` câu mới (design §9.1) theo AB-Q7; `letterSegments`, `letterIntroSegments`. Test thứ tự đoạn, có
-        / không `phoneme`, tắt tiếng Việt thì bỏ dòng dịch
-  - [ ] 6.2 `SpeechSegment.say`; `collectSpeech` gom chữ cái (design §9.4); `export-speech-list` ghi `say` theo giọng;
-        `tools/tts/generate.py` dùng `say`. Test `speech-alphabet.test.ts`, `python -m unittest`
+  - [x] 6.1 `phrases.ts` câu mới (design §9.1) theo AB-Q7; `letterSegments`, `letterIntroSegments`. Test thứ tự đoạn, có
+        / không `phoneme`, tắt tiếng Việt thì bỏ dòng dịch. Xong 2026-12-10: `letterNameSegment` / `letterSegments` /
+        `letterIntroSegments` / `IS_FOR` / `FIND` chuyển từ `alphabet.ts` sang `speech.ts` (đúng design §1, tránh vòng import);
+        test `speech-alphabet.test.ts`
+  - [x] 6.2 `SpeechSegment.say`; `collectSpeech` gom chữ cái (design §9.4); `export-speech-list` ghi `say` theo giọng;
+        `tools/tts/generate.py` dùng `say`. Test `speech-alphabet.test.ts`, `python -m unittest`. Xong 2026-12-10: `say` là
+        `SpokenAs` (`{ uk?, us? }`, theo giọng như `AlphabetLetter.say`) thay vì một chuỗi; `generate.py` đưa `say[accent]`
+        cho bộ đọc, tên file thêm chữ đọc thay khi khác `text` (sửa `say` thì tạo lại, đoạn khác giữ tên); `pnpm speech-list`
+        11.521 đoạn
   - [ ] 6.3 `pnpm speech-list` → `cd tools/tts && python generate.py` (UK + US); chủ sản phẩm nghe duyệt theo AB-Q15,
         ghi `say` cho chữ sai, tạo lại. Bộ âm thanh phát hành (`scripts/release-audio.mjs`) có clip mới; ghi bước vào
         `docs/audio.md`
-- [ ] 7. E2E (khổ máy tính + điện thoại)
-  - [ ] 7.1 `apps/game/e2e/alphabet.spec.ts`: tạo hồ sơ Hạt (không cổng) → góc chữ cái → Tô Chữ (nút ẩn "Tô giúp nét" +
+- [x] 7. E2E (khổ máy tính + điện thoại)
+  - [x] 7.1 `apps/game/e2e/alphabet.spec.ts`: tạo hồ sơ Hạt (không cổng) → góc chữ cái → Tô Chữ (nút ẩn "Tô giúp nét" +
         một nét bằng chuột) → Tìm Chữ (sai một lần rồi đúng) → Chữ và Hình → sao, "Màn tiếp"; không có phần tử quảng
         cáo; đổi nhóm ở Cài đặt qua cổng; ảnh `shot()`
-  - [ ] 7.2 Hồ sơ Mầm có sẵn tiến độ `en-r1` (nạp gói mẫu): không mất sao, `en-r1-l1` vẫn mở, "Chơi tiếp" như cũ; nhóm
+  - [x] 7.2 Hồ sơ Mầm có sẵn tiến độ `en-r1` (nạp gói mẫu): không mất sao, `en-r1-l1` vẫn mở, "Chơi tiếp" như cũ; nhóm
         ABC theo AB-Q9
-  - [ ] 7.3 `offline.spec.ts`: hồ sơ Hạt tắt mạng chơi đủ ba trò, tải lại giữ sao; `ads-off.spec.ts` chạy cả Hạt;
+  - [x] 7.3 `offline.spec.ts`: hồ sơ Hạt tắt mạng chơi đủ ba trò, tải lại giữ sao; `ads-off.spec.ts` chạy cả Hạt;
         `helpers.ts` `profile-age-hat`
+  - Ghi chú việc 7 (xong 2026-12-10): file chữ cái còn `draft` nên `alphabet.spec.ts` chạy ở bản xem trước (`DRAFTS_SPEC`,
+    cổng 4176, kho `tomo-draft-preview`); ca Hạt mất mạng nằm trong `alphabet.spec.ts` (bản thường chưa có góc chữ cái);
+    `ads-off.spec.ts` đã có Hạt từ việc 2. Nhóm ABC của Mầm (AB-Q9) chưa kiểm: chờ việc 5.5. Việc 9 đổi `reviewed` thì
+    chuyển spec về bản thường. `helpers.ts`: `startHatProfile`, `abcHeading`, `goOffline`, `drawStroke` (chuyển từ
+    `offline.spec.ts` / `mvp-games.spec.ts`)
 - [ ] 8. Tài liệu (cùng commit): design §13 — `AGENTS.md` mục 2.4 + mục 4 (`pnpm letter-strokes`), `docs/game-design.md`
       mục 4, 5.4, 7.1, 12.1 / 12.2, `.kiro/specs/ui-redesign/requirements.md` (UI-11 được AB-2 sửa), `docs/ads.md` mục
       4, `docs/content-authoring.md` mục "Chữ cái", `docs/feature-checklist.md`, `docs/ai/00-overview.md`,

@@ -41,7 +41,9 @@ app (WebView không có giọng máy) phát file UK.
 ## 3. Tạo sẵn âm thanh (tools/tts)
 
 `pnpm speech-list` gom mọi câu cần đọc (`collectSpeech`, `packages/content/src/speech.ts`): câu cố định của Tomo, thẻ từ của 3 đảo,
-câu Xếp Câu (cả câu, từng khối, khối nhiễu), lời gợi ý mê cung (`hintVi`) và tên từng chữ kana. Hiện khoảng 825 đoạn.
+câu Xếp Câu (cả câu, từng khối, khối nhiễu), lời gợi ý mê cung (`hintVi`), tên từng chữ kana và chữ cái của góc chữ cái
+(spec `alphabet` §9.4: tên chữ hoa `en|B`, từ ví dụ, nghĩa, "is for", "Find"; gom cả khi file chữ cái còn `draft`).
+Ngày 2026-12-10: 11.521 đoạn.
 
 ```bash
 pnpm speech-list                               # ở gốc repo: xuất tools/tts/speech-list.json
@@ -65,6 +67,14 @@ Dung lượng cần: khoảng 5 GB trống cho cả ba bộ đọc.
   Không có ffmpeg thì ghi `.wav` (nặng hơn nhiều).
 - Tên file = băm của câu + cấu hình giọng + `AUDIO_FORMAT_VERSION`. Đổi giọng hay tham số thì tên file đổi, máy người chơi
   tải bản mới. **Đổi cách nén / chất lượng thì tăng `AUDIO_FORMAT_VERSION`** trong `generate.py`.
+- **Chữ đọc thay `say`** (spec `alphabet` AB-Q15, design §9.3): giọng máy hay đọc sai một chữ cái đứng riêng (A, I, Z).
+  Ghi `say` theo giọng vào chữ đó trong `packages/content/data/alphabet/en.json`, vd. `"say": { "uk": "zed", "us": "zee" }`;
+  `pnpm speech-list` chép `say` vào đoạn tên chữ, `generate.py` đưa `say[accent]` của giọng đang tạo cho bộ đọc (giọng không
+  ghi `accent` hoặc thiếu `say` của accent đó thì đọc `text`). Khoá trong manifest vẫn là `lang|text`, phụ đề vẫn là chữ hoa.
+  Tên file có thêm chữ đọc thay khi khác `text`, nên ghi / sửa `say` rồi chạy lại `generate.py` là tạo file mới (file cũ
+  thành thừa, dọn trước khi `release-audio.mjs pack`); đoạn không có `say` giữ tên cũ.
+- Duyệt tên chữ (AB-Q15, việc 6.3 của spec `alphabet`): `python generate.py --lang en` (giọng UK, và US khi bật
+  `en-kokoro-heart`), nghe 26 tên chữ × giọng + 26 từ ví dụ, ghi `say` cho chữ đọc sai, chạy lại.
 - File đã có (mọi định dạng) thì bỏ qua; ghi qua `*.part.m4a` rồi đổi tên, nên ffmpeg lỗi không để lại file hỏng.
 
 ## 4. Chơi không cần mạng
