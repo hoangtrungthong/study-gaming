@@ -233,7 +233,7 @@ const nextStep = computed<NextStep | null>(() => {
     return { label: `Tiếp: ${gameInfo(next.game).nameVi}`, go: () => void goNextPart(r.plan, r.part + 1, r.dueBefore) };
   }
   const id = nextLevel.value;
-  return id ? { label: 'Màn tiếp', go: () => playLevel(id) } : null;
+  return id ? { label: 'Màn tiếp', go: () => playLevel(id), interstitial: true } : null;
 });
 provide(nextStepKey, nextStep);
 

@@ -184,12 +184,17 @@ và lý do giữ lại để biết vì sao). Điểm nào gắn nhãn **Còn m�
     thiệt, cũng không có lợi hơn người xem.
 
 - **CC-16 Thời điểm hiện toàn màn hình ở màn tổng kết.**
-  - **Thay đổi 2026-12-10 (spec `ui-redesign` UI-12):** chỉ hiện khi bấm "Màn tiếp", không hiện khi "Về đảo" hay
-    "Chơi lại" (UI-14). Code chưa đổi (ui-redesign việc 8).
+  - **Đã chốt lại 2026-12-10 (spec `ui-redesign` UI-12, UI-14), thay đề xuất cũ dưới đây:** chỉ hiện khi bấm "Màn tiếp"
+    (sang màn sau trên bản đồ), không hiện khi "Về đảo" (thoát) hay "Chơi lại" (bé muốn ở lại tập), cũng không ở
+    "Tiếp: Viết Lại Từ" (vẫn màn đó) và phần sau của lượt ôn. Chơi tự do không có "Màn tiếp" nên không có toàn màn hình.
+    Code: cờ `interstitial` của `NextStep` (`components/nextStep.ts`, `App.vue` chỉ đặt cho "Màn tiếp"), `ResultPanel.vue`
+    chỉ gọi `maybeInterstitial()` ở nút đó (ui-redesign việc 8). Tần suất (CC-4) giữ nguyên: đếm mọi màn tổng kết, hiện ở
+    lần bấm "Màn tiếp" đầu tiên khi đã đủ điều kiện. Khối trong trang của web ở tổng kết (CC-10) không đổi.
   - Tra cứu: khi hiện tổng kết, Mưa Chữ đang đọc lại từ bị lỡ (`RainView.vue:136-137`); "không quảng cáo khi đang nghe giải
     thích" đã chốt.
-  - **Đề xuất:** hiện khi người chơi bấm "Chơi lại" hoặc "Về đảo" ở màn tổng kết (lúc chuyển màn), không hiện ngay khi tổng kết
-    vừa mở. Lý do: không cắt lời đọc; người chơi đã xem xong kết quả.
+  - Đề xuất cũ (2026-12-01, đã thay): hiện khi người chơi bấm "Chơi lại" hoặc "Về đảo" ở màn tổng kết (lúc chuyển màn),
+    không hiện ngay khi tổng kết vừa mở. Lý do: không cắt lời đọc; người chơi đã xem xong kết quả. Điều "không hiện ngay
+    khi tổng kết vừa mở" vẫn giữ.
 
 - **CC-17 Lệnh kiểm "bản tắt quảng cáo không chứa thư viện quảng cáo".**
   - Tra cứu: `AGENTS.md` mục 4 chỉ cho dùng lệnh đã khai báo; thêm lệnh phải hỏi.

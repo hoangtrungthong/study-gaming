@@ -19,6 +19,7 @@ import { memoryDb } from './test/progress';
 import { handleBack, notifyVisibility } from './lifecycle';
 import { gameHeld } from './games/pause';
 import { adActivity } from './ads/activity';
+import type { NextStep } from './components/nextStep';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('./test/audioMock').createAudioMock>,
@@ -48,7 +49,7 @@ const { account } = await import('./account/session');
 
 interface AppVm {
   lastResult: { levelId?: string; stars: number; wrong: string[]; usedHint: boolean } | null;
-  nextStep: { label: string; go: () => void } | null;
+  nextStep: NextStep | null;
   gameLevel: { id: string; game: GameKind; newWords?: string[]; items?: string[] };
   mode: 'level' | 'free' | 'review';
   countsForAds: boolean;
@@ -269,6 +270,8 @@ describe('App — chơi màn và ghi tiến độ', () => {
     // Chưa ghi: màn chỉ tính xong sau Viết Lại Từ (CK-6).
     expect(activeDoc.value!.levels['en-r1-l1']).toBeUndefined();
     expect(vm.nextStep?.label).toBe('Tiếp: Viết Lại Từ');
+    // Vẫn màn đó: không hiện quảng cáo toàn màn hình (UI-12)
+    expect(vm.nextStep?.interstitial).toBeUndefined();
     vm.nextStep!.go();
     await settle();
     expect(w.get('.game-view h2').text()).toBe('Viết Lại Từ');
@@ -290,6 +293,8 @@ describe('App — chơi màn và ghi tiến độ', () => {
     expect(activeDoc.value!.levels['en-r1-l1']!.bestStars).toBe(2);
     expect(activeDoc.value!.activeDays).toContain(dayKey(new Date()));
     expect(vm.nextStep?.label).toBe('Màn tiếp');
+    // Sang màn mới: chỉ bước này được hiện quảng cáo toàn màn hình (UI-12, UI-14)
+    expect(vm.nextStep?.interstitial).toBe(true);
 
     vm.nextStep!.go();
     await settle();
@@ -415,6 +420,7 @@ describe('App — chơi màn và ghi tiến độ', () => {
     expect(activeDoc.value!.missions[day]!.done).toContain(`review:${day}`);
     expect(activeDoc.value!.srs[ids[0]!]).toMatchObject({ step: 0 });
     expect(vm.nextStep?.label).toBe('Tiếp: Mưa Chữ');
+    expect(vm.nextStep?.interstitial).toBeUndefined();
 
     // Sang phần 2: Tomo nói phần sau làm gì rồi mới mở trò nhớ lại, cùng các từ
     vm.nextStep!.go();

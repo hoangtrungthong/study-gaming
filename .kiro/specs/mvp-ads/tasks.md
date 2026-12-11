@@ -50,6 +50,7 @@ làm phần đó sau khi spec kia hợp nhất.
   - [x] 5.3 `RainView.vue`: lời mời hồi chậu khi hết chậu, không khi hết giờ; đặt `adActivity`; test `games.test.ts`
   - [x] 5.4 `ResultPanel.vue`: `onResultShown`, `maybeInterstitial` khi bấm "Chơi lại" / "Về đảo", slot khối web; `App.vue`:
         `init()`, `adActivity.screen`; test
+        — Đổi 2026-12-10 (CC-16 mới, `ui-redesign` việc 8): `maybeInterstitial` chỉ ở "Màn tiếp" (`NextStep.interstitial`).
   - [x] 5.5 `AdBanner.vue` (chừa chiều cao theo `SizeChanged`, gỡ khi rời) và gắn vào bản đồ đảo, màn trùm, màn nhận đồ của
         `mvp-progress`; test
         — Làm 2026-12-01: banner ở bản đồ đảo; màn trùm / màn nhận đồ chưa có trong MVP. Chừa chiều cao theo `SizeChanged` là của
@@ -83,6 +84,7 @@ làm phần đó sau khi spec kia hợp nhất.
   - [x] 8.3 `e2e/ads.spec.ts`: Mầm không có; offline không có; đang chơi / gõ / nghe không có; Chồi chỉ lời mời thưởng, xem xong
         hồi chậu và chơi tiếp, đóng sớm không hồi; Cây toàn màn hình đúng 1/3 màn, banner bản đồ; quyền đã mua → không quảng cáo,
         "Nhận ngay"; cấu hình tắt / chưa từng đọc được → không có; ảnh chụp `shot()`
+        — Đổi 2026-12-10 (CC-16 mới): Cây toàn màn hình chỉ khi bấm "Màn tiếp", không khi "Chơi lại" / "Về đảo".
 - [x] 9. Tài liệu và DoD
   - [x] 9.1 `docs/ads.md` (mới): biến build, mã thử, cách sửa / đưa `ads-config.json`, tắt khẩn cấp, thử trên máy Android,
         khai báo Play Console (CC-6), danh sách kiểm Families Policy; thêm vào `docs/README.md`

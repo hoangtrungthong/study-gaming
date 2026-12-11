@@ -74,7 +74,8 @@ Quảng cáo (`src/ads/`, [docs/ads.md](../ads.md)): bộ luật thuần `rules.
 duy nhất `adService.ts` (gom ngữ cảnh: nhóm tuổi của hồ sơ, màn `activity.ts`, `speaker.speaking`, mạng, quyền
 `billing/entitlement.ts`, nạp từ SQLite trước khi `adService.init()`), nhà cung cấp `providers/` (`noop`, `adsense`, `fake` cho E2E; `admob` chưa có). Giao diện:
 `components/RewardOffer.vue` (lời mời thưởng), `components/AdBanner.vue` (banner bản đồ, khối web ở tổng kết). `App.vue` đặt màn
-nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdScreen`). Tầng 1 tắt (mặc định) thì không có mã nào.
+nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdScreen`). Toàn màn hình chỉ ở nút "Màn tiếp" của
+`ResultPanel` (`NextStep.interstitial`, CC-16 / UI-12). Tầng 1 tắt (mặc định) thì không có mã nào.
 
 | Mã | Trò | Thư mục `src/games/` | Ghi chú |
 |---|---|---|---|

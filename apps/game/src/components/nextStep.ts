@@ -4,6 +4,11 @@ import type { InjectionKey, Ref } from 'vue';
 export interface NextStep {
   label: string;
   go: () => void;
+  /**
+   * Bước này sang màn mới ("Màn tiếp"): chỉ bước này được hiện quảng cáo toàn màn hình trước khi đi (ui-redesign UI-12,
+   * UI-14). "Tiếp: Viết Lại Từ" (vẫn màn đó) và phần sau của lượt ôn thì không.
+   */
+  interstitial?: boolean;
 }
 
 export const nextStepKey: InjectionKey<Ref<NextStep | null>> = Symbol('nextStep');

@@ -20,7 +20,7 @@ const { treatmentFor } = await import('../ads/rules');
 const { default: RewardOffer } = await import('./RewardOffer.vue');
 const { default: AdBanner } = await import('./AdBanner.vue');
 const { default: ResultPanel } = await import('./ResultPanel.vue');
-const { resultCountsForAdsKey } = await import('./nextStep');
+const { nextStepKey, resultCountsForAdsKey } = await import('./nextStep');
 
 const said = () => audio.mock!.said.map((s) => s[0]!.text);
 
@@ -294,80 +294,141 @@ describe('ResultPanel — lời mời +3 Đèn Pin (CK-1)', () => {
 });
 
 describe('ResultPanel và quảng cáo', () => {
-  it('đếm một màn tổng kết khi hiện; không có quảng cáo thì "Chơi lại" / "Về đảo" đi tiếp ngay', async () => {
+  const button = (w: ReturnType<typeof mount>, label: string) => w.findAll('button').find((b) => b.text() === label)!;
+  /** Bảng kết quả có nút "Màn tiếp" (sang màn mới, được hiện toàn màn hình: UI-12) hoặc bước tiếp khác. */
+  const withNext = (label: string, go: () => void, interstitial?: boolean, counts = true) =>
+    mount(ResultPanel, {
+      props: { stars: 3, message: 'x' },
+      global: {
+        provide: {
+          [nextStepKey as symbol]: ref({ label, go, interstitial }),
+          [resultCountsForAdsKey as symbol]: ref(counts),
+        },
+      },
+    });
+
+  it('đếm một màn tổng kết khi hiện; "Chơi lại" / "Về đảo" đi tiếp ngay, không bao giờ hỏi toàn màn hình (UI-12, UI-14)', async () => {
     const shown = vi.spyOn(adService, 'onResultShown');
+    // Dù bộ luật cho phép, hai nút này không gọi tới quảng cáo
+    const inter = vi.spyOn(adService, 'maybeInterstitial').mockReturnValue(new Promise<void>(() => {}));
     const w = mount(ResultPanel, { props: { stars: 2, message: 'x' } });
     expect(shown).toHaveBeenCalledTimes(1);
     expect(currentAdScreen()).toBe('result');
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'Chơi lại')!
-      .trigger('click');
+    await button(w, 'Chơi lại').trigger('click');
     expect(w.emitted('again')).toHaveLength(1);
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'Về đảo')!
-      .trigger('click');
+    await button(w, 'Về đảo').trigger('click');
     expect(w.emitted('exit')).toHaveLength(1);
+    expect(inter).not.toHaveBeenCalled();
   });
 
-  it('bấm hai lần trong lúc quảng cáo đang tải chỉ đi tiếp một lần, sau khi quảng cáo đóng', async () => {
+  it('"Màn tiếp" có toàn màn hình (app) thì sang màn sau khi quảng cáo đóng; không có quảng cáo thì đi ngay', async () => {
+    let close!: () => void;
+    const inter = vi
+      .spyOn(adService, 'maybeInterstitial')
+      .mockReturnValueOnce(new Promise<void>((r) => (close = r)))
+      .mockReturnValueOnce(null);
+    const go = vi.fn();
+    const w = withNext('Màn tiếp', go, true);
+    const next = w.get('[data-testid="result-next"]');
+    expect(next.text()).toBe('Màn tiếp');
+    await next.trigger('click');
+    expect(inter).toHaveBeenCalledTimes(1);
+    expect(go).not.toHaveBeenCalled();
+    close();
+    await flushPromises();
+    expect(go).toHaveBeenCalledTimes(1);
+    await next.trigger('click');
+    expect(inter).toHaveBeenCalledTimes(2);
+    expect(go).toHaveBeenCalledTimes(2);
+  });
+
+  it('"Tiếp: Viết Lại Từ" (vẫn màn đó) đi tiếp ngay, không hỏi toàn màn hình', async () => {
+    const inter = vi.spyOn(adService, 'maybeInterstitial');
+    const go = vi.fn();
+    const w = withNext('Tiếp: Viết Lại Từ', go);
+    await w.get('[data-testid="result-next"]').trigger('click');
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(inter).not.toHaveBeenCalled();
+  });
+
+  it('bấm thêm trong lúc quảng cáo đang tải (kể cả "Về đảo") không đi tiếp; chỉ sang màn sau một lần', async () => {
     let close!: () => void;
     const inter = vi
       .spyOn(adService, 'maybeInterstitial')
       .mockReturnValueOnce(new Promise<void>((r) => (close = r)))
       .mockReturnValue(null);
-    const w = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
-    const again = w.findAll('button').find((b) => b.text() === 'Chơi lại')!;
-    await again.trigger('click');
-    await again.trigger('click');
+    const go = vi.fn();
+    const w = withNext('Màn tiếp', go, true);
+    const next = w.get('[data-testid="result-next"]');
+    await next.trigger('click');
+    await next.trigger('click');
+    await button(w, 'Về đảo').trigger('click');
+    await button(w, 'Chơi lại').trigger('click');
     expect(inter).toHaveBeenCalledTimes(1);
+    expect(w.emitted('exit')).toBeUndefined();
     expect(w.emitted('again')).toBeUndefined();
+    expect(go).not.toHaveBeenCalled();
     close();
     await flushPromises();
-    expect(w.emitted('again')).toHaveLength(1);
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(w.emitted('exit')).toBeUndefined();
   });
 
-  it('toàn màn hình không bao giờ báo đóng: hết giờ an toàn thì vẫn đi tiếp, đúng một lần', async () => {
+  it('bảng bị gỡ (nút Back về đảo) trong lúc quảng cáo chưa đóng: không sang màn sau, kể cả khi hết giờ an toàn', async () => {
     vi.useFakeTimers();
     try {
       let close!: () => void;
       vi.spyOn(adService, 'maybeInterstitial').mockReturnValueOnce(new Promise<void>((r) => (close = r)));
-      const w = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
-      await w
-        .findAll('button')
-        .find((b) => b.text() === 'Về đảo')!
-        .trigger('click');
-      await vi.advanceTimersByTimeAsync(INTERSTITIAL_MAX_MS - 1);
-      expect(w.emitted('exit')).toBeUndefined();
-      await vi.advanceTimersByTimeAsync(1);
-      expect(w.emitted('exit')).toHaveLength(1);
+      const go = vi.fn();
+      const w = withNext('Màn tiếp', go, true);
+      await w.get('[data-testid="result-next"]').trigger('click');
+      w.unmount();
+      // Gỡ bảng thì huỷ luôn hẹn giờ an toàn
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.advanceTimersByTimeAsync(INTERSTITIAL_MAX_MS);
       close();
       await flushPromises();
-      expect(w.emitted('exit')).toHaveLength(1);
+      expect(go).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('bảng giữa hai phần lượt ôn (SR-Q10): không đếm, không mời, không quảng cáo khi rời', async () => {
+  it('toàn màn hình không bao giờ báo đóng: hết giờ an toàn thì vẫn sang màn sau, đúng một lần', async () => {
+    vi.useFakeTimers();
+    try {
+      let close!: () => void;
+      vi.spyOn(adService, 'maybeInterstitial').mockReturnValueOnce(new Promise<void>((r) => (close = r)));
+      const go = vi.fn();
+      const w = withNext('Màn tiếp', go, true);
+      await w.get('[data-testid="result-next"]').trigger('click');
+      await vi.advanceTimersByTimeAsync(INTERSTITIAL_MAX_MS - 1);
+      expect(go).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(go).toHaveBeenCalledTimes(1);
+      close();
+      await flushPromises();
+      expect(go).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('bảng giữa hai phần lượt ôn (SR-Q10): không đếm, không mời, không quảng cáo khi đi tiếp hay rời', async () => {
     const shown = vi.spyOn(adService, 'onResultShown');
     const inter = vi.spyOn(adService, 'maybeInterstitial');
     const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
     hintsLeft.value = 0;
     try {
-      const mid = mount(ResultPanel, {
-        props: { stars: 3, message: 'x' },
-        global: { provide: { [resultCountsForAdsKey as symbol]: ref(false) } },
-      });
+      const go = vi.fn();
+      const mid = withNext('Màn tiếp', go, true, false);
       await flushPromises();
       expect(currentAdScreen()).toBe('result');
       expect(mid.find('[data-testid="reward-offer"]').exists()).toBe(false);
       expect(mid.findComponent(AdBanner).exists()).toBe(false);
-      await mid
-        .findAll('button')
-        .find((b) => b.text() === 'Về đảo')!
-        .trigger('click');
+      await mid.get('[data-testid="result-next"]').trigger('click');
+      expect(go).toHaveBeenCalledTimes(1);
+      await button(mid, 'Về đảo').trigger('click');
       expect(mid.emitted('exit')).toHaveLength(1);
       expect(shown).not.toHaveBeenCalled();
       expect(inter).not.toHaveBeenCalled();
@@ -382,26 +443,6 @@ describe('ResultPanel và quảng cáo', () => {
       expect(last.findComponent(AdBanner).exists()).toBe(true);
     } finally {
       hintsLeft.value = 3;
-    }
-  });
-
-  it('có toàn màn hình (app) thì đi tiếp sau khi quảng cáo đóng', async () => {
-    let close!: () => void;
-    const inter = vi.spyOn(adService, 'maybeInterstitial');
-    const w = mount(ResultPanel, { props: { stars: 3, message: 'x' } });
-    for (const [label, event] of [
-      ['Chơi lại', 'again'],
-      ['Về đảo', 'exit'],
-    ] as const) {
-      inter.mockReturnValueOnce(new Promise<void>((r) => (close = r)));
-      await w
-        .findAll('button')
-        .find((b) => b.text() === label)!
-        .trigger('click');
-      expect(w.emitted(event)).toBeUndefined();
-      close();
-      await flushPromises();
-      expect(w.emitted(event)).toHaveLength(1);
     }
   });
 });

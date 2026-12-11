@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type { AgeGroup } from '@study/content';
-import { muteSpeech, openIsland, playMatch, shot, startNewProfile } from './helpers';
+import { LEVEL_NEXT, finishWithWrite, muteSpeech, openIsland, playMatch, shot, startNewProfile } from './helpers';
 
 // Bản build ADS_ENABLED=true ADS_PROVIDER=fake (playwright.config.ts, cổng 4174; spec mvp-ads Yêu cầu 8.3). Nhà cung cấp
 // giả vẽ lớp phủ `ad-fake-*` thay cho quảng cáo thật. "App" = `window.__adsFakePlatform = 'android'` (chỉ bản fake đọc,
@@ -207,34 +207,42 @@ test('Chồi: đóng quảng cáo sớm thì không hồi chậu hoa, vào tổn
   await expect(page.getByTestId('rain-hud')).toHaveCount(0);
 });
 
-test('Cây (app): toàn màn hình khi rời tổng kết màn thứ 3, banner ở bản đồ', async ({ page }, info) => {
-  test.setTimeout(120_000);
+test('Cây (app): toàn màn hình chỉ khi bấm "Màn tiếp" (UI-12, UI-14), banner ở bản đồ', async ({ page }, info) => {
+  test.setTimeout(150_000);
   await open(page, { age: 'cay' });
   await openIsland(page, 'en');
   await expect(banner(page)).toBeVisible();
   await shot(page, info, 'ads-map-banner');
+  // Bốn lần tổng kết (đã đủ 3 màn từ lần thứ 3): "Chơi lại" (bé muốn ở lại tập) và "Về đảo" (thoát) không bao giờ có
   await freeMatch(page, 'cay');
   await expect(banner(page)).toHaveCount(0);
-  await resultButton(page, 'Chơi lại').click();
-  await expect(page.getByTestId('ad-fake-interstitial')).toHaveCount(0);
-  await playMatch(page, { pairs: PAIRS.cay });
-  await resultButton(page, 'Chơi lại').click();
-  await expect(page.getByTestId('ad-fake-interstitial')).toHaveCount(0);
-  await playMatch(page, { pairs: PAIRS.cay });
-  await expect(page.getByTestId('result')).toBeVisible();
-  // Không hiện ngay khi tổng kết vừa mở, chỉ khi bấm rời (CC-16)
-  await expect(page.getByTestId('ad-fake-interstitial')).toHaveCount(0);
+  for (let i = 0; i < 3; i++) {
+    await resultButton(page, 'Chơi lại').click();
+    await expect(page.getByTestId('ad-fake-interstitial')).toHaveCount(0);
+    await playMatch(page, { pairs: PAIRS.cay });
+    await expect(page.getByTestId('result')).toBeVisible();
+    expect(await adLog(page)).not.toContain('interstitial');
+  }
   await resultButton(page, 'Về đảo').click();
+  await expect(page.getByTestId('free-play')).toBeVisible();
+  await expect(page.getByTestId('ad-fake-interstitial')).toHaveCount(0);
+  expect(await adLog(page)).not.toContain('interstitial');
+  await expect(banner(page)).toBeVisible();
+  // Màn 1 trên bản đồ: "Tiếp: Viết Lại Từ" vẫn là màn đó, không có quảng cáo
+  await page.getByTestId('level-en-r1-l1').click();
+  await playMatch(page, { pairs: PAIRS.cay });
+  const result = await finishWithWrite(page, 'en');
+  await expect(result.getByTestId('result-next')).toHaveText(LEVEL_NEXT);
+  // Không hiện ngay khi tổng kết vừa mở, chỉ khi bấm "Màn tiếp" (CC-16)
+  await expect(page.getByTestId('ad-fake-interstitial')).toHaveCount(0);
+  expect(await adLog(page)).not.toContain('interstitial');
+  await result.getByTestId('result-next').click();
   await expect(page.getByTestId('ad-fake-interstitial')).toBeVisible();
   await shot(page, info, 'ads-interstitial');
   await page.getByTestId('ad-fake-close').click();
-  await expect(page.getByTestId('free-play')).toBeVisible();
-  await expect(banner(page)).toBeVisible();
-  // Màn thứ 4: chưa tới lượt
-  await freeMatch(page, 'cay');
-  await resultButton(page, 'Về đảo').click();
-  await expect(page.getByTestId('free-play')).toBeVisible();
-  await expect(page.getByTestId('ad-fake-interstitial')).toHaveCount(0);
+  // Đóng quảng cáo thì vào màn sau (en-r1-l2 là Nghe Chọn)
+  await expect(page.getByTestId('result')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Nghe Chọn' })).toBeVisible();
   const log = await adLog(page);
   expect(log.filter((t) => t === 'interstitial')).toHaveLength(1);
   // Cây: không gắn cờ trẻ em nhưng không cá nhân hoá (CK-5)
