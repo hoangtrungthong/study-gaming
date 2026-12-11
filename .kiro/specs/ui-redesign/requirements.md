@@ -31,7 +31,7 @@ khác. Trong trò chỉ có chữ ("← Đảo", "3/5"), không có ăn mừng h
 | UI-9 | Chuỗi ngày của Mầm | Không hiện cho bé Mầm, chỉ hiện ở khu phụ huynh |
 | UI-10 | Âm thanh | Khoảng 8 hiệu ứng ngắn CC0, nhạc nền chỉ ở bản đồ, nhỏ lại khi Tomo nói, tắt được trong Cài đặt |
 | UI-11 | Nhóm tuổi | Giữ như kịch bản và code (5–8 / 9–14 / 15+). Thiết kế chính cho 4–12 tuổi, Cây là chế độ gọn. **Sửa 2026-12-10 bởi spec `alphabet` AB-2**: thêm nhóm Hạt 🌰 (3–4 tuổi, chỉ góc chữ cái) |
-| UI-12 | Quảng cáo toàn màn hình của Cây | Chỉ hiện khi bấm đi tiếp ở màn tổng kết, không hiện khi thoát ("Về đảo"). Thay CC-16 của `mvp-ads`. "Chơi lại": UI-14 |
+| UI-12 | Quảng cáo toàn màn hình của Cây | Chỉ hiện khi bấm đi tiếp sang màn sau (nút "Màn tiếp") ở màn tổng kết, không hiện khi thoát ("Về đảo"). Thay CC-16 của `mvp-ads`. "Chơi lại": UI-14 |
 | UI-14 | "Chơi lại" và quảng cáo | Không hiện toàn màn hình khi "Chơi lại": chỉ "Màn tiếp" mới hiện (bé muốn ở lại tập) |
 | UI-15 | Bộ emoji đóng gói | Twemoji (CC-BY 4.0), ghi công trong màn Nguồn dữ liệu |
 | UI-16 | Ảnh chụp của báo cáo | Không commit `docs/ui-ux/screens*/` (`.gitignore`); ảnh trước / sau đính kèm vào mô tả PR khi cần |

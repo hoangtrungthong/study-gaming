@@ -88,8 +88,14 @@ Một hàm thuần `decide()` (`apps/game/src/ads/rules.ts`) quyết định, m�
 |---|---|
 | Hạt, Mầm, hoặc chưa có hồ sơ | Không có |
 | Chồi | Chỉ quảng cáo có thưởng, tự bấm xem; cờ trẻ em, nội dung G, không cá nhân hoá. Web chưa có (MVP) |
-| Cây | Không gắn cờ trẻ em (mức T) nhưng **không cá nhân hoá** (CK-5; web: `requestNonPersonalizedAds`). Có thưởng + toàn màn hình khi rời màn tổng kết (tối đa 1 lần mỗi 3 màn, cách nhau ≥ 3 phút, không ở lần tổng kết đầu sau khi mở app) + banner ở đáy bản đồ đảo. Web: khối trong trang ở tổng kết thay cho toàn màn hình |
+| Cây | Không gắn cờ trẻ em (mức T) nhưng **không cá nhân hoá** (CK-5; web: `requestNonPersonalizedAds`). Có thưởng + toàn màn hình **chỉ khi bấm "Màn tiếp"** ở màn tổng kết (tối đa 1 lần mỗi 3 màn, cách nhau ≥ 3 phút, không ở lần tổng kết đầu sau khi mở app) + banner ở đáy bản đồ đảo. Web: khối trong trang ở tổng kết thay cho toàn màn hình |
 | Cài đặt, cổng phụ huynh | Không có |
+
+Toàn màn hình (CC-16, đổi 2026-12-10 theo `ui-redesign` UI-12, UI-14): chỉ nút "Màn tiếp" (sang màn sau trên bản đồ) mới
+hiện, sau khi bé bấm (không hiện ngay khi tổng kết vừa mở, không cắt lời đọc). "Về đảo" (thoát), "Chơi lại" (bé muốn ở lại
+tập), "Tiếp: Viết Lại Từ" (vẫn màn đó), phần sau của lượt ôn và chơi tự do (không có "Màn tiếp") không bao giờ có. Bộ đếm
+vẫn tính mọi màn tổng kết: đủ điều kiện thì hiện ở lần bấm "Màn tiếp" kế tiếp. Code: cờ `interstitial` của `NextStep`
+(`apps/game/src/components/nextStep.ts`), `ResultPanel.vue` chỉ gọi `adService.maybeInterstitial()` ở nút đó.
 
 Không bao giờ hiện khi đang chơi màn, đang gõ, đang nghe Tomo đọc, đang mất mạng, hay khi đã mua gói bỏ quảng cáo
 (`billing/entitlement.ts`, của `mvp-purchases`: quyền lưu trong SQLite, nạp trước khi khởi tạo quảng cáo; liên kết "Bỏ quảng cáo"

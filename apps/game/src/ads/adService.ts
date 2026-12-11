@@ -182,7 +182,7 @@ export function createAdService(deps: AdServiceDeps) {
   }
 
   /**
-   * Hỏi bộ luật. `afterTap`: người chơi vừa bấm (xem quảng cáo, rời tổng kết) — lời đang đọc sẽ bị dừng ngay trước khi hiện,
+   * Hỏi bộ luật. `afterTap`: người chơi vừa bấm (xem quảng cáo, "Màn tiếp") — lời đang đọc sẽ bị dừng ngay trước khi hiện,
    * nên không tính là "đang nghe".
    */
   function can(
@@ -271,13 +271,13 @@ export function createAdService(deps: AdServiceDeps) {
   }
 
   /**
-   * Toàn màn hình trên app khi rời màn tổng kết (CC-16). `null` khi không hiện — người gọi đi tiếp ngay, trong cùng lần chạm
-   * (iOS chỉ bật bàn phím khi `focus()` nằm trong cử chỉ người dùng). Web không có toàn màn hình: khối trong trang ở
-   * `ResultPanel` (CC-10).
+   * Toàn màn hình trên app khi bấm "Màn tiếp" ở màn tổng kết (CC-16, ui-redesign UI-12): `ResultPanel` chỉ gọi ở nút đó.
+   * `null` khi không hiện — người gọi đi tiếp ngay, trong cùng lần chạm (iOS chỉ bật bàn phím khi `focus()` nằm trong cử
+   * chỉ người dùng). Web không có toàn màn hình: khối trong trang ở `ResultPanel` (CC-10).
    */
   function maybeInterstitial(): Promise<void> | null {
     if (!deps.buildEnabled || deps.platform === 'web') return null;
-    // Người chơi đã bấm rời màn (không cắt lời đang nghe khi tổng kết vừa hiện): dừng lời đọc rồi mới hiện
+    // Người chơi đã bấm "Màn tiếp" (không cắt lời đang nghe khi tổng kết vừa hiện): dừng lời đọc rồi mới hiện
     const decision = can('interstitial', 'result', undefined, undefined, true);
     if (!decision.allowed) return null;
     deps.stopSpeech();

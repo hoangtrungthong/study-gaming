@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, nextTick, onMounted, ref, watchEffect } from 'vue';
+import { inject, nextTick, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
 import { phrases, viSegment } from '@study/content';
 import { speaker } from '../audio';
 import { hintsLeft } from '../progress/store';
@@ -16,30 +16,36 @@ const emit = defineEmits<{ again: []; exit: [] }>();
 // này (màn trò tự gắn bảng kết quả nên không truyền prop được); đọc một lần khi hiện bảng.
 const countsForAds = inject(resultCountsForAdsKey, ref(true)).value;
 
-// Quảng cáo (spec mvp-ads): màn tổng kết đếm cho luật 1 lần mỗi 3 màn; toàn màn hình (app) chỉ hiện khi bấm "Chơi lại" /
-// "Về đảo" (CC-16), không cắt lời đọc kết quả. Đặt trong setup để khối quảng cáo con thấy màn này ngay khi gắn.
+// Quảng cáo (spec mvp-ads): màn tổng kết đếm cho luật 1 lần mỗi 3 màn; toàn màn hình (app) chỉ hiện khi bấm "Màn tiếp"
+// (ui-redesign UI-12, UI-14; mvp-ads CC-16): "Chơi lại" (bé muốn ở lại tập) và "Về đảo" (thoát) không bao giờ có. Không cắt
+// lời đọc kết quả. Đặt trong setup để khối quảng cáo con thấy màn này ngay khi gắn.
 useAdScreen('result');
 if (countsForAds) adService.onResultShown();
 
 /** Không có quảng cáo thì đi tiếp ngay, trong cùng lần chạm (iOS chỉ bật bàn phím khi focus nằm trong cử chỉ). */
 let leaving = false;
-function leave(event: 'again' | 'exit'): void {
-  // Bấm hai lần trong lúc quảng cáo đang tải: không cho lượt bấm sau đi tiếp dưới quảng cáo
+/** Bảng đã gỡ (vd. nút Back của máy về đảo) trong lúc quảng cáo chưa đóng: không sang màn sau nữa. */
+let gone = false;
+let timer: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => {
+  gone = true;
+  clearTimeout(timer);
+});
+function leave(go: () => void, interstitial = false): void {
+  // Bấm hai lần trong lúc quảng cáo đang tải: không cho lượt bấm sau (kể cả nút khác) đi tiếp dưới quảng cáo
   if (leaving) return;
-  const ad = countsForAds ? adService.maybeInterstitial() : null;
-  const go = () => (event === 'again' ? emit('again') : emit('exit'));
+  const ad = interstitial && countsForAds ? adService.maybeInterstitial() : null;
   if (!ad) {
     go();
     return;
   }
   leaving = true;
   // SDK không bao giờ báo đóng: hết giờ an toàn thì vẫn đi tiếp, chỉ một lần
-  let timer: ReturnType<typeof setTimeout> | undefined;
   const safety = new Promise<void>((resolve) => (timer = setTimeout(resolve, INTERSTITIAL_MAX_MS)));
   void Promise.race([ad, safety]).then(() => {
     clearTimeout(timer);
     leaving = false;
-    go();
+    if (!gone) go();
   });
 }
 
@@ -84,11 +90,19 @@ onMounted(() => {
       @declined="hintOffer = 'done'"
     />
     <div class="actions">
-      <button v-if="next" type="button" class="primary main" data-testid="result-next" @click="next.go()">
+      <button
+        v-if="next"
+        type="button"
+        class="primary main"
+        data-testid="result-next"
+        @click="leave(next.go, next.interstitial)"
+      >
         {{ next.label }}
       </button>
-      <button type="button" :class="next ? 'secondary' : 'primary main'" @click="leave('again')">Chơi lại</button>
-      <button type="button" class="secondary" @click="leave('exit')">Về đảo</button>
+      <button type="button" :class="next ? 'secondary' : 'primary main'" @click="leave(() => emit('again'))">
+        Chơi lại
+      </button>
+      <button type="button" class="secondary" @click="leave(() => emit('exit'))">Về đảo</button>
     </div>
     <AdBanner v-if="countsForAds" placement="interstitial" screen="result" />
   </section>

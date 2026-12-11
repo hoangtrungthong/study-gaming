@@ -165,7 +165,7 @@ interface AdService {
   showRewarded(kind: RewardKind, screen: AdScreen, matchId?: string): Promise<'granted' | 'cancelled' | 'unavailable'>;
   claimFree(kind: RewardKind, screen: AdScreen, matchId?: string): Promise<boolean>;  // người đã mua
   onResultShown(): void;                                  // tăng bộ đếm màn
-  maybeInterstitial(): Promise<void>;                     // gọi khi rời màn tổng kết (CC-16)
+  maybeInterstitial(): Promise<void>;                     // gọi khi bấm "Màn tiếp" ở màn tổng kết (CC-16, UI-12)
   mountBanner(el: HTMLElement): Promise<() => void>;      // trả hàm gỡ
 }
 ```
@@ -228,7 +228,7 @@ mã thử; mã thật chỉ đặt ở biến của CI phát hành, không commi
 | Chỗ | Thay đổi | Ghi chú |
 |---|---|---|
 | `App.vue` | `adService.init()` trong `onMounted` (sau `loadManifest`); cập nhật `adActivity.screen` theo `screen` | Màn chơi đặt `playing` |
-| `ResultPanel.vue` | gọi `onResultShown()` khi mở; nút "Chơi lại" / "Về đảo" gọi `await maybeInterstitial()` trước khi phát sự kiện (CC-16); slot khối web | Không đổi giao diện khi `noop` |
+| `ResultPanel.vue` | gọi `onResultShown()` khi mở; chỉ nút "Màn tiếp" (`NextStep.interstitial`) gọi `await maybeInterstitial()` trước khi sang màn sau; "Chơi lại" / "Về đảo" đi ngay (CC-16, `ui-redesign` UI-12, UI-14); slot khối web | Không đổi giao diện khi `noop` |
 | `RainView.vue` + `RainGame.ts` | `RainGame.revive()` (+1 chậu, tiếp tục từ trạng thái lúc dừng, chỉ khi kết thúc vì `lives`); khi kết thúc vì hết chậu, hiện `RewardOffer kind="revive"` trước khi đọc tổng kết; `playing`/`typing` theo `phase` | Lời mời không hiện khi hết giờ |
 | Màn trùm (`mvp-progress`) | bảng gợi ý thêm `RewardOffer kind="hint"` | Màn dừng khi mở bảng |
 | Màn nhận đồ cuối vùng (`mvp-progress`) | `RewardOffer kind="doubleDecor"` | |
@@ -260,7 +260,7 @@ Không có hiệu ứng nhấp nháy dụ bấm.
 - `adService.mountBanner(el, placement, screen)`: `placement = 'interstitial'` là khối web ở tổng kết, tính như một lần toàn
   màn hình. `maybeInterstitial()` trả `null` khi không hiện để `ResultPanel` đi tiếp ngay trong cùng lần chạm (iOS).
 - "Đang nghe" (`speaker.speaking`) không chặn **lời mời** thưởng và không chặn quảng cáo khi người chơi **vừa bấm** (xem quảng
-  cáo, rời tổng kết): lời đọc bị dừng ngay trước khi hiện. Khối trong trang (banner, khối tổng kết) thì chờ đọc xong mới gắn.
+  cáo, "Màn tiếp" ở tổng kết): lời đọc bị dừng ngay trước khi hiện. Khối trong trang (banner, khối tổng kết) thì chờ đọc xong mới gắn.
 - Màn cho bộ luật: `ads/activity.ts` (màn nền do `App.vue` đặt; `ResultPanel`, `RewardOffer`, `ParentGate`, Mưa Chữ khi dừng
   chồng lớp bằng `useAdScreen` / `pushAdScreen`). Nền tảng: `window.Capacitor.getPlatform()`, không có thì `web`.
 - Quyền "đã bỏ quảng cáo": chỗ nối tạm `apps/game/src/billing/entitlement.ts` (`entitlement.value.noAds`, khoá
@@ -278,7 +278,7 @@ Không có hiệu ứng nhấp nháy dụ bấm.
 | Unit | `RainGame.test.ts`, `games.test.ts` | `revive()`; lời mời hồi chậu chỉ khi hết chậu |
 | Build | `scripts/check-no-ads.mjs` | Bản `ADS_ENABLED` không đặt không có chuỗi quảng cáo |
 | E2E | `e2e/ads-off.spec.ts` (bản mặc định, `noop`) | Đi qua mọi màn ở 3 nhóm: không có `[data-testid^="ad-"]`, không có request tới `googlesyndication` / file cấu hình |
-| E2E | `e2e/ads.spec.ts` (bản `ADS_ENABLED=true ADS_PROVIDER=fake`, cấu hình qua `page.route`) | Mầm không có; offline không có; đang chơi / gõ / nghe không có; Chồi chỉ có lời mời thưởng, xem xong hồi chậu và chơi tiếp; Cây toàn màn hình đúng sau màn thứ 3 khi bấm "Về đảo", banner ở bản đồ; có quyền đã mua → không có quảng cáo, có "Nhận ngay"; cấu hình tắt / lỗi lần đầu → không có |
+| E2E | `e2e/ads.spec.ts` (bản `ADS_ENABLED=true ADS_PROVIDER=fake`, cấu hình qua `page.route`) | Mầm không có; offline không có; đang chơi / gõ / nghe không có; Chồi chỉ có lời mời thưởng, xem xong hồi chậu và chơi tiếp; Cây: "Chơi lại" / "Về đảo" không có toàn màn hình kể cả khi đã đủ 3 màn, "Màn tiếp" thì có (UI-12, UI-14), banner ở bản đồ; có quyền đã mua → không có quảng cáo, có "Nhận ngay"; cấu hình tắt / lỗi lần đầu → không có |
 
 Playwright cần hai bản build: thêm `webServer` thứ hai (cổng 4174, `ADS_ENABLED=true ADS_PROVIDER=fake`) và project chỉ chạy
 `ads.spec.ts` ở cổng đó, cả khổ máy tính + điện thoại. Thử trên máy Android thật với mã thử ghi ở `docs/ads.md`.

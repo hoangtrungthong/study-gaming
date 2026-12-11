@@ -30,6 +30,8 @@ trước / sau. Không thêm thư viện (UI-3).
 - [ ] 5. Bộ emoji đóng gói (Yêu cầu 5, UI-4, UI-15): Twemoji, ghi công CC-BY
 - [ ] 6. Theo tuổi (Yêu cầu 6): trang chủ Mầm, Cài đặt hai lớp + cổng giữ 2 giây, chuỗi ngày Mầm ở khu phụ huynh
 - [ ] 7. Bản đồ đường đi (Yêu cầu 7, UI-6)
-- [ ] 8. Quảng cáo theo UI-12 (Yêu cầu 9, UI-14): chỉ "Màn tiếp" hiện toàn màn hình. Cập nhật `mvp-ads` CC-16, `docs/ads.md`, E2E ads
+- [x] 8. Quảng cáo theo UI-12 (Yêu cầu 9, UI-14): chỉ "Màn tiếp" hiện toàn màn hình. Cập nhật `mvp-ads` CC-16, `docs/ads.md`, E2E ads
+  — Xong 2026-12-10, nhánh `feat/ui-ads-next`: cờ `NextStep.interstitial` (chỉ "Màn tiếp" trong `App.vue`), `ResultPanel.vue`
+  chỉ gọi `maybeInterstitial()` ở nút đó; test `adComponents.test.ts`, `App.test.ts`, `e2e/ads.spec.ts`
 - [ ] 9. Tomo và icon của hoạ sĩ (Yêu cầu 8, UI-2, UI-3). Chặn bởi việc thuê hoạ sĩ (chủ sản phẩm)
 - [ ] 10. Đo hiệu năng trên Android cấu hình thấp (Yêu cầu 10)
