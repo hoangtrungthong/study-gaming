@@ -460,7 +460,7 @@ Mọi file code bị đổi đạt 100% dòng (`pnpm coverage:changed`). iOS tr�
 
 ## 12. Cần chủ sản phẩm xác nhận
 
-Các điểm dưới là **đề xuất** kỹ thuật cho chỗ requirements để ngỏ. Cột "Chặn" là số việc trong `tasks.md`.
+Các điểm dưới là đề xuất kỹ thuật cho chỗ requirements để ngỏ. **Chủ sản phẩm chốt cả 15 điểm theo đề xuất (2026-12-11, requirements P2-3).** Cột "Chặn" là số việc trong `tasks.md`.
 
 | Mã | Điểm | Đề xuất | Chặn |
 |---|---|---|---|

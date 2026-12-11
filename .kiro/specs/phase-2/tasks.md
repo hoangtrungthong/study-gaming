@@ -15,9 +15,8 @@ Việc **bắt đầu ngay, song song được**: 0, 1, 2.1, 2.2, 10.1, 10.2 (P2
 `GameKind`, `registry.ts`, `ageConfig.ts`, `App.vue` (2.4 trở đi) rẽ nhánh sau khi alphabet việc 6–8 và ui-redesign việc 2–3 đã
 merge, hoặc rebase theo chúng.
 
-- [ ] 0. Hỏi chủ sản phẩm các điểm "đề xuất" ở design §12 (X-1, X-2, A-1…A-5, B-1…B-4, C-1, D-1, E-1, F-1); ghi câu trả lời vào
-      `requirements.md` ("Quyết định đã thống nhất") và `docs/game-design.md` mục 12.1; sửa design nếu chủ sản phẩm chọn khác.
-      **chờ chủ sản phẩm**. Chặn: 1 (X-2), 2.1 (A-1), 4 (A-3), 11 (B-1), 15 (B-2, B-3), 10.2 (C-1), 19 (D-1), 20 (X-1, F-1)
+- [x] 0. Hỏi chủ sản phẩm các điểm "đề xuất" ở design §12. Xong 2026-12-11: chốt cả 15 điểm theo đề xuất, ghi ở
+      `requirements.md` (P2-3) và `docs/game-design.md` mục 12.1; design không đổi. X-1 vẫn hỏi lại trước khi thêm thư viện
 
 ## P2-A — Luyện gõ bàn phím (nhánh `feat/typing-*`)
 
