@@ -243,7 +243,7 @@ onBeforeUnmount(() => {
 }
 .back-side {
   background: var(--sea);
-  color: white;
+  color: var(--on-color);
   font-size: 1.8rem;
   font-weight: 700;
 }

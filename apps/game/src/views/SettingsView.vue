@@ -288,7 +288,7 @@ legend {
   font: inherit;
   border: 2px solid var(--edge);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   padding: 12px 6px;
   display: grid;
   gap: 2px;
@@ -308,7 +308,7 @@ legend {
   min-height: 48px;
   border: 2px solid var(--edge);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   padding: 8px 6px;
   cursor: pointer;
 }
@@ -337,7 +337,7 @@ select,
   padding: 8px 12px;
   border-radius: 12px;
   border: 2px solid var(--edge);
-  background: white;
+  background: var(--surface);
 }
 .voice button {
   cursor: pointer;
@@ -374,18 +374,18 @@ input[type='range'] {
   padding: 8px 14px;
   border-radius: 12px;
   border: 2px solid var(--edge);
-  background: white;
+  background: var(--surface);
   cursor: pointer;
 }
 button.danger {
-  border-color: var(--coral);
-  color: #9e2f23;
+  border-color: var(--error-text);
+  color: var(--error-text);
 }
 .confirm {
-  border: 2px solid var(--coral);
+  border: 2px solid var(--error-text);
   border-radius: 16px;
   padding: 12px;
-  background: #fdecea;
+  background: var(--error-soft);
   display: grid;
   gap: 8px;
 }

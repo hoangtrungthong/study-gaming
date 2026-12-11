@@ -183,7 +183,7 @@ onBeforeUnmount(() => speaker.stop());
   border-radius: 28px;
   border: 2px solid var(--sea);
   background: var(--sea);
-  color: white;
+  color: var(--on-color);
   font: inherit;
   font-size: 1.2rem;
   font-weight: 700;

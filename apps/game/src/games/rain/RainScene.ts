@@ -1,5 +1,7 @@
 /* v8 ignore file -- vẽ bằng Phaser (canvas/WebGL) không chạy được trong jsdom; được kiểm bằng E2E (apps/game/e2e). */
 import * as Phaser from 'phaser';
+import { prefersReducedMotion, sceneMotion } from '../../theme/motion';
+import { COLOR, FONT as FONTS, phaserColor } from '../../theme/tokens';
 import type { Drop, RainEvent, RainGame } from './RainGame';
 
 export interface DropLabel {
@@ -16,8 +18,15 @@ export interface RainController {
   onDropTap(drop: Drop): void;
 }
 
-const FONT = '"Noto Sans JP", "Noto Sans", sans-serif';
-const COLORS = { drop: 0xdff1fb, rim: 0x2f6f8f, text: '#173b4d', sub: '#4d6b7a', flower: 0xf6c453, splash: 0x7fb7d6 };
+const FONT = FONTS.canvas;
+const COLORS = {
+  drop: phaserColor(COLOR.bg),
+  rim: phaserColor(COLOR.sea),
+  text: COLOR.ink,
+  sub: COLOR.inkSoft,
+  flower: phaserColor(COLOR.sun),
+  splash: phaserColor(COLOR.sky400),
+};
 
 /**
  * Vẽ hạt mưa theo trạng thái của RainGame. Luật chơi nằm ở RainGame, cảnh này chỉ vẽ.
@@ -26,6 +35,8 @@ const COLORS = { drop: 0xdff1fb, rim: 0x2f6f8f, text: '#173b4d', sub: '#4d6b7a',
 export class RainScene extends Phaser.Scene {
   private views = new Map<number, Phaser.GameObjects.Container>();
   private bursts = new Map<number, 'hit' | 'miss'>();
+  /** Đọc một lần khi dựng cảnh: CSS `prefers-reduced-motion` không chạm tới canvas. */
+  private readonly motion = sceneMotion(prefersReducedMotion());
 
   constructor(
     private readonly ctl: RainController,
@@ -104,8 +115,9 @@ export class RainScene extends Phaser.Scene {
     if (subText) parts.push(subText);
     const view = this.add.container(0, 0, parts);
     view.setData('radius', radius);
-    view.setScale(0.4);
-    this.tweens.add({ targets: view, scale: 1, duration: 220, ease: 'Back.Out' });
+    const m = this.motion;
+    view.setScale(m.appearFrom).setAlpha(m.appearAlpha);
+    this.tweens.add({ targets: view, scale: 1, alpha: 1, duration: m.appearMs, ease: m.appearEase });
     return view;
   }
 
@@ -117,10 +129,10 @@ export class RainScene extends Phaser.Scene {
         const petal = this.add.circle(view.x, view.y, radius * 0.3, COLORS.flower);
         this.tweens.add({
           targets: petal,
-          x: view.x + Math.cos(angle) * radius * 1.2,
-          y: view.y + Math.sin(angle) * radius * 1.2,
+          x: view.x + Math.cos(angle) * radius * 1.2 * this.motion.burstSpread,
+          y: view.y + Math.sin(angle) * radius * 1.2 * this.motion.burstSpread,
           alpha: 0,
-          duration: 420,
+          duration: this.motion.burstMs(420),
           onComplete: () => petal.destroy(),
         });
       }
@@ -130,7 +142,13 @@ export class RainScene extends Phaser.Scene {
     if (kind === 'miss') {
       const r = this.pixelRatio;
       const splash = this.add.ellipse(view.x, this.scale.height - 8 * r, 30 * r, 10 * r, COLORS.splash);
-      this.tweens.add({ targets: splash, scaleX: 4, alpha: 0, duration: 450, onComplete: () => splash.destroy() });
+      this.tweens.add({
+        targets: splash,
+        scaleX: 1 + 3 * this.motion.burstGrow,
+        alpha: 0,
+        duration: this.motion.burstMs(450),
+        onComplete: () => splash.destroy(),
+      });
     }
     view.destroy();
   }

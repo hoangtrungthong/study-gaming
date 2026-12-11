@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
 .tier.selected {
   background: var(--sea);
   border-color: var(--sea);
-  color: #fff;
+  color: var(--on-color);
 }
 .tier-locked {
   color: var(--ink-soft);
@@ -420,8 +420,8 @@ onBeforeUnmount(() => {
 .region {
   border-radius: 28px;
   padding: 14px 12px 20px;
-  border: 2px solid #d5dde1;
-  background: #eef1f3;
+  border: 2px solid var(--gray-200);
+  background: var(--gray-50);
 }
 /* Vùng xong hết màn "có màu trở lại"; vùng chưa xong xám nhạt. */
 .region-done {
@@ -499,7 +499,7 @@ onBeforeUnmount(() => {
 }
 .level-locked {
   border-style: dashed;
-  background: #e4e8ea;
+  background: var(--gray-100);
   box-shadow: none;
   color: var(--ink-soft);
 }
@@ -511,7 +511,7 @@ onBeforeUnmount(() => {
   background: var(--sun-soft);
   box-shadow:
     0 5px 0 var(--star-edge),
-    0 0 0 6px rgba(246, 196, 83, 0.35);
+    0 0 0 6px var(--sun-glow);
 }
 .stars {
   position: absolute;

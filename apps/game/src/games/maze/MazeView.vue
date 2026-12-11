@@ -529,7 +529,7 @@ onBeforeUnmount(() => {
   z-index: 2;
   margin: 0 -16px;
   padding: 10px 16px calc(10px + var(--safe-bottom));
-  background: rgb(243 247 250 / 0.96);
+  background: var(--bg-veil);
   border-top: 2px solid var(--edge);
 }
 .tile {
@@ -585,9 +585,9 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .actions .primary {
-  background: var(--sea);
-  border-color: var(--sea);
-  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-color);
 }
 button:disabled {
   opacity: 0.5;

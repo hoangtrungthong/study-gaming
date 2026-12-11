@@ -159,7 +159,7 @@ onMounted(sayInstruction);
   justify-items: center;
   gap: 6px;
   cursor: pointer;
-  box-shadow: 0 6px 0 rgba(23, 59, 77, 0.12);
+  box-shadow: 0 6px 0 var(--shadow);
 }
 .profile.on {
   border-color: var(--sea);

@@ -1,26 +1,6 @@
+@import './theme/tokens.css';
+
 :root {
-  --sea: #2f6f8f;
-  --sea-50: #e8f3f8;
-  --sea-200: #bcd9e6;
-  --ink: #173b4d;
-  --ink-soft: #4d6b7a;
-  --paper: #fffdf8;
-  --sand: #f6ecd5;
-  --sun: #f6c453;
-  --sun-soft: #fdeec3;
-  --leaf: #5aa469;
-  --leaf-soft: #e1f2e3;
-  --coral: #e86a5c;
-  /*
-   * Màu đạt tương phản WCAG (audit 2026-12-10 mục 3, hướng A "Đảo Giấy"): viền thành phần bấm được ≥ 3:1 trên nền sáng,
-   * sao đạt / chưa đạt ≥ 3:1, đúng / sai ≥ 3:1 (chữ trắng trên hai màu này ≥ 4,5:1).
-   */
-  --edge: #8c7650;
-  --star-on: var(--sun);
-  --star-edge: #9a5b00;
-  --star-off: #6f8793;
-  --success: #187a41;
-  --berry: #d2405a;
   /*
    * Vùng an toàn (tai thỏ, thanh trạng thái / điều hướng). App Android vẽ tràn màn (edge-to-edge); plugin SystemBars đặt
    * --safe-area-inset-* vì WebView < 140 không trả env() đúng (capacitor.config.ts). Trình duyệt chỉ có env().
@@ -30,9 +10,10 @@
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
   --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
 
-  font-family: 'Noto Sans', 'Noto Sans JP', system-ui, sans-serif;
+  font-family: var(--font-body);
+  line-height: var(--leading-vi);
   color: var(--ink);
-  background: #f3f7fa;
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -47,7 +28,16 @@ body {
 }
 
 :lang(ja) {
-  font-family: 'Noto Sans JP', 'Noto Sans', sans-serif;
+  font-family: var(--font-ja);
+  line-height: var(--leading-ja);
+}
+
+/* Tiêu đề Baloo 2: dấu tiếng Việt chồng hai tầng (ấ, ỗ) cần đủ khoảng dòng, không cắt dấu */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: var(--leading-vi);
 }
 
 button {
@@ -75,15 +65,15 @@ textarea:focus-visible {
 .bar h2 {
   margin: 0;
   text-align: center;
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--type-scale));
 }
 
 .back {
   font: inherit;
   border: 2px solid var(--edge);
   background: var(--paper);
-  border-radius: 999px;
-  padding: 8px 14px;
+  border-radius: var(--radius-round);
+  padding: var(--space-2) 14px;
   cursor: pointer;
   min-height: 44px;
 }
@@ -93,23 +83,31 @@ textarea:focus-visible {
 .typing button {
   font: inherit;
   font-weight: 700;
-  border: none;
-  border-radius: 16px;
-  padding: 12px 20px;
-  min-height: 48px;
+  border-radius: var(--radius-control);
+  padding: var(--space-3) 20px;
+  /* Vùng chạm theo nhóm tuổi (UI-7, --touch ở theme/tokens.css) */
+  min-height: var(--touch);
   cursor: pointer;
   background: var(--paper);
   border: 2px solid var(--edge);
 }
 
+/* Nút chính hướng A: lá đậm, mép dưới đậm; bấm thì lún xuống, mất mép */
 button.primary {
-  background: var(--sea);
-  border-color: var(--sea);
-  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-color);
+  box-shadow: var(--e1) var(--primary-lip);
+  transition: transform var(--dur-press) ease-out;
+}
+
+button.primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
 }
 
 button.primary.big {
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--type-scale));
   padding: 14px 40px;
 }
 
@@ -130,7 +128,7 @@ button.primary.big {
  * sai lắc ngắn. Chỉ đặt `animation` để không đè màu riêng của từng trò; vòng màu và dấu ✓ / ✗ do FeedbackMark vẽ.
  */
 .fb-bounce {
-  animation: fb-bounce 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: fb-bounce var(--dur-correct) var(--ease-pop);
 }
 .fb-shake {
   animation: fb-shake 0.4s ease;

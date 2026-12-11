@@ -181,7 +181,7 @@ function autoStroke() {
   width: min(100%, 72vh);
   aspect-ratio: 1;
   justify-self: center;
-  background: white;
+  background: var(--surface);
   border: 2px solid var(--sea-200);
   border-radius: 20px;
   /* Vẽ không làm cuộn trang hay phóng to trên điện thoại (Yêu cầu 7.5). */
@@ -207,7 +207,7 @@ polyline {
   stroke-dasharray: 2 2;
 }
 .guide {
-  stroke: #e3e8eb;
+  stroke: var(--gray-100);
   stroke-width: 8;
 }
 .done-stroke {
@@ -229,7 +229,7 @@ polyline {
   fill: var(--leaf);
 }
 .start-num {
-  fill: white;
+  fill: var(--surface);
   font-size: 6px;
   font-weight: 700;
   text-anchor: middle;
@@ -241,7 +241,7 @@ polyline {
   stroke-width: 5;
 }
 .fading {
-  stroke: var(--coral);
+  stroke: var(--error-text);
   stroke-width: 5;
   animation: fade 0.5s forwards;
 }

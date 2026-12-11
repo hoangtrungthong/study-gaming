@@ -23,6 +23,7 @@ import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
 import { promptLabel } from '../rain/labels';
 import { StarGame, type Star, type StarEvent } from './StarGame';
+import { canvasFontsReady, canvasSample } from '../../theme/fonts';
 
 const props = defineProps<{ deck: Deck; level: Level }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
@@ -114,7 +115,8 @@ async function start() {
   refreshHud();
   void speaker.say(promptSegments());
   await nextTick();
-  const { startStarScene } = await import('./StarScene');
+  // Phông của canvas phải có trước khi vẽ chữ (canvas không vẽ lại khi phông tới muộn).
+  const [{ startStarScene }] = await Promise.all([import('./StarScene'), canvasFontsReady(canvasSample(props.deck))]);
   const g = game.value;
   // Người chơi có thể đã thoát trong lúc cảnh Phaser đang tải.
   if (unmounted || phase.value !== 'playing' || !playArea.value) return;
@@ -304,7 +306,7 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 260px;
   border-radius: 24px;
-  background: linear-gradient(#1f3b63, #3d5f8f 70%, #6b8fbf);
+  background: linear-gradient(var(--night-900), var(--night-700) 70%, var(--night-500));
   overflow: hidden;
   /* Kéo giỏ trên điện thoại không cuộn trang. */
   touch-action: none;

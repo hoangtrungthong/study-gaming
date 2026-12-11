@@ -170,12 +170,12 @@ const keyOf = (i: number) => pathKey(pathOf(i));
   box-shadow: 0 0 0 3px var(--sea-200);
 }
 .block.failed {
-  border-color: var(--coral);
-  background: #fde3df;
+  border-color: var(--error-text);
+  background: var(--error-soft);
   animation: flash 0.5s 3;
 }
 .block.hinted {
-  border-color: var(--coral);
+  border-color: var(--error-text);
   box-shadow: 0 0 0 3px var(--sun);
 }
 .row {
@@ -211,7 +211,7 @@ const keyOf = (i: number) => pathKey(pathOf(i));
   cursor: pointer;
 }
 .remove {
-  color: var(--coral);
+  color: var(--error-text);
 }
 .into {
   padding: 0 10px;
@@ -221,7 +221,7 @@ const keyOf = (i: number) => pathKey(pathOf(i));
 .into[aria-pressed='true'] {
   background: var(--sea);
   border-color: var(--sea);
-  color: #fff;
+  color: var(--on-color);
 }
 /*
  * Nút đổi chỗ cho bàn phím / trình đọc màn hình: ẩn khỏi mắt cho gọn, chỉ hiện khi hàng của khối có tiêu điểm

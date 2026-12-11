@@ -131,7 +131,7 @@ const lit = (text: string | undefined) => speaking.value >= 0 && speaking.value 
   min-height: 48px;
   border-radius: 50%;
   border: 2px solid var(--sea-200);
-  background: white;
+  background: var(--surface);
   cursor: pointer;
 }
 </style>

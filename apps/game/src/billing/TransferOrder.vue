@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
 }
 .qr {
   width: min(260px, 70vw);
-  background: #fff;
+  background: var(--surface);
   padding: 8px;
   border-radius: 12px;
 }
@@ -276,7 +276,7 @@ onBeforeUnmount(() => {
   text-align: left;
 }
 .facts dt {
-  color: var(--ink-soft, #4a6572);
+  color: var(--ink-soft);
 }
 .facts dd {
   margin: 0;
@@ -295,7 +295,7 @@ button {
   min-height: 44px;
 }
 .note {
-  background: var(--sun-soft, #fff3c4);
+  background: var(--sun-soft);
   padding: 8px 12px;
   border-radius: 12px;
   margin: 0;

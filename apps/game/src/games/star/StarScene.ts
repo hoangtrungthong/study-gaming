@@ -1,5 +1,7 @@
 /* v8 ignore file -- vẽ Phaser, kiểm bằng E2E */
 import * as Phaser from 'phaser';
+import { prefersReducedMotion, sceneMotion } from '../../theme/motion';
+import { COLOR, FONT as FONTS, phaserColor } from '../../theme/tokens';
 import { BASKET_Y, type Star, type StarEvent, type StarGame } from './StarGame';
 
 export interface StarLabel {
@@ -18,8 +20,17 @@ export interface StarController {
   paused(): boolean;
 }
 
-const FONT = '"Noto Sans JP", "Noto Sans", sans-serif';
-const COLORS = { star: 0xfff3c4, rim: 0xd69e2e, text: '#5a3d00', sub: '#7a5a1a', spark: 0xf6c453, poof: 0xb8c4cc };
+const FONT = FONTS.canvas;
+const COLORS = {
+  star: phaserColor(COLOR.sunSoft),
+  rim: phaserColor(COLOR.starEdge),
+  text: COLOR.ink,
+  sub: COLOR.inkSoft,
+  spark: phaserColor(COLOR.sun),
+  poof: phaserColor(COLOR.gray300),
+  /** Vùng chạm trong suốt quanh sao. */
+  hit: phaserColor(COLOR.surface),
+};
 
 /**
  * Vẽ ngôi sao và giỏ theo trạng thái của StarGame. Luật chơi nằm ở StarGame, cảnh này chỉ vẽ.
@@ -32,6 +43,8 @@ export class StarScene extends Phaser.Scene {
   private readonly alive = new Set<number>();
   private basket: Phaser.GameObjects.Text | null = null;
   private dragging = false;
+  /** Đọc một lần khi dựng cảnh: CSS `prefers-reduced-motion` không chạm tới canvas. */
+  private readonly motion = sceneMotion(prefersReducedMotion());
 
   constructor(
     private readonly ctl: StarController,
@@ -141,14 +154,15 @@ export class StarScene extends Phaser.Scene {
     }
     // Điểm của đa giác nằm trong ô dương; gốc mặc định 0,5 đặt hình vào giữa sao.
     const shape = this.add.polygon(0, 0, points, COLORS.star).setStrokeStyle(3 * this.pixelRatio, COLORS.rim);
-    const hit = this.add.circle(0, 0, radius, 0xffffff, 0.001);
+    const hit = this.add.circle(0, 0, radius, COLORS.hit, 0.001);
     hit.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.ctl.onStarTap(star));
     const parts: Phaser.GameObjects.GameObject[] = [shape, hit, text];
     if (subText) parts.push(subText);
     const view = this.add.container(0, 0, parts);
     view.setData('radius', radius);
-    view.setScale(0.4);
-    this.tweens.add({ targets: view, scale: 1, duration: 220, ease: 'Back.Out' });
+    const m = this.motion;
+    view.setScale(m.appearFrom).setAlpha(m.appearAlpha);
+    this.tweens.add({ targets: view, scale: 1, alpha: 1, duration: m.appearMs, ease: m.appearEase });
     return view;
   }
 
@@ -160,16 +174,22 @@ export class StarScene extends Phaser.Scene {
         const spark = this.add.circle(view.x, view.y, radius * 0.18, COLORS.spark);
         this.tweens.add({
           targets: spark,
-          x: view.x + Math.cos(angle) * radius * 1.4,
-          y: view.y + Math.sin(angle) * radius * 1.4,
+          x: view.x + Math.cos(angle) * radius * 1.4 * this.motion.burstSpread,
+          y: view.y + Math.sin(angle) * radius * 1.4 * this.motion.burstSpread,
           alpha: 0,
-          duration: 450,
+          duration: this.motion.burstMs(450),
           onComplete: () => spark.destroy(),
         });
       }
     } else if (kind === 'wrong') {
       const poof = this.add.circle(view.x, view.y, radius * 0.6, COLORS.poof, 0.6);
-      this.tweens.add({ targets: poof, scale: 2, alpha: 0, duration: 400, onComplete: () => poof.destroy() });
+      this.tweens.add({
+        targets: poof,
+        scale: 1 + this.motion.burstGrow,
+        alpha: 0,
+        duration: this.motion.burstMs(400),
+        onComplete: () => poof.destroy(),
+      });
     }
     view.destroy();
   }

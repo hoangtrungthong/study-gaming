@@ -1,6 +1,6 @@
 # study-gaming: Mẫu dùng thư viện
 
-> Viết ngày 2026-11-17. Phiên bản: Vue 3.5, Phaser 4.2, Vite 8, vite-plugin-pwa 2, Vitest 5, Playwright 1.65,
+> Viết ngày 2026-11-17. Phiên bản: Vue 3.5, Phaser 4.2, Vite 8, vite-plugin-pwa 2, Vitest 5, Playwright 1.65, @fontsource 5.3,
 > TypeScript 6.0, wanakana 5.3 (`apps/game/package.json`, `packages/content/package.json`).
 
 ## Phaser 4
@@ -11,6 +11,9 @@
 - Canvas sắc nét: kích thước = CSS × `devicePixelRatio` (tối đa 3), hiển thị `zoom: 1 / ratio`, `Scale.NONE`,
   tự `resize` bằng `ResizeObserver` (`startRainScene`, `RainScene.ts:138`). Mọi kích thước vẽ nhân `pixelRatio`.
 - Bước thời gian giới hạn 100 ms (`update`) để chuyển tab quay lại hạt mưa không rơi một mạch.
+- Màu từ `theme/tokens.ts` (`COLOR`, `phaserColor`), phông `FONT.canvas`. CSS `prefers-reduced-motion` không chạm tới canvas:
+  cảnh đọc `sceneMotion(prefersReducedMotion())` (`theme/motion.ts`) một lần khi dựng, giảm chuyển động thì không nảy / bay,
+  chỉ mờ dần 120 ms.
 - Cảnh chỉ đọc trạng thái từ `RainController`; luật nằm ở `RainGame`.
 - Hứng Sao (`star/StarScene.ts`) theo cùng mẫu: `StarView.vue` tải lazy `./StarScene`, `startStarScene(parent, ctl)` trả
   `{ scene, destroy }`; luật `StarGame` giới hạn bước `MAX_STEP`. Kéo giỏ bằng con trỏ trên canvas hoặc phím mũi tên, kèm nút trợ năng

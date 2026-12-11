@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(23, 59, 77, 0.45);
+  background: var(--scrim);
 }
 .safari {
   background: var(--paper);

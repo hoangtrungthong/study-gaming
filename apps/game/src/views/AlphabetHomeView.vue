@@ -207,7 +207,7 @@ h1 {
   border-radius: 56px;
   border: 3px solid var(--ink);
   background: var(--leaf);
-  color: white;
+  color: var(--on-color);
   font: inherit;
   font-size: 2.4rem;
   font-weight: 800;
@@ -237,7 +237,7 @@ h1 {
   border: 2px solid var(--edge);
   background: var(--paper);
   color: var(--ink-soft);
-  font-family: 'Andika', 'Noto Sans', sans-serif;
+  font-family: var(--font-little-en);
   font-size: 1.8rem;
   font-weight: 700;
   cursor: pointer;

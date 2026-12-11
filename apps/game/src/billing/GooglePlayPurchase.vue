@@ -117,7 +117,7 @@ button {
   min-height: 44px;
 }
 .note {
-  background: var(--sun-soft, #fff3c4);
+  background: var(--sun-soft);
   padding: 8px 12px;
   border-radius: 12px;
   margin: 0;

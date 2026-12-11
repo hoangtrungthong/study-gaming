@@ -116,7 +116,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(23, 59, 77, 0.45);
+  background: var(--scrim);
 }
 .gate {
   width: min(420px, 100%);
@@ -126,7 +126,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
   text-align: center;
-  box-shadow: 0 12px 32px rgba(23, 59, 77, 0.25);
+  box-shadow: var(--e3);
 }
 h2 {
   margin: 0;
@@ -154,7 +154,7 @@ input {
 }
 .wrong {
   margin: 0;
-  color: var(--coral);
+  color: var(--error-text);
   font-weight: 700;
 }
 .actions {

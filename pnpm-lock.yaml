@@ -87,11 +87,17 @@ importers:
       '@capgo/capacitor-social-login':
         specifier: ^8.7.13
         version: 8.7.13(@capacitor/core@8.6.3)
-      '@fontsource/noto-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
-      '@fontsource/noto-sans-jp':
-        specifier: ^5.3.1
+      '@fontsource/andika':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/baloo-2':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/m-plus-rounded-1c':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/nunito':
+        specifier: 5.3.1
         version: 5.3.1
       '@study/content':
         specifier: workspace:*
@@ -1381,11 +1387,17 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/noto-sans-jp@5.3.1':
-    resolution: {integrity: sha512-9NNBB/M9PextLYVXGSfIaLZsPnrt5UDw8g2B6T0M775H2yb/oekApSjuS1XKOP7FPcMMEnTavR5rJGDM66qKtA==}
+  '@fontsource/andika@5.3.1':
+    resolution: {integrity: sha512-MDzjKgu+MVnlSEFc2XAsn9Ei29LUkMtrr85j8+uQEP3hD5hA7rkkAWgG29v2u6hiaR39QvntT8pdsj5lz5x8Ug==}
 
-  '@fontsource/noto-sans@5.3.0':
-    resolution: {integrity: sha512-fBCog2PY7DiVVTEEqtI/Qdinx/knobHYfoGpjFXdfBX5RoJaBp1Prw2G75p0OIsdlMZg3cLo0c+YbIUYOxnQJw==}
+  '@fontsource/baloo-2@5.3.1':
+    resolution: {integrity: sha512-2rhPp7Ael9UFdXDTN5jTXfc4EiLUSzR6XsTBlE4o5n500mzcgb+BOVN9O7w7cx4I9mPg3+K3eVYbCEJJoQZRLA==}
+
+  '@fontsource/m-plus-rounded-1c@5.3.1':
+    resolution: {integrity: sha512-G6Ta2plpcS/OD2h2djA3kpxeuyhd36b8WEdNpb1poyhKF7PMTFC2jTuWGb250Ds6QeIZm7hB0ztlVITgZ5E/Pw==}
+
+  '@fontsource/nunito@5.3.1':
+    resolution: {integrity: sha512-3/rJbalkzyF1Hj6lXnS15AJc+B8fLWLmSGtseDLYFKaNyamJXz6fMNUMbvpnkAQShRaLiS+su5t7oap4UpvlIA==}
 
   '@googleapis/androidpublisher@42.3.1':
     resolution: {integrity: sha512-OITdwPQWvQM6H6wNDSiNOihNmSEqOwHZxAy4M9apMMu+WCH1wF5e/9MSm26NuEHH5ztDPPvUnd6pjYw597NqBQ==}
@@ -6177,9 +6189,13 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.0
 
-  '@fontsource/noto-sans-jp@5.3.1': {}
+  '@fontsource/andika@5.3.1': {}
 
-  '@fontsource/noto-sans@5.3.0': {}
+  '@fontsource/baloo-2@5.3.1': {}
+
+  '@fontsource/m-plus-rounded-1c@5.3.1': {}
+
+  '@fontsource/nunito@5.3.1': {}
 
   '@googleapis/androidpublisher@42.3.1':
     dependencies:

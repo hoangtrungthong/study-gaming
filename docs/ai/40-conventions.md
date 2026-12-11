@@ -55,7 +55,14 @@
 - `<script setup lang="ts">`, sau đó `<template>`, rồi `<style scoped>`.
 - Trạng thái game không phản ứng (class) để trong `shallowRef`, bản sao phản ứng cho giao diện (xem `RainView.vue`, biến `hud`).
 - Mọi phần tử test cần chọn có `data-testid`.
-- Màu và khoảng cách dùng biến CSS trong `apps/game/src/style.css` (`--sea`, `--ink`, `--paper`…). Nút chạm tối thiểu 44–48px.
+- Màu, chữ, bo góc, khoảng cách, độ sâu, chuyển động dùng token trong `apps/game/src/theme/tokens.css` (`--ink`, `--paper`,
+  `--primary`, `--radius-card`, `--space-4`, `--e1`, `--dur-press`…); không viết mã màu cứng trong `.vue` (test
+  `theme/tokens.test.ts` chặn). Cảnh Phaser lấy màu từ `COLOR` của `theme/tokens.ts` (`phaserColor`), hai bản phải khớp.
+- Vùng chạm / cỡ chữ theo nhóm tuổi: `var(--touch)` (Hạt, Mầm 80 px / Chồi 64 px / Cây 48 px) và `var(--type-scale)`, đặt bởi
+  `<html data-age>` (`theme/density.ts`, UI-7). Nút nhỏ phụ (← quay lại) tối thiểu 44 px.
+- Phông: `var(--font-body)` Nunito, tiêu đề `h1`–`h3` Baloo 2 (`--font-display`), `:lang(ja)` M PLUS Rounded 1c, chữ tiếng Anh
+  của Hạt / Mầm Andika. Nạp ở `theme/fonts.ts` (chỉ cỡ và bộ chữ cần); thêm cỡ / phông thì sửa `fonts.ts`, `FONT_CREDITS` và
+  `fonts.test.ts`.
 - Chữ ngoại ngữ có thuộc tính `lang` (`:lang="deck.termLang"`, `lang="ja"`).
 
 ## 4. Giọng đọc
