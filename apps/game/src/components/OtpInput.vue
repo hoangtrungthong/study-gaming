@@ -48,7 +48,7 @@ defineExpose({ focus: () => input.value?.focus() });
   border-radius: 14px;
   border: 2px solid var(--sea-200);
   padding: 6px 12px;
-  background: white;
+  background: var(--surface);
 }
 .otp:focus {
   outline: 3px solid var(--sun);

@@ -37,7 +37,7 @@ defineEmits<{ use: [] }>();
 /* Tắt / hết Đèn Pin: nền xám, viền đứt, chữ vẫn đọc được (≥ 4,5:1) thay vì làm mờ cả nút (audit F-10). */
 .hint:disabled,
 .hint[aria-disabled='true'] {
-  background: #eef1f3;
+  background: var(--gray-50);
   border-style: dashed;
   color: var(--ink-soft);
   cursor: default;

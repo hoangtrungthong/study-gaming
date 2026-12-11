@@ -40,11 +40,11 @@ defineProps<{ kind: Feedback | null }>();
   display: grid;
   place-items: center;
   background: var(--success);
-  color: #fff;
+  color: var(--on-color);
   font-size: 1.15rem;
   font-weight: 800;
   line-height: 1;
-  box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+  box-shadow: 0 2px 0 var(--shadow-strong);
   animation: stamp 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 .wrong .stamp {

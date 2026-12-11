@@ -92,14 +92,22 @@ test('Cài đặt: giọng tiếng Anh mặc định Anh (UK), đổi sang Mỹ 
   await expect(page.getByTestId('accent-us')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Cài đặt: chọn nhóm Mầm thì Ghép Đôi chỉ còn 3 cặp', async ({ page }, info) => {
+test('Cài đặt: chọn nhóm Mầm thì Ghép Đôi chỉ còn 3 cặp, nút chính to theo mật độ trẻ nhỏ (UI-7)', async ({
+  page,
+}, info) => {
   await startNewProfile(page);
+  // Hồ sơ mặc định là Chồi: mật độ gốc, nút chính cao 64 px
+  await expect(page.locator('html')).toHaveAttribute('data-age', 'choi');
   await page.getByTestId('open-settings').click();
   await page.getByTestId('age-mam').click();
   // Đổi nhóm tuổi phải qua cổng phụ huynh (CC-27).
   await passParentGate(page);
   await expect(page.getByTestId('age-mam')).toHaveAttribute('aria-pressed', 'true');
   await shot(page, info, 'settings');
+  await expect(page.locator('html')).toHaveAttribute('data-age', 'mam');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--touch').trim())).toBe(
+    '80px',
+  );
   await page.getByRole('button', { name: '← Xong' }).click();
   await openFreeGame(page, 'ja', 'match');
   await expect(page.locator('[data-testid^="left-"]')).toHaveCount(3);

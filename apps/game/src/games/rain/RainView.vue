@@ -30,6 +30,7 @@ import { levelIdOf, type LevelResult } from '../result';
 import { RainGame, type Drop, type RainEvent } from './RainGame';
 import { promptLabel, type PromptMode } from './labels';
 import { blocksWhileComposing } from './composition';
+import { canvasFontsReady, canvasSample } from '../../theme/fonts';
 
 // `level`: màn đang chơi; không có (hoặc màn không có từ) thì dùng toàn bộ từ của đảo.
 const props = defineProps<{ deck: Deck; level?: Level }>();
@@ -169,7 +170,8 @@ function resumePlaying() {
 /** Dựng cảnh Phaser cho trận đang có (lần đầu, hoặc chơi tiếp sau khi hồi chậu hoa). */
 async function runScene() {
   await nextTick();
-  const { startRainScene } = await import('./RainScene');
+  // Phông của canvas phải có trước khi vẽ chữ (canvas không vẽ lại khi phông tới muộn).
+  const [{ startRainScene }] = await Promise.all([import('./RainScene'), canvasFontsReady(canvasSample(props.deck))]);
   const g = game.value;
   // Người chơi có thể đã thoát trong lúc cảnh Phaser đang tải.
   if (unmounted || phase.value !== 'playing' || !playArea.value) return;
@@ -477,7 +479,12 @@ onBeforeUnmount(() => {
   min-height: 220px;
   border-radius: 24px;
   /* Dải cỏ ở đáy vẽ bằng gradient để ăn theo góc bo. */
-  background: linear-gradient(#cfe7f3, #eef7fb 70%, #e6f2df calc(100% - 12px), var(--leaf) calc(100% - 12px));
+  background: linear-gradient(
+    var(--sky-200),
+    var(--sky-50) 70%,
+    var(--meadow) calc(100% - 12px),
+    var(--leaf) calc(100% - 12px)
+  );
   overflow: hidden;
 }
 .typing {
@@ -503,7 +510,7 @@ onBeforeUnmount(() => {
   border-color: var(--leaf);
 }
 .typing.bad input {
-  border-color: var(--coral);
+  border-color: var(--error-text);
   animation: shake 0.35s;
 }
 .preview {
@@ -525,7 +532,7 @@ onBeforeUnmount(() => {
   width: 100%;
   text-align: left;
   border: 1px solid var(--sea-200);
-  background: white;
+  background: var(--surface);
   border-radius: 12px;
   padding: 8px 12px;
   cursor: pointer;

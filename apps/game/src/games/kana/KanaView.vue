@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--leaf);
+  color: var(--success);
 }
 .empty {
   text-align: center;

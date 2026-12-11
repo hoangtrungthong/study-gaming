@@ -826,7 +826,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(23, 59, 77, 0.45);
+  background: var(--scrim);
 }
 .rest {
   width: min(420px, 100%);
@@ -836,7 +836,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 12px;
   text-align: center;
-  box-shadow: 0 12px 32px rgba(23, 59, 77, 0.25);
+  box-shadow: var(--e3);
 }
 .moon {
   margin: 0;

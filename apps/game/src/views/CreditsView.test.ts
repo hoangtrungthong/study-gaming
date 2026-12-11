@@ -45,14 +45,15 @@ describe('CreditsView', () => {
 
   it('ghi công từng câu Tatoeba (số câu, ngôn ngữ, người viết, giấy phép), ô tìm lọc danh sách', async () => {
     const w = mount(CreditsView, { props: { data } });
-    expect(w.findAll('li')).toHaveLength(4);
+    const items = () => w.findAll('[data-testid="credits-tatoeba"] li');
+    expect(items()).toHaveLength(4);
     expect(w.get('[data-testid="tatoeba-12"]').text()).toContain('#12 · tiếng Nhật · ken · CC BY 2.0 FR');
     expect(w.get('[data-testid="tatoeba-12"] span').attributes('lang')).toBe('ja');
     expect(w.get('[data-testid="tatoeba-34"] span').attributes('lang')).toBe('vi');
     expect(w.get('[data-testid="tatoeba-56"] span').attributes('lang')).toBe('en');
     expect(w.get('[data-testid="tatoeba-78"]').text()).toContain('tiếng kor');
     await w.get('[data-testid="credits-search"]').setValue('lan');
-    expect(w.findAll('li').map((l) => l.attributes('data-testid'))).toEqual(['tatoeba-34']);
+    expect(items().map((l) => l.attributes('data-testid'))).toEqual(['tatoeba-34']);
     await w.get('[data-testid="credits-search"]').setValue('không có');
     expect(w.find('[data-testid="credits-empty"]').exists()).toBe(true);
   });
@@ -76,6 +77,23 @@ describe('CreditsView', () => {
     await w.get('[data-testid="gate-answer"]').setValue(String(op === '+' ? +x! + +y! : +x! * +y!));
     await w.get('[data-testid="parent-gate"] form').trigger('submit');
     expect(open).toHaveBeenCalledWith('https://tatoeba.org/sentences/show/12', '_blank', 'noopener');
+    w.unmount();
+  });
+
+  it('ghi công bốn phông đóng gói (OFL), link giấy phép qua cổng phụ huynh', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const w = mount(CreditsView, { props: { data }, attachTo: document.body });
+    const fonts = w.get('[data-testid="credits-fonts"]');
+    for (const family of ['Nunito', 'Baloo 2', 'Andika', 'M PLUS Rounded 1c']) {
+      expect(fonts.get(`[data-testid="font-${family}"]`).text()).toContain('SIL Open Font License 1.1');
+    }
+    await fonts.get('[data-testid="font-Nunito"] a').trigger('click');
+    expect(open).not.toHaveBeenCalled();
+    expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
+    const [, x, op, y] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+    await w.get('[data-testid="gate-answer"]').setValue(String(op === '+' ? +x! + +y! : +x! * +y!));
+    await w.get('[data-testid="parent-gate"] form').trigger('submit');
+    expect(open).toHaveBeenCalledWith('https://openfontlicense.org', '_blank', 'noopener');
     w.unmount();
   });
 

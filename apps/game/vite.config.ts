@@ -7,6 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { adsDefines } from './src/ads/buildFlags.ts';
 import { dropClips, pickBundledVoices } from './src/audio/bundle.ts';
 import { draftBuild, draftDefines } from './src/preview/buildFlags.ts';
+import { COLOR } from './src/theme/tokens.ts';
 // Nguồn TS thuần, không phụ thuộc: đọc thẳng để biết câu nào của luồng chuyển khoản phải bỏ khỏi bản app
 import { transferPhrases } from '../../packages/content/src/phrases.ts';
 
@@ -103,8 +104,8 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Tomo',
         description: 'Học tiếng Anh, tiếng Nhật và IT qua trò chơi',
         lang: 'vi',
-        theme_color: '#2f6f8f',
-        background_color: '#f3f7fa',
+        theme_color: COLOR.sea,
+        background_color: COLOR.bg,
         display: 'standalone',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },

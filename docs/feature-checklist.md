@@ -86,3 +86,4 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Chính sách quyền riêng tư | ⚠️ bản nháp | `public/privacy.html`, chờ người có chuyên môn pháp lý xem |
 | Đăng nhập số điện thoại (Zalo ZNS) | ⏳ sau MVP | |
 | Máy chủ NestJS + PostgreSQL | ✅ (chưa lên máy ảo thật: chờ CC-21 tên miền, CC-22 máy ảo) | `apps/server`, `docker-compose*.yml`, `docs/deploy.md` |
+| Token giao diện hướng A, ba mật độ theo tuổi, giảm chuyển động cả trong Phaser, phông UI-5 (spec `ui-redesign` việc 2) | ✅ | `apps/game/src/theme/` (`tokens.css` + `tokens.ts`, `density.ts` đặt `<html data-age>`, `motion.ts` cho cảnh Phaser, `fonts.ts` nạp Nunito / Baloo 2 / Andika / M PLUS Rounded 1c qua `@fontsource`, ghi công OFL ở `CreditsView.vue`); test `tokens.test.ts` chặn mã màu cứng trong `.vue` / `*Scene.ts`, `fonts.test.ts` kiểm đủ dấu tiếng Việt và kanji |

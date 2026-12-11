@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
 }
 .char {
   margin: 0 auto 0 0;
-  font-family: 'Andika', 'Noto Sans', sans-serif;
+  font-family: var(--font-little-en);
   font-size: 2.6rem;
   font-weight: 700;
 }
@@ -293,7 +293,7 @@ onBeforeUnmount(() => {
   text-align: center;
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--leaf);
+  color: var(--success);
 }
 .empty {
   text-align: center;

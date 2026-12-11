@@ -52,6 +52,7 @@ interface AppVm {
   gameLevel: { id: string; game: GameKind; newWords?: string[]; items?: string[] };
   mode: 'level' | 'free' | 'review';
   countsForAds: boolean;
+  playingDraft: boolean;
 }
 
 const wrappers: VueWrapper[] = [];
@@ -1172,6 +1173,20 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     w.getComponent(HomeView).vm.$emit('playLevel', 'it-r3-l1');
     await settle();
     expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('bản xem trước bản nháp: màn đã duyệt không có dải "Bản nháp"', async () => {
+    (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = true;
+    try {
+      await profile();
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l2');
+      await settle();
+      expect(vmOf(w).gameLevel.id).toBe('it-r1-l2');
+      expect(vmOf(w).playingDraft).toBe(false);
+    } finally {
+      (globalThis as { __SHOW_DRAFTS__?: boolean }).__SHOW_DRAFTS__ = false;
+    }
   });
 
   it('Back đóng cổng phụ huynh nằm trong màn Cài đặt trước khi rời màn', async () => {

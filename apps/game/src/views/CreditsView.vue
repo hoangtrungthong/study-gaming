@@ -10,6 +10,7 @@ import {
   type CreditsFile,
 } from '@study/content';
 import ParentGate from '../components/ParentGate.vue';
+import { FONT_CREDITS } from '../theme/fonts';
 
 // Màn "Nguồn dữ liệu" (spec content-sources CS-Q17): nguồn có dữ liệu trong app kèm giấy phép, ghi công từng câu Tatoeba.
 // Dữ liệu nằm trong gói (credits.json được precache) nên xem được khi không có mạng.
@@ -60,6 +61,18 @@ function openLink() {
           >{{ s.license }}</a
         >
       </p>
+    </section>
+
+    <section class="card" data-testid="credits-fonts">
+      <h3>Phông chữ</h3>
+      <ul>
+        <li v-for="f in FONT_CREDITS" :key="f.family" :data-testid="`font-${f.family}`">
+          {{ f.family }} ({{ f.use }}) · {{ f.author }} ·
+          <a :href="f.licenseUrl" target="_blank" rel="noopener" @click.prevent="linkGate = f.licenseUrl">{{
+            f.license
+          }}</a>
+        </li>
+      </ul>
     </section>
 
     <section v-if="data.tatoeba.length" class="card" data-testid="credits-tatoeba">

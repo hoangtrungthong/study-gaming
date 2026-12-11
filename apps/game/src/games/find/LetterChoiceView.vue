@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 .big {
   margin: 0;
   text-align: center;
-  font-family: 'Andika', 'Noto Sans', sans-serif;
+  font-family: var(--font-little-en);
   font-size: 5rem;
   font-weight: 700;
   line-height: 1.1;
@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
   animation: glow 1s ease-in-out infinite alternate;
 }
 .glyph {
-  font-family: 'Andika', 'Noto Sans', sans-serif;
+  font-family: var(--font-little-en);
   font-size: 4rem;
   font-weight: 700;
   line-height: 1;

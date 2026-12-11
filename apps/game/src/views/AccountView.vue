@@ -487,7 +487,7 @@ onBeforeUnmount(() => {
 }
 .warn {
   margin: 0;
-  color: #9e2f23;
+  color: var(--error-text);
   font-weight: 700;
 }
 .row {
@@ -503,7 +503,7 @@ input:not([type='checkbox']) {
   padding: 8px 14px;
   border-radius: 12px;
   border: 2px solid var(--edge);
-  background: white;
+  background: var(--surface);
 }
 button {
   cursor: pointer;
@@ -513,18 +513,18 @@ button:disabled {
   cursor: not-allowed;
 }
 button.primary {
-  background: var(--sea);
-  border-color: var(--sea);
-  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-color);
   font-weight: 700;
 }
 button.danger {
-  border-color: var(--coral);
-  color: #9e2f23;
+  border-color: var(--error-text);
+  color: var(--error-text);
 }
 .danger-box {
-  border-color: var(--coral);
-  background: #fdecea;
+  border-color: var(--error-text);
+  background: var(--error-soft);
 }
 .check {
   display: flex;
@@ -546,7 +546,7 @@ a {
   text-underline-offset: 3px;
 }
 .elsewhere {
-  border: 2px dashed var(--coral);
+  border: 2px dashed var(--error-text);
   border-radius: 14px;
   padding: 10px;
 }

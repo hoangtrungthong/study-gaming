@@ -18,10 +18,10 @@ defineProps<{
 .draft-badge {
   display: inline-block;
   padding: 2px 8px;
-  border: 2px dashed var(--coral);
+  border: 2px dashed var(--error-text);
   border-radius: 999px;
   background: var(--paper);
-  color: var(--coral);
+  color: var(--error-text);
   font-size: 0.8rem;
   font-weight: 700;
   vertical-align: middle;

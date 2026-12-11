@@ -477,7 +477,7 @@ Lý do:
 
 - Bố cục tự đổi theo màn hình: dọc trên điện thoại, ngang trên máy tính. Thao tác chạm và chuột như nhau.
 - Khi bàn phím ảo bật lên (W1, Mưa Chữ), khu vực chơi tự co lại phía trên, không bị bàn phím che.
-- Phông chữ hiển thị đủ tiếng Việt có dấu và tiếng Nhật (ví dụ Noto Sans + Noto Sans JP), đóng gói sẵn để chạy offline.
+- Phông chữ hiển thị đủ tiếng Việt có dấu và tiếng Nhật (Nunito, Baloo 2, Andika, M PLUS Rounded 1c theo `ui-redesign` UI-5), đóng gói sẵn để chạy offline.
 - So sánh từ gõ vào: không phân biệt hoa thường, bỏ khoảng trắng thừa. Tiếng Nhật: nhận cả かな gõ bằng bộ gõ của máy lẫn romaji (tự đổi sang かな khi gõ, chấp nhận các kiểu romaji phổ biến như `shi`/`si`, `tsu`/`tu`).
 - Toàn bộ chữ giao diện nằm trong file ngôn ngữ, sau này thêm giao diện tiếng Anh dễ dàng.
 

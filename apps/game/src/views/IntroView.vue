@@ -142,13 +142,13 @@ onBeforeUnmount(() => {
   transition: background 0.4s ease;
 }
 .tone-sunny .frame {
-  background: linear-gradient(170deg, #cfeaf7, #fdeec3);
+  background: linear-gradient(170deg, var(--sky-200), var(--sun-soft));
 }
 .tone-storm .frame {
-  background: linear-gradient(170deg, #8a9aa6, #c9d2d8);
+  background: linear-gradient(170deg, var(--storm), var(--storm-soft));
 }
 .tone-beach .frame {
-  background: linear-gradient(170deg, #e8f3f8, #f6ecd5);
+  background: linear-gradient(170deg, var(--sea-50), var(--sand));
 }
 .scene {
   font-size: clamp(3.5rem, 14vw, 6rem);
@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
   line-height: 1.2;
 }
 .subtitle {
-  background: rgba(255, 253, 248, 0.92);
+  background: var(--paper-veil);
   border-radius: 16px;
   padding: 12px 16px;
   font-size: 1.2rem;

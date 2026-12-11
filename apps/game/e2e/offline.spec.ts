@@ -53,11 +53,22 @@ test('Chơi được khi mất mạng sau lần mở đầu tiên', async ({ pag
   await expect(page.getByTestId('rain-sky').locator('canvas')).toBeVisible();
   await expect(page.getByTestId('rain-drops').locator('li').first()).toBeAttached();
 
-  const fontsOk = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return document.fonts.check('16px "Noto Sans JP"', 'ねこ');
+  // Phông (UI-5) nạp được khi mất mạng, kể cả phần chữ có dấu tiếng Việt (bộ `vietnamese`) và kana: `load` trả các
+  // phông đã nạp cho đoạn chữ đó, rỗng là không có phông nào khớp.
+  const loaded = await page.evaluate(async () => {
+    const faces = async (font: string, text: string) =>
+      (await document.fonts.load(font, text)).filter((f) => f.status === 'loaded').length;
+    return {
+      body: await faces('600 16px "Nunito"', 'Tiếng Việt: ắ ằ ẳ ẵ ặ ỗ ữ đ'),
+      title: await faces('800 24px "Baloo 2"', 'Quần đảo Tri Thức'),
+      ja: await faces('500 16px "M PLUS Rounded 1c"', 'ねこ 水'),
+      littleEn: await faces('400 16px "Andika"', 'apple'),
+    };
   });
-  expect(fontsOk).toBe(true);
+  expect(loaded.body).toBeGreaterThanOrEqual(2);
+  expect(loaded.title).toBeGreaterThanOrEqual(2);
+  expect(loaded.ja).toBeGreaterThan(0);
+  expect(loaded.littleEn).toBeGreaterThan(0);
 
   // Vẽ Kana mở sau màn 1: chunk của trò và dữ liệu nét (kana-strokes.json) đều tải lazy, phải có sẵn khi mất mạng.
   await page.locator('.back').click();

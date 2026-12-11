@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
   font-weight: 700;
   border-radius: 12px;
   border: 3px solid var(--sea-200);
-  background: white;
+  background: var(--surface);
 }
 .box.ghost {
   color: var(--ink-soft);
@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
   border-radius: 28px;
   border: 2px solid var(--sea);
   background: var(--sea);
-  color: white;
+  color: var(--on-color);
   font: inherit;
   font-size: 1.2rem;
   font-weight: 700;

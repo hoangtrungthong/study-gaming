@@ -297,7 +297,7 @@ h2 {
   border-radius: 24px;
   border: none;
   background: var(--sea);
-  color: #fff;
+  color: var(--on-color);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

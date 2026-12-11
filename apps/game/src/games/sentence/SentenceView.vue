@@ -410,9 +410,9 @@ onBeforeUnmount(() => {
   background: var(--paper);
 }
 .actions .primary {
-  background: var(--sea);
-  border-color: var(--sea);
-  color: var(--paper);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-color);
 }
 .actions button:disabled {
   opacity: 0.5;

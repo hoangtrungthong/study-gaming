@@ -232,7 +232,7 @@ h1 {
   font: inherit;
   color: var(--ink);
   cursor: pointer;
-  box-shadow: 0 8px 0 rgba(23, 59, 77, 0.18);
+  box-shadow: 0 8px 0 var(--shadow);
   transition: transform 0.15s ease;
 }
 .island:hover {
@@ -242,13 +242,13 @@ h1 {
   transform: translateY(2px);
 }
 .island-en {
-  background: linear-gradient(160deg, #fbe3a6, #f6c453);
+  background: linear-gradient(160deg, var(--island-en-soft), var(--island-en));
 }
 .island-ja {
-  background: linear-gradient(160deg, #fbd7dc, #f1a7b5);
+  background: linear-gradient(160deg, var(--island-ja-soft), var(--island-ja));
 }
 .island-it {
-  background: linear-gradient(160deg, #cdeccf, #8fcf97);
+  background: linear-gradient(160deg, var(--island-it-soft), var(--island-it));
 }
 .icon {
   font-size: 2.6rem;
