@@ -135,6 +135,14 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  // Gửi Thư Qua Mạng (phase-2 I6): chỉ đảo IT; nội dung chờ tầng IT sau (P2-Q17) nên chưa có ở Chơi tự do (B-4)
+  {
+    kind: 'network',
+    nameVi: 'Gửi Thư Qua Mạng',
+    descVi: 'Đưa lá thư qua các nút mạng tới đích',
+    icon: '✉️',
+    ...lazy(() => import('./network/NetworkView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */
