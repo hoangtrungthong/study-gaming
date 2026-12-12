@@ -107,9 +107,12 @@ export type SpokenAs = Partial<Record<'uk' | 'us', string>>;
 export const ALPHABET_GAMES = ['trace', 'find', 'picture'] as const;
 export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
 
-/** Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). */
+/**
+ * Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). `typing` = Luyện gõ (phase-2 P2-A): chỉ ở
+ * góc Luyện Gõ, không ở màn vùng.
+ */
 export type GameKind =
-  'match' | 'rain' | 'star' | 'sentence' | 'listen' | 'memory' | 'write' | 'kana' | 'maze' | AlphabetGame;
+  'match' | 'rain' | 'star' | 'sentence' | 'listen' | 'memory' | 'write' | 'kana' | 'maze' | 'typing' | AlphabetGame;
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {

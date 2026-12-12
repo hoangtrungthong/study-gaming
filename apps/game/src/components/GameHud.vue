@@ -17,6 +17,8 @@ const props = defineProps<{
   progress?: { value: number; max: number; text?: string; fill?: number };
   replay?: string;
   replayDisabled?: boolean;
+  /** Chữ nút quay lại; thiếu = "← Đảo". Trò của góc riêng (Luyện gõ) về góc của nó. */
+  backLabel?: string;
 }>();
 defineEmits<{ exit: []; replay: [] }>();
 
@@ -29,7 +31,9 @@ const percent = computed(() => {
 
 <template>
   <header class="hud" data-testid="game-hud">
-    <button class="back" type="button" data-testid="game-back" @click="$emit('exit')">← Đảo</button>
+    <button class="back" type="button" data-testid="game-back" @click="$emit('exit')">
+      {{ backLabel ?? '← Đảo' }}
+    </button>
     <div class="mid">
       <h2 tabindex="-1">{{ title }}</h2>
       <div v-if="progress" class="progress">

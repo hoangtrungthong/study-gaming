@@ -1,5 +1,5 @@
 import { defineAsyncComponent, type Component } from 'vue';
-import { gameAllowed, isAlphabetGame, type GameKind, type Subject } from '@study/content';
+import { gameAllowed, isCornerGame, type GameKind, type Subject } from '@study/content';
 
 export interface GameInfo {
   kind: GameKind;
@@ -105,6 +105,14 @@ export const games: GameInfo[] = [
     icon: '🖼️',
     ...lazy(() => import('./picture/PictureView.vue')),
   },
+  // Luyện gõ (phase-2 P2-A): chỉ chơi qua góc Luyện Gõ, không có ở Chơi tự do
+  {
+    kind: 'typing',
+    nameVi: 'Luyện Gõ',
+    descVi: 'Nghe chữ rồi bấm đúng phím',
+    icon: '⌨️',
+    ...lazy(() => import('./typing/TypingView.vue')),
+  },
 ];
 
 export function gameInfo(kind: GameKind): GameInfo {
@@ -113,8 +121,8 @@ export function gameInfo(kind: GameKind): GameInfo {
 
 /**
  * Các trò của một đảo ở Chơi tự do (Vẽ Kana chỉ đảo Nhật, Đưa Bit Về Nhà chỉ đảo IT, Xếp Câu không có ở đảo IT). Ba trò chữ
- * cái chỉ chơi qua màn chữ cái nên không có ở đây (alphabet design §7.4).
+ * cái và Luyện gõ chỉ chơi qua góc riêng nên không có ở đây (alphabet design §7.4, phase-2 design §2.2).
  */
 export function gamesFor(subject: Subject): GameInfo[] {
-  return games.filter((g) => gameAllowed(g.kind, subject) && !isAlphabetGame(g.kind));
+  return games.filter((g) => gameAllowed(g.kind, subject) && !isCornerGame(g.kind));
 }

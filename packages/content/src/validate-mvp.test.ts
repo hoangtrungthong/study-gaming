@@ -218,6 +218,13 @@ describe('validateRegions', () => {
     ]);
   });
 
+  it('màn vùng không được dùng trò Luyện gõ (chỉ ở góc Luyện Gõ, phase-2 design §2.2)', () => {
+    const levels: Region['levels'] = [{ id: 'en-r1-l1', game: 'typing' }];
+    expect(validateRegions('en', [region({ levels })], content)).toEqual([
+      'en/en-r1-l1: trò typing chỉ ở góc Luyện Gõ, không ở màn vùng',
+    ]);
+  });
+
   it('kana phải có dữ liệu nét khi có danh sách nét', () => {
     const ja = region({
       id: 'ja-r1',

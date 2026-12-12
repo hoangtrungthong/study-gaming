@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { decks, phrases, regions, regionsOf, tiersOf, type Subject } from '@study/content';
+import { decks, gameNamesVi, phrases, regions, regionsOf, tiersOf, type Subject } from '@study/content';
 import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
 import { memoryDb, memoryStorage } from '../test/progress';
@@ -232,5 +232,26 @@ describe('HomeView', () => {
     await vi.advanceTimersByTimeAsync(1500);
     expect(onOpen).not.toHaveBeenCalled();
     vi.useRealTimers();
+  });
+
+  it('nút Luyện Gõ (phase-2 design §2.1): Chồi mở ngay; Mầm nghe tên rồi mới mở; Hạt không thấy (AB-2)', async () => {
+    const w = mount(HomeView);
+    expect(w.get('[data-testid="open-typing"]').text()).toContain(gameNamesVi.typing);
+    await w.get('[data-testid="open-typing"]').trigger('click');
+    expect(w.emitted('typing')).toHaveLength(1);
+    w.unmount();
+
+    settings.ageGroup = 'mam';
+    const little = mount(HomeView);
+    await little.get('[data-testid="open-typing"]').trigger('click');
+    await flushPromises();
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: gameNamesVi.typing }]);
+    expect(little.emitted('typing')).toHaveLength(1);
+    little.unmount();
+
+    settings.ageGroup = 'hat';
+    const hat = mount(HomeView);
+    expect(hat.find('[data-testid="open-typing"]').exists()).toBe(false);
+    hat.unmount();
   });
 });

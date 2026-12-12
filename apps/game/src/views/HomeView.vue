@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { isLittle, decks, phrases, regionsOf, subjects, tiersOf, viSegment, type Subject } from '@study/content';
+import {
+  isLittle,
+  decks,
+  gameNamesVi,
+  phrases,
+  regionsOf,
+  subjects,
+  tiersOf,
+  viSegment,
+  type Subject,
+} from '@study/content';
 import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
 import MissionCard from '../components/MissionCard.vue';
@@ -15,6 +25,7 @@ const emit = defineEmits<{
   switchProfile: [];
   playLevel: [levelId: string];
   playReview: [itemIds: string[], day: string];
+  typing: [];
 }>();
 
 const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡' };
@@ -71,6 +82,8 @@ async function readThen(label: string, act: () => void): Promise<void> {
 const openIsland = (s: Subject) => readThen(decks[s].titleVi, () => emit('open', s));
 const switchProfile = () => readThen(phrases.buttonSwitchProfile, () => emit('switchProfile'));
 const openSettings = () => readThen(phrases.buttonSettings, () => emit('settings'));
+// Góc Luyện Gõ (phase-2 design §2.1): Mầm trở lên, Hạt không gõ (AB-2)
+const openTyping = () => readThen(gameNamesVi.typing, () => emit('typing'));
 
 // Lời báo chuỗi và lời của thẻ nhiệm vụ đọc một lượt để câu sau không cắt câu trước.
 onMounted(() => {
@@ -180,6 +193,17 @@ onBeforeUnmount(() => {
         </span>
       </button>
     </nav>
+
+    <!-- Góc Luyện Gõ (phase-2 design §2.1): ẩn với Hạt (AB-2) -->
+    <button
+      v-if="settings.ageGroup !== 'hat'"
+      type="button"
+      class="typing-entry"
+      data-testid="open-typing"
+      @click="openTyping"
+    >
+      <span aria-hidden="true">⌨️</span> {{ gameNamesVi.typing }}
+    </button>
 
     <!-- Đảo là hành động chính nên đứng trước; nhiệm vụ hôm nay gọn một thẻ bên dưới (audit việc 9) -->
     <MissionCard
@@ -356,6 +380,24 @@ h1 {
 .home-mam .count {
   font-size: var(--text-xl);
   font-weight: 700;
+}
+/* Lối vào góc Luyện Gõ: nút phụ dưới ba đảo */
+.typing-entry {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--shadow);
 }
 @media (max-width: 560px) {
   .hero {

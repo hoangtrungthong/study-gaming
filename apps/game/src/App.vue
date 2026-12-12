@@ -17,6 +17,8 @@ import {
   partLevel,
   phrases,
   reviewSubject,
+  typingLessonAfter,
+  typingStates,
   viSegment,
   type GameKind,
   type Level,
@@ -29,6 +31,7 @@ import { adService } from './ads/adService';
 import type { AdScreen } from './ads/types';
 import { reloadToUpdate, updateReady } from './pwa';
 import AlphabetHomeView from './views/AlphabetHomeView.vue';
+import TypingHomeView from './views/TypingHomeView.vue';
 import HomeView from './views/HomeView.vue';
 import IslandView from './views/IslandView.vue';
 import SettingsView from './views/SettingsView.vue';
@@ -65,7 +68,7 @@ let buyFrom: Screen = 'settings';
 watch(buyRequest, (request) => {
   if (!request) return;
   buyRequest.value = false;
-  if (screen.value !== 'buy') buyFrom = screen.value === 'game' ? 'island' : screen.value;
+  if (screen.value !== 'buy') buyFrom = screen.value === 'game' ? gameExitScreen() : screen.value;
   screen.value = 'buy';
 });
 
@@ -86,7 +89,7 @@ watch(accountRequest, (request) => {
 function closeAccount() {
   // Vừa xoá dữ liệu trên máy / hồ sơ đang chơi (CC-13, CC-15): như xoá hồ sơ ở Cài đặt (tạo hoặc chọn hồ sơ).
   if (progress.ready && progress.activeProfileId === null) onProfileDeleted();
-  else screen.value = accountFrom === 'game' ? 'island' : accountFrom;
+  else screen.value = accountFrom === 'game' ? gameExitScreen() : accountFrom;
 }
 
 /** Hộp nhắc Safari: "Đăng nhập để giữ tiến độ" (mvp-progress CC-6). */
@@ -139,6 +142,15 @@ watch(
     else if (!hat && s === 'abc') screen.value = 'home';
   },
   { immediate: true, flush: 'sync' },
+);
+// Hạt không gõ (AB-2): hồ sơ thành Hạt khi đang ở góc Luyện Gõ (đổi qua đồng bộ / thẻ khác) thì về trang chủ (Hạt có góc chữ
+// cái thì watcher trên đưa tiếp vào góc chữ cái).
+watch(
+  [screen, () => settings.ageGroup],
+  ([s, age]) => {
+    if (age === 'hat' && s === 'typing') screen.value = 'home';
+  },
+  { flush: 'sync' },
 );
 // Màn đổi theo đường khác (yêu cầu mở Tài khoản, hồ sơ bị xoá qua đồng bộ) thì bỏ cổng đang mở, không để qua cổng lại nhảy màn.
 watch(screen, () => (parentGateNext.value = null), { flush: 'sync' });
@@ -233,6 +245,8 @@ provide(resultCountsForAdsKey, countsForAds);
 /** Màn sau trên bản đồ khi lượt vừa xong là màn thật và màn sau đã mở (Yêu cầu 5.2). */
 const nextLevel = computed(() => {
   if (mode.value !== 'level' || !lastResult.value) return null;
+  // Bài Luyện gõ: bài ngay sau (đã mở vì bài này vừa xong, phase-2 design §2.1)
+  if (level.value.game === 'typing') return typingLessonAfter(level.value.id);
   // Màn chữ cái: màn chữ cái tiếp theo chưa xong (design §8.1)
   // Màn chữ cái: màn chữ cái chưa xong kế tiếp. Hết màn chữ cái thì góc chữ cái của Hạt dừng ở đó, nhóm khác đi tiếp theo
   // bản đồ.
@@ -251,7 +265,8 @@ const nextStep = computed<NextStep | null>(() => {
     return { label: `Tiếp: ${gameInfo(next.game).nameVi}`, go: () => void goNextPart(r.plan, r.part + 1, r.dueBefore) };
   }
   const id = nextLevel.value;
-  return id ? { label: 'Màn tiếp', go: () => playLevel(id), interstitial: true } : null;
+  const play = level.value.game === 'typing' ? playTyping : playLevel;
+  return id ? { label: 'Màn tiếp', go: () => play(id), interstitial: true } : null;
 });
 provide(nextStepKey, nextStep);
 
@@ -347,7 +362,8 @@ function start(s: Subject, next: Level, kind: PlayMode) {
     showRest(() => start(s, next, kind));
     return;
   }
-  rememberSubject(s);
+  // Bài Luyện gõ không thuộc đảo nào: không đổi đảo vừa chơi (nhiệm vụ ưu tiên đảo gần nhất, CC-13)
+  if (next.game !== 'typing') rememberSubject(s);
   level.value = next;
   mode.value = kind;
   writing.value = false;
@@ -366,6 +382,21 @@ function playLevel(levelId: string) {
   // Hạt chỉ chơi màn chữ cái (AB-2): mã màn khác (lối tắt, nhiệm vụ cũ) thì ở lại góc chữ cái
   if (hatCorner.value && !isAlphabetGame(found.level.game)) return;
   start(found.region.subject, found.level, 'level');
+}
+
+/** Mở góc Luyện Gõ từ trang chủ (phase-2 design §2.1); Hạt không gõ (AB-2). */
+function openTyping() {
+  if (settings.ageGroup !== 'hat') screen.value = 'typing';
+}
+
+/**
+ * Chơi một bài Luyện gõ: dùng lại màn `'game'` với `Level` dựng từ bài (phase-2 design §2.1), nên có cổng hết giờ, đếm phút
+ * chơi, bảng kết quả, ghi sao như màn thường. Mã lạ hoặc hồ sơ Hạt thì không mở.
+ */
+function playTyping(lessonId: string) {
+  const info = typingStates(activeDoc.value ?? { levels: {} }).find((s) => s.lesson.id === lessonId);
+  if (settings.ageGroup === 'hat' || !info || info.state === 'locked') return;
+  start(subject.value, { id: lessonId, game: 'typing' }, 'level');
 }
 
 /** Chơi tự do một trò với từ của các màn đã mở (CC-22); trò khoá (CC-24) thì đảo không phát sự kiện này. */
@@ -467,9 +498,16 @@ function onFinish(result: LevelResult) {
   void complete(result);
 }
 
+/** Màn để về khi rời màn trò: bài Luyện gõ về góc Luyện Gõ, trò khác về đảo. */
+function gameExitScreen(): 'typing' | 'island' {
+  return level.value.game === 'typing' ? 'typing' : 'island';
+}
+
 function exitGame() {
-  focusLevelId.value = mode.value === 'level' ? level.value.id : undefined;
-  screen.value = 'island';
+  const to = gameExitScreen();
+  focusLevelId.value = mode.value === 'level' && to === 'island' ? level.value.id : undefined;
+  // Rời bài Luyện gõ (nút quay lại, bảng kết quả, Back của Android) thì về góc Luyện Gõ, không về đảo
+  screen.value = to;
   if (safariPending) {
     safariPending = false;
     safariPrompt.value = true;
@@ -484,6 +522,8 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   // Quảng cáo vẫn bị từ chối vì tuổi (Hạt)
   abc: 'home',
   island: 'island-map',
+  // Góc Luyện Gõ theo luật bản đồ (A-5): Cây có banner, trẻ nhỏ không có; trong bài là 'playing'
+  typing: 'island-map',
   game: 'playing',
   settings: 'settings',
   picker: 'home',
@@ -759,6 +799,7 @@ onBeforeUnmount(() => {
       @switch-profile="openPicker(true)"
       @play-level="playLevel"
       @play-review="playReview"
+      @typing="openTyping"
     />
     <AlphabetHomeView
       v-else-if="screen === 'abc'"
@@ -766,6 +807,7 @@ onBeforeUnmount(() => {
       @switch-profile="openPicker(true)"
       @play-level="playLevel"
     />
+    <TypingHomeView v-else-if="screen === 'typing'" @play="playTyping" @back="screen = 'home'" />
     <IslandView
       v-else-if="screen === 'island'"
       :key="subject"

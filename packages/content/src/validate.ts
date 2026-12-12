@@ -229,6 +229,7 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
       if (!level.id.startsWith(`${region.id}-l`)) errors.push(`${lw}: id màn phải bắt đầu bằng "${region.id}-l"`);
       if (!gameAllowed(level.game, subject)) errors.push(`${lw}: trò ${level.game} không dùng cho môn ${subject}`);
       else if (isAlphabetGame(level.game)) errors.push(`${lw}: trò chữ cái ${level.game} chỉ ở file chữ cái`);
+      else if (level.game === 'typing') errors.push(`${lw}: trò typing chỉ ở góc Luyện Gõ, không ở màn vùng`);
       missing(lw, 'từ', level.items, itemIds);
       missing(lw, 'từ mới', level.newWords, itemIds);
       missing(lw, 'câu', level.sentences, sentenceIds);
@@ -242,6 +243,8 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
         sentence: !level.sentences?.length,
         kana: !level.kana?.length,
         maze: !level.maze,
+        // Bài gõ không có nội dung trong vùng: đã báo lỗi ở trên, không báo thêm
+        typing: false,
       };
       if (need[level.game] ?? !level.items?.length) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
     });

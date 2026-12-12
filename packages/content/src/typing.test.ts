@@ -12,8 +12,11 @@ import {
   WORD_LENGTH,
   keysUpTo,
   lessonWords,
+  nextTypingLesson,
   qwertyDone,
   typingLesson,
+  typingLessonAfter,
+  typingStates,
   typingWords,
 } from './typing';
 
@@ -232,5 +235,48 @@ describe('qwertyDone (P2-Q9)', () => {
     expect(qwertyDone({ levels: {} })).toBe(false);
     expect(qwertyDone({ levels: { 'typing-l16': { bestStars: 3, firstDoneAt: at } } })).toBe(false);
     expect(qwertyDone({ levels: { 'typing-l17': { bestStars: 1, firstDoneAt: at } } })).toBe(true);
+  });
+});
+
+describe('typingStates, nextTypingLesson, typingLessonAfter (Yêu cầu 1.2)', () => {
+  const at = '2026-12-12T00:00:00.000Z';
+
+  it('hồ sơ mới: bài 1 mở, mọi bài sau khoá; bài kế tiếp là bài 1', () => {
+    const states = typingStates({ levels: {} });
+    expect(states).toHaveLength(TYPING_LESSONS.length);
+    expect(states[0]).toEqual({ lesson: TYPING_LESSONS[0], state: 'open', stars: 0 });
+    expect(states.slice(1).every((s) => s.state === 'locked')).toBe(true);
+    expect(nextTypingLesson({ levels: {} })).toBe('typing-l1');
+  });
+
+  it('bài có sao là xong; bài ngay sau mở; sao tốt nhất đi kèm', () => {
+    const doc = {
+      levels: {
+        'typing-l1': { bestStars: 3 as const, firstDoneAt: at },
+        'typing-l2': { bestStars: 2 as const, firstDoneAt: at },
+        'en-r1-l1': { bestStars: 1 as const, firstDoneAt: at },
+      },
+    };
+    const states = typingStates(doc);
+    expect(states.slice(0, 4).map((s) => [s.state, s.stars])).toEqual([
+      ['done', 3],
+      ['done', 2],
+      ['open', 0],
+      ['locked', 0],
+    ]);
+    expect(nextTypingLesson(doc)).toBe('typing-l3');
+  });
+
+  it('xong hết thì không còn bài kế tiếp', () => {
+    const levels = Object.fromEntries(TYPING_LESSONS.map((l) => [l.id, { bestStars: 1 as const, firstDoneAt: at }]));
+    expect(typingStates({ levels }).every((s) => s.state === 'done')).toBe(true);
+    expect(nextTypingLesson({ levels })).toBeNull();
+  });
+
+  it('bài sau theo thứ tự; bài cuối và mã lạ thì không có', () => {
+    expect(typingLessonAfter('typing-l1')).toBe('typing-l2');
+    expect(typingLessonAfter('typing-l17')).toBe('typing-l18');
+    expect(typingLessonAfter('typing-l18')).toBeNull();
+    expect(typingLessonAfter('en-r1-l1')).toBeNull();
   });
 });

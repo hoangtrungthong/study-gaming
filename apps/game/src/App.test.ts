@@ -36,6 +36,7 @@ vi.mock('./games/rain/RainScene', () => ({
 const { default: App } = await import('./App.vue');
 const { default: HomeView } = await import('./views/HomeView.vue');
 const { default: AlphabetHomeView } = await import('./views/AlphabetHomeView.vue');
+const { default: TypingHomeView } = await import('./views/TypingHomeView.vue');
 const { default: ParentGate } = await import('./components/ParentGate.vue');
 const { default: ParentHoldButton } = await import('./components/ParentHoldButton.vue');
 const { default: IslandView } = await import('./views/IslandView.vue');
@@ -1424,5 +1425,149 @@ describe('App — góc chữ cái của Hạt (spec alphabet, design §8)', () =
     await settle();
     expect(w.findComponent(ParentGate).exists()).toBe(false);
     expect(w.findComponent(SettingsView).exists()).toBe(true);
+  });
+});
+
+describe('App — góc Luyện Gõ (phase-2 design §2.1)', () => {
+  it('trang chủ → góc Luyện Gõ (quảng cáo theo luật bản đồ, A-5); Back và nút quay lại về trang chủ', async () => {
+    await profile('cay');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+    expect(adActivity.base).toBe('island-map');
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    w.getComponent(TypingHomeView).vm.$emit('back');
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('bài dùng màn trò: ghi sao như màn, "Màn tiếp" là bài sau, rời bài về góc Luyện Gõ; không đổi đảo vừa chơi', async () => {
+    await profile('choi');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    w.getComponent(TypingHomeView).vm.$emit('play', 'typing-l1');
+    await settle();
+    expect(vmOf(w).gameLevel).toEqual({ id: 'typing-l1', game: 'typing' });
+    expect(adActivity.base).toBe('playing');
+    await finish(w, result('typing', { stars: 2 }));
+    expect(vmOf(w).lastResult?.levelId).toBe('typing-l1');
+    expect(activeDoc.value?.levels['typing-l1']?.bestStars).toBe(2);
+    expect(progress.lastSubject).toBeNull();
+    expect(vmOf(w).nextStep?.label).toBe('Màn tiếp');
+    vmOf(w).nextStep!.go();
+    await settle();
+    expect(vmOf(w).gameLevel.id).toBe('typing-l2');
+    // Giữa bài: Back hỏi "Thoát ván này?"; bài xong: Back về góc Luyện Gõ
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.text()).toContain(phrases.quitAsk);
+    expect(w.find('[data-testid="game-hold-quit"]').exists()).toBe(true);
+    handleBack();
+    await settle();
+    expect(w.find('[data-testid="game-hold-quit"]').exists()).toBe(false);
+    expect(vmOf(w).gameLevel.id).toBe('typing-l2');
+    await finish(w, result('typing'));
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+  });
+
+  it('bài cuối không có "Màn tiếp"; mã bài lạ và bài còn khoá không mở; rời bài bằng nút thoát về góc Luyện Gõ', async () => {
+    const before = Object.fromEntries(
+      Array.from({ length: 17 }, (_, i) => [`typing-l${i + 1}`, 3 as LevelProgress['bestStars']]),
+    );
+    await profile('choi', { 'typing-l1': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    for (const id of ['typing-l99', 'typing-l3']) {
+      w.getComponent(TypingHomeView).vm.$emit('play', id);
+      await settle();
+      expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+    }
+    await updateActiveDoc((doc: GameDoc) => ({
+      ...doc,
+      levels: Object.fromEntries(Object.entries(before).map(([k, b]) => [k, { bestStars: b, firstDoneAt: 'x' }])),
+    }));
+    w.getComponent(TypingHomeView).vm.$emit('play', 'typing-l18');
+    await settle();
+    await finish(w, result('typing'));
+    expect(vmOf(w).nextStep).toBeNull();
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+  });
+
+  it('Hạt (trang chủ thường khi chữ cái chưa duyệt) không vào góc Luyện Gõ (AB-2)', async () => {
+    await profile('hat');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(false);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('Mầm hết giờ: "Chơi" bài gõ hiện lớp nghỉ; qua cổng thì vào đúng bài; giữa bài "Về" của lớp nghỉ về góc Luyện Gõ', async () => {
+    await profile('mam');
+    for (let i = 0; i < 20; i++)
+      await updateActiveDoc((doc: GameDoc) => addPlayMinute(doc, progress.deviceId, dayKey(new Date())));
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    w.getComponent(TypingHomeView).vm.$emit('play', 'typing-l1');
+    await settle();
+    expect(w.find('[data-testid="play-rest"]').exists()).toBe(true);
+    expect(w.find('.game-view').exists()).toBe(false);
+    await w.get('[data-testid="rest-ask"]').trigger('click');
+    await settle();
+    const [, a, op, b] = /^(\d+) ([+×]) (\d+) = \?$/.exec(w.get('[data-testid="gate-question"]').text())!;
+    await w.get('[data-testid="gate-answer"]').setValue(String(op === '+' ? +a! + +b! : +a! * +b!));
+    await w.get('[data-testid="parent-gate"] form').trigger('submit');
+    await settle();
+    expect(vmOf(w).gameLevel.id).toBe('typing-l1');
+    await w.get('[data-testid="game-back"]').trigger('click');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+  });
+
+  it('mở màn mua / Tài khoản từ bảng kết quả bài gõ: quay lại thì về góc Luyện Gõ, không về đảo', async () => {
+    await profile('cay');
+    const { openAdFreeOffer } = await import('./billing/offer');
+    const { openAccount } = await import('./account/session');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    w.getComponent(TypingHomeView).vm.$emit('play', 'typing-l1');
+    await settle();
+    await finish(w, result('typing'));
+    openAdFreeOffer();
+    await flushPromises();
+    await w.get('[data-testid="buy-back"]').trigger('click');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+    w.getComponent(TypingHomeView).vm.$emit('play', 'typing-l1');
+    await settle();
+    openAccount({ reason: 'settings' });
+    await settle();
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+  });
+
+  it('hồ sơ đổi thành Hạt khi đang ở góc Luyện Gõ (đồng bộ / thẻ khác): về trang chủ', async () => {
+    await profile('mam');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    settings.ageGroup = 'hat';
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(false);
+    expect(w.findComponent(HomeView).exists()).toBe(true);
   });
 });

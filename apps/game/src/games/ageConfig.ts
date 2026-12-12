@@ -1,4 +1,5 @@
 import type { AgeGroup } from '@study/content';
+import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -167,4 +168,15 @@ export const PICTURE_CONFIG: Record<AgeGroup, LetterChoiceConfig> = {
   mam: { maxOptions: 3, timesEach: 2 },
   choi: { maxOptions: 3, timesEach: 2 },
   cay: { maxOptions: 3, timesEach: 2 },
+};
+
+/**
+ * Luyện gõ (phase-2 design §2.2, A-2): bài phím 20 chữ, bài từ 6 từ; Mầm 12 / 4. Khoá `hat` chỉ để đủ kiểu: Hạt không vào
+ * góc Luyện Gõ (AB-2).
+ */
+export const TYPING_CONFIG: Record<AgeGroup, TypingConfig> = {
+  hat: { keyTurns: 12, wordTurns: 4 },
+  mam: { keyTurns: 12, wordTurns: 4 },
+  choi: { keyTurns: 20, wordTurns: 6 },
+  cay: { keyTurns: 20, wordTurns: 6 },
 };

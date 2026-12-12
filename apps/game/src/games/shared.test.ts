@@ -183,7 +183,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(12);
+    expect(games).toHaveLength(13);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -212,6 +212,11 @@ describe('registry và lối vào tạm', () => {
     ]);
     for (const s of ['en', 'ja', 'it'] as const)
       expect(gamesFor(s).some((g) => ['trace', 'find', 'picture'].includes(g.kind))).toBe(false);
+  });
+
+  it('Luyện gõ có trong registry nhưng không có ở Chơi tự do của đảo nào (phase-2 design §2.2)', () => {
+    expect(gameInfo('typing').nameVi).toBe('Luyện Gõ');
+    for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('typing');
   });
 
   it('IslandView: Chơi tự do liệt kê trò của đảo và phát freePlay theo loại', async () => {
