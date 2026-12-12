@@ -2,7 +2,8 @@
 
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
 Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8) và
-nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a). Kiểu dữ liệu: `packages/content/src/types.ts`.
+nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), bản đồ mạng
+(`networks/`, mục 8a). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -126,12 +127,13 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `network` (chỉ IT, mục 8a) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
 | `kana` | Chữ kana, cho màn `kana`; phải có dữ liệu nét (mục 9) |
 | `maze` | Id mê cung, cho màn `maze` |
+| `network` | Id bản đồ mạng, cho màn `network` (mục 8a) |
 
 Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
 (`draft` | `reviewed`; thiếu = `reviewed`). Vùng `draft` không hiện cho người chơi. **Không đổi `id` của màn đã phát hành**
@@ -141,7 +143,7 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
-(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, trò khác cần `items`; trò mới của
+(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, Gửi Thư Qua Mạng `network`, trò khác cần `items`; trò mới của
 phase-2 thêm một dòng).
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
@@ -222,6 +224,44 @@ trong Unicode ≤ 12 để máy cũ hiện được.
 phép, tối đa một tầng lặp, số lần lặp 2–9) và đòi `optimal` bằng đúng số khối đó; có `solution` thì chạy để chắc Bit về nhà
 và dùng đúng `optimal` khối. Khối lặp không đặt được trong khối lặp khác (nhóm Cây được lặp lồng, có thể ngắn hơn `optimal`:
 vẫn 3 sao).
+
+## 8a. Bản đồ mạng (Gửi Thư Qua Mạng, phase-2 I6)
+
+`packages/content/data/networks/it.json`. **Hiện chỉ là file mẫu** (`"status": "draft"`, mã `it-net-sample-*`): nội dung thật
+chờ tầng IT sau (P2-Q17), chưa vùng nào có màn `network`. File `draft` không hiện cho người chơi (trừ bản xem trước
+`VITE_SHOW_DRAFTS=1`) và vùng đã duyệt không được dùng bản đồ của nó (`validateNetworkLevels`).
+
+```json
+{
+  "status": "draft",
+  "networks": [
+    {
+      "id": "it-net-sample-1",
+      "nodes": [
+        { "id": "laptop", "itemId": "it-laptop" },
+        { "id": "wifi", "itemId": "it-wifi" },
+        { "id": "internet", "itemId": "it-internet" },
+        { "id": "website", "itemId": "it-website" },
+        { "id": "printer", "itemId": "it-printer" }
+      ],
+      "path": ["laptop", "wifi", "internet", "website"]
+    }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed` |
+| `id` | Bắt đầu bằng `it-net-`, không trùng |
+| `nodes` | Ít nhất 3 nút; `id` nút không trùng trong bản đồ; `itemId` là thẻ có thật của `it.json`, hai nút không cùng thẻ (người chơi chọn nút theo hình / tên) |
+| `path` | Mã nút theo thứ tự thư đi, ít nhất 2 nút, không qua một nút hai lần; phải còn ít nhất 1 nút không nằm trên đường (nút nhiễu) |
+
+Màn `network` trỏ tới bản đồ bằng `"network": "<id>"`. Nhóm tuổi bày mọi nút của đường cùng số nút nhiễu khác nhau
+(`NETWORK_CONFIG`, `apps/game/src/games/ageConfig.ts`). Nút đọc thuật ngữ + `explainVi` của thẻ (thiếu thì `meaningVi`)
+khi thư tới, nên thẻ của nút nên có `explainVi`. Kiểm: `validateNetworkFile`, `validateNetworkLevels`
+(`packages/content/src/network.ts`, test `network.test.ts`). Bảng duyệt có bảng riêng cho loại `mạng` (Màn, Trò, Mã bản đồ,
+Đường thư đi, Nghĩa, Nút khác). Phát hành: duyệt xong thì đổi `status` sang `reviewed`.
 
 ## 9. Kana (Vẽ Kana)
 
