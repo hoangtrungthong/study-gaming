@@ -243,6 +243,28 @@ describe('MissionCard', () => {
     vi.useRealTimers();
   });
 
+  it('big (trang chủ Mầm, UI-7): chỉ một nút "Chơi" lớn mở việc kế tiếp, không danh sách chữ; xong hết thì dấu 🎉', async () => {
+    await start('mam');
+    settings.ageGroup = 'mam';
+    settings.autoRead = false;
+    const w = mount(MissionCard, { props: { big: true } });
+    await flushProgress();
+    expect(w.get('[data-testid="mission"]').classes()).toContain('mission-big');
+    expect(w.find('[data-testid="mission-toggle"]').exists()).toBe(false);
+    expect(w.find('[data-testid="mission-read"]').exists()).toBe(false);
+    expect(w.find('#mission-tasks').exists()).toBe(false);
+    expect(w.get('[data-testid="mission-play"]').text()).toContain(phrases.buttonPlay);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    await flushPromises();
+    const mission = activeDoc.value!.missions[DAY]!;
+    expect(w.emitted('playLevel')).toEqual([[(mission.tasks[0] as { levelId: string }).levelId]]);
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.buttonPlay }]);
+    await markDone(...mission.tasks.map((t) => t.id));
+    await w.vm.$nextTick();
+    expect(w.find('[data-testid="mission-play"]').exists()).toBe(false);
+    expect(w.get('[data-testid="mission-finished"]').text()).toContain('Đã xong hôm nay');
+  });
+
   it('chưa có hồ sơ thì không hiện gì', async () => {
     await start(null);
     const w = mount(MissionCard);

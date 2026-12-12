@@ -4,6 +4,7 @@ import {
   homeHeading,
   muteSpeech,
   openIsland,
+  openParentSettings,
   passParentGate,
   playMatch,
   shot,
@@ -53,6 +54,7 @@ async function otpFor(page: Page, email: string): Promise<string> {
 /** Trang chủ → Cài đặt → Tài khoản. */
 async function openAccount(page: Page): Promise<void> {
   await page.getByTestId('open-settings').click();
+  await openParentSettings(page);
   await page.getByTestId('settings-open-account').click();
   await expect(page.getByRole('heading', { name: 'Tài khoản' })).toBeVisible();
 }

@@ -362,8 +362,9 @@ xuất: không hiện; ngày học vẫn ghi). Đường vào màn khác (lối 
 
 ### 8.3. Cài đặt
 
-Theo UI-8 khi `ui-redesign` việc 6 xong: lớp bé (âm thanh, giọng UK / US), phần còn lại sau cổng giữ 2 giây. Theo AB-Q13
-(a): trước đó, hồ sơ Hạt mở Cài đặt qua `ParentGate` cho cả màn.
+Theo UI-8 (`ui-redesign` việc 6, xong 2026-12-11): lớp bé (âm thanh, giọng UK / US) mở thẳng, phần còn lại sau nút giữ 2
+giây và cổng phụ huynh (`SettingsView.vue`, `ParentHoldButton.vue`). Trước đó theo AB-Q13 (a), hồ sơ Hạt mở Cài đặt qua
+`ParentGate` cho cả màn.
 
 ### 8.4. Giờ chơi
 

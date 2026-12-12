@@ -141,6 +141,36 @@ describe('HomeView', () => {
     ]);
   });
 
+  it('Mầm có trang chủ riêng (UI-7, UI-9): Tomo + nút Chơi lớn, ba đảo chỉ hình và sao, không tiêu đề hiện, không chuỗi ngày', async () => {
+    await start();
+    await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: 'Bin' });
+    settings.ageGroup = 'mam';
+    settings.autoRead = false;
+    // Có chuyện để báo về chuỗi (vé nghỉ vừa giữ chuỗi): Mầm vẫn không nghe, chuỗi chỉ ở phần của bố mẹ
+    await updateActiveDoc((doc) => ({ ...doc, activeDays: ['2026-11-16', '2026-11-17'] }));
+    const w = mount(HomeView);
+    await flushProgress();
+    expect(w.classes()).toContain('home-mam');
+    expect(w.get('h1').classes()).toContain('sr-only');
+    expect(w.find('.lead').exists()).toBe(false);
+    expect(w.find('[data-testid="streak"]').exists()).toBe(false);
+    expect(w.get('[data-testid="mission"]').classes()).toContain('mission-big');
+    expect(w.find('[data-testid="mission-toggle"]').exists()).toBe(false);
+    expect(w.get('.stage').find('[data-testid="mission-play"]').exists()).toBe(true);
+    expect(w.findAll('.island .name')).toHaveLength(0);
+    expect(w.get('[data-testid="island-stars-en"]').text()).toBe('★ 0');
+    expect(w.get('[data-testid="island-en"]').attributes('aria-label')).toBe(
+      `${decks.en.titleVi}, 0 trên ${total('en')} sao`,
+    );
+    const chip = w.get('[data-testid="switch-profile"]');
+    expect(chip.text()).toBe('🦊');
+    expect(chip.attributes('aria-label')).toContain('Bin');
+    expect(audio.mock!.said).toEqual([]);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('playLevel')).toHaveLength(1);
+  });
+
   it('Mầm: đảo, Đổi hồ sơ, Cài đặt đọc tên rồi mới chuyển; bấm hai lần chỉ chuyển một lần', async () => {
     await start();
     await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: 'Bin' });

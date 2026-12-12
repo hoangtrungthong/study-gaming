@@ -19,6 +19,12 @@ const emit = defineEmits<{
 
 const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡' };
 
+/**
+ * Trang chủ riêng của Mầm (UI-7): Tomo cạnh một nút "Chơi" lớn (việc tiếp theo của nhiệm vụ hôm nay), ba đảo chỉ có hình lớn
+ * và số sao, không tiêu đề hay chữ nhắc; không có chuỗi ngày (UI-9, chỉ ở phần của bố mẹ trong Cài đặt).
+ */
+const little = computed(() => settings.ageGroup === 'mam');
+
 const profile = computed(() => {
   const found = progress.profiles.find((p) => p.id === progress.activeProfileId);
   if (!found) return null;
@@ -78,8 +84,49 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="home">
-    <header class="hero">
+  <main class="home" :class="{ 'home-mam': little }">
+    <template v-if="little">
+      <h1 class="sr-only" tabindex="-1">Tomo và Quần đảo Tri Thức</h1>
+      <div class="corner">
+        <button
+          v-if="profile"
+          class="profile"
+          type="button"
+          data-testid="switch-profile"
+          :aria-label="`${phrases.buttonSwitchProfile}, đang chơi: ${profile.name}`"
+          @click="switchProfile"
+        >
+          <span class="avatar" aria-hidden="true">{{ profile.emoji }}</span>
+        </button>
+        <button
+          class="settings"
+          type="button"
+          :aria-label="phrases.buttonSettings"
+          data-testid="open-settings"
+          @click="openSettings"
+        >
+          ⚙️
+        </button>
+      </div>
+      <section class="stage" aria-label="Chơi cùng Tomo">
+        <button
+          class="tomo"
+          type="button"
+          aria-label="Tomo chào bạn"
+          @click="speaker.say([viSegment(phrases.welcome)])"
+        >
+          🤖
+        </button>
+        <MissionCard
+          v-if="activeDoc"
+          ref="mission"
+          big
+          @play-level="(id: string) => $emit('playLevel', id)"
+          @play-review="(ids: string[], day: string) => $emit('playReview', ids, day)"
+        />
+      </section>
+    </template>
+    <header v-else class="hero">
       <button class="tomo" type="button" aria-label="Tomo chào bạn" @click="speaker.say([viSegment(phrases.welcome)])">
         🤖
       </button>
@@ -124,17 +171,19 @@ onBeforeUnmount(() => {
         @click="openIsland(s)"
       >
         <span class="icon" aria-hidden="true">{{ islandIcon[s] }}</span>
-        <span class="name">{{ decks[s].titleVi }}</span>
-        <span class="target" :lang="decks[s].termLang">{{ decks[s].titleTarget }}</span>
+        <template v-if="!little">
+          <span class="name">{{ decks[s].titleVi }}</span>
+          <span class="target" :lang="decks[s].termLang">{{ decks[s].titleTarget }}</span>
+        </template>
         <span class="count" :data-testid="`island-stars-${s}`">
-          <span aria-hidden="true">★</span> {{ stars[s].earned }} / {{ stars[s].total }}
+          <span aria-hidden="true">★</span> {{ little ? stars[s].earned : `${stars[s].earned} / ${stars[s].total}` }}
         </span>
       </button>
     </nav>
 
     <!-- Đảo là hành động chính nên đứng trước; nhiệm vụ hôm nay gọn một thẻ bên dưới (audit việc 9) -->
     <MissionCard
-      v-if="activeDoc"
+      v-if="activeDoc && !little"
       ref="mission"
       @play-level="(id: string) => $emit('playLevel', id)"
       @play-review="(ids: string[], day: string) => $emit('playReview', ids, day)"
@@ -262,6 +311,52 @@ h1 {
 .count {
   color: var(--ink);
 }
+/* Trang chủ Mầm (UI-7): hai nút góc, Tomo + nút Chơi lớn, ba đảo một hàng chỉ có hình */
+.corner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.home-mam .profile {
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+.home-mam .settings {
+  width: var(--touch);
+  height: var(--touch);
+}
+.stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+.home-mam .tomo {
+  width: 144px;
+  height: 144px;
+  border-radius: var(--radius-panel);
+  font-size: 6rem;
+}
+.home-mam .islands {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.home-mam .island {
+  justify-items: center;
+  align-content: center;
+  min-height: 200px;
+  text-align: center;
+}
+.home-mam .icon {
+  font-size: 5rem;
+}
+.home-mam .count {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
 @media (max-width: 560px) {
   .hero {
     grid-template-columns: auto 1fr;
@@ -293,6 +388,28 @@ h1 {
   .target,
   .count {
     font-size: 0.9rem;
+  }
+  .stage {
+    gap: var(--space-3);
+  }
+  .home-mam .tomo {
+    width: 104px;
+    height: 104px;
+    font-size: 4.2rem;
+  }
+  .home-mam .islands {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .home-mam .island {
+    min-height: 150px;
+    padding: var(--space-3) var(--space-1);
+  }
+  .home-mam .icon {
+    font-size: 3.4rem;
+  }
+  .home-mam .count {
+    font-size: var(--text-lg);
   }
 }
 </style>

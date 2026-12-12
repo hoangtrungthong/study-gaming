@@ -5,11 +5,12 @@ import {
   muteSpeech,
   newProfileFreeGame,
   openFreeGame,
+  openParentSettings,
+  passParentGate,
   playMatch,
   shot,
   startNewProfile,
   typedAnswer,
-  passParentGate,
   waitSaved,
 } from './helpers';
 
@@ -76,6 +77,8 @@ test('Cài đặt: giọng tiếng Anh mặc định Anh (UK), đổi sang Mỹ 
       .getByRole('button', { name: /Nghe thử/ })
       .click();
   };
+  // Nút nghe thử giọng nằm ở phần của bố mẹ; nút giọng Anh / Mỹ ở lớp bé (UI-8)
+  await openParentSettings(page);
   // Bản build test không có file tạo sẵn: giọng của máy đọc theo accent.
   await previewEnglish();
   await expect.poll(lastVoice).toBe('en-GB');
@@ -99,6 +102,7 @@ test('Cài đặt: chọn nhóm Mầm thì Ghép Đôi chỉ còn 3 cặp, nút 
   // Hồ sơ mặc định là Chồi: mật độ gốc, nút chính cao 64 px
   await expect(page.locator('html')).toHaveAttribute('data-age', 'choi');
   await page.getByTestId('open-settings').click();
+  await openParentSettings(page);
   await page.getByTestId('age-mam').click();
   // Đổi nhóm tuổi phải qua cổng phụ huynh (CC-27).
   await passParentGate(page);
@@ -121,6 +125,7 @@ test('Nguồn dữ liệu: màn riêng mở từ Cài đặt, link giấy phép 
   await context.route('https://creativecommons.org/**', (route) => route.fulfill({ body: 'ok' }));
   await startNewProfile(page);
   await page.getByTestId('open-settings').click();
+  await openParentSettings(page);
   await page.getByTestId('open-credits').click();
   await expect(page.getByTestId('credit-kanjivg')).toContainText('KanjiVG của Ulrich Apel');
   await page.getByTestId('license-kanjivg').click();

@@ -418,6 +418,22 @@ export async function waitSaved(page: Page, check: (docs: SavedDoc[]) => boolean
 export const hintsUsedOf = (doc: SavedDoc): number =>
   Object.values(doc.byDevice).reduce((sum, c) => sum + c.hintsUsed, 0);
 
+/**
+ * Mở phần của bố mẹ trong Cài đặt đang hiện (UI-8): giữ yên nút "Dành cho bố mẹ" tới khi cổng phụ huynh hiện (2 giây) rồi
+ * trả lời phép tính.
+ */
+export async function openParentSettings(page: Page): Promise<void> {
+  const hold = page.getByTestId('parent-hold');
+  await hold.scrollIntoViewIfNeeded();
+  const box = (await hold.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(page.getByTestId('parent-gate')).toBeVisible();
+  await page.mouse.up();
+  await passParentGate(page);
+  await expect(page.getByTestId('settings-parent')).toBeVisible();
+}
+
 /** Trả lời cổng phụ huynh đang mở: đọc phép tính trên màn hình và gõ kết quả (CC-19, CC-27). */
 export async function passParentGate(page: Page): Promise<void> {
   const text = (await page.getByTestId('gate-question').textContent()) ?? '';

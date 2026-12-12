@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, request, test, type Browser, type Page, type TestInfo } from '@playwright/test';
-import { muteSpeech, passParentGate, shot, startNewProfile } from './helpers';
+import { muteSpeech, openParentSettings, passParentGate, shot, startNewProfile } from './helpers';
 
 // Gói bỏ quảng cáo (spec mvp-purchases, việc 12): luồng chuyển khoản trên web và trang quản trị. Cần máy chủ thử (compose hoặc
 // `node apps/server/dist/main.js`) có SePay bật với khoá thử, Google giả: chỉ chạy khi có `E2E_API=1` như account.spec.ts.
@@ -86,6 +86,7 @@ async function buyerAtOffer(page: Page, info: TestInfo, age: 'choi' | 'cay'): Pr
   await prepare(page);
   await startNewProfile(page, { age });
   await page.getByTestId('open-settings').click();
+  await openParentSettings(page);
   await page.getByTestId('settings-open-buy').click();
   if (age !== 'cay') await passParentGate(page);
   await expect(page.getByTestId('buy-sign-in')).toBeVisible();
@@ -172,6 +173,7 @@ test('web: Bỏ quảng cáo → QR + mã đơn → chuyển thiếu "Còn thi�
   await context.setOffline(true);
   await page.reload();
   await page.getByTestId('open-settings').click();
+  await openParentSettings(page);
   await expect(page.getByTestId('settings-ad-free-done')).toBeVisible();
   await context.setOffline(false);
 });

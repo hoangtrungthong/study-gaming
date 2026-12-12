@@ -123,8 +123,8 @@ const reviewPraised = new Set<string>();
 const hatCorner = computed(() => settings.ageGroup === 'hat' && alphabetHost(alphabet) !== undefined);
 const screen = ref<Screen>(firstScreen());
 /**
- * Việc chờ sau cổng phụ huynh của màn ngoài trò: Cài đặt của hồ sơ Hạt (AB-Q13 (a): chưa có Cài đặt hai lớp UI-8), màn Tài
- * khoản mở từ dải báo đồng bộ với hồ sơ trẻ nhỏ (màn đó không tự có cổng khi đã đăng nhập). `null` khi cổng đóng.
+ * Việc chờ sau cổng phụ huynh của màn ngoài trò: phần của bố mẹ trong Cài đặt (UI-8, sau khi giữ nút 2 giây), màn Tài khoản
+ * mở từ dải báo đồng bộ với hồ sơ trẻ nhỏ (màn đó không tự có cổng khi đã đăng nhập). `null` khi cổng đóng.
  */
 const parentGateNext = shallowRef<(() => void) | null>(null);
 const settingsGate = computed(() => parentGateNext.value !== null);
@@ -143,9 +143,25 @@ watch(
 // Màn đổi theo đường khác (yêu cầu mở Tài khoản, hồ sơ bị xoá qua đồng bộ) thì bỏ cổng đang mở, không để qua cổng lại nhảy màn.
 watch(screen, () => (parentGateNext.value = null), { flush: 'sync' });
 
+/**
+ * Phần của bố mẹ trong Cài đặt đã mở qua cổng (UI-8). Giữ khi đi qua các màn con của Cài đặt (sửa hồ sơ, phim mở đầu, Nguồn
+ * dữ liệu, Tài khoản, mua) để bố mẹ không phải qua cổng lại; rời sang màn của bé thì khoá lại.
+ */
+const parentUnlocked = ref(false);
+/** Cài đặt và các màn con của nó; sang màn khác (kể cả màn thêm sau này) thì khoá lại. */
+const SETTINGS_AREA: readonly Screen[] = ['settings', 'profileForm', 'intro', 'credits', 'account', 'buy'];
+watch(screen, (s) => {
+  if (!SETTINGS_AREA.includes(s)) parentUnlocked.value = false;
+});
+
+// Mọi nhóm tuổi mở thẳng lớp của bé (UI-8; trước đây Hạt qua cổng cả màn theo AB-Q13 (a)).
 function openSettings() {
-  if (settings.ageGroup === 'hat') parentGateNext.value = () => (screen.value = 'settings');
-  else screen.value = 'settings';
+  screen.value = 'settings';
+}
+
+/** Đã giữ nút "Dành cho bố mẹ" 2 giây: qua cổng phụ huynh thì mở phần còn lại của Cài đặt. */
+function openParentSettings() {
+  parentGateNext.value = () => (parentUnlocked.value = true);
 }
 
 /**
@@ -775,6 +791,8 @@ onBeforeUnmount(() => {
     <BuyAdFree v-else-if="screen === 'buy'" @back="closeBuy" />
     <SettingsView
       v-else
+      :unlocked="parentUnlocked"
+      @parent="openParentSettings"
       @back="screen = 'home'"
       @account="openAccount({ reason: 'settings' })"
       @buy="openAdFreeOffer"

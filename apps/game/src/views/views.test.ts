@@ -15,6 +15,8 @@ vi.mock('../audio', async () => {
 
 const { default: SettingsView } = await import('./SettingsView.vue');
 const { adService } = await import('../ads/adService');
+/** Phần của bố mẹ đã mở qua cổng (UI-8); lớp bé luôn hiện. */
+const PARENT = { props: { unlocked: true } };
 
 beforeEach(() => {
   Object.assign(settings, defaultSettings());
@@ -24,7 +26,7 @@ beforeEach(() => {
 
 describe('SettingsView', () => {
   it('đổi nhóm tuổi phải qua cổng phụ huynh (CC-27), qua cổng thì đặt luôn tốc độ đọc mặc định của nhóm', async () => {
-    const w = mount(SettingsView, { attachTo: document.body });
+    const w = mount(SettingsView, { ...PARENT, attachTo: document.body });
     const before = settings.ageGroup;
     // Bấm nhóm đang chọn: không mở cổng.
     await w.get(`[data-testid="age-${before}"]`).trigger('click');
@@ -59,7 +61,7 @@ describe('SettingsView', () => {
   });
 
   it('chưa có giọng tạo sẵn thì ghi "Giọng của máy"; có thì cho chọn và hiện ghi công', async () => {
-    const w = mount(SettingsView);
+    const w = mount(SettingsView, PARENT);
     expect(w.get('#voice-ja').text()).toContain('Giọng của máy');
     expect(w.text()).not.toContain('Ghi công');
 
@@ -91,7 +93,7 @@ describe('SettingsView', () => {
       ],
       clips: {},
     };
-    const w = mount(SettingsView);
+    const w = mount(SettingsView, PARENT);
     const options = () => w.findAll('#voice-en option').map((o) => o.text());
     expect(w.get('[data-testid="accent-uk"]').attributes('aria-pressed')).toBe('true');
     expect(w.get('[data-testid="accent-us"]').attributes('aria-pressed')).toBe('false');
@@ -117,7 +119,7 @@ describe('SettingsView', () => {
       voices: [{ id: 'en-us', lang: 'en', engine: 'kokoro', label: 'Heart', accent: 'us' }],
       clips: {},
     };
-    const select = mount(SettingsView).get('#voice-en').element as HTMLSelectElement;
+    const select = mount(SettingsView, PARENT).get('#voice-en').element as HTMLSelectElement;
     expect(select.value).toBe('');
   });
 
@@ -126,21 +128,21 @@ describe('SettingsView', () => {
       voices: [{ id: 'en-v', lang: 'en', engine: 'vieneu', label: 'VieNeu' }],
       clips: {},
     };
-    const options = mount(SettingsView)
+    const options = mount(SettingsView, PARENT)
       .findAll('#voice-en option')
       .map((o) => o.text());
     expect(options).toEqual(['Mặc định']);
   });
 
   it('nút Nguồn dữ liệu mở màn riêng (CS-Q17), Cài đặt không còn link ra ngoài', async () => {
-    const w = mount(SettingsView);
+    const w = mount(SettingsView, PARENT);
     expect(w.find('a').exists()).toBe(false);
     await w.get('[data-testid="open-credits"]').trigger('click');
     expect(w.emitted('credits')).toHaveLength(1);
   });
 
   it('nghe thử từng ngôn ngữ', async () => {
-    const w = mount(SettingsView);
+    const w = mount(SettingsView, PARENT);
     const buttons = w.findAll('.voice button');
     for (const b of buttons) await b.trigger('click');
     expect(audio.mock!.said.map((s) => s[0]!.lang)).toEqual(['vi', 'en', 'ja']);
@@ -148,8 +150,11 @@ describe('SettingsView', () => {
   });
 
   it('bật tắt tự đọc, tiếng Việt và đổi tốc độ', async () => {
-    const w = mount(SettingsView);
-    const [autoRead, showVi] = w.findAll('input[type="checkbox"]');
+    const w = mount(SettingsView, PARENT);
+    // Công tắc âm thanh hiệu ứng ở lớp bé đứng đầu (UI-8); tự đọc và tiếng Việt ở phần của bố mẹ
+    const [, autoRead, showVi] = w.findAll('input[type="checkbox"]');
+    expect(autoRead!.element.parentElement!.textContent).toContain('Tự đọc giải thích');
+    expect(showVi!.element.parentElement!.textContent).toContain('Hiện và đọc tiếng Việt');
     await autoRead!.setValue(false);
     await showVi!.setValue(false);
     await w.get('input[type="range"]').setValue('1.25');
@@ -166,9 +171,15 @@ describe('SettingsView', () => {
     expect(settings.soundEffects).toBe(false);
   });
 
-  it('nút tuỳ chọn quyền riêng tư quảng cáo chỉ hiện khi UMP báo cần (CC-9), bấm thì mở form', async () => {
+  it('nút tuỳ chọn quyền riêng tư quảng cáo chỉ hiện khi UMP báo cần (CC-9), ở phần bố mẹ (UI-8), bấm thì mở form', async () => {
     const open = vi.spyOn(adService, 'openPrivacyOptions').mockResolvedValue();
     const w = mount(SettingsView);
+    adService.state.privacyOptions = true;
+    await nextTick();
+    // Lớp bé (chưa qua cổng) không có nút này.
+    expect(w.find('[data-testid="settings-ad-privacy"]').exists()).toBe(false);
+    adService.state.privacyOptions = false;
+    await w.setProps({ unlocked: true });
     expect(w.find('[data-testid="settings-ad-privacy"]').exists()).toBe(false);
     adService.state.privacyOptions = true;
     await nextTick();

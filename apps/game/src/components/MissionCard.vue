@@ -32,6 +32,11 @@ import { activeDoc, progress, updateActiveDoc } from '../progress/store';
 import { settings } from '../settings';
 import { readLabel } from './readLabel';
 
+/**
+ * `big`: trang chủ của Mầm (UI-7) chỉ có một nút "Chơi" lớn mở việc tiếp theo của nhiệm vụ hôm nay, không có danh sách chữ;
+ * xong hết thì nút thành dấu 🎉. Luật nhiệm vụ, lời đọc khi mở và lời khen giữ như thẻ thường.
+ */
+withDefaults(defineProps<{ big?: boolean }>(), { big: false });
 const emit = defineEmits<{ playLevel: [levelId: string]; playReview: [itemIds: string[], day: string] }>();
 
 const today = dayKey(now());
@@ -166,7 +171,21 @@ defineExpose({ opening });
 </script>
 
 <template>
-  <section v-if="mission" class="mission" :class="{ celebrate }" data-testid="mission" aria-labelledby="mission-title">
+  <div v-if="mission && big" class="mission-big" :class="{ celebrate }" data-testid="mission">
+    <p v-if="allDone" class="big-done" data-testid="mission-finished">
+      <span aria-hidden="true">🎉</span><span class="sr-only">Đã xong hôm nay</span>
+    </p>
+    <button v-else type="button" class="big-play" data-testid="mission-play" @click="play">
+      <span class="triangle" aria-hidden="true">▶</span> {{ phrases.buttonPlay }}
+    </button>
+  </div>
+  <section
+    v-else-if="mission"
+    class="mission"
+    :class="{ celebrate }"
+    data-testid="mission"
+    aria-labelledby="mission-title"
+  >
     <header class="head">
       <h2 id="mission-title">
         <button
@@ -306,6 +325,45 @@ h2 {
   margin: 0;
   font-weight: 700;
   color: var(--success);
+}
+.mission-big {
+  display: grid;
+  border-radius: var(--radius-panel);
+}
+.big-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: calc(var(--touch) * 1.5);
+  padding: var(--space-3) var(--space-6);
+  border: none;
+  border-radius: var(--radius-panel);
+  background: var(--primary);
+  box-shadow: var(--e2) var(--primary-lip);
+  color: var(--on-color);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: calc(var(--text-2xl) * var(--type-scale));
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur-press) ease;
+}
+.big-play:active {
+  transform: translateY(4px);
+  box-shadow: var(--e1) var(--primary-lip);
+}
+.triangle {
+  font-size: 0.8em;
+}
+.big-done {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--touch) * 1.5);
+  border-radius: var(--radius-panel);
+  background: var(--leaf-soft);
+  font-size: var(--text-3xl);
 }
 .celebrate {
   animation: pop 0.6s ease;

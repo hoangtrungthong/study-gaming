@@ -40,7 +40,12 @@ trước / sau. Không thêm thư viện (UI-3).
   SVG Twemoji 17.0.3 cho emoji người chơi thấy ở `apps/game/public/emoji/` (precache), `EmojiIcon.vue` ở 9 chỗ hiện emoji
   bài học, `pnpm twemoji` + `packages/content/src/emoji.test.ts` (báo thiếu / thừa), nguồn `twemoji` trong `credits.json`.
   Chưa: nhãn nghĩa của Mưa Chữ (Phaser) vẫn dùng emoji của máy
-- [ ] 6. Theo tuổi (Yêu cầu 6): trang chủ Mầm, Cài đặt hai lớp + cổng giữ 2 giây, chuỗi ngày Mầm ở khu phụ huynh
+- [x] 6. Theo tuổi (Yêu cầu 6): trang chủ Mầm, Cài đặt hai lớp + cổng giữ 2 giây, chuỗi ngày Mầm ở khu phụ huynh. Xong
+  2026-12-11, nhánh `feat/ui-age`: `HomeView.vue` bố cục `.home-mam` (Tomo + `MissionCard` `big`, ba đảo chỉ hình và sao, không
+  chuỗi ngày); `SettingsView.vue` lớp bé (âm thanh, giọng UK / US) + phần "Dành cho bố mẹ" sau `ParentHoldButton.vue` (giữ 2
+  giây, chạm nhẹ thì Tomo đọc `parentHold`) và cổng phụ huynh của `App.vue` (`parentUnlocked`); chuỗi ngày Mầm ở phần bố mẹ
+  (tính từ `activeDays`, không lưu thêm); Hạt mở thẳng lớp bé. Test: `ParentHoldButton.test.ts`, `SettingsProfile.test.ts`,
+  `HomeView.test.ts`, `MissionCard.test.ts`, `App.test.ts`, `e2e/age.spec.ts`
 - [x] 7. Bản đồ đường đi (Yêu cầu 7, UI-6). Xong 2026-12-11, nhánh `feat/ui-map`: `IslandView.vue` thành một đường đi cuộn dọc
   (hàm thuần `views/mapPath.ts`: điểm lệch theo sóng, nét SVG `preserveAspectRatio="none"` + `non-scaling-stroke`, phần đã đi tô
   đậm), bỏ tab tầng (tầng là biển tên, tầng khoá chỉ có biển), điểm "Bạn ở đây" có Tomo nhún (tắt khi giảm chuyển động), nút
