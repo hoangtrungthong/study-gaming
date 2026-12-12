@@ -112,7 +112,18 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
  * góc Luyện Gõ, không ở màn vùng.
  */
 export type GameKind =
-  'match' | 'rain' | 'star' | 'sentence' | 'listen' | 'memory' | 'write' | 'kana' | 'maze' | 'typing' | AlphabetGame;
+  | 'match'
+  | 'rain'
+  | 'star'
+  | 'sentence'
+  | 'listen'
+  | 'memory'
+  | 'write'
+  | 'kana'
+  | 'maze'
+  | 'typing'
+  | AlphabetGame
+  | 'network';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -150,6 +161,8 @@ export interface Level {
   letterCase?: 'lower';
   /** Từ mới của màn: có thì sau trò chính chuyển sang Viết Lại Từ với các từ này. */
   newWords?: string[];
+  /** Id `NetworkMap` (Gửi Thư Qua Mạng, phase-2 I6). */
+  network?: string;
 }
 
 /** Một câu cho Xếp Câu, chia thành các khối. */
@@ -225,4 +238,27 @@ export interface MazeLevel {
   /** Lời giải mẫu, bắt buộc khi có khối lặp (validateMaze chạy để chắc tới nhà và đúng `optimal`). */
   solution?: Block[];
   hintVi: string;
+}
+
+/** Một nút trên bản đồ mạng (Gửi Thư Qua Mạng, phase-2 I6): mã riêng trong bản đồ, trỏ tới thẻ IT (máy tính, wifi…). */
+export interface NetworkNode {
+  id: string;
+  itemId: string;
+}
+
+/** Một bản đồ mạng (phase-2 design §4.3): các nút và đường gói tin đi từ nút đầu tới đích, theo thứ tự. */
+export interface NetworkMap {
+  id: string;
+  nodes: NetworkNode[];
+  /** Mã nút theo thứ tự gói tin đi: phần tử đầu là nơi gửi, phần tử cuối là đích. */
+  path: string[];
+}
+
+/**
+ * File bản đồ mạng (`data/networks/<môn>.json`). Thiếu `status` = `reviewed`; `draft` (như file mẫu chờ tầng IT sau,
+ * P2-Q17) thì người chơi không thấy, vùng đã duyệt không được dùng.
+ */
+export interface NetworkFile {
+  status?: RegionStatus;
+  networks: NetworkMap[];
 }

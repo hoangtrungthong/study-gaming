@@ -40,7 +40,7 @@ là `nextAlphabetLevel` (`App.vue:216-225`). File còn `draft` (bản thường)
 | Góc chữ cái (Hạt) | `src/views/AlphabetHomeView.vue` | Màn `abc`: Tomo, nút "Chơi" mở `nextAlphabetLevel` (xong hết thì chơi lại ngẫu nhiên một màn đã xong, AB-Q6), dải 26 chữ (chữ đã học sáng, chạm thì đọc `letterSegments`), bánh răng, đổi hồ sơ |
 | Góc Luyện Gõ (Mầm trở lên) | `src/views/TypingHomeView.vue` | Màn `typing` (phase-2 design §2.1), mở bằng nút `open-typing` của trang chủ (ẩn với Hạt): Tomo, "Chơi" vào `nextTypingLesson` (xong hết thì bài tổng hợp 18), dải 18 bài theo `typingStates` (xong có sao, bài kế tiếp mở, bài sau khoá); bài chơi trên màn `game` (`playTyping`, `App.vue`), "Màn tiếp" là `typingLessonAfter`, rời bài / Back về `typing`; quảng cáo nền `island-map` (A-5) |
 | Đảo (bản đồ) | `src/views/IslandView.vue` + `views/mapPath.ts` | Một đường đi cuộn dọc cho cả đảo (UI-6): tầng là biển tên (`tierLabel`, tầng khoá chỉ có biển), vùng là một khúc có biển tên, màn là điểm lệch trái / phải nối bằng nét SVG (`buildPath`, `trailD`; `levelStates`); điểm "Bạn ở đây" (màn chơi tiếp, có Tomo) và nút nổi "Về chỗ của mình" khi cuộn xa (IntersectionObserver); điểm "Ôn" chen ngay trước "Bạn ở đây"; Mầm thấy khúc "Chữ cái · ABC" (màn chữ cái, `islandAbc`) trước khúc `en-r1`, "Bạn ở đây" theo `islandHere` (AB-Q9, chỉ khi file chữ cái hiện); cỡ điểm theo `--touch`; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
-| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 13 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`); ba trò chữ cái và Luyện gõ không có trong Chơi tự do (`gamesFor` lọc `isCornerGame`), trò mà đảo chưa có nội dung cũng không (`freePlayHasContent`, phase-2 B-4) |
+| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 14 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`); ba trò chữ cái và Luyện gõ không có trong Chơi tự do (`gamesFor` lọc `isCornerGame`), trò mà đảo chưa có nội dung cũng không (`freePlayHasContent`, phase-2 B-4) |
 | Cài đặt | `src/views/SettingsView.vue` | Hai lớp (ui-redesign UI-8): lớp bé (âm thanh hiệu ứng, giọng Anh / Mỹ) luôn hiện; phần "Dành cho bố mẹ" mở bằng `components/ParentHoldButton.vue` (giữ 2 giây, chạm nhẹ thì Tomo đọc `phrases.parentHold`) rồi cổng phụ huynh của `App.vue` (`parentUnlocked`, giữ qua các màn con của Cài đặt, về màn của bé thì khoá). Phần bố mẹ: hồ sơ (sửa, phim mở đầu, xoá qua `ParentGate` thêm lần nữa), nhóm tuổi (cổng), chuỗi ngày của Mầm (UI-9), giọng đọc, công tắc "QWERTY cho Mầm" (`settings.littleQwerty`, phase-2 việc 5.3), bỏ quảng cáo, tài khoản, ghi công, "Nguồn dữ liệu" |
 | Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`, cả Twemoji), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
 | Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ không phải Cây (Hạt / Mầm / Chồi); đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
@@ -102,6 +102,7 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | E5 | Tìm Chữ | `find/` | Luật chung `LetterChoiceGame.ts:23`, màn chung `LetterChoiceView.vue`; `FindView.vue` là vỏ |
 | E6 | Chữ và Hình | `picture/` | `PictureView.vue` là vỏ của `find/LetterChoiceView.vue` |
 | I1 | Đưa Bit Về Nhà | `maze/` | Khối lệnh `blocks.ts`, chương trình `MazeProgram.vue`; chạy bằng `runMaze` |
+| I6 | Gửi Thư Qua Mạng | `network/` | Luật `NetworkGame.ts` (đi từng chặng theo `path`, Đèn Pin chỉ nút kế), kéo lá thư bằng `useDrag` hoặc chạm nút; bản đồ `levelNetwork` (`packages/content/src/network.ts`). Chỉ có file mẫu `draft`, nội dung chờ tầng IT sau (P2-Q17) |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
@@ -125,7 +126,8 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
 
 - Bộ bài JSON: `packages/content/data/{en,ja,it}.json`, nạp ở `packages/content/src/decks.ts`.
 - Vùng và màn: `data/regions/<môn>/<tầng>.json` (`en/A1`, `ja/N5`, `it/kids`), gộp theo `TIERS` ở `TIER_FILES` /
-  `mergeTiers`; câu: `data/sentences/{en,ja}.json`; mê cung: `data/mazes.json`; tra cứu ở `packages/content/src/regions.ts`
+  `mergeTiers`; câu: `data/sentences/{en,ja}.json`; mê cung: `data/mazes.json`; bản đồ mạng (mẫu `draft`):
+  `data/networks/it.json` (`src/network.ts`); tra cứu ở `packages/content/src/regions.ts`
   (`findLevel`, `findPlayableLevel` bỏ vùng `draft`, `playableRegions`, `levelItems`, `levelSentences`, `levelMaze`,
   `islandContent`, `gameAllowed`). Khuôn vùng và quy tắc "mỗi màn một trò khác": `validateRegionShape` / `gameOrderErrors`
   (`src/validate.ts`).
@@ -147,7 +149,8 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
   kiểm dữ liệu.
 - Kiểu: `packages/content/src/types.ts`.
 - Kiểm hợp lệ: `validateDeck`, `validateSentence`, `validateMaze`, `validateKanaStrokes`, `validateRegions`,
-  `validateAlphabet` (`:346`), `validateLetterStrokes` (`:170`)
+  `validateAlphabet` (`:346`), `validateLetterStrokes` (`:170`); bản đồ mạng `validateNetworkFile`, `validateNetworkLevels`
+  (`src/network.ts`)
   (`packages/content/src/validate.ts`), chạy trong test của `packages/content` và hook pre-commit.
 - Cách viết nội dung: [docs/content-authoring.md](../content-authoring.md).
 

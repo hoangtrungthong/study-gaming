@@ -233,7 +233,7 @@ describe('validateRegions', () => {
   });
 
   it('màn đủ nội dung theo bảng LEVEL_CONTENT của trò; trò không có dòng (trò từ vựng) cần items', () => {
-    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['kana', 'maze', 'sentence', 'typing']);
+    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['kana', 'maze', 'network', 'sentence', 'typing']);
     expect(levelHasContent({ id: 'x', game: 'match', items: ['en-apple'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'match', sentences: ['s'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'sentence', sentences: ['s'] })).toBe(true);

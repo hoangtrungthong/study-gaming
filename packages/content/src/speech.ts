@@ -144,6 +144,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   find: 'Tìm Chữ',
   picture: 'Chữ và Hình',
   typing: 'Luyện Gõ',
+  network: 'Gửi Thư Qua Mạng',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
