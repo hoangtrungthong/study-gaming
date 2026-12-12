@@ -3,6 +3,8 @@ export type AppScreen =
   | 'home'
   /** Góc chữ cái: trang chủ của hồ sơ Hạt (spec alphabet, design §8.1). */
   | 'abc'
+  /** Góc Luyện Gõ (phase-2 design §2.1): dải bài, mở từ trang chủ (không phải Hạt). */
+  | 'typing'
   | 'island'
   | 'game'
   | 'settings'
@@ -32,7 +34,7 @@ export type BackAction =
 
 /**
  * Luật nút Back của Android (CC-11, design §7). Hộp thoại đóng trước; đang chơi thì hỏi "Thoát ván này?" (trẻ hay bấm nhầm,
- * không mất ván); ván xong thì về đảo; Đảo, Cài đặt về trang chủ; trang chủ thoát app. Màn chọn / tạo hồ sơ và cảnh mở đầu
+ * không mất ván); ván xong thì về đảo (bài Luyện gõ: về góc Luyện Gõ, App lo); Đảo, Cài đặt về trang chủ; trang chủ thoát app. Màn chọn / tạo hồ sơ và cảnh mở đầu
  * (thêm sau CC-11), màn Tài khoản (mvp-accounts, luôn có nút quay lại): làm như nút quay lại của chính màn đó, không có nút thì
  * thoát app như trang chủ (CC-21). Màn Nguồn dữ liệu (CS-Q17) luôn có nút quay lại Cài đặt.
  */
@@ -43,6 +45,8 @@ export function backAction(state: BackState): BackAction {
       return state.inGame ? { action: 'confirm-quit-game' } : { action: 'go', to: 'island' };
     case 'island':
     case 'settings':
+    // Góc Luyện Gõ mở từ trang chủ (phase-2 design §2.1)
+    case 'typing':
       return { action: 'go', to: 'home' };
     // Góc chữ cái của Hạt là trang chủ của hồ sơ đó (mvp-android CC-21)
     case 'home':

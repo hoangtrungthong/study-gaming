@@ -172,3 +172,37 @@ export function lessonWords(
 export function qwertyDone(doc: Pick<ProgressDoc, 'levels'>): boolean {
   return doc.levels[QWERTY_STAGE_LESSON] !== undefined;
 }
+
+/** Trạng thái một bài ở góc Luyện Gõ. */
+export type TypingLessonState = 'done' | 'open' | 'locked';
+
+export interface TypingLessonInfo {
+  lesson: TypingLesson;
+  state: TypingLessonState;
+  /** Sao tốt nhất, 0 khi chưa xong. */
+  stars: number;
+}
+
+/**
+ * Trạng thái các bài theo thứ tự (Yêu cầu 1.2): bài có sao là xong; bài đầu luôn mở, bài sau mở khi bài ngay trước đã xong;
+ * còn lại khoá. Không có cổng nào khác: bài đã xong luôn chơi lại được.
+ */
+export function typingStates(doc: Pick<ProgressDoc, 'levels'>): TypingLessonInfo[] {
+  return TYPING_LESSONS.map((lesson, i) => {
+    const stars = doc.levels[lesson.id]?.bestStars ?? 0;
+    const prevDone = i === 0 || doc.levels[TYPING_LESSONS[i - 1]!.id] !== undefined;
+    const state: TypingLessonState = stars > 0 ? 'done' : prevDone ? 'open' : 'locked';
+    return { lesson, state, stars };
+  });
+}
+
+/** Bài kế tiếp để học: bài mở đầu tiên chưa xong; xong hết thì `null`. */
+export function nextTypingLesson(doc: Pick<ProgressDoc, 'levels'>): string | null {
+  return typingStates(doc).find((s) => s.state === 'open')?.lesson.id ?? null;
+}
+
+/** Bài ngay sau `lessonId` theo thứ tự ("Màn tiếp" sau khi xong bài); bài cuối hoặc mã lạ thì `null`. */
+export function typingLessonAfter(lessonId: string): string | null {
+  const i = TYPING_LESSONS.findIndex((l) => l.id === lessonId);
+  return i < 0 ? null : (TYPING_LESSONS[i + 1]?.id ?? null);
+}

@@ -6,6 +6,8 @@ import {
   findPlayableLevel,
   freePlayContent,
   gameAllowed,
+  isAlphabetGame,
+  isCornerGame,
   ISLAND_LEVEL_SUFFIX,
   islandContent,
   islandMazes,
@@ -90,6 +92,12 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('sentence', 'it')).toBe(false);
     expect(gameAllowed('sentence', 'en')).toBe(true);
     expect(gameAllowed('memory', 'it')).toBe(true);
+  });
+
+  it('trò của góc riêng: ba trò chữ cái và Luyện gõ (phase-2 design §2.2); trò vùng thì không', () => {
+    for (const g of ['trace', 'find', 'picture', 'typing'] as const) expect(isCornerGame(g)).toBe(true);
+    for (const g of ['match', 'rain', 'write', 'kana', 'maze'] as const) expect(isCornerGame(g)).toBe(false);
+    expect(isAlphabetGame('typing')).toBe(false);
   });
 
   it('nội dung cả đảo cho một trò: gộp các màn, không trùng', () => {

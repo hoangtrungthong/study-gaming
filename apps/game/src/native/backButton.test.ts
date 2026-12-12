@@ -39,6 +39,11 @@ describe('backAction (CC-11)', () => {
     expect(backAction(state('settings'))).toEqual({ action: 'go', to: 'home' });
   });
 
+  it('góc Luyện Gõ về trang chủ (phase-2 design §2.1)', () => {
+    expect(backAction(state('typing'))).toEqual({ action: 'go', to: 'home' });
+    expect(backAction(state('typing', { dialogOpen: true }))).toEqual({ action: 'close-dialog' });
+  });
+
   it('trang chủ (và góc chữ cái của Hạt) thoát app, không hỏi', () => {
     expect(backAction(state('home'))).toEqual({ action: 'exit-app' });
     expect(backAction(state('abc'))).toEqual({ action: 'exit-app' });

@@ -154,6 +154,14 @@ export function isAlphabetGame(game: GameKind): boolean {
   return (ALPHABET_GAMES as readonly GameKind[]).includes(game);
 }
 
+/**
+ * Trò của một góc riêng (phase-2 design §2.2): ba trò chữ cái (góc chữ cái) và Luyện gõ (góc Luyện Gõ). Không ở màn vùng,
+ * không ở Chơi tự do.
+ */
+export function isCornerGame(game: GameKind): boolean {
+  return isAlphabetGame(game) || game === 'typing';
+}
+
 /** File chữ cái theo môn (spec `alphabet` §4): màn chữ cái nằm ngoài `region.levels`, hiện ở đầu vùng `regionId`. */
 export const alphabets: Partial<Record<Subject, AlphabetFile>> = { en: alphabetEn as AlphabetFile };
 

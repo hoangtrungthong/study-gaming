@@ -11,7 +11,12 @@ import AdBanner from './AdBanner.vue';
 import UiButton from './UiButton.vue';
 import { nextStepKey, resultCountsForAdsKey } from './nextStep';
 
-const props = defineProps<{ stars: number; message: string }>();
+const props = defineProps<{
+  stars: number;
+  message: string;
+  /** Chữ nút rời bảng; thiếu = "Về đảo". Trò của góc riêng (Luyện gõ) về góc của nó. */
+  exitLabel?: string;
+}>();
 const emit = defineEmits<{ again: []; exit: [] }>();
 
 // Bảng giữa hai phần của lượt ôn là "đang chơi" (kịch bản 10.5, SR-Q10): không quảng cáo, không đếm. App cung cấp giá trị
@@ -159,7 +164,9 @@ onMounted(() => {
         >
           Chơi lại
         </UiButton>
-        <UiButton variant="ghost" @click="leave(() => emit('exit'))">Về đảo</UiButton>
+        <UiButton variant="ghost" @click="leave(() => emit('exit'))">
+          {{ exitLabel ?? 'Về đảo' }}
+        </UiButton>
       </div>
       <AdBanner v-if="countsForAds" placement="interstitial" screen="result" />
     </section>
