@@ -17,14 +17,17 @@ import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
+import QwertyKeyboard from '../../components/QwertyKeyboard.vue';
 import RewardOffer from '../../components/RewardOffer.vue';
 import { adActivity, pushAdScreen } from '../../ads/activity';
 import { adService } from '../../ads/adService';
 import { newId } from '../../progress/repo';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
+import { activeDoc } from '../../progress/store';
 import { gamePaused } from '../pause';
 import { RAIN_CONFIG } from '../ageConfig';
+import { littleKeyboard } from '../keyboardMode';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
 import { RainGame, type Drop, type RainEvent } from './RainGame';
@@ -51,6 +54,8 @@ const input = ref<HTMLInputElement | null>(null);
 const usedHint = ref(false);
 // Nhóm Mầm gõ bằng bàn phím ảo chữ to, không bật bàn phím của máy [CC-19].
 const virtualKeyboard = computed(() => isLittle(settings.ageGroup));
+// Mầm đã xong chặng QWERTY của Luyện gõ: QWERTY đủ phím, không sáng phím cần gõ (P2-Q9 (b)); tiếng Nhật gõ romaji vào ô.
+const keyboard = computed(() => littleKeyboard(activeDoc.value, settings));
 
 const game = shallowRef<RainGame | null>(null);
 // Bản sao phản ứng để vẽ HUD và danh sách đọc màn hình.
@@ -416,13 +421,10 @@ onBeforeUnmount(() => {
       <button type="submit" class="primary">OK</button>
     </form>
 
-    <VirtualKeyboard
-      v-if="virtualKeyboard && phase === 'playing'"
-      :answer="keyboardAnswer"
-      :lang="deck.termLang"
-      @press="press"
-      @backspace="backspace"
-    />
+    <template v-if="virtualKeyboard && phase === 'playing'">
+      <QwertyKeyboard v-if="keyboard === 'qwerty'" backspace @press="press" @backspace="backspace" />
+      <VirtualKeyboard v-else :answer="keyboardAnswer" :lang="deck.termLang" @press="press" @backspace="backspace" />
+    </template>
   </div>
 </template>
 
