@@ -12,6 +12,7 @@ import {
   homeHeading,
   muteSpeech,
   openIsland,
+  openParentSettings,
   passParentGate,
   playMatch,
   savedDocs,
@@ -223,11 +224,12 @@ test.describe('có mạng', () => {
     await expect(page.getByTestId('abc-letter-C')).toHaveAttribute('data-learned', 'false');
     await shot(page, info, 'abc-home-learned');
 
-    // Cài đặt của Hạt sau cổng phụ huynh; đổi sang Mầm cũng qua cổng, xong thì về trang chủ thường
+    // Cài đặt của Hạt mở thẳng lớp bé (UI-8, thay AB-Q13 (a)); nhóm tuổi ở phần của bố mẹ (giữ nút + cổng), đổi sang Mầm
+    // cũng qua cổng, xong thì về trang chủ thường
     await page.getByTestId('open-settings').click();
-    await passParentGate(page);
     await expect(page.getByRole('heading', { name: /Cài đặt/ })).toBeVisible();
     await noAds(page);
+    await openParentSettings(page);
     await expect(page.getByTestId('age-hat')).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('age-mam').click();
     await passParentGate(page);
@@ -249,7 +251,8 @@ test.describe('có mạng', () => {
 
     await page.reload();
     await expect(homeHeading(page)).toBeVisible();
-    await expect(page.getByTestId('island-stars-en')).toContainText('3 /');
+    // Trang chủ Mầm (UI-7) chỉ hiện số sao đã lấy, tổng nằm trong tên đảo cho trình đọc màn hình
+    await expect(page.getByTestId('island-stars-en')).toHaveText('★ 3');
     await openIsland(page, 'en');
     await expect(page.getByTestId('level-en-r1-l1')).toHaveClass(/level-done/);
     await expect(page.getByTestId('level-en-r1-l1').locator('.stars .on')).toHaveCount(3);

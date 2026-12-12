@@ -9,6 +9,7 @@ import {
   goOffline,
   homeHeading,
   openIsland,
+  openParentSettings,
   playListen,
   playMatch,
   shot,
@@ -96,6 +97,7 @@ test('Mất mạng: màn Nguồn dữ liệu vẫn đọc được, tìm đượ
   await goOffline(page, context);
   await createProfileOffline(page);
   await page.getByTestId('open-settings').click();
+  await openParentSettings(page);
   await page.getByTestId('open-credits').click();
   const shown = visibleCredits(
     credits,
@@ -141,6 +143,7 @@ test('Mất mạng: âm thanh hiệu ứng (UI-10) có sẵn và giải mã đư
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
   await shot(page, info, 'settings-sfx');
+  await openParentSettings(page);
   await page.getByTestId('open-credits').click();
   await expect(page.getByTestId('credit-kenney-interface-sounds')).toContainText('Kenney');
   await expect(page.getByTestId('license-kenney-interface-sounds')).toHaveText('CC0 1.0');

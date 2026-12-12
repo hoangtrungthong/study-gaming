@@ -1,8 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { phrases } from '@study/content';
+import { computeStreak, phrases } from '@study/content';
 import { useDatabase } from '../db';
-import { createProfile, disposeProgress, flushProgress, initProgress, progress } from '../progress/store';
+import {
+  createProfile,
+  disposeProgress,
+  flushProgress,
+  initProgress,
+  progress,
+  updateActiveDoc,
+} from '../progress/store';
+import { setClock } from '../progress/clock';
 import { memoryDb } from '../test/progress';
 import { ageAnswers } from '../progress/ageAnswer';
 import { settings } from '../settings';
@@ -17,6 +25,9 @@ vi.mock('../audio', async () => {
 });
 
 const { default: SettingsView } = await import('./SettingsView.vue');
+/** Phần của bố mẹ đã mở qua cổng (UI-8); lớp bé luôn hiện. */
+const PARENT = { props: { unlocked: true } };
+const { default: ParentHoldButton } = await import('../components/ParentHoldButton.vue');
 const { account } = await import('../account/session');
 
 /** Trả lời đúng phép tính đang hiện ở cổng phụ huynh. */
@@ -54,7 +65,7 @@ describe('SettingsView — hồ sơ chưa trả lời tuổi (mvp-ads CC-7)', ()
   it('không nút nhóm tuổi nào bật; chọn lại cả nhóm đang có phải qua cổng phụ huynh, xong thì đã trả lời', async () => {
     const id = await createProfile({ ageGroup: 'choi', avatar: 'dog' });
     ageAnswers.markUnanswered(id);
-    const w = mount(SettingsView, { attachTo: document.body });
+    const w = mount(SettingsView, { ...PARENT, attachTo: document.body });
     expect(w.get('[data-testid="age-choi"]').attributes('aria-pressed')).toBe('false');
     await w.get('[data-testid="age-choi"]').trigger('click');
     await flushPromises();
@@ -72,12 +83,12 @@ describe('SettingsView — hồ sơ chưa trả lời tuổi (mvp-ads CC-7)', ()
 
 describe('SettingsView — hồ sơ', () => {
   it('chưa có hồ sơ thì không hiện phần hồ sơ', () => {
-    expect(mount(SettingsView).find('[data-testid="settings-profile"]').exists()).toBe(false);
+    expect(mount(SettingsView, PARENT).find('[data-testid="settings-profile"]').exists()).toBe(false);
   });
 
   it('hiện hình và biệt danh (không có thì tên hình); nút sửa hồ sơ và xem lại phim mở đầu phát sự kiện', async () => {
     await createProfile({ ageGroup: 'mam', avatar: 'cat', nickname: 'Na' });
-    const w = mount(SettingsView);
+    const w = mount(SettingsView, PARENT);
     const box = w.get('[data-testid="settings-profile"]');
     expect(box.text()).toContain('🐱');
     expect(box.text()).toContain('Na');
@@ -94,7 +105,7 @@ describe('SettingsView — hồ sơ', () => {
   it('Xoá hồ sơ: qua cổng phụ huynh rồi xác nhận hai lần; huỷ ở bước nào cũng không xoá', async () => {
     const keep = await createProfile({ ageGroup: 'choi', avatar: 'dog' });
     const gone = await createProfile({ ageGroup: 'mam', avatar: 'cat', nickname: 'Na' });
-    const w = mount(SettingsView, { attachTo: document.body });
+    const w = mount(SettingsView, { ...PARENT, attachTo: document.body });
     const deleteButton = w.get('[data-testid="delete-profile"]');
 
     // Huỷ ở cổng: focus về nút Xoá
@@ -142,7 +153,7 @@ describe('SettingsView — tài khoản', () => {
   });
 
   it('khách: nút đăng nhập; đã đăng nhập: email che + lần đồng bộ; bấm mở màn Tài khoản', async () => {
-    const w = mount(SettingsView);
+    const w = mount(SettingsView, PARENT);
     const box = () => w.get('[data-testid="settings-account"]');
     expect(box().text()).toContain(phrases.buttonSignIn);
     await w.get('[data-testid="settings-open-account"]').trigger('click');
@@ -164,12 +175,61 @@ describe('SettingsView — tài khoản', () => {
 describe('SettingsView — bỏ quảng cáo (mvp-purchases CC-16)', () => {
   it('chưa mua: nút "Bỏ quảng cáo" mở màn mua; đã có quyền: lời cảm ơn', async () => {
     const { setStoreOwned, resetEntitlement } = await import('../billing/entitlement');
-    const w = mount(SettingsView);
+    const w = mount(SettingsView, PARENT);
     await w.get('[data-testid="settings-open-buy"]').trigger('click');
     expect(w.emitted('buy')).toHaveLength(1);
     await setStoreOwned({ productId: 'no_ads', purchaseToken: 't' });
     await flushPromises();
     expect(w.get('[data-testid="settings-ad-free-done"]').text()).toContain(phrases.buyThanks);
     resetEntitlement();
+  });
+});
+
+describe('SettingsView — hai lớp (UI-8) và chuỗi ngày của Mầm (UI-9)', () => {
+  afterEach(() => setClock(null));
+
+  it('chưa mở: chỉ có âm thanh, giọng Anh / Mỹ và nút giữ; giữ đủ thì phát parent, mở thì focus đầu phần bố mẹ', async () => {
+    await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: '' });
+    settings.ageGroup = 'mam';
+    const w = mount(SettingsView, { attachTo: document.body });
+    expect(w.find('[data-testid="settings-sfx"]').exists()).toBe(true);
+    expect(w.find('[data-testid="accent-us"]').exists()).toBe(true);
+    for (const id of [
+      'settings-parent',
+      'settings-profile',
+      'age-mam',
+      'settings-streak',
+      'settings-ad-free',
+      'settings-account',
+      'open-credits',
+    ]) {
+      expect(w.find(`[data-testid="${id}"]`).exists(), id).toBe(false);
+    }
+    expect(w.find('#voice-en').exists()).toBe(false);
+    w.getComponent(ParentHoldButton).vm.$emit('held');
+    expect(w.emitted('parent')).toHaveLength(1);
+    await w.setProps({ unlocked: true });
+    await flushPromises();
+    expect(document.activeElement).toBe(w.get('[data-testid="settings-parent"]').element);
+    expect(w.find('[data-testid="settings-profile"]').exists()).toBe(true);
+    await w.setProps({ unlocked: false });
+    expect(w.find('[data-testid="parent-hold"]').exists()).toBe(true);
+  });
+
+  it('Mầm: phần của bố mẹ hiện chuỗi hiện tại, kỷ lục và vé nghỉ; nhóm khác thì không', async () => {
+    setClock(() => new Date(2026, 10, 19, 9, 0));
+    await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: '' });
+    settings.ageGroup = 'mam';
+    const days = ['2026-11-10', '2026-11-17', '2026-11-18', '2026-11-19'];
+    await updateActiveDoc((doc) => ({ ...doc, activeDays: days }));
+    const want = computeStreak(days, '2026-11-19');
+    const w = mount(SettingsView, PARENT);
+    expect(w.get('[data-testid="settings-streak-current"]').text()).toBe(`${want.current} ngày`);
+    expect(w.get('[data-testid="settings-streak-best"]').text()).toBe(`${want.best} ngày`);
+    expect(w.get('[data-testid="settings-streak-tickets"]').text()).toBe(String(want.tickets));
+    expect(want.current).toBeGreaterThanOrEqual(3);
+    settings.ageGroup = 'choi';
+    await flushPromises();
+    expect(w.find('[data-testid="settings-streak"]').exists()).toBe(false);
   });
 });

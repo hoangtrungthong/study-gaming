@@ -37,6 +37,7 @@ const { default: App } = await import('./App.vue');
 const { default: HomeView } = await import('./views/HomeView.vue');
 const { default: AlphabetHomeView } = await import('./views/AlphabetHomeView.vue');
 const { default: ParentGate } = await import('./components/ParentGate.vue');
+const { default: ParentHoldButton } = await import('./components/ParentHoldButton.vue');
 const { default: IslandView } = await import('./views/IslandView.vue');
 const { default: SettingsView } = await import('./views/SettingsView.vue');
 const { default: CreditsView } = await import('./views/CreditsView.vue');
@@ -68,6 +69,15 @@ const gameView = (w: VueWrapper) => w.findComponent('.game-view') as VueWrapper;
 async function settle() {
   await vi.dynamicImportSettled();
   await new Promise((resolve) => setTimeout(resolve));
+  await flushPromises();
+}
+
+/** Mở phần của bố mẹ trong Cài đặt đang hiện (UI-8): nút giữ 2 giây phát `held`, rồi qua cổng phụ huynh của App. */
+async function unlockParent(w: VueWrapper) {
+  await flushPromises();
+  w.getComponent(ParentHoldButton).vm.$emit('held');
+  await flushPromises();
+  w.getComponent(ParentGate).vm.$emit('pass');
   await flushPromises();
 }
 
@@ -198,10 +208,39 @@ describe('App — mở app và hồ sơ', () => {
 });
 
 describe('App — Cài đặt', () => {
+  it('hai lớp (UI-8): lớp bé mở thẳng; giữ nút rồi qua cổng mới hiện phần bố mẹ, "Thôi" vẫn khoá; về trang chủ thì khoá lại', async () => {
+    await profile('mam');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+    expect(w.find('[data-testid="settings-sfx"]').exists()).toBe(true);
+    expect(w.find('[data-testid="accent-uk"]').exists()).toBe(true);
+    expect(w.find('[data-testid="settings-parent"]').exists()).toBe(false);
+    w.getComponent(ParentHoldButton).vm.$emit('held');
+    await settle();
+    // Cổng đọc "Nhờ bố mẹ giúp nhé" khi mở; màn bên dưới không bấm được
+    expect(w.getComponent(ParentGate).props('ask')).toBe(true);
+    expect(w.get('.screens').attributes('inert')).toBeDefined();
+    w.getComponent(ParentGate).vm.$emit('cancel');
+    await settle();
+    expect(w.find('[data-testid="settings-parent"]').exists()).toBe(false);
+    await unlockParent(w);
+    expect(w.find('[data-testid="settings-parent"]').exists()).toBe(true);
+    expect(w.find('[data-testid="settings-streak"]').exists()).toBe(true);
+    // Về trang chủ của bé rồi mở lại: khoá lại
+    await w.get('.back').trigger('click');
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    expect(w.find('[data-testid="settings-parent"]').exists()).toBe(false);
+    expect(w.findComponent(ParentHoldButton).exists()).toBe(true);
+  });
+
   it('sửa hồ sơ và xem lại cảnh mở đầu rồi về Cài đặt', async () => {
     await profile();
     const w = mountApp();
     await w.get('[data-testid="open-settings"]').trigger('click');
+    await unlockParent(w);
     await w.get('[data-testid="edit-profile"]').trigger('click');
     expect(w.find('[data-testid="profile-avatar-cat"]').exists()).toBe(true);
     await w.get('[data-testid="profile-back"]').trigger('click');
@@ -217,6 +256,8 @@ describe('App — Cài đặt', () => {
     await w.get('[data-testid="replay-intro"]').trigger('click');
     await w.get('[data-testid="intro-skip"]').trigger('click');
     expect(w.findComponent(SettingsView).exists()).toBe(true);
+    // Màn con của Cài đặt không khoá lại phần của bố mẹ
+    expect(w.find('[data-testid="settings-parent"]').exists()).toBe(true);
     await w.get('.back').trigger('click');
     expect(w.findComponent(HomeView).exists()).toBe(true);
   });
@@ -845,6 +886,7 @@ describe('App — bỏ quảng cáo (mvp-purchases)', () => {
     const { openAdFreeOffer } = await import('./billing/offer');
     const w = mountApp();
     await w.get('[data-testid="open-settings"]').trigger('click');
+    await unlockParent(w);
     await w.get('[data-testid="settings-open-buy"]').trigger('click');
     await flushPromises();
     expect(w.find('[data-testid="buy-back"]').exists()).toBe(true);
@@ -872,6 +914,7 @@ describe('App — tài khoản', () => {
     await profile('cay');
     const w = mountApp();
     await w.get('[data-testid="open-settings"]').trigger('click');
+    await unlockParent(w);
     await w.get('[data-testid="settings-open-account"]').trigger('click');
     await flushPromises();
     expect(w.find('[data-testid="account-choose"]').exists()).toBe(true);
@@ -957,6 +1000,7 @@ describe('App — tài khoản', () => {
     await flushPromises();
     Object.assign(account, { status: 'signedIn', userId: 'u1', emailMasked: 'a***@b.vn' });
     await w.get('[data-testid="open-settings"]').trigger('click');
+    await unlockParent(w);
     await w.get('[data-testid="settings-open-account"]').trigger('click');
     await w.get('[data-testid="account-signout"]').trigger('click');
     await flushPromises();
@@ -1022,6 +1066,7 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     const w = mountApp();
     w.getComponent(HomeView).vm.$emit('settings');
     await settle();
+    await unlockParent(w);
     await w.get('[data-testid="settings-open-account"]').trigger('click');
     await settle();
     expect(w.find('[data-testid="account-choose"]').exists()).toBe(true);
@@ -1180,6 +1225,7 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     const w = mountApp();
     w.getComponent(HomeView).vm.$emit('settings');
     await settle();
+    await unlockParent(w);
     await w.get('[data-testid="open-credits"]').trigger('click');
     await settle();
     expect(w.findComponent(CreditsView).exists()).toBe(true);
@@ -1223,6 +1269,7 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     const w = mountApp();
     w.getComponent(HomeView).vm.$emit('settings');
     await settle();
+    await unlockParent(w);
     await w.get('[data-testid="age-mam"]').trigger('click');
     await settle();
     expect(w.find('[data-testid="parent-gate"]').exists()).toBe(true);
@@ -1330,31 +1377,30 @@ describe('App — góc chữ cái của Hạt (spec alphabet, design §8)', () =
     expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
   });
 
-  it('Cài đặt của Hạt qua cổng phụ huynh (AB-Q13 (a)); Back đóng cổng; đổi sang Mầm thì về trang chủ thường', async () => {
+  it('Cài đặt của Hạt mở thẳng lớp bé (UI-8, thay AB-Q13 (a)); phần bố mẹ qua cổng, Back đóng cổng; đổi sang Mầm thì về trang chủ thường', async () => {
     showDraftRegions(true);
     await profile('hat');
     const w = mountApp();
     w.getComponent(AlphabetHomeView).vm.$emit('settings');
     await settle();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    w.getComponent(ParentHoldButton).vm.$emit('held');
+    await settle();
     expect(w.findComponent(ParentGate).exists()).toBe(true);
-    expect(w.findComponent(SettingsView).exists()).toBe(false);
     expect(handleBack()).toBe(true);
     await settle();
     expect(w.findComponent(ParentGate).exists()).toBe(false);
-    w.getComponent(AlphabetHomeView).vm.$emit('settings');
-    await settle();
-    w.getComponent(ParentGate).vm.$emit('pass');
-    await settle();
     expect(w.findComponent(SettingsView).exists()).toBe(true);
+    await unlockParent(w);
+    expect(w.find('[data-testid="age-hat"]').exists()).toBe(true);
+    // Hạt không có chuỗi ngày (AB-Q5), kể cả ở phần của bố mẹ
+    expect(w.find('[data-testid="settings-streak"]').exists()).toBe(false);
     settings.ageGroup = 'mam';
     await settle();
     expect(handleBack()).toBe(true);
     await settle();
     expect(w.findComponent(HomeView).exists()).toBe(true);
-    // Hồ sơ khác: Cài đặt mở thẳng
-    w.getComponent(HomeView).vm.$emit('settings');
-    await settle();
-    expect(w.findComponent(SettingsView).exists()).toBe(true);
   });
 
   it('Mầm chơi màn chữ cái: "Màn tiếp" là màn chữ cái sau, rời trò về đảo', async () => {
@@ -1370,16 +1416,13 @@ describe('App — góc chữ cái của Hạt (spec alphabet, design §8)', () =
     expect(w.findComponent(IslandView).exists()).toBe(true);
   });
 
-  it('Hạt khi màn chữ cái chưa hiện (file chưa duyệt): trang chủ thường như hiện nay, Cài đặt vẫn qua cổng', async () => {
+  it('Hạt khi màn chữ cái chưa hiện (file chưa duyệt): trang chủ thường như hiện nay, Cài đặt mở thẳng lớp bé', async () => {
     await profile('hat');
     const w = mountApp();
     expect(w.findComponent(HomeView).exists()).toBe(true);
     w.getComponent(HomeView).vm.$emit('settings');
     await settle();
-    expect(w.findComponent(ParentGate).exists()).toBe(true);
-    w.getComponent(ParentGate).vm.$emit('cancel');
-    await settle();
     expect(w.findComponent(ParentGate).exists()).toBe(false);
-    expect(w.findComponent(HomeView).exists()).toBe(true);
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
   });
 });

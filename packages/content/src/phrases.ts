@@ -109,6 +109,8 @@ export const phrases = {
   introJourney: 'Bạn đi cùng Tomo qua các đảo, tìm lại chữ và nghĩa nhé!',
   gateAsk: 'Nhờ bố mẹ giúp nhé.',
   gateWrong: 'Chưa đúng. Bố mẹ thử phép tính khác nhé.',
+  // Nút vào phần của bố mẹ trong Cài đặt (ui-redesign UI-8): chạm nhẹ thì Tomo đọc câu này, giữ 2 giây mới mở cổng.
+  parentHold: 'Phần này dành cho bố mẹ. Bố mẹ giữ nút này hai giây nhé.',
   saveQuota: 'Máy hết chỗ, tiến độ hôm nay chưa lưu được.',
   saveRetry: 'Tiến độ chưa lưu được. Tomo sẽ thử lưu lại sau nhé.',
   saveReadOnly: 'Cập nhật game để lưu và đồng bộ tiến độ của hồ sơ này nhé.',
