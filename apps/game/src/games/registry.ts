@@ -113,6 +113,14 @@ export const games: GameInfo[] = [
     icon: '⌨️',
     ...lazy(() => import('./typing/TypingView.vue')),
   },
+  // Trò mới phase-2 P2-B
+  {
+    kind: 'truefalse',
+    nameVi: 'Đúng Sai Siêu Tốc',
+    descVi: 'Nghe câu rồi vuốt phải nếu đúng, vuốt trái nếu sai',
+    icon: '✅',
+    ...lazy(() => import('./truefalse/TrueFalseView.vue')),
+  },
 ];
 
 export function gameInfo(kind: GameKind): GameInfo {

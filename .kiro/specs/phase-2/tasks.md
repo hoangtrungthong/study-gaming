@@ -91,7 +91,9 @@ merge, hoặc rebase theo chúng.
       `reviewSheet.test.ts`. Chưa khai báo trước `GameKind` của trò P2-B: mỗi trò tự thêm ở PR của nó (việc 12, 14)
 - [ ] 12. Trò không cần nội dung mới (P2-Q12), làm lần lượt hoặc song song từng PR — **[dev]**
   - [ ] 12.1 I2 Đèn Nhị Phân `binary`. Test luật (số trong khoảng theo tuổi, Đèn Pin), màn
-  - [ ] 12.2 G7 Đúng / Sai `truefalse`: vuốt + hai nút. Test luật (tỉ lệ đúng / sai, không lặp), vuốt bằng Pointer Events
+  - [x] 12.2 G7 Đúng / Sai `truefalse`: vuốt + hai nút. Test luật (tỉ lệ đúng / sai, không lặp), vuốt bằng Pointer Events.
+        Xong 2026-12-12 (`docs/dod/game-truefalse_2026-12-12.md`): chơi được ở Chơi tự do (trò từ vựng, `ITEM_GAMES`); chưa
+        vào màn vùng (việc 11 / P2-Q23)
   - [ ] 12.3 G8 Điền Chỗ Trống `blank` (en, ja). Test luật (khối đúng có trong lựa chọn, nhiễu không trùng)
 - [ ] 13. Nhóm chủ đề `topic` (P2-Q13) — **[dev]** + **chờ chủ sản phẩm**: `LearnItem.topic`, `TOPICS`, kiểm mã trong
       `validate.ts`; AI gắn cho từ của vùng đã duyệt và lô P2-C; cột trong bảng duyệt; chủ sản phẩm duyệt. Test validate

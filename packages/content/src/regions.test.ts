@@ -12,6 +12,7 @@ import {
   ISLAND_LEVEL_SUFFIX,
   islandContent,
   islandMazes,
+  ITEM_GAMES,
   levelItems,
   levelMaze,
   levelNewWords,
@@ -280,6 +281,12 @@ describe('Chơi tự do (CC-22)', () => {
     const got = freePlayContent('ja', 'star', ['ja-r1-l1', 'ja-r2-l5'])!;
     expect(got.items).toEqual([...new Set([...level('ja-r1-l1').items!, ...level('ja-r2-l5').newWords!])]);
     expect(got.sentences).toBeUndefined();
+  });
+
+  it('Đúng / Sai Siêu Tốc (G7) là trò từ vựng: chưa có màn vùng nào cũng chơi bằng từ của các màn đã mở', () => {
+    expect(ITEM_GAMES).toContain('truefalse');
+    expect(freePlayContent('en', 'truefalse', [])!.items).toEqual(level('en-r1-l1').items);
+    expect(islandContent('it', 'truefalse').items).toHaveLength(decks.it.items.length);
   });
 
   it('trò câu / kana / mê cung chưa có màn đã mở cùng trò: khoá (null), không lộ nội dung màn chưa mở (CC-24)', () => {
