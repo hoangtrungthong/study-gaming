@@ -80,6 +80,10 @@
 - Vòng đời dùng chung web / app ở `src/lifecycle.ts` (`onAppVisibility`, `setBackHandler`); trò chạy theo thời gian đọc
   `gamePaused` (`games/pause.ts`).
 - Build `vite build --mode capacitor`: `VitePWA({ disable: true })` vẫn cung cấp `virtual:pwa-register` rỗng.
+- Plugin native: `cap sync` chỉ đưa vào app các plugin trong `includePlugins` (`NATIVE_PLUGINS` ở `capacitor.config.ts`).
+  Cài plugin Capacitor mới thì thêm tên vào đó (`scripts/capacitor-config.test.ts` canh). Plugin AdMob chỉ thêm khi
+  `ADS_ENABLED=true`; `app/build.gradle` gộp manifest quảng cáo (`src/ads/AndroidManifest.xml`) chỉ khi có dự án
+  `:capacitor-community-admob` ([ads.md](../ads.md) mục 7).
 
 ## NestJS + Drizzle (apps/server)
 

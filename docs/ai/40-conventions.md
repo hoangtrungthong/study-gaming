@@ -81,6 +81,8 @@
 - Màn hình không gọi SDK / script quảng cáo trực tiếp: luôn qua `adService` (`src/ads/adService.ts`), mọi quyết định qua
   `decide()` (`src/ads/rules.ts`). Màn mới có chỗ không được có quảng cáo thì chồng lớp màn bằng `useAdScreen(...)`.
 - Mã chỉ dùng khi bật quảng cáo nằm sau hằng `__ADS_ENABLED__` (thay lúc build) để bản tắt không chứa nó; `pnpm ads:check`.
+- Nhà cung cấp nhận SDK / plugin qua tham số (`createAdmobProvider(env, plugin)`, `createAdsenseProvider(env)`) để unit test
+  bằng bản giả; mã đơn vị chỉ đến từ biến build, chỉ mã thử công khai của Google được viết trong code.
 
 ## 5. Comment và chữ
 

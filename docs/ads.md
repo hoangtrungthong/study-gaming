@@ -1,8 +1,8 @@
 # Quảng cáo
 
 > Spec: [.kiro/specs/mvp-ads/](../.kiro/specs/mvp-ads/). Kịch bản mục 10.5, quyết định Q-11, Q-12, Q-16, Q-22.
-> Viết ngày 2026-12-01. **Chưa có provider AdMob cho app** (task 7, chờ dự án Capacitor của `mvp-android`): trên app hiện
-> dùng `noop` (không quảng cáo). Web dùng AdSense.
+> Viết ngày 2026-12-01. Cập nhật 2026-12-11: app Android dùng AdMob (`@capacitor-community/admob`, task 7.1–7.3, mục 7);
+> chưa thử trên máy thật (task 7.4). Web dùng AdSense.
 
 ## 1. Hai tầng công tắc
 
@@ -26,7 +26,8 @@ Mẫu: [`apps/game/.env.example`](../apps/game/.env.example). Mã thật chỉ �
 | `ADS_E2E` | `1` chỉ do `apps/game/playwright.config.ts` đặt, cho phép build nhà cung cấp giả (`src/ads/buildFlags.ts`) |
 | `VITE_ADS_CONFIG_URL` | Địa chỉ **tuyệt đối** `https://` của `ads-config.json` (app Capacitor chạy ở gốc `https://localhost`). Địa chỉ khác `https:` (trừ `http://localhost`, `http://127.0.0.1` khi dev / E2E) thì game không đọc, coi như chưa có cấu hình = không quảng cáo |
 | `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT_MAP`, `VITE_ADSENSE_SLOT_RESULT` | Mã AdSense (web): khối ở bản đồ đảo, khối ở màn tổng kết |
-| `VITE_ADMOB_*` | Mã AdMob (app) — dùng khi làm task 7 |
+| `VITE_ADMOB_UNIT_BANNER`, `VITE_ADMOB_UNIT_INTERSTITIAL`, `VITE_ADMOB_UNIT_REWARDED` | Mã đơn vị AdMob (app). Bản dev (`import.meta.env.DEV`) thiếu mã thì dùng mã thử của Google; bản build thiếu mã thì không xin quảng cáo (cảnh báo `[ads] Chưa đặt mã AdMob`) |
+| `VITE_ADMOB_APP_ID` | Mã **ứng dụng** AdMob, đọc lúc build Gradle (biến môi trường của shell / CI, hoặc `-PadmobAppId=…`), không phải biến Vite. Chỉ dùng khi `cap sync` đã đưa plugin AdMob vào; thiếu thì bản debug dùng mã thử, còn `assembleRelease` / `bundleRelease` báo lỗi khi thiếu hoặc là mã thử |
 
 Ví dụ build bản web có quảng cáo:
 
@@ -114,7 +115,7 @@ cổng phụ huynh (CK-4). Tổng tối đa 10 lượt có thưởng mỗi ngày
 | `pnpm build && pnpm ads:check` | Bản mặc định không có `adsbygoogle`, `googlesyndication`, `AdMob`, `ad-fake-` |
 | `pnpm e2e` | `e2e/ads-off.spec.ts` trên bản mặc định; `e2e/ads.spec.ts` trên bản `ADS_ENABLED=true ADS_PROVIDER=fake` (cổng 4174, thư mục `apps/game/dist-ads-fake/`) |
 
-### Thử trên máy Android (khi có task 7)
+### Thử trên máy Android (task 7.4, chưa làm)
 
 Dùng **mã thử** ở mục 2, không bấm quảng cáo thật. Kiểm: Chồi chỉ có lời mời thưởng; Cây có đủ 3 vị trí; Mầm không có; bật chế
 độ máy bay thì không có. Ghi kết quả vào báo cáo DoD.
@@ -127,6 +128,7 @@ Dùng **mã thử** ở mục 2, không bấm quảng cáo thật. Kiểm: Chồ
   - [ ] Chỉ dùng SDK quảng cáo tự chứng nhận Families (AdMob `play-services-ads` 19.0.0+).
   - [ ] Không quảng cáo cá nhân hoá cho mọi nhóm (`npa`, cả Cây — CK-5); Chồi thêm cờ trẻ em, mức G (`treatmentFor` ở `rules.ts`).
   - [ ] Không toàn màn hình khi mở app (không hiện ở lần tổng kết đầu sau khi mở app).
+  - [ ] Không gửi AAID: manifest bản quảng cáo bỏ quyền `AD_ID` (mục 7); kiểm manifest đã gộp.
   - [ ] Không bố cục gây bấm nhầm: banner ở đáy, cách nút gần nhất ≥ 16px; lời mời thưởng có "Thôi" ngang hàng.
   - [ ] Quảng cáo toàn màn hình đóng được (SDK AdMob lo).
   - [ ] Không nhiều vị trí quảng cáo trên một trang.
@@ -140,3 +142,59 @@ Dùng **mã thử** ở mục 2, không bấm quảng cáo thật. Kiểm: Chồ
 - `VITE_ADS_CONFIG_URL` phải là `https://`; game bỏ qua địa chỉ khác (trừ localhost).
 - Hồ sơ chép từ cài đặt bản cũ (trước khi có hồ sơ) mang nhóm tuổi mặc định, không phải câu trả lời: quảng cáo coi như Mầm cho
   tới khi người dùng chọn lại nhóm tuổi ở Cài đặt (qua cổng phụ huynh) — CC-7, `progress/ageAnswer.ts`.
+
+## 7. App Android: AdMob
+
+- **Plugin (CC-1, chủ sản phẩm duyệt thêm thư viện 2026-12-11):** `@capacitor-community/admob` **8.5.1**, ghim đúng bản (MIT,
+  plugin cộng đồng chính thức của Capacitor). 8.5.1 là bản mới nhất của dòng 8.x (2026-11-28) và chạy với Capacitor 8
+  (`@capacitor/core ^8.0.0`; app đang ở 8.6.3). Bản 9.0.0 (2026-12-02) đòi `@capacitor/core >= 9`, nên giữ 8.5.1 tới khi app
+  lên Capacitor 9. Plugin mang Google Mobile Ads SDK 25.4.x (`play-services-ads`, SDK tự chứng nhận Families) và UMP 4.0.
+- **Không có trong bản tắt quảng cáo:**
+  - JS: `providers/index.ts` chỉ `import('./admob')` sau nhánh hằng `__ADS_ENABLED__`; `pnpm ads:check` tìm `AdMob` /
+    `capacitor-community/admob` trong `dist`.
+  - Android: `capacitor.config.ts` liệt kê plugin bằng `includePlugins` (`NATIVE_PLUGINS`), chỉ thêm AdMob khi
+    `ADS_ENABLED=true` **lúc `cap sync`** (`build:app`). Không có thì `capacitor.settings.gradle` không có
+    `:capacitor-community-admob`, app không có SDK AdMob. Thêm plugin Capacitor mới phải thêm vào `NATIVE_PLUGINS`
+    (`scripts/capacitor-config.test.ts` báo lỗi khi lệch `package.json`).
+  - `app/build.gradle` chỉ gộp `app/src/ads/AndroidManifest.xml` (khai `com.google.android.gms.ads.APPLICATION_ID` =
+    `VITE_ADMOB_APP_ID`) khi `cap sync` đã đưa plugin vào. Thiếu `APPLICATION_ID` mà có SDK thì app thoát khi mở.
+- **Quyền:** manifest quảng cáo bỏ `com.google.android.gms.permission.AD_ID` (`tools:node="remove"`): chính sách Families
+  không cho gửi AAID của trẻ, và mọi nhóm đều không cá nhân hoá (CK-5) nên không cần. SDK thêm
+  `ACCESS_NETWORK_STATE` (quyền thường, SDK cần để kiểm mạng trước khi xin quảng cáo): đây là quyền thứ hai ngoài `INTERNET`
+  được phép, **chỉ** ở bản bật quảng cáo (docs/mobile-app.md mục 3).
+- **Build bản có quảng cáo** (ở gốc repo, máy có Android SDK):
+
+  ```bash
+  ADS_ENABLED=true VITE_ADS_CONFIG_URL=https://<tên miền>/ads-config.json \
+  VITE_ADMOB_UNIT_BANNER=… VITE_ADMOB_UNIT_INTERSTITIAL=… VITE_ADMOB_UNIT_REWARDED=… \
+  pnpm --filter @study/game build:app
+  cd apps/game/android && VITE_ADMOB_APP_ID=ca-app-pub-…~… ./gradlew bundleRelease
+  ```
+
+  Thử trên máy: dùng mã thử ở mục 2 cho cả 4 biến. Đổi `ADS_ENABLED` thì phải chạy lại `build:app` (cả `vite build` lẫn
+  `cap sync`).
+- **Provider** (`apps/game/src/ads/providers/admob.ts`):
+  - Chỉ Android; iOS vẫn `noop` (chưa có dự án, chưa xử lý hỏi theo dõi ATT).
+  - Không khởi tạo SDK lúc mở app: Hạt / Mầm / chưa có hồ sơ không bao giờ chạm SDK; Cây chỉ khởi tạo sau khi UMP cho phép.
+    Cờ theo nhóm (CC-8) đặt bằng `AdMob.initialize` ngay trước mỗi yêu cầu khi cờ khác cờ đang áp: Chồi
+    `tagForChildDirectedTreatment` + `tagForUnderAgeOfConsent`, mức `G`; Cây không cờ trẻ em, mức `T`. Gọi lại `initialize`
+    thì plugin đặt lại `RequestConfiguration` (`AdMob.java` `setRequestConfiguration`), nên đổi nhóm tuổi có hiệu lực từ yêu
+    cầu kế tiếp.
+  - Mọi yêu cầu gửi `npa: true` (CK-5). Không gửi dữ liệu người chơi (không `ssv`, không từ khoá).
+  - Có thưởng: `prepareRewardVideoAd` → `showRewardVideoAd`; chỉ báo `rewarded` khi plugin báo đã được thưởng, rồi chờ quảng
+    cáo đóng mới trả lại âm thanh / màn chơi. Đóng sớm (`REWARDED_AD_CANCELLED`) hay sự kiện đóng / lỗi hiện đến trước →
+    không thưởng.
+  - Toàn màn hình: chờ sự kiện đóng (hoặc không hiện được); `ResultPanel` vẫn đi tiếp sau tối đa 60 giây.
+  - Mất sự kiện đóng: provider vẫn trả sau tối đa 120 giây (`ADMOB_CLOSE_MAX_MS`), để âm thanh / màn chơi được trả lại và nút
+    xem quảng cáo không bị khoá.
+  - Quảng cáo toàn màn hình chỉ tải khi bé bấm "Màn tiếp" (chưa tải trước); mạng chậm thì nút chờ tới khi quảng cáo hiện.
+  - Banner: thích ứng neo đáy (CC-5); `AdBanner.vue` được đặt chiều cao bằng banner theo sự kiện `bannerAdSizeChanged`, gỡ
+    (`removeBanner`) khi rời bản đồ, mất mạng, mở Cài đặt / cổng phụ huynh.
+  - UMP (CC-9), chỉ nhóm Cây: `requestConsentInfo` → `showConsentForm` khi cần → `canRequestAds`. `false` hoặc lỗi thì bộ
+    luật trả `consent` (không quảng cáo). Vừa chuyển sang Cây thì chặn ngay tới khi UMP trả lời; UMP lỗi lúc mất mạng thì hỏi
+    lại khi có mạng. UMP báo cần thì Cài đặt có nút "Tuỳ chọn quyền riêng tư quảng cáo"
+    (`showPrivacyOptionsForm`, rồi đọc lại quyết định). Lưu ý: ở vùng có form, người dùng từ chối mục đích quảng cáo thì UMP
+    vẫn có thể trả `canRequestAds = true` (Google phục vụ quảng cáo giới hạn); game theo đúng `canRequestAds` như CC-9.
+- **Kiểm sau khi build bật quảng cáo** (máy có SDK): `capacitor.settings.gradle` có `:capacitor-community-admob`; manifest
+  đã gộp (docs/mobile-app.md mục 3) có `APPLICATION_ID`, có `ACCESS_NETWORK_STATE`, **không** có `AD_ID`; app mở không thoát.
+  Bản tắt quảng cáo: `capacitor.settings.gradle` không có AdMob, manifest đã gộp chỉ có `INTERNET`.

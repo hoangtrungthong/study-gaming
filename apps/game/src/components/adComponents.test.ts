@@ -236,6 +236,27 @@ describe('AdBanner', () => {
     expect(removed).toHaveBeenCalledTimes(1);
   });
 
+  it('cổng phụ huynh mở trong lúc banner đang tải: gỡ ngay khi tải xong; đóng cổng thì gắn lại', async () => {
+    const { mountBanner, removed } = setup(ok);
+    let resolve!: (remove: () => void) => void;
+    mountBanner.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+    const w = mount(AdBanner, { props: { placement: 'banner', screen: 'island-map' } });
+    await nextTick();
+    const pop = pushAdScreen('parent');
+    await nextTick();
+    resolve(removed);
+    await flushPromises();
+    expect(removed).toHaveBeenCalledTimes(1);
+    expect(w.attributes('data-testid')).toBeUndefined();
+    const before = mountBanner.mock.calls.length;
+    pop();
+    await flushPromises();
+    const shown = w.attributes('data-testid');
+    w.unmount();
+    expect(mountBanner.mock.calls.length).toBeGreaterThan(before);
+    expect(shown).toBe('ad-slot-banner');
+  });
+
   it('khối tổng kết chỉ có trên web (app dùng toàn màn hình khi rời tổng kết)', async () => {
     const { mountBanner } = setup(ok);
     Object.defineProperty(adService, 'platform', { value: 'android', configurable: true });

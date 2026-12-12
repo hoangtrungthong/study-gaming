@@ -41,7 +41,10 @@ async function tryMount(): Promise<void> {
   mounting = true;
   const done = await adService.mountBanner(el.value!, props.placement, props.screen);
   mounting = false;
-  if (!alive) {
+  // Rời màn, hoặc bị chặn (Cài đặt / cổng phụ huynh chồng lên, mất mạng…) trong lúc đang tải: gỡ ngay. Banner AdMob vẽ đè
+  // cả WebView nên không được để lại trên cổng phụ huynh. Không xét `wanted`: khối tổng kết vừa gắn đã tính là một lần
+  // (`frequency`) nên bộ luật thôi cho phép, nhưng khối vẫn được giữ.
+  if (!alive || blocked.value) {
     done?.();
     return;
   }
