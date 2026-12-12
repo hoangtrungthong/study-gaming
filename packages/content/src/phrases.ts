@@ -42,6 +42,12 @@ export const phrases = {
   typingAllDone: 'Bạn đã học hết các bài gõ rồi! Mình gõ lại bài tổng hợp nhé.',
   typingLesson: 'Bài',
   typingLocked: 'Bài này chưa mở. Xong bài trước rồi mình học bài này nhé.',
+  // Đèn Nhị Phân (I2, phase-2 P2-B)
+  binaryIntro: 'Mỗi bóng đèn có một số. Bật đèn sao cho cộng các số của bóng sáng ra đúng số Tomo đọc nhé.',
+  binaryMake: 'Bật đèn để ra số',
+  binaryNotYet: 'Chưa đúng rồi. Cộng các số của bóng đang sáng xem nào.',
+  binaryCheck: 'Xong',
+  binaryAnswer: 'viết bằng số nhị phân là',
   mazeIntro: 'Xếp các khối lệnh để đưa mèo Bit về nhà, rồi bấm Chạy.',
   mazeWall: 'Ối, Bit đụng tường rồi. Sửa khối màu đỏ nhé.',
   mazeNotHome: 'Bit chưa tới nhà. Thêm khối lệnh nữa nhé.',

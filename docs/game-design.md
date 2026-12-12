@@ -155,7 +155,7 @@ E4–E6 (spec `alphabet`) chỉ chơi qua màn chữ cái (mục 7.1), không c�
 | # | Tên | Cách chơi | Kiến thức |
 |---|---|---|---|
 | I1 | **Đưa Bit Về Nhà** | Xếp khối lệnh (⬆️ đi tới, ↩️ rẽ trái, 🔁 lặp lại) để mèo Bit đi hết mê cung | Tuần tự, vòng lặp, điều kiện |
-| I2 | **Đèn Nhị Phân** | Bật/tắt 4–8 bóng đèn để ra đúng số | Hệ nhị phân |
+| I2 | **Đèn Nhị Phân** | Bật/tắt 3–8 bóng đèn để ra đúng số (Mầm 3 bóng, Chồi 4–6, Cây 8; phase-2 design §4.2) | Hệ nhị phân |
 | I3 | **Săn Bọ** | Đọc đoạn code ngắn, chạm vào dòng có lỗi; Tomo đọc giải thích lỗi | Đọc code, debug |
 | I4 | **Phòng Lắp Máy** | Kéo linh kiện vào đúng chỗ trong máy tính | Phần cứng |
 | I5 | **Dọn Kho Của Byte** | Phân loại thẻ vào các giỏ (phần cứng / phần mềm, HTML / CSS / JS…) | Khái niệm cơ bản |
