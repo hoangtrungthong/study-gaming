@@ -52,7 +52,8 @@ suốt lượt, nút "Tiếp: <trò>" giữa hai phần, bảng giữa không t�
 của nhiệm vụ hoặc nút "Ôn" trên bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
 
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
-`mergeProgress`, `migrateProgress` (gói `schema: 2`, nâng gói 1), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, kho Đèn Pin
+`mergeProgress`, `migrateProgress` (gói `schema: 4` cho mọi hồ sơ, đọc gói 1…4; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
+máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, kho Đèn Pin
 `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 

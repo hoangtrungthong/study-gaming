@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { compareIso, mergeProgress } from './merge';
+import { compareIso, keepNewSettings, mergeProgress } from './merge';
 import { emptyCounters } from './record';
 import type { DeviceCounters, Mission, ProgressDoc } from './types';
 
 const T0 = '2026-11-01T00:00:00.000Z';
 
 const doc = (over: Partial<ProgressDoc> = {}): ProgressDoc => ({
-  schema: 2,
+  schema: 4,
   profileId: 'p1',
   createdAt: T0,
   profile: { ageGroup: 'choi', avatar: 'fox', updatedAt: T0, updatedBy: 'dev-a' },
@@ -153,18 +153,92 @@ describe('mergeProgress — từng trường', () => {
     });
   });
 
-  it('schema tính lại theo hồ sơ sau gộp: Hạt sửa sau → 3, đổi sang Mầm sau → 2 (alphabet AB-Q12)', () => {
+  it('gộp luôn ra gói 4, kể cả hồ sơ Hạt (phase-2 P2-Q28 (a))', () => {
     const hat = doc({
-      schema: 3,
       profile: { ageGroup: 'hat', avatar: 'fox', updatedAt: '2026-11-02T00:00:00Z', updatedBy: 'dev-a' },
     });
     const mamLater = doc({
       profile: { ageGroup: 'mam', avatar: 'fox', updatedAt: '2026-11-03T00:00:00Z', updatedBy: 'dev-b' },
     });
-    const choiEarlier = doc();
-    expect(mergeProgress(hat, choiEarlier)).toMatchObject({ schema: 3, profile: { ageGroup: 'hat' } });
-    expect(mergeProgress(hat, mamLater)).toMatchObject({ schema: 2, profile: { ageGroup: 'mam' } });
-    expect(mergeProgress(mamLater, hat).schema).toBe(2);
+    expect(mergeProgress(hat, doc())).toMatchObject({ schema: 4, profile: { ageGroup: 'hat' } });
+    expect(mergeProgress(hat, mamLater)).toMatchObject({ schema: 4, profile: { ageGroup: 'mam' } });
+  });
+
+  it('typingBest: wpm cao hơn; bằng thì độ chính xác cao hơn; vẫn bằng thì lần lập sớm hơn; thiếu một bên lấy bên kia', () => {
+    const best = (wpm: number, accuracy: number, at: string) => ({ wpm, accuracy, at });
+    const pick = (x: ProgressDoc['typingBest'], y: ProgressDoc['typingBest']) =>
+      mergeProgress(doc({ typingBest: x }), doc({ typingBest: y })).typingBest;
+    expect(pick(best(30, 0.8, T0), best(31, 0.5, T0))).toEqual(best(31, 0.5, T0));
+    expect(pick(best(30, 0.9, T0), best(30, 0.8, T0))).toEqual(best(30, 0.9, T0));
+    expect(pick(best(30, 0.9, '2026-11-05T00:00:00Z'), best(30, 0.9, '2026-11-02T00:00:00Z'))).toEqual(
+      best(30, 0.9, '2026-11-02T00:00:00Z'),
+    );
+    expect(pick(undefined, best(10, 1, T0))).toEqual(best(10, 1, T0));
+    expect(pick(best(10, 1, T0), undefined)).toEqual(best(10, 1, T0));
+    expect('typingBest' in mergeProgress(doc(), doc())).toBe(false);
+  });
+
+  it('typingBest ngoài khoảng (wpm > 200, độ chính xác ngoài 0…1) bị bỏ khi gộp, không thắng kỷ lục thật (phase-2 P2-4)', () => {
+    const best = (wpm: number, accuracy: number) => ({ wpm, accuracy, at: T0 });
+    const pick = (x: ProgressDoc['typingBest'], y: ProgressDoc['typingBest']) =>
+      mergeProgress(doc({ typingBest: x }), doc({ typingBest: y })).typingBest;
+    expect(pick(best(500, 0.9), best(30, 0.9))).toEqual(best(30, 0.9));
+    expect(pick(best(30, 0.9), best(40, 2))).toEqual(best(30, 0.9));
+    expect(pick(best(Number.POSITIVE_INFINITY, 0.9), best(40, Number.NaN))).toBeUndefined();
+    expect(pick(best(200, 1), best(199, 1))).toEqual(best(200, 1));
+  });
+
+  it('keepNewSettings: gói của app cũ lấy playLimit / playExtra / littleQwerty theo gói đang lưu, giữ dấu sửa của mình', () => {
+    const stored = doc({
+      settings: { rate: 1, playLimit: 10, littleQwerty: false, updatedAt: T0, updatedBy: 'dev-a' },
+    });
+    const old = doc({
+      settings: { rate: 0.8, playExtra: 20, updatedAt: '2026-11-05T00:00:00Z', updatedBy: 'dev-old' },
+    });
+    const kept = keepNewSettings(old, stored);
+    expect(kept.settings).toEqual({
+      rate: 0.8,
+      playLimit: 10,
+      littleQwerty: false,
+      updatedAt: '2026-11-05T00:00:00Z',
+      updatedBy: 'dev-old',
+    });
+    expect(kept).toEqual({ ...old, settings: kept.settings });
+    // App cũ sửa sau vẫn thắng phần nó biết (tốc độ đọc), giới hạn giờ ở lại
+    expect(mergeProgress(stored, kept).settings).toEqual(kept.settings);
+    // Gói đang lưu chưa có trường mới: không thêm gì
+    expect(keepNewSettings(old, doc()).settings).toEqual({
+      rate: 0.8,
+      updatedAt: '2026-11-05T00:00:00Z',
+      updatedBy: 'dev-old',
+    });
+  });
+
+  it('decor: đồ thưởng hợp, giữ lúc nhận sớm hơn; phòng lấy bản sửa sau cùng cả khối; không mất đồ thưởng', () => {
+    const a = doc({
+      decor: {
+        bonus: { b1: '2026-11-03T00:00:00Z', b2: '2026-11-02T00:00:00Z' },
+        room: { floor: 'rug', wall: 'clock', updatedAt: '2026-11-04T00:00:00Z', updatedBy: 'dev-a' },
+      },
+    });
+    const b = doc({
+      decor: {
+        bonus: { b1: '2026-11-01T00:00:00Z', b3: '2026-11-05T00:00:00Z' },
+        room: { shelf: 'plant', updatedAt: '2026-11-05T00:00:00Z', updatedBy: 'dev-b' },
+      },
+    });
+    expect(mergeProgress(a, b).decor).toEqual({
+      bonus: { b1: '2026-11-01T00:00:00Z', b2: '2026-11-02T00:00:00Z', b3: '2026-11-05T00:00:00Z' },
+      room: { shelf: 'plant', updatedAt: '2026-11-05T00:00:00Z', updatedBy: 'dev-b' },
+    });
+    expect(mergeProgress(a, doc()).decor).toEqual(a.decor);
+    expect(mergeProgress(doc(), b).decor).toEqual(b.decor);
+    expect('decor' in mergeProgress(doc(), doc())).toBe(false);
+  });
+
+  it('cài đặt mới của gói 4 (playLimit…) đi theo cả khối settings sửa sau cùng (phase-2 E-1)', () => {
+    const limit = doc({ settings: { rate: 1, playLimit: 15, updatedAt: '2026-11-05T00:00:00Z', updatedBy: 'dev-b' } });
+    expect(mergeProgress(doc(), limit).settings).toEqual(limit.settings);
   });
 
   it('báo lỗi khi hai gói khác profileId (không tự gộp hai hồ sơ)', () => {
@@ -238,6 +312,11 @@ const samples: Record<string, ProgressDoc> = {
       }),
     },
     srs: { w: card(0, '2026-11-04', '2026-11-03T00:00:00Z', 'dev-a', 1), v: card(1, '2026-11-06', T0, 'dev-a') },
+    typingBest: { wpm: 30, accuracy: 0.9, at: '2026-11-03T00:00:00Z' },
+    decor: {
+      bonus: { b1: '2026-11-03T00:00:00Z' },
+      room: { floor: 'rug', updatedAt: '2026-11-03T00:00:00Z', updatedBy: 'dev-a' },
+    },
   }),
   mayB: doc({
     createdAt: '2026-10-30T10:00:00+07:00',
@@ -259,6 +338,11 @@ const samples: Record<string, ProgressDoc> = {
       }),
     },
     srs: { w: card(1, '2026-11-07', '2026-11-04T00:00:00Z', 'dev-b'), u: card(0, '2026-11-05', T0, 'dev-b') },
+    typingBest: { wpm: 30, accuracy: 0.95, at: '2026-11-04T00:00:00Z' },
+    decor: {
+      bonus: { b1: '2026-11-02T00:00:00Z', b2: '2026-11-04T00:00:00Z' },
+      room: { shelf: 'plant', updatedAt: '2026-11-04T00:00:00Z', updatedBy: 'dev-b' },
+    },
   }),
   mayC: doc({
     profile: { ageGroup: 'cay', avatar: 'owl', updatedAt: '2026-11-03T00:00:00Z', updatedBy: 'dev-c' },
@@ -278,10 +362,16 @@ const samples: Record<string, ProgressDoc> = {
       v: card(1, '2026-11-09', T0, 'dev-a', 2),
       u: card(0, '2026-11-05', T0, 'dev-b'),
     },
+    // Cùng kỷ lục với mayB nhưng lập sớm hơn: kiểm luật hoà
+    typingBest: { wpm: 30, accuracy: 0.95, at: '2026-11-02T00:00:00Z' },
+    decor: { bonus: { b3: '2026-11-05T00:00:00Z' }, room: { updatedAt: T0, updatedBy: '' } },
   }),
-  // Hồ sơ Hạt (gói 3, alphabet AB-Q12): sửa hồ sơ trước mayC, nên gộp với mayC ra Cây, gói 2
+  // Phòng cùng lúc sửa với mayB nhưng khác máy, khác đồ: kiểm luật hoà của "sửa sau cùng"
+  mayD: doc({
+    decor: { bonus: {}, room: { shelf: 'lamp', updatedAt: '2026-11-04T00:00:00Z', updatedBy: 'dev-a' } },
+  }),
+  // Hồ sơ Hạt: sửa hồ sơ trước mayC, nên gộp với mayC ra Cây; mọi gói đều là gói 4
   mayHat: doc({
-    schema: 3,
     profile: { ageGroup: 'hat', avatar: 'fox', updatedAt: '2026-11-02T00:00:00Z', updatedBy: 'dev-d' },
     levels: { 'en-r1-abc1': { bestStars: 2, firstDoneAt: '2026-11-02T00:00:00Z' } },
     activeDays: ['2026-11-02'],
@@ -314,6 +404,11 @@ describe('mergeProgress — tính chất', () => {
       }
       expect(merged.activeDays).toEqual(expect.arrayContaining(source.activeDays));
       expect(merged.hintGiftDays).toEqual(expect.arrayContaining(source.hintGiftDays));
+      // Gói 4: kỷ lục không giảm, không mất đồ thưởng
+      if (source.typingBest) expect(merged.typingBest!.wpm).toBeGreaterThanOrEqual(source.typingBest.wpm);
+      expect(Object.keys(merged.decor?.bonus ?? {})).toEqual(
+        expect.arrayContaining(Object.keys(source.decor?.bonus ?? {})),
+      );
     }
   });
 

@@ -1,6 +1,13 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, count, eq, isNull, sql } from 'drizzle-orm';
-import { mergeProgress, migrateProgress, type ProgressDoc, type SyncResponseV1 } from '@study/content';
+import {
+  SETTINGS_V4_SCHEMA,
+  keepNewSettings,
+  mergeProgress,
+  migrateProgress,
+  type ProgressDoc,
+  type SyncResponseV1,
+} from '@study/content';
 import { z } from 'zod';
 import type { Env } from '../config/env.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -58,7 +65,8 @@ export class SyncService {
         throw new AppError('doc_too_large', 'Một hồ sơ quá lớn để đồng bộ.', 413);
       }
     }
-    const docs: ProgressDoc[] = [];
+    // `legacy`: gói của app trước gói 4, không biết trường cài đặt mới (phase-2 P2-4)
+    const docs: { doc: ProgressDoc; legacy: boolean }[] = [];
     for (const raw of body.docs) {
       const doc = migrateProgress(raw);
       const profileId = (raw as { profileId?: unknown } | null)?.profileId;
@@ -66,13 +74,13 @@ export class SyncService {
       if (doc === 'newer') this.logger.warn({ profileId: id }, 'Gói của bản game mới hơn máy chủ');
       else if (doc === 'invalid' || !UUID.test(doc.profileId))
         this.logger.warn({ profileId: id }, 'Gói không đọc được');
-      else docs.push(doc);
+      else docs.push({ doc, legacy: (raw as { schema: number }).schema < SETTINGS_V4_SCHEMA });
     }
     // Khoá dòng theo thứ tự cố định để hai yêu cầu song song không khoá chéo nhau
-    docs.sort((a, b) => (a.profileId < b.profileId ? -1 : a.profileId > b.profileId ? 1 : 0));
+    docs.sort(({ doc: a }, { doc: b }) => (a.profileId < b.profileId ? -1 : a.profileId > b.profileId ? 1 : 0));
     return this.db.transaction(async (tx) => {
       await this.lockUser(tx, userId);
-      for (const doc of docs) await this.store(tx, userId, doc);
+      for (const { doc, legacy } of docs) await this.store(tx, userId, doc, legacy);
       return this.snapshot(tx, userId);
     });
   }
@@ -94,7 +102,7 @@ export class SyncService {
     return row;
   }
 
-  private async store(tx: Tx, userId: string, doc: ProgressDoc): Promise<void> {
+  private async store(tx: Tx, userId: string, doc: ProgressDoc, legacy: boolean): Promise<void> {
     const now = this.clock.now();
     let row = await this.lockRow(tx, userId, doc.profileId);
     if (!row) {
@@ -130,7 +138,9 @@ export class SyncService {
       this.logger.warn({ profileId: doc.profileId }, 'Dòng của bản game mới hơn máy chủ, giữ nguyên');
       return;
     }
-    const merged = typeof stored === 'object' ? mergeProgress(stored, doc) : doc;
+    // App cũ sửa cài đặt thì không được xoá trường cài đặt của gói 4 mà nó không biết (phase-2 P2-4)
+    const upload = legacy && typeof stored === 'object' ? keepNewSettings(doc, stored) : doc;
+    const merged = typeof stored === 'object' ? mergeProgress(stored, upload) : upload;
     const json = JSON.stringify(merged);
     if (json === JSON.stringify(row!.doc)) return;
     await tx

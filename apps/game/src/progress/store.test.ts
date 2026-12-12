@@ -5,7 +5,7 @@ import { emptyCounters, hintCount, recordLevel } from '@study/content';
 import { SAVE_DELAY_MS, useDatabase, type Db } from '../db';
 import { migrate } from '../db/schema';
 import { openSqlJs } from '../db/sqljs';
-import { defaultSettings, settings } from '../settings';
+import { assignSettings, defaultSettings, settings } from '../settings';
 import { channelHub, fakeDevice, memoryDb, memoryStorage, quotaError } from '../test/progress';
 import { ageAnswers } from './ageAnswer';
 import { setClock } from './clock';
@@ -116,7 +116,7 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 beforeEach(() => {
   setClock(() => NOW);
-  Object.assign(settings, defaultSettings());
+  assignSettings(settings, defaultSettings());
 });
 
 afterEach(async () => {
@@ -378,6 +378,21 @@ describe('hồ sơ', () => {
     expect(progress.profiles.map((p) => p.id)).toEqual([a, b]);
   });
 
+  it('đổi hồ sơ không mang giới hạn giờ của hồ sơ trước sang (trường tuỳ chọn của gói 4)', async () => {
+    await start();
+    const a = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    settings.playLimit = 15;
+    settings.littleQwerty = false;
+    await nextTick();
+    await flushProgress();
+    expect(activeDoc.value!.settings).toMatchObject({ playLimit: 15, littleQwerty: false });
+    await createProfile({ ageGroup: 'mam', avatar: 'dog' });
+    expect(settings).not.toHaveProperty('playLimit');
+    expect(settings).not.toHaveProperty('littleQwerty');
+    await selectProfile(a);
+    expect(settings).toMatchObject({ playLimit: 15, littleQwerty: false });
+  });
+
   it('sửa hồ sơ: biệt danh (đặt / xoá), hình, nhóm tuổi giữ nguyên tiến độ (CC-12)', async () => {
     const { db } = await start();
     const id = await createProfile({ ageGroup: 'choi', avatar: 'cat' });
@@ -398,13 +413,13 @@ describe('hồ sơ', () => {
     const stored = await storedDoc(db, id);
     expect(stored.profile).toMatchObject({ ageGroup: 'mam', avatar: 'dog' });
     expect(stored.settings.ageGroup).toBe('mam');
-    // Đổi sang Hạt ở đây cũng tính lại phiên bản gói (alphabet AB-Q12)
+    // Đổi sang Hạt hay nhóm khác gói vẫn là bản 4 (phase-2 P2-Q28 (a))
     await updateProfile(id, { ageGroup: 'hat' });
     await flushProgress();
-    expect((await storedDoc(db, id)).schema).toBe(3);
+    expect((await storedDoc(db, id)).schema).toBe(4);
     await updateProfile(id, { ageGroup: 'mam' });
     await flushProgress();
-    expect((await storedDoc(db, id)).schema).toBe(2);
+    expect((await storedDoc(db, id)).schema).toBe(4);
     expect(stored.levels['ja-1']?.bestStars).toBe(3);
     await expect(updateProfile('không-có', { avatar: 'x' })).rejects.toThrow('không có hồ sơ');
   });
@@ -464,17 +479,17 @@ describe('cài đặt theo hồ sơ (CC-4)', () => {
     stored = await storedDoc(db, id);
     expect(stored.profile).toMatchObject({ ageGroup: 'mam', updatedAt: '2026-11-19T09:00:00.000Z' });
     expect(stored.settings).toMatchObject({ ageGroup: 'mam', rate: 0.8 });
-    expect(stored.schema).toBe(2);
+    expect(stored.schema).toBe(4);
 
-    // Đổi sang Hạt thì gói lên 3, đổi lại thì về 2 (alphabet AB-Q12)
+    // Đổi sang Hạt rồi đổi lại, gói vẫn là bản 4 (phase-2 P2-Q28 (a))
     settings.ageGroup = 'hat';
     await nextTick();
     await flushProgress();
-    expect(await storedDoc(db, id)).toMatchObject({ schema: 3, profile: { ageGroup: 'hat' } });
+    expect(await storedDoc(db, id)).toMatchObject({ schema: 4, profile: { ageGroup: 'hat' } });
     settings.ageGroup = 'mam';
     await nextTick();
     await flushProgress();
-    expect((await storedDoc(db, id)).schema).toBe(2);
+    expect((await storedDoc(db, id)).schema).toBe(4);
   });
 
   it('kéo thanh tốc độ đọc (nhiều lần sửa liên tục) chỉ lưu file một lần, sau SAVE_DELAY_MS (design §3.4)', async () => {
@@ -751,7 +766,7 @@ describe('lưu lỗi (Yêu cầu 8.3)', () => {
 describe('hồ sơ của bản game mới hơn (Yêu cầu 9.5)', () => {
   it('chỉ đọc: chơi được trong phiên nhưng không bao giờ ghi đè dòng của nó', async () => {
     const db = await memoryDb();
-    const newer = { ...newProfileDoc({ profileId: 'p1', ...ctx, ageGroup: 'mam', avatar: 'cat' }), schema: 4 };
+    const newer = { ...newProfileDoc({ profileId: 'p1', ...ctx, ageGroup: 'mam', avatar: 'cat' }), schema: 5 };
     const raw = JSON.stringify(newer);
     await db.run('INSERT INTO progress (profile_id, doc, updated_at) VALUES (?, ?, ?)', ['p1', raw, 'x']);
     await start({ db });
@@ -1019,7 +1034,7 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     await setLastSubject('it');
     await flushProgress();
 
-    const newer = { ...newProfileDoc({ profileId: a, ...ctx, ageGroup: 'cay', avatar: 'cat' }), schema: 4 };
+    const newer = { ...newProfileDoc({ profileId: a, ...ctx, ageGroup: 'cay', avatar: 'cat' }), schema: 5 };
     await other.db.run('INSERT INTO progress (profile_id, doc, updated_at) VALUES (?, ?, ?)', [
       a,
       JSON.stringify(newer),
@@ -1170,7 +1185,7 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     await flushProgress();
     const newerDevice = JSON.stringify({ ...emptyDeviceState('d-new'), schema: 2, profileIds: [id], lạ: 1 });
     const newerDoc = (n: number) =>
-      JSON.stringify({ ...newProfileDoc({ profileId: 'p-new', ...ctx, ageGroup: 'mam', avatar: 'x' }), schema: 4, n });
+      JSON.stringify({ ...newProfileDoc({ profileId: 'p-new', ...ctx, ageGroup: 'mam', avatar: 'x' }), schema: 5, n });
     await device.write(async (db) => {
       await saveRawDeviceState(db, newerDevice);
       await saveRawProgress(db, 'p-new', newerDoc(1), NOW);

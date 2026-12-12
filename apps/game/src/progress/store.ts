@@ -16,7 +16,7 @@ import {
 import { isNativeApp } from '../platform';
 import { SAVE_DELAY_MS, database, flushDatabase, loadDbEngine, type Db, type SqlValue } from '../db';
 import { copyAccountTables } from '../account/state';
-import { defaultSettings, parseSettings, settings, type Settings } from '../settings';
+import { assignSettings, defaultSettings, parseSettings, settings, type Settings } from '../settings';
 import { ageAnswers } from './ageAnswer';
 import { now } from './clock';
 import {
@@ -226,7 +226,7 @@ function refresh(reloadSettings = false): void {
   progress.safariSaveShown = device.hints.safariSaveShown;
   activeDoc.value = doc;
   if (doc) hintsLeft.value = hintCount(doc);
-  if (switched || reloadSettings) Object.assign(settings, doc ? settingsOf(doc) : defaultSettings());
+  if (switched || reloadSettings) assignSettings(settings, doc ? settingsOf(doc) : defaultSettings());
   if (switched && !doc) hintsLeft.value = START_HINTS;
 }
 

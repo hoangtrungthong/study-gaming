@@ -31,7 +31,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 
 | Yêu cầu | Trạng thái | Nơi triển khai |
 |---|---|---|
-| Bốn nhóm tuổi (tốc độ, số lượng, cỡ chữ, trẻ nhỏ không đồng hồ); Hạt 3–4 tuổi (spec `alphabet`) | ⚠️ | `packages/content/src/ages.ts` (`AGE_GROUPS`, `isLittle`), `apps/game/src/games/ageConfig.ts`, `settings.ts`. Hạt: chọn được, gói `schema: 3`, không quảng cáo, 15 phút / ngày; góc chữ cái + ba trò Tô Chữ / Tìm Chữ / Chữ và Hình chơi được ở bản xem trước (`VITE_SHOW_DRAFTS=1`), lời đọc gom vào `pnpm speech-list` (kèm chữ đọc thay `say`), E2E `e2e/alphabet.spec.ts` (2026-12-10). Còn: nhóm ABC trên bản đồ Mầm (việc 5.5), tạo + nghe duyệt âm thanh (6.3), duyệt nội dung để bật cho mọi người (9) |
+| Bốn nhóm tuổi (tốc độ, số lượng, cỡ chữ, trẻ nhỏ không đồng hồ); Hạt 3–4 tuổi (spec `alphabet`) | ⚠️ | `packages/content/src/ages.ts` (`AGE_GROUPS`, `isLittle`), `apps/game/src/games/ageConfig.ts`, `settings.ts`. Hạt: chọn được, gói `schema: 3` (nay mọi hồ sơ `schema: 4`, phase-2 việc 1), không quảng cáo, 15 phút / ngày; góc chữ cái + ba trò Tô Chữ / Tìm Chữ / Chữ và Hình chơi được ở bản xem trước (`VITE_SHOW_DRAFTS=1`), lời đọc gom vào `pnpm speech-list` (kèm chữ đọc thay `say`), E2E `e2e/alphabet.spec.ts` (2026-12-10). Còn: nhóm ABC trên bản đồ Mầm (việc 5.5), tạo + nghe duyệt âm thanh (6.3), duyệt nội dung để bật cho mọi người (9) |
 | Thẻ kiến thức song ngữ, đọc to, phụ đề tô sáng | ✅ | `apps/game/src/components/KnowledgeCard.vue`, `cardSegments` (`packages/content/src/speech.ts`) |
 | Ẩn tiếng Việt (chỉ bỏ dòng dịch, lời Tomo vẫn đọc) | ✅ | `translationSegment`, `Speaker` (`skipTranslations`) |
 | Chọn giọng theo ngôn ngữ, tốc độ đọc | ✅ | `apps/game/src/views/SettingsView.vue` |
@@ -68,7 +68,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
 | Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút, Hạt 15 phút; qua cổng thêm 20 / 15 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
 | Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
-| Ôn tập lặp lại ngắt quãng | ✅ | Spec `review-srs` (2026-12-02): lịch 1-3-7-14-30 ngày (`progress/srs.ts`), lượt ôn 1–2 phần xoay trò (`progress/review.ts`, `App.vue`), nút "Ôn" trên bản đồ (`ReviewButton.vue`), task ôn của nhiệm vụ, gói tiến độ `schema: 2`. Máy chủ đồng bộ gói bản 2 (`SyncService`, trần `SYNC_MAX_SRS_CARDS`). Góc phụ huynh dùng `srsSummary` sau |
+| Ôn tập lặp lại ngắt quãng | ✅ | Spec `review-srs` (2026-12-02): lịch 1-3-7-14-30 ngày (`progress/srs.ts`), lượt ôn 1–2 phần xoay trò (`progress/review.ts`, `App.vue`), nút "Ôn" trên bản đồ (`ReviewButton.vue`), task ôn của nhiệm vụ, gói tiến độ `schema: 2` (nay `schema: 4`, phase-2 việc 1). Máy chủ đồng bộ gói bản 2 (`SyncService`, trần `SYNC_MAX_SRS_CARDS`). Góc phụ huynh dùng `srsSummary` sau |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |
 | Góc phụ huynh | ⏳ giai đoạn 2 |
 

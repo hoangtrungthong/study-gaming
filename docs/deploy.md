@@ -155,8 +155,15 @@ Migration chỉ tiến (không có bước lùi): bản mới phải chạy đư
 image, đẩy GHCR, SSH kéo về) để sau MVP. Bản game mới: người chơi thấy banner "Đã có bản mới" và bấm Tải lại
 (`apps/game/src/pwa.ts`).
 
-Gói tiến độ đổi `schema` (vd. gói 3 của hồ sơ Hạt, spec `alphabet`): máy chủ phải chạy bản `@study/content` mới **trước**
-khi app Android / iOS có bản đó phát hành. Bản web build cùng lúc với máy chủ trong `deploy-prod.sh` nên không lệch; app
+Gói tiến độ đổi `schema` (vd. gói 3 của hồ sơ Hạt, spec `alphabet`; gói 4 của mọi hồ sơ, spec `phase-2` §3): máy chủ phải
+chạy bản `@study/content` mới **trước** khi app Android / iOS có bản đó phát hành. Với gói 4 điều này quan trọng hơn: mọi hồ
+sơ (không chỉ Hạt) ghi ra gói 4 ngay lần lưu đầu, máy chủ cũ bỏ gói đó (chỉ ghi log "Gói của bản game mới hơn máy chủ") nên
+hồ sơ ngừng đồng bộ tới khi máy chủ lên bản mới; máy chủ không đổi code, chỉ cần bản `@study/content` mới. Chiều ngược lại:
+ngay khi máy chủ lên bản gói 4, mọi hồ sơ trả về đều là gói 4, nên app cửa hàng bản cũ báo "Cập nhật game để đồng bộ" cho mọi
+hồ sơ (không chỉ Hạt) và không nhận gộp từ máy khác tới khi cập nhật. Chuẩn bị sẵn bản app để gửi duyệt ngay sau
+`deploy-prod.sh`, cho khoảng này ngắn nhất. App cũ vẫn gửi gói 2 / 3 của nó lên và máy chủ vẫn gộp; trường cài đặt
+của gói 4 (`playLimit`, `playExtra`, `littleQwerty`) thì máy chủ lấy theo dòng đang lưu (`keepNewSettings`,
+`sync.service.ts`, phase-2 P2-4), nên app cũ sửa cài đặt không xoá được giới hạn giờ phụ huynh đã đặt. Bản web build cùng lúc với máy chủ trong `deploy-prod.sh` nên không lệch; app
 cửa hàng thì chỉ gửi duyệt sau khi `deploy-prod.sh` của bản mới đã chạy. Hạ bản máy chủ sau khi đã có gói mới: máy chủ cũ
 giữ nguyên dòng mang gói mới hơn nó, không ghi đè (`sync.service.ts`), hồ sơ đó ngừng đồng bộ tới khi lên lại bản mới.
 

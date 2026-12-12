@@ -13,10 +13,13 @@ import {
   type LevelProgress,
   type Mission,
   type MissionTask,
+  type DecorState,
   type ProgressDoc,
   type ProgressProfile,
   type ReviewCounters,
   type SrsCard,
+  type TypingBest,
+  validTypingBest,
 } from './types.js';
 
 /** Dấu thời điểm của trường thiếu khi đọc gói: sớm nhất, nên khi gộp bản có thật luôn thắng. */
@@ -128,6 +131,30 @@ function cardsFromCounters(byDevice: Record<string, DeviceCountersV1>): Record<s
   return out;
 }
 
+/** Kỷ lục Thử thách tốc độ (gói 4); hỏng hoặc ngoài khoảng (`validTypingBest`) thì coi như chưa có kỷ lục. */
+function readTypingBest(value: unknown): TypingBest | undefined {
+  if (!isObj(value) || typeof value.wpm !== 'number' || typeof value.accuracy !== 'number' || !isIso(value.at))
+    return undefined;
+  const best = { wpm: value.wpm, accuracy: value.accuracy, at: value.at };
+  return validTypingBest(best) ? best : undefined;
+}
+
+/**
+ * Nhà của Tomo (gói 4). Đồ thưởng lúc nhận hỏng thì bỏ đồ đó; ô bày đồ chỉ giữ giá trị chuỗi. Thiếu `room` thì phòng trống
+ * mang dấu sửa sớm nhất, để khi gộp phòng có thật luôn thắng.
+ */
+function readDecor(value: unknown): DecorState | undefined {
+  if (!isObj(value)) return undefined;
+  const room = isObj(value.room) ? value.room : {};
+  const slots = entries(room, (inner, key) =>
+    key !== 'updatedAt' && key !== 'updatedBy' && typeof inner === 'string' ? inner : undefined,
+  );
+  return {
+    bonus: entries(value.bonus, (inner) => (isIso(inner) ? inner : undefined)),
+    room: { ...slots, ...stamp(room) },
+  };
+}
+
 function readProfile(value: unknown): ProgressProfile | undefined {
   if (!isObj(value) || !AGE_GROUPS.includes(value.ageGroup as AgeGroup)) return undefined;
   return {
@@ -138,8 +165,8 @@ function readProfile(value: unknown): ProgressProfile | undefined {
 }
 
 /**
- * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (mvp-progress design §5.3). Đọc gói bản 1 và
- * 2; gói 1 được nâng lên 2, lịch ôn tạo từ bộ đếm từng từ (review-srs design §3.4).
+ * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (mvp-progress design §5.3). Đọc gói bản 1…4;
+ * gói 1 có thêm lịch ôn tạo từ bộ đếm từng từ (review-srs design §3.4); gói 2 / 3 lên 4 không thêm gì (phase-2 design §3.2).
  * - `'newer'`: gói của bản app mới hơn: không được ghi đè, ngừng đồng bộ hồ sơ đó (Yêu cầu 9.5).
  * - `'invalid'`: không đọc được (thiếu `profileId`, `createdAt`, nhóm tuổi hợp lệ, hoặc `schema` lạ): giữ bản gốc ở chỗ
  *   dự phòng, không ghi đè (Yêu cầu 8.2).
@@ -154,6 +181,8 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
 
   const settings = isObj(raw.settings) ? raw.settings : {};
   const byDevice = entries(raw.byDevice, readCounters);
+  const typingBest = readTypingBest(raw.typingBest);
+  const decor = readDecor(raw.decor);
   return {
     schema: schemaOf({ profile }),
     profileId: raw.profileId,
@@ -167,6 +196,9 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
     hintGiftDays: days(raw.hintGiftDays),
     byDevice,
     srs: raw.schema === 1 ? cardsFromCounters(byDevice) : entries(raw.srs, readCard),
+    // Trường gói 4 chỉ có mặt khi có giá trị: gói chưa dùng tới giữ nguyên hình dạng (so JSON ở máy chủ)
+    ...(typingBest && { typingBest }),
+    ...(decor && { decor }),
   };
 }
 
