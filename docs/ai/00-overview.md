@@ -26,13 +26,20 @@ chọn hồ sơ; chưa xem → cảnh mở đầu; rồi `home` → `island` (b�
 `openAccount({ reason })`, xong quay lại màn đã gọi). Đổi màn thì focus về tiêu đề
 màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 
+Hồ sơ Hạt (spec `alphabet`): `hatCorner` (`App.vue:121`) bật khi nhóm là `hat` và file chữ cái hiện (`alphabetHost`,
+`packages/content/src/regions.ts:169`: đã duyệt, hoặc bản xem trước). Khi bật, một watcher (`App.vue:133-140`) đổi mọi
+lệnh gán `home` / `island` thành màn `abc` (góc chữ cái), hồ sơ khác ở `abc` thì về `home`; `playLevel` (`App.vue:344`) bỏ mã màn
+không phải trò chữ cái; Cài đặt của Hạt mở qua cổng phụ huynh (`openSettings`, `App.vue:144`). "Màn tiếp" của màn chữ cái
+là `nextAlphabetLevel` (`App.vue:216-225`). File còn `draft` (bản thường) thì `hatCorner` tắt, Hạt dùng trang chủ và bản đồ thường.
+
 | Màn | File | Việc chính |
 |---|---|---|
 | Hồ sơ | `src/views/ProfilePickerView.vue`, `ProfileFormView.vue` | Chọn / tạo / sửa hồ sơ (tối đa 4); nhóm tuổi, hình đại diện (`components/avatars.ts`), biệt danh chỉ trên máy |
 | Cảnh mở đầu | `src/views/IntroView.vue` | 4 khung, Tomo đọc, "Bỏ qua"; ghi `introSeen` |
 | Trang chủ (3 đảo) | `src/views/HomeView.vue` | Tổng sao mỗi đảo, chip hồ sơ, `components/MissionCard.vue` (nhiệm vụ hôm nay), `components/StreakBadge.vue` (chuỗi ngày, vé nghỉ) |
+| Góc chữ cái (Hạt) | `src/views/AlphabetHomeView.vue` | Màn `abc`: Tomo, nút "Chơi" mở `nextAlphabetLevel` (xong hết thì chơi lại ngẫu nhiên một màn đã xong, AB-Q6), dải 26 chữ (chữ đã học sáng, chạm thì đọc `letterSegments`), bánh răng, đổi hồ sơ |
 | Đảo (bản đồ) | `src/views/IslandView.vue` + `views/mapPath.ts` | Một đường đi cuộn dọc cho cả đảo (UI-6): tầng là biển tên (`tierLabel`, tầng khoá chỉ có biển), vùng là một khúc có biển tên, màn là điểm lệch trái / phải nối bằng nét SVG (`buildPath`, `trailD`; `levelStates`); điểm "Bạn ở đây" (màn chơi tiếp, có Tomo) và nút nổi "Về chỗ của mình" khi cuộn xa (IntersectionObserver); điểm "Ôn" chen ngay trước "Bạn ở đây"; cỡ điểm theo `--touch`; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
-| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 9 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`) |
+| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 12 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`); ba trò chữ cái không có trong Chơi tự do (`gamesFor`, `registry.ts:118`) |
 | Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng; nút mở "Nguồn dữ liệu" |
 | Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`, cả Twemoji), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
 | Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ không phải Cây (Hạt / Mầm / Chồi); đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
@@ -89,6 +96,9 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | G5 | Lật Thẻ Nhớ | `memory/` | |
 | W1 | Viết Lại Từ | `write/` | Chế độ chép / nghe viết; số lượt `WRITE_ROUNDS` |
 | J1 | Vẽ Kana | `kana/` | SVG + Pointer Events; so nét `strokeMatch.ts` |
+| E4 | Tô Chữ | `trace/` | Luật `TraceGame.ts:11` (dùng chung với `KanaTrace`), bảng tô `TraceBoard.vue` (dùng chung với `KanaView`); nét chấm i / j (`DOT_MAX`, `packages/content/src/letterStrokes.ts:13`) |
+| E5 | Tìm Chữ | `find/` | Luật chung `LetterChoiceGame.ts:23`, màn chung `LetterChoiceView.vue`; `FindView.vue` là vỏ |
+| E6 | Chữ và Hình | `picture/` | `PictureView.vue` là vỏ của `find/LetterChoiceView.vue` |
 | I1 | Đưa Bit Về Nhà | `maze/` | Khối lệnh `blocks.ts`, chương trình `MazeProgram.vue`; chạy bằng `runMaze` |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
@@ -110,13 +120,20 @@ Luyện gõ (phase-2 P2-A, đang làm; chưa có trong `GameKind` / `registry.ts
   `pnpm content-sources examples`, đọc qua `src/credits.ts`).
 - Nét kana: `data/kana-strokes.json` (sinh từ `vendor/kanjivg/` bằng `pnpm kana-strokes`), nạp lazy `loadKanaStrokes`
   (`src/kana.ts`) để trang chủ không phải tải.
+- Chữ cái (spec `alphabet`): `data/alphabet/en.json` (26 chữ + 52 màn `en-r1-abc*`, `status: draft`), nạp ở
+  `src/regions.ts:158` (`alphabets`), tra cứu `src/alphabet.ts` (`alphabetLevels`, `letterById`, `learnedLetters`);
+  `findPlayableLevel` (`src/regions.ts:202`) tìm cả màn chữ cái. Trạng thái màn: `src/progress/alphabet.ts`
+  (`alphabetStates`, `nextAlphabetLevel`, `islandNext` cho AB-Q9, chưa nối vào bản đồ). Nét tô: `data/letter-strokes.json`
+  (sinh từ `art/letters/*.svg` bằng `pnpm letter-strokes`, `scripts/build-letter-strokes.ts`), nạp lazy
+  `loadLetterStrokes` (`src/letterStrokes.ts:56`).
 - Emoji đóng gói (ui-redesign UI-15): SVG Twemoji ở `apps/game/public/emoji/<mã>.svg` (precache), tải bằng `pnpm twemoji`
   (`scripts/vendor-twemoji.ts`); danh sách emoji người chơi thấy và tên file ở `src/emoji.ts` (`playerEmoji`,
   `twemojiCode`), test `src/emoji.test.ts` báo thiếu / thừa. Game vẽ bằng `apps/game/src/components/EmojiIcon.vue`.
 - Chạy mê cung: `packages/content/src/maze.ts` (`parseMaze`, `runMaze`, `shortestPlainProgram`), dùng chung cho game và
   kiểm dữ liệu.
 - Kiểu: `packages/content/src/types.ts`.
-- Kiểm hợp lệ: `validateDeck`, `validateSentence`, `validateMaze`, `validateKanaStrokes`, `validateRegions`
+- Kiểm hợp lệ: `validateDeck`, `validateSentence`, `validateMaze`, `validateKanaStrokes`, `validateRegions`,
+  `validateAlphabet` (`:346`), `validateLetterStrokes` (`:170`)
   (`packages/content/src/validate.ts`), chạy trong test của `packages/content` và hook pre-commit.
 - Cách viết nội dung: [docs/content-authoring.md](../content-authoring.md).
 

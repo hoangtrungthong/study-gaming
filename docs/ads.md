@@ -92,6 +92,10 @@ Một hàm thuần `decide()` (`apps/game/src/ads/rules.ts`) quyết định, m�
 | Cây | Không gắn cờ trẻ em (mức T) nhưng **không cá nhân hoá** (CK-5; web: `requestNonPersonalizedAds`). Có thưởng + toàn màn hình **chỉ khi bấm "Màn tiếp"** ở màn tổng kết (tối đa 1 lần mỗi 3 màn, cách nhau ≥ 3 phút, không ở lần tổng kết đầu sau khi mở app) + banner ở đáy bản đồ đảo. Web: khối trong trang ở tổng kết thay cho toàn màn hình |
 | Cài đặt, cổng phụ huynh | Không có |
 
+Hạt và Mầm bị từ chối vì tuổi ngay đầu `decide()` (`isLittle`, spec `alphabet` AB-2). Góc chữ cái của Hạt (màn `abc`)
+báo cho bộ luật là màn `home` (`AD_SCREEN` trong `App.vue`), nên dù luật màn có đổi, quảng cáo vẫn bị chặn ở bước tuổi;
+bảng kết quả màn chữ cái của Hạt không có lời mời thưởng (`RewardOffer` tự ẩn khi bị từ chối).
+
 Toàn màn hình (CC-16, đổi 2026-12-10 theo `ui-redesign` UI-12, UI-14): chỉ nút "Màn tiếp" (sang màn sau trên bản đồ) mới
 hiện, sau khi bé bấm (không hiện ngay khi tổng kết vừa mở, không cắt lời đọc). "Về đảo" (thoát), "Chơi lại" (bé muốn ở lại
 tập), "Tiếp: Viết Lại Từ" (vẫn màn đó), phần sau của lượt ôn và chơi tự do (không có "Màn tiếp") không bao giờ có. Bộ đếm

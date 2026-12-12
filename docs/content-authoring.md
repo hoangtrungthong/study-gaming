@@ -240,7 +240,10 @@ Spec `.kiro/specs/alphabet/`. Hai file:
 
 - `packages/content/data/alphabet/en.json`: 26 chữ (chữ hoa, chữ thường, từ ví dụ + emoji + nghĩa tiếng Việt) và các
   màn `en-r1-abc<số>` (`game`: `trace` / `find` / `picture`, `letters`, `letterCase: "lower"` cho Tìm Chữ chữ thường).
-  `validateAlphabet` kiểm (design §4.5). Màn chữ cái không nằm trong `regions/`.
+  `validateAlphabet` kiểm (design §4.5). Màn chữ cái không nằm trong `regions/`. Trường thêm của một chữ: `say`
+  (`{ "uk": …, "us": … }`, chữ đưa cho công cụ tạo âm thanh khi giọng máy đọc tên chữ sai; thiếu thì đọc `upper`),
+  `phoneme` (âm đơn lẻ, để trống tới khi có giọng thu thật, AB-4). `status` của file: `draft` thì không hiện, không phát
+  hành (như vùng `draft`); thiếu là `reviewed`.
 - `packages/content/data/letter-strokes.json`: nét để tô của 52 hình, **sinh ra**, không sửa tay.
 
 Nét do dự án tự vẽ (không chép đường viền phông, không cần ghi công, `credits.json` không đổi):
@@ -256,6 +259,14 @@ Nét do dự án tự vẽ (không chép đường viền phông, không cần g
    được có nét ngắn như vậy.
 5. Chạy `pnpm letter-strokes`: đọc SVG, kiểm `validateLetterStrokes` (đủ 52 hình, điểm trong khung, nét chấm chỉ ở i, j),
    ghi `data/letter-strokes.json`. Test `letterStrokes.test.ts` đỏ nếu quên chạy lại sau khi sửa SVG.
+
+Duyệt trước khi bật cho mọi người (việc 6.3, 9 của spec):
+
+1. `pnpm speech-list` gom lời đọc chữ cái (tên chữ mang `say`), rồi `cd tools/tts && python generate.py` (giọng UK + US).
+   Chủ sản phẩm nghe tên chữ và từ ví dụ; chữ đọc sai thì ghi `say` cho giọng đó và tạo lại (AB-Q15).
+2. Chơi thử ở bản xem trước (`VITE_SHOW_DRAFTS=1 pnpm dev`, hồ sơ Hạt): tô từng chữ, kiểm từ ví dụ, hình, lời đọc.
+3. Duyệt xong: đổi `status` của `data/alphabet/en.json` sang `reviewed`, nối mã màn `en-r1-abc*` vào cuối
+   `data/released-level-ids.json`; `released.test.ts` phải xanh.
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 

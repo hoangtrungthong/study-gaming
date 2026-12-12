@@ -54,7 +54,7 @@ Người chơi chọn đảo đầu tiên. Cả ba đảo mở từ đầu, khô
 
 ## 4. Bốn nhóm tuổi
 
-Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cài đặt. Nội dung kiến thức giữ nguyên, thay đổi cách trình bày và độ khó. Nhóm Hạt (spec `alphabet`, AB-2) chỉ học bảng chữ cái, không quảng cáo; cột Hạt dưới là đích của spec (đang làm: đã có nhóm tuổi, giới hạn giờ, không quảng cáo; chưa có góc chữ cái và ba trò).
+Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cài đặt. Nội dung kiến thức giữ nguyên, thay đổi cách trình bày và độ khó. Nhóm Hạt (spec `alphabet`, AB-2) chỉ học bảng chữ cái ở góc chữ cái, không quảng cáo. Đã có: nhóm tuổi, giới hạn giờ, không quảng cáo, góc chữ cái và ba trò chữ cái (mục 5.4). File chữ cái còn `draft` nên góc chữ cái chỉ hiện ở bản xem trước (`VITE_SHOW_DRAFTS=1`); bản thường Hạt vẫn vào trang chủ thường cho tới khi tạo âm thanh và chủ sản phẩm duyệt nội dung (việc 6.3, 9 của spec).
 
 | | 🌰 **Hạt** (khoảng 3–4 tuổi) | 🌱 **Mầm** (khoảng 5–8 tuổi) | 🌿 **Chồi** (khoảng 9–14 tuổi) | 🌳 **Cây** (15 tuổi trở lên, gồm người đi làm) |
 |---|---|---|---|---|
@@ -142,6 +142,11 @@ Bóng Quên làm mưa, mỗi hạt mưa mang một từ rơi từ trên xuống.
 | E1 | **Thư Viện Bay** | Sách bay ngang màn hình, chạm sách có từ cùng nhóm (động vật, đồ ăn…) |
 | E2 | **Đọc Theo Tomo** | Nghe rồi đọc to, app chấm phát âm [CHỜ CHỌN: có làm phần chấm phát âm hay không — Q-7] |
 | E3 | **Truyện Nghe Chọn Nhánh** | Nghe truyện ngắn (có phụ đề), chọn hướng đi; muốn chọn đúng phải hiểu câu |
+| E4 | **Tô Chữ** | Tô chữ hoa rồi chữ thường theo thứ tự nét, có mũi tên chỉ hướng; tô xong hiện hình từ ví dụ và Tomo đọc "B… ball". Sai thì Tomo nhắc, vẽ lại nét đó; sai 2 lần một nét thì nét mẫu tự nháy |
+| E5 | **Tìm Chữ** | Nghe "Find B!" (kèm dòng dịch tiếng Việt), chạm đúng chữ trong 2–3 ô; mỗi chữ của màn hỏi 2 lượt; sai 2 lần thì chữ đúng sáng lên. 13 màn cuối hỏi chữ thường |
+| E6 | **Chữ và Hình** | Thấy chữ to, nghe "B is for ball", chạm đúng hình của từ ví dụ trong 2–3 hình |
+
+E4–E6 (spec `alphabet`) chỉ chơi qua màn chữ cái (mục 7.1), không có trong Chơi tự do; không Đèn Pin, không đồng hồ. Mức tô và số ô theo nhóm tuổi: `TRACE_CONFIG`, `FIND_CONFIG`, `PICTURE_CONFIG` (`apps/game/src/games/ageConfig.ts`).
 
 ### 5.5. Riêng IT
 
@@ -215,7 +220,7 @@ Thứ tự Tomo đọc thẻ trên:
 
 | Vùng | Chủ đề | Mục tiêu |
 |---|---|---|
-| 1. Bến Cảng ABC | Chữ cái, phát âm, số 1–20 | Mầm |
+| 1. Bến Cảng ABC | Chữ cái, phát âm, số 1–20; màn chữ cái A–Z ở đầu vùng (dưới bảng) | Hạt / Mầm |
 | 2. Khu Vườn Màu | Màu sắc, con vật, đồ vật | Mầm |
 | 3. Phố Chào Hỏi | Chào hỏi, giới thiệu bản thân, gia đình | Mầm / Chồi |
 | 4. Chợ Phiên | Đồ ăn, mua bán, số lớn, giá tiền | Chồi |
@@ -223,6 +228,8 @@ Thứ tự Tomo đọc thẻ trên:
 | 6. Ga Tàu | Hỏi đường, thời gian, quá khứ đơn | Chồi / Cây |
 | 7. Thư Viện Cổ | Nghe hiểu truyện ngắn, tương lai, so sánh | Cây |
 | 8. Toà Tháp Văn Phòng | Email, họp, phỏng vấn | Cây |
+
+**Màn chữ cái (spec `alphabet`, AB-Q2…AB-Q4, AB-Q9):** nằm ở đầu vùng 1 `en-r1`, trong file riêng `packages/content/data/alphabet/en.json` (không nằm trong `regions/`). 26 chữ A → Z, nhóm 2 chữ × 3 màn (Tô Chữ → Tìm Chữ → Chữ và Hình) = 39 màn, thêm 13 màn Tìm Chữ chữ thường, tổng 52 màn `en-r1-abc1`…`en-r1-abc52`. Hạt chơi các màn này qua góc chữ cái (nút "Chơi" mở màn chưa xong đầu tiên). Mầm sẽ thấy một nhóm "ABC" đầu `en-r1` trên bản đồ, không bắt buộc trước `en-r1-l1` (chưa làm: việc 5.5 của spec); Chồi / Cây không thấy. File còn `draft` nên hiện chỉ chơi được ở bản xem trước.
 
 ### 7.2. Đảo Hoa Anh Đào — tiếng Nhật
 
@@ -610,7 +617,7 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 
 ### 12.2. Còn chờ trả lời
 
-Không còn câu nào chặn giai đoạn 1 (MVP). Các câu còn lại:
+Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q15 đã chốt hết ngày 2026-12-10 (mục 12.1), không còn câu chờ; việc còn lại của spec là việc làm, không phải câu hỏi (tạo + nghe duyệt âm thanh, duyệt nội dung, nhóm "ABC" trên bản đồ Mầm). Các câu còn lại:
 
 1. **Q-30 Chứng chỉ đám mây:** đồng ý 4 chứng chỉ đề xuất ở mục 7.3 (AWS Cloud Practitioner, AWS Solutions Architect – Associate, Google Cloud Digital Leader, Google Associate Cloud Engineer) không? Thêm chứng chỉ nào khác (ví dụ AWS Developer, Google Professional Cloud Architect)? Làm từ giai đoạn nào?
 
