@@ -67,7 +67,7 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
     `letterIntroSegments` và câu `traceIntro`, `traceWrong`, `traceLower`, `findIntro`, `pictureIntro` của việc 6.1 làm
     trước vì ba trò cần (test thứ tự đoạn ở `alphabet.test.ts`); gom vào danh sách âm thanh vẫn ở việc 6.2. E2E ba trò ở
     việc 7 (chưa có lối vào trước góc chữ cái việc 5)
-- [ ] 5. Điều hướng của Hạt (sau việc 2, 4)
+- [x] 5. Điều hướng của Hạt (sau việc 2, 4)
   - [x] 5.1 `AppScreen` + `'abc'`, `AD_SCREEN.abc`, `homeScreen()`, `firstScreen` cho Hạt, Back Android. Test `App.test`
         / `backButton.test`. Thay `homeScreen()` bằng một watcher `[screen, hatCorner]` trong `App.vue` (mọi lệnh gán
         `screen` đều đi qua); góc chữ cái chỉ bật khi màn chữ cái đã hiện (file duyệt hoặc bản xem trước)
@@ -76,8 +76,12 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
   - [x] 5.3 Hạt không vào Home / Island / Chơi tự do / ôn / nhiệm vụ / chuỗi (AB-Q5); mã màn khác với hồ sơ Hạt về
         `'abc'`; bảng kết quả "Màn tiếp" / "Về" cho Hạt, không `RewardOffer`. Test
   - [x] 5.4 Cài đặt của Hạt theo AB-Q13 (cổng cả màn hoặc lớp bé UI-8). Test
-  - [ ] 5.5 Bản đồ của nhóm khác theo AB-Q9 (a) (nhóm "ABC" đầu `en-r1` cho Mầm, `islandNext`, tổng sao
-        `HomeView.vue:30-39`). Test `IslandView.test`, `HomeView.test`
+  - [x] 5.5 Bản đồ của nhóm khác theo AB-Q9 (a) (nhóm "ABC" đầu `en-r1` cho Mầm, `islandNext`, tổng sao
+        `HomeView.vue:30-39`). Test `IslandView.test`, `HomeView.test`. Xong 2026-12-12 (nhánh `feat/alphabet-mam-map`):
+        `mapAlphabetStates` / `mapAlphabetLevelIds` (`progress/alphabet.ts`, chỉ Mầm, rỗng khi file chưa hiện);
+        `islandAbc` / `islandHere` (`apps/game/src/progress/map.ts`); `buildPath(tiers, next, abc)` dựng khúc "Chữ cái ·
+        ABC" ngay trước khúc `en-r1`, số màn đếm riêng; "Bạn ở đây" theo `islandNext`; trang chủ cộng sao màn chữ cái cho
+        Mầm. E2E Mầm trong `alphabet.spec.ts` (bản xem trước). Nhiệm vụ hôm nay (`makeMission`) không đổi
 - [ ] 6. Giọng đọc (sau việc 3.4, 5)
   - [x] 6.1 `phrases.ts` câu mới (design §9.1) theo AB-Q7; `letterSegments`, `letterIntroSegments`. Test thứ tự đoạn, có
         / không `phoneme`, tắt tiếng Việt thì bỏ dòng dịch. Xong 2026-12-10: `letterNameSegment` / `letterSegments` /
@@ -101,7 +105,7 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
         `helpers.ts` `profile-age-hat`
   - Ghi chú việc 7 (xong 2026-12-10): file chữ cái còn `draft` nên `alphabet.spec.ts` chạy ở bản xem trước (`DRAFTS_SPEC`,
     cổng 4176, kho `tomo-draft-preview`); ca Hạt mất mạng nằm trong `alphabet.spec.ts` (bản thường chưa có góc chữ cái);
-    `ads-off.spec.ts` đã có Hạt từ việc 2. Nhóm ABC của Mầm (AB-Q9) chưa kiểm: chờ việc 5.5. Việc 9 đổi `reviewed` thì
+    `ads-off.spec.ts` đã có Hạt từ việc 2. Nhóm ABC của Mầm (AB-Q9): ca Mầm thêm ở việc 5.5 (2026-12-12). Việc 9 đổi `reviewed` thì
     chuyển spec về bản thường. `helpers.ts`: `startHatProfile`, `abcHeading`, `goOffline`, `drawStroke` (chuyển từ
     `offline.spec.ts` / `mvp-games.spec.ts`)
 - [x] 8. Tài liệu (cùng commit): design §13 — `AGENTS.md` mục 2.4 + mục 4 (`pnpm letter-strokes`), `docs/game-design.md`

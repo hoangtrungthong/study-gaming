@@ -27,7 +27,7 @@
 | Unit test logic | `apps/game/src/games/rain/RainGame.test.ts` | `seededRng`, tên test tiếng Việt mô tả hành vi |
 | Test màn Vue | `apps/game/src/games/listen/ListenView.test.ts` | `vi.mock('../../audio')` bằng `test/audioMock.ts`, kiểm lời đọc, `finish`, Đèn Pin; trò có Phaser thì mock cảnh như `star/StarView.test.ts` |
 | E2E | `apps/game/e2e/play.spec.ts` | `data-testid`, `muteSpeech`, ảnh chụp `shot()`, chạy khổ máy tính + điện thoại |
-| E2E nội dung `draft` | `apps/game/e2e/alphabet.spec.ts` | Chạy ở bản xem trước (`DRAFTS_SPEC` trong `playwright.config.ts`, kho `tomo-draft-preview`); bảng tô dùng `drawStroke` + nút ẩn `*-auto-stroke` |
+| E2E nội dung `draft` | `apps/game/e2e/alphabet.spec.ts` | Chạy ở bản xem trước (`DRAFTS_SPEC` trong `playwright.config.ts`, kho `tomo-draft-preview`); bảng tô dùng `drawStroke` + nút ẩn `*-auto-stroke`; ca Mầm thấy nhóm "ABC" trên bản đồ (AB-Q9) cũng ở đây |
 | Endpoint máy chủ | `apps/server/src/sync/sync.controller.ts` + `sync.service.ts` | Controller mỏng: `ZodValidationPipe` cho thân, guard (`AuthGuard`, `OriginGuard`), `@Throttle`; service nhận `DB` / `ENV` / `Clock` qua `@Inject` (import giá trị, không `import type`), lỗi bằng `AppError(code, message, status)` |
 | Bảng / migration máy chủ | `apps/server/src/db/schema.ts` + `migrations/` | Drizzle; `pnpm --filter @study/server db:generate` sinh SQL, thêm `COMMENT ON` tiếng Việt; quyền `tomo_app` ở `migrations/roles.sql` |
 | Test API máy chủ | `apps/server/test/sync.e2e.test.ts` | `startApp()` (`test/app.ts`): app thật trên DB `tomo_test` (truncate), `t.clock` giả, `t.mail` bộ nhớ, `t.logs` để kiểm log không lộ dữ liệu |

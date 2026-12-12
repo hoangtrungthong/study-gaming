@@ -266,7 +266,8 @@ Duyệt trước khi bật cho mọi người (việc 6.3, 9 của spec):
 
 1. `pnpm speech-list` gom lời đọc chữ cái (tên chữ mang `say`), rồi `cd tools/tts && python generate.py` (giọng UK + US).
    Chủ sản phẩm nghe tên chữ và từ ví dụ; chữ đọc sai thì ghi `say` cho giọng đó và tạo lại (AB-Q15).
-2. Chơi thử ở bản xem trước (`VITE_SHOW_DRAFTS=1 pnpm dev`, hồ sơ Hạt): tô từng chữ, kiểm từ ví dụ, hình, lời đọc.
+2. Chơi thử ở bản xem trước (`VITE_SHOW_DRAFTS=1 pnpm dev`, hồ sơ Hạt): tô từng chữ, kiểm từ ví dụ, hình, lời đọc. Hồ sơ
+   Mầm ở bản xem trước thấy nhóm "ABC" đầu `en-r1` trên bản đồ (AB-Q9); duyệt xong thì bản thường cũng thấy.
 3. Duyệt xong: đổi `status` của `data/alphabet/en.json` sang `reviewed`, nối mã màn `en-r1-abc*` vào cuối
    `data/released-level-ids.json`; `released.test.ts` phải xanh.
 

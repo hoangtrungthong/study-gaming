@@ -22,6 +22,8 @@ Bản đồ code: [docs/ai/00-overview.md](docs/ai/00-overview.md).
    `isLittle` (`packages/content/src/ages.ts`). Trẻ nhỏ không đếm giờ, không quảng cáo. Hạt chỉ học bảng chữ cái ở góc
    chữ cái (`apps/game/src/views/AlphabetHomeView.vue`), không bản đồ (spec `alphabet`). Góc chữ cái chỉ bật khi file
    chữ cái đã duyệt hoặc ở bản xem trước (`VITE_SHOW_DRAFTS=1`); file còn `draft` thì Hạt vẫn vào trang chủ thường.
+   Cùng điều kiện đó, Mầm thấy nhóm "ABC" (màn chữ cái) ở đầu `en-r1` trên bản đồ, không bắt buộc, sao tính vào tổng sao
+   đảo; Chồi / Cây không thấy (AB-Q9, `islandNext`, `mapAlphabetStates`).
 5. **Không phạt nặng.** Sai thì gợi ý và làm lại; không khoá màn.
 6. **Tiếng Nhật nhận cả bộ gõ và romaji** (`nn` và `n` đều là ん). Kanji luôn có `reading` (かな) và `hanViet`.
 7. **Dữ liệu trẻ em:** không gửi dữ liệu cá nhân ra ngoài khi chưa cần; không log email, số điện thoại, OTP,

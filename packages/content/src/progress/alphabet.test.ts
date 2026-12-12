@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { alphabet } from '../alphabet';
 import { regions, showDraftRegions } from '../regions';
 import type { AlphabetFile } from '../types';
-import { alphabetStates, islandNext, nextAlphabetLevel } from './alphabet';
+import { alphabetStates, islandNext, mapAlphabetLevelIds, mapAlphabetStates, nextAlphabetLevel } from './alphabet';
 import { emptyProgress } from './migrate';
 import type { ProgressDoc } from './types';
 import { levelStates } from './unlock';
@@ -85,5 +85,27 @@ describe('islandNext theo nhóm tuổi (AB-Q9 (a))', () => {
     const both = done(words, 'en-r1-abc1', 'en-r1-abc2');
     expect(levelStates(both, 'en')).toEqual(levelStates(words, 'en'));
     expect(levelStates(both, 'en').regions['en-r1']!.state).toBe('done');
+  });
+});
+
+describe('mapAlphabetStates / mapAlphabetLevelIds: nhóm "ABC" trên bản đồ (AB-Q9 (a))', () => {
+  it('chỉ Mầm thấy màn chữ cái và tính sao của chúng; Chồi / Cây / Hạt không', () => {
+    const doc = done(fresh(), 'en-r1-abc1');
+    expect(mapAlphabetStates(doc, 'en', 'mam', reviewed)).toEqual(alphabetStates(doc, reviewed));
+    expect(mapAlphabetLevelIds('en', 'mam', reviewed)).toEqual(reviewed.levels.map((l) => l.id));
+    for (const age of ['hat', 'choi', 'cay'] as const) {
+      expect(mapAlphabetStates(doc, 'en', age, reviewed)).toEqual([]);
+      expect(mapAlphabetLevelIds('en', age, reviewed)).toEqual([]);
+    }
+  });
+
+  it('đảo không có file chữ cái, hoặc file còn draft (không xem trước): rỗng; xem trước thì có', () => {
+    expect(mapAlphabetStates(fresh(), 'ja', 'mam')).toEqual([]);
+    expect(mapAlphabetLevelIds('ja', 'mam')).toEqual([]);
+    expect(mapAlphabetStates(fresh(), 'en', 'mam')).toEqual([]);
+    expect(mapAlphabetLevelIds('en', 'mam')).toEqual([]);
+    showDraftRegions(true);
+    expect(mapAlphabetStates(fresh(), 'en', 'mam')).toHaveLength(alphabet.levels.length);
+    expect(mapAlphabetLevelIds('en', 'mam')).toHaveLength(alphabet.levels.length);
   });
 });

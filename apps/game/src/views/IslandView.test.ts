@@ -7,10 +7,11 @@ import {
   gameNamesVi,
   phrases,
   regions,
+  showDraftRegions,
   type LevelProgress,
   type Subject,
 } from '@study/content';
-import { games } from '../games/registry';
+import { gameInfo, games } from '../games/registry';
 import { defaultSettings, settings } from '../settings';
 import { activeDoc, type GameDoc } from '../progress/store';
 import { setClock } from '../progress/clock';
@@ -455,6 +456,94 @@ describe('IslandView: nhóm Mầm', () => {
     await flushPromises();
     expect(w.emitted('play')).toBeUndefined();
     expect(audio.mock!.speaker.stop).toHaveBeenCalled();
+  });
+});
+
+describe('IslandView: nhóm "ABC" của Mầm (alphabet AB-Q9 (a))', () => {
+  beforeEach(() => {
+    settings.ageGroup = 'mam';
+    showDraftRegions(true);
+  });
+  afterEach(() => showDraftRegions(false));
+
+  const regionIds = (w: ReturnType<typeof mountMap>) => w.findAll('.region').map((r) => r.attributes('data-testid'));
+
+  it('khúc "Chữ cái" đứng trước Bến Cảng ABC; Mầm chưa chơi màn từ thì "bạn ở đây" là màn chữ cái đầu, en-r1-l1 vẫn mở', async () => {
+    const w = mountMap();
+    expect(regionIds(w).slice(0, 2)).toEqual(['region-abc', 'region-en-r1']);
+    const group = w.get('[data-testid="region-abc"]');
+    expect(group.get('h4').text()).toContain(phrases.mapAbc);
+    expect(group.get('.target').text()).toBe('ABC');
+
+    const abc1 = w.get('[data-testid="level-en-r1-abc1"]');
+    expect(abc1.classes()).toContain('next');
+    expect(abc1.attributes('aria-label')).toBe(`${phrases.mapLevel} 1, ${phrases.mapHere}, ${phrases.mapNext}`);
+    expect(abc1.get('.badge').text()).toBe(gameInfo('trace').icon);
+    expect(w.get('[data-testid="level-en-r1-abc2"]').get('.badge').text()).toBe(gameInfo('find').icon);
+    const l1 = w.get('[data-testid="level-en-r1-l1"]');
+    expect(l1.classes()).not.toContain('next');
+    expect(l1.attributes('aria-label')).toBe(`${phrases.mapLevel} 1, ${phrases.mapOpen}`);
+
+    await flushPromises();
+    expect(scrollIntoView.mock.contexts[0]).toBe(abc1.element);
+
+    await abc1.trigger('click');
+    await flushPromises();
+    expect(lastText()).toEqual([phrases.mapLevel, '1', phrases.mapNext]);
+    expect(w.emitted('play')).toEqual([['en-r1-abc1']]);
+  });
+
+  it('đã chơi màn từ thì "bạn ở đây" vẫn ở màn từ; màn chữ cái xong hiện sao', () => {
+    activeDoc.value = docWith({ 'en-r1-l1': 3, 'en-r1-abc1': 2 });
+    const w = mountMap();
+    expect(w.get('[data-testid="level-en-r1-l2"]').classes()).toContain('next');
+    expect(w.get('[data-testid="level-en-r1-abc2"]').classes()).not.toContain('next');
+    expect(w.get('[data-testid="level-en-r1-abc1"]').attributes('aria-label')).toBe(
+      `${phrases.mapLevel} 1, 2 ${phrases.mapStarsOf3}`,
+    );
+  });
+
+  it('nút 🔊 của khúc "Chữ cái" đọc tên tiếng Việt và trạng thái', async () => {
+    const w = mountMap();
+    await w.get('[data-testid="listen-abc"]').trigger('click');
+    expect(said().at(-1)).toEqual([
+      { lang: 'vi', text: phrases.mapAbc },
+      { lang: 'vi', text: phrases.mapOpen },
+    ]);
+  });
+
+  it('Chồi / Cây không thấy; Mầm ở bản thường (file chữ cái còn draft) cũng không thấy', async () => {
+    for (const age of ['choi', 'cay'] as const) {
+      settings.ageGroup = age;
+      const w = mountMap();
+      expect(w.find('[data-testid="region-abc"]').exists()).toBe(false);
+      expect(w.get('[data-testid="level-en-r1-l1"]').classes()).toContain('next');
+      // Chờ cuộn lúc mở xong rồi mới gỡ (gỡ sớm thì bản đồ không còn để cuộn)
+      await flushPromises();
+      w.unmount();
+    }
+    settings.ageGroup = 'mam';
+    showDraftRegions(false);
+    const w = mountMap();
+    expect(w.find('[data-testid="region-abc"]').exists()).toBe(false);
+    expect(w.get('[data-testid="level-en-r1-l1"]').classes()).toContain('next');
+  });
+
+  it('Hạt ở bản thường (góc chữ cái chưa bật) vẫn có "bạn ở đây" của bản đồ thường, không có nhóm "ABC"', async () => {
+    settings.ageGroup = 'hat';
+    showDraftRegions(false);
+    for (const deck of [decks.en, decks.ja]) {
+      const w = mountMap({ deck });
+      expect(w.find('[data-testid="region-abc"]').exists()).toBe(false);
+      expect(w.findAll('.level.next')).toHaveLength(1);
+      await flushPromises();
+      w.unmount();
+    }
+  });
+
+  it('đảo không có file chữ cái (tiếng Nhật): bản đồ như cũ', () => {
+    const w = mountMap({ deck: decks.ja });
+    expect(w.find('[data-testid="region-abc"]').exists()).toBe(false);
   });
 });
 

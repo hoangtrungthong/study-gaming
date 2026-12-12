@@ -231,7 +231,7 @@ Thứ tự Tomo đọc thẻ trên:
 | 7. Thư Viện Cổ | Nghe hiểu truyện ngắn, tương lai, so sánh | Cây |
 | 8. Toà Tháp Văn Phòng | Email, họp, phỏng vấn | Cây |
 
-**Màn chữ cái (spec `alphabet`, AB-Q2…AB-Q4, AB-Q9):** nằm ở đầu vùng 1 `en-r1`, trong file riêng `packages/content/data/alphabet/en.json` (không nằm trong `regions/`). 26 chữ A → Z, nhóm 2 chữ × 3 màn (Tô Chữ → Tìm Chữ → Chữ và Hình) = 39 màn, thêm 13 màn Tìm Chữ chữ thường, tổng 52 màn `en-r1-abc1`…`en-r1-abc52`. Hạt chơi các màn này qua góc chữ cái (nút "Chơi" mở màn chưa xong đầu tiên). Mầm sẽ thấy một nhóm "ABC" đầu `en-r1` trên bản đồ, không bắt buộc trước `en-r1-l1` (chưa làm: việc 5.5 của spec); Chồi / Cây không thấy. File còn `draft` nên hiện chỉ chơi được ở bản xem trước.
+**Màn chữ cái (spec `alphabet`, AB-Q2…AB-Q4, AB-Q9):** nằm ở đầu vùng 1 `en-r1`, trong file riêng `packages/content/data/alphabet/en.json` (không nằm trong `regions/`). 26 chữ A → Z, nhóm 2 chữ × 3 màn (Tô Chữ → Tìm Chữ → Chữ và Hình) = 39 màn, thêm 13 màn Tìm Chữ chữ thường, tổng 52 màn `en-r1-abc1`…`en-r1-abc52`. Hạt chơi các màn này qua góc chữ cái (nút "Chơi" mở màn chưa xong đầu tiên). Mầm thấy một nhóm "Chữ cái · ABC" là khúc đường riêng ngay trước các màn của `en-r1` trên bản đồ, không bắt buộc: `en-r1-l1` vẫn mở; Mầm chưa xong màn từ nào của đảo thì điểm "Bạn ở đây" là màn chữ cái tiếp theo, đã chơi màn từ thì vẫn là màn từ; sao màn chữ cái tính vào tổng sao đảo ở trang chủ của Mầm. Chồi / Cây không thấy. File còn `draft` nên hiện chỉ chơi được ở bản xem trước (cả góc chữ cái của Hạt lẫn nhóm "ABC" của Mầm).
 
 ### 7.2. Đảo Hoa Anh Đào — tiếng Nhật
 

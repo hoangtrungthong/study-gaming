@@ -4,6 +4,7 @@ import {
   isLittle,
   decks,
   gameNamesVi,
+  mapAlphabetLevelIds,
   phrases,
   regionsOf,
   subjects,
@@ -43,12 +44,18 @@ const profile = computed(() => {
   return { emoji: avatar.emoji, name: found.nickname || avatar.label };
 });
 
-/** Sao đã lấy / sao có thể lấy của mỗi đảo, chỉ tính màn của các vùng người chơi thấy (vùng `reviewed`, Yêu cầu 3.1). */
+/**
+ * Sao đã lấy / sao có thể lấy của mỗi đảo, chỉ tính màn của các vùng người chơi thấy (vùng `reviewed`, Yêu cầu 3.1), cộng
+ * màn chữ cái khi nhóm thấy chúng trên bản đồ (Mầm, alphabet AB-Q9 (a)).
+ */
 const stars = computed(() => {
   const levels = activeDoc.value?.levels ?? {};
   return Object.fromEntries(
     subjects.map((s) => {
-      const ids = tiersOf(s).flatMap((tier) => regionsOf(s, tier).flatMap((r) => r.levels.map((l) => l.id)));
+      const ids = [
+        ...mapAlphabetLevelIds(s, settings.ageGroup),
+        ...tiersOf(s).flatMap((tier) => regionsOf(s, tier).flatMap((r) => r.levels.map((l) => l.id))),
+      ];
       const earned = ids.reduce((sum, id) => sum + (levels[id]?.bestStars ?? 0), 0);
       return [s, { earned, total: ids.length * 3 }];
     }),
