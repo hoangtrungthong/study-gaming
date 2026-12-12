@@ -187,6 +187,11 @@ export const phrases = {
   buyFailed: 'Chưa mua được. Thử lại sau nhé.',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
+  // Gửi Thư Qua Mạng (phase-2 I6)
+  networkIntro: 'Đưa lá thư đi qua từng nút mạng cho tới đích.',
+  networkGoal: 'Đích đến là',
+  networkWrong: 'Thư chưa đi qua nút này được. Thử nút khác nhé.',
+  networkArrived: 'Thư đã tới nơi rồi!',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;

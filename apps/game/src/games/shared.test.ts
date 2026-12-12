@@ -183,7 +183,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(13);
+    expect(games).toHaveLength(14);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });

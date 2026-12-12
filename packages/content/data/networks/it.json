@@ -1,0 +1,30 @@
+{
+  "status": "draft",
+  "networks": [
+    {
+      "id": "it-net-sample-1",
+      "nodes": [
+        { "id": "laptop", "itemId": "it-laptop" },
+        { "id": "wifi", "itemId": "it-wifi" },
+        { "id": "internet", "itemId": "it-internet" },
+        { "id": "website", "itemId": "it-website" },
+        { "id": "printer", "itemId": "it-printer" },
+        { "id": "folder", "itemId": "it-folder" },
+        { "id": "battery", "itemId": "it-battery" }
+      ],
+      "path": ["laptop", "wifi", "internet", "website"]
+    },
+    {
+      "id": "it-net-sample-2",
+      "nodes": [
+        { "id": "phone", "itemId": "it-smartphone" },
+        { "id": "wifi", "itemId": "it-wifi" },
+        { "id": "internet", "itemId": "it-internet" },
+        { "id": "cloud", "itemId": "it-cloud" },
+        { "id": "keyboard", "itemId": "it-keyboard" },
+        { "id": "printer", "itemId": "it-printer" }
+      ],
+      "path": ["phone", "wifi", "internet", "cloud"]
+    }
+  ]
+}

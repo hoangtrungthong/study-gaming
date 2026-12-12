@@ -5,10 +5,20 @@
  * lấy qua `LEVEL_REVIEW_ROWS` để trò mới (phase-2 P2-B) thêm loại nội dung bằng một dòng.
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
-import { gameNamesVi, type Deck, type Level, type Region, type SentenceDeck, type Subject } from '@study/content';
+import {
+  decks,
+  gameNamesVi,
+  networkFile,
+  type Deck,
+  type Level,
+  type NetworkFile,
+  type Region,
+  type SentenceDeck,
+  type Subject,
+} from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'mạng'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -100,6 +110,7 @@ export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<t
 export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] = [
   (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
   (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
+  (level) => (level.network ? [networkReviewRow(level.network)] : []),
 ];
 
 export interface ReviewTable {
@@ -142,7 +153,41 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['explainVi', 'Giải thích'],
     ],
   },
+  // Gửi Thư Qua Mạng (phase-2 I6): đường thư đi (thuật ngữ, nghĩa) và các nút không nằm trên đường
+  {
+    kinds: ['mạng'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['id', 'Mã bản đồ'],
+      ['term', 'Đường thư đi'],
+      ['meaningVi', 'Nghĩa'],
+      ['explainVi', 'Nút khác'],
+    ],
+  },
 ];
+
+/**
+ * Dòng duyệt của một bản đồ mạng (phase-2 I6): `term` là đường thư đi theo thuật ngữ, `meaningVi` theo nghĩa tiếng Việt,
+ * `explainVi` các nút không nằm trên đường. Bản đồ không có trong file thì chỉ ghi mã (`validateNetworkLevels` báo lỗi).
+ */
+export function networkReviewRow(id: string, file: NetworkFile = networkFile, deck: Deck = decks.it): LevelReviewRow {
+  const map = file.networks.find((n) => n.id === id);
+  if (!map) return { kind: 'mạng', id, term: id };
+  const item = (nodeId: string) => {
+    const itemId = map.nodes.find((n) => n.id === nodeId)?.itemId;
+    return deck.items.find((i) => i.id === itemId);
+  };
+  const names = (ids: string[], key: 'term' | 'meaningVi') => ids.map((n) => item(n)?.[key] ?? n);
+  const others = map.nodes.filter((n) => !map.path.includes(n.id)).map((n) => n.id);
+  return {
+    kind: 'mạng',
+    id,
+    term: names(map.path, 'term').join(' → '),
+    meaningVi: names(map.path, 'meaningVi').join(' → '),
+    explainVi: names(others, 'term').join(', '),
+  };
+}
 
 /**
  * Các dòng duyệt của các vùng `draft` của một môn, theo thứ tự vùng rồi thứ tự màn. `only` (số vùng, P2-C duyệt theo lô):
