@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { treatmentFor } from '../rules';
+import { admobProvider } from './admob';
 import { createAdsenseProvider, adsenseProvider } from './adsense';
 import { fakeProvider } from './fake';
 import { loadProvider } from './index';
@@ -29,11 +30,12 @@ describe('loadProvider (tầng 1)', () => {
     expect(await loadProvider('android')).toBe(noopProvider);
   });
 
-  it('bật: web dùng AdSense, app chưa có AdMob (task 7) thì noop; bản E2E dùng provider giả', async () => {
+  it('bật: web dùng AdSense, Android dùng AdMob (CC-11), iOS chưa có thì noop; bản E2E dùng provider giả', async () => {
     vi.stubGlobal('__ADS_ENABLED__', true);
     vi.stubGlobal('__ADS_FAKE__', false);
     expect(await loadProvider('web')).toBe(adsenseProvider);
-    expect(await loadProvider('android')).toBe(noopProvider);
+    expect(await loadProvider('android')).toBe(admobProvider);
+    expect(await loadProvider('ios')).toBe(noopProvider);
     vi.stubGlobal('__ADS_FAKE__', true);
     expect(await loadProvider('android')).toBe(fakeProvider);
   });

@@ -24,6 +24,10 @@ interface ImportMetaEnv {
   readonly VITE_ADSENSE_CLIENT?: string;
   readonly VITE_ADSENSE_SLOT_MAP?: string;
   readonly VITE_ADSENSE_SLOT_RESULT?: string;
+  /** Mã đơn vị AdMob (app, CC-12); bản dev thiếu thì dùng mã thử của Google. */
+  readonly VITE_ADMOB_UNIT_BANNER?: string;
+  readonly VITE_ADMOB_UNIT_INTERSTITIAL?: string;
+  readonly VITE_ADMOB_UNIT_REWARDED?: string;
 }
 
 /** Bản build cửa hàng (app Android): chỉ bán qua Google Play, không có mã chuyển khoản (mvp-purchases CC-17). */

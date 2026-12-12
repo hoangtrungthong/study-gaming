@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { phrases } from '@study/content';
 import { defaultSettings, settings } from '../settings';
@@ -13,6 +14,7 @@ vi.mock('../audio', async () => {
 });
 
 const { default: SettingsView } = await import('./SettingsView.vue');
+const { adService } = await import('../ads/adService');
 
 beforeEach(() => {
   Object.assign(settings, defaultSettings());
@@ -162,5 +164,17 @@ describe('SettingsView', () => {
     expect((box.element as HTMLInputElement).checked).toBe(true);
     await box.setValue(false);
     expect(settings.soundEffects).toBe(false);
+  });
+
+  it('nút tuỳ chọn quyền riêng tư quảng cáo chỉ hiện khi UMP báo cần (CC-9), bấm thì mở form', async () => {
+    const open = vi.spyOn(adService, 'openPrivacyOptions').mockResolvedValue();
+    const w = mount(SettingsView);
+    expect(w.find('[data-testid="settings-ad-privacy"]').exists()).toBe(false);
+    adService.state.privacyOptions = true;
+    await nextTick();
+    await w.get('[data-testid="settings-ad-privacy"]').trigger('click');
+    expect(open).toHaveBeenCalledTimes(1);
+    adService.state.privacyOptions = false;
+    open.mockRestore();
   });
 });

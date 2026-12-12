@@ -42,6 +42,24 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    // Quảng cáo (spec mvp-ads 7.1, docs/ads.md): chỉ khi `cap sync` đã đưa plugin AdMob vào (ADS_ENABLED=true lúc sync,
+    // capacitor.config.ts). Có SDK AdMob mà thiếu APPLICATION_ID thì app thoát khi mở, nên khai trong manifest riêng
+    // src/ads/AndroidManifest.xml (gộp vào bản debug và release); tắt quảng cáo thì manifest không có dòng nào của AdMob.
+    if (findProject(':capacitor-community-admob') != null) {
+        // Chưa đặt thì dùng mã ứng dụng thử công khai của Google (CC-12) cho bản debug; bản release phải có mã thật
+        def admobAppId = System.getenv('VITE_ADMOB_APP_ID') ?: project.findProperty('admobAppId') ?: 'ca-app-pub-3940256099942544~3347511713'
+        if (admobAppId.toString().startsWith('ca-app-pub-3940256099942544')) {
+            gradle.taskGraph.whenReady { graph ->
+                // Chỉ chặn bước đóng gói release (APK / AAB), không chặn test / lint
+                if (graph.allTasks.any { it.name ==~ /(assemble|bundle|package)Release/ }) {
+                    throw new GradleException('Bản release có quảng cáo cần VITE_ADMOB_APP_ID là mã ứng dụng AdMob thật (docs/ads.md).')
+                }
+            }
+        }
+        defaultConfig.manifestPlaceholders.admobAppId = admobAppId
+        sourceSets.debug.manifest.srcFile 'src/ads/AndroidManifest.xml'
+        sourceSets.release.manifest.srcFile 'src/ads/AndroidManifest.xml'
+    }
 }
 
 repositories {

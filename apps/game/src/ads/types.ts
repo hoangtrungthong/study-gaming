@@ -117,4 +117,8 @@ export interface AdProvider {
   showInterstitial(t: AdTreatment): Promise<void>;
   /** Vẽ khối quảng cáo vào `el`; trả hàm gỡ. */
   mountBanner(el: HTMLElement, t: AdTreatment, slot: BannerSlot): Promise<() => void>;
+  /** UMP báo phải có nút "Tuỳ chọn quyền riêng tư quảng cáo" trong Cài đặt (CC-9); chỉ `admob`, đọc sau `consent()`. */
+  privacyOptionsRequired?(): boolean;
+  /** Mở form tuỳ chọn quyền riêng tư của UMP (chỉ `admob`). */
+  showPrivacyOptions?(): Promise<void>;
 }

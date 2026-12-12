@@ -62,15 +62,24 @@ làm phần đó sau khi spec kia hợp nhất.
   - [x] 6.1 Chèn script 1 lần khi lần đầu được phép, `ins` đáp ứng, `data-adtest="on"` khi dev, không Auto ads; khối trong trang ở
         tổng kết
   - [x] 6.2 Test: không chèn khi offline / bị từ chối, chèn đúng 1 lần, thẻ đúng thuộc tính
-- [ ] 7. Provider app `admob` — cần CC-1, CC-5, CC-8, CC-9, CC-11, CC-12, và `mvp-android` đã có dự án Capacitor
-  — **Chưa làm (2026-12-01):** cần dự án Capacitor của `mvp-android` (đang làm song song) và phải hỏi trước khi thêm
-  `@capacitor-community/admob`. Tới lúc đó app dùng provider `noop` (`providers/index.ts`).
-  - [ ] 7.1 Cài plugin (hỏi trước khi thêm thư viện, AGENTS.md mục 6); `capacitor.config.ts` `includePlugins` loại plugin khi tắt;
+- [ ] 7. Provider app `admob` — cần CC-1, CC-5, CC-8, CC-9, CC-11, CC-12 (đã chốt 2026-11-18), và `mvp-android` đã có dự án
+  Capacitor
+  — Làm 2026-12-11 (nhánh `feat/ads-admob`): 7.1–7.3; còn 7.4 (máy thật). Chủ sản phẩm duyệt thêm plugin ngày 2026-12-11.
+  - [x] 7.1 Cài plugin (hỏi trước khi thêm thư viện, AGENTS.md mục 6); `capacitor.config.ts` `includePlugins` loại plugin khi tắt;
         `APPLICATION_ID` qua placeholder Gradle
-  - [ ] 7.2 `providers/admob.ts`: `initialize` với cờ trẻ em / mức nội dung, `npa`, rewarded / interstitial / banner, UMP cho Cây,
+        — `@capacitor-community/admob` **8.5.1** ghim đúng bản (bản mới nhất của dòng 8.x; 9.0.0 đòi Capacitor 9).
+        `NATIVE_PLUGINS` / `nativePlugins(env)` trong `capacitor.config.ts`; `app/build.gradle` gộp
+        `app/src/ads/AndroidManifest.xml` (`APPLICATION_ID` = `${admobAppId}`, bỏ quyền `AD_ID`) chỉ khi `cap sync` đã đưa
+        `:capacitor-community-admob` vào.
+  - [x] 7.2 `providers/admob.ts`: `initialize` với cờ trẻ em / mức nội dung, `npa`, rewarded / interstitial / banner, UMP cho Cây,
         nút tuỳ chọn quyền riêng tư trong Cài đặt
-  - [ ] 7.3 Test với mock plugin (cờ theo nhóm, đổi nhóm áp lại, `npa` cho Chồi, mã thử khi dev, UMP từ chối → không quảng cáo);
+        — Banner chừa chiều cao theo `bannerAdSizeChanged` (phần còn lại của 5.5). `AdService.state.privacyOptions` +
+        `openPrivacyOptions()`; nút `settings-ad-privacy` ở `SettingsView.vue`.
+  - [x] 7.3 Test với mock plugin (cờ theo nhóm, đổi nhóm áp lại, `npa` cho Chồi, mã thử khi dev, UMP từ chối → không quảng cáo);
         build Android tắt quảng cáo không chứa SDK AdMob, bật thì app mở không thoát
+        — `providers/admob.test.ts`, `adService.test.ts`, `views.test.ts`, `scripts/capacitor-config.test.ts`. Phần Android: kiểm
+        danh sách plugin của `cap sync` (`capacitor.settings.gradle`). Phần "bật thì app mở không thoát" cần máy có Android SDK,
+        làm cùng 7.4.
   - [ ] 7.4 Thử trên máy Android thật với mã thử: Chồi có thưởng, Cây đủ 3 vị trí, Mầm không có, máy bay không có; ghi kết quả
 - [x] Phần thưởng +3 Đèn Pin cộng vào kho của `mvp-progress` (dùng ở mọi màn, không chỉ màn trùm); test
   — Làm 2026-12-01: `rewards.grant('hint')` → `addAdHintsToActive(3)`, trần 3 lần/ngày (`DAILY_CAPS`), `RewardOffer kind="hint"`.

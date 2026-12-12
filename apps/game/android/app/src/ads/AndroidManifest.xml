@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Chỉ gộp vào app khi bật quảng cáo (app/build.gradle: cap sync đã đưa plugin @capacitor-community/admob vào). Spec mvp-ads 7.1. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- Mã ứng dụng AdMob: biến VITE_ADMOB_APP_ID lúc build Gradle (docs/ads.md); thiếu thì SDK làm app thoát khi mở. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+    </application>
+
+    <!-- Chính sách Gia đình: không gửi mã quảng cáo (AAID) của trẻ. Mọi nhóm đều không cá nhân hoá (npa, CK-5) nên không cần
+         quyền này; SDK quảng cáo tự khai, bỏ khi gộp manifest. ACCESS_NETWORK_STATE của SDK giữ lại (docs/ads.md). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+</manifest>

@@ -85,6 +85,8 @@ export function createAdService(deps: AdServiceDeps) {
     sessionResultCount: 0,
     /** UMP (CC-9): chỉ Cây trên app phải chờ; web và Chồi không hỏi. */
     consentOk: true,
+    /** UMP báo cần nút "Tuỳ chọn quyền riêng tư quảng cáo" trong Cài đặt (CC-9): chỉ Cây trên app. */
+    privacyOptions: false,
     provider: null as AdProvider | null,
   });
   let pending: Promise<RewardedResult> | null = null;
@@ -130,11 +132,37 @@ export function createAdService(deps: AdServiceDeps) {
     const provider = state.provider;
     if (!provider || deps.platform === 'web' || age !== 'cay') {
       state.consentOk = true;
+      state.privacyOptions = false;
       return;
     }
     state.consentOk = false;
+    // UMP lỗi (mất mạng, form lỗi) hay chưa cho phép: không quảng cáo (Yêu cầu 6.3)
     const ok = await provider.consent().catch(() => false);
-    if (seq === consentSeq) state.consentOk = ok;
+    if (seq !== consentSeq) return;
+    state.consentOk = ok;
+    state.privacyOptions = provider.privacyOptionsRequired?.() ?? false;
+  }
+
+  /**
+   * Vừa chuyển sang Cây trên app: chặn quảng cáo ngay (đồng bộ) cho tới khi UMP trả lời, để không có quảng cáo nào lọt ra
+   * trong lúc còn chờ áp cờ / hỏi UMP; kết quả UMP đang chờ của nhóm cũ cũng bị bỏ.
+   */
+  function holdConsent(age: AgeGroup | null): void {
+    if (deps.platform === 'web' || age !== 'cay') return;
+    consentSeq++;
+    state.consentOk = false;
+  }
+
+  /** Nút "Tuỳ chọn quyền riêng tư quảng cáo" ở Cài đặt (CC-9): mở form UMP, rồi đọc lại quyết định (có thể đã rút lại). */
+  async function openPrivacyOptions(): Promise<void> {
+    const provider = state.provider;
+    if (!provider?.showPrivacyOptions) return;
+    try {
+      await provider.showPrivacyOptions();
+    } catch (e) {
+      console.warn('[ads] Không mở được tuỳ chọn quyền riêng tư.', e instanceof Error ? e.message : '');
+    }
+    await checkConsent(deps.ageGroup());
   }
 
   function refreshConfig(force = false): void {
@@ -146,7 +174,11 @@ export function createAdService(deps: AdServiceDeps) {
     if (!deps.buildEnabled || state.provider) return;
     state.counters = parseCounters(deps.storage?.getItem(COUNTERS_KEY), today());
     refreshConfig(true);
-    const onOnline = () => (state.online = true);
+    const onOnline = () => {
+      state.online = true;
+      // UMP lỗi lúc mất mạng (Cây): có mạng lại thì hỏi lại, không phải chờ mở lại app
+      if (!state.consentOk && state.provider) void checkConsent(deps.ageGroup());
+    };
     const onOffline = () => (state.online = false);
     const onVisible = () => {
       if (document.visibilityState === 'visible') refreshConfig();
@@ -164,6 +196,7 @@ export function createAdService(deps: AdServiceDeps) {
       watch(deps.ageGroup, async (age) => {
         // Provider chưa sẵn sàng: bước khởi tạo bên dưới áp theo nhóm mới nhất
         if (!state.provider) return;
+        holdConsent(age);
         // Đổi nhóm tuổi: áp lại cờ trẻ em trước yêu cầu quảng cáo kế tiếp (Yêu cầu 6.1)
         await state.provider.applyTreatment(treatmentFor(age)).catch(() => {});
         await checkConsent(age);
@@ -173,6 +206,7 @@ export function createAdService(deps: AdServiceDeps) {
       const provider = markRaw(await deps.loadProvider(deps.platform));
       const age = deps.ageGroup();
       await provider.init(treatmentFor(age));
+      holdConsent(deps.ageGroup());
       state.provider = provider;
       if (deps.ageGroup() !== age) await provider.applyTreatment(treatmentFor(deps.ageGroup())).catch(() => {});
       await checkConsent(deps.ageGroup());
@@ -325,6 +359,7 @@ export function createAdService(deps: AdServiceDeps) {
     onResultShown,
     maybeInterstitial,
     mountBanner,
+    openPrivacyOptions,
     dispose,
   };
 }

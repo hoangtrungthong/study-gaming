@@ -213,10 +213,93 @@ describe('init', () => {
     expect(h.service.state.consentOk).toBe(true);
   });
 
+  it('chuyển sang Cây: chặn quảng cáo ngay, trong lúc còn chờ áp cờ / hỏi UMP', async () => {
+    const h = harness({ ageGroup0: 'choi' });
+    await h.service.init();
+    let applied!: () => void;
+    h.provider.applyTreatment = vi.fn(() => new Promise<void>((r) => (applied = r)));
+    h.age.value = 'cay';
+    await vi.waitFor(() => expect(h.provider.applyTreatment).toHaveBeenCalled());
+    expect(h.service.can('banner', 'island-map').reason).toBe('consent');
+    applied();
+    await vi.waitFor(() => expect(h.service.can('banner', 'island-map').allowed).toBe(true));
+  });
+
+  it('khởi tạo ở nhóm Cây: chưa hỏi xong UMP thì không quảng cáo', async () => {
+    const h = harness();
+    let answer!: (ok: boolean) => void;
+    h.provider.consent = vi.fn(() => new Promise<boolean>((r) => (answer = r)));
+    const started = h.service.init();
+    await vi.waitFor(() => expect(h.provider.consent).toHaveBeenCalled());
+    expect(h.service.can('banner', 'island-map').reason).toBe('consent');
+    answer(true);
+    await started;
+    expect(h.service.can('banner', 'island-map').allowed).toBe(true);
+  });
+
+  it('UMP lỗi lúc mất mạng: có mạng lại thì hỏi lại; đã được phép thì không hỏi lại', async () => {
+    const h = harness();
+    h.provider.consent = vi.fn(() => Promise.reject(new Error('offline')));
+    await h.service.init();
+    expect(h.service.state.consentOk).toBe(false);
+    h.provider.consent = vi.fn(async () => true);
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(h.service.state.consentOk).toBe(true));
+    window.dispatchEvent(new Event('online'));
+    expect(h.provider.consent).toHaveBeenCalledTimes(1);
+  });
+
   it('web không hỏi UMP', async () => {
     const h = harness({ platform: 'web' });
     await h.service.init();
     expect(h.provider.consent).not.toHaveBeenCalled();
+  });
+
+  it('nút tuỳ chọn quyền riêng tư: chỉ khi UMP báo cần (Cây trên app); đổi sang Chồi thì ẩn', async () => {
+    const h = harness();
+    let required = true;
+    h.provider.privacyOptionsRequired = () => required;
+    await h.service.init();
+    expect(h.service.state.privacyOptions).toBe(true);
+    h.age.value = 'choi';
+    await vi.waitFor(() => expect(h.service.state.privacyOptions).toBe(false));
+    required = false;
+    h.age.value = 'cay';
+    await vi.waitFor(() => expect(h.provider.consent).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(h.service.state.consentOk).toBe(true));
+    expect(h.service.state.privacyOptions).toBe(false);
+    // Provider không có UMP (fake, adsense): không bao giờ hiện nút
+    const plain = harness();
+    await plain.service.init();
+    expect(plain.service.state.privacyOptions).toBe(false);
+  });
+
+  it('mở tuỳ chọn quyền riêng tư rồi đọc lại UMP: rút lại đồng ý thì không quảng cáo; form lỗi chỉ cảnh báo', async () => {
+    const h = harness();
+    h.provider.privacyOptionsRequired = () => true;
+    h.provider.showPrivacyOptions = vi.fn(async () => {});
+    await h.service.init();
+    expect(h.service.can('banner', 'island-map').allowed).toBe(true);
+    h.provider.consent = vi.fn(async () => false);
+    await h.service.openPrivacyOptions();
+    expect(h.provider.showPrivacyOptions).toHaveBeenCalledTimes(1);
+    expect(h.service.can('banner', 'island-map').reason).toBe('consent');
+    h.provider.showPrivacyOptions = vi.fn(() => Promise.reject(new Error('form')));
+    h.provider.consent = vi.fn(async () => true);
+    await h.service.openPrivacyOptions();
+    expect(warn).toHaveBeenCalledWith('[ads] Không mở được tuỳ chọn quyền riêng tư.', 'form');
+    expect(h.service.state.consentOk).toBe(true);
+    h.provider.showPrivacyOptions = vi.fn(() => Promise.reject('x'));
+    await h.service.openPrivacyOptions();
+    expect(warn).toHaveBeenLastCalledWith('[ads] Không mở được tuỳ chọn quyền riêng tư.', '');
+  });
+
+  it('chưa có provider / provider không có UMP: mở tuỳ chọn không làm gì', async () => {
+    const h = harness();
+    await h.service.openPrivacyOptions();
+    await h.service.init();
+    await h.service.openPrivacyOptions();
+    expect(h.provider.consent).toHaveBeenCalledTimes(1);
   });
 
   it('provider lỗi khi khởi tạo: không quảng cáo, chỉ ghi cảnh báo', async () => {

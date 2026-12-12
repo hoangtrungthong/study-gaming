@@ -11,6 +11,7 @@ import { ageAnswers } from '../progress/ageAnswer';
 import { activeDoc, deleteProfile, progress } from '../progress/store';
 import { account } from '../account/session';
 import { entitlement } from '../billing/entitlement';
+import { adService } from '../ads/adService';
 
 const syncLine = computed(() => {
   if (account.syncError === 'newer') return phrases.accountUpdateGame;
@@ -225,6 +226,16 @@ function preview(lang: SpeechLang) {
       <p v-if="entitlement.noAds" data-testid="settings-ad-free-done">💛 {{ phrases.buyThanks }}</p>
       <button v-else type="button" class="account-button" data-testid="settings-open-buy" @click="emit('buy')">
         🚫 Bỏ quảng cáo
+      </button>
+      <!-- UMP báo cần (CC-9, chỉ nhóm Cây trên app): người dùng đổi / rút lại đồng ý quảng cáo bất cứ lúc nào. -->
+      <button
+        v-if="adService.state.privacyOptions"
+        type="button"
+        class="account-button"
+        data-testid="settings-ad-privacy"
+        @click="adService.openPrivacyOptions()"
+      >
+        🔒 Tuỳ chọn quyền riêng tư quảng cáo
       </button>
     </fieldset>
 

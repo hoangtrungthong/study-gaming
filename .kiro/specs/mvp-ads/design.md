@@ -267,6 +267,22 @@ Không có hiệu ứng nhấp nháy dụ bấm.
   `tomo.entitlement.v1`), `mvp-purchases` thay phần thân.
 - App (Android / iOS) dùng `noop` cho tới task 7.
 
+## Khác với bản thiết kế khi làm (2026-12-11, task 7)
+
+- `includePlugins` liệt kê mọi plugin native (`NATIVE_PLUGINS` ở `capacitor.config.ts`), AdMob chỉ thêm khi `ADS_ENABLED=true`
+  lúc `cap sync`. `APPLICATION_ID` nằm ở manifest riêng `android/app/src/ads/AndroidManifest.xml`; `app/build.gradle` chỉ gộp khi
+  dự án có `:capacitor-community-admob` (một nguồn sự thật: kết quả `cap sync`). Manifest này bỏ quyền `AD_ID` (Families, CK-5).
+- `AdProvider` thêm hai hàm tuỳ chọn `privacyOptionsRequired()`, `showPrivacyOptions()` (chỉ `admob`); `AdService` thêm
+  `state.privacyOptions`, `openPrivacyOptions()` (mở form UMP rồi xét lại `consent()`).
+- `admob` không khởi tạo SDK ở `init()` / `applyTreatment()` (Hạt / Mầm không chạm SDK, Cây chỉ sau UMP): cờ áp bằng
+  `AdMob.initialize` ngay trước mỗi yêu cầu khi khác cờ đang áp (plugin đặt lại `RequestConfiguration`). iOS vẫn `noop`.
+- `AdService`: chuyển sang Cây thì chặn ngay (`consentOk = false`) tới khi UMP trả lời; UMP lỗi thì hỏi lại khi có mạng.
+- `AdBanner.vue`: bị chặn (Cài đặt / cổng phụ huynh, mất mạng) trong lúc banner đang tải thì gỡ ngay khi tải xong. Chồi đặt thêm `tagForUnderAgeOfConsent` (chặt hơn CC-8, cùng hướng "xử lý chặt nhất cho cả nhóm").
+- Có thưởng / toàn màn hình chờ sự kiện `Dismissed` / `FailedToShow` mới trả: plugin trả `showRewardVideoAd` ngay khi được
+  thưởng (quảng cáo còn trên màn) và `showInterstitial` ngay khi bắt đầu hiện; mất sự kiện thì trả sau tối đa 120 giây.
+- Mã đơn vị: biến build; bản dev thiếu mã thì dùng mã thử của Google, bản build thiếu mã thì không xin quảng cáo.
+- Chưa dùng `testingDevices` (mã thử đủ cho việc 7.4).
+
 ## Test
 
 | Mức | File | Nội dung |

@@ -84,7 +84,13 @@ grep -h "uses-permission" app/build/intermediates/merged_manifests/debug/process
 ```
 
 Chỉ được có `android.permission.INTERNET` (và quyền nội bộ `*.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` của AndroidX).
-Có quyền vị trí, danh bạ hay `AD_ID` là lỗi (trừ khi spec `mvp-ads` thêm và ghi lý do).
+Có quyền vị trí, danh bạ hay `AD_ID` là lỗi. Riêng bản bật quảng cáo (`ADS_ENABLED=true` lúc `build:app`) có thêm
+`android.permission.ACCESS_NETWORK_STATE` của SDK AdMob và vẫn **không** có `AD_ID` (spec `mvp-ads`, [ads.md](ads.md) mục 7).
+
+**Plugin native và `includePlugins`:** `capacitor.config.ts` liệt kê tường minh plugin được `cap sync` đưa vào app
+(`NATIVE_PLUGINS`); plugin AdMob chỉ thêm khi `ADS_ENABLED=true`. Cài plugin Capacitor mới thì thêm tên vào
+`NATIVE_PLUGINS`, không thì app không có plugin đó (`scripts/capacitor-config.test.ts` báo lỗi khi danh sách lệch
+`package.json`).
 
 ## 4. Chạy trên máy thật / giả lập
 
@@ -194,12 +200,15 @@ Phần thêm khi bật tài khoản (`mvp-accounts`, mục 11), khai trong Play 
 | Yêu cầu xoá dữ liệu | Trong app: Cài đặt → Tài khoản → Xoá tài khoản (cổng phụ huynh); trên web: `https://<tên-miền>/delete-account.html` (link này khai ở mục "Data deletion" của Play Console) |
 
 `mvp-ads` (AdMob), `mvp-purchases` (Google Play Billing) vào app thì thêm vào bảng theo spec của chúng, kể cả dữ liệu do SDK thu.
+AdMob đã có trong code (2026-12-11) nhưng **chưa khai** ở bảng này: chỉ cần khai khi bản phát hành build với
+`ADS_ENABLED=true` (SDK Google Mobile Ads thu dữ liệu thiết bị / chẩn đoán, xem hướng dẫn Data safety của AdMob); chủ sản phẩm
+điền trước khi gửi bản có quảng cáo.
 
 ### 8.4. Ràng buộc chính sách Gia đình cho các spec khác
 
 | Spec | Ràng buộc |
 |---|---|
-| `mvp-ads` | Chỉ SDK quảng cáo tự chứng nhận cho Families (AdMob có); trẻ / chưa rõ tuổi: không cá nhân hoá, `tagForChildDirectedTreatment` / `maxAdContentRating`; không quảng cáo toàn màn hình lúc mở app; không gửi AAID của trẻ, xem lại quyền `AD_ID` |
+| `mvp-ads` | Chỉ SDK quảng cáo tự chứng nhận cho Families (AdMob có); trẻ / chưa rõ tuổi: không cá nhân hoá, `tagForChildDirectedTreatment` / `maxAdContentRating`; không quảng cáo toàn màn hình lúc mở app; không gửi AAID của trẻ: manifest bản quảng cáo bỏ quyền `AD_ID` ([ads.md](ads.md) mục 7) |
 | `mvp-accounts` | Dịch vụ đăng nhập cho phép dùng với trẻ em; không gửi định danh máy; có xoá tài khoản trong app **và** link web |
 | `mvp-purchases` | Nút mua ở Góc phụ huynh; khai "có mua trong app" |
 | Spec này | Không xin quyền vị trí / danh bạ; nội dung nằm trong app (không phải WebView bọc website) |
