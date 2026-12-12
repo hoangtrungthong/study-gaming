@@ -18,10 +18,12 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | G8 | Điền Chỗ Trống | ⏳ giai đoạn 2 | |
 | W1 | Viết Lại Từ | ✅ (chế độ nghe viết có sẵn trong luật, chưa gắn nhóm tuổi) | `apps/game/src/games/write/` (`WriteGame.ts`, `WriteView.vue`); nối sau màn có từ mới ở `App.vue` |
 | W2 | Mưa Chữ (3 chế độ: từ gốc / nghĩa / chỉ nghe) | ✅ | `apps/game/src/games/rain/` (`RainGame.ts`, `RainView.vue`, `RainScene.ts`) |
-| J1 | Vẽ Kana | ✅ | `apps/game/src/games/kana/` (`KanaTrace.ts`, `strokeMatch.ts`, `KanaView.vue`); nét `packages/content/data/kana-strokes.json` |
+| J1 | Vẽ Kana | ✅ | `apps/game/src/games/kana/` (`KanaTrace.ts`, `strokeMatch.ts`, `KanaView.vue` dùng `trace/TraceBoard.vue`); nét `packages/content/data/kana-strokes.json` |
 | J2 | Tiệm Bánh Ông Haru | ⏳ giai đoạn 2 | |
 | J3 | Ghép Bộ Kanji | ⏳ giai đoạn 2 | |
 | E1–E3 | Thư Viện Bay, Đọc Theo Tomo, Truyện Nghe Chọn Nhánh | ⏳ giai đoạn 2 (E2 chấm phát âm: chờ Q-7) | |
+| E4 | Tô Chữ (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | `apps/game/src/games/trace/` (`TraceGame.ts`, `TraceView.vue`, bảng tô `TraceBoard.vue` dùng chung với Vẽ Kana); nét `packages/content/data/letter-strokes.json` (`pnpm letter-strokes`) |
+| E5–E6 | Tìm Chữ, Chữ và Hình (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | Luật chung `apps/game/src/games/find/LetterChoiceGame.ts`, màn chung `find/LetterChoiceView.vue` (`FindView.vue`, `picture/PictureView.vue` là vỏ mỏng); màn ở `packages/content/data/alphabet/en.json`, không có trong Chơi tự do (`gamesFor`) |
 | I1 | Đưa Bit Về Nhà (khối lệnh) | ✅ | `apps/game/src/games/maze/` (`MazeGame.ts`, `MazeView.vue`, `MazeProgram.vue`); chạy `packages/content/src/maze.ts` |
 | I2–I7 | Đèn Nhị Phân, Săn Bọ, Phòng Lắp Máy, Dọn Kho, Gửi Thư Qua Mạng, Từ Điển IT | ⏳ giai đoạn 2 | |
 | I8–I9 | Xây Thành Phố Mây, Phòng Thi Thử (chứng chỉ đám mây) | ⏳ chờ Q-30 | |
@@ -60,8 +62,8 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 
 | Yêu cầu | Trạng thái |
 |---|---|
-| Sao 1–3 mỗi màn | ✅ (cả 9 trò; dùng Đèn Pin thì tối đa 2 sao) |
-| Đèn Pin (gợi ý) trong mọi trò | ✅ | Nút và hành vi từng trò (`games/hints.ts`); kho lưu theo hồ sơ (`packages/content/src/progress/hints.ts`), Mầm (và Hạt, tạm tới khi có góc chữ cái) được tặng 1 / ngày học |
+| Sao 1–3 mỗi màn | ✅ (cả 12 trò; dùng Đèn Pin thì tối đa 2 sao) |
+| Đèn Pin (gợi ý) trong mọi trò | ✅ | Nút và hành vi từng trò (`games/hints.ts`); kho lưu theo hồ sơ (`packages/content/src/progress/hints.ts`), Mầm và Hạt được tặng 1 / ngày học (`progress/record.ts`, `isLittle`). Ba trò chữ cái không có Đèn Pin (AB-Q5: sai 2 lần thì Tomo chỉ chữ đúng). Quà của Hạt là tạm (AB-Q5), phải bỏ khi bật góc chữ cái cho mọi người; code chưa bỏ |
 | Hồ sơ (tối đa 4), nhóm tuổi theo hồ sơ, cảnh mở đầu | ✅ | `ProfilePickerView`, `ProfileFormView`, `IntroView`, `progress/store.ts` |
 | Bản đồ đảo → tầng → vùng → màn, luật mở màn | ✅ | `IslandView.vue`, `packages/content/src/progress/unlock.ts`; MVP một tầng mỗi đảo. Từ 2026-12-11 (spec `ui-redesign` việc 7, UI-6) là đường đi cuộn dọc: không còn tab tầng, điểm "Bạn ở đây" + nút "Về chỗ của mình", điểm "Ôn" trên đường (`views/mapPath.ts`, E2E `e2e/map.spec.ts`). Chưa: nhạc nền bản đồ (chờ chọn bản nhạc CC0), hình Tomo / đảo của hoạ sĩ (việc 9), đo trên Android yếu (việc 10) |
 | Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay | ✅ | `progress/record.ts`, `streak.ts`, `mission.ts`; `MissionCard`, `StreakBadge`; lưu SQLite (`src/db/`) |

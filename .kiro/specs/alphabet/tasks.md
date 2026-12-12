@@ -104,11 +104,19 @@ cảnh báo. AB-Q1…AB-Q15 đã chốt (a) hết ngày 2026-12-10.
     `ads-off.spec.ts` đã có Hạt từ việc 2. Nhóm ABC của Mầm (AB-Q9) chưa kiểm: chờ việc 5.5. Việc 9 đổi `reviewed` thì
     chuyển spec về bản thường. `helpers.ts`: `startHatProfile`, `abcHeading`, `goOffline`, `drawStroke` (chuyển từ
     `offline.spec.ts` / `mvp-games.spec.ts`)
-- [ ] 8. Tài liệu (cùng commit): design §13 — `AGENTS.md` mục 2.4 + mục 4 (`pnpm letter-strokes`), `docs/game-design.md`
+- [x] 8. Tài liệu (cùng commit): design §13 — `AGENTS.md` mục 2.4 + mục 4 (`pnpm letter-strokes`), `docs/game-design.md`
       mục 4, 5.4, 7.1, 12.1 / 12.2, `.kiro/specs/ui-redesign/requirements.md` (UI-11 được AB-2 sửa), `docs/ads.md` mục
       4, `docs/content-authoring.md` mục "Chữ cái", `docs/feature-checklist.md`, `docs/ai/00-overview.md`,
       `docs/ai/40-conventions.md`, `.kiro/specs/mvp-accounts/design.md`, `docs/deploy.md` (thứ tự máy chủ trước app),
       spec này (đánh dấu `- [x]`)
+  - Ghi chú việc 8 (xong 2026-12-11, nhánh `docs/alphabet-docs`): PR trước đã làm `AGENTS.md` mục 4, `game-design.md`
+    mục 12.1, UI-11, `ads.md` dòng Hạt, `content-authoring.md` mục 9a (file, trường, soạn SVG, `pnpm letter-strokes`),
+    dòng nhóm tuổi của `feature-checklist.md`, `mvp-accounts/design.md`, `deploy.md`. PR này: `AGENTS.md` mục 2.4 theo
+    code (góc chữ cái bật khi file duyệt hoặc xem trước); `game-design.md` mục 4 (bỏ "chưa có góc chữ cái"), 5.4 (E4–E6),
+    7.1 (màn chữ cái đầu `en-r1`), 12.2 (AB-Q không còn chờ); `ads.md` mục 4 (màn `abc`); `content-authoring.md` mục 9a
+    thêm `say` / `phoneme` / `status` và bước duyệt; `feature-checklist.md` dòng E4–E6, Đèn Pin; `docs/ai/00-overview.md`
+    (luồng Hạt, màn góc chữ cái, ba trò, dữ liệu chữ cái); `docs/ai/40-conventions.md` (`TraceBoard`, `LetterChoiceView`).
+    Khi làm 5.5, 6.3, 9 thì sửa lại các câu "chưa làm" / "chỉ bản xem trước" ở các file trên
 - [ ] 9. Duyệt nội dung: chủ sản phẩm chơi thử bản xem trước (`VITE_SHOW_DRAFTS=1`), duyệt 26 chữ, từ ví dụ, nét, âm
       thanh; đổi `status` sang `reviewed`, nối mã màn `en-r1-abc*` vào cuối `released-level-ids.json`;
       `released.test.ts` xanh

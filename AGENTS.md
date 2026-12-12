@@ -19,8 +19,9 @@ Bản đồ code: [docs/ai/00-overview.md](docs/ai/00-overview.md).
    (người học tắt tiếng Việt thì bỏ dòng này); lời hướng dẫn của Tomo dùng `viSegment` (luôn đọc).
 4. **Dễ chơi cho mọi tuổi.** Bốn nhóm Hạt (3–4) / Mầm (5–8) / Chồi (9–14) / Cây (15+) khác nhau ở tốc độ, số lượng,
    cỡ chữ (`apps/game/src/games/ageConfig.ts`). Danh sách nhóm duy nhất là `AGE_GROUPS`, luật "trẻ nhỏ" (Hạt, Mầm) dùng
-   `isLittle` (`packages/content/src/ages.ts`). Trẻ nhỏ không đếm giờ, không quảng cáo. Đích của spec `alphabet` (đang làm): Hạt chỉ
-   học bảng chữ cái, không bản đồ; hiện Hạt vẫn vào trang chủ thường.
+   `isLittle` (`packages/content/src/ages.ts`). Trẻ nhỏ không đếm giờ, không quảng cáo. Hạt chỉ học bảng chữ cái ở góc
+   chữ cái (`apps/game/src/views/AlphabetHomeView.vue`), không bản đồ (spec `alphabet`). Góc chữ cái chỉ bật khi file
+   chữ cái đã duyệt hoặc ở bản xem trước (`VITE_SHOW_DRAFTS=1`); file còn `draft` thì Hạt vẫn vào trang chủ thường.
 5. **Không phạt nặng.** Sai thì gợi ý và làm lại; không khoá màn.
 6. **Tiếng Nhật nhận cả bộ gõ và romaji** (`nn` và `n` đều là ん). Kanji luôn có `reading` (かな) và `hanViet`.
 7. **Dữ liệu trẻ em:** không gửi dữ liệu cá nhân ra ngoài khi chưa cần; không log email, số điện thoại, OTP,
