@@ -46,8 +46,11 @@ import {
   playExtraToday,
   progress,
   recordLevelResult,
+  saveLessonTime,
+  saveTypingBest,
   selectProfile,
   setLastSubject,
+  setTypingClock,
   spendHint,
   updateActiveDoc,
   updateProfile,
@@ -631,6 +634,57 @@ describe('phút chơi thêm của Mầm (CC-26)', () => {
     await grantPlayExtra('2026-11-19', 20);
     await flushProgress();
     expect(JSON.stringify(await storedDoc(db, id))).not.toContain('playExtra');
+  });
+});
+
+describe('Luyện gõ: kỷ lục tốc độ và đồng hồ (phase-2 design §2.5)', () => {
+  const best = (wpm: number, accuracy: number) => ({ wpm, accuracy, at: NOW.toISOString() });
+
+  it('kỷ lục tốc độ: ghi vào gói và lưu ngay; chỉ cao hơn mới là kỷ lục mới; chưa có hồ sơ thì không ghi', async () => {
+    const { db } = await start();
+    expect(saveTypingBest(best(30, 0.9))).toBe(false);
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    expect(saveTypingBest(best(30, 0.9))).toBe(true);
+    expect(activeDoc.value!.typingBest).toEqual(best(30, 0.9));
+    expect(saveTypingBest(best(25, 1))).toBe(false);
+    expect(saveTypingBest(best(30, 0.95))).toBe(true);
+    // Số hỏng (quá 200 từ / phút) không ghi
+    expect(saveTypingBest(best(250, 1))).toBe(false);
+    await flushProgress();
+    expect((await storedDoc(db, id)).typingBest).toEqual(best(30, 0.95));
+    // Kết quả từ phút chơi không vào `levels`
+    expect(Object.keys((await storedDoc(db, id)).levels)).toEqual([]);
+  });
+
+  it('đồng hồ của Chồi: công tắc và kỷ lục giờ theo hồ sơ, chỉ trên máy, mở lại vẫn còn; xoá hồ sơ thì bỏ', async () => {
+    const { db } = await start();
+    setTypingClock(true);
+    expect(saveLessonTime('typing-l1', 40_000)).toBe(false);
+    expect(progress.typingClock).toEqual({ on: false, best: {} });
+    const a = await createProfile({ ageGroup: 'choi', avatar: 'cat' });
+    expect(saveLessonTime('typing-l1', 40_000)).toBe(true);
+    expect(progress.typingClock).toEqual({ on: false, best: { 'typing-l1': 40_000 } });
+    setTypingClock(true);
+    expect(saveLessonTime('typing-l1', 45_000)).toBe(false);
+    expect(saveLessonTime('typing-l1', 40_000)).toBe(false);
+    expect(saveLessonTime('typing-l1', 0)).toBe(false);
+    expect(saveLessonTime('typing-l1', 35_500)).toBe(true);
+    expect(progress.typingClock).toEqual({ on: true, best: { 'typing-l1': 35_500 } });
+    const b = await createProfile({ ageGroup: 'choi', avatar: 'dog' });
+    expect(progress.typingClock).toEqual({ on: false, best: {} });
+
+    await reopen(db);
+    await selectProfile(a);
+    expect(progress.typingClock).toEqual({ on: true, best: { 'typing-l1': 35_500 } });
+    setTypingClock(false);
+    expect(progress.typingClock.on).toBe(false);
+    await flushProgress();
+    expect(JSON.stringify(await storedDoc(db, a))).not.toContain('typing-l1');
+    expect((await readDeviceState(db))!.typingClock).toEqual({ [a]: { on: false, best: { 'typing-l1': 35_500 } } });
+
+    await deleteProfile(a);
+    expect((await readDeviceState(db))!.typingClock).toEqual({});
+    expect(progress.activeProfileId).toBe(b);
   });
 });
 

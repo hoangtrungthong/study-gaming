@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareIso, keepNewSettings, mergeProgress } from './merge';
+import { compareIso, keepNewSettings, mergeProgress, recordTypingBest } from './merge';
 import { emptyCounters } from './record';
 import type { DeviceCounters, Mission, ProgressDoc } from './types';
 
@@ -382,6 +382,37 @@ const names = Object.keys(samples);
 const pairs = names.flatMap((a) => names.map((b) => [a, b] as const));
 const triples = pairs.flatMap(([a, b]) => names.map((c) => [a, b, c] as const));
 const s = (name: string) => samples[name]!;
+
+describe('recordTypingBest (phase-2 design §2.5)', () => {
+  const best = (wpm: number, accuracy: number, at = T0) => ({ wpm, accuracy, at });
+
+  it('chưa có kỷ lục thì ghi; cao hơn thì thay; thấp hơn hoặc bằng thì giữ gói cũ (cùng đối tượng)', () => {
+    const first = recordTypingBest(doc(), best(20, 0.9));
+    expect(first.typingBest).toEqual(best(20, 0.9));
+    const higher = recordTypingBest(first, best(25, 0.5, '2026-11-02T00:00:00Z'));
+    expect(higher.typingBest).toEqual(best(25, 0.5, '2026-11-02T00:00:00Z'));
+    expect(recordTypingBest(higher, best(24, 1))).toBe(higher);
+    // Bằng wpm thì độ chính xác cao hơn thắng; bằng hết thì lần lập sớm hơn (luật gộp)
+    expect(recordTypingBest(higher, best(25, 0.6, '2026-11-03T00:00:00Z')).typingBest!.accuracy).toBe(0.6);
+    expect(recordTypingBest(higher, best(25, 0.5, '2026-11-03T00:00:00Z'))).toBe(higher);
+  });
+
+  it('kết quả ngoài khoảng bị bỏ; kỷ lục cũ hỏng thì kết quả hợp lệ thay chỗ', () => {
+    const start = doc({ typingBest: best(20, 0.9) });
+    expect(recordTypingBest(start, best(201, 0.9))).toBe(start);
+    expect(recordTypingBest(start, best(30, 1.5))).toBe(start);
+    const broken = doc({ typingBest: best(999, 0.9) });
+    expect(recordTypingBest(broken, best(10, 0.5)).typingBest).toEqual(best(10, 0.5));
+    expect(recordTypingBest(broken, best(-1, 0.5))).toBe(broken);
+  });
+
+  it('ghi trên máy rồi gộp với máy khác: cùng kết quả như gộp hai kỷ lục', () => {
+    const mine = recordTypingBest(doc(), best(30, 0.8));
+    const theirs = doc({ typingBest: best(28, 1) });
+    expect(mergeProgress(mine, theirs).typingBest).toEqual(best(30, 0.8));
+    expect(recordTypingBest(theirs, best(30, 0.8)).typingBest).toEqual(mergeProgress(theirs, mine).typingBest);
+  });
+});
 
 describe('mergeProgress — tính chất', () => {
   it.each(names)('gộp chính nó không đổi: %s', (name) => {

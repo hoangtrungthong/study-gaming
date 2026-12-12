@@ -3,6 +3,8 @@ import { computed, onBeforeUnmount, onMounted } from 'vue';
 import {
   TYPING_LESSONS,
   isLittle,
+  learnedTypingKeys,
+  validTypingBest,
   nextTypingLesson,
   numberSegments,
   phrases,
@@ -14,20 +16,27 @@ import {
 import { speaker } from '../audio';
 import UiButton from '../components/UiButton.vue';
 import { readLabel } from '../components/readLabel';
-import { activeDoc } from '../progress/store';
+import { activeDoc, progress, setTypingClock } from '../progress/store';
 import { settings } from '../settings';
 
 /**
  * Góc Luyện Gõ (phase-2 design §2.1): Tomo, nút "Chơi" vào bài kế tiếp, dải bài theo thứ tự (bài xong có sao, bài kế tiếp
  * mở, bài sau khoá; bài đã xong chơi lại được). Nhóm Mầm nghe tên nút rồi mới chuyển (Yêu cầu 11.2, như trang chủ).
+ * Tốc độ (design §2.5, P2-Q8): Chồi có công tắc "Đếm giờ" (mặc định tắt); Cây có "Thử thách tốc độ" kèm kỷ lục; Mầm không
+ * có đồng hồ.
  */
-const emit = defineEmits<{ play: [lessonId: string]; back: [] }>();
+const emit = defineEmits<{ play: [lessonId: string]; speed: []; back: [] }>();
 
 /** Chờ tối đa chừng này cho lời đọc tên nút, để giọng hỏng không giữ bé. */
 const LABEL_MAX_MS = 1500;
 
 const states = computed(() => typingStates(activeDoc.value ?? { levels: {} }));
 const next = computed(() => nextTypingLesson(activeDoc.value ?? { levels: {} }));
+/** Kỷ lục đang có; số hỏng (ngoài khoảng) coi như chưa có. */
+const best = computed(() => {
+  const b = activeDoc.value?.typingBest;
+  return b && validTypingBest(b) ? b : null;
+});
 
 let leaving = false;
 let alive = true;
@@ -77,6 +86,23 @@ function ariaOf(info: TypingLessonInfo): string {
   return `Bài ${lessonNumber(info)}: ${what}, ${tail}`;
 }
 
+function toggleClock() {
+  // Chưa có hồ sơ thì không có chỗ lưu công tắc
+  if (progress.activeProfileId === null) return;
+  const on = !progress.typingClock.on;
+  setTypingClock(on);
+  void speaker.say([viSegment(on ? phrases.typingClockOn : phrases.typingClockOff)]);
+}
+
+/** Thử thách dùng từ của phím đã học: chưa xong bài nào thì Tomo nói vì sao, không mở. */
+function speed() {
+  if (learnedTypingKeys(activeDoc.value ?? { levels: {} }).length === 0) {
+    void speaker.say([viSegment(phrases.typingSpeedLocked)]);
+    return;
+  }
+  emit('speed');
+}
+
 onMounted(() => void speaker.say([viSegment(phrases.typingHello)]));
 onBeforeUnmount(() => {
   alive = false;
@@ -104,6 +130,29 @@ onBeforeUnmount(() => {
     <UiButton variant="primary" big class="play" data-testid="typing-play" @click="play">
       <span aria-hidden="true">▶</span> {{ phrases.buttonPlay }}
     </UiButton>
+
+    <button
+      v-if="settings.ageGroup === 'choi'"
+      type="button"
+      class="clock-switch"
+      role="switch"
+      :aria-checked="progress.typingClock.on ? 'true' : 'false'"
+      data-testid="typing-clock-switch"
+      @click="toggleClock"
+    >
+      <span aria-hidden="true">⏱️</span> Đếm giờ
+      <span class="state" aria-hidden="true">{{ progress.typingClock.on ? 'Bật' : 'Tắt' }}</span>
+    </button>
+
+    <section v-if="settings.ageGroup === 'cay'" class="speed" aria-label="Thử thách tốc độ">
+      <UiButton variant="secondary" data-testid="typing-speed" @click="speed">
+        <span aria-hidden="true">⏱️</span> Thử thách tốc độ
+      </UiButton>
+      <p class="best" data-testid="typing-speed-best">
+        <template v-if="best">Kỷ lục: {{ best.wpm }} từ / phút, đúng {{ Math.round(best.accuracy * 100) }}%</template>
+        <template v-else>Chưa có kỷ lục</template>
+      </p>
+    </section>
 
     <ol class="lessons" aria-label="Các bài gõ">
       <li v-for="info in states" :key="info.lesson.id">
@@ -166,6 +215,37 @@ h1 {
 .play {
   justify-self: center;
   min-width: min(100%, 300px);
+}
+.clock-switch {
+  justify-self: center;
+  min-height: var(--touch);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.clock-switch[aria-checked='true'] {
+  background: var(--sun-soft);
+  border-color: var(--sun);
+}
+.clock-switch .state {
+  color: var(--ink-soft);
+}
+.speed {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+.speed .best {
+  margin: 0;
+  color: var(--ink-soft);
 }
 .lessons {
   list-style: none;
