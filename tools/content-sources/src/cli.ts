@@ -7,9 +7,10 @@ import {
   type KanaStrokes,
   type MazeLevel,
   type Region,
+  type SentenceDeck,
   type Subject,
 } from '@study/content';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildTier, parseTopics, type TierSources } from './buildTiers';
@@ -21,7 +22,14 @@ import { formatJson } from './json';
 import { loadCheckSources } from './load';
 import { parseLock, serializeLock } from './lock';
 import { readSource } from './read';
-import { buildReviewSheet, renderReviewCsv, renderReviewMarkdown } from './reviewSheet';
+import { planRelease, type TierFile } from './release';
+import {
+  buildReviewSheet,
+  formatRegionNumbers,
+  parseRegionNumbers,
+  renderReviewCsv,
+  renderReviewMarkdown,
+} from './reviewSheet';
 import { parseCefrj } from './parse/cefrj';
 import { parseGdpt } from './parse/gdpt';
 import { parseNgsl } from './parse/ngsl';
@@ -48,7 +56,8 @@ const HELP = `Dùng:
   pnpm content-sources build-tiers <môn> <tầng> [--regions N]    nối vùng draft cho tầng (en A1, ja N5, it kids)
   pnpm content-sources examples <en|ja>                          câu Tatoeba cho thẻ còn trống ví dụ + credits.json
   pnpm content-check                                             đối chiếu → docs/content-review/<ngày>.md
-  pnpm content-sources review-sheet [en|ja|it ...]               bảng duyệt vùng draft → docs/content-review/draft-<môn>.md, .csv
+  pnpm content-sources review-sheet [en|ja|it ...] [--regions 3-5]  bảng duyệt vùng draft → docs/content-review/draft-<môn>.md, .csv
+  pnpm content-sources release <môn> <vùng ...>                  phát hành lô đã duyệt: status reviewed + nối released-level-ids.json
 Nhóm: check, examples, it, frequency. Nguồn: ${SOURCES.map((s) => s.name).join(', ')}`;
 
 /** Điểm vào của lệnh; trả về mã thoát. */
@@ -61,6 +70,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (command === 'build-tiers') return buildTiersCommand(args, deps);
     if (command === 'examples') return examplesCommand(args, deps);
     if (command === 'review-sheet') return reviewSheetCommand(args, deps);
+    if (command === 'release') return releaseCommand(args, deps);
   } catch (error) {
     deps.log((error as Error).message);
     return 1;
@@ -127,25 +137,34 @@ function checkCommand(deps: CliDeps): number {
   return 0;
 }
 
-/** Bảng duyệt vùng draft (D-3): Markdown + CSV mỗi môn; không ghi môn không còn vùng draft. */
+/**
+ * Bảng duyệt vùng draft (D-3): Markdown + CSV mỗi môn; không ghi môn không còn vùng draft. `--regions 3-5` (P2-C): chỉ các
+ * vùng đó của mỗi môn đã chọn.
+ */
 function reviewSheetCommand(args: string[], deps: CliDeps): number {
   const content = deps.content ?? { decks, regions, sentenceDecks };
   const all = Object.keys(content.decks) as Subject[];
-  const subjects = args.length ? (args as Subject[]) : all;
+  const at = args.indexOf('--regions');
+  const only = at >= 0 ? parseRegionNumbers(args.slice(at + 1, at + 2)) : undefined;
+  if (at >= 0 && !only) {
+    deps.log('--regions cần số vùng: 3, 3-5 hoặc 3,4 (số nguyên dương)');
+    return 1;
+  }
+  const names = at >= 0 ? [...args.slice(0, at), ...args.slice(at + 2)] : args;
+  const subjects = names.length ? (names as Subject[]) : all;
   const unknown = subjects.filter((s) => !all.includes(s));
   if (unknown.length) {
     deps.log(`Môn lạ: ${unknown.join(', ')} (có: ${all.join(', ')})`);
     return 1;
   }
+  // Dựng bảng của mọi môn trước khi ghi: một môn thiếu vùng của lô thì báo lỗi mà không ghi bảng nào
+  const sheets = subjects.map((subject) =>
+    buildReviewSheet(subject, content.regions[subject], content.decks[subject], content.sentenceDecks[subject], only),
+  );
   const dir = join(deps.repoRoot, 'docs', 'content-review');
   mkdirSync(dir, { recursive: true });
-  for (const subject of subjects) {
-    const sheet = buildReviewSheet(
-      subject,
-      content.regions[subject],
-      content.decks[subject],
-      content.sentenceDecks[subject],
-    );
+  for (const sheet of sheets) {
+    const { subject } = sheet;
     if (!sheet.regions) {
       // Bảng cũ của môn đã duyệt xong không còn đúng: xoá để không ai duyệt nhầm
       for (const ext of ['md', 'csv']) rmSync(join(dir, `draft-${subject}.${ext}`), { force: true });
@@ -155,9 +174,63 @@ function reviewSheetCommand(args: string[], deps: CliDeps): number {
     writeFileSync(join(dir, `draft-${subject}.md`), renderReviewMarkdown(sheet, deps.today));
     writeFileSync(join(dir, `draft-${subject}.csv`), renderReviewCsv(sheet));
     deps.log(
-      `${subject}: ${sheet.regions} vùng draft, ${sheet.rows.length} dòng → docs/content-review/draft-${subject}.{md,csv}`,
+      `${subject}: ${sheet.regions} vùng draft${only ? ` (vùng ${formatRegionNumbers(only)})` : ''}, ` +
+        `${sheet.rows.length} dòng → docs/content-review/draft-${subject}.{md,csv}`,
     );
   }
+  return 0;
+}
+
+/**
+ * `release <môn> <vùng ...>` (phase-2 C-1): chủ sản phẩm đã duyệt bảng của lô thì chạy lệnh này để đổi `status: 'reviewed'`
+ * và nối mã màn vào cuối `released-level-ids.json`. Kiểm trước (vùng có và còn draft, theo thứ tự, nội dung hợp lệ); có lỗi
+ * thì không ghi file nào. Chỉ ghi vào `packages/content/data/` theo tên môn / tầng có sẵn trong `TIERS`.
+ */
+function releaseCommand(args: string[], deps: CliDeps): number {
+  const [subject, ...rest] = args as [Subject, ...string[]];
+  const numbers = parseRegionNumbers(rest);
+  if (!subject || !Object.hasOwn(TIERS, subject) || !numbers) {
+    deps.log(`Dùng: release <môn> <vùng ...>, môn là ${Object.keys(TIERS).join(' | ')}, vùng như 3 4 5 hoặc 3-5`);
+    return 1;
+  }
+  const data = join(deps.repoRoot, 'packages', 'content', 'data');
+  const tierFile = (t: string) => join(data, 'regions', subject, `${t}.json`);
+  const tiers: TierFile[] = TIERS[subject]
+    .filter((t) => existsSync(tierFile(t)))
+    .map((tier) => ({ tier, regions: readJson<{ regions: Region[] }>(tierFile(tier)).regions }));
+  const releasedPath = join(data, 'released-level-ids.json');
+  const releasedFile = readJson<{ levelIds: string[] }>(releasedPath);
+  const sentencePath = join(data, 'sentences', `${subject}.json`);
+  const plan = planRelease({
+    subject,
+    numbers,
+    tiers,
+    released: releasedFile.levelIds,
+    deck: readJson<Deck>(join(data, `${subject}.json`)),
+    ...(existsSync(sentencePath) ? { sentences: readJson<SentenceDeck>(sentencePath) } : {}),
+    mazes: readJson<{ mazes: MazeLevel[] }>(join(data, 'mazes.json')).mazes,
+    kanaChars: new Set(readJson<{ kana: KanaStrokes[] }>(join(data, 'kana-strokes.json')).kana.map((k) => k.char)),
+  });
+  if (plan.errors.length) {
+    for (const line of plan.errors) deps.log(`  ! ${line}`);
+    deps.log(`${subject}: chưa phát hành, ${plan.errors.length} lỗi; không ghi file nào.`);
+    return 1;
+  }
+  // Ghi hết ra file tạm rồi mới đổi tên: lỗi khi ghi (đĩa đầy, file bị khoá) thì chưa file thật nào bị đổi
+  const writes: [string, string][] = [
+    ...plan.changed.map((t): [string, string] => [tierFile(t.tier), formatJson({ regions: t.regions })]),
+    [releasedPath, formatJson({ ...releasedFile, levelIds: plan.released })],
+  ];
+  for (const [path, text] of writes) writeFileSync(`${path}.tmp`, text);
+  for (const [path] of writes) renameSync(`${path}.tmp`, path);
+  deps.log(
+    `${subject}: đã phát hành ${plan.regionIds.join(', ')} (status reviewed), nối ${plan.levelIds.length} mã màn vào ` +
+      'released-level-ids.json.',
+  );
+  deps.log(
+    'Tiếp theo: pnpm twemoji (emoji của vùng mới), pnpm --filter @study/content test, pnpm content-check, ' +
+      'pnpm speech-list (âm thanh vùng mới).',
+  );
   return 0;
 }
 

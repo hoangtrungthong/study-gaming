@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib';
 import { decks } from '@study/content';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { main, REPORT_NOTES, type CliDeps } from './cli';
+import { formatJson } from './json';
 import { SOURCES } from './sources';
 import { FIXTURES, fixture } from './test/fixtures';
 
@@ -174,6 +175,178 @@ describe('lệnh review-sheet', () => {
   it('không truyền content thì dùng dữ liệu thật của @study/content', async () => {
     expect(await main(['review-sheet', 'it'], deps)).toBe(0);
     expect(lines.at(-1)).toMatch(/^it: /);
+  });
+
+  it('--regions: chỉ vùng của lô, ghi lô trong bảng; đặt trước hay sau tên môn đều được', async () => {
+    expect(await main(['review-sheet', '--regions', '9', 'ja'], { ...deps, content })).toBe(0);
+    expect(lines.at(-1)).toBe('ja: 1 vùng draft (vùng 9), 2 dòng → docs/content-review/draft-ja.{md,csv}');
+    expect(readFileSync(out('draft-ja.md'), 'utf8')).toContain('review-sheet ja --regions 9`');
+    expect(existsSync(out('draft-en.md'))).toBe(false);
+  });
+
+  it('--regions sai dạng hoặc thiếu số thì mã 1; vùng không còn draft thì báo lỗi', async () => {
+    expect(await main(['review-sheet', 'ja', '--regions', '5-3'], { ...deps, content })).toBe(1);
+    expect(lines.at(-1)).toBe('--regions cần số vùng: 3, 3-5 hoặc 3,4 (số nguyên dương)');
+    expect(await main(['review-sheet', 'ja', '--regions'], { ...deps, content })).toBe(1);
+    expect(await main(['review-sheet', 'ja', '--regions', '8-9'], { ...deps, content })).toBe(1);
+    expect(lines.at(-1)).toBe('ja: không có vùng draft ja-r8');
+    expect(existsSync(out('draft-ja.md'))).toBe(false);
+  });
+
+  it('--regions cho mọi môn: một môn thiếu vùng của lô thì không ghi bảng của môn nào', async () => {
+    expect(await main(['review-sheet', '--regions', '9'], { ...deps, content })).toBe(1);
+    expect(lines.at(-1)).toBe('en: không có vùng draft en-r9');
+    expect(existsSync(out('draft-ja.md'))).toBe(false);
+  });
+});
+
+describe('lệnh release', () => {
+  const dataDir = () => join(root, 'packages', 'content', 'data');
+  const path = (file: string) => join(dataDir(), file);
+  const write = (file: string, value: object) => {
+    mkdirSync(join(path(file), '..'), { recursive: true });
+    writeFileSync(path(file), formatJson(value));
+  };
+  const read = (file: string) => JSON.parse(readFileSync(path(file), 'utf8'));
+  const GAMES = ['match', 'listen', 'memory', 'star', 'rain', 'write'] as const;
+  const word = (n: number, i: number) => `en-w${n}${i}`;
+  /** Vùng đúng khuôn: 5 màn dạy mỗi màn 1 từ mới, màn 6 Viết Lại Từ ôn từ đầu vùng. */
+  const region = (n: number, status?: 'draft') => ({
+    id: `en-r${n}`,
+    subject: 'en',
+    order: n,
+    titleVi: `Vùng ${n}`,
+    titleTarget: `Region ${n}`,
+    ...(status ? { status } : {}),
+    levels: GAMES.map((game, i) => ({
+      id: `en-r${n}-l${i + 1}`,
+      game,
+      items: [word(n, i < 5 ? i : 0)],
+      ...(i < 5 ? { newWords: [word(n, i)] } : {}),
+    })),
+  });
+  const cards = (meaning = 'táo') =>
+    [1, 2, 3, 4].flatMap((n) =>
+      [0, 1, 2, 3, 4].map((i) => ({ id: word(n, i), term: `w${n}${i}`, emoji: '🍎', meaningVi: meaning })),
+    );
+  const levelIds = (n: number) => GAMES.map((_, i) => `en-r${n}-l${i + 1}`);
+  const snapshot = () => ['regions/en/A1.json', 'released-level-ids.json'].map((f) => readFileSync(path(f), 'utf8'));
+
+  beforeEach(() => {
+    write('en.json', { subject: 'en', titleVi: 't', titleTarget: 't', termLang: 'en', items: cards() });
+    write('ja.json', { subject: 'ja', titleVi: 't', titleTarget: 't', termLang: 'ja', items: [] });
+    write('mazes.json', { mazes: [] });
+    write('kana-strokes.json', { kana: [{ char: 'か', romaji: 'ka', strokes: [] }] });
+    write('regions/en/A1.json', { regions: [region(1), region(2, 'draft'), region(3, 'draft'), region(4, 'draft')] });
+    write('released-level-ids.json', { levelIds: ['ja-r1-l1', ...levelIds(1)] });
+  });
+
+  it('sai môn / thiếu vùng / vùng sai dạng thì báo cách dùng, mã 1', async () => {
+    for (const argv of [[], ['fr', '2'], ['constructor', '2'], ['../en', '2'], ['en'], ['en', 'r2'], ['en', '0']]) {
+      expect(await main(['release', ...argv], deps)).toBe(1);
+      expect(lines.at(-1)).toMatch(/^Dùng: release <môn> <vùng \.\.\.>/);
+    }
+  });
+
+  it('phát hành lô: đổi status reviewed, nối mã màn theo thứ tự vùng vào cuối, giữ vùng sau là draft', async () => {
+    expect(await main(['release', 'en', '3', '2'], deps)).toBe(0);
+    const regions = read('regions/en/A1.json').regions as { id: string; status?: string }[];
+    expect(regions.map((r) => [r.id, r.status])).toEqual([
+      ['en-r1', undefined],
+      ['en-r2', 'reviewed'],
+      ['en-r3', 'reviewed'],
+      ['en-r4', 'draft'],
+    ]);
+    // Khoá `status` giữ chỗ cũ trong vùng
+    expect(Object.keys(regions[1]!)).toEqual(['id', 'subject', 'order', 'titleVi', 'titleTarget', 'status', 'levels']);
+    expect(read('released-level-ids.json').levelIds).toEqual([
+      'ja-r1-l1',
+      ...levelIds(1),
+      ...levelIds(2),
+      ...levelIds(3),
+    ]);
+    // Ghi bằng formatJson (cùng định dạng Prettier), không để lại file tạm
+    for (const text of snapshot()) expect(formatJson(JSON.parse(text))).toBe(text);
+    expect(existsSync(path('released-level-ids.json.tmp'))).toBe(false);
+    expect(existsSync(path('regions/en/A1.json.tmp'))).toBe(false);
+    expect(lines).toContain(
+      'en: đã phát hành en-r2, en-r3 (status reviewed), nối 12 mã màn vào released-level-ids.json.',
+    );
+    // Chạy lại cùng lô: đã duyệt rồi, không nối trùng
+    const before = snapshot();
+    expect(await main(['release', 'en', '2-3'], deps)).toBe(1);
+    expect(lines).toContain('  ! en-r2: đã duyệt rồi, không phát hành lại');
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('có lỗi thì không ghi file nào: vùng không có, đã duyệt, bỏ cách vùng draft, mã màn đã phát hành', async () => {
+    const before = snapshot();
+    expect(await main(['release', 'en', '1', '3', '9'], deps)).toBe(1);
+    expect(lines).toEqual([
+      '  ! en-r1: đã duyệt rồi, không phát hành lại',
+      '  ! en-r9: không có vùng này',
+      '  ! en-r2: còn draft mà đứng trước vùng của lô; phát hành theo thứ tự vùng',
+      'en: chưa phát hành, 3 lỗi; không ghi file nào.',
+    ]);
+    expect(snapshot()).toEqual(before);
+    write('released-level-ids.json', { levelIds: [...levelIds(1), 'en-r2-l4'] });
+    const withReleased = snapshot();
+    expect(await main(['release', 'en', '2'], deps)).toBe(1);
+    expect(lines).toContain('  ! en-r2-l4: đã có trong released-level-ids.json');
+    expect(snapshot()).toEqual(withReleased);
+  });
+
+  it('màn của lô đặt sai mã (mã của vùng khác) vẫn chặn lô', async () => {
+    const r2 = region(2, 'draft');
+    r2.levels[2] = { ...r2.levels[2]!, id: 'en-r9-l3' };
+    write('regions/en/A1.json', { regions: [region(1), r2, region(3, 'draft')] });
+    const before = snapshot();
+    expect(await main(['release', 'en', '2'], deps)).toBe(1);
+    expect(lines).toContain('  ! en/en-r9-l3: id màn phải bắt đầu bằng "en-r2-l"');
+    expect(snapshot()).toEqual(before);
+  });
+
+  it('kiểm nội dung của lô (thẻ, câu, khuôn vùng); lỗi của vùng ngoài lô không chặn', async () => {
+    const items = cards().map((c) => (c.id === word(2, 1) ? { ...c, meaningVi: '' } : c));
+    write('en.json', { subject: 'en', titleVi: 't', titleTarget: 't', termLang: 'en', items });
+    const r2 = region(2, 'draft');
+    r2.levels[1] = { ...r2.levels[1]!, sentences: ['en-s-1', 'en-s-zz'] } as (typeof r2.levels)[number];
+    const r3 = { ...region(3, 'draft'), levels: region(3, 'draft').levels.slice(0, 5) };
+    write('regions/en/A1.json', { regions: [region(1), r2, r3] });
+    write('sentences/en.json', { subject: 'en', sentences: [{ id: 'en-s-1', chunks: ['I', 'run'], textVi: '' }] });
+    const before = snapshot();
+    expect(await main(['release', 'en', '2'], deps)).toBe(1);
+    expect(snapshot()).toEqual(before);
+    expect(lines).toEqual([
+      '  ! en/en-r2-l2: câu "en-s-zz" không tồn tại',
+      '  ! en/en-w21: thiếu meaningVi',
+      '  ! en/en-s-1: thiếu textVi',
+      'en: chưa phát hành, 3 lỗi; không ghi file nào.',
+    ]);
+    // Vùng 3 thiếu màn: lô gồm vùng 3 thì bị chặn
+    lines.length = 0;
+    write('en.json', { subject: 'en', titleVi: 't', titleTarget: 't', termLang: 'en', items: cards() });
+    write('regions/en/A1.json', { regions: [region(1), region(2, 'draft'), r3] });
+    expect(await main(['release', 'en', '2-3'], deps)).toBe(1);
+    expect(lines).toContain('  ! en/en-r3: cần đúng 6 màn');
+    // Thẻ / câu hỏng chỉ ở vùng ngoài lô không chặn vùng 2
+    const broken = cards().map((c) => (c.id === word(3, 1) ? { ...c, meaningVi: '' } : c));
+    write('en.json', { subject: 'en', titleVi: 't', titleTarget: 't', termLang: 'en', items: broken });
+    const r3s = region(3, 'draft');
+    r3s.levels[1] = { ...r3s.levels[1]!, sentences: ['en-s-3'] } as (typeof r3s.levels)[number];
+    write('regions/en/A1.json', { regions: [region(1), region(2, 'draft'), r3s] });
+    write('sentences/en.json', { subject: 'en', sentences: [{ id: 'en-s-3', chunks: ['I'], textVi: '' }] });
+    lines.length = 0;
+    expect(await main(['release', 'en', '2'], deps)).toBe(0);
+    // Không có file câu cũng chạy
+    rmSync(path('sentences/en.json'));
+    expect(await main(['release', 'en', '3'], deps)).toBe(1);
+    expect(lines.at(-1)).toBe('en: chưa phát hành, 2 lỗi; không ghi file nào.');
+  });
+
+  it('đảo chưa có file tầng thì báo vùng không có', async () => {
+    expect(await main(['release', 'ja', '1'], deps)).toBe(1);
+    expect(lines).toContain('  ! ja-r1: không có vùng này');
   });
 });
 

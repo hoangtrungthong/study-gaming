@@ -1,7 +1,15 @@
 import type { Deck, Region, SentenceDeck } from '@study/content';
 import { describe, expect, it } from 'vitest';
 import { parseCsv } from './csv';
-import { buildReviewSheet, renderReviewCsv, renderReviewMarkdown, REVIEW_COLUMNS } from './reviewSheet';
+import {
+  buildReviewSheet,
+  formatRegionNumbers,
+  MAX_REGION_NUMBER,
+  parseRegionNumbers,
+  renderReviewCsv,
+  renderReviewMarkdown,
+  REVIEW_COLUMNS,
+} from './reviewSheet';
 
 const deck: Deck = {
   subject: 'ja',
@@ -199,5 +207,69 @@ describe('bảng duyệt vùng draft', () => {
     expect(md).toContain('| Về nhà. |');
     const cardsOnly: Region = { ...region('ja-r6', 6, 'draft'), levels: [region('x', 1).levels[0]!] };
     expect(renderReviewMarkdown(buildReviewSheet('ja', [cardsOnly], deck, sentences), 'd')).not.toContain('| Loại |');
+  });
+});
+
+describe('lọc theo vùng (--regions, phase-2 P2-C)', () => {
+  it('đọc số, khoảng, dấu phẩy, nhiều đối số; sắp tăng, bỏ trùng', () => {
+    expect(parseRegionNumbers(['3-5'])).toEqual([3, 4, 5]);
+    expect(parseRegionNumbers(['5', '3,4', '4-4'])).toEqual([3, 4, 5]);
+    expect(parseRegionNumbers([' 7 '])).toEqual([7]);
+  });
+
+  it('sai dạng, số 0, khoảng ngược, quá lớn hoặc không có gì thì undefined', () => {
+    for (const bad of [
+      [],
+      [''],
+      ['a'],
+      ['0'],
+      ['5-3'],
+      ['3-'],
+      ['-3'],
+      ['1.5'],
+      ['3,,4'],
+      [`1-${MAX_REGION_NUMBER + 1}`],
+    ]) {
+      expect(parseRegionNumbers(bad)).toBeUndefined();
+    }
+    expect(parseRegionNumbers([`${MAX_REGION_NUMBER}`])).toEqual([MAX_REGION_NUMBER]);
+  });
+
+  it('chữ hiển thị gộp khoảng liền', () => {
+    expect(formatRegionNumbers([3, 4, 5])).toBe('3-5');
+    expect(formatRegionNumbers([3, 4, 5, 7, 9, 10])).toBe('3-5,7,9-10');
+    expect(formatRegionNumbers([2])).toBe('2');
+    expect(formatRegionNumbers([])).toBe('');
+  });
+
+  it('chỉ lấy các vùng draft của lô; câu đã ghi ở vùng draft ngoài lô vẫn ghi lại (chưa duyệt)', () => {
+    const list = [region('ja-r3', 3, 'draft'), region('ja-r4', 4, 'draft'), region('ja-r5', 5, 'draft')];
+    const sheet = buildReviewSheet('ja', list, deck, sentences, [4, 5]);
+    expect(sheet.regions).toBe(2);
+    expect(sheet.only).toEqual([4, 5]);
+    expect([...new Set(sheet.rows.map((r) => r.regionId))]).toEqual(['ja-r4', 'ja-r5']);
+    expect(sheet.rows.filter((r) => r.kind === 'câu').map((r) => [r.regionId, r.id])).toEqual([
+      ['ja-r4', 'ja-s-mizu'],
+      ['ja-r4', 'ja-s-ie'],
+    ]);
+    // Không lọc thì không có trường `only`
+    expect(buildReviewSheet('ja', list, deck, sentences)).not.toHaveProperty('only');
+  });
+
+  it('vùng của lô không có hoặc đã duyệt thì báo lỗi, không ra bảng thiếu', () => {
+    const list = [region('ja-r2', 2), region('ja-r3', 3, 'draft')];
+    expect(() => buildReviewSheet('ja', list, deck, sentences, [2, 3, 9])).toThrow(
+      'ja: không có vùng draft ja-r2, ja-r9',
+    );
+  });
+
+  it('Markdown ghi lô ở tiêu đề và trong lệnh sinh bảng', () => {
+    const list = [region('ja-r3', 3, 'draft'), region('ja-r4', 4, 'draft')];
+    const md = renderReviewMarkdown(buildReviewSheet('ja', list, deck, sentences, [3, 4]), '2026-12-12');
+    expect(md.split('\n')[0]).toBe('# Bảng duyệt vùng draft — ja — vùng 3-4 — 2026-12-12');
+    expect(md).toContain('`pnpm content-sources review-sheet ja --regions 3-4`');
+    expect(renderReviewMarkdown(buildReviewSheet('ja', list, deck, sentences), 'd').split('\n')[0]).toBe(
+      '# Bảng duyệt vùng draft — ja — d',
+    );
   });
 });

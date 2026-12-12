@@ -67,8 +67,9 @@ merge, hoặc rebase theo chúng.
 - [ ] 10. Lô 3 vùng mỗi đảo (P2-Q21, P2-Q22) — **[dev]** + **chờ chủ sản phẩm**
   - [ ] 10.1 Rà nội dung `en-r3…r5`, `ja-r3…r5`, `it-r3…r5` (AI soạn phần thiếu theo `docs/content-authoring.md` mục 10);
         `pnpm --filter @study/content test`, `pnpm content-check` không lỗi mới. Làm ngay được; nên xong Q-31 trước khi duyệt
-  - [ ] 10.2 `review-sheet --regions` và lệnh `content-sources release` (C-1). Test `reviewSheet.test.ts`, `cli.test.ts` với file
-        mẫu. Không đồng ý C-1 thì làm tay như hiện nay
+  - [x] 10.2 `review-sheet --regions` và lệnh `content-sources release` (C-1). Test `reviewSheet.test.ts`, `cli.test.ts` với file
+        mẫu. Không đồng ý C-1 thì làm tay như hiện nay. Xong 2026-12-12 (`src/release.ts`, nhánh `feat/review-sheet-regions`,
+        `docs/dod/review-sheet-regions_2026-12-12.md`)
   - [ ] 10.3 Chủ sản phẩm duyệt bảng (**chờ chủ sản phẩm**); đổi `status: 'reviewed'`, nối mã màn cuối
         `released-level-ids.json`; `released.test.ts` xanh; vùng `r1`, `r2` không đổi
   - [ ] 10.4 Âm thanh vùng mới: `pnpm speech-list` → `tools/tts`, nghe duyệt (**chờ chủ sản phẩm**); bộ âm thanh phát hành mới
