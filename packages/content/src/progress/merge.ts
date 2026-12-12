@@ -1,5 +1,6 @@
 import {
   schemaOf,
+  type DecorState,
   type DeviceCounters,
   type EditStamp,
   type Iso,
@@ -8,6 +9,9 @@ import {
   type Mission,
   type ProgressDoc,
   type ReviewCounters,
+  type TypingBest,
+  SETTINGS_V4_KEYS,
+  validTypingBest,
 } from './types.js';
 
 /** JSON với khoá sắp xếp, để so hai giá trị bằng nhau về nội dung mà khác thứ tự khoá. */
@@ -89,16 +93,57 @@ function mergeMission(a: Mission, b: Mission): Mission {
   return { createdAt: chosen.createdAt, tasks: chosen.tasks, done: union(a.done, b.done) };
 }
 
+/** Trường tuỳ chọn: thiếu ở một bên thì lấy bên kia (thiếu là phần tử trung hoà, nên vẫn kết hợp). */
+function mergeOptional<T>(a: T | undefined, b: T | undefined, both: (x: T, y: T) => T): T | undefined {
+  if (a === undefined) return b;
+  return b === undefined ? a : both(a, b);
+}
+
+/**
+ * Kỷ lục cao hơn: wpm cao hơn, bằng thì độ chính xác cao hơn (design §3.2); vẫn bằng thì lần lập sớm hơn, rồi so nội dung,
+ * để thứ tự gộp không đổi kết quả.
+ */
+function mergeTypingBest(a: TypingBest, b: TypingBest): TypingBest {
+  const order =
+    a.wpm - b.wpm || a.accuracy - b.accuracy || compareIso(b.at, a.at) || compareText(canonical(a), canonical(b));
+  return order >= 0 ? a : b;
+}
+
+/** Đồ thưởng: hợp, giữ lúc nhận sớm hơn; phòng: bản sửa sau cùng cả khối (design §7.1). */
+const mergeDecor = (a: DecorState, b: DecorState): DecorState => ({
+  bonus: mergeRecord(a.bonus, b.bonus, earlier),
+  room: latest(a.room, b.room),
+});
+
+/** Kỷ lục ngoài khoảng (lỗi hoặc gói giả) coi như không có, để không ở lại mãi khi gộp lấy số cao hơn (phase-2 P2-4). */
+const typingBestOf = (doc: ProgressDoc<object>) =>
+  doc.typingBest && validTypingBest(doc.typingBest) ? doc.typingBest : undefined;
+
+/**
+ * Gói gửi lên từ app trước gói 4: trường cài đặt của gói 4 (`SETTINGS_V4_KEYS`) lấy theo gói đang lưu, vì app cũ bỏ các
+ * trường đó khi đọc; nếu không, một lần sửa cài đặt trên app cũ (sửa sau cùng, thắng cả khối) xoá giới hạn giờ phụ huynh
+ * đặt ở máy mới (phase-2 P2-4). Gọi trước `mergeProgress(stored, …)`; dấu sửa của khối giữ nguyên.
+ */
+export function keepNewSettings<S extends object>(upload: ProgressDoc<S>, stored: ProgressDoc<S>): ProgressDoc<S> {
+  const settings: Record<string, unknown> = { ...upload.settings };
+  const kept = stored.settings as Record<string, unknown>;
+  for (const key of SETTINGS_V4_KEYS) {
+    if (Object.hasOwn(kept, key)) settings[key] = kept[key];
+    else delete settings[key];
+  }
+  return { ...upload, settings: settings as ProgressDoc<S>['settings'] };
+}
+
 /**
  * Gộp hai gói của cùng một hồ sơ theo từng trường (mvp-progress design §5.2, CC-20; thẻ ôn theo bản sửa sau cùng, bộ đếm
- * lượt ôn theo max: review-srs design §3.3). Giao hoán, kết hợp, gộp lại chính nó không đổi
+ * lượt ôn theo max: review-srs design §3.3; `typingBest`, `decor`: phase-2 design §3.2). Giao hoán, kết hợp, gộp lại chính nó không đổi
  * (với gói đã chuẩn hoá: danh sách tăng dần, không trùng), nên máy và máy chủ gộp theo thứ tự nào cũng ra một kết quả.
  * Không cắt dữ liệu cũ ở đây (cắt khi ghi, `recordLevel`).
  */
 export function mergeProgress<S extends object>(a: ProgressDoc<S>, b: ProgressDoc<S>): ProgressDoc<S> {
   if (a.profileId !== b.profileId) throw new Error('mergeProgress: hai gói khác profileId');
   const profile = latest(a.profile, b.profile);
-  return {
+  const merged: ProgressDoc<S> = {
     schema: schemaOf({ profile }),
     profileId: a.profileId,
     createdAt: earlier(a.createdAt, b.createdAt),
@@ -112,4 +157,9 @@ export function mergeProgress<S extends object>(a: ProgressDoc<S>, b: ProgressDo
     byDevice: mergeRecord(a.byDevice, b.byDevice, mergeCounters),
     srs: mergeRecord(a.srs, b.srs, latest),
   };
+  const typingBest = mergeOptional(typingBestOf(a), typingBestOf(b), mergeTypingBest);
+  const decor = mergeOptional(a.decor, b.decor, mergeDecor);
+  if (typingBest) merged.typingBest = typingBest;
+  if (decor) merged.decor = decor;
+  return merged;
 }

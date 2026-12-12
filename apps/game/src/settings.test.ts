@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings, parseSettings } from './settings';
+import { assignSettings, defaultSettings, parseSettings, type Settings } from './settings';
 
 describe('settings', () => {
   it('chưa lưu gì thì dùng mặc định', () => {
@@ -52,5 +52,50 @@ describe('settings', () => {
     expect(parseSettings({ ageGroup: 'mam' }).soundEffects).toBe(true);
     expect(parseSettings({ soundEffects: 'tắt' }).soundEffects).toBe(true);
     expect(parseSettings({ soundEffects: false }).soundEffects).toBe(false);
+  });
+
+  it('giới hạn giờ chỉ nhận giá trị của nhóm; null là không giới hạn; thiếu hoặc sai thì bỏ (= mặc định)', () => {
+    expect(defaultSettings()).not.toHaveProperty('playLimit');
+    expect(parseSettings({ ageGroup: 'mam', playLimit: 10 }).playLimit).toBe(10);
+    expect(parseSettings({ ageGroup: 'hat', playLimit: 60 }).playLimit).toBe(60);
+    expect(parseSettings({ ageGroup: 'choi', playLimit: 45 }).playLimit).toBe(45);
+    // Cây 45 / 60 / 90 (phase-2 P2-4)
+    expect(parseSettings({ ageGroup: 'cay', playLimit: 90 }).playLimit).toBe(90);
+    expect(parseSettings({ ageGroup: 'cay', playLimit: 45 }).playLimit).toBe(45);
+    expect(parseSettings({ ageGroup: 'mam', playLimit: null }).playLimit).toBeNull();
+    for (const [ageGroup, playLimit] of [
+      ['choi', 10],
+      ['mam', 25],
+      ['cay', 15],
+      ['cay', 30],
+      ['choi', 90],
+      ['mam', '20'],
+      ['hat', undefined],
+    ] as const) {
+      expect(parseSettings({ ageGroup, playLimit })).not.toHaveProperty('playLimit');
+    }
+  });
+
+  it('phút mở thêm chỉ 10 / 15 / 20; công tắc QWERTY cho Mầm chỉ nhận true / false', () => {
+    expect(parseSettings({ playExtra: 15 }).playExtra).toBe(15);
+    expect(parseSettings({ playExtra: 30 })).not.toHaveProperty('playExtra');
+    expect(parseSettings({ littleQwerty: false }).littleQwerty).toBe(false);
+    expect(parseSettings({ littleQwerty: true }).littleQwerty).toBe(true);
+    expect(parseSettings({ littleQwerty: 'tắt' })).not.toHaveProperty('littleQwerty');
+  });
+
+  it('cài đặt gói 4 đọc lại y nguyên qua JSON, khoá mới đứng sau khoá cũ', () => {
+    const s: Settings = { ...defaultSettings(), ageGroup: 'mam', playLimit: 30, playExtra: 10, littleQwerty: false };
+    const loaded = parseSettings(JSON.parse(JSON.stringify(s)));
+    expect(loaded).toEqual(s);
+    expect(Object.keys(loaded).slice(-3)).toEqual(['playLimit', 'playExtra', 'littleQwerty']);
+  });
+
+  it('assignSettings xoá trường tuỳ chọn mà cài đặt mới không có (không mang giới hạn của hồ sơ trước)', () => {
+    const target: Settings = { ...defaultSettings(), playLimit: 15, playExtra: 20, littleQwerty: false };
+    assignSettings(target, { ...defaultSettings(), rate: 0.8, playExtra: 10 });
+    expect(target).toEqual({ ...defaultSettings(), rate: 0.8, playExtra: 10 });
+    expect(target).not.toHaveProperty('playLimit');
+    expect(target).not.toHaveProperty('littleQwerty');
   });
 });

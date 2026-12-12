@@ -20,14 +20,16 @@ merge, hoặc rebase theo chúng.
 
 ## P2-A — Luyện gõ bàn phím (nhánh `feat/typing-*`)
 
-- [ ] 1. Gói `schema: 4` (design §3) — **[dev]**, sau việc 0 (X-2)
-  - [ ] 1.1 `progress/types.ts`: `PROGRESS_SCHEMA = 4`, `ProgressDocV4` (`typingBest`, `decor`), `schemaOf` trả 4;
+- [x] 1. Gói `schema: 4` (design §3) — **[dev]**, sau việc 0 (X-2)
+  - [x] 1.1 `progress/types.ts`: `PROGRESS_SCHEMA = 4`, `ProgressDocV4` (`typingBest`, `decor`), `schemaOf` trả 4;
         `migrate.ts` đọc 1…4; `merge.ts` luật `typingBest` (max), `decor.bonus` (hợp), `decor.room` (sửa sau cùng). Test
         `migrate.test.ts`, `merge.test.ts`: gói 2 / 3 lên 4, gói 5 `'newer'`, gộp giao hoán / kết hợp / chạy lại
-  - [ ] 1.2 `apps/game/src/settings.ts`: `playLimit?`, `playExtra?`, `littleQwerty?` (kiểm giá trị theo nhóm, thiếu = mặc định).
+  - [x] 1.2 `apps/game/src/settings.ts`: `playLimit?`, `playExtra?`, `littleQwerty?` (kiểm giá trị theo nhóm, thiếu = mặc định).
         Test `settings.test.ts`
-  - [ ] 1.3 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca gói 4 lưu được, gói 5 giữ nguyên (`pnpm
-        test:api`, **[CI]**). Ghi vào `docs/deploy.md`: lên máy chủ trước app
+  - [x] 1.3 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca gói 4 lưu được, gói 5 giữ nguyên (`pnpm
+        test:api`, **[CI]**). Ghi vào `docs/deploy.md`: lên máy chủ trước app. Xong 2026-12-11
+        (`docs/dod/progress-schema4_2026-12-11.md`). Theo P2-4 máy chủ có một thay đổi: gói < 4 gửi lên thì giữ trường cài
+        đặt gói 4 theo dòng đang lưu (`keepNewSettings`)
 - [ ] 2. Bài và bàn phím (luật thuần, không đụng file danh sách trò) — **[dev]**
   - [x] 2.1 `packages/content/src/typing.ts`: `TYPING_LESSONS` (theo A-1), `FINGER_OF`, `keysUpTo`, `typingWords`,
         `qwertyDone`. Test `typing.test.ts`: phím tích luỹ, từ chỉ gồm phím đã học, chỉ từ vùng đã duyệt, mã bài chỉ thêm cuối.

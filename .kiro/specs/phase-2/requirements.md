@@ -108,6 +108,7 @@ Mỗi nhóm sẽ có `design.md` / `tasks.md` riêng (hoặc spec con) khi các 
 | P2-1 | Phạm vi giai đoạn 2 | Viết kịch bản giai đoạn 2 "Mở rộng" theo `game-design.md` mục 11 trong một spec, gồm sáu nhóm P2-A…P2-F |
 | P2-2 | Luyện gõ bàn phím | Trò mới dạy vị trí phím / gõ mười ngón: Tomo đọc một chữ, người chơi tìm phím trên bàn phím thật hoặc bàn phím QWERTY trên màn; đi từ chữ cái lên từ. Cho nhóm **Mầm trở lên**. Hạt không gõ (AB-2) |
 | P2-3 | Đề xuất kỹ thuật ở design §12 (2026-12-11) | Chốt cả 15 điểm theo cột "Đề xuất": X-1 (coi như đồng ý thư viện iOS, vẫn hỏi lại trước khi `pnpm add`), X-2 (nâng `schema: 4` một lần), A-1…A-5, B-1…B-4, C-1, D-1 (Mầm nhận đồ thưởng luôn khi xong vùng; 45 đồ, tạm Twemoji), E-1, F-1 |
+| P2-4 | Gói 4: điểm mở sau review việc 1 (2026-12-11) | (1) Gói app trước gói 4 (`schema` < 4) gửi lên thì máy chủ giữ `playLimit`, `playExtra`, `littleQwerty` theo dòng đang lưu (`keepNewSettings`), để app cũ sửa cài đặt không xoá giới hạn giờ phụ huynh. (2) `typingBest.accuracy` là phân số 0…1; `wpm` tối đa 200; ngoài khoảng thì bỏ khi đọc và khi gộp. (3) Cây chọn giới hạn giờ 45 / 60 / 90 phút; Chồi giữ 30 / 45 / 60 |
 
 ### Ràng buộc từ quyết định trước (không hỏi lại)
 

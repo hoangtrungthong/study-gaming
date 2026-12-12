@@ -8,8 +8,10 @@ export type Iso = string;
 /**
  * Phiên bản gói cao nhất bản này đọc được; bản sau thêm trường thì tăng số và thêm một bước vào `migrateProgress`.
  * Gói 3 có cùng trường với gói 2, chỉ hồ sơ Hạt mang số 3 để máy cũ thấy `'newer'` thay vì bỏ hồ sơ (alphabet AB-Q12).
+ * Gói 4 khai báo một lần mọi trường của giai đoạn 2 (`typingBest`, `decor`, cài đặt mới), mọi hồ sơ đều mang số 4
+ * (phase-2 design §3.2, X-2).
  */
-export const PROGRESS_SCHEMA = 3;
+export const PROGRESS_SCHEMA = 4;
 /**
  * Mã một phần của lượt ôn: `review-<DayKey>-<lượt>-<phần>` (review-srs design §4.3); mã cũ `review-<DayKey>` của MVP vẫn
  * đọc được. Không ghi sao màn.
@@ -119,9 +121,52 @@ export interface ProgressDocV2<S extends object = Record<string, unknown>> exten
   srs: Record<string, SrsCard>;
 }
 
-/** Gói bản 3: cùng trường với bản 2; `schema` là 3 khi hồ sơ là Hạt, còn lại 2 (`schemaOf`, alphabet design §3.2). */
+/** Gói bản 3: cùng trường với bản 2; `schema` là 3 khi hồ sơ là Hạt, còn lại 2 (alphabet design §3.2). */
 export interface ProgressDocV3<S extends object = Record<string, unknown>> extends Omit<ProgressDocV2<S>, 'schema'> {
   schema: 2 | 3;
+}
+
+/**
+ * Trường cài đặt có từ gói 4 (`Settings` của game, phase-2 design §2.6, §8.3). App trước gói 4 bỏ các trường này khi đọc,
+ * nên gói nó gửi lên (`schema` < `SETTINGS_V4_SCHEMA`) không được xoá chúng (`keepNewSettings`, phase-2 P2-4).
+ */
+export const SETTINGS_V4_KEYS = ['playLimit', 'playExtra', 'littleQwerty'] as const;
+export const SETTINGS_V4_SCHEMA = 4;
+
+/** Trần từ / phút của kỷ lục (phase-2 P2-4): lớn hơn là số hỏng, bỏ khi đọc và khi gộp. */
+export const TYPING_MAX_WPM = 200;
+
+/** Kỷ lục Thử thách tốc độ của Luyện gõ (phase-2 P2-Q8, design §2.5). */
+export interface TypingBest {
+  /** Từ / phút = (số chữ gõ đúng / 5) / phút, 0…`TYPING_MAX_WPM`. */
+  wpm: number;
+  /** Độ chính xác của lượt lập kỷ lục, phân số 0…1 (phase-2 P2-4). */
+  accuracy: number;
+  /** Lúc lập kỷ lục. */
+  at: Iso;
+}
+
+/** Mã một ô trong phòng của Tomo; danh sách ô (`SLOTS`) thêm ở P2-D (design §7.1). */
+export type SlotId = string;
+
+/** Nhà của Tomo (phase-2 design §7.1). Đồ vùng / trùm không lưu ở đây: suy từ `levels`. */
+export interface DecorState {
+  /** Đồ thưởng nhân đôi đã nhận (P2-Q25): id đồ → lúc nhận. Gộp: hợp, giữ lúc sớm hơn. */
+  bonus: Record<string, Iso>;
+  /** Đồ đang bày ở mỗi ô. Gộp: "sửa sau cùng" cả khối như settings. */
+  room: Record<SlotId, string> & EditStamp;
+}
+
+/**
+ * Gói bản 4 (phase-2 design §3.2): thêm `typingBest`, `decor`; cài đặt mới (`playLimit`, `playExtra`, `littleQwerty`)
+ * nằm trong `settings`. Mọi trường mới tuỳ chọn, thiếu = mặc định, nên gói 2 / 3 lên 4 không thêm gì.
+ */
+export interface ProgressDocV4<S extends object = Record<string, unknown>> extends Omit<ProgressDocV3<S>, 'schema'> {
+  schema: 4;
+  /** Kỷ lục Thử thách tốc độ (P2-Q8). Gộp: lấy wpm cao hơn, bằng thì độ chính xác cao hơn. */
+  typingBest?: TypingBest;
+  /** Nhà của Tomo (§7). */
+  decor?: DecorState;
 }
 
 /**
@@ -132,11 +177,20 @@ export interface ProgressDocV3<S extends object = Record<string, unknown>> exten
  * máy chủ nên không được import từ `apps`, vì vậy kiểu cài đặt là tham số: game dùng `ProgressDoc<Settings>`, máy chủ và
  * `migrateProgress` dùng mặc định `Record<string, unknown>` (chỉ cần dấu `updatedAt` / `updatedBy` để gộp).
  */
-export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV3<S>;
+export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV4<S>;
 
-/** Phiên bản ghi ra của một gói: 3 khi hồ sơ là Hạt (máy cũ phải thấy `'newer'`), còn lại 2 như trước. */
-export function schemaOf(doc: { profile: { ageGroup: AgeGroup } }): 2 | 3 {
-  return doc.profile.ageGroup === 'hat' ? 3 : 2;
+/**
+ * Phiên bản ghi ra của một gói: 4 cho mọi hồ sơ, kể cả Hạt (phase-2 P2-Q28 (a)). Giữ tham số để chỗ gọi không đổi khi
+ * sau này phiên bản lại phụ thuộc vào nội dung gói.
+ */
+export function schemaOf(_doc?: { profile: { ageGroup: AgeGroup } }): typeof PROGRESS_SCHEMA {
+  return PROGRESS_SCHEMA;
+}
+
+/** Kỷ lục hợp lệ: wpm 0…`TYPING_MAX_WPM`, độ chính xác 0…1 (phase-2 P2-4). Không kiểm `at` (migrate kiểm khi đọc). */
+export function validTypingBest(best: TypingBest): boolean {
+  const { wpm, accuracy } = best;
+  return Number.isFinite(wpm) && wpm >= 0 && wpm <= TYPING_MAX_WPM && accuracy >= 0 && accuracy <= 1;
 }
 
 /** Phần cần ghi của `LevelResult` (`apps/game/src/games/result.ts`); truyền thẳng `LevelResult` được. */

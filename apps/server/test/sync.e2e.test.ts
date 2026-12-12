@@ -71,27 +71,102 @@ describe('POST /api/sync/progress', () => {
     expect(warns.join('')).not.toContain('levels');
   });
 
-  it('gói hồ sơ Hạt (schema 3) được lưu; đổi sang Mầm sau thì về schema 2; gói schema 4 bị bỏ (alphabet AB-Q12)', async () => {
+  it('gói hồ sơ Hạt (schema 3 của bản trước) được nâng lên 4 khi lưu; đổi sang Mầm vẫn là 4 (phase-2 P2-Q28)', async () => {
     const base = progressDoc(PROFILE_A, 'dev-1', 2);
     const hat = { ...base, schema: 3, profile: { ...base.profile, ageGroup: 'hat' } };
     const saved = await sync([hat]).expect(200);
-    expect(saved.body.docs[0]).toMatchObject({ schema: 3, profile: { ageGroup: 'hat' } });
+    expect(saved.body.docs[0]).toMatchObject({ schema: 4, profile: { ageGroup: 'hat' } });
     const [row] = await t.db.select().from(progressDocs);
-    expect(row!.schema).toBe(3);
+    expect(row!.schema).toBe(4);
 
     const mam = { ...base, profile: { ...base.profile, ageGroup: 'mam', updatedAt: '2026-11-20T01:00:00.000Z' } };
     const merged = await sync([mam], bearer, 'dev-2').expect(200);
-    expect(merged.body.docs[0]).toMatchObject({ schema: 2, profile: { ageGroup: 'mam' } });
-
+    expect(merged.body.docs[0]).toMatchObject({ schema: 4, profile: { ageGroup: 'mam' } });
     const [afterMam] = await t.db.select().from(progressDocs);
-    expect(afterMam!.schema).toBe(2);
+    expect(afterMam!.schema).toBe(4);
+  });
 
-    // Gói 4 (bản game mới hơn) dù sửa sau và có màn mới vẫn bị bỏ, không gộp
-    const later = { ...hat.profile, updatedAt: '2026-11-22T01:00:00.000Z' };
-    const newerDoc = { ...hat, schema: 4, profile: later, levels: { 'en-r1-l9': hat.levels['en-r1-l1'] } };
-    const newer = await sync([newerDoc]).expect(200);
-    expect(newer.body.docs[0]).toMatchObject({ schema: 2, profile: { ageGroup: 'mam' } });
-    expect(Object.keys(newer.body.docs[0].levels)).toEqual(['en-r1-l1']);
+  it('dòng máy chủ cũ đã lưu (gói 3) được trả về là gói 4 mà không ghi lại; gói cũ gửi lên thì dòng thành gói 4', async () => {
+    const base = progressDoc(PROFILE_A, 'dev-1', 2);
+    await sync([base]).expect(200);
+    const v3 = { ...base, schema: 3, profile: { ...base.profile, ageGroup: 'hat' } };
+    await t.db.update(progressDocs).set({ doc: v3, schema: 3 });
+    const snapshot = await sync([]).expect(200);
+    expect(snapshot.body.docs[0]).toMatchObject({ schema: 4, profile: { ageGroup: 'hat' } });
+    const [kept] = await t.db.select().from(progressDocs);
+    expect(kept!.schema).toBe(3);
+    await sync([v3]).expect(200);
+    const [rewritten] = await t.db.select().from(progressDocs);
+    expect(rewritten!.schema).toBe(4);
+  });
+
+  it('gói 4 lưu được kèm typingBest, decor và cài đặt mới; hai máy gộp theo luật gói 4 (phase-2 design §3.2)', async () => {
+    const base = progressDoc(PROFILE_A, 'dev-1', 2);
+    const one = {
+      ...base,
+      // Cài đặt sửa sau gói của máy 2 nên khối cài đặt của máy 1 thắng khi gộp
+      settings: { ...base.settings, playLimit: 30, littleQwerty: false, updatedAt: '2026-11-19T02:00:00.000Z' },
+      typingBest: { wpm: 28, accuracy: 0.9, at: '2026-11-19T02:00:00.000Z' },
+      decor: {
+        bonus: { 'en-r1-bonus': '2026-11-19T02:00:00.000Z' },
+        room: { floor: 'en-r1-region', updatedAt: '2026-11-19T02:00:00.000Z', updatedBy: 'dev-1' },
+      },
+    };
+    const first = await sync([one]).expect(200);
+    expect(first.body.docs).toEqual([one]);
+    const [row] = await t.db.select().from(progressDocs);
+    expect(row!.schema).toBe(4);
+    expect(row!.doc).toEqual(one);
+
+    const two = {
+      ...progressDoc(PROFILE_A, 'dev-2', 2),
+      typingBest: { wpm: 35, accuracy: 0.8, at: '2026-11-19T03:00:00.000Z' },
+      decor: {
+        bonus: { 'en-r2-bonus': '2026-11-19T03:00:00.000Z' },
+        room: { updatedAt: base.createdAt, updatedBy: 'dev-2' },
+      },
+    };
+    const res = await sync([two], bearer, 'dev-2').expect(200);
+    expect(res.body.docs[0]).toMatchObject({
+      schema: 4,
+      settings: { playLimit: 30, littleQwerty: false },
+      typingBest: two.typingBest,
+      decor: { bonus: { ...one.decor.bonus, ...two.decor.bonus }, room: one.decor.room },
+    });
+  });
+
+  it('app trước gói 4 sửa cài đặt sau cũng không xoá playLimit / playExtra / littleQwerty đã đặt (phase-2 P2-4)', async () => {
+    const base = progressDoc(PROFILE_A, 'dev-new', 2);
+    const parental = { playLimit: 20, playExtra: 15, littleQwerty: false };
+    const set = { ...base, settings: { ...base.settings, ...parental, updatedAt: '2026-11-19T02:00:00.000Z' } };
+    await sync([set], bearer, 'dev-new').expect(200);
+
+    // App cũ (gói 2) sửa tốc độ đọc sau đó; nó không biết trường mới nên khối cài đặt không có chúng
+    const oldSettings = { rate: 0.8, updatedAt: '2026-11-19T03:00:00.000Z', updatedBy: 'dev-old' };
+    const old = { ...progressDoc(PROFILE_A, 'dev-old', 3, 'en-r1-l2'), schema: 2, settings: oldSettings };
+    const res = await sync([old], bearer, 'dev-old').expect(200);
+    expect(res.body.docs[0].settings).toEqual({ ...oldSettings, ...parental });
+    expect(Object.keys(res.body.docs[0].levels).sort()).toEqual(['en-r1-l1', 'en-r1-l2']);
+    const [row] = await t.db.select().from(progressDocs);
+    expect(row!.schema).toBe(4);
+    expect((row!.doc as { settings: unknown }).settings).toEqual({ ...oldSettings, ...parental });
+
+    // Gói 4 bỏ giới hạn (thiếu trường = mặc định) thì vẫn bỏ được, không bị giữ lại
+    const cleared = { ...base, settings: { ...base.settings, updatedAt: '2026-11-19T04:00:00.000Z' } };
+    const after = await sync([cleared], bearer, 'dev-new').expect(200);
+    expect(after.body.docs[0].settings).toEqual(cleared.settings);
+  });
+
+  it('gói 5 (bản game mới hơn) bị bỏ, không gộp, dòng gói 4 giữ nguyên', async () => {
+    await sync([progressDoc(PROFILE_A, 'dev-1', 2)]).expect(200);
+    const [before] = await t.db.select().from(progressDocs);
+    const base = progressDoc(PROFILE_A, 'dev-1', 3, 'en-r1-l9');
+    const later = { ...base.profile, updatedAt: '2026-11-22T01:00:00.000Z' };
+    const res = await sync([{ ...base, schema: 5, profile: later, future: true }]).expect(200);
+    expect(res.body.docs[0]).toMatchObject({ schema: 4 });
+    expect(Object.keys(res.body.docs[0].levels)).toEqual(['en-r1-l1']);
+    const [row] = await t.db.select().from(progressDocs);
+    expect(row).toEqual(before);
     expect(t.logs.some((line) => line.includes('Gói của bản game mới hơn máy chủ'))).toBe(true);
   });
 
@@ -124,7 +199,7 @@ describe('POST /api/sync/progress', () => {
     expect(res.body.code).toBe('payload_too_large');
   });
 
-  it('gói bản 2 (review-srs): thẻ ôn của hai máy gộp theo bản sửa sau cùng; dòng lưu schema 2', async () => {
+  it('gói bản 2 (review-srs): thẻ ôn của hai máy gộp theo bản sửa sau cùng; dòng lưu schema 4', async () => {
     const card = (step: number, due: string, updatedAt: string, updatedBy: string) => ({
       step,
       due,
@@ -145,13 +220,13 @@ describe('POST /api/sync/progress', () => {
     };
     await sync([one]).expect(200);
     const res = await sync([two], bearer, 'dev-2').expect(200);
-    expect(res.body.docs[0].schema).toBe(2);
+    expect(res.body.docs[0].schema).toBe(4);
     expect(res.body.docs[0].srs).toEqual({ 'en-cat': two.srs['en-cat'], 'en-dog': one.srs['en-dog'] });
     const [row] = await t.db.select().from(progressDocs);
-    expect(row!.schema).toBe(2);
+    expect(row!.schema).toBe(4);
   });
 
-  it('gói bản 1 của app cũ được nâng lên bản 2, có thẻ ôn từ bộ đếm từng từ', async () => {
+  it('gói bản 1 của app cũ được nâng lên bản 4, có thẻ ôn từ bộ đếm từng từ', async () => {
     const v1: Record<string, unknown> = {
       ...progressDoc(PROFILE_A, 'dev-1'),
       schema: 1,
@@ -167,7 +242,7 @@ describe('POST /api/sync/progress', () => {
     };
     delete v1.srs;
     const res = await sync([v1]).expect(200);
-    expect(res.body.docs[0]).toMatchObject({ schema: 2, srs: { 'en-cat': { step: 0, due: '2026-11-19' } } });
+    expect(res.body.docs[0]).toMatchObject({ schema: 4, srs: { 'en-cat': { step: 0, due: '2026-11-19' } } });
     expect(res.body.docs[0].byDevice['dev-1'].review).toEqual({ runs: 0, cards: {} });
   });
 
