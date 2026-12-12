@@ -1,4 +1,5 @@
 import type { AgeGroup } from '@study/content';
+import type { BlankConfig } from './blank/BlankGame';
 import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
@@ -195,4 +196,15 @@ export const TRUEFALSE_CONFIG: Record<AgeGroup, TrueFalseConfig> = {
   mam: { rounds: 6, mode: 'picture' },
   choi: { rounds: 8, mode: 'both' },
   cay: { rounds: 10, mode: 'text' },
+};
+
+/**
+ * Điền Chỗ Trống (G8, phase-2 design §4.2): Mầm 4 câu 3 lựa chọn, Chồi 5 câu 3 lựa chọn, Cây 6 câu 4 lựa chọn có khối nhiễu
+ * soạn sẵn (`distractors`, như Xếp Câu). Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
+  hat: { rounds: 4, options: 3, distractors: false },
+  mam: { rounds: 4, options: 3, distractors: false },
+  choi: { rounds: 5, options: 3, distractors: false },
+  cay: { rounds: 6, options: 4, distractors: true },
 };

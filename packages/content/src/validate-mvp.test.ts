@@ -233,7 +233,7 @@ describe('validateRegions', () => {
   });
 
   it('màn đủ nội dung theo bảng LEVEL_CONTENT của trò; trò không có dòng (trò từ vựng) cần items', () => {
-    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['kana', 'maze', 'sentence', 'typing']);
+    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['blank', 'kana', 'maze', 'sentence', 'typing']);
     expect(levelHasContent({ id: 'x', game: 'match', items: ['en-apple'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'match', sentences: ['s'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'sentence', sentences: ['s'] })).toBe(true);
@@ -242,6 +242,9 @@ describe('validateRegions', () => {
     expect(levelHasContent({ id: 'x', game: 'maze', maze: 'it-m-01' })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'maze', items: ['it-cpu'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'typing' })).toBe(true);
+    // Điền Chỗ Trống (G8) dùng câu Xếp Câu, không dùng items
+    expect(levelHasContent({ id: 'x', game: 'blank', sentences: ['s'] })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'blank', items: ['en-apple'] })).toBe(false);
     // Mã trò trùng tên thuộc tính của Object không đọc lên prototype: vẫn cần items
     expect(levelHasContent({ id: 'x', game: 'toString' as Level['game'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'hasOwnProperty' as Level['game'], items: ['a'] })).toBe(true);

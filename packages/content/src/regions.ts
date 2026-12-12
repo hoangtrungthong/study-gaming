@@ -187,6 +187,8 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (game === 'kana') return subject === 'ja';
   if (game === 'maze') return subject === 'it';
   if (game === 'sentence') return subject !== 'it';
+  // Điền Chỗ Trống dùng câu Xếp Câu nên cũng không có ở IT
+  if (game === 'blank') return subject !== 'it';
   return true;
 }
 

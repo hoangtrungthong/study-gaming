@@ -123,7 +123,8 @@ export type GameKind =
   | 'maze'
   | 'typing'
   | AlphabetGame
-  | 'truefalse';
+  | 'truefalse'
+  | 'blank';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {

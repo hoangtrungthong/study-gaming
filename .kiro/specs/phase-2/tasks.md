@@ -94,7 +94,7 @@ merge, hoặc rebase theo chúng.
   - [x] 12.2 G7 Đúng / Sai `truefalse`: vuốt + hai nút. Test luật (tỉ lệ đúng / sai, không lặp), vuốt bằng Pointer Events.
         Xong 2026-12-12 (`docs/dod/game-truefalse_2026-12-12.md`): chơi được ở Chơi tự do (trò từ vựng, `ITEM_GAMES`); chưa
         vào màn vùng (việc 11 / P2-Q23)
-  - [ ] 12.3 G8 Điền Chỗ Trống `blank` (en, ja). Test luật (khối đúng có trong lựa chọn, nhiễu không trùng)
+  - [x] 12.3 G8 Điền Chỗ Trống `blank` (en, ja). Test luật (khối đúng có trong lựa chọn, nhiễu không trùng)
 - [ ] 13. Nhóm chủ đề `topic` (P2-Q13) — **[dev]** + **chờ chủ sản phẩm**: `LearnItem.topic`, `TOPICS`, kiểm mã trong
       `validate.ts`; AI gắn cho từ của vùng đã duyệt và lô P2-C; cột trong bảng duyệt; chủ sản phẩm duyệt. Test validate
   - [ ] 13.1 E1 Thư Viện Bay `library` (sau 13). Test luật + màn

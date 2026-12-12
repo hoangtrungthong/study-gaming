@@ -121,6 +121,13 @@ export const games: GameInfo[] = [
     icon: '✅',
     ...lazy(() => import('./truefalse/TrueFalseView.vue')),
   },
+  {
+    kind: 'blank',
+    nameVi: 'Điền Chỗ Trống',
+    descVi: 'Chọn khối chữ còn thiếu trong câu',
+    icon: '🕳️',
+    ...lazy(() => import('./blank/BlankView.vue')),
+  },
 ];
 
 export function gameInfo(kind: GameKind): GameInfo {
