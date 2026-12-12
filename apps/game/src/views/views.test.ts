@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { phrases } from '@study/content';
-import { defaultSettings, settings } from '../settings';
+import { assignSettings, defaultSettings, settings } from '../settings';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
@@ -19,7 +19,8 @@ const { adService } = await import('../ads/adService');
 const PARENT = { props: { unlocked: true } };
 
 beforeEach(() => {
-  Object.assign(settings, defaultSettings());
+  // Xoá cả trường tuỳ chọn (vd. `littleQwerty`) để test trước không để lại giá trị.
+  assignSettings(settings, defaultSettings());
   audio.mock!.said.length = 0;
   audio.mock!.manifest.value = { voices: [], clips: {} };
 });
@@ -169,6 +170,25 @@ describe('SettingsView', () => {
     expect((box.element as HTMLInputElement).checked).toBe(true);
     await box.setValue(false);
     expect(settings.soundEffects).toBe(false);
+  });
+
+  it('công tắc "QWERTY cho Mầm" (phase-2 A-4) chỉ ở phần bố mẹ sau cổng: thiếu trường là bật, bấm thì ghi true / false', async () => {
+    const w = mount(SettingsView);
+    // Lớp bé (chưa qua cổng) không có công tắc.
+    expect(w.find('[data-testid="settings-little-qwerty"]').exists()).toBe(false);
+    await w.setProps({ unlocked: true });
+    const box = w.get('[data-testid="settings-little-qwerty"]');
+    expect(box.element.parentElement!.textContent).toContain('QWERTY cho Mầm');
+    expect((box.element as HTMLInputElement).checked).toBe(true);
+    expect(box.attributes('aria-describedby')).toBe('little-qwerty-hint');
+    await box.setValue(false);
+    expect(settings.littleQwerty).toBe(false);
+    await box.setValue(true);
+    expect(settings.littleQwerty).toBe(true);
+    // Hồ sơ đã tắt từ trước (gói đồng bộ về): ô bỏ chọn.
+    settings.littleQwerty = false;
+    await nextTick();
+    expect((box.element as HTMLInputElement).checked).toBe(false);
   });
 
   it('nút tuỳ chọn quyền riêng tư quảng cáo chỉ hiện khi UMP báo cần (CC-9), ở phần bố mẹ (UI-8), bấm thì mở form', async () => {

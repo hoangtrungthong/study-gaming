@@ -55,7 +55,9 @@ merge, hoặc rebase theo chúng.
         trúng hạt); Chồi / Cây không đổi. Xong 2026-12-12 (`docs/dod/little-keyboard_2026-12-12.md`), thêm E2E
         `e2e/little-keyboard.spec.ts` (vùng mưa không bị che ở 390 × 844). Chưa quyết: từ có `-` / `'` / số (`T-shirt`, `o'clock`)
         không gõ được trên QWERTY; vùng đã phát hành chưa có từ như vậy (design §2.6 không nói, chờ chủ sản phẩm)
-  - [ ] 5.3 Công tắc "QWERTY cho Mầm" sau cổng trong Cài đặt (A-4). Test `SettingsView` qua cổng
+  - [x] 5.3 Công tắc "QWERTY cho Mầm" sau cổng trong Cài đặt (A-4). Test `SettingsView` qua cổng. Xong 2026-12-12
+        (`SettingsView.vue` ô "Bàn phím" ở phần bố mẹ, `views.test.ts`, E2E `age.spec.ts`; `docs/dod/little-qwerty-setting_2026-12-12.md`).
+        Chưa quyết: công tắc hiện với mọi nhóm tuổi (design §2.6 không nói chỉ hiện cho Mầm), chờ chủ sản phẩm
 - [ ] 6. Giọng đọc — **[dev]**, sau alphabet việc 6.2–6.3 (âm thanh tên chữ): câu mới của Luyện gõ vào `pnpm speech-list` →
       `tools/tts`; chủ sản phẩm nghe duyệt (**chờ chủ sản phẩm**); bộ âm thanh phát hành có clip mới
 - [ ] 7. E2E — **[dev]**, sau 3, 4, 5: `e2e/typing.spec.ts` (hồ sơ Mầm vào Luyện Gõ, gõ bài 1 bằng `page.keyboard` và chạm phím

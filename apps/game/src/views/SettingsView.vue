@@ -144,6 +144,15 @@ function setAccent(accent: EnglishAccent) {
   setVoice('en', '');
 }
 
+// Công tắc "QWERTY cho Mầm" (phase-2 design §2.6, A-4): thiếu trường = bật, nên ô đánh dấu đọc `!== false` và luôn ghi
+// giá trị rõ ràng (true / false) khi phụ huynh bấm.
+const littleQwerty = computed({
+  get: () => settings.littleQwerty !== false,
+  set: (on: boolean) => {
+    settings.littleQwerty = on;
+  },
+});
+
 function preview(lang: SpeechLang) {
   void speaker.say([voiceSamples[lang]]);
 }
@@ -293,6 +302,23 @@ function preview(lang: SpeechLang) {
           </select>
           <button type="button" @click="preview(lang)">🔊 Nghe thử</button>
         </div>
+      </fieldset>
+
+      <fieldset data-testid="settings-keyboard">
+        <legend>Bàn phím</legend>
+        <label class="row">
+          <input
+            v-model="littleQwerty"
+            type="checkbox"
+            aria-describedby="little-qwerty-hint"
+            data-testid="settings-little-qwerty"
+          />
+          QWERTY cho Mầm
+        </label>
+        <p id="little-qwerty-hint" class="hint-soft">
+          Bé nhóm Mầm đã xong chặng QWERTY ở Luyện gõ thì gõ Mưa Chữ và Viết Lại Từ bằng bàn phím QWERTY. Tắt thì bé
+          dùng bàn phím chỉ có chữ của từ.
+        </p>
       </fieldset>
 
       <fieldset data-testid="settings-ad-free">

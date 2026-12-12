@@ -54,7 +54,8 @@ test('Cài đặt hai lớp: bé thấy âm thanh và giọng Anh / Mỹ; chạm
   await playMatch(page, { pairs: 3 });
   await expect(page.getByTestId('result')).toBeVisible();
   await waitSaved(page, ([doc]) => (doc?.activeDays.length ?? 0) === 1);
-  await page.getByRole('button', { name: /Đảo/ }).first().click();
+  // Lớp phủ kết quả che thanh trên (ui-redesign việc 3): rời màn bằng nút "Về đảo" của bảng kết quả
+  await page.getByTestId('result').getByRole('button', { name: 'Về đảo' }).click();
   await page.getByRole('button', { name: /Bản đồ/ }).click();
   await expect(homeHeading(page)).toBeAttached();
   await expect(page.getByTestId('streak')).toHaveCount(0);
@@ -63,7 +64,14 @@ test('Cài đặt hai lớp: bé thấy âm thanh và giọng Anh / Mỹ; chạm
   await expect(page.getByRole('heading', { name: 'Cài đặt' })).toBeVisible();
   await expect(page.getByTestId('settings-sfx')).toBeVisible();
   await expect(page.getByTestId('accent-uk')).toBeVisible();
-  for (const id of ['settings-parent', 'age-mam', 'settings-streak', 'open-credits', 'settings-open-account']) {
+  for (const id of [
+    'settings-parent',
+    'age-mam',
+    'settings-streak',
+    'settings-little-qwerty',
+    'open-credits',
+    'settings-open-account',
+  ]) {
     await expect(page.getByTestId(id)).toHaveCount(0);
   }
   await page.getByTestId('parent-hold').click();
@@ -76,6 +84,11 @@ test('Cài đặt hai lớp: bé thấy âm thanh và giọng Anh / Mỹ; chạm
   await expect(page.getByTestId('settings-streak-current')).toHaveText('1 ngày');
   await expect(page.getByTestId('settings-streak-best')).toHaveText('1 ngày');
   await expect(page.getByTestId('age-mam')).toHaveAttribute('aria-pressed', 'true');
+  // Công tắc "QWERTY cho Mầm" (phase-2 A-4): mặc định bật; tắt thì lưu vào cài đặt của hồ sơ
+  const qwerty = page.getByTestId('settings-little-qwerty');
+  await expect(qwerty).toBeChecked();
+  await qwerty.uncheck();
+  await waitSaved(page, ([doc]) => doc?.settings.littleQwerty === false);
   await expectNoHorizontalScroll(page);
   await shot(page, info, 'after-settings-parent');
 
