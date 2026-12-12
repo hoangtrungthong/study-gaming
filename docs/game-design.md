@@ -70,7 +70,7 @@ Vùng chạm theo nhóm tuổi (UI-7: Hạt / Mầm 80 px, Chồi 64 px, Cây 48
 (phase-2 P2-Q3, `apps/game/src/components/QwertyKeyboard.vue`) giữ cỡ bàn phím máy cho mọi nhóm, điện thoại dọc phím ≈ 36 × 48 px
 (10 phím một hàng), màn rộng từ 768 px phím 64 px. Mầm đã xong chặng QWERTY (bài 17 của Luyện gõ có sao) dùng chính bàn phím này
 trong Mưa Chữ và Viết Lại Từ (phase-2 P2-Q9 (b), P2-Q10 (a); `apps/game/src/games/keyboardMode.ts` `littleKeyboard`); phụ huynh
-tắt được bằng `settings.littleQwerty` (công tắc trong Cài đặt: phase-2 việc 5.3, chưa làm).
+tắt được bằng `settings.littleQwerty` (công tắc "QWERTY cho Mầm" ở phần "Dành cho bố mẹ" của Cài đặt, sau cổng phụ huynh; phase-2 việc 5.3).
 
 ---
 
