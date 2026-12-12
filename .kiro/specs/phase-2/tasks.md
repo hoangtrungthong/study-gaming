@@ -49,10 +49,12 @@ merge, hoặc rebase theo chúng.
 - [ ] 4. Tốc độ (design §2.5) — **[dev]**, sau 1, 3 và việc 0 (A-3): Chồi công tắc đồng hồ; Cây "Thử thách tốc độ", từ / phút,
       độ chính xác, kỷ lục `typingBest`. Test luật đo tốc độ (đồng hồ giả), lưu / gộp kỷ lục
 - [ ] 5. Bàn phím của Mầm trong Mưa Chữ và Viết Lại Từ (P2-Q9, P2-Q10, design §2.6) — **[dev]**, sau 1.2, 2.2, 2.1
-  - [ ] 5.1 `games/keyboardMode.ts` `littleKeyboard`. Test bảng nhóm × xong chặng × công tắc
-  - [ ] 5.2 `RainView.vue`, `WriteView.vue` đổi thành phần theo `littleKeyboard`; vùng mưa không bị che. Test `RainView.test.ts`,
+  - [x] 5.1 `games/keyboardMode.ts` `littleKeyboard`. Test bảng nhóm × xong chặng × công tắc
+  - [x] 5.2 `RainView.vue`, `WriteView.vue` đổi thành phần theo `littleKeyboard`; vùng mưa không bị che. Test `RainView.test.ts`,
         `WriteView.test.ts` (Mầm chưa xong chặng giữ bàn phím chữ; xong chặng thấy QWERTY không sáng phím; tiếng Nhật gõ romaji
-        trúng hạt); Chồi / Cây không đổi
+        trúng hạt); Chồi / Cây không đổi. Xong 2026-12-12 (`docs/dod/little-keyboard_2026-12-12.md`), thêm E2E
+        `e2e/little-keyboard.spec.ts` (vùng mưa không bị che ở 390 × 844). Chưa quyết: từ có `-` / `'` / số (`T-shirt`, `o'clock`)
+        không gõ được trên QWERTY; vùng đã phát hành chưa có từ như vậy (design §2.6 không nói, chờ chủ sản phẩm)
   - [ ] 5.3 Công tắc "QWERTY cho Mầm" sau cổng trong Cài đặt (A-4). Test `SettingsView` qua cổng
 - [ ] 6. Giọng đọc — **[dev]**, sau alphabet việc 6.2–6.3 (âm thanh tên chữ): câu mới của Luyện gõ vào `pnpm speech-list` →
       `tools/tts`; chủ sản phẩm nghe duyệt (**chờ chủ sản phẩm**); bộ âm thanh phát hành có clip mới

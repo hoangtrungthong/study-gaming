@@ -19,9 +19,12 @@ import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import VirtualKeyboard from '../../components/VirtualKeyboard.vue';
+import QwertyKeyboard from '../../components/QwertyKeyboard.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
+import { activeDoc } from '../../progress/store';
 import { WRITE_CONFIG } from '../ageConfig';
+import { littleKeyboard } from '../keyboardMode';
 import { FEEDBACK_MS, useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
@@ -34,6 +37,8 @@ const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 const SLOW_RATE = 0.8;
 
 const config = computed(() => WRITE_CONFIG[settings.ageGroup]);
+/** Bàn phím trên màn cùng luật với Mưa Chữ (P2-Q10 (a)). */
+const keyboard = computed(() => littleKeyboard(activeDoc.value, settings));
 const game = shallowRef(newGame());
 // Bản phản ứng của trạng thái game để giao diện cập nhật.
 const view = reactive({ index: 0, solved: false, revealCount: 0, canHint: true });
@@ -268,14 +273,17 @@ onBeforeUnmount(() => {
         <button type="submit" class="primary" data-testid="write-check">Kiểm tra</button>
       </form>
 
-      <VirtualKeyboard
-        v-if="config.virtualKeyboard && !view.solved"
-        :key="view.index"
-        :answer="answer"
-        :lang="deck.termLang"
-        @press="press"
-        @backspace="backspace"
-      />
+      <template v-if="config.virtualKeyboard && !view.solved">
+        <QwertyKeyboard v-if="keyboard === 'qwerty'" backspace @press="press" @backspace="backspace" />
+        <VirtualKeyboard
+          v-else
+          :key="view.index"
+          :answer="answer"
+          :lang="deck.termLang"
+          @press="press"
+          @backspace="backspace"
+        />
+      </template>
     </template>
   </div>
 </template>

@@ -407,6 +407,68 @@ export async function savedDocs(page: Page, dbName = 'tomo'): Promise<SavedDoc[]
   }
 }
 
+/**
+ * Sửa gói tiến độ đã lưu như dữ liệu có sẵn trên máy (vd. hồ sơ đã xong một bài chưa có màn để chơi tới). Rời app sang một
+ * trang trống cùng origin trước để app không ghi đè file, sửa mọi gói (mọi hồ sơ) bằng `edit`, rồi mở lại app ở `/`.
+ */
+export async function editSavedDocs(
+  page: Page,
+  edit: (doc: Record<string, unknown>) => void,
+  dbName = 'tomo',
+): Promise<void> {
+  const blank = '/e2e-blank.html';
+  await page.route(`**${blank}`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>blank</title>' }),
+  );
+  await page.goto(blank);
+  const bytes = await page.evaluate(async (name) => {
+    // Chưa có DB thì không mở: mở sẽ tạo DB rỗng và làm hỏng lần mở của app (như `savedDocs`)
+    if (!(await indexedDB.databases()).some((d) => d.name === name)) return null;
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open(name);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const req = db.transaction('files', 'readonly').objectStore('files').get('progress.sqlite');
+    const data = await new Promise<Uint8Array | undefined>((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result as Uint8Array | undefined);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return data ? Array.from(data) : null;
+  }, dbName);
+  if (!bytes) throw new Error('Chưa có file tiến độ để sửa: chờ app lưu (`waitSaved`) trước');
+  const SQL = await (sqlJs ??= initSqlJs());
+  const db = new SQL.Database(Uint8Array.from(bytes));
+  const rows = db.exec('SELECT rowid, doc FROM progress')[0]?.values ?? [];
+  for (const [rowid, raw] of rows) {
+    const doc = JSON.parse(String(raw)) as Record<string, unknown>;
+    edit(doc);
+    db.run('UPDATE progress SET doc = ? WHERE rowid = ?', [JSON.stringify(doc), Number(rowid)]);
+  }
+  const out = Array.from(db.export());
+  db.close();
+  await page.evaluate(
+    async ({ name, data }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const req = indexedDB.open(name);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put(Uint8Array.from(data), 'progress.sqlite');
+      await new Promise<void>((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { name: dbName, data: out },
+  );
+  await page.unroute(`**${blank}`);
+  await page.goto('/');
+}
+
 /** Chờ tới khi file đã lưu thoả `check` (vd. đã có sao của màn vừa chơi). */
 export async function waitSaved(page: Page, check: (docs: SavedDoc[]) => boolean, dbName = 'tomo'): Promise<void> {
   await expect

@@ -1,8 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { toRomaji } from 'wanakana';
-import { decks, islandContent, phrases, regions, type Deck, type LearnItem, type Level } from '@study/content';
+import {
+  QWERTY_STAGE_LESSON,
+  decks,
+  islandContent,
+  phrases,
+  regions,
+  type Deck,
+  type LearnItem,
+  type Level,
+} from '@study/content';
 import { defaultSettings, settings } from '../../settings';
+import { activeDoc, type GameDoc } from '../../progress/store';
 import { FEEDBACK_MS } from '../feedback';
 import { hints, START_HINTS } from '../hints';
 import type { LevelResult } from '../result';
@@ -26,6 +36,8 @@ const writeLevel = levels(decks.en).find((l) => l.game === 'write')!;
 
 beforeEach(() => {
   Object.assign(settings, defaultSettings());
+  delete settings.littleQwerty;
+  activeDoc.value = null;
   hints.value = START_HINTS;
   audio.mock!.said.length = 0;
   audio.mock!.speaker.say.mockClear();
@@ -402,6 +414,89 @@ describe('WriteView', () => {
     expect(lastSaid()).toEqual([{ lang: 'vi', text: phrases.correct }, term(deck, plain)]);
     expect(w.find('.example').exists()).toBe(false);
     w.unmount();
+  });
+
+  describe('bàn phím của Mầm theo chặng QWERTY (P2-Q10)', () => {
+    /** Hồ sơ đã xong chặng QWERTY của Luyện gõ (bài 17 có sao). */
+    const qwertyDoc = () =>
+      ({
+        levels: { [QWERTY_STAGE_LESSON]: { bestStars: 2, firstDoneAt: '2026-12-12T00:00:00.000Z' } },
+      }) as unknown as GameDoc;
+    const qkey = (w: VueWrapper, k: string) => w.get(`[data-testid="qkey-${k}"]`).trigger('click');
+
+    it('Mầm chưa xong chặng: giữ bàn phím chữ của từ', () => {
+      settings.ageGroup = 'mam';
+      activeDoc.value = { levels: {} } as GameDoc;
+      const w = mountView();
+      expect(w.find('[data-testid="virtual-keyboard"]').exists()).toBe(true);
+      expect(w.find('[data-testid="qwerty-keyboard"]').exists()).toBe(false);
+      w.unmount();
+    });
+
+    it('Mầm xong chặng: QWERTY không sáng phím, chạm phím và ⌫, tự thêm khoảng trắng, ô gõ chỉ đọc', async () => {
+      settings.ageGroup = 'mam';
+      activeDoc.value = qwertyDoc();
+      const thanks = decks.en.items.find((i) => i.term.includes(' '))!;
+      const w = mountView(decks.en, { id: 'test-thanks', game: 'write', items: [thanks.id] });
+      expect(w.find('[data-testid="virtual-keyboard"]').exists()).toBe(false);
+      const kb = w.get('[data-testid="qwerty-keyboard"]');
+      expect(kb.findAll('[aria-current]')).toHaveLength(0);
+      expect(kb.findAll('.lit')).toHaveLength(0);
+      expect(kb.find('[data-testid="qkey-back"]').exists()).toBe(true);
+      const input = w.get<HTMLInputElement>('[data-testid="write-input"]');
+      expect(input.attributes('readonly')).toBeDefined();
+      expect(input.attributes('inputmode')).toBe('none');
+
+      await qkey(w, 'z');
+      await qkey(w, 'back');
+      expect(input.element.value).toBe('');
+      for (const c of thanks.term.toLowerCase().replace(/ /g, '')) await qkey(w, c);
+      expect(input.element.value).toBe(thanks.term.toLowerCase());
+      await w.get('[data-testid="write-check"]').trigger('submit');
+      await flushPromises();
+      expect(lastSaid()[0]).toEqual({ lang: 'vi', text: phrases.correct });
+      expect(w.find('[data-testid="qwerty-keyboard"]').exists()).toBe(false);
+      w.unmount();
+    });
+
+    it('Mầm xong chặng, tiếng Nhật: gõ romaji bằng phím thật trên QWERTY, ô chữ hiện かな và chấm đúng', async () => {
+      settings.ageGroup = 'mam';
+      activeDoc.value = qwertyDoc();
+      const deck = decks.ja;
+      const level = levels(deck).find((l) => l.newWords)!;
+      const w = mountView(deck, level);
+      const item = current(deck);
+      const romaji = toRomaji(answerOf(item));
+      for (const c of romaji) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: `Key${c.toUpperCase()}` }));
+        await w.vm.$nextTick();
+      }
+      expect(w.get<HTMLInputElement>('[data-testid="write-input"]').element.value).toBe(romaji);
+      expect(boxTexts(w)).toEqual([...answerOf(item)]);
+      await w.get('[data-testid="write-check"]').trigger('submit');
+      await flushPromises();
+      expect(lastSaid()[0]).toEqual({ lang: 'vi', text: phrases.correct });
+      w.unmount();
+    });
+
+    it('phụ huynh tắt "QWERTY cho Mầm": về bàn phím chữ', () => {
+      settings.ageGroup = 'mam';
+      settings.littleQwerty = false;
+      activeDoc.value = qwertyDoc();
+      const w = mountView();
+      expect(w.find('[data-testid="virtual-keyboard"]').exists()).toBe(true);
+      expect(w.find('[data-testid="qwerty-keyboard"]').exists()).toBe(false);
+      w.unmount();
+    });
+
+    it('Chồi xong chặng: vẫn gõ bằng bàn phím máy, không có bàn phím trên màn', () => {
+      activeDoc.value = qwertyDoc();
+      const w = mountView();
+      expect(w.find('[data-testid="qwerty-keyboard"]').exists()).toBe(false);
+      expect(w.find('[data-testid="virtual-keyboard"]').exists()).toBe(false);
+      expect(w.get('[data-testid="write-input"]').attributes('readonly')).toBeUndefined();
+      w.unmount();
+    });
   });
 
   it('nút về đảo phát exit; gỡ màn thì dừng đọc', async () => {

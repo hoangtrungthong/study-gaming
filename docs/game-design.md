@@ -61,14 +61,16 @@ Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cà
 | Giao diện | Chỉ góc chữ cái: Tomo và một nút "Chơi" lớn, không bản đồ | Nút to, nhiều hình, ít chữ | Cân bằng hình và chữ | Gọn, nhiều thông tin |
 | Giọng đọc | Như Mầm, mọi lời đều đọc | Tự đọc mọi thứ, kể cả tên nút và hướng dẫn | Tự đọc giải thích, đề bài, thẻ kiến thức | Tự đọc giải thích và thẻ kiến thức; tắt được |
 | Tốc độ đọc | Chậm (0.8×) | Chậm (0.8×) | Bình thường | Bình thường, chỉnh được 0.75×–1.5× |
-| Gõ từ / Mưa Chữ | Không gõ: chỉ chạm và tô | Bàn phím ảo chữ to, chỉ hiện các chữ cái có trong từ | Bàn phím của máy, từ ngắn | Bàn phím của máy, từ và cụm từ dài |
+| Gõ từ / Mưa Chữ | Không gõ: chỉ chạm và tô | Bàn phím ảo chữ to, chỉ hiện các chữ cái có trong từ; xong chặng QWERTY của Luyện gõ thì QWERTY đủ phím, không sáng phím (P2-Q9, P2-Q10) | Bàn phím của máy, từ ngắn | Bàn phím của máy, từ và cụm từ dài |
 | Thời gian | Không đếm giờ | Không đếm giờ | Đếm giờ tuỳ chọn (lấy thêm sao) | Có chế độ "Thử thách tốc độ" |
 | Nội dung | Bảng chữ cái tiếng Anh A–Z (Tô Chữ, Tìm Chữ, Chữ và Hình) | Từ đơn, chữ cái, màu, số, con vật; IT là tư duy logic qua hình | Câu ngắn, hội thoại, ngữ pháp cơ bản; IT là lập trình khối | Ngữ pháp, đọc hiểu, thuật ngữ chuyên ngành, IT tiếng Anh/Nhật cho công việc |
 | Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày, qua cổng thêm 15 phút | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
 
 Vùng chạm theo nhóm tuổi (UI-7: Hạt / Mầm 80 px, Chồi 64 px, Cây 48 px) có một ngoại lệ: bàn phím QWERTY trên màn của Luyện gõ
 (phase-2 P2-Q3, `apps/game/src/components/QwertyKeyboard.vue`) giữ cỡ bàn phím máy cho mọi nhóm, điện thoại dọc phím ≈ 36 × 48 px
-(10 phím một hàng), màn rộng từ 768 px phím 64 px.
+(10 phím một hàng), màn rộng từ 768 px phím 64 px. Mầm đã xong chặng QWERTY (bài 17 của Luyện gõ có sao) dùng chính bàn phím này
+trong Mưa Chữ và Viết Lại Từ (phase-2 P2-Q9 (b), P2-Q10 (a); `apps/game/src/games/keyboardMode.ts` `littleKeyboard`); phụ huynh
+tắt được bằng `settings.littleQwerty` (công tắc trong Cài đặt: phase-2 việc 5.3, chưa làm).
 
 ---
 
