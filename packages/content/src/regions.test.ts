@@ -93,6 +93,9 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('sentence', 'it')).toBe(false);
     expect(gameAllowed('sentence', 'en')).toBe(true);
     expect(gameAllowed('memory', 'it')).toBe(true);
+    expect(gameAllowed('blank', 'en')).toBe(true);
+    expect(gameAllowed('blank', 'ja')).toBe(true);
+    expect(gameAllowed('blank', 'it')).toBe(false);
   });
 
   it('trò của góc riêng: ba trò chữ cái và Luyện gõ (phase-2 design §2.2); trò vùng thì không', () => {

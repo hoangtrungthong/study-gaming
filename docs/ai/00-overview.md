@@ -102,6 +102,7 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | E5 | Tìm Chữ | `find/` | Luật chung `LetterChoiceGame.ts:23`, màn chung `LetterChoiceView.vue`; `FindView.vue` là vỏ |
 | E6 | Chữ và Hình | `picture/` | `PictureView.vue` là vỏ của `find/LetterChoiceView.vue` |
 | I1 | Đưa Bit Về Nhà | `maze/` | Khối lệnh `blocks.ts`, chương trình `MazeProgram.vue`; chạy bằng `runMaze` |
+| G8 | Điền Chỗ Trống | `blank/` | `GameKind` `'blank'` (en, ja; không ở IT, `gameAllowed`); dùng câu Xếp Câu của màn (`level.sentences`, dòng `blank` ở `LEVEL_CONTENT`), che một khối; luật `BlankGame.ts` (nhiễu: khối nhiễu soạn sẵn với Cây, khối cùng vị trí của câu khác, rồi mọi khối; không trùng chữ / cách đọc); chọn bằng `AnswerTile`, Đèn Pin loại một lựa chọn sai; `BLANK_CONFIG`. Chưa có màn `blank` trong dữ liệu vùng nên chưa hiện ở Chơi tự do (`freePlayHasContent`) |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
