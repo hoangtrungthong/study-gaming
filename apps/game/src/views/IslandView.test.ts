@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import {
   TIERS,
   decks,
@@ -68,6 +68,9 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = scrollIntoView;
 });
 
+// Gỡ mọi bản đồ sau mỗi test: bản đồ còn sống sẽ phản ứng với activeDoc của test sau (theo dõi lại "bạn ở đây").
+enableAutoUnmount(afterEach);
+
 afterEach(() => {
   document.body.innerHTML = '';
   vi.useRealTimers();
@@ -75,11 +78,10 @@ afterEach(() => {
 });
 
 describe('IslandView: bản đồ', () => {
-  it('chưa có hồ sơ: tầng A1, hai vùng song ngữ, màn 1 là "chơi tiếp", màn sau khoá có 🔒 và nhãn', async () => {
+  it('chưa có hồ sơ: biển tầng A1, hai vùng song ngữ, màn 1 là "bạn ở đây", màn sau khoá có 🔒 và nhãn', async () => {
     const w = mountMap();
     expect(w.text()).toContain(decks.en.titleVi);
     const tier = w.get('[data-testid="tier-A1"]');
-    expect(tier.attributes('aria-pressed')).toBe('true');
     expect(tier.attributes('aria-label')).toBe('Tầng A1 · Khởi đầu');
     expect(tier.text()).toBe('A1 · Khởi đầu');
 
@@ -92,9 +94,9 @@ describe('IslandView: bản đồ', () => {
     expect(w.get('[data-testid="region-en-r2"]').classes()).toContain('region-locked');
 
     const l1 = w.get('[data-testid="level-en-r1-l1"]');
-    expect(l1.attributes('aria-label')).toBe('Màn 1, chơi tiếp');
+    expect(l1.attributes('aria-label')).toBe('Màn 1, Bạn ở đây, chơi tiếp');
     expect(l1.classes()).toContain('next');
-    expect(l1.text()).toContain('Chơi tiếp');
+    expect(l1.text()).toContain(phrases.mapHere);
     const l2 = w.get('[data-testid="level-en-r1-l2"]');
     expect(l2.attributes('aria-label')).toBe('Màn 2, đang khoá');
     expect(l2.text()).toContain('🔒');
@@ -125,14 +127,14 @@ describe('IslandView: bản đồ', () => {
     const w = mountMap();
     const r1 = w.get('[data-testid="region-en-r1"]');
     expect(r1.classes()).toContain('region-done');
-    expect(r1.get('h3').text()).toContain('đã xong');
+    expect(r1.get('h4').text()).toContain('đã xong');
     expect(w.get('[data-testid="region-en-r2"]').classes()).toContain('region-open');
 
     const done = w.get('[data-testid="level-en-r2-l1"]');
     expect(done.attributes('aria-label')).toBe('Màn 1, 2 trên 3 sao');
     expect(done.findAll('.stars .on')).toHaveLength(2);
     expect(w.get('[data-testid="level-en-r1-l2"]').attributes('aria-label')).toBe('Màn 2, 1 trên 3 sao');
-    expect(w.get('[data-testid="level-en-r2-l2"]').attributes('aria-label')).toBe('Màn 2, chơi tiếp');
+    expect(w.get('[data-testid="level-en-r2-l2"]').attributes('aria-label')).toBe('Màn 2, Bạn ở đây, chơi tiếp');
 
     await flushPromises();
     expect(scrollIntoView.mock.contexts[0]).toBe(w.get('[data-testid="level-en-r2-l2"]').element);
@@ -142,7 +144,7 @@ describe('IslandView: bản đồ', () => {
     // Màn cuối vùng 1 xong nên vùng 2 mở, nhưng màn 3 vùng 1 còn thiếu nên nó mới là "chơi tiếp".
     activeDoc.value = docWith(r1MissingL3);
     const w = mountMap();
-    expect(w.get('[data-testid="level-en-r1-l3"]').attributes('aria-label')).toBe('Màn 3, chơi tiếp');
+    expect(w.get('[data-testid="level-en-r1-l3"]').attributes('aria-label')).toBe('Màn 3, Bạn ở đây, chơi tiếp');
     expect(w.get('[data-testid="level-en-r2-l1"]').attributes('aria-label')).toBe('Màn 1, đang mở');
   });
 
@@ -189,35 +191,35 @@ describe('IslandView: bản đồ', () => {
   });
 });
 
-describe('IslandView: tầng (CC-23)', () => {
+describe('IslandView: tầng là các khúc của đường đi (CC-23, UI-6)', () => {
   afterEach(() => {
     TIERS.en.splice(1);
   });
 
-  it('tầng khoá có 🔒 + nhãn, chạm thì Tomo nhắc "Xong tầng … để mở"', async () => {
+  it('không còn tab tầng: tầng khoá chỉ có biển tên có 🔒 + nhãn, chạm thì Tomo nhắc "Xong tầng … để mở"', async () => {
     TIERS.en.push('A2');
     const w = mountMap();
+    expect(w.find('[aria-pressed]').exists()).toBe(false);
     const a2 = w.get('[data-testid="tier-A2"]');
     expect(a2.text()).toContain('🔒');
     expect(a2.attributes('aria-label')).toBe('Tầng A2 · Sơ cấp, đang khoá');
-    expect(a2.attributes('aria-pressed')).toBe('false');
+    // Tầng A1 và A2 cùng nằm trên một đường; vùng của A1 vẫn thấy
+    expect(w.findAll('.tier')).toHaveLength(2);
+    expect(w.findAll('.region')).toHaveLength(2);
     await a2.trigger('click');
     expect(lastText()).toEqual([phrases.mapTierLockedBefore, 'Khởi đầu', phrases.mapTierLockedAfter]);
-    expect(w.get('[data-testid="tier-A1"]').attributes('aria-pressed')).toBe('true');
   });
 
-  it('tầng đã mở thì chạm để xem vùng của tầng đó', async () => {
+  it('chạm biển tầng đã mở thì nghe tên tầng', async () => {
     TIERS.en.push('A2');
     activeDoc.value = docWith(allOf('en'));
     const w = mountMap();
-    expect(w.get('[data-testid="tier-A1"]').attributes('aria-pressed')).toBe('true');
+    expect(w.get('[data-testid="tier-A2"]').attributes('aria-label')).toBe('Tầng A2 · Sơ cấp');
     await w.get('[data-testid="tier-A2"]').trigger('click');
-    expect(w.get('[data-testid="tier-A2"]').attributes('aria-pressed')).toBe('true');
-    expect(w.findAll('.region')).toHaveLength(0);
-    expect(said()).toHaveLength(0);
+    expect(lastText()).toEqual([phrases.mapTier, 'Sơ cấp']);
   });
 
-  it('Mầm: chạm tầng đọc tên tầng; tầng khoá đọc cả trạng thái', async () => {
+  it('Mầm: chạm biển tầng đọc tên tầng; tầng khoá đọc cả trạng thái', async () => {
     TIERS.en.push('A2');
     settings.ageGroup = 'mam';
     const w = mountMap();
@@ -232,6 +234,158 @@ describe('IslandView: tầng (CC-23)', () => {
       'Khởi đầu',
       phrases.mapTierLockedAfter,
     ]);
+  });
+});
+
+describe('IslandView: đường đi (UI-6)', () => {
+  const stopIds = (w: ReturnType<typeof mountMap>, region: string) =>
+    w
+      .get(`[data-testid="region-${region}"]`)
+      .findAll('.stop')
+      .map((li) => li.find('button').attributes('data-testid'));
+
+  it('lượt ôn là một điểm đứng ngay trước "bạn ở đây"; điểm lệch trái / phải; đường đã đi tô đậm', () => {
+    activeDoc.value = docWith({ 'en-r1-l1': 3, 'en-r1-l2': 2 });
+    const w = mountMap();
+    expect(stopIds(w, 'en-r1').slice(0, 4)).toEqual([
+      'level-en-r1-l1',
+      'level-en-r1-l2',
+      'island-review',
+      'level-en-r1-l3',
+    ]);
+    expect(w.findAll('[data-testid="island-review"]')).toHaveLength(1);
+    const stops = w.get('[data-testid="region-en-r1"]').findAll('.stop');
+    expect(stops[1]!.attributes('style')).toContain('padding-left: 33%');
+    const trail = w.get('[data-testid="region-en-r1"] .trail');
+    expect(trail.attributes('viewBox')).toBe('0 0 100 7');
+    expect(trail.get('.trail-todo').attributes('d')).toMatch(/^M 50 0.5 C/);
+    // Đã qua: màn 1, 2 và lượt ôn; nét đậm nối tới "bạn ở đây" (điểm thứ 4)
+    expect(trail.get('.trail-done').attributes('d')).toMatch(/ 3.5$/);
+    expect(w.get('[data-testid="region-en-r2"] .trail-done').attributes('d')).toBe('');
+  });
+
+  it('xong hết đảo: lượt ôn ở cuối đường', () => {
+    activeDoc.value = docWith(allOf('en'));
+    const w = mountMap();
+    expect(stopIds(w, 'en-r2').at(-1)).toBe('island-review');
+  });
+});
+
+describe('IslandView: nút về "bạn ở đây"', () => {
+  type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
+  let fire: Callback;
+  const observe = vi.fn();
+  const disconnect = vi.fn();
+
+  beforeEach(() => {
+    observe.mockClear();
+    disconnect.mockClear();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: Callback) {
+          fire = cb;
+        }
+        observe = observe;
+        disconnect = disconnect;
+      },
+    );
+  });
+
+  const jump = (w: ReturnType<typeof mountMap>) => w.find('[data-testid="map-here"]');
+
+  it('điểm "bạn ở đây" ra khỏi màn thì hiện nút có mũi tên đúng hướng; bấm thì cuộn về và đưa focus tới đó', async () => {
+    const w = mountMap();
+    await flushPromises();
+    const here = w.get('[data-testid="level-en-r1-l1"]');
+    expect(observe).toHaveBeenCalledWith(here.element);
+    expect(jump(w).exists()).toBe(false);
+
+    fire([{ isIntersecting: false, boundingClientRect: { top: -300 } as DOMRectReadOnly }]);
+    await flushPromises();
+    expect(jump(w).text()).toBe(`⬆ ${phrases.buttonMapHere}`);
+    fire([{ isIntersecting: false, boundingClientRect: { top: 2000 } as DOMRectReadOnly }]);
+    await flushPromises();
+    expect(jump(w).text()).toBe(`⬇ ${phrases.buttonMapHere}`);
+
+    scrollIntoView.mockClear();
+    await jump(w).trigger('click');
+    expect(scrollIntoView.mock.contexts[0]).toBe(here.element);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', inline: 'center', behavior: 'auto' });
+    expect(document.activeElement).toBe(here.element);
+    // Chồi không nghe tên nút
+    expect(said()).toHaveLength(0);
+
+    fire([{ isIntersecting: true, boundingClientRect: { top: 100 } as DOMRectReadOnly }]);
+    await flushPromises();
+    expect(jump(w).exists()).toBe(false);
+    w.unmount();
+    expect(disconnect).toHaveBeenCalled();
+  });
+
+  it('Mầm nghe tên nút; mở Chơi tự do rồi quay lại thì theo dõi lại điểm mới dựng', async () => {
+    settings.ageGroup = 'mam';
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.useFakeTimers();
+    const w = mountMap();
+    await flushPromises();
+    // Cuộn mượt lúc mở: chưa theo dõi ngay, để nút không nháy lên giữa lúc cuộn
+    expect(observe).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(700);
+    expect(observe).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+    fire([{ isIntersecting: false, boundingClientRect: { top: -300 } as DOMRectReadOnly }]);
+    await flushPromises();
+    await jump(w).trigger('click');
+    expect(lastText()).toEqual([phrases.buttonMapHere]);
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: 'center', inline: 'center', behavior: 'smooth' });
+
+    await w.get('[data-testid="free-play"]').trigger('click');
+    expect(jump(w).exists()).toBe(false);
+    await w.get('[data-testid="free-play"]').trigger('click');
+    await flushPromises();
+    expect(observe).toHaveBeenCalledTimes(2);
+    expect(observe).toHaveBeenLastCalledWith(w.get('[data-testid="level-en-r1-l1"]').element);
+    expect(jump(w).exists()).toBe(false);
+  });
+
+  it('rời bản đồ trước khi cuộn mượt xong thì không theo dõi', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.useFakeTimers();
+    const w = mountMap();
+    await flushPromises();
+    w.unmount();
+    await vi.advanceTimersByTimeAsync(700);
+    expect(observe).not.toHaveBeenCalled();
+  });
+
+  it('tiến độ đổi khi đang mở bản đồ: theo dõi điểm "bạn ở đây" mới; hết màn chơi tiếp thì nút tắt', async () => {
+    const w = mountMap();
+    await flushPromises();
+    fire([{ isIntersecting: false, boundingClientRect: { top: -300 } as DOMRectReadOnly }]);
+    await flushPromises();
+    expect(jump(w).exists()).toBe(true);
+    activeDoc.value = docWith({ 'en-r1-l1': 3 });
+    await flushPromises();
+    expect(observe).toHaveBeenLastCalledWith(w.get('[data-testid="level-en-r1-l2"]').element);
+    expect(jump(w).exists()).toBe(false);
+    fire([{ isIntersecting: false, boundingClientRect: { top: -300 } as DOMRectReadOnly }]);
+    activeDoc.value = docWith(allOf('en'));
+    await flushPromises();
+    expect(jump(w).exists()).toBe(false);
+    // Đang mở Chơi tự do thì không theo dõi (bản đồ không có trên trang)
+    await w.get('[data-testid="free-play"]').trigger('click');
+    const calls = observe.mock.calls.length;
+    activeDoc.value = docWith({ 'en-r1-l1': 3 });
+    await flushPromises();
+    expect(observe.mock.calls.length).toBe(calls);
+  });
+
+  it('xong hết đảo: không có "bạn ở đây" nên không theo dõi', async () => {
+    activeDoc.value = docWith(allOf('en'));
+    mountMap();
+    await flushPromises();
+    expect(observe).not.toHaveBeenCalled();
   });
 });
 

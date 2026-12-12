@@ -35,7 +35,12 @@ trước / sau. Không thêm thư viện (UI-3).
   bài học, `pnpm twemoji` + `packages/content/src/emoji.test.ts` (báo thiếu / thừa), nguồn `twemoji` trong `credits.json`.
   Chưa: nhãn nghĩa của Mưa Chữ (Phaser) vẫn dùng emoji của máy
 - [ ] 6. Theo tuổi (Yêu cầu 6): trang chủ Mầm, Cài đặt hai lớp + cổng giữ 2 giây, chuỗi ngày Mầm ở khu phụ huynh
-- [ ] 7. Bản đồ đường đi (Yêu cầu 7, UI-6)
+- [x] 7. Bản đồ đường đi (Yêu cầu 7, UI-6). Xong 2026-12-11, nhánh `feat/ui-map`: `IslandView.vue` thành một đường đi cuộn dọc
+  (hàm thuần `views/mapPath.ts`: điểm lệch theo sóng, nét SVG `preserveAspectRatio="none"` + `non-scaling-stroke`, phần đã đi tô
+  đậm), bỏ tab tầng (tầng là biển tên, tầng khoá chỉ có biển), điểm "Bạn ở đây" có Tomo nhún (tắt khi giảm chuyển động), nút
+  "Về chỗ của mình" dính đáy vùng bản đồ (không đè banner), điểm "Ôn" (`ReviewButton.vue`) đứng ngay trước "Bạn ở đây", cỡ điểm
+  theo `--touch`, không `filter`. Test `mapPath.test.ts`, `IslandView.test.ts`, E2E `e2e/map.spec.ts`. Còn lại: nhạc nền bản đồ
+  (UI-10) chờ chủ sản phẩm chọn bản nhạc CC0; đo khung hình trên Android yếu ở việc 10
 - [x] 8. Quảng cáo theo UI-12 (Yêu cầu 9, UI-14): chỉ "Màn tiếp" hiện toàn màn hình. Cập nhật `mvp-ads` CC-16, `docs/ads.md`, E2E ads
   — Xong 2026-12-10, nhánh `feat/ui-ads-next`: cờ `NextStep.interstitial` (chỉ "Màn tiếp" trong `App.vue`), `ResultPanel.vue`
   chỉ gọi `maybeInterstitial()` ở nút đó; test `adComponents.test.ts`, `App.test.ts`, `e2e/ads.spec.ts`

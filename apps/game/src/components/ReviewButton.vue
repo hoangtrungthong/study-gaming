@@ -23,6 +23,7 @@ const aria = computed(() => {
 </script>
 
 <template>
+  <!-- Điểm đặc biệt chen trên đường đi của bản đồ (UI-6), cỡ theo --node của IslandView. -->
   <button
     type="button"
     class="review"
@@ -32,37 +33,59 @@ const aria = computed(() => {
     :aria-label="aria"
     @click="emit('tap', state, status.due)"
   >
-    <span aria-hidden="true">{{ state === 'open' ? '🔁' : '🔒' }}</span>
-    {{ phrases.reviewButton }}
+    <span class="icon" aria-hidden="true">{{ state === 'open' ? '🔁' : '🔒' }}</span>
+    <span class="name" aria-hidden="true">{{ phrases.reviewButton }}</span>
     <span class="count" aria-hidden="true">{{ state === 'full' ? 'Đủ rồi' : status.due }}</span>
   </button>
 </template>
 
 <style scoped>
 .review {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  min-width: 48px;
+  position: relative;
+  width: var(--node, var(--touch));
+  height: var(--node, var(--touch));
+  display: grid;
+  place-items: center;
   font: inherit;
-  font-weight: 700;
-  border: 2px solid var(--leaf);
-  border-radius: 999px;
-  background: var(--leaf-soft);
-  padding: 0 16px;
+  font-weight: 800;
+  color: var(--ink);
+  border: 3px solid var(--sea);
+  border-radius: 50%;
+  background: var(--sky-50);
+  box-shadow: var(--e2) var(--sea);
   cursor: pointer;
 }
 .review.locked {
   border-style: dashed;
   border-color: var(--sea-200);
   background: var(--paper);
+  box-shadow: none;
   color: var(--ink-soft);
 }
+.icon {
+  font-size: calc(var(--node, var(--touch)) * 0.36);
+  line-height: 1;
+}
+.name {
+  position: absolute;
+  bottom: -16px;
+  white-space: nowrap;
+  font-size: calc(var(--text-sm) * var(--type-scale));
+  background: var(--paper);
+  border: 2px solid var(--sea-200);
+  border-radius: var(--radius-round);
+  padding: 0 var(--space-2);
+}
 .count {
-  min-width: 1.6em;
-  padding: 0 6px;
-  border-radius: 999px;
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 1.8em;
+  padding: 0 var(--space-1);
+  white-space: nowrap;
+  font-size: calc(var(--text-sm) * var(--type-scale));
+  border: 2px solid var(--sea);
+  border-radius: var(--radius-round);
   background: var(--paper);
   text-align: center;
 }

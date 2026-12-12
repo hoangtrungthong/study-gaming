@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   isLittle,
   freePlayContent,
@@ -29,6 +29,8 @@ import { gameInfo, gamesFor, type GameInfo } from '../games/registry';
 import { islandStates, reviewPlan } from '../progress/map';
 import { DraftBadge } from '../preview/draftPreview';
 import { settings } from '../settings';
+import { prefersReducedMotion } from '../theme/motion';
+import { buildPath, stopStyle } from './mapPath';
 
 const props = defineProps<{
   deck: Deck;
@@ -46,14 +48,8 @@ const subject = computed(() => props.deck.subject);
 const states = computed(() => islandStates(subject.value));
 const regionById = computed(() => new Map<string, Region>(regions[subject.value].map((r) => [r.id, r])));
 const little = computed(() => isLittle(settings.ageGroup));
-
-function initialTier(): string {
-  const s = states.value;
-  const focus = (props.focusLevelId && s.levels[props.focusLevelId]) || (s.nextLevelId && s.levels[s.nextLevelId]);
-  return focus ? focus.tier : s.tiers[0]!.tier;
-}
-const tier = ref(initialTier());
-const shownTier = computed(() => states.value.tiers.find((t) => t.tier === tier.value) ?? states.value.tiers[0]!);
+// Một con đường cho cả đảo: các tầng là các khúc nối nhau, không còn tab tầng (UI-6)
+const path = computed(() => buildPath(states.value.tiers, states.value.nextLevelId));
 
 const tomoText = ref('');
 function say(segments: SpeechSegment[]): Promise<void> {
@@ -69,7 +65,9 @@ const stateText: Record<UnlockState, string> = {
 
 function levelLabel(level: LevelStateInfo, n: number): string {
   if (level.state === 'done') return `${phrases.mapLevel} ${n}, ${level.bestStars ?? 0} ${phrases.mapStarsOf3}`;
-  if (level.levelId === states.value.nextLevelId) return `${phrases.mapLevel} ${n}, ${phrases.mapNext}`;
+  // Chứa chữ "Bạn ở đây" hiện trên nút (WCAG 2.5.3)
+  if (level.levelId === states.value.nextLevelId)
+    return `${phrases.mapLevel} ${n}, ${phrases.mapHere}, ${phrases.mapNext}`;
   return `${phrases.mapLevel} ${n}, ${stateText[level.state]}`;
 }
 
@@ -80,16 +78,16 @@ function levelSpeech(level: LevelStateInfo, n: number): SpeechSegment[] {
   return [...name, viSegment(state)];
 }
 
-const gameOf = (region: RegionStateInfo, i: number): GameInfo =>
-  gameInfo(regionById.value.get(region.regionId)!.levels[i]!.game);
+const gameOf = (level: LevelStateInfo, n: number): GameInfo =>
+  gameInfo(regionById.value.get(level.regionId)!.levels[n - 1]!.game);
 
 let alive = true;
 let starting = false;
 
 /**
  * Nhóm Mầm: đọc `segments` rồi mới `act` (rời màn này thì lời đọc bị dừng), chờ tối đa `maxMs` để giọng hỏng không giữ
- * trẻ chờ; bấm lại nút đi tiếp trong lúc chờ thì bỏ qua, bấm nút biết nói khác (màn khoá, tầng, tên vùng) thì lần bấm sau
- * thắng, việc đang chờ bỏ. Nhóm khác làm ngay.
+ * trẻ chờ; bấm lại nút đi tiếp trong lúc chờ thì bỏ qua, bấm nút biết nói khác (màn khoá, biển tầng, tên vùng) thì lần bấm
+ * sau thắng, việc đang chờ bỏ. Nhóm khác làm ngay.
  */
 async function readThen(segments: SpeechSegment[], maxMs: number, act: () => void): Promise<void> {
   if (!little.value) {
@@ -122,7 +120,7 @@ function regionSpeech(region: RegionStateInfo): SpeechSegment[] {
 }
 
 /**
- * Nhãn đọc màn hình của nút tầng: chứa chữ hiện trên nút (WCAG 2.5.3) và tên tiếng Việt (CC-25), vd. "Tầng A1 · Khởi đầu,
+ * Nhãn đọc màn hình của biển tầng: chứa chữ hiện trên biển (WCAG 2.5.3) và tên tiếng Việt (CC-25), vd. "Tầng A1 · Khởi đầu,
  * đang khoá".
  */
 function tierAria(t: TierStateInfo): string {
@@ -130,6 +128,7 @@ function tierAria(t: TierStateInfo): string {
   return t.state === 'open' ? name : `${name}, ${stateText[t.state]}`;
 }
 
+/** Chạm biển tầng: nghe tên tầng; tầng khoá thì Tomo nói cần xong tầng nào (nhóm khác chỉ nghe lời nhắc). */
 function tapTier(t: TierStateInfo, i: number): void {
   const name = [viSegment(phrases.mapTier), viSegment(tierNameVi(t.tier))];
   if (t.state === 'locked') {
@@ -138,8 +137,7 @@ function tapTier(t: TierStateInfo, i: number): void {
     void say(little.value ? [...name, viSegment(phrases.mapLocked), ...hint] : hint);
     return;
   }
-  tier.value = t.tier;
-  if (little.value) void say(name);
+  void say(name);
 }
 
 // Chơi tự do (CC-22, CC-24): trò chơi được khi có nội dung từ các màn đã mở.
@@ -170,8 +168,8 @@ function tapFreeGame(g: GameInfo, playable: boolean): void {
 }
 
 /**
- * Nút "Ôn" (SR-Q2): khoá thì Tomo nói lý do (chưa có từ đến hạn / hôm nay đã đủ); mở thì Mầm nghe tên nút và lời mời kèm số
- * từ rồi mới vào lượt ôn (Yêu cầu 8.2), nhóm khác vào ngay.
+ * Điểm "Ôn" trên đường (SR-Q2, UI-6): khoá thì Tomo nói lý do (chưa có từ đến hạn / hôm nay đã đủ); mở thì Mầm nghe tên nút
+ * và lời mời kèm số từ rồi mới vào lượt ôn (Yêu cầu 8.2), nhóm khác vào ngay.
  */
 function tapReview(state: ReviewState, due: number): void {
   const label = viSegment(phrases.reviewButton);
@@ -186,23 +184,79 @@ function tapReview(state: ReviewState, due: number): void {
   void readThen(invite, MAM_READ_MAX_MS, () => emit('review'));
 }
 
+// "Bạn ở đây" (UI-6): màn chơi tiếp. Cuộn đi xa thì hiện nút nổi để quay về, mũi tên chỉ hướng của điểm đó.
 const root = ref<HTMLElement | null>(null);
+const hereShown = ref(true);
+const hereAbove = ref(false);
+let observer: IntersectionObserver | null = null;
+
+const hereEl = (): HTMLElement | null =>
+  states.value.nextLevelId
+    ? root.value!.querySelector<HTMLElement>(`[data-level-id="${states.value.nextLevelId}"]`)
+    : null;
+
+/** Theo dõi điểm "bạn ở đây" (gọi lại mỗi khi bản đồ dựng lại sau Chơi tự do). Máy không có IntersectionObserver thì thôi. */
+function watchHere(): void {
+  observer?.disconnect();
+  hereShown.value = true;
+  const el = hereEl();
+  if (!el || typeof IntersectionObserver !== 'function') return;
+  observer = new IntersectionObserver((entries) => {
+    const e = entries.at(-1)!;
+    hereShown.value = e.isIntersecting;
+    hereAbove.value = e.boundingClientRect.top < 0;
+  });
+  observer.observe(el);
+}
+
+const scrollBehavior = (): ScrollBehavior => (prefersReducedMotion() ? 'auto' : 'smooth');
+
+/** Nút nổi: cuộn về "bạn ở đây" và đưa focus tới đó (Mầm nghe tên nút, không phải chờ vì vẫn ở màn này). */
+function jumpHere(): void {
+  const el = hereEl();
+  if (!el) return;
+  if (little.value) void say([viSegment(phrases.buttonMapHere)]);
+  el.scrollIntoView({ block: 'center', inline: 'center', behavior: scrollBehavior() });
+  el.focus({ preventScroll: true });
+}
+
+watch(freeOpen, async (open) => {
+  if (open) return;
+  await nextTick();
+  watchHere();
+});
+
+// Tiến độ đổi khi bản đồ đang mở (đồng bộ, tab khác): theo dõi điểm "bạn ở đây" mới
+watch(
+  () => states.value.nextLevelId,
+  async () => {
+    await nextTick();
+    if (!freeOpen.value) watchHere();
+  },
+);
+
+/** Cuộn mượt lúc mở bản đồ đi qua điểm "bạn ở đây": chờ chừng này rồi mới theo dõi để nút không nháy lên rồi tắt. */
+const SCROLL_SETTLE_MS = 700;
+
 onMounted(async () => {
   await nextTick();
   const id = props.focusLevelId ?? states.value.nextLevelId;
   const el = id ? root.value!.querySelector<HTMLElement>(`[data-level-id="${id}"]`) : null;
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
-  el?.scrollIntoView?.({ block: 'center', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  const behavior = scrollBehavior();
+  el?.scrollIntoView?.({ block: 'center', inline: 'center', behavior });
+  if (behavior === 'auto') watchHere();
+  else setTimeout(() => alive && watchHere(), SCROLL_SETTLE_MS);
 });
 
 onBeforeUnmount(() => {
   alive = false;
+  observer?.disconnect();
   speaker.stop();
 });
 </script>
 
 <template>
-  <main ref="root" class="island">
+  <main ref="root" class="island" :class="`island-${subject}`">
     <header class="bar">
       <button class="back" type="button" data-testid="island-back" @click="back">← {{ phrases.buttonMap }}</button>
       <h2 tabindex="-1">{{ deck.titleVi }}</h2>
@@ -210,37 +264,17 @@ onBeforeUnmount(() => {
     </header>
 
     <div class="tools">
-      <nav class="tiers" aria-label="Các tầng">
-        <button
-          v-for="(t, i) in states.tiers"
-          :key="t.tier"
-          type="button"
-          class="tier"
-          :class="[`tier-${t.state}`, { selected: t.tier === shownTier.tier }]"
-          :data-testid="`tier-${t.tier}`"
-          :aria-label="tierAria(t)"
-          :aria-pressed="t.tier === shownTier.tier"
-          @click="tapTier(t, i)"
-        >
-          <span v-if="t.state === 'locked'" aria-hidden="true">🔒</span>
-          <span v-else-if="t.state === 'done'" aria-hidden="true">✅</span>
-          {{ tierLabel(subject, t.tier) }}
-        </button>
-      </nav>
-      <div class="tool-buttons">
-        <button
-          type="button"
-          class="free-toggle"
-          data-testid="free-play"
-          :aria-expanded="freeOpen"
-          aria-controls="free-play-list"
-          @click="toggleFree"
-        >
-          <span aria-hidden="true">{{ freeOpen ? '🗺️' : '🎈' }}</span>
-          {{ freeOpen ? phrases.buttonSeeMap : phrases.buttonFreePlay }}
-        </button>
-        <ReviewButton :subject="subject" @tap="tapReview" />
-      </div>
+      <button
+        type="button"
+        class="free-toggle"
+        data-testid="free-play"
+        :aria-expanded="freeOpen"
+        aria-controls="free-play-list"
+        @click="toggleFree"
+      >
+        <span aria-hidden="true">{{ freeOpen ? '🗺️' : '🎈' }}</span>
+        {{ freeOpen ? phrases.buttonSeeMap : phrases.buttonFreePlay }}
+      </button>
     </div>
 
     <p class="tomo-says" role="status" data-testid="tomo-says">
@@ -264,59 +298,104 @@ onBeforeUnmount(() => {
       </button>
     </section>
 
-    <div v-else class="map">
+    <div v-else class="map" data-testid="map-path">
       <section
-        v-for="region in shownTier.regions"
-        :key="region.regionId"
-        class="region"
-        :class="`region-${region.state}`"
-        :data-testid="`region-${region.regionId}`"
-        :aria-labelledby="`title-${region.regionId}`"
+        v-for="(t, ti) in path"
+        :key="t.tier.tier"
+        class="tier"
+        :class="`tier-${t.tier.state}`"
+        :aria-labelledby="`tier-title-${t.tier.tier}`"
       >
-        <header class="region-head">
-          <h3 :id="`title-${region.regionId}`">
-            <span v-if="region.state === 'locked'" aria-hidden="true">🔒</span>
-            <span v-else-if="region.state === 'done'" aria-hidden="true">🌈</span>
-            {{ regionById.get(region.regionId)!.titleVi }}
-            <span class="sr-only">, {{ stateText[region.state] }}</span>
-            <component :is="DraftBadge" v-if="DraftBadge && isDraftRegion(regionById.get(region.regionId)!)" />
-          </h3>
-          <span class="target" :lang="deck.termLang">{{ regionById.get(region.regionId)!.titleTarget }}</span>
+        <h3 :id="`tier-title-${t.tier.tier}`" class="tier-head">
           <button
             type="button"
-            class="listen"
-            :data-testid="`listen-${region.regionId}`"
-            :aria-label="`Nghe tên vùng ${regionById.get(region.regionId)!.titleVi}`"
-            @click="say(regionSpeech(region))"
+            class="tier-sign"
+            :data-testid="`tier-${t.tier.tier}`"
+            :aria-label="tierAria(t.tier)"
+            @click="tapTier(t.tier, ti)"
           >
-            🔊
+            <span v-if="t.tier.state === 'locked'" aria-hidden="true">🔒</span>
+            <span v-else-if="t.tier.state === 'done'" aria-hidden="true">✅</span>
+            {{ tierLabel(subject, t.tier.tier) }}
           </button>
-        </header>
-        <ol class="path">
-          <li v-for="(level, i) in region.levels" :key="level.levelId">
+        </h3>
+
+        <section
+          v-for="seg in t.regions"
+          :key="seg.region.regionId"
+          class="region"
+          :class="`region-${seg.region.state}`"
+          :data-testid="`region-${seg.region.regionId}`"
+          :aria-labelledby="`title-${seg.region.regionId}`"
+        >
+          <header class="region-head">
+            <h4 :id="`title-${seg.region.regionId}`">
+              <span v-if="seg.region.state === 'locked'" aria-hidden="true">🔒</span>
+              <span v-else-if="seg.region.state === 'done'" aria-hidden="true">🌈</span>
+              {{ regionById.get(seg.region.regionId)!.titleVi }}
+              <span class="sr-only">, {{ stateText[seg.region.state] }}</span>
+              <component :is="DraftBadge" v-if="DraftBadge && isDraftRegion(regionById.get(seg.region.regionId)!)" />
+            </h4>
+            <span class="target" :lang="deck.termLang">{{ regionById.get(seg.region.regionId)!.titleTarget }}</span>
             <button
               type="button"
-              class="level"
-              :class="[`level-${level.state}`, { next: level.levelId === states.nextLevelId }]"
-              :data-testid="`level-${level.levelId}`"
-              :data-level-id="level.levelId"
-              :aria-label="levelLabel(level, i + 1)"
-              @click="tapLevel(region, level, i + 1)"
+              class="listen"
+              :data-testid="`listen-${seg.region.regionId}`"
+              :aria-label="`Nghe tên vùng ${regionById.get(seg.region.regionId)!.titleVi}`"
+              @click="say(regionSpeech(seg.region))"
             >
-              <span class="badge" aria-hidden="true">{{
-                level.state === 'locked' ? '🔒' : gameOf(region, i).icon
-              }}</span>
-              <span class="num" aria-hidden="true">{{ i + 1 }}</span>
-              <span v-if="level.state === 'done'" class="stars" aria-hidden="true">
-                <span v-for="s in 3" :key="s" :class="{ on: s <= (level.bestStars ?? 0) }">★</span>
-              </span>
-              <span v-else-if="level.levelId === states.nextLevelId" class="next-tag" aria-hidden="true">
-                Chơi tiếp
-              </span>
+              🔊
             </button>
-          </li>
-        </ol>
+          </header>
+          <div class="path">
+            <!-- Một hàng một điểm, nên khung SVG 100 × số điểm kéo giãn khớp đúng tâm các nút; nét không giãn theo. -->
+            <svg class="trail" aria-hidden="true" :viewBox="`0 0 100 ${seg.stops.length}`" preserveAspectRatio="none">
+              <path class="trail-todo" :d="seg.trail" vector-effect="non-scaling-stroke" />
+              <path class="trail-done" :d="seg.trailDone" vector-effect="non-scaling-stroke" />
+            </svg>
+            <ol class="stops">
+              <li
+                v-for="stop in seg.stops"
+                :key="stop.kind === 'level' ? stop.level.levelId : 'review'"
+                class="stop"
+                :style="stopStyle(stop.offset)"
+              >
+                <ReviewButton v-if="stop.kind === 'review'" :subject="subject" @tap="tapReview" />
+                <button
+                  v-else
+                  type="button"
+                  class="level"
+                  :class="[`level-${stop.level.state}`, { next: stop.level.levelId === states.nextLevelId }]"
+                  :data-testid="`level-${stop.level.levelId}`"
+                  :data-level-id="stop.level.levelId"
+                  :aria-label="levelLabel(stop.level, stop.n)"
+                  @click="tapLevel(seg.region, stop.level, stop.n)"
+                >
+                  <span class="badge" aria-hidden="true">{{
+                    stop.level.state === 'locked' ? '🔒' : gameOf(stop.level, stop.n).icon
+                  }}</span>
+                  <span class="num" aria-hidden="true">{{ stop.n }}</span>
+                  <span v-if="stop.level.state === 'done'" class="stars" aria-hidden="true">
+                    <span v-for="s in 3" :key="s" :class="{ on: s <= (stop.level.bestStars ?? 0) }">★</span>
+                  </span>
+                  <template v-else-if="stop.level.levelId === states.nextLevelId">
+                    <span class="here-tag" aria-hidden="true">{{ phrases.mapHere }}</span>
+                    <span class="here-tomo" :class="{ flip: stop.offset < 0 }" aria-hidden="true">🤖</span>
+                  </template>
+                </button>
+              </li>
+            </ol>
+          </div>
+        </section>
       </section>
+
+      <!-- Dính đáy trong vùng bản đồ (không cố định cả màn): không bao giờ đè lên banner quảng cáo ở dưới (CC-5). -->
+      <div class="here-dock">
+        <button v-if="!hereShown" type="button" class="here-jump" data-testid="map-here" @click="jumpHere">
+          <span aria-hidden="true">{{ hereAbove ? '⬆' : '⬇' }}</span>
+          {{ phrases.buttonMapHere }}
+        </button>
+      </div>
     </div>
     <!-- Banner nhỏ ở đáy bản đồ cho nhóm Cây (spec mvp-ads CC-5); không được phép thì không chiếm chỗ. -->
     <AdBanner placement="banner" screen="island-map" />
@@ -329,50 +408,42 @@ onBeforeUnmount(() => {
   min-height: 48px;
 }
 .island {
+  /* Cỡ điểm theo mật độ tuổi (UI-7): Mầm 96 / Chồi 80 / Cây 64 px; mỗi hàng chừa chỗ cho sao / nhãn dưới điểm */
+  --node: calc(var(--touch) + 16px);
+  --row: calc(var(--node) + 44px);
+  --region-soft: var(--sand);
   max-width: 1080px;
   margin: 0 auto;
-  padding: 12px 16px 24px;
+  padding: var(--space-3) var(--space-4) var(--space-5);
   display: grid;
-  gap: 14px;
+  gap: var(--space-3);
+}
+.island-en {
+  --region-soft: var(--island-en-soft);
+}
+.island-ja {
+  --region-soft: var(--island-ja-soft);
+}
+.island-it {
+  --region-soft: var(--island-it-soft);
 }
 .tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-3);
 }
-.tool-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.tiers {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-}
-.tier,
 .free-toggle,
-.listen {
+.listen,
+.tier-sign {
   min-height: 48px;
   min-width: 48px;
   font: inherit;
   font-weight: 700;
   border: 2px solid var(--edge);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: var(--paper);
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   cursor: pointer;
-}
-.tier.selected {
-  background: var(--sea);
-  border-color: var(--sea);
-  color: var(--on-color);
-}
-.tier-locked {
-  color: var(--ink-soft);
-  border-style: dashed;
 }
 .free-toggle {
   background: var(--sun-soft);
@@ -390,7 +461,7 @@ onBeforeUnmount(() => {
 }
 .game {
   border: 2px solid var(--edge);
-  border-radius: 24px;
+  border-radius: var(--radius-card);
   background: var(--paper);
   padding: 18px;
   display: grid;
@@ -399,7 +470,7 @@ onBeforeUnmount(() => {
   text-align: left;
   font: inherit;
   cursor: pointer;
-  box-shadow: 0 6px 0 var(--edge);
+  box-shadow: var(--e2) var(--edge);
 }
 .game.locked {
   border-style: dashed;
@@ -413,34 +484,64 @@ onBeforeUnmount(() => {
   font-size: 1.2rem;
   font-weight: 700;
 }
+/* Một cột đường đi ở giữa màn, cả máy tính lẫn điện thoại (cuộn dọc, UI-6). */
 .map {
+  width: min(100%, 520px);
+  margin: 0 auto;
   display: grid;
-  gap: 18px;
+  gap: var(--space-4);
+}
+.tier {
+  display: grid;
+  gap: var(--space-4);
+}
+.tier-head {
+  margin: 0;
+  text-align: center;
+}
+/* Biển tên tầng: tấm giấy lớn cắm trên đường, không phải tab. */
+.tier-sign {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-lg) * var(--type-scale));
+  border-radius: var(--radius-control);
+  border-width: 3px;
+  box-shadow: var(--e1) var(--edge);
+  padding: var(--space-2) var(--space-5);
+}
+.tier-locked .tier-sign {
+  color: var(--ink-soft);
+  border-style: dashed;
+  box-shadow: none;
 }
 .region {
-  border-radius: 28px;
-  padding: 14px 12px 20px;
-  border: 2px solid var(--gray-200);
-  background: var(--gray-50);
+  display: grid;
+  gap: var(--space-2);
 }
-/* Vùng xong hết màn "có màu trở lại"; vùng chưa xong xám nhạt. */
-.region-done {
-  border-color: var(--leaf);
-  background: linear-gradient(135deg, var(--sun-soft), var(--leaf-soft) 55%, var(--sea-50));
-}
-.region-locked {
-  border-style: dashed;
-}
+/* Biển tên vùng; vùng xong hết màn thì biển "có màu trở lại" theo màu đảo. */
 .region-head {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  column-gap: 10px;
-  padding: 0 6px 10px;
+  column-gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--e1) var(--edge);
 }
-.region-head h3 {
+.region-done .region-head {
+  background: var(--region-soft);
+  border-color: var(--success);
+  box-shadow: var(--e1) var(--success);
+}
+.region-locked .region-head {
+  border-style: dashed;
+  box-shadow: none;
+}
+.region-head h4 {
   margin: 0;
-  font-size: 1.2rem;
+  font-family: var(--font-display);
+  font-size: calc(var(--text-lg) * var(--type-scale));
 }
 .region-head .target {
   grid-row: 2;
@@ -452,89 +553,163 @@ onBeforeUnmount(() => {
   padding: 0;
 }
 .path {
+  position: relative;
+}
+.stops {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-auto-rows: var(--row);
+}
+.trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.trail path {
+  fill: none;
+  stroke-linecap: round;
+}
+.trail-todo {
+  stroke: var(--edge);
+  stroke-width: 6px;
+  stroke-dasharray: 2px 14px;
+}
+.trail-done {
+  stroke: var(--primary);
+  stroke-width: 8px;
+}
+.stop {
+  position: relative;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 12px;
-}
-/* Đường đi zigzag trên điện thoại: lệch trái / phải xen kẽ, thứ tự bàn phím vẫn theo DOM. */
-.path li:nth-child(4n + 2) {
-  transform: translateX(60px);
-}
-.path li:nth-child(4n + 4) {
-  transform: translateX(-60px);
 }
 .level {
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: var(--node);
+  height: var(--node);
   border-radius: 50%;
   border: 3px solid var(--edge);
   background: var(--paper);
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
   display: grid;
   place-items: center;
   align-content: center;
   gap: 0;
-  box-shadow: 0 5px 0 var(--edge);
+  box-shadow: var(--e2) var(--edge);
+  transition: transform var(--dur-press);
 }
 .level:active {
-  transform: translateY(2px);
+  transform: translateY(3px);
 }
 .level .badge {
-  font-size: 1.3rem;
+  font-size: calc(var(--node) * 0.34);
   line-height: 1;
 }
 .level .num {
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: calc(var(--text-md) * var(--type-scale));
+  line-height: 1.1;
 }
 .level-done {
   border-color: var(--success);
-  box-shadow: 0 5px 0 var(--success);
+  background: var(--leaf-soft);
+  box-shadow: var(--e2) var(--success);
 }
+/* Màn chưa tới: nhạt hơn nhưng không xám cả bản đồ (audit F-05), không dùng filter cho máy yếu. */
 .level-locked {
   border-style: dashed;
-  background: var(--gray-100);
+  background: var(--gray-50);
   box-shadow: none;
   color: var(--ink-soft);
 }
-.region:not(.region-done) .level:not(.next) {
-  filter: saturate(0.55);
-}
 .level.next {
+  width: calc(var(--node) * 1.15);
+  height: calc(var(--node) * 1.15);
   border-color: var(--star-edge);
   background: var(--sun-soft);
   box-shadow:
-    0 5px 0 var(--star-edge),
-    0 0 0 6px var(--sun-glow);
+    var(--e2) var(--star-edge),
+    0 0 0 8px var(--sun-glow);
 }
 .stars {
   position: absolute;
-  bottom: -12px;
-  font-size: 0.95rem;
+  bottom: -16px;
+  font-size: calc(var(--text-md) * var(--type-scale));
   color: var(--star-off);
   letter-spacing: 1px;
+  background: var(--paper);
+  border-radius: var(--radius-round);
+  padding: 0 var(--space-1);
 }
-/* Sao đạt: vàng viền nâu đậm, sao chưa đạt xám xanh; cả hai ≥ 3:1 trên nền bản đồ (audit F-05). */
+/* Sao đạt: vàng viền nâu đậm, sao chưa đạt xám xanh; cả hai ≥ 3:1 trên nền giấy (audit F-05). */
 .stars .on {
   color: var(--star-on);
   -webkit-text-stroke: 1px var(--star-edge);
   paint-order: stroke fill;
 }
-.next-tag {
+.here-tag {
   position: absolute;
-  bottom: -14px;
+  bottom: -18px;
   white-space: nowrap;
-  font-size: 0.75rem;
+  font-size: calc(var(--text-sm) * var(--type-scale));
   font-weight: 800;
   background: var(--sun);
-  border-radius: 999px;
-  padding: 1px 8px;
+  border: 2px solid var(--star-edge);
+  border-radius: var(--radius-round);
+  padding: 0 var(--space-2);
+}
+/* Tomo đứng cạnh điểm "bạn ở đây" (chờ hình hoạ sĩ, việc 9), nhún nhẹ; giảm chuyển động thì đứng yên. */
+.here-tomo {
+  position: absolute;
+  left: -0.9em;
+  top: -0.3em;
+  font-size: calc(var(--node) * 0.42);
+  line-height: 1;
+  animation: tomo-bob 1.6s ease-in-out infinite;
+}
+.here-tomo.flip {
+  left: auto;
+  right: -0.9em;
+}
+@keyframes tomo-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* Khay cao 0, luôn có trong trang: nút hiện / ẩn không làm xê dịch phần dưới (banner quảng cáo của Cây). */
+.here-dock {
+  position: sticky;
+  bottom: var(--space-4);
+  height: 0;
+}
+.here-jump {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-5);
+  font: inherit;
+  font-weight: 800;
+  color: var(--on-color);
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius-round);
+  box-shadow:
+    var(--e1) var(--primary-lip),
+    var(--e3);
+  cursor: pointer;
 }
 .sr-only {
   position: absolute;
@@ -544,25 +719,15 @@ onBeforeUnmount(() => {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* Máy tính: đường đi nằm ngang, lệch lên / xuống xen kẽ. */
-@media (min-width: 760px) {
-  .path {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 22px;
-    padding: 12px 0;
-  }
-  .path li:nth-child(4n + 2) {
-    transform: translateY(-18px);
-  }
-  .path li:nth-child(4n + 4) {
-    transform: translateY(18px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
+  .level {
+    transition: none;
+  }
   .level:active {
     transform: none;
+  }
+  .here-tomo {
+    animation: none;
   }
 }
 </style>
