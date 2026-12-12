@@ -28,6 +28,41 @@ export interface ReviewSheet {
   subject: Subject;
   regions: number;
   rows: ReviewRow[];
+  /** Số vùng đã lọc (`--regions`, P2-C); không có là mọi vùng draft. */
+  only?: number[];
+}
+
+/** Số vùng lớn nhất nhận ở `--regions` / `release` (chặn khoảng quá lớn như `1-999999999`). */
+export const MAX_REGION_NUMBER = 999;
+
+/**
+ * Đọc danh sách số vùng (`3`, `3-5`, `3,4`; nhiều đối số thì gộp), sắp tăng, bỏ trùng. Trả `undefined` khi có phần không
+ * phải số nguyên dương, khoảng ngược (`5-3`) hoặc số lớn hơn `MAX_REGION_NUMBER`.
+ */
+export function parseRegionNumbers(args: readonly string[]): number[] | undefined {
+  const out = new Set<number>();
+  const parts = args.flatMap((a) => a.split(','));
+  if (!parts.length) return undefined;
+  for (const part of parts) {
+    const m = /^(\d+)(?:-(\d+))?$/.exec(part.trim());
+    const from = Number(m?.[1]);
+    const to = Number(m?.[2] ?? m?.[1]);
+    if (!m || from < 1 || to < from || to > MAX_REGION_NUMBER) return undefined;
+    for (let n = from; n <= to; n++) out.add(n);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+/** Chữ hiển thị của danh sách vùng: khoảng liền gộp lại (`3-5`, `3-5,7`). */
+export function formatRegionNumbers(list: readonly number[]): string {
+  const parts: string[] = [];
+  for (let i = 0; i < list.length;) {
+    let j = i;
+    while (j + 1 < list.length && list[j + 1] === list[j]! + 1) j++;
+    parts.push(j > i ? `${list[i]}-${list[j]}` : `${list[i]}`);
+    i = j + 1;
+  }
+  return parts.join(',');
 }
 
 export const REVIEW_COLUMNS: readonly [keyof ReviewRow | 'approve' | 'note', string][] = [
@@ -51,16 +86,27 @@ export const REVIEW_COLUMNS: readonly [keyof ReviewRow | 'approve' | 'note', str
 
 const EMPTY = { reading: '', hanViet: '', emoji: '', meaningVi: '', example: '', exampleVi: '', explainVi: '' };
 
-/** Các dòng duyệt của mọi vùng `draft` của một môn, theo thứ tự vùng rồi thứ tự màn. */
+/**
+ * Các dòng duyệt của các vùng `draft` của một môn, theo thứ tự vùng rồi thứ tự màn. `only` (số vùng, P2-C duyệt theo lô):
+ * chỉ lấy các vùng đó; vùng không có hoặc không còn `draft` thì báo lỗi để không duyệt nhầm lô.
+ */
 export function buildReviewSheet(
   subject: Subject,
   regions: Region[],
   deck: Deck,
   sentences?: SentenceDeck,
+  only?: readonly number[],
 ): ReviewSheet {
   const items = new Map(deck.items.map((i) => [i.id, i]));
   const sentenceById = new Map((sentences?.sentences ?? []).map((s) => [s.id, s]));
-  const drafts = regions.filter((r) => r.status === 'draft').sort((a, b) => a.order - b.order);
+  if (only) {
+    const draftOrders = new Set(regions.filter((r) => r.status === 'draft').map((r) => r.order));
+    const bad = only.filter((n) => !draftOrders.has(n));
+    if (bad.length) throw new Error(`${subject}: không có vùng draft ${bad.map((n) => `${subject}-r${n}`).join(', ')}`);
+  }
+  const drafts = regions
+    .filter((r) => r.status === 'draft' && (!only || only.includes(r.order)))
+    .sort((a, b) => a.order - b.order);
   // Câu đã dùng ở vùng đã duyệt đứng trước vùng draft đầu tiên: không ghi lại để duyệt
   const firstDraft = drafts[0]?.order ?? Infinity;
   const seenSentences = new Set<string>(
@@ -114,7 +160,7 @@ export function buildReviewSheet(
       if (level.maze) rows.push({ ...at, ...EMPTY, kind: 'mê cung', id: level.maze, term: level.maze });
     }
   }
-  return { subject, regions: drafts.length, rows };
+  return { subject, regions: drafts.length, rows, ...(only ? { only: [...only] } : {}) };
 }
 
 /** Ô bắt đầu bằng = + - @ (cả dạng toàn khổ), tab, CR: Sheets / Excel coi là công thức → thêm `'` để giữ là chữ. */
@@ -139,12 +185,13 @@ const mdCell = (value: string) => value.replace(/[|<>[\]`\\]/g, (ch) => `\\${ch}
 
 /** Markdown: mỗi vùng một mục, bảng thẻ (kèm màn, trò) rồi bảng câu / kana / mê cung; ô Duyệt để ghi "ok" hoặc sửa. */
 export function renderReviewMarkdown(sheet: ReviewSheet, date: string): string {
+  const only = sheet.only ? ` --regions ${formatRegionNumbers(sheet.only)}` : '';
   const out = [
-    `# Bảng duyệt vùng draft — ${sheet.subject} — ${date}`,
+    `# Bảng duyệt vùng draft — ${sheet.subject}${sheet.only ? ` — vùng ${formatRegionNumbers(sheet.only)}` : ''} — ${date}`,
     '',
     `${sheet.regions} vùng draft, ${sheet.rows.filter((r) => r.kind === 'thẻ').length} thẻ mới, ` +
       `${sheet.rows.filter((r) => r.kind === 'câu').length} câu mới. Sinh bằng \`pnpm content-sources review-sheet ` +
-      `${sheet.subject}\` (cùng bản CSV để mở bằng Google Sheets). Mỗi thẻ chỉ ghi ở màn dạy nó lần đầu, mỗi câu ở màn dùng nó lần đầu; màn ôn không ghi lại.`,
+      `${sheet.subject}${only}\` (cùng bản CSV để mở bằng Google Sheets). Mỗi thẻ chỉ ghi ở màn dạy nó lần đầu, mỗi câu ở màn dùng nó lần đầu; màn ôn không ghi lại.`,
     'Ghi "ok" vào cột Duyệt, hoặc ghi cách sửa vào Ghi chú.',
   ];
   const byRegion = new Map<string, ReviewRow[]>();

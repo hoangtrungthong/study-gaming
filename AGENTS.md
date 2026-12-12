@@ -66,7 +66,8 @@ Chạy ở gốc repo, Node 22 + pnpm 11. Trên máy này Node mặc định là
 | App Android       | `pnpm --filter @study/game build:app` (mode `capacitor`, tách âm thanh vào pack, `cap sync`) · bộ âm thanh phát hành `scripts/release-audio.mjs` · `app:android` · `app:icons` · `app:size <file.aab>` — [docs/mobile-app.md](docs/mobile-app.md)            |
 | Nguồn mở          | `pnpm content-sources fetch` (tải vào `tools/content-sources/.cache/`) · `tag-levels` · `build-tiers <môn> <tầng> [--regions N]` (nối vùng draft của tầng) · `examples en` / `examples ja` (câu Tatoeba + `credits.json`) — docs/content-authoring.md mục 10 |
 | Đối chiếu         | `pnpm content-check` → `docs/content-review/<ngày>.md` (docs/content-authoring.md mục 10)                                                                                                                                                                    |
-| Bảng duyệt draft  | `pnpm content-sources review-sheet [en\|ja\|it]` → `docs/content-review/draft-<môn>.md` + `.csv` (docs/content-authoring.md mục 10, bước 4)                                                                                                                  |
+| Bảng duyệt draft  | `pnpm content-sources review-sheet [en\|ja\|it] [--regions 3-5]` → `docs/content-review/draft-<môn>.md` + `.csv` (docs/content-authoring.md mục 10, bước 4)                                                                                                  |
+| Phát hành lô vùng | `pnpm content-sources release <môn> <vùng ...>` (sau khi chủ sản phẩm duyệt bảng của lô: `status: 'reviewed'` + nối `released-level-ids.json`, docs/content-authoring.md mục 10, bước 4)                                                                     |
 
 Không có lệnh nào khác được cấu hình. Đừng tự chạy lệnh dự án không khai báo.
 

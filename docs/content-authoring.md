@@ -345,6 +345,21 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    `docs/content-review/draft-<môn>.md` (đọc trên GitHub) và `.csv` (mở bằng Google Sheets / Excel): mỗi vùng draft liệt kê
    thẻ mới ở màn dạy nó lần đầu, câu Xếp Câu ở màn dùng lần đầu, kana, mê cung, trò của màn, kèm cột Duyệt / Ghi chú. Chạy lại
    sau mỗi lần sửa nội dung để bảng khớp dữ liệu.
+   - **Duyệt theo lô** (phase-2 P2-Q22 đã chốt duyệt theo lô; câu "duyệt cả tầng" ở trên sửa ở việc 10.5):
+     `pnpm content-sources review-sheet en --regions 3-5` chỉ ghi các vùng của lô vào `draft-<môn>.md` / `.csv` (ghi đè bảng
+     cũ cùng tên: chép ghi chú đã gõ ra trước). Sau `--regions` là **một** đối số (`3`, `3-5`, `3,4`); đặt trước hay sau tên
+     môn đều được; nhiều môn thì lọc cùng số vùng ở mỗi môn. Một môn không có hoặc không còn `draft` ở vùng nào của lô thì
+     lệnh báo lỗi, mã 1, không ghi bảng nào. Tiêu đề bảng và câu lệnh ghi trong bảng có thêm số vùng của lô (vd. `— vùng 3-5`).
+   - **Phát hành lô** sau khi chủ sản phẩm duyệt xong bảng của lô: `pnpm content-sources release <môn> <vùng ...>` (vd.
+     `release en 3-5`, `src/release.ts`). Lệnh đổi `status: 'reviewed'` cho các vùng đó và nối mã màn (theo thứ tự vùng, thứ tự
+     màn) vào cuối `data/released-level-ids.json`. Lệnh **không đọc bảng duyệt**: chỉ chạy khi chủ sản phẩm đã ghi "ok" hết
+     các dòng của lô. Trước khi ghi, lệnh kiểm: vùng có và còn `draft`; không còn vùng `draft` nào đứng trước vùng cuối của lô
+     (phát hành theo thứ tự); mã màn chưa có trong `released-level-ids.json`; nội dung của lô hợp lệ (`validateRegions`,
+     `validateRegionShape`, từng thẻ và câu dùng trong lô). Có lỗi thì in `! …`, mã 1 và **không ghi file nào**; lỗi ở vùng
+     ngoài lô không chặn. Kiểm này chưa gồm luật "câu chỉ dùng từ đã dạy" (chỉ có ở test của `@study/content`). Ghi xong thì
+     chạy `pnpm twemoji` (mục 4a), `pnpm --filter @study/content test` (`released.test.ts`), `pnpm content-check`, rồi âm thanh
+     vùng mới (`pnpm speech-list`, mục 4). Lệnh không lùi được: lỡ phát hành nhầm thì sửa tay bằng git trước khi
+     commit (mã màn đã ra bản phát hành thì không được xoá).
 
 #### Chơi thử vùng `draft` trước khi duyệt (bản xem trước)
 
