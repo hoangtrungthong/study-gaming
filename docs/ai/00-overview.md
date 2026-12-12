@@ -91,6 +91,11 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
+Luyện gõ (phase-2 P2-A, đang làm; chưa có trong `GameKind` / `registry.ts`, chưa có màn): luật một bài `src/games/typing/TypingGame.ts`
+(lượt, sai không trừ, `mistakes`, sao, Đèn Pin), bài và ngón ở `packages/content/src/typing.ts` (`TYPING_LESSONS`, `FINGER_OF`,
+`keysUpTo`, `typingWords` / `lessonWords`, `qwertyDone`), bàn phím QWERTY dùng chung `src/components/QwertyKeyboard.vue` (phím thật đọc theo
+`event.code` qua `components/qwerty.ts` `keyFromEvent`).
+
 ## 3. Dữ liệu bài học
 
 - Bộ bài JSON: `packages/content/data/{en,ja,it}.json`, nạp ở `packages/content/src/decks.ts`.

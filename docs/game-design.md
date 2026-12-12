@@ -66,6 +66,10 @@ Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cà
 | Nội dung | Bảng chữ cái tiếng Anh A–Z (Tô Chữ, Tìm Chữ, Chữ và Hình) | Từ đơn, chữ cái, màu, số, con vật; IT là tư duy logic qua hình | Câu ngắn, hội thoại, ngữ pháp cơ bản; IT là lập trình khối | Ngữ pháp, đọc hiểu, thuật ngữ chuyên ngành, IT tiếng Anh/Nhật cho công việc |
 | Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày, qua cổng thêm 15 phút | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
 
+Vùng chạm theo nhóm tuổi (UI-7: Hạt / Mầm 80 px, Chồi 64 px, Cây 48 px) có một ngoại lệ: bàn phím QWERTY trên màn của Luyện gõ
+(phase-2 P2-Q3, `apps/game/src/components/QwertyKeyboard.vue`) giữ cỡ bàn phím máy cho mọi nhóm, điện thoại dọc phím ≈ 36 × 48 px
+(10 phím một hàng), màn rộng từ 768 px phím 64 px.
+
 ---
 
 ## 5. Các loại mini-game

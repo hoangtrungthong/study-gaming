@@ -29,12 +29,12 @@ merge, hoặc rebase theo chúng.
   - [ ] 1.3 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca gói 4 lưu được, gói 5 giữ nguyên (`pnpm
         test:api`, **[CI]**). Ghi vào `docs/deploy.md`: lên máy chủ trước app
 - [ ] 2. Bài và bàn phím (luật thuần, không đụng file danh sách trò) — **[dev]**
-  - [ ] 2.1 `packages/content/src/typing.ts`: `TYPING_LESSONS` (theo A-1), `FINGER_OF`, `keysUpTo`, `typingWords`,
+  - [x] 2.1 `packages/content/src/typing.ts`: `TYPING_LESSONS` (theo A-1), `FINGER_OF`, `keysUpTo`, `typingWords`,
         `qwertyDone`. Test `typing.test.ts`: phím tích luỹ, từ chỉ gồm phím đã học, chỉ từ vùng đã duyệt, mã bài chỉ thêm cuối.
         Làm ngay được (A-1 chỉ đổi bảng)
-  - [ ] 2.2 `components/QwertyKeyboard.vue` + `keyFromCode` (design §2.3): ba hàng, gờ F / J, màu ngón, cỡ theo khổ màn.
+  - [x] 2.2 `components/QwertyKeyboard.vue` + `keyFromCode` (design §2.3): ba hàng, gờ F / J, màu ngón, cỡ theo khổ màn.
         Test `QwertyKeyboard.test.ts`: phím thật theo `event.code`, bỏ Ctrl / Alt / lặp, chạm phím, ⌫
-  - [ ] 2.3 `games/typing/TypingGame.ts` (design §2.4): lượt, sai không trừ, `mistakes`, sao, Đèn Pin. Test `TypingGame.test.ts`
+  - [x] 2.3 `games/typing/TypingGame.ts` (design §2.4): lượt, sai không trừ, `mistakes`, sao, Đèn Pin. Test `TypingGame.test.ts`
         với `seededRng`
   - [ ] 2.4 `GameKind` + `'typing'`, `gameNamesVi`, `registry.ts`, `isCornerGame`, `gamesFor` bỏ trò, `validateRegions` báo lỗi màn
         vùng dùng `typing`, `TYPING_CONFIG`. Test `games.test.ts`, `regions.test.ts`. Alphabet việc 1–5 đã ở `main` (`88002c6`); rebase theo alphabet 6–8 (cùng `gameNamesVi`, `phrases.ts`)
