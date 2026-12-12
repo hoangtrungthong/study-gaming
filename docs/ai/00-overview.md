@@ -40,7 +40,7 @@ là `nextAlphabetLevel` (`App.vue:216-225`). File còn `draft` (bản thường)
 | Góc chữ cái (Hạt) | `src/views/AlphabetHomeView.vue` | Màn `abc`: Tomo, nút "Chơi" mở `nextAlphabetLevel` (xong hết thì chơi lại ngẫu nhiên một màn đã xong, AB-Q6), dải 26 chữ (chữ đã học sáng, chạm thì đọc `letterSegments`), bánh răng, đổi hồ sơ |
 | Góc Luyện Gõ (Mầm trở lên) | `src/views/TypingHomeView.vue` | Màn `typing` (phase-2 design §2.1), mở bằng nút `open-typing` của trang chủ (ẩn với Hạt): Tomo, "Chơi" vào `nextTypingLesson` (xong hết thì bài tổng hợp 18), dải 18 bài theo `typingStates` (xong có sao, bài kế tiếp mở, bài sau khoá); bài chơi trên màn `game` (`playTyping`, `App.vue`), "Màn tiếp" là `typingLessonAfter`, rời bài / Back về `typing`; quảng cáo nền `island-map` (A-5) |
 | Đảo (bản đồ) | `src/views/IslandView.vue` + `views/mapPath.ts` | Một đường đi cuộn dọc cho cả đảo (UI-6): tầng là biển tên (`tierLabel`, tầng khoá chỉ có biển), vùng là một khúc có biển tên, màn là điểm lệch trái / phải nối bằng nét SVG (`buildPath`, `trailD`; `levelStates`); điểm "Bạn ở đây" (màn chơi tiếp, có Tomo) và nút nổi "Về chỗ của mình" khi cuộn xa (IntersectionObserver); điểm "Ôn" chen ngay trước "Bạn ở đây"; cỡ điểm theo `--touch`; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
-| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 13 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`); ba trò chữ cái và Luyện gõ không có trong Chơi tự do (`gamesFor` lọc `isCornerGame`) |
+| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 13 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`); ba trò chữ cái và Luyện gõ không có trong Chơi tự do (`gamesFor` lọc `isCornerGame`), trò mà đảo chưa có nội dung cũng không (`freePlayHasContent`, phase-2 B-4) |
 | Cài đặt | `src/views/SettingsView.vue` | Hai lớp (ui-redesign UI-8): lớp bé (âm thanh hiệu ứng, giọng Anh / Mỹ) luôn hiện; phần "Dành cho bố mẹ" mở bằng `components/ParentHoldButton.vue` (giữ 2 giây, chạm nhẹ thì Tomo đọc `phrases.parentHold`) rồi cổng phụ huynh của `App.vue` (`parentUnlocked`, giữ qua các màn con của Cài đặt, về màn của bé thì khoá). Phần bố mẹ: hồ sơ (sửa, phim mở đầu, xoá qua `ParentGate` thêm lần nữa), nhóm tuổi (cổng), chuỗi ngày của Mầm (UI-9), giọng đọc, bỏ quảng cáo, tài khoản, ghi công, "Nguồn dữ liệu" |
 | Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`, cả Twemoji), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
 | Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ không phải Cây (Hạt / Mầm / Chồi); đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
@@ -104,6 +104,12 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | I1 | Đưa Bit Về Nhà | `maze/` | Khối lệnh `blocks.ts`, chương trình `MazeProgram.vue`; chạy bằng `runMaze` |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
+
+Khung chung cho trò mới (phase-2 P2-B, việc 11): trò dùng loại nội dung khác `items` thêm một dòng ở `LEVEL_CONTENT`
+(`packages/content/src/validate.ts`, luật "màn có đủ nội dung" của `validateRegions`, đọc qua `levelHasContent`); trò mà đảo
+chưa có nội dung (mở hết màn vẫn không có gì) không hiện ở Chơi tự do (`gamesFor` lọc `freePlayHasContent`,
+`packages/content/src/regions.ts`); loại nội dung mới vào bảng duyệt qua `LEVEL_REVIEW_ROWS`, `REVIEW_KINDS`, `REVIEW_TABLES`
+(`tools/content-sources/src/reviewSheet.ts`, mỗi loại nội dung một bảng Markdown có cột riêng).
 
 Luyện gõ (phase-2 P2-A): `GameKind` `'typing'` (chỉ ở góc Luyện Gõ, `isCornerGame`; `validateRegions` báo lỗi khi màn vùng
 dùng), màn một bài `src/games/typing/TypingView.vue` (lời đọc "Tìm phím" + tên chữ `letterNameSegment` + ngón, bài từ đọc từ +

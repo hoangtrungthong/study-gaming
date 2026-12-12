@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { decks, phrases } from '@study/content';
+import { decks, phrases, regions } from '@study/content';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
@@ -217,6 +217,21 @@ describe('registry và lối vào tạm', () => {
   it('Luyện gõ có trong registry nhưng không có ở Chơi tự do của đảo nào (phase-2 design §2.2)', () => {
     expect(gameInfo('typing').nameVi).toBe('Luyện Gõ');
     for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('typing');
+  });
+
+  it('trò mà đảo chưa có nội dung (mở hết màn vẫn không có gì) không có ở Chơi tự do (phase-2 B-4)', () => {
+    const kept = regions.it;
+    try {
+      regions.it = kept.map((r) => ({ ...r, levels: r.levels.filter((l) => l.game !== 'maze') }));
+      const kinds = gamesFor('it').map((g) => g.kind);
+      expect(kinds).not.toContain('maze');
+      expect(kinds).toContain('match');
+      regions.it = [];
+      expect(gamesFor('it')).toEqual([]);
+    } finally {
+      regions.it = kept;
+    }
+    expect(gamesFor('it').map((g) => g.kind)).toContain('maze');
   });
 
   it('IslandView: Chơi tự do liệt kê trò của đảo và phát freePlay theo loại', async () => {

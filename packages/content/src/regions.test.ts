@@ -5,6 +5,7 @@ import {
   findLevel,
   findPlayableLevel,
   freePlayContent,
+  freePlayHasContent,
   gameAllowed,
   isAlphabetGame,
   isCornerGame,
@@ -293,6 +294,22 @@ describe('Chơi tự do (CC-22)', () => {
     expect(freePlayContent('en', 'kana', ['en-r1-l1'])).toBeNull();
     expect(freePlayContent('it', 'listen', ['it-r1-l3'])).toBeNull();
     expect(freePlayContent('en', 'match', [], [])).toBeNull();
+  });
+});
+
+describe('trò có nội dung ở Chơi tự do (phase-2 B-4)', () => {
+  it('đảo có màn của trò, hoặc có từ cho trò từ vựng: có nội dung', () => {
+    expect(freePlayHasContent('it', 'maze')).toBe(true);
+    expect(freePlayHasContent('ja', 'kana')).toBe(true);
+    expect(freePlayHasContent('en', 'sentence')).toBe(true);
+    expect(freePlayHasContent('it', 'write')).toBe(true);
+  });
+
+  it('mở hết màn vẫn không có gì để chơi: không có nội dung (trò ẩn, không phải khoá)', () => {
+    const noMaze = regions.it.map((r) => ({ ...r, levels: r.levels.filter((l) => l.game !== 'maze') }));
+    expect(freePlayHasContent('it', 'maze', noMaze)).toBe(false);
+    expect(freePlayHasContent('it', 'match', noMaze)).toBe(true);
+    expect(freePlayHasContent('en', 'match', [])).toBe(false);
   });
 });
 

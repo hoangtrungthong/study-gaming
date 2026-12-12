@@ -6,6 +6,7 @@ import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES 
 import type {
   AlphabetFile,
   Deck,
+  GameKind,
   KanaStrokes,
   LearnItem,
   Level,
@@ -194,6 +195,24 @@ export interface RegionContent {
   kanaChars?: Set<string>;
 }
 
+/**
+ * Màn có đủ nội dung cho trò của nó, theo trò (phase-2 design §4.1). Trò không có dòng ở đây là trò từ vựng: cần `items`.
+ * Trò mới (P2-B) dùng loại nội dung khác thì thêm một dòng.
+ */
+export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>> = {
+  sentence: (level) => !!level.sentences?.length,
+  kana: (level) => !!level.kana?.length,
+  maze: (level) => !!level.maze,
+  // Bài gõ không có nội dung trong vùng: đã báo lỗi riêng ở `validateRegions`, không báo thêm
+  typing: () => true,
+};
+
+/** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
+export function levelHasContent(level: Level): boolean {
+  const has = Object.hasOwn(LEVEL_CONTENT, level.game) ? LEVEL_CONTENT[level.game]! : (l: Level) => !!l.items?.length;
+  return has(level);
+}
+
 const REGION_STATUSES: readonly string[] = ['draft', 'reviewed'] satisfies RegionStatus[];
 
 /** Kiểm các vùng của một môn và mọi màn trỏ tới nội dung có thật. */
@@ -239,14 +258,7 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
           if (!content.kanaChars.has(k)) errors.push(`${lw}: kana "${k}" chưa có dữ liệu nét`);
         }
       }
-      const need: Record<string, boolean> = {
-        sentence: !level.sentences?.length,
-        kana: !level.kana?.length,
-        maze: !level.maze,
-        // Bài gõ không có nội dung trong vùng: đã báo lỗi ở trên, không báo thêm
-        typing: false,
-      };
-      if (need[level.game] ?? !level.items?.length) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
+      if (!levelHasContent(level)) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
     });
   }
   return errors;

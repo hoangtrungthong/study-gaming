@@ -4,11 +4,14 @@ import { parseCsv } from './csv';
 import {
   buildReviewSheet,
   formatRegionNumbers,
+  LEVEL_REVIEW_ROWS,
   MAX_REGION_NUMBER,
   parseRegionNumbers,
   renderReviewCsv,
   renderReviewMarkdown,
   REVIEW_COLUMNS,
+  REVIEW_KINDS,
+  REVIEW_TABLES,
 } from './reviewSheet';
 
 const deck: Deck = {
@@ -207,6 +210,43 @@ describe('bảng duyệt vùng draft', () => {
     expect(md).toContain('| Về nhà. |');
     const cardsOnly: Region = { ...region('ja-r6', 6, 'draft'), levels: [region('x', 1).levels[0]!] };
     expect(renderReviewMarkdown(buildReviewSheet('ja', [cardsOnly], deck, sentences), 'd')).not.toContain('| Loại |');
+  });
+});
+
+describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
+  it('mỗi loại nội dung nằm ở đúng một bảng; cột của bảng là cột có trong CSV', () => {
+    for (const kind of REVIEW_KINDS) expect(REVIEW_TABLES.filter((t) => t.kinds.includes(kind))).toHaveLength(1);
+    const csvKeys = REVIEW_COLUMNS.map(([key]) => key);
+    for (const t of REVIEW_TABLES) for (const [key] of t.columns) expect(csvKeys).toContain(key);
+  });
+
+  it('nội dung riêng của màn lấy qua LEVEL_REVIEW_ROWS: kana, mê cung; màn không có thì không có dòng', () => {
+    const rowsOf = (level: Region['levels'][number]) => LEVEL_REVIEW_ROWS.flatMap((f) => f(level));
+    expect(rowsOf({ id: 'ja-r1-l2', game: 'kana', kana: ['か', 'き'] })).toEqual([
+      { kind: 'kana', id: 'ja-r1-l2', term: 'か き' },
+    ]);
+    expect(rowsOf({ id: 'it-r1-l5', game: 'maze', maze: 'it-m-07' })).toEqual([
+      { kind: 'mê cung', id: 'it-m-07', term: 'it-m-07' },
+    ]);
+    expect(rowsOf({ id: 'ja-r1-l1', game: 'match', items: ['ja-mizu'], kana: [] })).toEqual([]);
+  });
+
+  it('Markdown: mỗi bảng có tiêu đề theo cột của bảng, cách nhau một dòng trống', () => {
+    const md = renderReviewMarkdown(buildReviewSheet('ja', [region('ja-r3', 3, 'draft')], deck, sentences), 'd');
+    const lines = md.split('\n');
+    const at = lines.indexOf('## ja-r3 — Vùng 3 — ちいき3');
+    expect(lines.slice(at, at + 4)).toEqual([
+      '## ja-r3 — Vùng 3 — ちいき3',
+      '',
+      '| Màn | Trò | Từ | Cách đọc | Hán Việt | Emoji | Nghĩa | Câu ví dụ | Dịch | Giải thích | Duyệt | Ghi chú |',
+      '|---|---|---|---|---|---|---|---|---|---|---|---|',
+    ]);
+    const other = lines.indexOf(
+      '| Màn | Trò | Loại | Nội dung | Cách đọc | Emoji | Nghĩa | Giải thích | Duyệt | Ghi chú |',
+    );
+    expect(lines[other - 1]).toBe('');
+    expect(lines[other + 1]).toBe('|---|---|---|---|---|---|---|---|---|---|');
+    expect(md).toContain('| ja-r3-l2 | Vẽ Kana | kana | か き |  |  |  |  |  |  |');
   });
 });
 

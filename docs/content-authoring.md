@@ -140,7 +140,9 @@ màn thì chỉ đổi chữ hiển thị.
 Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắp xếp lại: luật mở vùng / tầng dựa vào thứ tự phát hành
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
-`validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó.
+`validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
+(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, trò khác cần `items`; trò mới của
+phase-2 thêm một dòng).
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
 `validateRegionShape` kiểm hình dạng (số vùng không giới hạn, tuỳ số từ của tầng, CS-Q10):
@@ -344,7 +346,9 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    `released-level-ids.json`. Bảng duyệt: `pnpm content-sources review-sheet [en|ja|it]` (`src/reviewSheet.ts`) ghi
    `docs/content-review/draft-<môn>.md` (đọc trên GitHub) và `.csv` (mở bằng Google Sheets / Excel): mỗi vùng draft liệt kê
    thẻ mới ở màn dạy nó lần đầu, câu Xếp Câu ở màn dùng lần đầu, kana, mê cung, trò của màn, kèm cột Duyệt / Ghi chú. Chạy lại
-   sau mỗi lần sửa nội dung để bảng khớp dữ liệu.
+   sau mỗi lần sửa nội dung để bảng khớp dữ liệu. Bản Markdown có một bảng cho mỗi nhóm loại nội dung (`REVIEW_TABLES`:
+   bảng thẻ; bảng câu / kana / mê cung), mỗi bảng có cột riêng; loại nội dung của trò mới (phase-2 P2-B) thêm bảng hoặc vào
+   bảng có sẵn.
    - **Duyệt theo lô** (phase-2 P2-Q22 đã chốt duyệt theo lô; câu "duyệt cả tầng" ở trên sửa ở việc 10.5):
      `pnpm content-sources review-sheet en --regions 3-5` chỉ ghi các vùng của lô vào `draft-<môn>.md` / `.csv` (ghi đè bảng
      cũ cùng tên: chép ghi chú đã gõ ra trước). Sau `--regions` là **một** đối số (`3`, `3-5`, `3,4`); đặt trước hay sau tên
