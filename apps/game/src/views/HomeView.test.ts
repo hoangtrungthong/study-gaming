@@ -1,6 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { decks, gameNamesVi, phrases, regions, regionsOf, tiersOf, type Subject } from '@study/content';
+import {
+  alphabet,
+  decks,
+  gameNamesVi,
+  phrases,
+  regions,
+  regionsOf,
+  showDraftRegions,
+  tiersOf,
+  type Subject,
+} from '@study/content';
 import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
 import { memoryDb, memoryStorage } from '../test/progress';
@@ -253,5 +263,37 @@ describe('HomeView', () => {
     const hat = mount(HomeView);
     expect(hat.find('[data-testid="open-typing"]').exists()).toBe(false);
     hat.unmount();
+  });
+
+  it('tổng sao đảo cộng màn chữ cái chỉ với Mầm (alphabet AB-Q9 (a)); file chữ cái còn draft thì không cộng', async () => {
+    await start();
+    await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: 'Bin' });
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      levels: { 'en-r1-abc1': { bestStars: 3, firstDoneAt: '' }, 'en-r1-l1': { bestStars: 2, firstDoneAt: '' } },
+    }));
+    const label = (w: ReturnType<typeof mount>) => w.get('[data-testid="island-en"]').attributes('aria-label');
+    const abcTotal = alphabet.levels.length * 3;
+    try {
+      settings.ageGroup = 'mam';
+      // Bản thường (file chữ cái `draft`): như cũ, sao màn chữ cái không tính
+      const hidden = mount(HomeView);
+      expect(hidden.get('[data-testid="island-stars-en"]').text()).toBe('★ 2');
+      expect(label(hidden)).toBe(`${decks.en.titleVi}, 2 trên ${total('en')} sao`);
+      hidden.unmount();
+
+      showDraftRegions(true);
+      const mam = mount(HomeView);
+      expect(mam.get('[data-testid="island-stars-en"]').text()).toBe('★ 5');
+      expect(label(mam)).toBe(`${decks.en.titleVi}, 5 trên ${total('en') + abcTotal} sao`);
+      mam.unmount();
+
+      settings.ageGroup = 'choi';
+      const choi = mount(HomeView);
+      expect(choi.get('[data-testid="island-stars-en"]').text()).toBe(`★ 2 / ${total('en')}`);
+      choi.unmount();
+    } finally {
+      showDraftRegions(false);
+    }
   });
 });

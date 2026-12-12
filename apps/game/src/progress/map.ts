@@ -3,10 +3,13 @@ import {
   dayKey,
   dueCards,
   emptyProgress,
+  islandNext,
   levelStates,
+  mapAlphabetStates,
   planReview,
   subjects,
   type IslandStates,
+  type LevelStateInfo,
   type ReviewOptions,
   type ReviewPlan,
   type Subject,
@@ -30,6 +33,22 @@ const doc = () => activeDoc.value ?? NO_PROGRESS;
 /** Trạng thái bản đồ một đảo của hồ sơ đang chơi (đọc `activeDoc`, dùng được trong `computed`). */
 export function islandStates(subject: Subject): IslandStates {
   return levelStates(doc(), subject);
+}
+
+/** Màn chữ cái trên bản đồ đảo của hồ sơ đang chơi: nhóm "ABC" chỉ Mầm thấy (alphabet AB-Q9 (a)). */
+export function islandAbc(subject: Subject): LevelStateInfo[] {
+  return mapAlphabetStates(doc(), subject, settings.ageGroup);
+}
+
+/**
+ * Điểm "bạn ở đây" của bản đồ (AB-Q9 (a)): có nhóm "ABC" (Mầm, file chữ cái hiện) thì theo `islandNext` (chưa xong màn từ
+ * nào của đảo thì là màn chữ cái tiếp theo); không thì màn chơi tiếp như cũ. Hạt mở bản đồ thường khi góc chữ cái chưa bật
+ * (file `draft`), nên không đi qua nhánh Hạt của `islandNext` (nhánh đó chỉ trả màn chữ cái).
+ */
+export function islandHere(subject: Subject): string | null {
+  return islandAbc(subject).length > 0
+    ? islandNext(doc(), subject, settings.ageGroup)
+    : islandStates(subject).nextLevelId;
 }
 
 /** Kế hoạch lượt ôn của hồ sơ đang chơi ở đảo `subject`, hôm nay theo `clock` (review-srs design §4.2). */

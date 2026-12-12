@@ -58,3 +58,25 @@ export function islandNext<S extends object>(
   }
   return nextLevelId(doc, subject, list, released);
 }
+
+/**
+ * Màn chữ cái trên bản đồ đảo `subject` của nhóm `age` (AB-Q9 (a)): chỉ Mầm thấy nhóm "ABC" ở đầu vùng chứa; Chồi / Cây
+ * (và Hạt, vốn không có bản đồ) không thấy. File chưa hiện (`draft`, trừ xem trước) thì rỗng như `alphabetStates`.
+ */
+export function mapAlphabetStates<S extends object>(
+  doc: ProgressDoc<S>,
+  subject: Subject,
+  age: AgeGroup,
+  file: AlphabetFile | null = alphabets[subject] ?? null,
+): LevelStateInfo[] {
+  return age === 'mam' && file ? alphabetStates(doc, file) : [];
+}
+
+/** Mã màn chữ cái tính vào tổng sao đảo của nhóm `age` (AB-Q9 (a): chỉ nhóm thấy chúng trên bản đồ). */
+export function mapAlphabetLevelIds(
+  subject: Subject,
+  age: AgeGroup,
+  file: AlphabetFile | null = alphabets[subject] ?? null,
+): string[] {
+  return age === 'mam' && file && alphabetHost(file) ? file.levels.map((l) => l.id) : [];
+}

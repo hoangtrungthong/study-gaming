@@ -113,3 +113,31 @@ describe('trailD và vị trí điểm', () => {
     expect(stopStyle(0)).toEqual({ paddingLeft: '0%', paddingRight: '0%' });
   });
 });
+
+describe('buildPath: nhóm "ABC" của Mầm (alphabet AB-Q9 (a))', () => {
+  const abc = (states: UnlockState[]) => states.map((s, i) => ({ ...level(`x${i + 1}`, s), regionId: 'b' }));
+
+  it('khúc riêng ngay trước khúc của vùng chứa, số màn đếm riêng; "bạn ở đây" ở màn chữ cái thì lượt ôn đứng trước nó', () => {
+    const tiers = [tier('A1', 'open', [region('a', ['done']), region('b', ['open', 'locked'])])];
+    const [t] = buildPath(tiers, 'x2', abc(['done', 'open', 'locked']));
+    expect(t!.regions.map((r) => [r.region.regionId, r.abc ?? false])).toEqual([
+      ['a', false],
+      ['b', true],
+      ['b', false],
+    ]);
+    const group = t!.regions[1]!;
+    expect(group.region.state).toBe('open');
+    expect(group.region.tier).toBe('A1');
+    expect(kinds(group.stops)).toEqual(['x1', 'review', 'x2', 'x3']);
+    expect(group.stops.flatMap((s) => (s.kind === 'level' ? [s.n] : []))).toEqual([1, 2, 3]);
+    expect(group.reached).toBe(2);
+    expect(kinds(t!.regions[2]!.stops)).toEqual(['b1', 'b2']);
+  });
+
+  it('xong hết màn chữ cái thì khúc "ABC" ghi đã xong; vùng chứa ở tầng khoá thì không vẽ', () => {
+    const open = buildPath([tier('A1', 'open', [region('b', ['open'])])], 'b1', abc(['done', 'done']));
+    expect(open[0]!.regions[0]!.region.state).toBe('done');
+    const locked = buildPath([tier('A1', 'locked', [region('b', ['locked'])])], null, abc(['open']));
+    expect(locked[0]!.regions).toEqual([]);
+  });
+});

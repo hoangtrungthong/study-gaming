@@ -260,6 +260,36 @@ test.describe('có mạng', () => {
     const [doc] = await savedDocs(page, PREVIEW_DB);
     expect(Object.keys(doc!.levels)).toEqual(['en-r1-l1']);
   });
+
+  test('Mầm: nhóm "ABC" trước Bến Cảng ABC (AB-Q9 (a)); chưa chơi màn từ thì "bạn ở đây" là màn chữ cái, sao tính vào đảo', async ({
+    page,
+  }, info) => {
+    test.setTimeout(120_000);
+    await startNewProfile(page, { age: 'mam' });
+    await openIsland(page, 'en');
+    const regions = page.locator('.region');
+    await expect(regions.nth(0)).toHaveAttribute('data-testid', 'region-abc');
+    await expect(regions.nth(1)).toHaveAttribute('data-testid', 'region-en-r1');
+    await expect(page.getByTestId(`level-${ABC1!.id}`)).toHaveClass(/next/);
+    // Không bắt buộc: màn từ đầu vẫn mở
+    await expect(page.getByTestId('level-en-r1-l1')).toHaveClass(/level-open/);
+    await expectNoHorizontalScroll(page);
+    await shot(page, info, 'mam-abc-map');
+
+    await page.getByTestId(`level-${ABC1!.id}`).click();
+    await expect(page.getByRole('heading', { name: 'Tô Chữ' })).toBeVisible();
+    await playTrace(page, ABC1!.letters!, { touch: hasTouch(info), drawFirst: false });
+    await expect(result(page).getByLabel('3 trên 3 sao')).toBeVisible();
+    await noAds(page);
+    await waitSaved(page, ([doc]) => doc?.levels[ABC1!.id]?.bestStars === 3, PREVIEW_DB);
+
+    await page.reload();
+    await expect(homeHeading(page)).toBeVisible();
+    await expect(page.getByTestId('island-stars-en')).toHaveText('★ 3');
+    await openIsland(page, 'en');
+    await expect(page.getByTestId(`level-${ABC1!.id}`)).toHaveClass(/level-done/);
+    await expect(page.getByTestId(`level-${ABC2!.id}`)).toHaveClass(/next/);
+  });
 });
 
 test.describe('mất mạng', () => {

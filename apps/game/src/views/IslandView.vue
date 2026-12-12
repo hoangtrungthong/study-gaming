@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
+  alphabets,
   isLittle,
   freePlayContent,
   isDraftRegion,
@@ -14,6 +15,7 @@ import {
   viSegment,
   type Deck,
   type GameKind,
+  type Level,
   type LevelStateInfo,
   type Region,
   type RegionStateInfo,
@@ -26,11 +28,11 @@ import AdBanner from '../components/AdBanner.vue';
 import { readLabel } from '../components/readLabel';
 import ReviewButton, { type ReviewState } from '../components/ReviewButton.vue';
 import { gameInfo, gamesFor, type GameInfo } from '../games/registry';
-import { islandStates, reviewPlan } from '../progress/map';
+import { islandAbc, islandHere, islandStates, reviewPlan } from '../progress/map';
 import { DraftBadge } from '../preview/draftPreview';
 import { settings } from '../settings';
 import { prefersReducedMotion } from '../theme/motion';
-import { buildPath, stopStyle } from './mapPath';
+import { buildPath, stopStyle, type PathRegion } from './mapPath';
 
 const props = defineProps<{
   deck: Deck;
@@ -48,8 +50,32 @@ const subject = computed(() => props.deck.subject);
 const states = computed(() => islandStates(subject.value));
 const regionById = computed(() => new Map<string, Region>(regions[subject.value].map((r) => [r.id, r])));
 const little = computed(() => isLittle(settings.ageGroup));
+/** Nhóm màn chữ cái "ABC" ở đầu `en-r1`, chỉ Mầm thấy (alphabet AB-Q9 (a)); nhóm khác rỗng. */
+const abc = computed(() => islandAbc(subject.value));
+/** Điểm "bạn ở đây": Mầm chưa chơi màn từ nào thì là màn chữ cái tiếp theo (AB-Q9 (a)), không thì màn chơi tiếp. */
+const here = computed(() => islandHere(subject.value));
 // Một con đường cho cả đảo: các tầng là các khúc nối nhau, không còn tab tầng (UI-6)
-const path = computed(() => buildPath(states.value.tiers, states.value.nextLevelId));
+const path = computed(() => buildPath(states.value.tiers, here.value, abc.value));
+/** Trò của mọi màn trên đảo (màn vùng và màn chữ cái), theo mã màn. */
+const levelById = computed(
+  () =>
+    new Map<string, Level>(
+      [...regions[subject.value].flatMap((r) => r.levels), ...(alphabets[subject.value]?.levels ?? [])].map((l) => [
+        l.id,
+        l,
+      ]),
+    ),
+);
+
+/** Mã khúc, tên, nhãn bản nháp của một khúc: vùng, hoặc nhóm "ABC" (tên riêng, bản nháp theo file chữ cái). */
+function segInfo(seg: PathRegion): { key: string; titleVi: string; titleTarget: string; draft: boolean } {
+  if (seg.abc) {
+    const draft = alphabets[subject.value]!.status === 'draft';
+    return { key: 'abc', titleVi: phrases.mapAbc, titleTarget: 'ABC', draft };
+  }
+  const r = regionById.value.get(seg.region.regionId)!;
+  return { key: r.id, titleVi: r.titleVi, titleTarget: r.titleTarget, draft: isDraftRegion(r) };
+}
 
 const tomoText = ref('');
 function say(segments: SpeechSegment[]): Promise<void> {
@@ -66,20 +92,18 @@ const stateText: Record<UnlockState, string> = {
 function levelLabel(level: LevelStateInfo, n: number): string {
   if (level.state === 'done') return `${phrases.mapLevel} ${n}, ${level.bestStars ?? 0} ${phrases.mapStarsOf3}`;
   // Chứa chữ "Bạn ở đây" hiện trên nút (WCAG 2.5.3)
-  if (level.levelId === states.value.nextLevelId)
-    return `${phrases.mapLevel} ${n}, ${phrases.mapHere}, ${phrases.mapNext}`;
+  if (level.levelId === here.value) return `${phrases.mapLevel} ${n}, ${phrases.mapHere}, ${phrases.mapNext}`;
   return `${phrases.mapLevel} ${n}, ${stateText[level.state]}`;
 }
 
 function levelSpeech(level: LevelStateInfo, n: number): SpeechSegment[] {
   const name = [viSegment(phrases.mapLevel), ...numberSegments(n)];
   if (level.state === 'done') return [...name, ...numberSegments(level.bestStars ?? 0), viSegment(phrases.mapStarsOf3)];
-  const state = level.levelId === states.value.nextLevelId ? phrases.mapNext : stateText[level.state];
+  const state = level.levelId === here.value ? phrases.mapNext : stateText[level.state];
   return [...name, viSegment(state)];
 }
 
-const gameOf = (level: LevelStateInfo, n: number): GameInfo =>
-  gameInfo(regionById.value.get(level.regionId)!.levels[n - 1]!.game);
+const gameOf = (level: LevelStateInfo): GameInfo => gameInfo(levelById.value.get(level.levelId)!.game);
 
 let alive = true;
 let starting = false;
@@ -114,9 +138,12 @@ function back(): void {
   void readThen([viSegment(phrases.buttonMap)], LITTLE_LABEL_MAX_MS, () => emit('back'));
 }
 
-function regionSpeech(region: RegionStateInfo): SpeechSegment[] {
-  const r = regionById.value.get(region.regionId)!;
-  return [...regionTitleSegments(props.deck, r), viSegment(stateText[region.state])];
+function regionSpeech(seg: PathRegion): SpeechSegment[] {
+  // Nhóm "ABC" chỉ đọc tên tiếng Việt (chữ "ABC" chưa có trong danh sách đọc tạo sẵn)
+  const title = seg.abc
+    ? [viSegment(phrases.mapAbc)]
+    : regionTitleSegments(props.deck, regionById.value.get(seg.region.regionId)!);
+  return [...title, viSegment(stateText[seg.region.state])];
 }
 
 /**
@@ -191,9 +218,7 @@ const hereAbove = ref(false);
 let observer: IntersectionObserver | null = null;
 
 const hereEl = (): HTMLElement | null =>
-  states.value.nextLevelId
-    ? root.value!.querySelector<HTMLElement>(`[data-level-id="${states.value.nextLevelId}"]`)
-    : null;
+  here.value ? root.value!.querySelector<HTMLElement>(`[data-level-id="${here.value}"]`) : null;
 
 /** Theo dõi điểm "bạn ở đây" (gọi lại mỗi khi bản đồ dựng lại sau Chơi tự do). Máy không có IntersectionObserver thì thôi. */
 function watchHere(): void {
@@ -228,7 +253,7 @@ watch(freeOpen, async (open) => {
 
 // Tiến độ đổi khi bản đồ đang mở (đồng bộ, tab khác): theo dõi điểm "bạn ở đây" mới
 watch(
-  () => states.value.nextLevelId,
+  () => here.value,
   async () => {
     await nextTick();
     if (!freeOpen.value) watchHere();
@@ -240,7 +265,7 @@ const SCROLL_SETTLE_MS = 700;
 
 onMounted(async () => {
   await nextTick();
-  const id = props.focusLevelId ?? states.value.nextLevelId;
+  const id = props.focusLevelId ?? here.value;
   const el = id ? root.value!.querySelector<HTMLElement>(`[data-level-id="${id}"]`) : null;
   const behavior = scrollBehavior();
   el?.scrollIntoView?.({ block: 'center', inline: 'center', behavior });
@@ -322,27 +347,27 @@ onBeforeUnmount(() => {
 
         <section
           v-for="seg in t.regions"
-          :key="seg.region.regionId"
+          :key="segInfo(seg).key"
           class="region"
           :class="`region-${seg.region.state}`"
-          :data-testid="`region-${seg.region.regionId}`"
-          :aria-labelledby="`title-${seg.region.regionId}`"
+          :data-testid="`region-${segInfo(seg).key}`"
+          :aria-labelledby="`title-${segInfo(seg).key}`"
         >
           <header class="region-head">
-            <h4 :id="`title-${seg.region.regionId}`">
+            <h4 :id="`title-${segInfo(seg).key}`">
               <span v-if="seg.region.state === 'locked'" aria-hidden="true">🔒</span>
               <span v-else-if="seg.region.state === 'done'" aria-hidden="true">🌈</span>
-              {{ regionById.get(seg.region.regionId)!.titleVi }}
+              {{ segInfo(seg).titleVi }}
               <span class="sr-only">, {{ stateText[seg.region.state] }}</span>
-              <component :is="DraftBadge" v-if="DraftBadge && isDraftRegion(regionById.get(seg.region.regionId)!)" />
+              <component :is="DraftBadge" v-if="DraftBadge && segInfo(seg).draft" />
             </h4>
-            <span class="target" :lang="deck.termLang">{{ regionById.get(seg.region.regionId)!.titleTarget }}</span>
+            <span class="target" :lang="deck.termLang">{{ segInfo(seg).titleTarget }}</span>
             <button
               type="button"
               class="listen"
-              :data-testid="`listen-${seg.region.regionId}`"
-              :aria-label="`Nghe tên vùng ${regionById.get(seg.region.regionId)!.titleVi}`"
-              @click="say(regionSpeech(seg.region))"
+              :data-testid="`listen-${segInfo(seg).key}`"
+              :aria-label="`Nghe tên vùng ${segInfo(seg).titleVi}`"
+              @click="say(regionSpeech(seg))"
             >
               🔊
             </button>
@@ -365,20 +390,20 @@ onBeforeUnmount(() => {
                   v-else
                   type="button"
                   class="level"
-                  :class="[`level-${stop.level.state}`, { next: stop.level.levelId === states.nextLevelId }]"
+                  :class="[`level-${stop.level.state}`, { next: stop.level.levelId === here }]"
                   :data-testid="`level-${stop.level.levelId}`"
                   :data-level-id="stop.level.levelId"
                   :aria-label="levelLabel(stop.level, stop.n)"
                   @click="tapLevel(seg.region, stop.level, stop.n)"
                 >
                   <span class="badge" aria-hidden="true">{{
-                    stop.level.state === 'locked' ? '🔒' : gameOf(stop.level, stop.n).icon
+                    stop.level.state === 'locked' ? '🔒' : gameOf(stop.level).icon
                   }}</span>
                   <span class="num" aria-hidden="true">{{ stop.n }}</span>
                   <span v-if="stop.level.state === 'done'" class="stars" aria-hidden="true">
                     <span v-for="s in 3" :key="s" :class="{ on: s <= (stop.level.bestStars ?? 0) }">★</span>
                   </span>
-                  <template v-else-if="stop.level.levelId === states.nextLevelId">
+                  <template v-else-if="stop.level.levelId === here">
                     <span class="here-tag" aria-hidden="true">{{ phrases.mapHere }}</span>
                     <span class="here-tomo" :class="{ flip: stop.offset < 0 }" aria-hidden="true">🤖</span>
                   </template>

@@ -11,6 +11,8 @@ export type PathStop =
 
 export interface PathRegion {
   region: RegionStateInfo;
+  /** Nhóm màn chữ cái "ABC" của Mầm (alphabet AB-Q9 (a)), đứng trước khúc của vùng chứa nó; số màn đếm riêng từ 1. */
+  abc?: true;
   stops: PathStop[];
   /** Số điểm đầu khúc đã đi qua (màn xong, hoặc lượt ôn đứng trước "bạn ở đây"): phần đường tô đậm. */
   reached: number;
@@ -32,25 +34,46 @@ export const WAVE = [0, 0.55, 0.85, 0.55, 0, -0.55, -0.85, -0.55] as const;
 export const SWING = 30;
 
 /**
- * Dựng con đường của một đảo. Lượt ôn đứng ngay trước điểm "bạn ở đây" (`nextLevelId`); xong hết đảo thì đứng cuối đường.
- * Tầng khoá không có vùng nào trên đường.
+ * Nhóm "ABC" dựng như một vùng (cùng mã vùng chứa): xong hết thì `done`, không thì `open` (màn đầu luôn mở, AB-Q9 (a)
+ * không bắt buộc nên không khoá theo vùng).
  */
-export function buildPath(tiers: readonly TierStateInfo[], nextLevelId: string | null): PathTier[] {
+function abcRegion(abc: readonly LevelStateInfo[]): RegionStateInfo {
+  const first = abc[0]!;
+  const state = abc.every((l) => l.state === 'done') ? 'done' : 'open';
+  return { regionId: first.regionId, tier: first.tier, state, levels: [...abc] };
+}
+
+/**
+ * Dựng con đường của một đảo. Lượt ôn đứng ngay trước điểm "bạn ở đây" (`nextLevelId`); xong hết đảo thì đứng cuối đường.
+ * Tầng khoá không có vùng nào trên đường. `abc`: màn chữ cái của Mầm (`islandAbc`), thành một khúc riêng ngay trước khúc
+ * của vùng chứa (đầu `en-r1`); rỗng thì đường như cũ.
+ */
+export function buildPath(
+  tiers: readonly TierStateInfo[],
+  nextLevelId: string | null,
+  abc: readonly LevelStateInfo[] = [],
+): PathTier[] {
   let i = 0;
   const offset = () => WAVE[i++ % WAVE.length]!;
+  const segment = (region: RegionStateInfo): PathRegion => {
+    const stops: PathStop[] = [];
+    region.levels.forEach((level, k) => {
+      if (level.levelId === nextLevelId) stops.push({ kind: 'review', offset: offset() });
+      stops.push({ kind: 'level', level, n: k + 1, offset: offset() });
+    });
+    return { region, stops, reached: 0, trail: '', trailDone: '' };
+  };
+  const host = abc[0]?.regionId;
   const path = tiers.map((tier): PathTier => ({
     tier,
     regions:
       tier.state === 'locked'
         ? []
-        : tier.regions.map((region): PathRegion => {
-            const stops: PathStop[] = [];
-            region.levels.forEach((level, k) => {
-              if (level.levelId === nextLevelId) stops.push({ kind: 'review', offset: offset() });
-              stops.push({ kind: 'level', level, n: k + 1, offset: offset() });
-            });
-            return { region, stops, reached: 0, trail: '', trailDone: '' };
-          }),
+        : tier.regions.flatMap((region) =>
+            region.regionId === host
+              ? [{ ...segment(abcRegion(abc)), abc: true as const }, segment(region)]
+              : [segment(region)],
+          ),
   }));
   const shown = path.flatMap((t) => t.regions);
   if (nextLevelId === null && shown.length > 0) {

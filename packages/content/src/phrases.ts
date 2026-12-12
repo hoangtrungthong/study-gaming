@@ -82,6 +82,8 @@ export const phrases = {
   safariSave: 'Để không mất sao và chuỗi ngày, nhờ bố mẹ thêm trò chơi vào màn hình chính nhé.',
   mapLevel: 'Màn',
   mapTier: 'Tầng',
+  /** Tên nhóm màn chữ cái "ABC" trên bản đồ của Mầm (alphabet AB-Q9 (a)). */
+  mapAbc: 'Chữ cái',
   mapLocked: 'đang khoá',
   mapOpen: 'đang mở',
   mapDone: 'đã xong',
