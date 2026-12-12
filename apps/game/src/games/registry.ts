@@ -83,6 +83,13 @@ export const games: GameInfo[] = [
     icon: '🐱',
     ...lazy(() => import('./maze/MazeView.vue')),
   },
+  {
+    kind: 'binary',
+    nameVi: 'Đèn Nhị Phân',
+    descVi: 'Bật đèn để ra đúng số',
+    icon: '💡',
+    ...lazy(() => import('./binary/BinaryView.vue')),
+  },
   // Ba trò chữ cái (spec alphabet): chỉ chơi qua màn chữ cái, không có ở Chơi tự do. Icon tạm tới khi có icon hoạ sĩ (UI-2).
   {
     kind: 'trace',

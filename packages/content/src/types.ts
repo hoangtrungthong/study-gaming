@@ -109,7 +109,8 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
 
 /**
  * Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). `typing` = Luyện gõ (phase-2 P2-A): chỉ ở
- * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7).
+ * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `binary` = Đèn Nhị Phân (I2, phase-2
+ * P2-B): số sinh trong luật, không cần nội dung.
  */
 export type GameKind =
   | 'match'
@@ -122,6 +123,7 @@ export type GameKind =
   | 'kana'
   | 'maze'
   | 'typing'
+  | 'binary'
   | AlphabetGame
   | 'truefalse'
   | 'blank';
