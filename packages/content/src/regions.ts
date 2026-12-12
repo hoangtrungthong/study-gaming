@@ -181,11 +181,14 @@ export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> 
   return region && alphabetShown(file) && regionShown(region) ? region : undefined;
 }
 
-/** Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà chỉ IT, Xếp Câu không có ở IT, trò chữ cái chỉ tiếng Anh). */
+/**
+ * Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà và Đèn Nhị Phân chỉ IT, Xếp Câu không có ở IT, trò
+ * chữ cái chỉ tiếng Anh).
+ */
 export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (isAlphabetGame(game)) return subject === 'en';
   if (game === 'kana') return subject === 'ja';
-  if (game === 'maze') return subject === 'it';
+  if (game === 'maze' || game === 'binary') return subject === 'it';
   if (game === 'sentence') return subject !== 'it';
   return true;
 }
@@ -291,6 +294,8 @@ export function freePlayContent(
   if (opened.length === 0) opened.push(...island.slice(0, 1));
   const same = opened.filter((l) => l.game === game);
   if (same.length > 0) return mergeLevels(id, game, same);
+  // Đèn Nhị Phân sinh số trong luật (phase-2 design §4.2), không cần nội dung của màn nào: luôn chơi được
+  if (game === 'binary') return { id, game };
   if (!ITEM_GAMES.includes(game)) return null;
   const words = [...new Set(opened.flatMap((l) => [...(l.items ?? []), ...(l.newWords ?? [])]))];
   return words.length > 0 ? { id, game, items: words } : null;

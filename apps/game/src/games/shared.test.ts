@@ -73,6 +73,7 @@ describe('cấu hình nhóm tuổi của các trò mới', () => {
       ageConfig.WRITE_CONFIG,
       ageConfig.KANA_CONFIG,
       ageConfig.MAZE_CONFIG,
+      ageConfig.BINARY_CONFIG,
     ];
     for (const c of configs) {
       expect(Object.keys(c).sort()).toEqual(['cay', 'choi', 'hat', 'mam']);
@@ -183,7 +184,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(13);
+    expect(games).toHaveLength(14);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -200,6 +201,9 @@ describe('registry và lối vào tạm', () => {
     expect(kinds('ja')).toContain('kana');
     expect(kinds('en')).not.toContain('kana');
     expect(kinds('it')).toContain('maze');
+    expect(kinds('it')).toContain('binary');
+    expect(kinds('en')).not.toContain('binary');
+    expect(kinds('ja')).not.toContain('binary');
     expect(kinds('it')).not.toContain('sentence');
     expect(kinds('en')).toContain('sentence');
   });
@@ -227,7 +231,8 @@ describe('registry và lối vào tạm', () => {
       expect(kinds).not.toContain('maze');
       expect(kinds).toContain('match');
       regions.it = [];
-      expect(gamesFor('it')).toEqual([]);
+      // Chỉ còn Đèn Nhị Phân: số sinh trong luật, không cần màn (phase-2 design §4.2)
+      expect(gamesFor('it').map((g) => g.kind)).toEqual(['binary']);
     } finally {
       regions.it = kept;
     }
@@ -240,6 +245,9 @@ describe('registry và lối vào tạm', () => {
     await w.get('[data-testid="free-play"]').trigger('click');
     expect(w.find('[data-testid="play-maze"]').exists()).toBe(true);
     expect(w.find('[data-testid="play-kana"]').exists()).toBe(false);
+    // Đèn Nhị Phân sinh số trong luật: mở ngay với hồ sơ mới (phase-2 design §4.2)
+    expect(w.get('[data-testid="play-binary"]').text()).toContain('Đèn Nhị Phân');
+    expect(w.get('[data-testid="play-binary"]').text()).not.toContain('🔒');
     await w.get('[data-testid="play-memory"]').trigger('click');
     expect(w.emitted('freePlay')).toEqual([['memory']]);
     expect(w.emitted('play')).toBeUndefined();

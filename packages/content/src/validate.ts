@@ -205,6 +205,8 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   maze: (level) => !!level.maze,
   // Bài gõ không có nội dung trong vùng: đã báo lỗi riêng ở `validateRegions`, không báo thêm
   typing: () => true,
+  // Đèn Nhị Phân sinh số trong luật (phase-2 design §4.2): màn không cần nội dung
+  binary: () => true,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
