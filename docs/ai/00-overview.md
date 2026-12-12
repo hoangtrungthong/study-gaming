@@ -117,7 +117,14 @@ nghĩa; sai thì phím đúng nhấp nháy; `finish` có `firstTry` / `wrong` r�
 `mistakes`, sao, Đèn Pin), số lượt `TYPING_CONFIG` (`ageConfig.ts`); bài và ngón ở `packages/content/src/typing.ts`
 (`TYPING_LESSONS`, `FINGER_OF`, `keysUpTo`, `typingWords` / `lessonWords`, `typingStates`, `nextTypingLesson`,
 `typingLessonAfter`, `qwertyDone`), bàn phím QWERTY dùng chung `src/components/QwertyKeyboard.vue` (phím thật đọc theo
-`event.code` qua `components/qwerty.ts` `keyFromEvent`). Mưa Chữ / Viết Lại Từ của trẻ nhỏ chọn bàn phím trên màn bằng
+`event.code` qua `components/qwerty.ts` `keyFromEvent`). Tốc độ (phase-2 design §2.5): Chồi có công tắc "Đếm giờ" ở góc
+(`typing-clock-switch`, mặc định tắt) — bật thì `TypingView` hiện thời gian (từ phím đầu, `TypingGame.elapsedMs` với `now`
+tiêm được) và kỷ lục giờ của bài, sao vẫn theo lỗi (A-3); công tắc và kỷ lục giờ chỉ lưu trên máy (`DeviceStateV1.typingClock`,
+`setTypingClock` / `saveLessonTime` ở `store.ts`). Cây có "Thử thách tốc độ" (`typing-speed`): màn
+`src/games/typing/TypingSpeedView.vue` (mở qua `typingSpeedView` của `registry.ts`, `playTypingSpeed` của `App.vue`, chế độ
+`'free'`), luật `TypingSpeed.ts` (60 giây từ phím đầu, từ của `learnedTypingKeys`, `wordsPerMinute` = (chữ đúng / 5) / phút
+tối đa 200, `typingAccuracy` phân số 0…1); kỷ lục `typingBest` ghi bằng `recordTypingBest` (`progress/merge.ts`, cùng luật
+gộp) qua `saveTypingBest`; mã `TYPING_SPEED_ID` không ghi sao (`isStarLevel`). Mưa Chữ / Viết Lại Từ của trẻ nhỏ chọn bàn phím trên màn bằng
 `src/games/keyboardMode.ts` `littleKeyboard(activeDoc, settings)`: `'qwerty'` khi đã xong chặng QWERTY và `littleQwerty !== false` (công tắc ở phần bố mẹ của Cài đặt),
 còn lại `'letters'` (`VirtualKeyboard.vue`).
 

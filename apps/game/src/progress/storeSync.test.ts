@@ -19,6 +19,7 @@ import {
   progress,
   receiveSyncedDocs,
   selectProfile,
+  setTypingClock,
   updateProfile,
 } from './store';
 
@@ -114,8 +115,11 @@ describe('kho tiến độ cho đồng bộ tài khoản', () => {
   it('giữ hồ sơ đã xoá ở máy khác: chép sang mã mới, giữ biệt danh và hồ sơ đang chơi', async () => {
     await open();
     const id = await createProfile({ ageGroup: 'cay', avatar: 'cat', nickname: 'Na' });
+    setTypingClock(true);
     const fresh = await detachProfile(id);
     expect(fresh).not.toBe(id);
+    // Đồng hồ Luyện gõ (chỉ trên máy) đi theo mã mới
+    expect(progress.typingClock.on).toBe(true);
     expect(progress.profiles).toEqual([expect.objectContaining({ id: fresh, nickname: 'Na' })]);
     expect(progress.activeProfileId).toBe(fresh);
     expect(activeDoc.value!.profileId).toBe(fresh);

@@ -216,3 +216,116 @@ describe('TypingView — bài từ', () => {
     expect(result).toMatchObject({ stars: 2, usedHint: true });
   });
 });
+
+describe('TypingView — đồng hồ của Chồi (design §2.5, A-3)', () => {
+  let t = 0;
+
+  async function withProfile(age: 'mam' | 'choi' | 'cay', clockOn: boolean) {
+    const store = await import('../../progress/store');
+    const { memoryDb, memoryStorage } = await import('../../test/progress');
+    let n = 0;
+    await store.initProgress({
+      db: await memoryDb(),
+      flush: async () => {},
+      onSaveError: () => () => {},
+      storage: memoryStorage(),
+      channel: null,
+      openSavedFile: async () => null,
+      persist: async () => {},
+      newId: () => `id-${++n}`,
+    });
+    settings.ageGroup = age;
+    await store.createProfile({ ageGroup: age, avatar: 'cat' });
+    store.setTypingClock(clockOn);
+    return store;
+  }
+
+  beforeEach(async () => {
+    t = Date.parse('2026-12-12T03:00:00.000Z');
+    const { setClock } = await import('../../progress/clock');
+    setClock(() => new Date(t));
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  });
+
+  afterEach(async () => {
+    const store = await import('../../progress/store');
+    const { setClock } = await import('../../progress/clock');
+    const { useDatabase } = await import('../../db');
+    await store.flushProgress();
+    store.disposeProgress();
+    useDatabase(null);
+    setClock(null);
+  });
+
+  /** Gõ đúng hết bài, mỗi phím cách nhau `step` ms trên đồng hồ giả. */
+  async function typeTimed(w: VueWrapper, step: number) {
+    for (let guard = 0; guard < 200 && !w.find('[data-testid="result"]').exists(); guard++) {
+      t += step;
+      await key(w, target(w)).trigger('click');
+      await flushPromises();
+    }
+  }
+
+  it('bật đồng hồ: chạy từ phím đầu, xong bài ghi kỷ lục giờ và đọc thời gian; sao vẫn theo lỗi', async () => {
+    const store = await withProfile('choi', true);
+    const w = mountLesson('typing-l1');
+    await flushPromises();
+    expect(w.get('[data-testid="typing-clock"]').text()).toContain('0:00');
+    expect(w.find('[data-testid="typing-clock-best"]').exists()).toBe(false);
+    // Tomo đọc hướng dẫn: chưa bấm phím thì đồng hồ chưa chạy
+    t += 5000;
+    vi.advanceTimersByTime(250);
+    await flushPromises();
+    expect(w.get('[data-testid="typing-clock"]').text()).toContain('0:00');
+    await key(w, target(w)).trigger('click');
+    t += 2000;
+    vi.advanceTimersByTime(250);
+    await flushPromises();
+    expect(w.get('[data-testid="typing-clock"]').text()).toContain('0:02');
+    await typeTimed(w, 2000);
+    // Phím đầu ở 0, 2 giây trước phím thứ hai, 19 phím sau mỗi phím 2 giây: 40 giây
+    expect(w.get('[data-testid="typing-time"]').text()).toContain('0:40');
+    expect(w.find('[data-testid="typing-time-record"]').exists()).toBe(true);
+    expect(store.progress.typingClock.best).toEqual({ 'typing-l1': 40_000 });
+    expect(said().at(-1)).toEqual([
+      vi_(phrases.roundWin),
+      vi_(phrases.typingTimeIs),
+      vi_('40'),
+      vi_(phrases.typingSeconds),
+      vi_(phrases.typingTimeRecord),
+    ]);
+    expect((w.emitted('finish')![0]![0] as LevelResult).stars).toBe(3);
+
+    // Chơi lại chậm hơn: không phải kỷ lục; kỷ lục cũ hiện trên đồng hồ
+    await w
+      .get('[data-testid="result"]')
+      .findAll('button')
+      .find((b) => b.text() === 'Chơi lại')!
+      .trigger('click');
+    await flushPromises();
+    expect(w.get('[data-testid="typing-clock-best"]').text()).toContain('0:40');
+    await typeTimed(w, 3000);
+    expect(w.find('[data-testid="typing-time-record"]').exists()).toBe(false);
+    expect(said().at(-1)).not.toContainEqual(vi_(phrases.typingTimeRecord));
+    expect(store.progress.typingClock.best).toEqual({ 'typing-l1': 40_000 });
+  });
+
+  it('đồng hồ tắt, hoặc nhóm không phải Chồi: không hiện, không ghi kỷ lục giờ', async () => {
+    for (const [age, on] of [
+      ['choi', false],
+      ['cay', true],
+      ['mam', true],
+    ] as const) {
+      const store = await withProfile(age, on);
+      const w = mountLesson('typing-l1');
+      await flushPromises();
+      expect(w.find('[data-testid="typing-clock"]').exists()).toBe(false);
+      await typeTimed(w, 1000);
+      expect(w.find('[data-testid="typing-time"]').exists()).toBe(false);
+      expect(store.progress.typingClock.best).toEqual({});
+      expect(said().at(-1)).toEqual([vi_(phrases.roundWin)]);
+      await store.flushProgress();
+      store.disposeProgress();
+    }
+  });
+});

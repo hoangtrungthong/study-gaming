@@ -66,6 +66,10 @@ export class TypingGame {
   usedHint = false;
   /** Phím Đèn Pin đang tô sáng; hết khi gõ đúng chữ đó. */
   hinted: string | null = null;
+  /** Lúc bấm phím đầu tiên (ms theo `now`): đồng hồ của Chồi không tính lúc Tomo đọc lời hướng dẫn. */
+  startedAt: number | null = null;
+  /** Lúc gõ đúng chữ cuối. */
+  endedAt: number | null = null;
 
   private wrongHere = false;
 
@@ -74,6 +78,7 @@ export class TypingGame {
     words: readonly LearnItem[],
     config: TypingConfig,
     rng: Rng = Math.random,
+    private readonly now: () => number = Date.now,
   ) {
     const learned = keysUpTo(lesson.id);
     if (lesson.kind === 'words' && words.length > 0) this.turns = wordTurns(words, config.wordTurns);
@@ -111,10 +116,17 @@ export class TypingGame {
     return this.turnIndex / this.turns.length;
   }
 
+  /** Thời gian gõ (ms) từ phím đầu tới chữ cuối; đang gõ thì tới lúc này; chưa bấm phím nào thì 0 (design §2.5). */
+  elapsedMs(): number {
+    if (this.startedAt === null) return 0;
+    return (this.endedAt ?? this.now()) - this.startedAt;
+  }
+
   /** Người chơi bấm một phím. Sai thì giữ nguyên chữ đang chờ. Xong bài thì `null`. */
   press(key: string): TypingPress | null {
     const target = this.target();
     if (target === null) return null;
+    this.startedAt ??= this.now();
     if (key.toLowerCase() !== target) {
       if (!this.wrongHere) this.mistakes++;
       this.wrongHere = true;
@@ -126,6 +138,7 @@ export class TypingGame {
     if (this.charIndex >= this.turn!.text.length) {
       this.turnIndex++;
       this.charIndex = 0;
+      if (this.over) this.endedAt = this.now();
     }
     return 'ok';
   }

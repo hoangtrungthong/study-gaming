@@ -108,6 +108,11 @@ describe('trạng thái máy', () => {
         d: { day: '2026-11-19', minutes: 1.5 },
         e: 20,
       },
+      typingClock: {
+        a: { on: true, best: { 'typing-l1': 41_500, 'typing-l2': 0, 'typing-l3': 'x', 'typing-l4': -3 } },
+        b: { on: 'yes', best: [] },
+        c: 1,
+      },
       deleted: { gone: '2026-11-19T08:00:00.000Z', bad: 3 },
     });
     expect(state).toEqual({
@@ -119,6 +124,7 @@ describe('trạng thái máy', () => {
       hints: { safariSaveShown: true },
       lastSubject: { a: 'ja' },
       playExtra: { a: { day: '2026-11-19', minutes: 20 } },
+      typingClock: { a: { on: true, best: { 'typing-l1': 41_500 } }, b: { on: false, best: {} } },
       deleted: { gone: '2026-11-19T08:00:00.000Z' },
     });
     expect(parseDeviceState({ deviceId: 'd', hints: 1, nicknames: [], profileIds: 'a' })).toEqual(
@@ -128,7 +134,7 @@ describe('trạng thái máy', () => {
 
   it('bản lưu trước CC-26 (chưa có playExtra, dấu xoá) đọc ra trống', () => {
     const old = { schema: 1, deviceId: 'd', profileIds: [], activeProfileId: null, nicknames: {}, lastSubject: {} };
-    expect(parseDeviceState(old)).toMatchObject({ playExtra: {}, deleted: {} });
+    expect(parseDeviceState(old)).toMatchObject({ playExtra: {}, typingClock: {}, deleted: {} });
   });
 
   it('phút chơi thêm chỉ tính trong ngày ghi', () => {

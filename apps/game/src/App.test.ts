@@ -1560,6 +1560,48 @@ describe('App — góc Luyện Gõ (phase-2 design §2.1)', () => {
     expect(w.findComponent(TypingHomeView).exists()).toBe(true);
   });
 
+  it('Cây: Thử thách tốc độ mở màn thử thách (không sao, không vào levels, không "Màn tiếp"), rời về góc Luyện Gõ', async () => {
+    await profile('cay', { 'typing-l1': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    w.getComponent(TypingHomeView).vm.$emit('speed');
+    await settle();
+    expect(vmOf(w).gameLevel).toEqual({ id: 'typing-speed', game: 'typing' });
+    expect(vmOf(w).mode).toBe('free');
+    expect(w.find('[data-testid="typing-speed-word"]').exists()).toBe(true);
+    expect(adActivity.base).toBe('playing');
+    // Thử thách chạy theo giờ: app bị ẩn giữa lượt thì giữ trò, chờ "Chơi tiếp" (đồng hồ dừng theo `gamePaused`)
+    notifyVisibility(false);
+    await settle();
+    expect(w.find('[data-testid="game-hold-resume"]').exists()).toBe(true);
+    expect(gameHeld.value).toBe(true);
+    await w.get('[data-testid="hold-stay"]').trigger('click');
+    await settle();
+    expect(gameHeld.value).toBe(false);
+    await finish(w, result('typing', { levelId: 'typing-speed', stars: 0 }));
+    expect(Object.keys(activeDoc.value!.levels)).toEqual(['typing-l1']);
+    expect(vmOf(w).nextStep).toBeNull();
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+  });
+
+  it('Thử thách tốc độ không mở khi chưa học phím nào hoặc không phải Cây', async () => {
+    await profile('cay');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('typing');
+    await settle();
+    w.getComponent(TypingHomeView).vm.$emit('speed');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+    await updateActiveDoc((doc: GameDoc) => ({ ...doc, levels: { 'typing-l1': { bestStars: 3, firstDoneAt: 'x' } } }));
+    settings.ageGroup = 'choi';
+    w.getComponent(TypingHomeView).vm.$emit('speed');
+    await settle();
+    expect(w.findComponent(TypingHomeView).exists()).toBe(true);
+  });
+
   it('hồ sơ đổi thành Hạt khi đang ở góc Luyện Gõ (đồng bộ / thẻ khác): về trang chủ', async () => {
     await profile('mam');
     const w = mountApp();
