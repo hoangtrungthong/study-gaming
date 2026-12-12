@@ -175,4 +175,5 @@ File `.ogg` giữ nguyên byte của gói; `.m4a` chuyển từ `.ogg` bằng ff
 chép cả `.ogg` và `.m4a` vào `public/sfx/`, thêm vào `SFX`, ghi bảng trên.
 
 **Chưa làm:** tiếng chạm nút (chờ nút dùng chung, việc 3), tiếng trong trò Phaser (Hứng Sao, Mưa Chữ, Mê Cung), Vẽ Kana, Tô
-Chữ; nhạc nền chỉ ở bản đồ (UI-10, cùng việc bản đồ 7).
+Chữ; nhạc nền chỉ ở bản đồ (UI-10). Việc bản đồ 7 (2026-12-11) chưa gắn nhạc nền: cần chủ sản phẩm chọn một bản nhạc CC0
+(chưa tải file nào), xem DoD `docs/dod/ui-map_2026-12-11.md`.

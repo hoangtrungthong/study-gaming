@@ -31,7 +31,7 @@ màn mới (`App.vue`, `watch`), kể cả màn trò tải lazy.
 | Hồ sơ | `src/views/ProfilePickerView.vue`, `ProfileFormView.vue` | Chọn / tạo / sửa hồ sơ (tối đa 4); nhóm tuổi, hình đại diện (`components/avatars.ts`), biệt danh chỉ trên máy |
 | Cảnh mở đầu | `src/views/IntroView.vue` | 4 khung, Tomo đọc, "Bỏ qua"; ghi `introSeen` |
 | Trang chủ (3 đảo) | `src/views/HomeView.vue` | Tổng sao mỗi đảo, chip hồ sơ, `components/MissionCard.vue` (nhiệm vụ hôm nay), `components/StreakBadge.vue` (chuỗi ngày, vé nghỉ) |
-| Đảo (bản đồ) | `src/views/IslandView.vue` | Hàng nút tầng (`tierLabel`), vùng / màn của tầng (`levelStates`), màn khoá / mở / xong + sao; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
+| Đảo (bản đồ) | `src/views/IslandView.vue` + `views/mapPath.ts` | Một đường đi cuộn dọc cho cả đảo (UI-6): tầng là biển tên (`tierLabel`, tầng khoá chỉ có biển), vùng là một khúc có biển tên, màn là điểm lệch trái / phải nối bằng nét SVG (`buildPath`, `trailD`; `levelStates`); điểm "Bạn ở đây" (màn chơi tiếp, có Tomo) và nút nổi "Về chỗ của mình" khi cuộn xa (IntersectionObserver); điểm "Ôn" chen ngay trước "Bạn ở đây"; cỡ điểm theo `--touch`; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
 | Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 9 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`) |
 | Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng; nút mở "Nguồn dữ liệu" |
 | Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`, cả Twemoji), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
@@ -49,7 +49,7 @@ thêm từ còn sai và `usedHint` của Viết Lại Từ (`App.vue`, `onFinish
 Mọi lượt cập nhật lịch ôn `srs` của gói (spec `review-srs`): `planReview` chọn thẻ đến hạn của một đảo (trần ngày theo nhóm
 tuổi) và trò cho từng phần (phần 1 nhận ra, Chồi / Cây thêm phần 2 gõ lại; xoay theo tổng số lượt ôn); `App.vue` giữ kế hoạch
 suốt lượt, nút "Tiếp: <trò>" giữa hai phần, bảng giữa không tính cho quảng cáo (`resultCountsForAdsKey`). Vào ôn từ task ôn
-của nhiệm vụ hoặc nút "Ôn" trên bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
+của nhiệm vụ hoặc điểm "Ôn" trên đường đi của bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
 
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
 `mergeProgress`, `migrateProgress` (gói `schema: 2`, nâng gói 1), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, kho Đèn Pin

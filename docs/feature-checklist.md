@@ -63,7 +63,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Sao 1–3 mỗi màn | ✅ (cả 9 trò; dùng Đèn Pin thì tối đa 2 sao) |
 | Đèn Pin (gợi ý) trong mọi trò | ✅ | Nút và hành vi từng trò (`games/hints.ts`); kho lưu theo hồ sơ (`packages/content/src/progress/hints.ts`), Mầm (và Hạt, tạm tới khi có góc chữ cái) được tặng 1 / ngày học |
 | Hồ sơ (tối đa 4), nhóm tuổi theo hồ sơ, cảnh mở đầu | ✅ | `ProfilePickerView`, `ProfileFormView`, `IntroView`, `progress/store.ts` |
-| Bản đồ đảo → tầng → vùng → màn, luật mở màn | ✅ | `IslandView.vue`, `packages/content/src/progress/unlock.ts`; MVP một tầng mỗi đảo |
+| Bản đồ đảo → tầng → vùng → màn, luật mở màn | ✅ | `IslandView.vue`, `packages/content/src/progress/unlock.ts`; MVP một tầng mỗi đảo. Từ 2026-12-11 (spec `ui-redesign` việc 7, UI-6) là đường đi cuộn dọc: không còn tab tầng, điểm "Bạn ở đây" + nút "Về chỗ của mình", điểm "Ôn" trên đường (`views/mapPath.ts`, E2E `e2e/map.spec.ts`). Chưa: nhạc nền bản đồ (chờ chọn bản nhạc CC0), hình Tomo / đảo của hoạ sĩ (việc 9), đo trên Android yếu (việc 10) |
 | Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay | ✅ | `progress/record.ts`, `streak.ts`, `mission.ts`; `MissionCard`, `StreakBadge`; lưu SQLite (`src/db/`) |
 | Chơi tự do (trò chưa mở thì khoá) | ✅ | `freePlayContent`, `IslandView.vue` (CC-22, CC-24) |
 | Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút, Hạt 15 phút; qua cổng thêm 20 / 15 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
