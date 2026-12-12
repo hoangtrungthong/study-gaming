@@ -1,11 +1,15 @@
 /**
  * Bảng duyệt vùng `draft` cho chủ sản phẩm (D-3, content-sources việc 11.4): mỗi vùng liệt kê từ mới (ở màn dạy từ đó lần
- * đầu), câu (ở màn dùng câu đó lần đầu, kèm khối nhiễu; câu đã dùng ở vùng đã duyệt trước đó thì bỏ), chữ kana, mê cung và trò của từng màn, kèm cột Duyệt / Ghi chú để trống.
+ * đầu), câu (ở màn dùng câu đó lần đầu, kèm khối nhiễu; câu đã dùng ở vùng đã duyệt trước đó thì bỏ), chữ kana, mê cung và trò
+ * của từng màn, kèm cột Duyệt / Ghi chú để trống. Mỗi loại nội dung một bảng Markdown (`REVIEW_TABLES`); nội dung riêng của màn
+ * lấy qua `LEVEL_REVIEW_ROWS` để trò mới (phase-2 P2-B) thêm loại nội dung bằng một dòng.
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
-import { gameNamesVi, type Deck, type Region, type SentenceDeck, type Subject } from '@study/content';
+import { gameNamesVi, type Deck, type Level, type Region, type SentenceDeck, type Subject } from '@study/content';
 
-export type ReviewKind = 'thẻ' | 'câu' | 'kana' | 'mê cung';
+/** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung'] as const;
+export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
   regionId: string;
@@ -86,6 +90,60 @@ export const REVIEW_COLUMNS: readonly [keyof ReviewRow | 'approve' | 'note', str
 
 const EMPTY = { reading: '', hanViet: '', emoji: '', meaningVi: '', example: '', exampleVi: '', explainVi: '' };
 
+/** Phần riêng của một dòng nội dung màn: loại, mã, nội dung; cột khác thiếu thì để trống. */
+export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<typeof EMPTY>;
+
+/**
+ * Nội dung riêng của màn (ngoài thẻ mới và câu) ghi vào bảng duyệt, mỗi loại nội dung một hàm (phase-2 design §4.1). Trò mới
+ * có loại nội dung mới (P2-B) thêm một hàm ở đây, thêm loại vào `REVIEW_KINDS` và vào một bảng của `REVIEW_TABLES`.
+ */
+export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] = [
+  (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
+  (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
+];
+
+export interface ReviewTable {
+  /** Các loại nội dung ghi vào bảng này. */
+  kinds: readonly ReviewKind[];
+  /** Cột của bảng Markdown theo thứ tự; cột Duyệt / Ghi chú luôn thêm ở cuối. */
+  columns: readonly [keyof ReviewRow, string][];
+}
+
+/**
+ * Bảng Markdown của mỗi vùng, theo loại nội dung (phase-2 design §4.1): bảng thẻ có cột của thẻ; câu, kana, mê cung chung một
+ * bảng. Loại nội dung mới cần cột khác thì thêm một bảng (và cột vào `ReviewRow`, `REVIEW_COLUMNS` cho CSV).
+ */
+export const REVIEW_TABLES: readonly ReviewTable[] = [
+  {
+    kinds: ['thẻ'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['term', 'Từ'],
+      ['reading', 'Cách đọc'],
+      ['hanViet', 'Hán Việt'],
+      ['emoji', 'Emoji'],
+      ['meaningVi', 'Nghĩa'],
+      ['example', 'Câu ví dụ'],
+      ['exampleVi', 'Dịch'],
+      ['explainVi', 'Giải thích'],
+    ],
+  },
+  {
+    kinds: ['câu', 'kana', 'mê cung'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['kind', 'Loại'],
+      ['term', 'Nội dung'],
+      ['reading', 'Cách đọc'],
+      ['emoji', 'Emoji'],
+      ['meaningVi', 'Nghĩa'],
+      ['explainVi', 'Giải thích'],
+    ],
+  },
+];
+
 /**
  * Các dòng duyệt của các vùng `draft` của một môn, theo thứ tự vùng rồi thứ tự màn. `only` (số vùng, P2-C duyệt theo lô):
  * chỉ lấy các vùng đó; vùng không có hoặc không còn `draft` thì báo lỗi để không duyệt nhầm lô.
@@ -156,8 +214,7 @@ export function buildReviewSheet(
           explainVi: sentence.distractors?.length ? `Khối nhiễu: ${sentence.distractors.join(', ')}` : '',
         });
       }
-      if (level.kana?.length) rows.push({ ...at, ...EMPTY, kind: 'kana', id: level.id, term: level.kana.join(' ') });
-      if (level.maze) rows.push({ ...at, ...EMPTY, kind: 'mê cung', id: level.maze, term: level.maze });
+      for (const rowsOf of LEVEL_REVIEW_ROWS) for (const row of rowsOf(level)) rows.push({ ...at, ...EMPTY, ...row });
     }
   }
   return { subject, regions: drafts.length, rows, ...(only ? { only: [...only] } : {}) };
@@ -183,7 +240,10 @@ export function renderReviewCsv(sheet: ReviewSheet): string {
 /** Thoát ký tự Markdown / HTML để chữ nội dung không thành cột bảng, liên kết hay thẻ HTML. */
 const mdCell = (value: string) => value.replace(/[|<>[\]`\\]/g, (ch) => `\\${ch}`).replace(/\r?\n/g, ' ');
 
-/** Markdown: mỗi vùng một mục, bảng thẻ (kèm màn, trò) rồi bảng câu / kana / mê cung; ô Duyệt để ghi "ok" hoặc sửa. */
+/**
+ * Markdown: mỗi vùng một mục, mỗi bảng của `REVIEW_TABLES` có dòng thì ghi (thẻ rồi câu / kana / mê cung); ô Duyệt để ghi "ok"
+ * hoặc sửa.
+ */
 export function renderReviewMarkdown(sheet: ReviewSheet, date: string): string {
   const only = sheet.only ? ` --regions ${formatRegionNumbers(sheet.only)}` : '';
   const out = [
@@ -197,37 +257,14 @@ export function renderReviewMarkdown(sheet: ReviewSheet, date: string): string {
   const byRegion = new Map<string, ReviewRow[]>();
   for (const row of sheet.rows) byRegion.set(row.regionId, [...(byRegion.get(row.regionId) ?? []), row]);
   for (const [regionId, rows] of byRegion) {
-    out.push('', `## ${regionId} — ${rows[0]!.regionTitle}`, '');
-    const cards = rows.filter((r) => r.kind === 'thẻ');
-    if (cards.length) {
-      out.push(
-        '| Màn | Trò | Từ | Cách đọc | Hán Việt | Emoji | Nghĩa | Câu ví dụ | Dịch | Giải thích | Duyệt | Ghi chú |',
-      );
-      out.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
-      for (const r of cards) {
-        const cells = [
-          r.levelId,
-          r.game,
-          r.term,
-          r.reading,
-          r.hanViet,
-          r.emoji,
-          r.meaningVi,
-          r.example,
-          r.exampleVi,
-          r.explainVi,
-        ];
-        out.push(`| ${cells.map(mdCell).join(' | ')} |  |  |`);
-      }
-    }
-    const others = rows.filter((r) => r.kind !== 'thẻ');
-    if (others.length) {
-      out.push('', '| Màn | Trò | Loại | Nội dung | Cách đọc | Emoji | Nghĩa | Giải thích | Duyệt | Ghi chú |');
-      out.push('|---|---|---|---|---|---|---|---|---|---|');
-      for (const r of others) {
-        const cells = [r.levelId, r.game, r.kind, r.term, r.reading, r.emoji, r.meaningVi, r.explainVi];
-        out.push(`| ${cells.map(mdCell).join(' | ')} |  |  |`);
-      }
+    out.push('', `## ${regionId} — ${rows[0]!.regionTitle}`);
+    for (const table of REVIEW_TABLES) {
+      const list = rows.filter((r) => table.kinds.includes(r.kind));
+      if (!list.length) continue;
+      out.push('');
+      const labels = [...table.columns.map(([, label]) => label), 'Duyệt', 'Ghi chú'];
+      out.push(`| ${labels.join(' | ')} |`, `|${labels.map(() => '---').join('|')}|`);
+      for (const r of list) out.push(`| ${table.columns.map(([key]) => mdCell(r[key])).join(' | ')} |  |  |`);
     }
   }
   return out.join('\n') + '\n';

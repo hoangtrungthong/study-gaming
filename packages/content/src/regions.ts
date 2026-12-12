@@ -296,6 +296,19 @@ export function freePlayContent(
   return words.length > 0 ? { id, game, items: words } : null;
 }
 
+/**
+ * Đảo có nội dung cho trò khi đã mở mọi màn người chơi thấy (phase-2 B-4): không có thì trò không hiện ở Chơi tự do (vd. trò
+ * chỉ có khuôn, nội dung chờ tầng sau), khác với trò hiện mà khoá vì chưa mở màn (`freePlayContent` trả `null`).
+ */
+export function freePlayHasContent(
+  subject: Subject,
+  game: GameKind,
+  list: Region[] = playableRegions(subject),
+): boolean {
+  const all = list.flatMap((r) => r.levels.map((l) => l.id));
+  return freePlayContent(subject, game, all, list) !== null;
+}
+
 /** Mọi mê cung của đảo theo thứ tự màn: lối vào tạm chơi lần lượt từng mê cung (CC-25). */
 export function islandMazes(subject: Subject, list: Region[] = playableRegions(subject)): string[] {
   return list.flatMap((r) => r.levels).flatMap((l) => (l.maze ? [l.maze] : []));

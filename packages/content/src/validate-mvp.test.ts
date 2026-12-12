@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { decks } from './decks';
 import { mazes, sentenceDecks } from './regions';
-import { validateKanaStrokes, validateMaze, validateRegions, validateSentence } from './validate';
-import type { MazeLevel, Region, Sentence } from './types';
+import {
+  LEVEL_CONTENT,
+  levelHasContent,
+  validateKanaStrokes,
+  validateMaze,
+  validateRegions,
+  validateSentence,
+} from './validate';
+import type { Level, MazeLevel, Region, Sentence } from './types';
 
 describe('validateSentence', () => {
   const ok: Sentence = { id: 'en-s-a', chunks: ['I', 'like', 'apples'], textVi: 'Tôi thích táo.' };
@@ -223,6 +230,21 @@ describe('validateRegions', () => {
     expect(validateRegions('en', [region({ levels })], content)).toEqual([
       'en/en-r1-l1: trò typing chỉ ở góc Luyện Gõ, không ở màn vùng',
     ]);
+  });
+
+  it('màn đủ nội dung theo bảng LEVEL_CONTENT của trò; trò không có dòng (trò từ vựng) cần items', () => {
+    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['kana', 'maze', 'sentence', 'typing']);
+    expect(levelHasContent({ id: 'x', game: 'match', items: ['en-apple'] })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'match', sentences: ['s'] })).toBe(false);
+    expect(levelHasContent({ id: 'x', game: 'sentence', sentences: ['s'] })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'sentence', items: ['en-apple'] })).toBe(false);
+    expect(levelHasContent({ id: 'x', game: 'kana', kana: ['あ'] })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'maze', maze: 'it-m-01' })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'maze', items: ['it-cpu'] })).toBe(false);
+    expect(levelHasContent({ id: 'x', game: 'typing' })).toBe(true);
+    // Mã trò trùng tên thuộc tính của Object không đọc lên prototype: vẫn cần items
+    expect(levelHasContent({ id: 'x', game: 'toString' as Level['game'] })).toBe(false);
+    expect(levelHasContent({ id: 'x', game: 'hasOwnProperty' as Level['game'], items: ['a'] })).toBe(true);
   });
 
   it('kana phải có dữ liệu nét khi có danh sách nét', () => {

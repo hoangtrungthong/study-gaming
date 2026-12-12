@@ -81,8 +81,12 @@ merge, hoặc rebase theo chúng.
 
 ## P2-B — Khuôn trò mới (sau P2-A việc 2.4; mỗi trò một nhánh `feat/game-<kind>`)
 
-- [ ] 11. Khung chung — **[dev]**, sau việc 0 (B-1): `gamesFor` lọc trò chưa có nội dung (B-4); bảng `need` của
-      `validateRegions` nhận trò mới; mẫu `reviewSheet` có cột theo loại nội dung. Test `games.test.ts`, `validate.test.ts`
+- [x] 11. Khung chung — **[dev]**, sau việc 0 (B-1): `gamesFor` lọc trò chưa có nội dung (B-4); bảng `need` của
+      `validateRegions` nhận trò mới; mẫu `reviewSheet` có cột theo loại nội dung. Test `games.test.ts`, `validate.test.ts`.
+      Xong 2026-12-12 (`docs/dod/game-framework_2026-12-12.md`): `freePlayHasContent` (`regions.ts`) cho `gamesFor`; bảng
+      `LEVEL_CONTENT` + `levelHasContent` (`validate.ts`); `LEVEL_REVIEW_ROWS`, `REVIEW_KINDS`, `REVIEW_TABLES`
+      (`reviewSheet.ts`). Test ở `shared.test.ts` (chỗ có test `gamesFor`), `regions.test.ts`, `validate-mvp.test.ts`,
+      `reviewSheet.test.ts`. Chưa khai báo trước `GameKind` của trò P2-B: mỗi trò tự thêm ở PR của nó (việc 12, 14)
 - [ ] 12. Trò không cần nội dung mới (P2-Q12), làm lần lượt hoặc song song từng PR — **[dev]**
   - [ ] 12.1 I2 Đèn Nhị Phân `binary`. Test luật (số trong khoảng theo tuổi, Đèn Pin), màn
   - [ ] 12.2 G7 Đúng / Sai `truefalse`: vuốt + hai nút. Test luật (tỉ lệ đúng / sai, không lặp), vuốt bằng Pointer Events
