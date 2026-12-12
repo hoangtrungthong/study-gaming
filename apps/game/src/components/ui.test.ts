@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 
@@ -16,6 +17,40 @@ const { default: UiCard } = await import('./UiCard.vue');
 const { default: AnswerTile } = await import('./AnswerTile.vue');
 const { default: TomoBubble } = await import('./TomoBubble.vue');
 const { default: ResultPanel } = await import('./ResultPanel.vue');
+const { default: GameHud } = await import('./GameHud.vue');
+
+/**
+ * Thẻ gốc của component con nhận cả thuộc tính scoped của cha, nên selector trơn của cha (vd. `.right`) cũng trúng nó nếu
+ * thẻ gốc con có lớp trùng tên. jsdom không tính CSS scoped nên kiểm trên mã nguồn: tách style scoped của file `.vue`
+ * (đường dẫn tính từ `src/`) thành từng phần ghép (compound) của selector, vd. `.answer-tile.right`.
+ */
+function scopedCompounds(file: string): string[] {
+  const source = readFileSync(`${import.meta.dirname}/../${file}`, 'utf8');
+  const css = source.slice(source.indexOf('<style scoped>') + '<style scoped>'.length, source.lastIndexOf('</style>'));
+  return cssCompounds(css);
+}
+
+function cssCompounds(css: string): string[] {
+  let text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Thân rule trong cùng thành dấu ngắt; còn lại là đầu at-rule (`@media … {`) và `}` đóng, cũng thành dấu ngắt.
+  text = text
+    .replace(/\{[^{}]*\}/g, '\n;\n')
+    .replace(/@[^{;]*\{/g, '\n;\n')
+    .replace(/\}/g, '\n;\n');
+  return text
+    .split(';')
+    .flatMap((rule) => rule.split(','))
+    .flatMap((sel) => sel.trim().split(/[\s>+~]+/))
+    .filter(Boolean);
+}
+
+/** Phần ghép có lớp trùng lớp thẻ gốc con mà không kèm `guard` (lớp mà thẻ gốc con không bao giờ có). */
+function leaks(compounds: string[], childRootClasses: Set<string>, guard?: string): string[] {
+  return compounds.filter((compound) => {
+    const classes = (compound.match(/\.[\w-]+/g) ?? []).map((c) => c.slice(1));
+    return classes.some((c) => childRootClasses.has(c)) && !(guard && classes.includes(guard));
+  });
+}
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -100,6 +135,39 @@ describe('AnswerTile', () => {
       expect(w.classes(), state).toContain(state);
       expect(w.find('[data-feedback]').exists(), state).toBe(false);
     }
+  });
+
+  it('style trạng thái của ô không trúng lớp phủ ✓ / ✗ (FeedbackMark) nằm trong ô', () => {
+    // Lớp phủ nằm trên nội dung ô (z-index 1): nếu `.right` trơn trúng nó thì nền xanh che mất chữ / hình trong ô.
+    const roots = (['right', 'wrong'] as const).map((feedback) =>
+      mount(AnswerTile, { props: { feedback } }).get('[data-feedback]'),
+    );
+    const markClasses = new Set(roots.flatMap((r) => r.classes()));
+    expect(markClasses).toEqual(new Set(['fb', 'right', 'wrong']));
+    expect(markClasses.has('answer-tile')).toBe(false);
+    const compounds = scopedCompounds('components/AnswerTile.vue');
+    expect(compounds).toContain('.answer-tile.right');
+    expect(leaks(compounds, markClasses, 'answer-tile')).toEqual([]);
+  });
+});
+
+describe('Style scoped không lan xuống thẻ gốc component con', () => {
+  it('Mưa Chữ: style ô điểm không trúng thanh trên (GameHud)', () => {
+    const rootClasses = new Set(
+      mount(GameHud, { props: { title: 'Mưa Chữ' } })
+        .get('[data-testid="game-hud"]')
+        .classes(),
+    );
+    expect(rootClasses.has('hud')).toBe(true);
+    expect(leaks(scopedCompounds('games/rain/RainView.vue'), rootClasses)).toEqual([]);
+  });
+
+  it('bộ đọc selector thấy cả selector nằm trong @media và bắt được chỗ lan', () => {
+    const css =
+      '.a .right, .x:hover { color: red } @media (min-width: 1px) { .tile.right { color: red } .right { x: y } }';
+    const compounds = cssCompounds(css);
+    expect(compounds).toEqual(['.a', '.right', '.x:hover', '.tile.right', '.right']);
+    expect(leaks(compounds, new Set(['right']), 'tile')).toEqual(['.right', '.right']);
   });
 });
 

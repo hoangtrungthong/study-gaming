@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
   <div class="rain">
     <GameHud title="Mưa Chữ" @exit="$emit('exit')">
       <template v-if="phase === 'playing'" #stats>
-        <span class="hud" data-testid="rain-hud">
+        <span class="rain-hud" data-testid="rain-hud">
           <span aria-label="Điểm"
             >⭐ <b data-testid="rain-score">{{ hud.score }}</b></span
           >
@@ -439,7 +439,9 @@ onBeforeUnmount(() => {
   max-width: 980px;
   margin: 0 auto;
 }
-.hud {
+/* Không đặt tên `.hud`: thẻ gốc GameHud (`<header class="hud">`) nhận thuộc tính scoped của màn này (ít nhất ở chế độ dev)
+ * nên sẽ trúng luôn. */
+.rain-hud {
   display: flex;
   gap: 14px;
   align-items: center;
