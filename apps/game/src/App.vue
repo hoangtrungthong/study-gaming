@@ -39,6 +39,8 @@ import IntroView from './views/IntroView.vue';
 import ParentGate from './components/ParentGate.vue';
 import SafariSavePrompt, { shouldShowSafariPrompt } from './components/SafariSavePrompt.vue';
 import GameHoldDialog from './components/GameHoldDialog.vue';
+import TomoBubble from './components/TomoBubble.vue';
+import UiButton from './components/UiButton.vue';
 import { holdGame } from './games/pause';
 import { onAppVisibility, setBackHandler, watchDocumentVisibility } from './lifecycle';
 import { backAction, type AppScreen } from './native/backButton';
@@ -667,7 +669,10 @@ watch(
 );
 
 function focusHeading(): void {
-  document.querySelector<HTMLElement>('main h1, main h2, .match h2, .rain h2, .game-view h2')?.focus();
+  // Lớp phủ kết quả đang mở (vd. vừa đóng cổng phụ huynh / lớp nghỉ): focus về lớp phủ, không về tiêu đề bị che bên dưới
+  const result = document.querySelector<HTMLElement>('[data-testid="result"]');
+  if (result) result.focus();
+  else document.querySelector<HTMLElement>('main h1, main h2, .match h2, .rain h2, .game-view h2')?.focus();
 }
 
 /** Đóng hộp nhắc Safari (mở khi vừa về đảo): focus về màn vừa chơi trên bản đồ, không có thì về tiêu đề đảo. */
@@ -701,15 +706,17 @@ onBeforeUnmount(() => {
     Đã có bản mới của game.
     <button type="button" class="primary" @click="reloadToUpdate">Tải lại</button>
   </div>
-  <p v-if="saveNotice" class="save-notice" role="status" data-testid="save-notice">
-    <span aria-hidden="true">🤖</span> {{ saveNotice }}
-  </p>
-  <p v-if="syncNotice && screen !== 'account'" class="save-notice" role="status" data-testid="sync-notice">
-    <span aria-hidden="true">🤖</span> {{ syncNotice }}
-    <button type="button" class="primary" data-testid="sync-notice-open" @click="openAccountFromNotice">
-      Mở Tài khoản
-    </button>
-  </p>
+  <TomoBubble v-if="saveNotice" class="save-notice" role="status" data-testid="save-notice" :text="saveNotice" />
+  <TomoBubble
+    v-if="syncNotice && screen !== 'account'"
+    tag="div"
+    class="save-notice"
+    role="status"
+    data-testid="sync-notice"
+  >
+    {{ syncNotice }}
+    <UiButton variant="primary" data-testid="sync-notice-open" @click="openAccountFromNotice">Mở Tài khoản</UiButton>
+  </TomoBubble>
   <component :is="DraftBadge" v-if="DraftBadge && screen === 'game' && playingDraft" banner />
   <!-- Lớp nghỉ / cổng phụ huynh / hộp nhắc Safari đang mở: màn bên dưới vẫn gắn (giữ lượt chơi) nhưng không bấm, không focus được. -->
   <div class="screens" :inert="lock !== null || safariPrompt || settingsGate || undefined">
@@ -805,8 +812,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.update,
-.save-notice {
+.update {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -815,6 +821,17 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 8px 16px;
   background: var(--sun-soft);
+}
+/*
+ * Ghép hai lớp: thắng `margin: 0` của TomoBubble (cùng độ ưu tiên một lớp). Nổi trên lớp phủ kết quả (z-index 15): lời báo
+ * lưu thường hiện đúng lúc xong màn. Vẫn dưới các hộp thoại (20).
+ */
+.tomo-bubble.save-notice {
+  position: relative;
+  z-index: 16;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-4);
 }
 .screens {
   display: contents;

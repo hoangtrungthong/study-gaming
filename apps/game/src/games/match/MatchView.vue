@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from 'vue';
 import { levelItems, phrases, termSegment, viSegment, type Deck, type LearnItem, type Level } from '@study/content';
-import FeedbackMark from '../../components/FeedbackMark.vue';
+import AnswerTile from '../../components/AnswerTile.vue';
 import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
@@ -134,12 +134,11 @@ onBeforeUnmount(() => {
     <template v-else>
       <div class="board">
         <div class="column" aria-label="Từ cần ghép">
-          <button
+          <AnswerTile
             v-for="item in game.left"
             :key="item.id"
-            type="button"
             class="tile term"
-            :class="{ selected: view.selected === item.id, done: view.matched.includes(item.id) }"
+            :state="view.matched.includes(item.id) ? 'done' : view.selected === item.id ? 'selected' : null"
             :aria-pressed="view.selected === item.id"
             :disabled="view.matched.includes(item.id)"
             :data-testid="`left-${item.id}`"
@@ -148,22 +147,15 @@ onBeforeUnmount(() => {
           >
             <span class="main">{{ item.term }}</span>
             <span v-if="item.reading" class="sub" lang="ja">{{ item.reading }}</span>
-          </button>
+          </AnswerTile>
         </div>
         <div class="column" aria-label="Nghĩa">
-          <button
+          <AnswerTile
             v-for="item in game.right"
             :key="item.id"
-            type="button"
             class="tile meaning"
-            :class="[
-              {
-                done: view.matched.includes(item.id),
-                wrong: fb.of(item.id) === 'wrong',
-                flash: view.flash === item.id,
-              },
-              fb.classOf(item.id),
-            ]"
+            :feedback="fb.of(item.id)"
+            :state="view.matched.includes(item.id) ? 'done' : view.flash === item.id ? 'hint' : null"
             :aria-describedby="view.flash === item.id ? 'match-flash-note' : undefined"
             :disabled="view.matched.includes(item.id)"
             :data-testid="`right-${item.id}`"
@@ -171,8 +163,7 @@ onBeforeUnmount(() => {
           >
             <span class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
             <span v-if="settings.showVietnamese" class="main">{{ item.meaningVi }}</span>
-            <FeedbackMark :kind="fb.of(item.id)" />
-          </button>
+          </AnswerTile>
         </div>
         <span id="match-flash-note" class="sr-only">Đèn Pin: đây là nghĩa đúng</span>
       </div>
@@ -205,48 +196,11 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
   align-content: start;
+  --tile-min: 64px;
 }
+/* Ô ghép nằm ngang: hình cạnh chữ */
 .tile {
-  position: relative;
-  min-height: 64px;
-  border-radius: 16px;
-  border: 2px solid var(--edge);
-  background: var(--paper);
-  font: inherit;
-  font-size: 1.15rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 8px 10px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--edge);
-  transition:
-    transform 0.12s ease,
-    background 0.2s ease;
-}
-.tile:active {
-  transform: translateY(2px);
-}
-.tile.selected {
-  border-color: var(--sea);
-  background: var(--sea-50);
-  box-shadow: 0 4px 0 var(--sea);
-}
-.tile.done {
-  background: var(--leaf-soft);
-  border-color: var(--success);
-  box-shadow: none;
-  cursor: default;
-}
-.tile.flash {
-  border-color: var(--sun);
-  background: var(--sun-soft);
-  box-shadow: 0 0 0 4px var(--sun-soft);
-}
-.tile.wrong {
-  border-color: var(--berry);
+  --tile-direction: row;
 }
 .term .main {
   font-weight: 700;

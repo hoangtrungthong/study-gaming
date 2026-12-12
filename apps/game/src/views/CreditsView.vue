@@ -10,6 +10,7 @@ import {
   type CreditsFile,
 } from '@study/content';
 import ParentGate from '../components/ParentGate.vue';
+import UiCard from '../components/UiCard.vue';
 import { FONT_CREDITS } from '../theme/fonts';
 import { SFX_CREDIT } from '../audio/sfx';
 
@@ -51,7 +52,7 @@ function openLink() {
     </header>
     <ParentGate v-if="linkGate" @pass="openLink" @cancel="linkGate = null" />
 
-    <section v-for="s in data.sources" :key="s.name" class="card" :data-testid="`credit-${s.name}`">
+    <UiCard v-for="s in data.sources" :key="s.name" :data-testid="`credit-${s.name}`">
       <h3>{{ s.title }}</h3>
       <p>{{ s.attribution }}</p>
       <p>
@@ -65,9 +66,9 @@ function openLink() {
           >{{ s.license }}</a
         >
       </p>
-    </section>
+    </UiCard>
 
-    <section class="card" data-testid="credits-fonts">
+    <UiCard data-testid="credits-fonts">
       <h3>Phông chữ</h3>
       <ul>
         <li v-for="f in FONT_CREDITS" :key="f.family" :data-testid="`font-${f.family}`">
@@ -77,9 +78,9 @@ function openLink() {
           }}</a>
         </li>
       </ul>
-    </section>
+    </UiCard>
 
-    <section v-if="data.tatoeba.length" class="card" data-testid="credits-tatoeba">
+    <UiCard v-if="data.tatoeba.length" data-testid="credits-tatoeba">
       <h3>Người viết câu ví dụ trên Tatoeba</h3>
       <label class="search">
         Tìm theo người viết, câu hoặc số câu
@@ -101,7 +102,7 @@ function openLink() {
           <span :lang="s.lang === 'jpn' ? 'ja' : s.lang === 'eng' ? 'en' : 'vi'">{{ s.text }}</span>
         </li>
       </ul>
-    </section>
+    </UiCard>
   </main>
 </template>
 
@@ -112,14 +113,6 @@ function openLink() {
   padding: 12px 16px 32px;
   display: grid;
   gap: 16px;
-}
-.card {
-  border: 2px solid var(--sea-200);
-  border-radius: 20px;
-  padding: 14px 16px;
-  background: var(--paper);
-  display: grid;
-  gap: 8px;
 }
 h3,
 p {

@@ -17,7 +17,7 @@ import {
   type Level,
   type SpeechSegment,
 } from '@study/content';
-import FeedbackMark from '../../components/FeedbackMark.vue';
+import AnswerTile from '../../components/AnswerTile.vue';
 import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
@@ -155,19 +155,21 @@ onBeforeUnmount(() => {
         {{ answer.upper }}{{ answer.lower }}
       </p>
       <div class="options" aria-label="Lựa chọn">
-        <button
+        <AnswerTile
           v-for="opt in game.rounds[view.index]!.options.map((u) => letterById(u)!)"
           :key="`${view.index}-${opt.upper}`"
-          type="button"
           class="option"
-          :class="[
-            {
-              out: view.disabled.includes(opt.upper),
-              right: view.solved && opt.upper === answer.upper,
-              reveal: view.revealed && !view.solved && opt.upper === answer.upper,
-            },
-            fb.classOf(opt.upper),
-          ]"
+          :class="{ reveal: view.revealed && !view.solved && opt.upper === answer.upper }"
+          :feedback="fb.of(opt.upper)"
+          :state="
+            view.disabled.includes(opt.upper)
+              ? 'out'
+              : view.solved && opt.upper === answer.upper
+                ? 'right'
+                : view.revealed && opt.upper === answer.upper
+                  ? 'hint'
+                  : null
+          "
           :disabled="view.solved || view.disabled.includes(opt.upper)"
           :aria-label="mode === 'picture' ? opt.word.meaningVi : undefined"
           :data-testid="`${testid}-option-${opt.upper}`"
@@ -175,8 +177,7 @@ onBeforeUnmount(() => {
         >
           <span v-if="mode === 'find'" class="glyph" lang="en">{{ shown(opt) }}</span>
           <span v-else class="emoji" aria-hidden="true"><EmojiIcon :char="opt.word.emoji" /></span>
-          <FeedbackMark :kind="fb.of(opt.upper) ?? (view.solved && opt.upper === answer.upper ? 'right' : null)" />
-        </button>
+        </AnswerTile>
       </div>
     </template>
   </div>
@@ -202,46 +203,10 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 14px;
-}
-.option {
-  position: relative;
-  min-height: 112px;
-  min-width: 80px;
-  border-radius: 22px;
-  border: 3px solid var(--edge);
-  background: var(--paper);
-  font: inherit;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--edge);
-  transition:
-    transform 0.12s ease,
-    opacity 0.2s ease;
-}
-.option:active {
-  transform: translateY(2px);
-}
-.option:disabled {
-  cursor: default;
-}
-.option.out {
-  opacity: 0.3;
-  box-shadow: none;
-}
-.option.out.fb-shake {
-  opacity: 1;
-}
-.option.right {
-  background: var(--leaf-soft);
-  border-color: var(--success);
+  --tile-min: 112px;
 }
 /* Sai 2 lần: chữ / hình đúng sáng lên (Tomo chỉ, AB-Q5 (a)) */
 .option.reveal {
-  border-color: var(--sun);
-  box-shadow: 0 0 0 4px var(--sun);
   animation: glow 1s ease-in-out infinite alternate;
 }
 .glyph {
@@ -253,8 +218,8 @@ onBeforeUnmount(() => {
 .emoji {
   font-size: 4rem;
 }
-.little .option {
-  min-height: 140px;
+.little .options {
+  --tile-min: 140px;
 }
 .empty {
   text-align: center;

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { cardSegments, type Deck, type LearnItem, type SpeechSegment } from '@study/content';
 import { toRomaji } from 'wanakana';
 import EmojiIcon from './EmojiIcon.vue';
+import UiCard from './UiCard.vue';
 import { speaker } from '../audio';
 import { settings } from '../settings';
 
@@ -41,7 +42,7 @@ const lit = (text: string | undefined) => speaking.value >= 0 && speaking.value 
 </script>
 
 <template>
-  <section class="card" data-testid="knowledge-card" aria-live="polite">
+  <UiCard raised class="card" data-testid="knowledge-card" aria-live="polite">
     <div class="term-row">
       <span class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
       <div>
@@ -67,19 +68,10 @@ const lit = (text: string | undefined) => speaking.value >= 0 && speaking.value 
     <p v-if="item.explainVi && settings.showVietnamese" class="explain" :class="{ lit: lit(item.explainVi) }">
       💡 {{ item.explainVi }}
     </p>
-  </section>
+  </UiCard>
 </template>
 
 <style scoped>
-.card {
-  background: var(--paper);
-  border: 2px solid var(--sea-200);
-  border-radius: 20px;
-  padding: 16px 18px;
-  display: grid;
-  gap: 8px;
-  box-shadow: 0 6px 0 var(--sea-200);
-}
 .term-row {
   display: grid;
   grid-template-columns: auto 1fr auto;

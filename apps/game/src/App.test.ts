@@ -670,6 +670,29 @@ describe('App — thời gian chơi, nhắc lưu, báo lưu', () => {
     }
   });
 
+  it('lớp phủ kết quả đang mở khi lớp nghỉ đóng: focus về lớp phủ, không về tiêu đề bị che', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      await profile('mam', { 'it-r1-l1': 3 });
+      await useMinutes(19);
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'it-r1-l2');
+      await settle();
+      vi.advanceTimersByTime(60_000);
+      await settle();
+      // Như ResultPanel đang hiện trong màn trò (lớp phủ có data-testid="result", nhận focus)
+      const overlay = document.createElement('section');
+      overlay.dataset.testid = 'result';
+      overlay.tabIndex = -1;
+      w.get('.game-view').element.append(overlay);
+      await w.get('[data-testid="rest-ask"]').trigger('click');
+      await passGate(w);
+      expect(document.activeElement).toBe(overlay);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('Chồi tới giờ: chỉ nhắc nghỉ (Tomo đọc), không chặn', async () => {
     await profile('choi');
     await useMinutes(30);
