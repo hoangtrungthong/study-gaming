@@ -115,6 +115,9 @@ export const games: GameInfo[] = [
   },
 ];
 
+/** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */
+export const typingSpeedView = lazy(() => import('./typing/TypingSpeedView.vue')).view;
+
 export function gameInfo(kind: GameKind): GameInfo {
   return games.find((g) => g.kind === kind)!;
 }

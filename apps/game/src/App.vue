@@ -17,6 +17,8 @@ import {
   partLevel,
   phrases,
   reviewSubject,
+  TYPING_SPEED_ID,
+  learnedTypingKeys,
   typingLessonAfter,
   typingStates,
   viSegment,
@@ -47,7 +49,7 @@ import UiButton from './components/UiButton.vue';
 import { holdGame } from './games/pause';
 import { onAppVisibility, setBackHandler, watchDocumentVisibility } from './lifecycle';
 import { backAction, type AppScreen } from './native/backButton';
-import { gameInfo, games } from './games/registry';
+import { gameInfo, games, typingSpeedView } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
 import { nextStepKey, resultCountsForAdsKey, type NextStep } from './components/nextStep';
 import { readLabel } from './components/readLabel';
@@ -210,7 +212,9 @@ const round = ref(0);
 
 // Màn có từ mới: xong trò chính thì gõ lại các từ đó (Viết Lại Từ) mới tính xong màn (CC-5).
 const writing = ref(false);
-const view = computed(() => gameInfo(writing.value ? 'write' : game.value).view);
+const view = computed(() =>
+  level.value.id === TYPING_SPEED_ID ? typingSpeedView : gameInfo(writing.value ? 'write' : game.value).view,
+);
 /** Kết quả của lượt đã xong hẳn (đã ghi tiến độ). */
 const lastResult = ref<LevelResult | null>(null);
 const mainResult = ref<LevelResult | null>(null);
@@ -397,6 +401,15 @@ function playTyping(lessonId: string) {
   const info = typingStates(activeDoc.value ?? { levels: {} }).find((s) => s.lesson.id === lessonId);
   if (settings.ageGroup === 'hat' || !info || info.state === 'locked') return;
   start(subject.value, { id: lessonId, game: 'typing' }, 'level');
+}
+
+/**
+ * Thử thách tốc độ của Cây (phase-2 design §2.5): màn `'game'` như bài gõ (cổng hết giờ, đếm phút chơi), lượt không sao
+ * nên không có "Màn tiếp". Nhóm khác hoặc chưa học phím nào thì không mở.
+ */
+function playTypingSpeed() {
+  if (settings.ageGroup !== 'cay' || learnedTypingKeys(activeDoc.value ?? { levels: {} }).length === 0) return;
+  start(subject.value, { id: TYPING_SPEED_ID, game: 'typing' }, 'free');
 }
 
 /** Chơi tự do một trò với từ của các màn đã mở (CC-22); trò khoá (CC-24) thì đảo không phát sự kiện này. */
@@ -610,7 +623,9 @@ function onVisibility(visible: boolean) {
   if (!visible) {
     speaker.stop();
     const kind = writing.value ? 'write' : game.value;
-    if (inRound() && lock.value === null && TIMED_GAMES.includes(kind)) lock.value = 'resume';
+    // Thử thách tốc độ của Luyện gõ cũng chạy theo giờ (60 giây, phase-2 design §2.5)
+    const timed = TIMED_GAMES.includes(kind) || level.value.id === TYPING_SPEED_ID;
+    if (inRound() && lock.value === null && timed) lock.value = 'resume';
     return;
   }
   if (lock.value === 'resume') void speaker.say([viSegment(phrases.resumeAsk)]);
@@ -807,7 +822,12 @@ onBeforeUnmount(() => {
       @switch-profile="openPicker(true)"
       @play-level="playLevel"
     />
-    <TypingHomeView v-else-if="screen === 'typing'" @play="playTyping" @back="screen = 'home'" />
+    <TypingHomeView
+      v-else-if="screen === 'typing'"
+      @play="playTyping"
+      @speed="playTypingSpeed"
+      @back="screen = 'home'"
+    />
     <IslandView
       v-else-if="screen === 'island'"
       :key="subject"

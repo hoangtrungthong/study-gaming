@@ -6,12 +6,14 @@ import {
   mergeProgress,
   migrateProgress,
   recordLevel,
+  recordTypingBest,
   schemaOf,
   useHintIn,
   type AgeGroup,
   type DayKey,
   type LevelRecordInput,
   type Subject,
+  type TypingBest,
 } from '@study/content';
 import { isNativeApp } from '../platform';
 import { SAVE_DELAY_MS, database, flushDatabase, loadDbEngine, type Db, type SqlValue } from '../db';
@@ -51,10 +53,11 @@ import {
   type ProgressChannel,
   type ProgressLock,
   type SavedMessage,
+  type TypingClock,
 } from './repo';
 
 export { MAX_PROFILES, NICKNAME_MAX } from './repo';
-export type { GameDoc } from './repo';
+export type { GameDoc, TypingClock } from './repo';
 
 /** Một hồ sơ cho màn chọn hồ sơ. */
 export interface ProfileSummary {
@@ -122,6 +125,8 @@ export const progress = reactive({
   lastSubject: null as Subject | null,
   /** Đã nhắc "Thêm vào màn hình chính" trên Safari (CC-6). */
   safariSaveShown: false,
+  /** Đồng hồ Luyện gõ của hồ sơ đang chơi (Chồi, phase-2 design §2.5); chưa có thì tắt, chưa có kỷ lục. */
+  typingClock: { on: false, best: {} } as TypingClock,
   /** Không mở được kho tiến độ (lỗi / quá giờ, `initProgressWithin`): chơi được nhưng không lưu; App hiện dải báo. */
   storeOff: false,
 });
@@ -224,6 +229,7 @@ function refresh(reloadSettings = false): void {
   progress.readOnly = activeId !== null && s.readOnly.has(activeId);
   progress.lastSubject = (activeId !== null && device.lastSubject[activeId]) || null;
   progress.safariSaveShown = device.hints.safariSaveShown;
+  progress.typingClock = (activeId !== null && device.typingClock[activeId]) || { on: false, best: {} };
   activeDoc.value = doc;
   if (doc) hintsLeft.value = hintCount(doc);
   if (switched || reloadSettings) assignSettings(settings, doc ? settingsOf(doc) : defaultSettings());
@@ -264,6 +270,7 @@ function settle(s: Session, view: View): void {
     nicknames: keep(view.device.nicknames),
     lastSubject: keep(view.device.lastSubject),
     playExtra: keep(view.device.playExtra),
+    typingClock: keep(view.device.typingClock),
   };
   device.activeProfileId = chooseActive(device);
   view.device = device;
@@ -732,6 +739,7 @@ export function disposeProgress(): void {
     quotaError: false,
     lastSubject: null,
     safariSaveShown: false,
+    typingClock: { on: false, best: {} },
     storeOff: false,
   });
   activeDoc.value = null;
@@ -922,6 +930,46 @@ export async function setLastSubject(subject: Subject): Promise<void> {
   }, 'soon');
 }
 
+/**
+ * Ghi kết quả Thử thách tốc độ của hồ sơ đang chơi (phase-2 design §2.5), lưu ngay; trả `true` khi đó là kỷ lục mới (cao hơn
+ * kỷ lục đang có theo luật gộp). Chưa có hồ sơ thì không ghi.
+ */
+export function saveTypingBest(result: TypingBest): boolean {
+  const doc = activeDoc.value;
+  if (!doc) return false;
+  const better = recordTypingBest(doc, result).typingBest === result;
+  void changeDoc(doc.profileId, (d) => recordTypingBest(d, result), 'now');
+  return better;
+}
+
+/** Đổi công tắc "Đếm giờ" của Luyện gõ cho hồ sơ đang chơi (Chồi, phase-2 design §2.5); chỉ trên máy. Chưa có hồ sơ thì thôi. */
+export function setTypingClock(on: boolean): void {
+  const id = session?.view.device.activeProfileId ?? null;
+  if (id === null) return;
+  void apply((view) => {
+    const clock = view.device.typingClock[id] ?? { on: false, best: {} };
+    view.device = { ...view.device, typingClock: { ...view.device.typingClock, [id]: { ...clock, on } } };
+  }, 'soon');
+}
+
+/**
+ * Ghi thời gian gõ một bài của hồ sơ đang chơi khi đồng hồ bật (A-3: chỉ là kỷ lục giờ, sao không đổi); trả `true` khi nhanh
+ * hơn kỷ lục cũ của bài (hoặc bài chưa có kỷ lục). Chưa có hồ sơ thì không ghi.
+ */
+export function saveLessonTime(lessonId: string, ms: number): boolean {
+  const id = session?.view.device.activeProfileId ?? null;
+  if (id === null || !(ms > 0)) return false;
+  const old = session!.view.device.typingClock[id]?.best[lessonId];
+  if (old !== undefined && old <= ms) return false;
+  void apply((view) => {
+    const clock = view.device.typingClock[id] ?? { on: false, best: {} };
+    const best = Math.min(ms, clock.best[lessonId] ?? ms);
+    const next = { ...clock, best: { ...clock.best, [lessonId]: best } };
+    view.device = { ...view.device, typingClock: { ...view.device.typingClock, [id]: next } };
+  }, 'soon');
+  return true;
+}
+
 /** Phút chơi thêm (qua cổng phụ huynh) của hồ sơ đang chơi trong `day` (CC-26); chưa có hồ sơ thì 0. */
 export function playExtraToday(day: DayKey): number {
   const id = session?.view.device.activeProfileId ?? null;
@@ -1019,6 +1067,7 @@ export async function detachProfile(profileId: string): Promise<string | null> {
       nicknames: move(device.nicknames),
       lastSubject: move(device.lastSubject),
       playExtra: move(device.playExtra),
+      typingClock: move(device.typingClock),
       activeProfileId: device.activeProfileId === profileId ? fresh : device.activeProfileId,
       deleted: { ...device.deleted, [profileId]: at },
     };

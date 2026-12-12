@@ -62,7 +62,7 @@ Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cà
 | Giọng đọc | Như Mầm, mọi lời đều đọc | Tự đọc mọi thứ, kể cả tên nút và hướng dẫn | Tự đọc giải thích, đề bài, thẻ kiến thức | Tự đọc giải thích và thẻ kiến thức; tắt được |
 | Tốc độ đọc | Chậm (0.8×) | Chậm (0.8×) | Bình thường | Bình thường, chỉnh được 0.75×–1.5× |
 | Gõ từ / Mưa Chữ | Không gõ: chỉ chạm và tô | Bàn phím ảo chữ to, chỉ hiện các chữ cái có trong từ; xong chặng QWERTY của Luyện gõ thì QWERTY đủ phím, không sáng phím (P2-Q9, P2-Q10) | Bàn phím của máy, từ ngắn | Bàn phím của máy, từ và cụm từ dài |
-| Thời gian | Không đếm giờ | Không đếm giờ | Đếm giờ tuỳ chọn (lấy thêm sao) | Có chế độ "Thử thách tốc độ" |
+| Thời gian | Không đếm giờ | Không đếm giờ | Đếm giờ tuỳ chọn (Luyện gõ: công tắc "Đếm giờ", hiện thời gian và kỷ lục giờ của bài; sao vẫn theo lỗi, phase-2 A-3) | Có chế độ "Thử thách tốc độ" (Luyện gõ: 60 giây, từ / phút và độ chính xác, kỷ lục `typingBest`) |
 | Nội dung | Bảng chữ cái tiếng Anh A–Z (Tô Chữ, Tìm Chữ, Chữ và Hình) | Từ đơn, chữ cái, màu, số, con vật; IT là tư duy logic qua hình | Câu ngắn, hội thoại, ngữ pháp cơ bản; IT là lập trình khối | Ngữ pháp, đọc hiểu, thuật ngữ chuyên ngành, IT tiếng Anh/Nhật cho công việc |
 | Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày, qua cổng thêm 15 phút | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
 
@@ -630,3 +630,11 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
 6. **Q-14 Chơi cùng nhau:** có cần chế độ nhiều người (thi Mưa Chữ với bạn, lớp học) ngay từ MVP không, hay để giai đoạn 3?
 7. **Q-31 Đối chiếu nội dung MVP với nguồn mở (spec `content-sources` đợt 1):** duyệt báo cáo `docs/content-review/2026-12-01.md`
    (việc 4 của `.kiro/specs/content-sources/tasks.md`). CS-Q1…Q3 và CS-Q1b đã chốt 2026-12-01 (mục 12.1).
+8. **P2-T1 Luyện gõ, tốc độ (phase-2 việc 4, design §2.5):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
+   (a) công tắc "Đếm giờ" và kỷ lục giờ từng bài của Chồi chỉ lưu trên máy (`DeviceStateV1.typingClock`), không đồng bộ, vì
+   gói 4 không có trường cho chúng; muốn đồng bộ thì cần nâng gói lên 5 (hay để dành cho lần nâng gói sau);
+   (b) Cây chưa xong bài nào thì nút "Thử thách tốc độ" khoá, Tomo nói "Học xong bài một rồi mình thử thách tốc độ nhé"
+   (design nói "từ của mọi phím đã học"); có muốn Cây thử ngay bằng cả bàn phím không;
+   (c) chỉ học hàng cơ sở (chưa có từ đã duyệt nào) thì thử thách gõ từng chữ; (d) thử thách không tự đọc từng từ mới (đọc sẽ
+   chậm và bị cắt khi gõ nhanh), có nút "Nghe lại"; (e) đồng hồ (của bài và của thử thách) chạy từ phím đầu tiên, không tính
+   lúc Tomo đọc hướng dẫn.

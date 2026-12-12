@@ -17,6 +17,11 @@ export const PROGRESS_SCHEMA = 4;
  * đọc được. Không ghi sao màn.
  */
 export const REVIEW_PREFIX = 'review-';
+/**
+ * Mã lượt Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): không ghi sao, không vào `levels`; kết quả là kỷ lục
+ * `typingBest`.
+ */
+export const TYPING_SPEED_ID = 'typing-speed';
 
 /**
  * Dấu thời điểm sửa để gộp theo "bản sửa sau cùng" (CC-20). `updatedBy` là `deviceId` của máy sửa.

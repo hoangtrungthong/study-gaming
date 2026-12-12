@@ -120,6 +120,15 @@ const typingBestOf = (doc: ProgressDoc<object>) =>
   doc.typingBest && validTypingBest(doc.typingBest) ? doc.typingBest : undefined;
 
 /**
+ * Ghi kết quả một lượt Thử thách tốc độ vào gói (phase-2 design §2.5): giữ kỷ lục cao hơn theo đúng luật gộp, nên ghi trên
+ * máy rồi gộp với máy khác cho cùng một kết quả. Kết quả ngoài khoảng (`validTypingBest`) bị bỏ. Không sửa `doc`.
+ */
+export function recordTypingBest<S extends object>(doc: ProgressDoc<S>, result: TypingBest): ProgressDoc<S> {
+  const best = mergeOptional(typingBestOf(doc), validTypingBest(result) ? result : undefined, mergeTypingBest);
+  return best === undefined || best === doc.typingBest ? doc : { ...doc, typingBest: best };
+}
+
+/**
  * Gói gửi lên từ app trước gói 4: trường cài đặt của gói 4 (`SETTINGS_V4_KEYS`) lấy theo gói đang lưu, vì app cũ bỏ các
  * trường đó khi đọc; nếu không, một lần sửa cài đặt trên app cũ (sửa sau cùng, thắng cả khối) xoá giới hạn giờ phụ huynh
  * đặt ở máy mới (phase-2 P2-4). Gọi trước `mergeProgress(stored, …)`; dấu sửa của khối giữ nguyên.
