@@ -10,12 +10,13 @@ import {
   type LearnItem,
   type Level,
 } from '@study/content';
-import FeedbackMark from '../../components/FeedbackMark.vue';
+import AnswerTile from '../../components/AnswerTile.vue';
 import EmojiIcon from '../../components/EmojiIcon.vue';
 import GameHud from '../../components/GameHud.vue';
 import HintButton from '../../components/HintButton.vue';
 import KnowledgeCard from '../../components/KnowledgeCard.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
+import UiButton from '../../components/UiButton.vue';
 import { speaker } from '../../audio';
 import { settings } from '../../settings';
 import { LISTEN_CONFIG } from '../ageConfig';
@@ -141,15 +142,12 @@ onBeforeUnmount(() => speaker.stop());
 
     <template v-else>
       <div class="options" :class="`mode-${config.mode}`" aria-label="Lựa chọn">
-        <button
+        <AnswerTile
           v-for="(item, i) in game.rounds[view.index]!.options"
           :key="`${view.index}-${item.id}`"
-          type="button"
           class="option"
-          :class="[
-            { out: view.disabled.includes(item.id), right: view.solved && item.id === answer.id },
-            fb.classOf(item.id),
-          ]"
+          :feedback="fb.of(item.id)"
+          :state="view.disabled.includes(item.id) ? 'out' : view.solved && item.id === answer.id ? 'right' : null"
           :disabled="view.solved || view.disabled.includes(item.id)"
           :aria-label="showText ? undefined : `Hình ${i + 1}: ${item.meaningVi}`"
           :data-testid="`listen-option-${item.id}`"
@@ -157,14 +155,12 @@ onBeforeUnmount(() => speaker.stop());
         >
           <span v-if="showEmoji" class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
           <span v-if="showText" class="text">{{ item.meaningVi }}</span>
-          <!-- Đáp án đúng giữ ✓ tới khi sang đề sau -->
-          <FeedbackMark :kind="fb.of(item.id) ?? (view.solved && item.id === answer.id ? 'right' : null)" />
-        </button>
+        </AnswerTile>
       </div>
 
       <template v-if="view.solved">
         <KnowledgeCard :key="view.index" :deck="deck" :item="answer" />
-        <button class="next primary" type="button" data-testid="listen-next" @click="next">Tiếp →</button>
+        <UiButton variant="primary" class="next" data-testid="listen-next" @click="next">Tiếp →</UiButton>
       </template>
     </template>
   </div>
@@ -180,63 +176,16 @@ onBeforeUnmount(() => speaker.stop());
 }
 .next {
   justify-self: center;
-  min-height: 56px;
-  border-radius: 28px;
-  border: 2px solid var(--sea);
-  background: var(--sea);
-  color: var(--on-color);
-  font: inherit;
-  font-size: 1.2rem;
-  font-weight: 700;
-  padding: 8px 20px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--ink);
 }
 .options {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
+  --tile-min: 88px;
 }
 .little .options {
   grid-template-columns: repeat(3, 1fr);
-}
-.option {
-  position: relative;
-  min-height: 88px;
-  border-radius: 18px;
-  border: 2px solid var(--edge);
-  background: var(--paper);
-  font: inherit;
-  font-size: 1.2rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px;
-  cursor: pointer;
-  box-shadow: 0 4px 0 var(--edge);
-  transition:
-    transform 0.12s ease,
-    opacity 0.2s ease;
-}
-.option:active {
-  transform: translateY(2px);
-}
-.option:disabled {
-  cursor: default;
-}
-.option.out {
-  opacity: 0.3;
-  box-shadow: none;
-}
-/* Vừa chọn sai: rõ màu một lúc (FeedbackMark) rồi mới mờ đi như lựa chọn bị loại. */
-.option.out.fb-shake {
-  opacity: 1;
-}
-.option.right {
-  background: var(--leaf-soft);
-  border-color: var(--success);
+  --tile-min: 120px;
 }
 .emoji {
   font-size: 2.6rem;
@@ -246,8 +195,5 @@ onBeforeUnmount(() => speaker.stop());
 }
 .text {
   font-weight: 600;
-}
-.little .option {
-  min-height: 120px;
 }
 </style>

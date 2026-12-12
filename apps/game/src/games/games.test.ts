@@ -104,16 +104,16 @@ describe('MatchView', () => {
     const right = (id: string) => w.get(`[data-testid="right-${id}"]`);
     await w.get(`[data-testid="left-${ids[0]}"]`).trigger('click');
     await right(ids[1]!).trigger('click');
-    expect(right(ids[1]!).classes()).toEqual(expect.arrayContaining(['wrong', 'fb-shake']));
+    expect(right(ids[1]!).classes()).toContain('fb-shake');
     expect(right(ids[1]!).get('[data-feedback="wrong"]').text()).toBe('✗');
     expect(lastSaid()).toEqual([{ lang: 'vi', text: phrases.wrong }]);
     // Trẻ nhỏ cần thấy phản hồi đủ lâu: nửa giây sau vẫn còn.
     vi.advanceTimersByTime(450);
     await w.vm.$nextTick();
-    expect(right(ids[1]!).classes()).toContain('wrong');
+    expect(right(ids[1]!).classes()).toContain('fb-shake');
     vi.advanceTimersByTime(FEEDBACK_MS - 450);
     await w.vm.$nextTick();
-    expect(right(ids[1]!).classes()).not.toContain('wrong');
+    expect(right(ids[1]!).classes()).not.toContain('fb-shake');
     expect(right(ids[1]!).find('[data-feedback]').exists()).toBe(false);
     await right(ids[0]!).trigger('click');
     expect(right(ids[0]!).classes()).toContain('fb-bounce');
@@ -207,19 +207,19 @@ describe('MatchView', () => {
     expect(hints.value).toBe(START_HINTS - 1);
     expect(lastSaid()).toEqual([{ lang: 'vi', text: phrases.hint }]);
     const right = () => w.get(`[data-testid="right-${ids[0]}"]`);
-    expect(right().classes()).toContain('flash');
+    expect(right().classes()).toContain('hint');
     expect(right().attributes('aria-describedby')).toBe('match-flash-note');
     expect(w.get('#match-flash-note').text()).toContain('nghĩa đúng');
     vi.advanceTimersByTime(1000);
     await w.vm.$nextTick();
-    expect(right().classes()).not.toContain('flash');
+    expect(right().classes()).not.toContain('hint');
     expect(right().attributes('aria-describedby')).toBeUndefined();
 
     // Chọn từ khác thì tắt loé sáng ngay.
     await btn().trigger('click');
-    expect(right().classes()).toContain('flash');
+    expect(right().classes()).toContain('hint');
     await w.get(`[data-testid="left-${ids[1]}"]`).trigger('click');
-    expect(right().classes()).not.toContain('flash');
+    expect(right().classes()).not.toContain('hint');
 
     // Hết Đèn Pin: nút mờ nhưng vẫn bấm được; Tomo báo hết, không loé sáng.
     hints.value = 0;
@@ -230,7 +230,7 @@ describe('MatchView', () => {
     await btn().trigger('click');
     expect(audio.mock!.said).toEqual([[{ lang: 'vi', text: phrases.noHints }]]);
     expect(hints.value).toBe(0);
-    expect(right().classes()).not.toContain('flash');
+    expect(right().classes()).not.toContain('hint');
 
     await matchAll(w, ids);
     const result = finishOf(w)![0]![0];

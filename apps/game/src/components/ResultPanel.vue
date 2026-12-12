@@ -8,6 +8,7 @@ import RewardOffer from './RewardOffer.vue';
 import { useAdScreen } from '../ads/activity';
 import { INTERSTITIAL_MAX_MS, adService } from '../ads/adService';
 import AdBanner from './AdBanner.vue';
+import UiButton from './UiButton.vue';
 import { nextStepKey, resultCountsForAdsKey } from './nextStep';
 
 const props = defineProps<{ stars: number; message: string }>();
@@ -65,6 +66,29 @@ function hintGranted(): void {
 
 // Hiện kết quả thì đưa focus vào khung kết quả (nút vừa bấm đã biến mất).
 const root = ref<HTMLElement | null>(null);
+
+/**
+ * Giữ Tab / Shift+Tab trong lớp phủ (aria-modal) như SafariSavePrompt: màn trò bên dưới vẫn gắn, không để focus rơi xuống
+ * nút bị che. Tìm lại mỗi lần vì lời mời Đèn Pin / quảng cáo hiện sau. Gắn ở lớp phủ (không chỉ khung) để Tab sau khi chạm
+ * vùng tối vẫn bị giữ.
+ */
+const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), [tabindex]:not([tabindex="-1"])';
+function trapTab(event: KeyboardEvent): void {
+  const items = [...root.value!.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  const first = items[0];
+  const last = items.at(-1);
+  const active = document.activeElement;
+  if (!first || !last) {
+    event.preventDefault();
+    root.value!.focus();
+  } else if (event.shiftKey && (active === first || active === root.value || !root.value!.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !root.value!.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 // Màn còn bước sau (Viết Lại Từ) thì nút đó là nút chính; "Chơi lại" lùi xuống nút phụ.
 const next = inject(nextStepKey, ref(null));
 // Mỗi sao một tiếng, cùng nhịp lệch `STAR_STEP_MS` của hoạt hình (`animation-delay` của `.star.on` bên dưới); đủ 3 sao thêm tiếng "xong" sau sao cuối. Không có sao thì
@@ -86,50 +110,93 @@ onMounted(() => {
 </script>
 
 <template>
-  <section ref="root" class="result" data-testid="result" aria-live="polite" tabindex="-1">
-    <!-- Tomo tạm là emoji tới khi có hình riêng (audit Q-3); vui khi có sao, động viên khi chưa -->
-    <p class="tomo" :class="{ cheer: stars > 0 }" aria-hidden="true">🤖</p>
-    <p class="stars" :aria-label="`${stars} trên 3 sao`">
-      <span v-for="n in 3" :key="n" class="star" :class="{ on: n <= stars }" aria-hidden="true">★</span>
-    </p>
-    <p class="msg">{{ message }}</p>
-    <slot />
-    <RewardOffer
-      v-if="hintOffer === 'show'"
-      kind="hint"
-      screen="result"
-      @granted="hintGranted"
-      @declined="hintOffer = 'done'"
-    />
-    <div class="actions">
-      <button
-        v-if="next"
-        type="button"
-        class="primary main"
-        data-testid="result-next"
-        @click="leave(next.go, next.interstitial)"
-      >
-        {{ next.label }}
-      </button>
-      <button type="button" :class="next ? 'secondary' : 'primary main'" @click="leave(() => emit('again'))">
-        Chơi lại
-      </button>
-      <button type="button" class="secondary" @click="leave(() => emit('exit'))">Về đảo</button>
-    </div>
-    <AdBanner v-if="countsForAds" placement="interstitial" screen="result" />
-  </section>
+  <!--
+    Lớp phủ kết quả (spec ui-redesign Yêu cầu 3, audit F-37): kết quả không trộn vào màn trò mà phủ lên trên thanh đầu trò và
+    phần còn lại của màn. Dưới các hộp thoại của App (cổng phụ huynh, nghỉ chơi: z-index 20). Focus vào khung đã đọc nhãn và
+    nội dung nên không cần aria-live (tránh đọc hai lần).
+  -->
+  <!-- Chạm vùng tối không làm mất focus khỏi lớp phủ (mousedown là lúc trình duyệt đổi focus) -->
+  <div class="result-overlay" data-testid="result-overlay" @keydown.tab="trapTab" @mousedown.self.prevent>
+    <section
+      ref="root"
+      class="result"
+      data-testid="result"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Kết quả"
+      tabindex="-1"
+    >
+      <!-- Tomo tạm là emoji tới khi có hình riêng (việc 9); vui khi có sao, động viên khi chưa -->
+      <p class="tomo" :class="{ cheer: stars > 0 }" aria-hidden="true">🤖</p>
+      <p class="stars" :aria-label="`${stars} trên 3 sao`">
+        <span v-for="n in 3" :key="n" class="star" :class="{ on: n <= stars }" aria-hidden="true">★</span>
+      </p>
+      <p class="msg">{{ message }}</p>
+      <slot />
+      <RewardOffer
+        v-if="hintOffer === 'show'"
+        kind="hint"
+        screen="result"
+        @granted="hintGranted"
+        @declined="hintOffer = 'done'"
+      />
+      <div class="actions">
+        <UiButton
+          v-if="next"
+          variant="primary"
+          big
+          class="main"
+          data-testid="result-next"
+          @click="leave(next.go, next.interstitial)"
+        >
+          {{ next.label }}
+        </UiButton>
+        <UiButton
+          :variant="next ? 'ghost' : 'primary'"
+          :big="!next"
+          :class="{ main: !next }"
+          @click="leave(() => emit('again'))"
+        >
+          Chơi lại
+        </UiButton>
+        <UiButton variant="ghost" @click="leave(() => emit('exit'))">Về đảo</UiButton>
+      </div>
+      <AdBanner v-if="countsForAds" placement="interstitial" screen="result" />
+    </section>
+  </div>
 </template>
 
 <style scoped>
+.result-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  /* Cuộn trong lớp phủ không kéo theo trang bên dưới */
+  overscroll-behavior: contain;
+  /* Cộng vùng an toàn (tai thỏ, thanh điều hướng; audit F-15) */
+  padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+    calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
+  background: var(--scrim);
+  animation: fade-in var(--dur-appear) ease-out;
+}
 .result {
+  /* margin auto: ở giữa khi vừa màn, cuộn được từ đầu khi dài hơn màn (place-items: center sẽ cắt mất phần trên) */
+  margin: auto;
+  width: min(480px, 100%);
   background: var(--paper);
-  border-radius: 24px;
-  padding: 20px 20px 24px;
+  border-radius: var(--radius-panel);
+  padding: var(--space-5) var(--space-5) var(--space-5);
   text-align: center;
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
   border: 2px solid var(--edge);
-  box-shadow: 0 6px 0 var(--edge);
+  box-shadow:
+    var(--e2) var(--edge),
+    var(--e3);
+  animation: rise var(--dur-appear) var(--ease-pop);
 }
 .tomo {
   margin: 0 auto;
@@ -141,11 +208,11 @@ onMounted(() => {
   font-size: 4.5rem;
   line-height: 1;
   background: var(--sun-soft);
-  animation: rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: rise var(--dur-correct) var(--ease-pop);
 }
 .tomo.cheer {
   animation:
-    rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    rise var(--dur-correct) var(--ease-pop),
     hop 0.5s ease 0.9s 2;
 }
 .stars {
@@ -164,14 +231,14 @@ onMounted(() => {
   color: var(--star-on);
   -webkit-text-stroke: 2px var(--star-edge);
   paint-order: stroke fill;
-  animation: star-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation: star-in var(--dur-star) var(--ease-pop) both;
 }
 /* Sao hiện lần lượt, lệch 180 ms (hướng A, audit mục 5) */
 .star.on:nth-child(2) {
-  animation-delay: 0.18s;
+  animation-delay: var(--dur-star-stagger);
 }
 .star.on:nth-child(3) {
-  animation-delay: 0.36s;
+  animation-delay: calc(var(--dur-star-stagger) * 2);
 }
 .msg {
   margin: 0;
@@ -184,27 +251,20 @@ onMounted(() => {
   align-items: center;
   flex-wrap: wrap;
 }
-/* Nút chính to gấp rưỡi; "Chơi lại" / "Về đảo" khi có bước tiếp là nút phụ dạng chữ. */
+/* Nút chính to gấp rưỡi, cả hàng; "Chơi lại" / "Về đảo" khi có bước tiếp là nút chữ (UiButton ghost). */
 .actions .main {
   flex-basis: 100%;
   max-width: 320px;
   margin: 0 auto;
-  min-height: 72px;
-  font-size: 1.5rem;
-  border-radius: 24px;
-  box-shadow: 0 4px 0 var(--ink);
-}
-.actions .secondary {
-  min-height: 48px;
-  background: transparent;
-  border-color: transparent;
-  color: var(--sea);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 @keyframes star-in {
   from {
     transform: scale(0.2) rotate(-30deg);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
     opacity: 0;
   }
 }
@@ -220,6 +280,8 @@ onMounted(() => {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .result-overlay,
+  .result,
   .tomo,
   .tomo.cheer,
   .star.on {

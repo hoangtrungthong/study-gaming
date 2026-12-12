@@ -117,7 +117,7 @@ describe('ResultPanel', () => {
     expect(w.emitted('exit')).toHaveLength(1);
     expect(w.find('[data-testid="result-next"]').exists()).toBe(false);
     expect(w.findAll('button')[0]!.classes()).toEqual(expect.arrayContaining(['primary', 'main']));
-    expect(w.findAll('button')[1]!.classes()).toContain('secondary');
+    expect(w.findAll('button')[1]!.classes()).toContain('ghost');
   });
 
   it('Tomo to ở trên, vui khi có sao; sao đạt / chưa đạt có lớp riêng', () => {
@@ -160,7 +160,7 @@ describe('ResultPanel', () => {
     expect(next.text()).toBe('Tiếp: Viết Lại Từ');
     expect(next.classes()).toEqual(expect.arrayContaining(['primary', 'main']));
     expect(w.findAll('button')[1]!.classes()).not.toContain('primary');
-    expect(w.findAll('button')[1]!.classes()).toContain('secondary');
+    expect(w.findAll('button')[1]!.classes()).toContain('ghost');
     await next.trigger('click');
     expect(go).toHaveBeenCalledOnce();
   });

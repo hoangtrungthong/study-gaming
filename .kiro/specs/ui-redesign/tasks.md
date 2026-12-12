@@ -25,7 +25,13 @@ trước / sau. Không thêm thư viện (UI-3).
     Sans / Noto Sans JP (gỡ hai gói); `fonts.test.ts` kiểm phông có đủ chữ có dấu tiếng Việt và kana / kanji của nội dung,
     E2E offline kiểm phông nạp được khi mất mạng; ghi công ở màn "Nguồn dữ liệu"
   - [x] 2.4 Reduced-motion cho cả Phaser. Xong 2026-12-10: `theme/motion.ts` (`sceneMotion`), Mưa Chữ và Hứng Sao chỉ mờ dần
-- [ ] 3. Thành phần dùng chung (Yêu cầu 3): nút, thẻ, ô đáp án, lớp phủ kết quả, bong bóng lời Tomo
+- [x] 3. Thành phần dùng chung (Yêu cầu 3): nút, thẻ, ô đáp án, lớp phủ kết quả, bong bóng lời Tomo. Xong 2026-12-11, nhánh
+  `feat/ui-components`: `components/UiButton.vue` (ba loại `primary` / `secondary` / `ghost`, cỡ `big`, nút tắt không mờ),
+  `UiCard.vue` (viền `--edge`, `raised`), `AnswerTile.vue` (ô đáp án: `feedback` + `state`, cỡ qua `--tile-min`), `TomoBubble.vue`,
+  `ResultPanel.vue` thành lớp phủ (`role="dialog"`, giữ Tab, cộng vùng an toàn). Đã chuyển: Nghe Chọn, Ghép Đôi, Tìm Chữ / Chọn
+  Hình (ô đáp án), thẻ kiến thức / Tài khoản / Nguồn dữ liệu (thẻ), lời báo lưu / đồng bộ và Tài khoản (bong bóng). Test
+  `components/ui.test.ts`, E2E `e2e/ui-components.spec.ts`. Còn lại (việc sau): nút `.primary` / `.back` toàn cục ở các màn
+  khác, lời Tomo ở bản đồ / trang chủ (việc 6, 7), tiếng chạm nút (cần chọn file CC0), Tomo của hoạ sĩ (việc 9)
 - [x] 4. Âm thanh hiệu ứng CC0 (Yêu cầu 4, UI-10). Chọn file, ghi nguồn, precache, công tắc. Xong 2026-12-10, nhánh
   `feat/ui-sfx`: 4 tiếng Kenney Interface Sounds (CC0) ở `public/sfx/`, `src/audio/sfx.ts`, công tắc trong Cài đặt, ghi công ở
   màn Nguồn dữ liệu (docs/audio.md mục 6). Còn lại (việc sau): tiếng chạm nút (cùng nút dùng chung, việc 3), tiếng trong trò

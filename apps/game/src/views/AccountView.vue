@@ -5,6 +5,8 @@ import { speaker } from '../audio';
 import { settings } from '../settings';
 import ParentGate from '../components/ParentGate.vue';
 import OtpInput from '../components/OtpInput.vue';
+import TomoBubble from '../components/TomoBubble.vue';
+import UiCard from '../components/UiCard.vue';
 import { readLabel } from '../components/readLabel';
 import { progress } from '../progress/store';
 import { googleNative } from '../account/googleNative';
@@ -287,11 +289,9 @@ onBeforeUnmount(() => {
       <span></span>
     </header>
 
-    <p v-if="message" class="tomo" role="status" data-testid="account-message">
-      <span aria-hidden="true">🤖</span> {{ message }}
-    </p>
+    <TomoBubble v-if="message" role="status" data-testid="account-message" :text="message" />
 
-    <section v-if="step === 'choose'" class="card" data-testid="account-choose">
+    <UiCard v-if="step === 'choose'" data-testid="account-choose">
       <!-- Câu giới thiệu đã ở lời Tomo phía trên thì không lặp lại trong thẻ (audit F-40) -->
       <p v-if="message !== phrases.accountIntro">{{ phrases.accountIntro }}</p>
       <p v-if="!online" class="warn" data-testid="account-offline">{{ phrases.accountNeedsNetwork }}</p>
@@ -322,9 +322,9 @@ onBeforeUnmount(() => {
         ✉️ {{ phrases.buttonEmailSignIn }}
       </button>
       <a href="/privacy.html" target="_blank" rel="noopener" data-testid="account-privacy">Chính sách quyền riêng tư</a>
-    </section>
+    </UiCard>
 
-    <form v-else-if="step === 'email'" class="card" @submit.prevent="sendCode">
+    <UiCard v-else-if="step === 'email'" tag="form" @submit.prevent="sendCode">
       <label for="account-email-input">Email của bố mẹ</label>
       <input
         id="account-email-input"
@@ -342,9 +342,9 @@ onBeforeUnmount(() => {
         </button>
         <button type="button" @click="step = 'choose'">{{ phrases.buttonBack }}</button>
       </div>
-    </form>
+    </UiCard>
 
-    <form v-else-if="step === 'code'" class="card" @submit.prevent="submitCode">
+    <UiCard v-else-if="step === 'code'" tag="form" @submit.prevent="submitCode">
       <p>
         Mã đã gửi tới <b>{{ email }}</b>. Mã có hiệu lực 10 phút.
       </p>
@@ -355,9 +355,9 @@ onBeforeUnmount(() => {
         </button>
         <button type="button" data-testid="account-resend" :disabled="busy" @click="sendCode">Gửi lại mã</button>
       </div>
-    </form>
+    </UiCard>
 
-    <section v-else-if="step === 'consent'" class="card" data-testid="account-consent-box">
+    <UiCard v-else-if="step === 'consent'" data-testid="account-consent-box">
       <label class="check">
         <input v-model="agreed" type="checkbox" data-testid="account-consent" />
         <span>
@@ -374,9 +374,9 @@ onBeforeUnmount(() => {
       >
         Tiếp tục
       </button>
-    </section>
+    </UiCard>
 
-    <section v-else-if="step === 'signedIn'" class="card" data-testid="account-signed-in">
+    <UiCard v-else-if="step === 'signedIn'" data-testid="account-signed-in">
       <p class="who">
         Tài khoản: <b data-testid="account-email-masked">{{ account.emailMasked }}</b>
       </p>
@@ -418,11 +418,12 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <a href="/privacy.html" target="_blank" rel="noopener">Chính sách quyền riêng tư</a>
-    </section>
+    </UiCard>
 
-    <form
+    <UiCard
       v-else-if="step === 'deleteExplain'"
-      class="card danger-box"
+      tag="form"
+      class="danger-box"
       data-testid="account-delete-box"
       @submit.prevent="doDelete"
     >
@@ -445,9 +446,9 @@ onBeforeUnmount(() => {
         </button>
         <button type="button" @click="step = 'signedIn'">Không xoá</button>
       </div>
-    </form>
+    </UiCard>
 
-    <section v-else-if="step === 'left'" class="card" data-testid="account-left">
+    <UiCard v-else-if="step === 'left'" data-testid="account-left">
       <p>{{ leftReason === 'deleted' ? phrases.accountDeleted : phrases.accountSignedOut }}</p>
       <p>Máy này dùng chung? Bố mẹ có thể xoá luôn dữ liệu trên máy.</p>
       <div class="row">
@@ -456,7 +457,7 @@ onBeforeUnmount(() => {
         </button>
         <button type="button" class="primary" data-testid="account-keep-local" @click="emit('done')">Giữ lại</button>
       </div>
-    </section>
+    </UiCard>
 
     <ParentGate v-if="step === 'gate'" @pass="onGatePass" @cancel="gateCancel()" />
   </main>
@@ -469,21 +470,6 @@ onBeforeUnmount(() => {
   padding: 12px 16px 32px;
   display: grid;
   gap: 16px;
-}
-.card {
-  border: 2px solid var(--sea-200);
-  border-radius: 20px;
-  padding: 16px;
-  background: var(--paper);
-  display: grid;
-  gap: 12px;
-}
-.tomo {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: var(--sun-soft);
-  font-weight: 700;
 }
 .warn {
   margin: 0;
@@ -522,7 +508,8 @@ button.danger {
   border-color: var(--error-text);
   color: var(--error-text);
 }
-.danger-box {
+/* form.: thắng style gốc của UiCard (cùng độ ưu tiên lớp) */
+form.danger-box {
   border-color: var(--error-text);
   background: var(--error-soft);
 }

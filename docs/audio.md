@@ -174,6 +174,6 @@ File `.ogg` giữ nguyên byte của gói; `.m4a` chuyển từ `.ogg` bằng ff
 **Thêm tiếng:** chỉ lấy nguồn CC0 (hoặc giấy phép đã ghi công được trong màn Nguồn dữ liệu), ngắn (< 0,5 s), không chói;
 chép cả `.ogg` và `.m4a` vào `public/sfx/`, thêm vào `SFX`, ghi bảng trên.
 
-**Chưa làm:** tiếng chạm nút (chờ nút dùng chung, việc 3), tiếng trong trò Phaser (Hứng Sao, Mưa Chữ, Mê Cung), Vẽ Kana, Tô
+**Chưa làm:** tiếng chạm nút (nút dùng chung `UiButton.vue` đã có từ việc 3, còn chờ chọn file CC0), tiếng trong trò Phaser (Hứng Sao, Mưa Chữ, Mê Cung), Vẽ Kana, Tô
 Chữ; nhạc nền chỉ ở bản đồ (UI-10). Việc bản đồ 7 (2026-12-11) chưa gắn nhạc nền: cần chủ sản phẩm chọn một bản nhạc CC0
 (chưa tải file nào), xem DoD `docs/dod/ui-map_2026-12-11.md`.

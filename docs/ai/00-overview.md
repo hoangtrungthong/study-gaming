@@ -43,7 +43,8 @@ là `nextAlphabetLevel` (`App.vue:216-225`). File còn `draft` (bản thường)
 | Cài đặt | `src/views/SettingsView.vue` | Cài đặt của hồ sơ đang chơi, sửa hồ sơ, xem lại phim mở đầu, xoá hồ sơ qua `components/ParentGate.vue`; ghi công giọng; nút mở "Nguồn dữ liệu" |
 | Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`, cả Twemoji), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
 | Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ không phải Cây (Hạt / Mầm / Chồi); đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
-| Kết quả | `src/components/ResultPanel.vue` | Sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" / "Màn tiếp" khi App `provide` bước tiếp (`components/nextStep.ts`) |
+| Kết quả | `src/components/ResultPanel.vue` | Lớp phủ che màn trò (`role="dialog"`, giữ Tab bên trong, z-index 15 dưới các hộp thoại của App): sao, lời nhắn, chơi lại; nút "Tiếp: Viết Lại Từ" / "Màn tiếp" khi App `provide` bước tiếp (`components/nextStep.ts`) |
+| Thành phần dùng chung | `src/components/UiButton.vue`, `UiCard.vue`, `AnswerTile.vue`, `TomoBubble.vue` | Nút ba loại, thẻ giấy, ô đáp án (dùng ở Nghe Chọn, Ghép Đôi, Tìm Chữ / Chọn Hình), bong bóng lời Tomo (lời báo lưu / đồng bộ ở `App.vue`, Tài khoản) — spec `ui-redesign` việc 3 |
 
 Hợp đồng chung của màn trò chơi: nhận `deck` + `level` (`Level` của `@study/content`), phát `exit` và `finish` với
 `LevelResult` (`src/games/result.ts`: `stars`, `firstTry`, `wrong`, `usedHint`, `hinted?`; `levelId` bỏ trống khi id màn kết thúc
