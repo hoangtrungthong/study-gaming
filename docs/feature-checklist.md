@@ -15,7 +15,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | G5 | Lật Thẻ Nhớ | ✅ | `apps/game/src/games/memory/` (`MemoryGame.ts`, `MemoryView.vue`) |
 | G6 | Ai Nói Gì | ⏳ giai đoạn 2 | |
 | G7 | Đúng / Sai Siêu Tốc | ⏳ giai đoạn 2 | |
-| G8 | Điền Chỗ Trống | ⏳ giai đoạn 2 | |
+| G8 | Điền Chỗ Trống | ⚠️ có trò, chưa có màn trong dữ liệu vùng (chưa hiện ở Chơi tự do) | `apps/game/src/games/blank/` (`BlankGame.ts`, `BlankView.vue`); dùng câu Xếp Câu của màn (`level.sentences`), en và ja; chọn khối bằng chạm (không kéo); cấu hình `BLANK_CONFIG` (phase-2 việc 12.3) |
 | W1 | Viết Lại Từ | ✅ (chế độ nghe viết có sẵn trong luật, chưa gắn nhóm tuổi) | `apps/game/src/games/write/` (`WriteGame.ts`, `WriteView.vue`); nối sau màn có từ mới ở `App.vue`. Mầm xong chặng QWERTY gõ bằng QWERTY trên màn (phase-2 việc 5.2, `games/keyboardMode.ts`); phụ huynh tắt được ở Cài đặt, phần sau cổng (công tắc "QWERTY cho Mầm", việc 5.3) |
 | W2 | Mưa Chữ (3 chế độ: từ gốc / nghĩa / chỉ nghe) | ✅ | `apps/game/src/games/rain/` (`RainGame.ts`, `RainView.vue`, `RainScene.ts`). Mầm xong chặng QWERTY gõ bằng QWERTY trên màn, vùng mưa co theo chỗ còn lại (phase-2 việc 5.2, E2E `e2e/little-keyboard.spec.ts`); phụ huynh tắt được ở Cài đặt (việc 5.3) |
 | J1 | Vẽ Kana | ✅ | `apps/game/src/games/kana/` (`KanaTrace.ts`, `strokeMatch.ts`, `KanaView.vue` dùng `trace/TraceBoard.vue`); nét `packages/content/data/kana-strokes.json` |

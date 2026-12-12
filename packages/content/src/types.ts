@@ -112,7 +112,18 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
  * góc Luyện Gõ, không ở màn vùng.
  */
 export type GameKind =
-  'match' | 'rain' | 'star' | 'sentence' | 'listen' | 'memory' | 'write' | 'kana' | 'maze' | 'typing' | AlphabetGame;
+  | 'match'
+  | 'rain'
+  | 'star'
+  | 'sentence'
+  | 'listen'
+  | 'memory'
+  | 'write'
+  | 'kana'
+  | 'maze'
+  | 'typing'
+  | AlphabetGame
+  | 'blank';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
