@@ -42,6 +42,8 @@ export const phrases = {
   typingAllDone: 'Bạn đã học hết các bài gõ rồi! Mình gõ lại bài tổng hợp nhé.',
   typingLesson: 'Bài',
   typingLocked: 'Bài này chưa mở. Xong bài trước rồi mình học bài này nhé.',
+  // Đúng / Sai Siêu Tốc (phase-2 G7)
+  truefalseIntro: 'Nghe Tomo nói. Đúng thì vuốt phải hoặc bấm Đúng, sai thì vuốt trái hoặc bấm Sai.',
   mazeIntro: 'Xếp các khối lệnh để đưa mèo Bit về nhà, rồi bấm Chạy.',
   mazeWall: 'Ối, Bit đụng tường rồi. Sửa khối màu đỏ nhé.',
   mazeNotHome: 'Bit chưa tới nhà. Thêm khối lệnh nữa nhé.',

@@ -224,7 +224,7 @@ export function findPlayableLevel(
 }
 
 /** Trò chơi dựa trên bộ từ vựng. */
-export const ITEM_GAMES: GameKind[] = ['match', 'rain', 'star', 'listen', 'memory', 'write'];
+export const ITEM_GAMES: GameKind[] = ['match', 'rain', 'star', 'listen', 'memory', 'write', 'truefalse'];
 
 const byId = <T extends { id: string }>(list: readonly T[], ids: readonly string[] | undefined): T[] =>
   (ids ?? []).map((id) => list.find((x) => x.id === id)).filter((x): x is T => x !== undefined);

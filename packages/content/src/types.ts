@@ -109,10 +109,21 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
 
 /**
  * Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). `typing` = Luyện gõ (phase-2 P2-A): chỉ ở
- * góc Luyện Gõ, không ở màn vùng.
+ * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7).
  */
 export type GameKind =
-  'match' | 'rain' | 'star' | 'sentence' | 'listen' | 'memory' | 'write' | 'kana' | 'maze' | 'typing' | AlphabetGame;
+  | 'match'
+  | 'rain'
+  | 'star'
+  | 'sentence'
+  | 'listen'
+  | 'memory'
+  | 'write'
+  | 'kana'
+  | 'maze'
+  | 'typing'
+  | AlphabetGame
+  | 'truefalse';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
