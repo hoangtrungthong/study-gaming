@@ -141,13 +141,17 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
-(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, trò khác cần `items`; trò mới của
-phase-2 thêm một dòng).
+(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, trò khác cần `items`; màn trùm
+không cần nội dung riêng; trò mới của phase-2 thêm một dòng).
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
 `validateRegionShape` kiểm hình dạng (số vùng không giới hạn, tuỳ số từ của tầng, CS-Q10):
 
 - mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong `items` (khi màn có `items`);
+- **màn trùm** (phase-2 P2-Q18, không bắt buộc): có thì là màn thứ 7 `{ "id": "<vùng>-l7", "game": "boss", "kind": "boss" }`,
+  tối đa một màn mỗi vùng, không có `items` / `newWords` / `sentences` / `kana` / `maze` / `letters` (nội dung lấy từ 6 màn của
+  vùng lúc chạy); `game: "boss"` và `kind: "boss"` luôn đi cùng nhau (`validateRegions`). Vùng 6 màn không có trùm vẫn hợp lệ
+  như trước;
 - mỗi từ chỉ là **từ mới một lần** trong cả đảo (kể cả qua các tầng);
 - Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn đó hoặc trước đó;
 - **Xếp Câu tiếng Anh** chỉ dùng từ của bộ bài đã dạy ở màn đó hoặc trước đó (tách từ bằng `englishItemsInText`,
@@ -155,8 +159,8 @@ Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vù
   Câu tiếng Nhật không tách từ chắc được nên chỉ được liệt kê ở `pnpm content-check`. Bốn màn Xếp Câu của MVP
   (`LEGACY_SENTENCE_LEVELS`) có trước luật này và dùng từ chức năng chưa dạy: không kiểm, `content-check` vẫn liệt kê;
 - **mỗi màn một trò khác** (`gameOrderErrors`, quyết định QĐ-2, CS-Q5…CS-Q7): 6 màn của vùng là 6 trò khác nhau; màn đầu
-  vùng khác trò màn cuối vùng trước (kể cả qua ranh giới tầng); Viết Lại Từ tối đa một màn và chỉ ở màn 5 hoặc 6; chưa có màn
-  trùm (`kind: 'boss'`).
+  vùng khác trò màn cuối vùng trước (kể cả qua ranh giới tầng); Viết Lại Từ tối đa một màn và chỉ ở màn 5 hoặc 6. Màn trùm
+  không tính vào luật này: "màn cuối vùng trước" là màn 6, không phải màn trùm.
 
 Vùng `draft` không hiện trên bản đồ, nhiệm vụ, Chơi tự do (`regionsOf`, `playableRegions`) và không mở được bằng mã màn
 (`findPlayableLevel` trong `playLevel`); thẻ chỉ có ở vùng `draft` bị bỏ khỏi bộ từ đưa vào màn trò (`playableDeck`) và câu

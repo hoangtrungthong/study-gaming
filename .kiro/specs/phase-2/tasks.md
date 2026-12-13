@@ -117,7 +117,9 @@ merge, hoặc rebase theo chúng.
         `reviewed` không đổi byte
 - [ ] 15. Màn trùm (P2-Q18…P2-Q20) — **[dev]**, sau 12–14 (cần đủ trò), sau P2-C 10.3 (không đổi vùng đang duyệt), sau việc 0 (B-2,
       B-3)
-  - [ ] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
+  - [x] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
+        (2026-12-13: `GameKind` thêm `boss`, `gameNamesVi.boss`; trùm không bắt buộc, vùng 6 màn không đổi; chưa có trong
+        registry tới 15.3; `docs/dod/boss-validate_2026-12-13.md`)
   - [ ] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
         không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở
   - [ ] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test

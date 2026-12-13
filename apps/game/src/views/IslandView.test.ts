@@ -723,6 +723,11 @@ describe('IslandView: nút "Ôn" (SR-Q2, SR-Q3)', () => {
 describe('tên trò trong registry khớp danh sách đọc tạo sẵn', () => {
   it('nameVi của mọi trò bằng gameNamesVi (collectSpeech)', () => {
     for (const g of games) expect(g.nameVi).toBe(gameNamesVi[g.kind]);
-    expect(games).toHaveLength(Object.keys(gameNamesVi).length);
+    // Màn trùm chưa có màn chơi (phase-2 việc 15.3): có tên đọc nhưng chưa có trong registry
+    expect(games.map((g) => g.kind).sort()).toEqual(
+      Object.keys(gameNamesVi)
+        .filter((k) => k !== 'boss')
+        .sort(),
+    );
   });
 });

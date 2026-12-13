@@ -109,7 +109,8 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
 
 /**
  * Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). `typing` = Luyện gõ (phase-2 P2-A): chỉ ở
- * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7).
+ * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `boss` = màn trùm (phase-2 design §5): chỉ
+ * là màn 7 của vùng, luôn đi cùng `kind: 'boss'`, chưa có màn chơi (việc 15.3) nên không có ở Chơi tự do.
  */
 export type GameKind =
   | 'match'
@@ -124,7 +125,8 @@ export type GameKind =
   | 'typing'
   | AlphabetGame
   | 'truefalse'
-  | 'blank';
+  | 'blank'
+  | 'boss';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -146,7 +148,10 @@ export type RegionStatus = 'draft' | 'reviewed';
 export interface Level {
   id: string;
   game: GameKind;
-  /** Màn trùm cuối vùng: chỉ được là màn cuối của vùng (CC-9, dùng từ giai đoạn 2). */
+  /**
+   * Màn trùm cuối vùng (CC-9, phase-2 P2-Q18): không bắt buộc; có thì là màn 7 `<vùng>-l7` với `game: 'boss'`, không có nội
+   * dung riêng (lấy từ 6 màn của vùng lúc chạy).
+   */
   kind?: 'boss';
   /** Id `LearnItem` (Ghép Đôi, Mưa Chữ, Hứng Sao, Nghe Chọn, Lật Thẻ, Viết Lại Từ). */
   items?: string[];

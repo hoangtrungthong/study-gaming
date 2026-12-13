@@ -233,7 +233,7 @@ describe('validateRegions', () => {
   });
 
   it('màn đủ nội dung theo bảng LEVEL_CONTENT của trò; trò không có dòng (trò từ vựng) cần items', () => {
-    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['blank', 'kana', 'maze', 'sentence', 'typing']);
+    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['blank', 'boss', 'kana', 'maze', 'sentence', 'typing']);
     expect(levelHasContent({ id: 'x', game: 'match', items: ['en-apple'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'match', sentences: ['s'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'sentence', sentences: ['s'] })).toBe(true);
@@ -245,6 +245,8 @@ describe('validateRegions', () => {
     // Điền Chỗ Trống (G8) dùng câu Xếp Câu, không dùng items
     expect(levelHasContent({ id: 'x', game: 'blank', sentences: ['s'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'blank', items: ['en-apple'] })).toBe(false);
+    // Màn trùm lấy nội dung từ các màn của vùng lúc chạy
+    expect(levelHasContent({ id: 'x', game: 'boss', kind: 'boss' })).toBe(true);
     // Mã trò trùng tên thuộc tính của Object không đọc lên prototype: vẫn cần items
     expect(levelHasContent({ id: 'x', game: 'toString' as Level['game'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'hasOwnProperty' as Level['game'], items: ['a'] })).toBe(true);
@@ -265,7 +267,7 @@ describe('validateRegions', () => {
   it('tầng, trạng thái và màn trùm ở cuối vùng hợp lệ', () => {
     const levels: Region['levels'] = [
       { id: 'en-r1-l1', game: 'match', items: ['en-apple'] },
-      { id: 'en-r1-l2', game: 'match', items: ['en-apple'], kind: 'boss' },
+      { id: 'en-r1-l2', game: 'boss', kind: 'boss' },
     ];
     expect(validateRegions('en', [region({ tier: 'A1', status: 'draft', levels })], content)).toEqual([]);
     expect(validateRegions('en', [region({ status: 'reviewed' })], content)).toEqual([]);
@@ -276,7 +278,7 @@ describe('validateRegions', () => {
       tier: 'N5',
       status: 'done' as Region['status'],
       levels: [
-        { id: 'en-r1-l1', game: 'match', items: ['en-apple'], kind: 'boss' },
+        { id: 'en-r1-l1', game: 'boss', kind: 'boss' },
         { id: 'en-r1-l2', game: 'match', items: ['en-apple'], kind: 'mini' as 'boss' },
       ],
     });
@@ -286,5 +288,31 @@ describe('validateRegions', () => {
       'en/en-r1-l1: màn trùm phải là màn cuối vùng',
       'en/en-r1-l2: kind chỉ được là boss',
     ]);
+  });
+
+  it('màn trùm: game boss đi cùng kind boss, không có nội dung riêng (phase-2 design §5.1)', () => {
+    const withLast = (last: Level) =>
+      validateRegions(
+        'en',
+        [region({ levels: [{ id: 'en-r1-l1', game: 'match', items: ['en-apple'] }, last] })],
+        content,
+      );
+    expect(withLast({ id: 'en-r1-l2', game: 'boss', kind: 'boss' })).toEqual([]);
+    expect(withLast({ id: 'en-r1-l2', game: 'boss' })).toEqual(['en/en-r1-l2: game boss phải đi cùng kind boss']);
+    expect(withLast({ id: 'en-r1-l2', game: 'match', items: ['en-apple'], kind: 'boss' })).toEqual([
+      'en/en-r1-l2: game boss phải đi cùng kind boss',
+      'en/en-r1-l2: màn trùm không có nội dung riêng (items, newWords, sentences, kana, maze, letters)',
+    ]);
+    for (const extra of [
+      { newWords: [] },
+      { sentences: ['en-s-a'] },
+      { kana: [] },
+      { maze: 'it-m-01' },
+      { letters: [] },
+    ]) {
+      expect(withLast({ id: 'en-r1-l2', game: 'boss', kind: 'boss', ...extra })).toContain(
+        'en/en-r1-l2: màn trùm không có nội dung riêng (items, newWords, sentences, kana, maze, letters)',
+      );
+    }
   });
 });

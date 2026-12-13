@@ -206,6 +206,8 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   // Bài gõ không có nội dung trong vùng: đã báo lỗi riêng ở `validateRegions`, không báo thêm
   typing: () => true,
   blank: (level) => !!level.sentences?.length,
+  // Màn trùm lấy nội dung từ các màn của vùng lúc chạy (phase-2 design §5.1)
+  boss: () => true,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
@@ -215,6 +217,12 @@ export function levelHasContent(level: Level): boolean {
 }
 
 const REGION_STATUSES: readonly string[] = ['draft', 'reviewed'] satisfies RegionStatus[];
+
+/** Màn trùm (phase-2 design §5.1): không vào khuôn 6 màn và luật khác trò. */
+const isBoss = (level: Level): boolean => level.kind === 'boss';
+
+/** Trường nội dung mà màn trùm không được có: nội dung lấy từ các màn của vùng lúc chạy. */
+const BOSS_FREE_FIELDS = ['items', 'newWords', 'sentences', 'kana', 'maze', 'letters'] as const;
 
 /** Kiểm các vùng của một môn và mọi màn trỏ tới nội dung có thật. */
 export function validateRegions(subject: Subject, list: Region[], content: RegionContent): string[] {
@@ -243,7 +251,10 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
     region.levels.forEach((level, i) => {
       const lw = `${subject}/${level.id}`;
       if (level.kind !== undefined && level.kind !== 'boss') errors.push(`${lw}: kind chỉ được là boss`);
-      if (level.kind === 'boss' && i !== region.levels.length - 1) errors.push(`${lw}: màn trùm phải là màn cuối vùng`);
+      if (isBoss(level) && i !== region.levels.length - 1) errors.push(`${lw}: màn trùm phải là màn cuối vùng`);
+      if (isBoss(level) !== (level.game === 'boss')) errors.push(`${lw}: game boss phải đi cùng kind boss`);
+      if (isBoss(level) && BOSS_FREE_FIELDS.some((f) => level[f] !== undefined))
+        errors.push(`${lw}: màn trùm không có nội dung riêng (${BOSS_FREE_FIELDS.join(', ')})`);
       if (ids.has(level.id)) errors.push(`${lw}: trùng id`);
       ids.add(level.id);
       if (!level.id.startsWith(`${region.id}-l`)) errors.push(`${lw}: id màn phải bắt đầu bằng "${region.id}-l"`);
@@ -283,7 +294,8 @@ export interface RegionShapeOptions {
 }
 
 /**
- * Kiểm khuôn của đảo (các vùng của mọi tầng theo thứ tự, CS-12): mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong
+ * Kiểm khuôn của đảo (các vùng của mọi tầng theo thứ tự, CS-12): mỗi vùng 6 màn, có thể thêm một màn trùm là màn 7
+ * `<vùng>-l7` (phase-2 P2-Q18, không bắt buộc), mỗi màn tối đa 5 từ mới, từ mới nằm trong
  * `items` của màn (khi màn có `items`), mỗi từ chỉ là từ mới một lần trong đảo, Viết Lại Từ và Xếp Câu chỉ dùng từ đã là từ
  * mới ở màn đó hoặc màn trước, và quy tắc "khác trò" (`gameOrderErrors`).
  */
@@ -291,9 +303,16 @@ export function validateRegionShape(subject: Subject, list: Region[], options: R
   const errors: string[] = [];
   const taught = new Set<string>();
   for (const region of list) {
-    if (region.levels.length !== REGION_SHAPE.levels) {
+    const bosses = region.levels.filter(isBoss);
+    if (region.levels.length - bosses.length !== REGION_SHAPE.levels) {
       errors.push(`${subject}/${region.id}: cần đúng ${REGION_SHAPE.levels} màn`);
     }
+    if (bosses.length > 1) errors.push(`${subject}/${region.id}: tối đa một màn trùm`);
+    const bossId = `${region.id}-l${REGION_SHAPE.levels + 1}`;
+    region.levels.forEach((level, i) => {
+      if (isBoss(level) && (i !== REGION_SHAPE.levels || level.id !== bossId))
+        errors.push(`${subject}/${level.id}: màn trùm phải là màn ${REGION_SHAPE.levels + 1}, mã "${bossId}"`);
+    });
     for (const level of region.levels) {
       const lw = `${subject}/${level.id}`;
       const newWords = level.newWords ?? [];
@@ -323,27 +342,28 @@ export function validateRegionShape(subject: Subject, list: Region[], options: R
 
 /**
  * Quy tắc "mỗi màn một trò khác" (QĐ-2): trong vùng không trùng trò (CS-Q5), màn đầu vùng khác màn cuối vùng trước kể cả
- * qua ranh giới tầng (CS-Q5), tối đa một màn Viết Lại Từ và chỉ ở màn 5–6 (CS-Q6), không có màn trùm (CS-Q7).
+ * qua ranh giới tầng (CS-Q5), tối đa một màn Viết Lại Từ và chỉ ở màn 5–6 (CS-Q6). Màn trùm không tính (phase-2 design
+ * §5.1): "màn cuối vùng trước" là màn cuối không phải trùm.
  */
 export function gameOrderErrors(subject: Subject, list: Region[]): string[] {
   const errors: string[] = [];
   let previous: Level | undefined;
   for (const region of list) {
     const where = `${subject}/${region.id}`;
-    const games = region.levels.map((l) => l.game);
+    const levels = region.levels.filter((l) => !isBoss(l));
+    const games = levels.map((l) => l.game);
     const repeated = [...new Set(games.filter((g, i) => games.indexOf(g) !== i))];
     if (repeated.length > 0) errors.push(`${where}: trò lặp trong vùng: ${repeated.join(', ')}`);
-    const first = region.levels[0];
+    const first = levels[0];
     if (first && previous && first.game === previous.game) {
       errors.push(
         `${subject}/${first.id}: màn đầu vùng trùng trò ${first.game} với màn cuối vùng trước (${previous.id})`,
       );
     }
-    region.levels.forEach((level, i) => {
+    levels.forEach((level, i) => {
       if (level.game === 'write' && i < 4) errors.push(`${subject}/${level.id}: màn Viết Lại Từ chỉ ở màn 5 hoặc 6`);
-      if (level.kind === 'boss') errors.push(`${subject}/${level.id}: đợt này không có màn trùm`);
     });
-    previous = region.levels.at(-1) ?? previous;
+    previous = levels.at(-1) ?? previous;
   }
   return errors;
 }
