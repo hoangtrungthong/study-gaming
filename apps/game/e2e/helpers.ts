@@ -1,7 +1,7 @@
 import { expect, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import initSqlJs, { type SqlJsStatic } from 'sql.js';
 import { toRomaji } from 'wanakana';
-import { decks, type AgeGroup, type GameKind, type LearnItem, type Subject } from '@study/content';
+import { decks, phrases, type AgeGroup, type GameKind, type LearnItem, type Subject } from '@study/content';
 
 export function findItem(subject: Subject, id: string): LearnItem {
   const item = decks[subject].items.find((i) => i.id === id);
@@ -505,4 +505,49 @@ export async function passParentGate(page: Page): Promise<void> {
   await page.getByTestId('gate-answer').fill(String(m[2] === '+' ? a + b : a * b));
   await page.getByTestId('gate-submit').click();
   await page.getByTestId('parent-gate').waitFor({ state: 'detached' });
+}
+
+// ---------- Luyện Gõ (phase-2 design §2.4) ----------
+
+export interface TypingPlay {
+  /** Ở lượt này (đếm từ 0) bấm một phím đã học nhưng sai trước, rồi mới gõ đúng. */
+  mistakeAt?: number;
+}
+
+/**
+ * Gõ hết bài phím đang mở (chỉ bài phím: bài từ không có `typing-letter`): lượt chẵn bằng phím thật (`page.keyboard`, theo vị
+ * trí phím), lượt lẻ chạm phím trên màn. Mỗi lượt kiểm phím cần gõ đang sáng; lượt `mistakeAt` gõ sai một lần trước: không
+ * sang chữ khác, phím đúng vẫn sáng, Tomo đọc lại "Tìm phím" và tên chữ (P2-Q8). Phím nhấp nháy chỉ kéo dài `FEEDBACK_MS` nên
+ * kiểm ở `TypingView.test.ts`, không kiểm ở đây (máy chạy chậm dễ lỡ).
+ */
+export async function typeLesson(page: Page, opts: TypingPlay = {}): Promise<void> {
+  const result = page.getByTestId('result');
+  const progress = page.getByTestId('game-progress');
+  for (let i = 0; i < 40 && !(await result.isVisible()); i++) {
+    const letter = (await page.getByTestId('typing-letter').textContent())!.trim().toLowerCase();
+    const key = page.getByTestId(`qkey-${letter}`);
+    await expect(key).toHaveAttribute('aria-current', 'true');
+    const done = await progress.getAttribute('aria-valuenow');
+    if (i === opts.mistakeAt) {
+      // Phím đã học (bấm được) khác phím cần gõ
+      const learned = await page
+        .locator('[data-testid^="qkey-"]:enabled')
+        .evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')!.slice('qkey-'.length)));
+      const wrong = learned.find((k) => k !== letter)!;
+      await page.keyboard.press(`Key${wrong.toUpperCase()}`);
+      await expect
+        .poll(async () => (await currentSpeech(page)).map((s) => s.text))
+        .toEqual([phrases.typingFindKey, letter.toUpperCase()]);
+      await expect(key).toHaveAttribute('aria-current', 'true');
+      await expect(page.getByTestId('typing-letter')).toHaveText(letter.toUpperCase());
+      await expect(progress).toHaveAttribute('aria-valuenow', done!);
+    }
+    if (i % 2 === 0) await page.keyboard.press(`Key${letter.toUpperCase()}`);
+    else await key.click();
+    // Chờ sang lượt sau (hoặc hiện kết quả) rồi mới đọc chữ tiếp, không đọc chữ cũ
+    await expect(async () => {
+      const now = await progress.getAttribute('aria-valuenow').catch(() => null);
+      expect((await result.isVisible()) || now !== done).toBe(true);
+    }).toPass();
+  }
 }
