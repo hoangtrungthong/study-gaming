@@ -128,6 +128,13 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  {
+    kind: 'library',
+    nameVi: 'Thư Viện Bay',
+    descVi: 'Chạm sách bay có từ cùng nhóm',
+    icon: '📚',
+    ...lazy(() => import('./library/LibraryView.vue')),
+  },
 ];
 
 export function gameInfo(kind: GameKind): GameInfo {

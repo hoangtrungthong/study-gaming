@@ -99,7 +99,9 @@ merge, hoặc rebase theo chúng.
       `validate.ts`; AI gắn cho từ của vùng đã duyệt và lô P2-C; cột trong bảng duyệt; chủ sản phẩm duyệt. Test validate
       Phần dev xong 2026-12-13 (`docs/dod/topic-groups_2026-12-13.md`): 23 mã `TOPICS`, 278 từ vùng 1–5 đã gắn (AI nháp),
       cột Chủ đề ở bảng duyệt, test `validate-topic.test.ts`. Còn: chủ sản phẩm duyệt nhóm (**chờ chủ sản phẩm**)
-  - [ ] 13.1 E1 Thư Viện Bay `library` (sau 13). Test luật + màn
+  - [x] 13.1 E1 Thư Viện Bay `library` (sau 13). Test luật + màn
+        Xong 2026-12-13 (`docs/dod/game-library_2026-12-13.md`): chơi được ở Chơi tự do đảo tiếng Anh (trò từ vựng, `ITEM_GAMES`,
+        cần từ của ít nhất 2 nhóm); chưa vào màn vùng (P2-Q23)
   - [ ] 13.2 I5 Dọn Kho `sort` (sau 13). Test luật + kéo-thả
 - [ ] 14. Trò cần loại nội dung mới (sau 11) — **[dev]** + **chờ chủ sản phẩm** (duyệt nội dung từng trò)
   - [ ] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh

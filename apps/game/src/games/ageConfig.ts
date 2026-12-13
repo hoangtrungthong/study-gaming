@@ -1,5 +1,6 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
+import type { LibraryConfig } from './library/LibraryGame';
 import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
@@ -207,4 +208,16 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Thư Viện Bay (E1, phase-2 design §4.2: "Mầm 1 nhóm, chậm"). Mầm cả màn tìm một nhóm, ít sách, bay chậm, bìa chỉ có hình;
+ * Chồi / Cây mỗi lượt một nhóm, nhiều sách hơn, bay nhanh hơn, Cây bìa chỉ có từ. Số lượt, số sách, tốc độ là đề xuất, chỉnh
+ * sau khi thử. Không đếm giờ: sách bay vòng lại, không mất. Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const LIBRARY_CONFIG: Record<AgeGroup, LibraryConfig> = {
+  hat: { rounds: 3, books: 4, targets: 2, oneTopic: true, crossSeconds: 16, mode: 'picture' },
+  mam: { rounds: 3, books: 4, targets: 2, oneTopic: true, crossSeconds: 16, mode: 'picture' },
+  choi: { rounds: 4, books: 6, targets: 2, oneTopic: false, crossSeconds: 11, mode: 'both' },
+  cay: { rounds: 5, books: 8, targets: 3, oneTopic: false, crossSeconds: 8, mode: 'text' },
 };
