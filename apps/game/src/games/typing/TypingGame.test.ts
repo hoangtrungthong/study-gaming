@@ -161,3 +161,36 @@ describe('TypingGame: bài từ', () => {
     expect(new TypingGame(lesson(3), [], little).turns).toHaveLength(12);
   });
 });
+
+describe('TypingGame: đồng hồ của bài (đồng hồ giả, design §2.5, A-3)', () => {
+  it('đồng hồ chạy từ phím đầu (kể cả phím sai) tới chữ cuối; sao không đổi theo thời gian', () => {
+    let t = 1000;
+    const g = new TypingGame(lesson(1), [], little, seededRng(1), () => t);
+    expect(g.elapsedMs()).toBe(0);
+    t = 5000;
+    // Lời hướng dẫn của Tomo chưa tính: chưa bấm phím nào
+    expect(g.elapsedMs()).toBe(0);
+    g.press(g.target() === 'f' ? 'j' : 'f');
+    expect(g.startedAt).toBe(5000);
+    t = 7500;
+    expect(g.elapsedMs()).toBe(2500);
+    while (!g.over) {
+      t += 400;
+      g.press(g.target()!);
+    }
+    expect(g.endedAt).toBe(t);
+    const total = t - 5000;
+    t += 60_000;
+    // Xong bài thì đồng hồ dừng
+    expect(g.elapsedMs()).toBe(total);
+    expect(g.stars()).toBe(2);
+    expect(g.press('f')).toBeNull();
+    expect(g.elapsedMs()).toBe(total);
+  });
+
+  it('mặc định dùng giờ máy (Date.now)', () => {
+    const g = new TypingGame(lesson(1), [], little, seededRng(1));
+    g.press(g.target()!);
+    expect(g.startedAt).toBeGreaterThan(0);
+  });
+});

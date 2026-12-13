@@ -173,6 +173,14 @@ export function qwertyDone(doc: Pick<ProgressDoc, 'levels'>): boolean {
   return doc.levels[QWERTY_STAGE_LESSON] !== undefined;
 }
 
+/**
+ * Phím đã học của hồ sơ: phím mới của mọi bài đã có sao, theo thứ tự học. Thử thách tốc độ của Cây dùng từ của các phím này
+ * (phase-2 design §2.5); chưa xong bài nào thì rỗng.
+ */
+export function learnedTypingKeys(doc: Pick<ProgressDoc, 'levels'>): string[] {
+  return TYPING_LESSONS.filter((l) => doc.levels[l.id] !== undefined).flatMap((l) => l.newKeys);
+}
+
 /** Trạng thái một bài ở góc Luyện Gõ. */
 export type TypingLessonState = 'done' | 'open' | 'locked';
 

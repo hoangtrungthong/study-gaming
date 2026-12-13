@@ -130,6 +130,17 @@ describe('ResultPanel', () => {
     expect(none.get('.tomo').classes()).not.toContain('cheer');
   });
 
+  it('lượt không có sao (Thử thách tốc độ): không hiện hàng sao, không tiếng sao, Tomo vẫn vui', () => {
+    vi.useFakeTimers();
+    sfx.playSfx.mockClear();
+    const w = mount(ResultPanel, { props: { message: '30 từ / phút' } });
+    vi.advanceTimersByTime(1000);
+    expect(w.find('.stars').exists()).toBe(false);
+    expect(w.get('.tomo').classes()).toContain('cheer');
+    expect(sfx.playSfx).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
   it('mỗi sao một tiếng theo nhịp hoạt hình; đủ 3 sao thêm tiếng "xong"; không có sao thì im lặng', () => {
     vi.useFakeTimers();
     mount(ResultPanel, { props: { stars: 3, message: 'Giỏi' } });

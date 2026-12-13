@@ -37,6 +37,9 @@ describe('isStarLevel', () => {
     expect(isStarLevel('en-r1-1')).toBe(true);
     expect(isStarLevel('en-match-free')).toBe(false);
     expect(isStarLevel('review-2026-11-19')).toBe(false);
+    // Thử thách tốc độ không ghi sao, không vào `levels` (phase-2 design §2.5)
+    expect(isStarLevel('typing-speed')).toBe(false);
+    expect(isStarLevel('typing-l1')).toBe(true);
     expect(isStarLevel(undefined)).toBe(false);
   });
 });

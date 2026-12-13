@@ -11,6 +11,7 @@ import {
   TYPING_LESSONS,
   WORD_LENGTH,
   keysUpTo,
+  learnedTypingKeys,
   lessonWords,
   nextTypingLesson,
   qwertyDone,
@@ -235,6 +236,20 @@ describe('qwertyDone (P2-Q9)', () => {
     expect(qwertyDone({ levels: {} })).toBe(false);
     expect(qwertyDone({ levels: { 'typing-l16': { bestStars: 3, firstDoneAt: at } } })).toBe(false);
     expect(qwertyDone({ levels: { 'typing-l17': { bestStars: 1, firstDoneAt: at } } })).toBe(true);
+  });
+});
+
+describe('learnedTypingKeys (design §2.5)', () => {
+  const at = '2026-12-12T00:00:00.000Z';
+  const done = (...ids: string[]) => ({
+    levels: Object.fromEntries(ids.map((id) => [id, { bestStars: 2 as const, firstDoneAt: at }])),
+  });
+
+  it('phím mới của các bài đã có sao, theo thứ tự học; bài từ không thêm phím; chưa xong bài nào thì rỗng', () => {
+    expect(learnedTypingKeys({ levels: {} })).toEqual([]);
+    expect(learnedTypingKeys(done('typing-l2', 'typing-l1'))).toEqual(['f', 'j', 'd', 'k']);
+    expect(learnedTypingKeys(done('typing-l1', 'typing-l6', 'en-r1-1'))).toEqual(['f', 'j']);
+    expect(learnedTypingKeys(done(...TYPING_LESSONS.map((l) => l.id))).sort()).toEqual(QWERTY_ROWS.flat().sort());
   });
 });
 

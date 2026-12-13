@@ -46,8 +46,12 @@ merge, hoặc rebase theo chúng.
   - [x] 3.2 `AppScreen` + `'typing'`, `AD_SCREEN.typing` (A-5), Back Android, nút trên `HomeView.vue` (ẩn với Hạt),
         `views/TypingHomeView.vue` (dải bài, mở bài kế, "Chơi"). Test `App.test`, `backButton.test`, `HomeView.test`,
         `TypingHomeView.test.ts`. Rebase theo ui-redesign việc 6 nếu đã merge (cùng `HomeView`, `App.vue`)
-- [ ] 4. Tốc độ (design §2.5) — **[dev]**, sau 1, 3 và việc 0 (A-3): Chồi công tắc đồng hồ; Cây "Thử thách tốc độ", từ / phút,
-      độ chính xác, kỷ lục `typingBest`. Test luật đo tốc độ (đồng hồ giả), lưu / gộp kỷ lục
+- [x] 4. Tốc độ (design §2.5) — **[dev]**, sau 1, 3 và việc 0 (A-3): Chồi công tắc đồng hồ; Cây "Thử thách tốc độ", từ / phút,
+      độ chính xác, kỷ lục `typingBest`. Test luật đo tốc độ (đồng hồ giả), lưu / gộp kỷ lục. Xong 2026-12-12
+      (`docs/dod/typing-speed_2026-12-12.md`): luật `TypingSpeed.ts` + `TypingGame.elapsedMs`, màn `TypingSpeedView.vue`,
+      `recordTypingBest` (cùng luật gộp), mã `typing-speed` không ghi sao (`isStarLevel`). Chưa quyết (chờ chủ sản phẩm):
+      công tắc và kỷ lục giờ của Chồi chỉ lưu trên máy (gói 4 không có trường, design §2.5 không nói chỗ lưu); Cây chưa xong
+      bài nào thì nút Thử thách khoá (design "từ của mọi phím đã học"); thử thách không tự đọc từng từ (có "Nghe lại")
 - [ ] 5. Bàn phím của Mầm trong Mưa Chữ và Viết Lại Từ (P2-Q9, P2-Q10, design §2.6) — **[dev]**, sau 1.2, 2.2, 2.1
   - [x] 5.1 `games/keyboardMode.ts` `littleKeyboard`. Test bảng nhóm × xong chặng × công tắc
   - [x] 5.2 `RainView.vue`, `WriteView.vue` đổi thành phần theo `littleKeyboard`; vùng mưa không bị che. Test `RainView.test.ts`,
