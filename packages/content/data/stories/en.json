@@ -1,0 +1,286 @@
+{
+  "status": "draft",
+  "stories": [
+    {
+      "id": "en-story-duck-family",
+      "regionId": "en-r3",
+      "title": "The Duck Family",
+      "titleVi": "Gia đình Vịt",
+      "nodes": [
+        {
+          "id": "n1",
+          "text": "Hello! Tomo is a friend of the duck family.",
+          "textVi": "Xin chào! Tomo là bạn của gia đình vịt.",
+          "askVi": "Tomo là bạn của gia đình nào?",
+          "choices": [
+            {
+              "text": "The duck family",
+              "textVi": "Gia đình vịt",
+              "emoji": "🦆",
+              "next": "n2",
+              "correct": true
+            },
+            {
+              "text": "The frog family",
+              "textVi": "Gia đình ếch",
+              "emoji": "🐸",
+              "next": "n1",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "text": "The mother duck and the father duck are white. The baby duck is yellow.",
+          "textVi": "Vịt mẹ và vịt bố màu trắng. Bé vịt màu vàng.",
+          "askVi": "Bé vịt màu gì?",
+          "choices": [
+            {
+              "text": "Yellow",
+              "textVi": "Màu vàng",
+              "emoji": "🟡",
+              "next": "n3",
+              "correct": true
+            },
+            {
+              "text": "Blue",
+              "textVi": "Màu xanh dương",
+              "emoji": "🔵",
+              "next": "n2",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "text": "The baby duck's sister is gray, and the brother is brown.",
+          "textVi": "Chị gái của bé vịt màu xám, còn anh trai màu nâu.",
+          "askVi": "Anh trai của bé vịt màu gì?",
+          "choices": [
+            {
+              "text": "Brown",
+              "textVi": "Màu nâu",
+              "emoji": "🟤",
+              "next": "n4",
+              "correct": true
+            },
+            {
+              "text": "Green",
+              "textVi": "Màu xanh lá",
+              "emoji": "🟢",
+              "next": "n3",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "text": "One, two, three, four, five ducks. A family of five and a friend: Tomo!",
+          "textVi": "Một, hai, ba, bốn, năm con vịt. Một gia đình năm thành viên và một người bạn: Tomo!"
+        }
+      ]
+    },
+    {
+      "id": "en-story-grandma-cat",
+      "regionId": "en-r4",
+      "title": "Grandma's Cat",
+      "titleVi": "Chú mèo của bà",
+      "nodes": [
+        {
+          "id": "n1",
+          "text": "Hello! Tomo is in grandma's home.",
+          "textVi": "Xin chào! Tomo đang ở nhà của bà.",
+          "askVi": "Tomo đang ở nhà của ai?",
+          "choices": [
+            {
+              "text": "Grandma",
+              "textVi": "Bà",
+              "emoji": "👵",
+              "next": "n2",
+              "correct": true
+            },
+            {
+              "text": "Aunt",
+              "textVi": "Cô",
+              "emoji": "👩",
+              "next": "n1",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "text": "Grandma's pet is a cat. The cat is black.",
+          "textVi": "Thú cưng của bà là một chú mèo. Chú mèo màu đen.",
+          "askVi": "Thú cưng của bà là con gì?",
+          "choices": [
+            {
+              "text": "A black cat",
+              "textVi": "Một chú mèo đen",
+              "emoji": "🐈",
+              "next": "n3",
+              "correct": true
+            },
+            {
+              "text": "A brown dog",
+              "textVi": "Một chú chó nâu",
+              "emoji": "🐕",
+              "next": "n2",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "text": "The cat is in a tree. It is a friend of a yellow bird.",
+          "textVi": "Chú mèo ở trên cây. Nó là bạn của một chú chim vàng.",
+          "askVi": "Chú mèo đang ở đâu?",
+          "choices": [
+            {
+              "text": "In a tree",
+              "textVi": "Trên cây",
+              "emoji": "🌳",
+              "next": "n4",
+              "correct": true
+            },
+            {
+              "text": "In the sea",
+              "textVi": "Dưới biển",
+              "emoji": "🌊",
+              "next": "n3",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "text": "Grandpa and Tomo are in the grass. The cat and the bird are in the tree.",
+          "textVi": "Ông và Tomo ở trên bãi cỏ. Chú mèo và chú chim ở trên cây.",
+          "askVi": "Ông và Tomo đang ở đâu?",
+          "choices": [
+            {
+              "text": "In the grass",
+              "textVi": "Trên bãi cỏ",
+              "emoji": "🌱",
+              "next": "n5",
+              "correct": true
+            },
+            {
+              "text": "In the sea",
+              "textVi": "Dưới biển",
+              "emoji": "🌊",
+              "next": "n4",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "text": "The cat and the bird are friends, and grandpa and Tomo are friends!",
+          "textVi": "Chú mèo và chú chim là bạn, ông và Tomo cũng là bạn!"
+        }
+      ]
+    },
+    {
+      "id": "en-story-spy-fish",
+      "regionId": "en-r5",
+      "title": "The Spy Fish",
+      "titleVi": "Chú cá điệp viên",
+      "nodes": [
+        {
+          "id": "n1",
+          "text": "Hello! Tomo and a girl are friends. They are in a boat.",
+          "textVi": "Xin chào! Tomo và một cô bé là bạn. Hai bạn đang ở trên một chiếc thuyền.",
+          "askVi": "Tomo và cô bé đang ở đâu?",
+          "choices": [
+            {
+              "text": "In a boat",
+              "textVi": "Trên thuyền",
+              "emoji": "⛵",
+              "next": "n2",
+              "correct": true
+            },
+            {
+              "text": "In a tree",
+              "textVi": "Trên cây",
+              "emoji": "🌳",
+              "next": "n1",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "text": "The girl's favorite color is purple, and Tomo's favorite color is orange.",
+          "textVi": "Màu cô bé thích nhất là màu tím, còn màu Tomo thích nhất là màu cam.",
+          "askVi": "Cô bé thích màu gì nhất?",
+          "choices": [
+            {
+              "text": "Purple",
+              "textVi": "Màu tím",
+              "emoji": "🟣",
+              "next": "n3",
+              "correct": true
+            },
+            {
+              "text": "Orange",
+              "textVi": "Màu cam",
+              "emoji": "🟠",
+              "next": "n2",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "text": "In the sea, a red fish is a spy! The spy fish's name is Number Five.",
+          "textVi": "Dưới biển, một chú cá đỏ là điệp viên! Tên của chú cá điệp viên là Số Năm.",
+          "askVi": "Chú cá điệp viên tên là gì?",
+          "choices": [
+            {
+              "text": "Number Five",
+              "textVi": "Số Năm",
+              "emoji": "5️⃣",
+              "next": "n4",
+              "correct": true
+            },
+            {
+              "text": "Number Two",
+              "textVi": "Số Hai",
+              "emoji": "2️⃣",
+              "next": "n3",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "text": "The spy fish and a crab are friends. The crab is orange.",
+          "textVi": "Chú cá điệp viên và một chú cua là bạn. Chú cua màu cam.",
+          "askVi": "Bạn của chú cá điệp viên là ai?",
+          "choices": [
+            {
+              "text": "A crab",
+              "textVi": "Một chú cua",
+              "emoji": "🦀",
+              "next": "n5",
+              "correct": true
+            },
+            {
+              "text": "A frog",
+              "textVi": "Một chú ếch",
+              "emoji": "🐸",
+              "next": "n4",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "text": "We are friends: Tomo, the girl, the crab and the spy fish!",
+          "textVi": "Chúng mình là bạn: Tomo, cô bé, chú cua và chú cá điệp viên!"
+        }
+      ]
+    }
+  ]
+}

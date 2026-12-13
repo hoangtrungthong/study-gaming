@@ -204,6 +204,10 @@ export const phrases = {
   buyFailed: 'Chưa mua được. Thử lại sau nhé.',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
+  // Truyện Nghe Chọn Nhánh (phase-2 E3)
+  storyIntro: 'Nghe truyện, rồi chọn cho truyện đi tiếp nhé.',
+  storyWrong: 'Chưa đúng rồi. Nghe lại đoạn truyện nhé.',
+  storyEnd: 'Hết truyện rồi!',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;

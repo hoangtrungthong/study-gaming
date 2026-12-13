@@ -1,6 +1,7 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
 import type { TypingConfig } from './typing/TypingGame';
+import type { StoryConfig } from './story/StoryGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -207,4 +208,15 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Truyện Nghe Chọn Nhánh (phase-2 E3, P2-Q14 (a)): Mầm chọn bằng hình, Chồi / Cây chọn bằng câu. Khoá `hat` chỉ để đủ kiểu: Hạt
+ * không vào bản đồ (AB-2).
+ */
+export const STORY_CONFIG: Record<AgeGroup, StoryConfig> = {
+  hat: { choices: 'picture' },
+  mam: { choices: 'picture' },
+  choi: { choices: 'text' },
+  cay: { choices: 'text' },
 };

@@ -109,7 +109,13 @@ merge, hoặc rebase theo chúng.
   - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
   - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)
   - [ ] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17)
-  - [ ] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng
+  - [x] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng. Phần dev xong 2026-12-13
+        (`docs/dod/game-story_2026-12-13.md`): luật `games/story/StoryGame.ts`, màn `StoryView.vue`, `STORY_CONFIG`; kiểu
+        `Story` / `StoryNode` / `StoryChoice` / `StoryFile`, `Level.story`; 3 truyện nháp `data/stories/en.json` (`status: draft`,
+        vùng `en-r3`…`en-r5`), nạp + kiểm ở `packages/content/src/stories.ts` (kiểm "chỉ dùng từ đã học tới vùng" + danh sách
+        `STORY_FREE_WORDS` đề xuất); file `draft` chỉ hiện ở bản xem trước, vùng đã duyệt không dùng được (`validateStoryLevels`);
+        bảng duyệt truyện theo vùng (`REGION_REVIEW_ROWS`); câu truyện vào danh sách âm thanh. **Chờ chủ sản phẩm:** duyệt nội
+        dung 3 truyện; cách đặt truyện vào vùng (chưa vùng nào có màn `story`); các điểm đề xuất ở báo cáo DoD
   - [ ] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
   - Mỗi trò: kiểu + kiểm trong `validate.ts` (test lỗi bằng file mẫu nhỏ), luật + test `seededRng`, màn + test lời đọc / `finish`,
     tên trong `gameNamesVi`, `gameAllowed`, cấu hình tuổi, âm thanh mới (`collectSpeech`)

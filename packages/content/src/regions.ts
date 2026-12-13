@@ -189,6 +189,7 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (game === 'sentence') return subject !== 'it';
   // Điền Chỗ Trống dùng câu Xếp Câu nên cũng không có ở IT
   if (game === 'blank') return subject !== 'it';
+  if (game === 'story') return subject === 'en';
   return true;
 }
 
@@ -250,7 +251,7 @@ export function levelMaze(level: Level): MazeLevel | undefined {
 /** Đuôi id của màn gộp cả đảo (`en-match-all`): kết quả chơi màn này không gắn với màn thật nào. */
 export const ISLAND_LEVEL_SUFFIX = '-all';
 
-/** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung lấy cái đầu tiên. */
+/** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung, truyện lấy cái đầu tiên. */
 function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana') => [...new Set(levels.flatMap((l) => l[key] ?? []))];
   const all: Level = { id, game };
@@ -260,6 +261,8 @@ function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   if (levels.some((l) => l.kana)) all.kana = uniq('kana');
   const maze = levels.find((l) => l.maze)?.maze;
   if (maze) all.maze = maze;
+  const story = levels.find((l) => l.story)?.story;
+  if (story) all.story = story;
   return all;
 }
 

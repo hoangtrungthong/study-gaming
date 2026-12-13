@@ -21,7 +21,8 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | J1 | Vẽ Kana | ✅ | `apps/game/src/games/kana/` (`KanaTrace.ts`, `strokeMatch.ts`, `KanaView.vue` dùng `trace/TraceBoard.vue`); nét `packages/content/data/kana-strokes.json` |
 | J2 | Tiệm Bánh Ông Haru | ⏳ giai đoạn 2 | |
 | J3 | Ghép Bộ Kanji | ⏳ giai đoạn 2 | |
-| E1–E3 | Thư Viện Bay, Đọc Theo Tomo, Truyện Nghe Chọn Nhánh | ⏳ giai đoạn 2 (E2 chấm phát âm: chờ Q-7) | |
+| E1–E2 | Thư Viện Bay, Đọc Theo Tomo | ⏳ giai đoạn 2 (E2 chấm phát âm: chờ Q-7) | |
+| E3 | Truyện Nghe Chọn Nhánh (`story`, phase-2 việc 14.6) | ⚠️ trò + 3 truyện nháp (`draft`, vùng 3–5) chờ chủ sản phẩm duyệt; chưa vùng nào có màn truyện, chưa hiện ở Chơi tự do (B-4) | `apps/game/src/games/story/` (`StoryGame.ts`, `StoryView.vue`); truyện `packages/content/data/stories/en.json`, nạp + kiểm (kể cả "chỉ dùng từ đã học") ở `packages/content/src/stories.ts`; bảng duyệt truyện (`tools/content-sources/src/storyReview.ts`) |
 | E4 | Tô Chữ (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | `apps/game/src/games/trace/` (`TraceGame.ts`, `TraceView.vue`, bảng tô `TraceBoard.vue` dùng chung với Vẽ Kana); nét `packages/content/data/letter-strokes.json` (`pnpm letter-strokes`) |
 | E5–E6 | Tìm Chữ, Chữ và Hình (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | Luật chung `apps/game/src/games/find/LetterChoiceGame.ts`, màn chung `find/LetterChoiceView.vue` (`FindView.vue`, `picture/PictureView.vue` là vỏ mỏng); màn ở `packages/content/data/alphabet/en.json`, không có trong Chơi tự do (`gamesFor`) |
 | I1 | Đưa Bit Về Nhà (khối lệnh) | ✅ | `apps/game/src/games/maze/` (`MazeGame.ts`, `MazeView.vue`, `MazeProgram.vue`); chạy `packages/content/src/maze.ts` |
