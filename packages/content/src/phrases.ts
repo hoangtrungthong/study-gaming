@@ -18,6 +18,8 @@ export const phrases = {
   sentenceIntro: 'Nghe câu, rồi xếp các khối chữ theo đúng thứ tự.',
   sentenceWrong: 'Có khối chưa đúng chỗ. Xếp lại nhé.',
   blankIntro: 'Nghe câu, rồi chọn khối chữ còn thiếu nhé.',
+  sortIntro: 'Giúp Byte dọn kho nhé. Đưa mỗi thẻ vào đúng giỏ.',
+  sortWrong: 'Thẻ này không thuộc giỏ đó. Thử giỏ khác nhé.',
   listenIntro: 'Nghe thật kỹ, rồi chọn đáp án đúng.',
   memoryIntro: 'Lật hai thẻ giống nghĩa nhau để ghép cặp.',
   writeIntro: 'Nghe từ, rồi gõ lại thật đúng nhé.',

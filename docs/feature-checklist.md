@@ -25,7 +25,9 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | E4 | Tô Chữ (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | `apps/game/src/games/trace/` (`TraceGame.ts`, `TraceView.vue`, bảng tô `TraceBoard.vue` dùng chung với Vẽ Kana); nét `packages/content/data/letter-strokes.json` (`pnpm letter-strokes`) |
 | E5–E6 | Tìm Chữ, Chữ và Hình (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | Luật chung `apps/game/src/games/find/LetterChoiceGame.ts`, màn chung `find/LetterChoiceView.vue` (`FindView.vue`, `picture/PictureView.vue` là vỏ mỏng); màn ở `packages/content/data/alphabet/en.json`, không có trong Chơi tự do (`gamesFor`) |
 | I1 | Đưa Bit Về Nhà (khối lệnh) | ✅ | `apps/game/src/games/maze/` (`MazeGame.ts`, `MazeView.vue`, `MazeProgram.vue`); chạy `packages/content/src/maze.ts` |
-| I2–I7 | Đèn Nhị Phân, Săn Bọ, Phòng Lắp Máy, Dọn Kho, Gửi Thư Qua Mạng, Từ Điển IT | ⏳ giai đoạn 2 | |
+| I2–I4 | Đèn Nhị Phân, Săn Bọ, Phòng Lắp Máy | ⏳ giai đoạn 2 | |
+| I5 | Dọn Kho Của Byte | ⚠️ chơi được ở Chơi tự do của đảo IT (trò từ vựng, chia theo nhóm `topic` AI gắn, chờ duyệt); chưa có màn vùng (P2-Q23), giọng tạo sẵn cho câu mới chờ việc tạo âm thanh | `apps/game/src/games/sort/` (`SortGame.ts`, `SortView.vue`); kéo thẻ vào giỏ (`useDrag`), chạm thẻ rồi chạm giỏ, bàn phím; cấu hình `SORT_CONFIG` (phase-2 việc 13.2) |
+| I6–I7 | Gửi Thư Qua Mạng, Từ Điển IT | ⏳ giai đoạn 2 | |
 | I8–I9 | Xây Thành Phố Mây, Phòng Thi Thử (chứng chỉ đám mây) | ⏳ chờ Q-30 | |
 | — | Màn trùm cuối vùng | ⏳ giai đoạn 2 | |
 | P2-A | Luyện Gõ (góc riêng, Mầm trở lên; phase-2) | ⚠️ 18 bài chơi được, còn tốc độ / kỷ lục (việc 4), QWERTY cho Mầm ở Mưa Chữ / Viết Lại Từ (5), giọng tạo sẵn cho câu mới (6), E2E đầy đủ (7) | Góc `apps/game/src/views/TypingHomeView.vue` (nút trên trang chủ, ẩn với Hạt), màn `games/typing/TypingView.vue` + luật `TypingGame.ts`, bài `packages/content/src/typing.ts`, bàn phím `components/QwertyKeyboard.vue`; E2E khói `e2e/typing.spec.ts` |
@@ -57,7 +59,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Màn "Nguồn dữ liệu" | ✅ | `CreditsView.vue` mở từ Cài đặt, đọc `credits.json` (CEFR-J, Waller, GDPT, KanjiVG, Twemoji, ghi công từng câu Tatoeba có ô tìm), offline (spec `content-sources` CS-Q17) |
 | Emoji bài học giống nhau mọi máy, offline (ui-redesign UI-4, UI-15) | ⚠️ | SVG Twemoji 17.0.3 (CC-BY 4.0) cho emoji người chơi thấy ở `apps/game/public/emoji/` (precache), `components/EmojiIcon.vue` ở 9 chỗ hiện emoji bài học (DOM); `pnpm twemoji`, `packages/content/src/emoji.test.ts` báo thiếu / thừa. Chưa: nhãn "nghĩa" của Mưa Chữ (vẽ bằng Phaser) vẫn dùng emoji của máy; emoji giao diện (Tomo, đảo, avatar) chờ hình hoạ sĩ (việc 9) |
 | Gắn cấp CEFR / JLPT cho từ, đối chiếu nguồn mở | ⚠️ | `tools/content-sources/` (`pnpm content-sources`, `pnpm content-check`), báo cáo `docs/content-review/`; chờ chủ sản phẩm duyệt báo cáo (spec `content-sources` đợt 1, việc 4) |
-| Nhóm chủ đề của từ (`topic`, phase-2 P2-Q13) | ⚠️ AI gắn, chờ chủ sản phẩm duyệt | `LearnItem.topic`, `TOPICS` (`packages/content/src/types.ts`), kiểm mã ở `validateDeck`; 278 từ của vùng 1–5 mỗi đảo đã gắn (en 100, ja 100, it 78); cột Chủ đề ở bảng duyệt (`reviewSheet.ts`). Trò dùng nhóm (E1, I5) chưa làm |
+| Nhóm chủ đề của từ (`topic`, phase-2 P2-Q13) | ⚠️ AI gắn, chờ chủ sản phẩm duyệt | `LearnItem.topic`, `TOPICS` (`packages/content/src/types.ts`), kiểm mã ở `validateDeck`; 278 từ của vùng 1–5 mỗi đảo đã gắn (en 100, ja 100, it 78); cột Chủ đề ở bảng duyệt (`reviewSheet.ts`). I5 Dọn Kho dùng nhóm (việc 13.2); E1 chưa làm |
 | Nhánh chứng chỉ AWS / Google Cloud (vùng 9, 10) | ⏳ chờ Q-30 | 4 thẻ đám mây mẫu trong `it.json` |
 
 ## Tiến độ và phần thưởng (mục 9)

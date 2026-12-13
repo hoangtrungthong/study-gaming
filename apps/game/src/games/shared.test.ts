@@ -183,7 +183,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(15);
+    expect(games).toHaveLength(16);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -237,6 +237,12 @@ describe('registry và lối vào tạm', () => {
   it('Đúng / Sai Siêu Tốc (G7) có ở Chơi tự do của cả ba đảo', () => {
     expect(gameInfo('truefalse').nameVi).toBe('Đúng Sai Siêu Tốc');
     for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).toContain('truefalse');
+  });
+
+  it('Dọn Kho Của Byte (I5): có ở Chơi tự do của đảo IT (từ có nhóm chủ đề), không có ở en / ja', () => {
+    expect(gameInfo('sort').nameVi).toBe('Dọn Kho Của Byte');
+    expect(gamesFor('it').map((g) => g.kind)).toContain('sort');
+    for (const s of ['en', 'ja'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('sort');
   });
 
   it('Điền Chỗ Trống (G8): ẩn ở Chơi tự do khi đảo chưa có màn blank; có màn blank thì hiện, trừ đảo IT', () => {

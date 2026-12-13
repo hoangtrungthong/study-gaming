@@ -128,6 +128,13 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  {
+    kind: 'sort',
+    nameVi: 'Dọn Kho Của Byte',
+    descVi: 'Kéo mỗi thẻ vào đúng giỏ',
+    icon: '🗃️',
+    ...lazy(() => import('./sort/SortView.vue')),
+  },
 ];
 
 export function gameInfo(kind: GameKind): GameInfo {

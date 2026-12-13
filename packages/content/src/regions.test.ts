@@ -13,6 +13,7 @@ import {
   islandContent,
   islandMazes,
   ITEM_GAMES,
+  itemTopics,
   levelItems,
   levelMaze,
   levelNewWords,
@@ -27,6 +28,7 @@ import {
   regions,
   regionsOf,
   sentenceDecks,
+  SORT_MIN_TOPICS,
   showDraftRegions,
   TIERS,
   TIER_FILES,
@@ -97,6 +99,9 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('blank', 'en')).toBe(true);
     expect(gameAllowed('blank', 'ja')).toBe(true);
     expect(gameAllowed('blank', 'it')).toBe(false);
+    expect(gameAllowed('sort', 'it')).toBe(true);
+    expect(gameAllowed('sort', 'en')).toBe(false);
+    expect(gameAllowed('sort', 'ja')).toBe(false);
   });
 
   it('trò của góc riêng: ba trò chữ cái và Luyện gõ (phase-2 design §2.2); trò vùng thì không', () => {
@@ -290,6 +295,31 @@ describe('Chơi tự do (CC-22)', () => {
     expect(ITEM_GAMES).toContain('truefalse');
     expect(freePlayContent('en', 'truefalse', [])!.items).toEqual(level('en-r1-l1').items);
     expect(islandContent('it', 'truefalse').items).toHaveLength(decks.it.items.length);
+  });
+
+  it('Dọn Kho (I5) là trò từ vựng của IT; từ đã mở chưa đủ ${SORT_MIN_TOPICS} nhóm chủ đề thì khoá (null)', () => {
+    expect(ITEM_GAMES).toContain('sort');
+    // Màn 1 của it-r1 có phần cứng + dữ liệu
+    const got = freePlayContent('it', 'sort', [])!;
+    expect(got.items).toEqual(level('it-r1-l1').items);
+    expect(itemTopics(levelItems('it', got)).length).toBeGreaterThanOrEqual(SORT_MIN_TOPICS);
+    // Chỉ mở màn toàn phần cứng (it-r1-l4): một nhóm, chưa chơi được
+    expect(itemTopics(levelItems('it', level('it-r1-l4')))).toEqual(['hardware']);
+    expect(freePlayContent('it', 'sort', ['it-r1-l4'])).toBeNull();
+    // Màn sort có sẵn trong vùng: chơi đúng từ của màn đó (cũng phải đủ nhóm)
+    const withSort = regions.it.map((r, i) =>
+      i === 0
+        ? { ...r, levels: [...r.levels, { id: 'it-r1-l99', game: 'sort' as const, items: ['it-cpu', 'it-file'] }] }
+        : r,
+    );
+    expect(freePlayContent('it', 'sort', ['it-r1-l99'], withSort)!.items).toEqual(['it-cpu', 'it-file']);
+    expect(freePlayHasContent('it', 'sort')).toBe(true);
+  });
+
+  it('itemTopics: nhóm khác nhau theo thứ tự gặp, bỏ từ không có nhóm', () => {
+    const at = (topic?: 'hardware' | 'data') => ({ id: 'x', term: 'x', emoji: '⭐', meaningVi: 'x', topic });
+    expect(itemTopics([at('data'), at(), at('hardware'), at('data')])).toEqual(['data', 'hardware']);
+    expect(itemTopics([])).toEqual([]);
   });
 
   it('trò câu / kana / mê cung chưa có màn đã mở cùng trò: khoá (null), không lộ nội dung màn chưa mở (CC-24)', () => {

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { decks, subjects } from './decks';
-import { regions } from './regions';
-import { TOPICS, type Deck, type LearnItem, type Topic } from './types';
-import { validateDeck } from './validate';
+import { mazes, regions, sentenceDecks } from './regions';
+import { collectSpeech, gameNamesVi, speechKey } from './speech';
+import { TOPICS, type Deck, type LearnItem, type Level, type Region, type Topic } from './types';
+import { validateDeck, validateRegions } from './validate';
 
 /** Bộ bài 6 từ tiếng Anh hợp lệ, từ đầu tiên có thêm `first`. */
 function deckWith(first: Partial<LearnItem>): Deck {
@@ -46,5 +47,52 @@ describe('nhóm chủ đề topic (phase-2 P2-Q13)', () => {
       expect(ids.length).toBeGreaterThan(0);
       expect(ids.filter((id) => !byId.get(id)?.topic)).toEqual([]);
     }
+  });
+});
+
+describe('Dọn Kho Của Byte (sort, phase-2 I5)', () => {
+  const content = { decks, sentenceDecks, mazes };
+  const itRegion = (level: Level): Region => ({
+    id: 'it-r1',
+    subject: 'it',
+    order: 1,
+    titleVi: 'Vùng',
+    titleTarget: 'Region',
+    levels: [level],
+  });
+
+  it('màn sort cần từ của ít nhất 2 nhóm chủ đề; từ không có nhóm không tính', () => {
+    const ok = { id: 'it-r1-l1', game: 'sort' as const, items: ['it-cpu', 'it-file'] };
+    expect(validateRegions('it', [itRegion(ok)], content)).toEqual([]);
+    const one = { ...ok, items: ['it-cpu', 'it-ram'] };
+    expect(validateRegions('it', [itRegion(one)], content)).toEqual([
+      'it/it-r1-l1: màn sort cần từ có nhóm chủ đề, ít nhất 2 nhóm',
+    ]);
+    // Không có items: chỉ báo "chưa có nội dung", không báo thêm lỗi nhóm
+    expect(validateRegions('it', [itRegion({ id: 'it-r1-l1', game: 'sort' })], content)).toEqual([
+      'it/it-r1-l1: màn sort chưa có nội dung',
+    ]);
+    // Chỉ ở đảo IT
+    const en: Region = {
+      ...itRegion(ok),
+      id: 'en-r1',
+      subject: 'en',
+      levels: [{ ...ok, id: 'en-r1-l1', items: ['en-apple'] }],
+    };
+    expect(validateRegions('en', [en], content)).toEqual([
+      'en/en-r1-l1: trò sort không dùng cho môn en',
+      // Từ tiếng Anh cũng có nhóm, nhưng một từ thì chỉ một nhóm
+      'en/en-r1-l1: màn sort cần từ có nhóm chủ đề, ít nhất 2 nhóm',
+    ]);
+  });
+
+  it('danh sách âm thanh có tên trò và tên nhóm của từ IT (tên giỏ), không có nhóm chỉ của en / ja', () => {
+    const keys = new Set(collectSpeech(subjects.map((s) => decks[s])).map(speechKey));
+    const vi = (text: string) => speechKey({ lang: 'vi', text });
+    expect(keys.has(vi(gameNamesVi.sort))).toBe(true);
+    const itTopics = new Set(decks.it.items.flatMap((i) => (i.topic ? [i.topic] : [])));
+    expect([...itTopics].sort()).toEqual(['coding', 'data', 'hardware', 'network', 'safety', 'software']);
+    for (const t of itTopics) expect(keys.has(vi(TOPICS[t]))).toBe(true);
+    expect(keys.has(vi(TOPICS.animal))).toBe(false);
   });
 });
