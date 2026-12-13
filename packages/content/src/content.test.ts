@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decks, subjects } from './decks';
 import { cardSegments, collectSpeech, speechKey } from './speech';
 import { validateDeck } from './validate';
+import { bugFile, validateBugFile } from './bugs';
 import { phrases } from './phrases';
 import type { Deck } from './types';
 
@@ -92,5 +93,12 @@ describe('giọng đọc', () => {
         for (const seg of cardSegments(decks[s], item)) expect(keys).toContain(speechKey(seg));
       }
     }
+  });
+});
+
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả file đoạn code Săn Bọ
+describe('file đoạn code Săn Bọ', () => {
+  it('hợp lệ', () => {
+    expect(validateBugFile(bugFile)).toEqual([]);
   });
 });

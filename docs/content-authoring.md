@@ -2,7 +2,8 @@
 
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
 Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8) và
-nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a). Kiểu dữ liệu: `packages/content/src/types.ts`.
+nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), đoạn code Săn Bọ
+(`bugs/it.json`, mục 9b). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -127,12 +128,13 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `bug` (chỉ IT, mục 9b) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
 | `kana` | Chữ kana, cho màn `kana`; phải có dữ liệu nét (mục 9) |
 | `maze` | Id mê cung, cho màn `maze` |
+| `snippets` | Id đoạn code, cho màn `bug` (Săn Bọ, mục 9b) |
 
 Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
 (`draft` | `reviewed`; thiếu = `reviewed`). Vùng `draft` không hiện cho người chơi. **Không đổi `id` của màn đã phát hành**
@@ -142,7 +144,7 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
-(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, trò khác cần `items`; trò mới của
+(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, Săn Bọ `snippets`, trò khác cần `items`; trò mới của
 phase-2 thêm một dòng).
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
@@ -271,6 +273,41 @@ Duyệt trước khi bật cho mọi người (việc 6.3, 9 của spec):
    Mầm ở bản xem trước thấy nhóm "ABC" đầu `en-r1` trên bản đồ (AB-Q9); duyệt xong thì bản thường cũng thấy.
 3. Duyệt xong: đổi `status` của `data/alphabet/en.json` sang `reviewed`, nối mã màn `en-r1-abc*` vào cuối
    `data/released-level-ids.json`; `released.test.ts` phải xanh.
+
+## 9b. Đoạn code (Săn Bọ)
+
+`packages/content/data/bugs/it.json` (phase-2 I3, việc 14.5). **Hiện chỉ có đoạn mẫu** (`it-bug-sample-*`, `status: "draft"`):
+nội dung thật chờ tầng IT sau (P2-Q17), chưa vùng nào dùng. Code bằng Python (P2-Q17 (a)), chỉ hiện thành chữ, không bao giờ
+chạy; Tomo đọc `explainVi`, không đọc code.
+
+```json
+{
+  "status": "draft",
+  "snippets": [
+    {
+      "id": "it-bug-sample-01",
+      "lang": "python",
+      "lines": ["def add(a, b):", "    return a - b", "", "print(add(2, 3))"],
+      "bugLine": 2,
+      "explainVi": "Hàm add phải cộng hai số, nhưng dòng 2 lại trừ. Đổi dấu trừ thành dấu cộng nhé."
+    }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì vùng đã duyệt không được dùng đoạn của nó: `validateRegions` (khi có `bugs`) và `content-sources release` báo lỗi, nên đoạn mẫu không ra người chơi |
+| `id` | `it-bug-<slug>`, không trùng; id có `-sample-` (đoạn mẫu) chỉ được ở file `draft` |
+| `lang` | `python` |
+| `lines` | 2–10 dòng, ít nhất 2 dòng có code; mỗi dòng tối đa 32 ký tự (vừa khổ điện thoại 390 px, đề xuất); thụt lề bằng dấu cách, không tab; dòng trống không chạm được |
+| `bugLine` | Số dòng có lỗi, đếm từ 1 như số dòng trên màn; phải là dòng có code |
+| `explainVi` | Lời giải thích lỗi Tomo đọc khi chạm đúng, tối đa 200 ký tự (khoảng 15 giây đọc). Giọng Việt đọc cả câu: viết code thành lời ("range một đến sáu" thay vì `range(1, 6)`) |
+
+Kiểm: `validateBugFile` (`packages/content/src/bugs.ts`, chạy trong test và git hook). Màn Săn Bọ ghi id đoạn vào
+`snippets`. Bảng duyệt (`review-sheet`) có bảng "đoạn code" riêng: Màn, Trò, Mã, Code (dòng đánh số, nối bằng ⏎, thụt lề
+thành `·`), Dòng lỗi, Giải thích. Âm thanh: `pnpm speech-list` gom `explainVi` khi file không còn `draft` (đoạn mẫu không
+tạo âm thanh).
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 

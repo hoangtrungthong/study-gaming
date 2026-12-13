@@ -5,6 +5,7 @@ import { gameAllowed, isAlphabetGame, TIERS } from './regions.js';
 import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES, TOPICS } from './types.js';
 import type {
   AlphabetFile,
+  BugFile,
   Deck,
   GameKind,
   KanaStrokes,
@@ -197,6 +198,8 @@ export interface RegionContent {
   mazes: MazeLevel[];
   /** Chữ kana có dữ liệu nét; bỏ trống khi chưa có dữ liệu nét. */
   kanaChars?: Set<string>;
+  /** File đoạn code Săn Bọ (`data/bugs/it.json`); bỏ trống thì không kiểm đoạn code của màn. */
+  bugs?: BugFile;
 }
 
 /**
@@ -212,6 +215,7 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   blank: (level) => !!level.sentences?.length,
   // Đèn Nhị Phân sinh số trong luật (phase-2 design §4.2): màn không cần nội dung
   binary: () => true,
+  bug: (level) => !!level.snippets?.length,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
@@ -266,6 +270,12 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
         }
       }
       if (!levelHasContent(level)) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
+      if (content.bugs && level.snippets?.length) {
+        missing(lw, 'đoạn code', level.snippets, new Set(content.bugs.snippets.map((s) => s.id)));
+        // Đoạn mẫu / chưa duyệt không được ra người chơi: vùng đã duyệt chỉ dùng file đoạn code đã duyệt
+        if ((region.status ?? 'reviewed') === 'reviewed' && content.bugs.status === 'draft')
+          errors.push(`${lw}: vùng đã duyệt dùng đoạn code của file bugs còn draft`);
+      }
     });
   }
   return errors;
