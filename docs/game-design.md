@@ -64,7 +64,8 @@ Người chơi chọn nhóm tuổi khi tạo hồ sơ, đổi được trong Cà
 | Gõ từ / Mưa Chữ | Không gõ: chỉ chạm và tô | Bàn phím ảo chữ to, chỉ hiện các chữ cái có trong từ; xong chặng QWERTY của Luyện gõ thì QWERTY đủ phím, không sáng phím (P2-Q9, P2-Q10) | Bàn phím của máy, từ ngắn | Bàn phím của máy, từ và cụm từ dài |
 | Thời gian | Không đếm giờ | Không đếm giờ | Đếm giờ tuỳ chọn (lấy thêm sao) | Có chế độ "Thử thách tốc độ" |
 | Nội dung | Bảng chữ cái tiếng Anh A–Z (Tô Chữ, Tìm Chữ, Chữ và Hình) | Từ đơn, chữ cái, màu, số, con vật; IT là tư duy logic qua hình | Câu ngắn, hội thoại, ngữ pháp cơ bản; IT là lập trình khối | Ngữ pháp, đọc hiểu, thuật ngữ chuyên ngành, IT tiếng Anh/Nhật cho công việc |
-| Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày, qua cổng thêm 15 phút | Phụ huynh đặt (mặc định 20 phút/ngày) | Nhắc nghỉ sau 30 phút | Không giới hạn |
+| Giới hạn thời gian chơi | Cổng phụ huynh sau 15 phút/ngày, qua cổng thêm 15 phút | Cổng phụ huynh sau 20 phút/ngày, qua cổng thêm 20 phút | Nhắc nghỉ sau 30 phút | Không giới hạn |
+| Phụ huynh chỉnh (Góc phụ huynh, phase-2 P2-Q31) | 10 / 15 / 20 / 30 / 45 / 60 phút hoặc không giới hạn; mở thêm 10 / 15 / 20 | Như Hạt | Nhắc sau 30 / 45 / 60 phút hoặc tắt | Bật nhắc sau 45 / 60 / 90 phút |
 
 Vùng chạm theo nhóm tuổi (UI-7: Hạt / Mầm 80 px, Chồi 64 px, Cây 48 px) có một ngoại lệ: bàn phím QWERTY trên màn của Luyện gõ
 (phase-2 P2-Q3, `apps/game/src/components/QwertyKeyboard.vue`) giữ cỡ bàn phím máy cho mọi nhóm, điện thoại dọc phím ≈ 36 × 48 px
@@ -318,7 +319,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 | **Nhà của Tomo** | Phòng riêng, trang trí bằng đồ nhận được từ các màn |
 | **Bộ sưu tập** | Album sticker từng đảo, sổ tay từ vựng song ngữ có nút nghe |
 | **Huy hiệu** | "Thuộc hết Hiragana", "Lập trình viên nhí", "100 từ tiếng Anh", "Tay gõ thần tốc"… |
-| **Góc phụ huynh** (nhóm Mầm/Chồi) | Thời gian học, từ đã thuộc, chỗ con hay sai; đặt giới hạn thời gian; khoá bằng phép tính đơn giản để trẻ không tự vào |
+| **Góc phụ huynh** (mọi nhóm) | Mở từ phần "Dành cho bố mẹ" của Cài đặt (giữ nút 2 giây + phép tính, UI-8). Bốn thẻ: Báo cáo (phút chơi 7 / 30 ngày, ngày học, chuỗi ngày, từ đang học / đã thuộc / cần ôn, 10 từ hay sai có nút nghe, sao mỗi đảo, bài Luyện gõ, chữ cái của Hạt; chỉ tính trên máy, không gửi đi), Thời gian chơi (giới hạn mỗi hồ sơ, mục 4), Hồ sơ (sang Tài khoản), Bỏ quảng cáo. Không quảng cáo. Bé Hạt / Mầm đổi sang hồ sơ Chồi / Cây phải qua cổng (phase-2 P2-Q29…P2-Q33) |
 
 ---
 

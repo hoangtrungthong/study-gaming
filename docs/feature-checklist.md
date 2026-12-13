@@ -65,15 +65,15 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 |---|---|
 | Sao 1–3 mỗi màn | ✅ (cả 12 trò; dùng Đèn Pin thì tối đa 2 sao) |
 | Đèn Pin (gợi ý) trong mọi trò | ✅ | Nút và hành vi từng trò (`games/hints.ts`); kho lưu theo hồ sơ (`packages/content/src/progress/hints.ts`), Mầm và Hạt được tặng 1 / ngày học (`progress/record.ts`, `isLittle`). Ba trò chữ cái không có Đèn Pin (AB-Q5: sai 2 lần thì Tomo chỉ chữ đúng). Quà của Hạt là tạm (AB-Q5), phải bỏ khi bật góc chữ cái cho mọi người; code chưa bỏ |
-| Hồ sơ (tối đa 4), nhóm tuổi theo hồ sơ, cảnh mở đầu | ✅ | `ProfilePickerView`, `ProfileFormView`, `IntroView`, `progress/store.ts` |
+| Hồ sơ (tối đa 4), nhóm tuổi theo hồ sơ, cảnh mở đầu | ✅ | `ProfilePickerView`, `ProfileFormView`, `IntroView`, `progress/store.ts`. Rời hồ sơ Hạt / Mầm sang hồ sơ Chồi / Cây qua cổng phụ huynh (phase-2 P2-Q33, `switchNeedsGate` ở `packages/content/src/ages.ts`) |
 | Bản đồ đảo → tầng → vùng → màn, luật mở màn | ✅ | `IslandView.vue`, `packages/content/src/progress/unlock.ts`; MVP một tầng mỗi đảo. Từ 2026-12-11 (spec `ui-redesign` việc 7, UI-6) là đường đi cuộn dọc: không còn tab tầng, điểm "Bạn ở đây" + nút "Về chỗ của mình", điểm "Ôn" trên đường (`views/mapPath.ts`, E2E `e2e/map.spec.ts`). Chưa: nhạc nền bản đồ (chờ chọn bản nhạc CC0), hình Tomo / đảo của hoạ sĩ (việc 9), đo trên Android yếu (việc 10) |
 | Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay | ✅ | `progress/record.ts`, `streak.ts`, `mission.ts`; `MissionCard`, `StreakBadge`; lưu SQLite (`src/db/`) |
 | Chơi tự do (trò chưa mở thì khoá; trò mà đảo chưa có nội dung thì ẩn, phase-2 B-4) | ✅ | `freePlayContent`, `freePlayHasContent` (`gamesFor`), `IslandView.vue` (CC-22, CC-24) |
-| Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút, Hạt 15 phút; qua cổng thêm 20 / 15 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue` |
+| Thời gian chơi (Chồi nhắc 30 phút, Mầm cổng phụ huynh 20 phút, Hạt 15 phút; qua cổng thêm 20 / 15 phút) | ✅ | `progress/playTime.ts`, `components/ParentGate.vue`. Phase-2 việc 18.2 (P2-Q31): luật đọc giới hạn của hồ sơ (`settings.playLimit` / `playExtra` trong gói; `limitMinutes`, `extraMinutes`), chưa đặt thì như trên; Cây bật nhắc 45 / 60 / 90 phút. Phụ huynh đặt ở Góc phụ huynh |
 | Hợp đồng đồng bộ cho máy chủ (`mergeProgress`, `SyncRequestV1`) | ✅ | `packages/content/src/progress/`; gọi mạng thuộc `mvp-accounts` |
 | Ôn tập lặp lại ngắt quãng | ✅ | Spec `review-srs` (2026-12-02): lịch 1-3-7-14-30 ngày (`progress/srs.ts`), lượt ôn 1–2 phần xoay trò (`progress/review.ts`, `App.vue`), nút "Ôn" trên bản đồ (`ReviewButton.vue`), task ôn của nhiệm vụ, gói tiến độ `schema: 2` (nay `schema: 4`, phase-2 việc 1). Máy chủ đồng bộ gói bản 2 (`SyncService`, trần `SYNC_MAX_SRS_CARDS`). Góc phụ huynh dùng `srsSummary` sau |
 | Nhà của Tomo, bộ sưu tập, huy hiệu | ⏳ giai đoạn 2 |
-| Góc phụ huynh | ⏳ giai đoạn 2 |
+| Góc phụ huynh | ✅ | Phase-2 P2-E (việc 18): màn `views/ParentCornerView.vue` (`AppScreen` `'parent'`, không quảng cáo) mở từ lớp sau cổng của Cài đặt; báo cáo `parentReport` (`packages/content/src/progress/report.ts`, chỉ trên máy), giới hạn giờ theo hồ sơ, cổng khi đổi hồ sơ. E2E `e2e/parent.spec.ts`. Chưa: phần tài khoản / đồng ý của phụ huynh (chờ Q-5) |
 
 ## Nền tảng (mục 10)
 

@@ -34,7 +34,8 @@ là `nextAlphabetLevel` (`App.vue:216-225`). File còn `draft` (bản thường)
 
 | Màn | File | Việc chính |
 |---|---|---|
-| Hồ sơ | `src/views/ProfilePickerView.vue`, `ProfileFormView.vue` | Chọn / tạo / sửa hồ sơ (tối đa 4); nhóm tuổi, hình đại diện (`components/avatars.ts`), biệt danh chỉ trên máy |
+| Hồ sơ | `src/views/ProfilePickerView.vue`, `ProfileFormView.vue` | Chọn / tạo / sửa hồ sơ (tối đa 4); nhóm tuổi, hình đại diện (`components/avatars.ts`), biệt danh chỉ trên máy; rời hồ sơ Hạt / Mầm sang Chồi / Cây qua cổng phụ huynh (`switchNeedsGate`, P2-Q33) |
+| Góc phụ huynh | `src/views/ParentCornerView.vue` | Màn `'parent'` (phase-2 §8): báo cáo `parentReport`, chọn giới hạn giờ (`settings.playLimit` / `playExtra`), Tài khoản, Bỏ quảng cáo; mở từ lớp sau cổng của Cài đặt, không quảng cáo |
 | Cảnh mở đầu | `src/views/IntroView.vue` | 4 khung, Tomo đọc, "Bỏ qua"; ghi `introSeen` |
 | Trang chủ (3 đảo) | `src/views/HomeView.vue` | Tổng sao mỗi đảo (Mầm cộng màn chữ cái khi chúng hiện, `mapAlphabetLevelIds`, AB-Q9), chip hồ sơ, `components/MissionCard.vue` (nhiệm vụ hôm nay), `components/StreakBadge.vue` (chuỗi ngày, vé nghỉ). Nhóm Mầm có bố cục riêng (`.home-mam`, ui-redesign UI-7): Tomo + `MissionCard` `big` (một nút "Chơi" lớn), ba đảo chỉ hình và sao, không chuỗi ngày (UI-9) |
 | Góc chữ cái (Hạt) | `src/views/AlphabetHomeView.vue` | Màn `abc`: Tomo, nút "Chơi" mở `nextAlphabetLevel` (xong hết thì chơi lại ngẫu nhiên một màn đã xong, AB-Q6), dải 26 chữ (chữ đã học sáng, chạm thì đọc `letterSegments`), bánh răng, đổi hồ sơ |
@@ -62,9 +63,9 @@ của nhiệm vụ hoặc điểm "Ôn" trên đường đi của bản đồ (`
 
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
 `mergeProgress`, `migrateProgress` (gói `schema: 4` cho mọi hồ sơ, đọc gói 1…4; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
-máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, kho Đèn Pin
+máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), kho Đèn Pin
 `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
-`repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
+`repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi, giới hạn theo `settings.playLimit` / `playExtra` của hồ sơ); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 
 Tài khoản phía game ở `src/account/`: `api.ts` (`apiFetch`: web cookie cùng origin, app Bearer; mất mạng → `offline`, 401 →
 `onSessionExpired`), `session.ts` (trạng thái `account`, đăng nhập / đăng xuất / xoá, `onAuthChange` cho mvp-purchases),

@@ -37,6 +37,7 @@ import IslandView from './views/IslandView.vue';
 import SettingsView from './views/SettingsView.vue';
 import CreditsView from './views/CreditsView.vue';
 import ProfilePickerView from './views/ProfilePickerView.vue';
+import ParentCornerView from './views/ParentCornerView.vue';
 import ProfileFormView from './views/ProfileFormView.vue';
 import IntroView from './views/IntroView.vue';
 import ParentGate from './components/ParentGate.vue';
@@ -161,7 +162,7 @@ watch(screen, () => (parentGateNext.value = null), { flush: 'sync' });
  */
 const parentUnlocked = ref(false);
 /** Cài đặt và các màn con của nó; sang màn khác (kể cả màn thêm sau này) thì khoá lại. */
-const SETTINGS_AREA: readonly Screen[] = ['settings', 'profileForm', 'intro', 'credits', 'account', 'buy'];
+const SETTINGS_AREA: readonly Screen[] = ['settings', 'profileForm', 'intro', 'credits', 'account', 'buy', 'parent'];
 watch(screen, (s) => {
   if (!SETTINGS_AREA.includes(s)) parentUnlocked.value = false;
 });
@@ -534,6 +535,8 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   account: 'parent',
   // Màn mua: không quảng cáo
   buy: 'parent',
+  // Góc phụ huynh: của người lớn, không quảng cáo (phase-2 design §8.1)
+  parent: 'parent',
 };
 watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
 
@@ -643,7 +646,8 @@ function onBack(): boolean {
     screen.value === 'credits' ||
     // Màn Tài khoản, màn mua luôn có nút quay lại (về màn đã mở nó)
     screen.value === 'account' ||
-    screen.value === 'buy';
+    screen.value === 'buy' ||
+    screen.value === 'parent';
   const next = backAction({
     screen: screen.value,
     dialogOpen: lock.value !== null || safariPrompt.value || settingsGate.value || screenDialog() !== null,
@@ -670,6 +674,7 @@ function onBack(): boolean {
       else if (screen.value === 'credits') screen.value = 'settings';
       else if (screen.value === 'account') closeAccount();
       else if (screen.value === 'buy') closeBuy();
+      else if (screen.value === 'parent') screen.value = 'settings';
       else onIntroDone();
       break;
   }
@@ -831,6 +836,12 @@ onBeforeUnmount(() => {
     <CreditsView v-else-if="screen === 'credits'" @back="screen = 'settings'" />
     <AccountView v-else-if="screen === 'account'" @done="closeAccount" />
     <BuyAdFree v-else-if="screen === 'buy'" @back="closeBuy" />
+    <ParentCornerView
+      v-else-if="screen === 'parent'"
+      @back="screen = 'settings'"
+      @buy="openAdFreeOffer"
+      @account="openAccount({ reason: 'settings' })"
+    />
     <SettingsView
       v-else
       :unlocked="parentUnlocked"
@@ -841,6 +852,7 @@ onBeforeUnmount(() => {
       @edit-profile="progress.activeProfileId && openForm(progress.activeProfileId, true)"
       @intro="openIntroFromSettings"
       @credits="screen = 'credits'"
+      @corner="screen = 'parent'"
       @deleted="onProfileDeleted"
     />
   </div>

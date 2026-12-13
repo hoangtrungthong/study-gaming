@@ -50,7 +50,7 @@ describe('backAction (CC-11)', () => {
   });
 
   it('màn hồ sơ / cảnh mở đầu: có nút quay lại thì làm như nút đó, không có thì thoát app', () => {
-    for (const screen of ['picker', 'profileForm', 'intro', 'credits', 'account'] as const) {
+    for (const screen of ['picker', 'profileForm', 'intro', 'credits', 'account', 'parent'] as const) {
       expect(backAction(state(screen, { hasScreenBack: true }))).toEqual({ action: 'screen-back' });
       expect(backAction(state(screen))).toEqual({ action: 'exit-app' });
     }

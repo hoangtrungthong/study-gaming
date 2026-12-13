@@ -13,7 +13,9 @@ export type AppScreen =
   | 'intro'
   | 'credits'
   | 'account'
-  | 'buy';
+  | 'buy'
+  /** Góc phụ huynh (phase-2 design §8.1): mở từ lớp sau cổng của Cài đặt, luôn có nút quay lại Cài đặt. */
+  | 'parent';
 
 export interface BackState {
   screen: AppScreen;

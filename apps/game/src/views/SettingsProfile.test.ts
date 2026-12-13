@@ -172,6 +172,38 @@ describe('SettingsView — tài khoản', () => {
   });
 });
 
+describe('SettingsView — đổi nhóm tuổi và giờ chơi phụ huynh đặt (phase-2 §8.3)', () => {
+  afterEach(() => {
+    delete settings.playLimit;
+    delete settings.playExtra;
+  });
+
+  it('giá trị không hợp nhóm mới về mặc định; null chỉ giữ khi đổi trong cùng loại nhóm; giá trị hợp thì giữ', async () => {
+    await createProfile({ ageGroup: 'mam', avatar: 'dog' });
+    const w = mount(SettingsView, { ...PARENT, attachTo: document.body });
+    const changeAge = async (age: string) => {
+      await w.get(`[data-testid="age-${age}"]`).trigger('click');
+      await flushPromises();
+      await passGate(w);
+    };
+    settings.playLimit = 10;
+    settings.playExtra = 15;
+    await changeAge('cay');
+    expect(settings).not.toHaveProperty('playLimit');
+    expect(settings.playExtra).toBe(15);
+    expect(settings.rate).toBe(1);
+    settings.playLimit = 45;
+    await changeAge('choi');
+    expect(settings.playLimit).toBe(45);
+    settings.playLimit = null;
+    await changeAge('cay');
+    expect(settings.playLimit).toBeNull();
+    await changeAge('mam');
+    expect(settings).not.toHaveProperty('playLimit');
+    expect(settings.rate).toBe(0.8);
+  });
+});
+
 describe('SettingsView — bỏ quảng cáo (mvp-purchases CC-16)', () => {
   it('chưa mua: nút "Bỏ quảng cáo" mở màn mua; đã có quyền: lời cảm ơn', async () => {
     const { setStoreOwned, resetEntitlement } = await import('../billing/entitlement');
@@ -196,6 +228,7 @@ describe('SettingsView — hai lớp (UI-8) và chuỗi ngày của Mầm (UI-9)
     expect(w.find('[data-testid="accent-us"]').exists()).toBe(true);
     for (const id of [
       'settings-parent',
+      'open-parent-corner',
       'settings-profile',
       'age-mam',
       'settings-streak',
@@ -212,6 +245,9 @@ describe('SettingsView — hai lớp (UI-8) và chuỗi ngày của Mầm (UI-9)
     await flushPromises();
     expect(document.activeElement).toBe(w.get('[data-testid="settings-parent"]').element);
     expect(w.find('[data-testid="settings-profile"]').exists()).toBe(true);
+    // Góc phụ huynh nằm trong lớp sau cổng (phase-2 P2-Q29)
+    await w.get('[data-testid="open-parent-corner"]').trigger('click');
+    expect(w.emitted('corner')).toHaveLength(1);
     await w.setProps({ unlocked: false });
     expect(w.find('[data-testid="parent-hold"]').exists()).toBe(true);
   });

@@ -364,14 +364,15 @@ interface DecorState {
 `packages/content/src/progress/report.ts`, hàm thuần, không gửi đi đâu:
 
 ```ts
-export function parentReport(doc: ProgressDoc, today: DayKey): {
-  minutes7: number[]; minutes30: number;            // từ byDevice.minutes (giữ 30 ngày, record.ts:22)
-  activeDays: number; streak: StreakInfo;           // streak.ts
+export function parentReport(doc: ProgressDoc, today: DayKey, file = alphabet): ParentReport; // {
+  minutes7: number[]; minutes30: number;            // từ byDevice.minutes (giữ 30 ngày, record.ts:22), cũ tới mới
+  activeDays: number; streak: StreakState;          // ngày học trong 30 ngày; computeStreak (streak.ts)
   srs: SrsSummary;                                  // srsSummary, summary.ts:25
-  starsBySubject: Record<Subject, number>;
+  starsBySubject: Record<Subject, number>;          // theo tiền tố mã màn "<môn>-"
   typingDone: number;                               // số bài typing-l* có sao
-  letters?: { learned: number; suggestMam: boolean } // Hạt (AB-Q6)
-};
+  typingBest?: TypingBest;                          // kỷ lục Thử thách tốc độ (Cây), nếu có
+  letters?: { learned: number; suggestMam: boolean } // Hạt (AB-Q6), cùng điều kiện gợi ý ở Cài đặt
+// }
 ```
 
 Chuỗi ngày của Mầm hiện ở đây (UI-9). 10 từ hay sai hiện kèm emoji, nghĩa và nút nghe.
@@ -387,7 +388,7 @@ Chuỗi ngày của Mầm hiện ở đây (UI-9). 10 từ hay sai hiện kèm e
 
 ### 8.4. Đổi hồ sơ (P2-Q33)
 
-- Hàm thuần `switchNeedsGate(from, to)` = `isLittle(from) && !isLittle(to)`.
+- Hàm thuần `switchNeedsGate(from, to)` = `isLittle(from) && !isLittle(to)` (`packages/content/src/ages.ts`; `from` là nhóm của hồ sơ đang chơi, chưa có thì không cổng).
 - `ProfilePickerView.vue:39, 44`: trước `selectProfile` hỏi `ParentGate` khi hàm trả `true`.
 - Tạo / xoá / đổi nhóm tuổi qua cổng như nay.
 
