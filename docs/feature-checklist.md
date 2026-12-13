@@ -58,6 +58,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | Màn "Nguồn dữ liệu" | ✅ | `CreditsView.vue` mở từ Cài đặt, đọc `credits.json` (CEFR-J, Waller, GDPT, KanjiVG, Twemoji, ghi công từng câu Tatoeba có ô tìm), offline (spec `content-sources` CS-Q17) |
 | Emoji bài học giống nhau mọi máy, offline (ui-redesign UI-4, UI-15) | ⚠️ | SVG Twemoji 17.0.3 (CC-BY 4.0) cho emoji người chơi thấy ở `apps/game/public/emoji/` (precache), `components/EmojiIcon.vue` ở 9 chỗ hiện emoji bài học (DOM); `pnpm twemoji`, `packages/content/src/emoji.test.ts` báo thiếu / thừa. Chưa: nhãn "nghĩa" của Mưa Chữ (vẽ bằng Phaser) vẫn dùng emoji của máy; emoji giao diện (Tomo, đảo, avatar) chờ hình hoạ sĩ (việc 9) |
 | Gắn cấp CEFR / JLPT cho từ, đối chiếu nguồn mở | ⚠️ | `tools/content-sources/` (`pnpm content-sources`, `pnpm content-check`), báo cáo `docs/content-review/`; chờ chủ sản phẩm duyệt báo cáo (spec `content-sources` đợt 1, việc 4) |
+| Nhóm chủ đề của từ (`topic`, phase-2 P2-Q13) | ⚠️ AI gắn, chờ chủ sản phẩm duyệt | `LearnItem.topic`, `TOPICS` (`packages/content/src/types.ts`), kiểm mã ở `validateDeck`; 278 từ của vùng 1–5 mỗi đảo đã gắn (en 100, ja 100, it 78); cột Chủ đề ở bảng duyệt (`reviewSheet.ts`). Trò dùng nhóm (E1, I5) chưa làm |
 | Nhánh chứng chỉ AWS / Google Cloud (vùng 9, 10) | ⏳ chờ Q-30 | 4 thẻ đám mây mẫu trong `it.json` |
 
 ## Tiến độ và phần thưởng (mục 9)

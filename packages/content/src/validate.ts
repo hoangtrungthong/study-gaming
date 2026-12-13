@@ -2,7 +2,7 @@ import { isKanaOnly, primaryAnswer } from './answer.js';
 import { DOT_LETTERS, isDotStroke } from './letterStrokes.js';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze.js';
 import { gameAllowed, isAlphabetGame, TIERS } from './regions.js';
-import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES } from './types.js';
+import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES, TOPICS } from './types.js';
 import type {
   AlphabetFile,
   Deck,
@@ -49,6 +49,10 @@ export function validateDeck(deck: Deck): string[] {
       errors.push(`${where}: reading/hanViet chỉ dùng cho tiếng Nhật`);
     }
     errors.push(...validateLevelFields(deck.subject, item, where));
+    // Nhóm chủ đề (P2-Q13): không bắt buộc, có thì phải là mã trong TOPICS
+    if (item.topic !== undefined && !Object.hasOwn(TOPICS, item.topic)) {
+      errors.push(`${where}: topic phải là một trong ${Object.keys(TOPICS).join(', ')}`);
+    }
   }
   return errors;
 }
