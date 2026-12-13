@@ -1,8 +1,8 @@
 # Soạn nội dung bài học
 
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
-Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8) và
-nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a). Kiểu dữ liệu: `packages/content/src/types.ts`.
+Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8), hình máy cho
+Phòng Lắp Máy (`assembly/`, mục 8a) và nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -126,12 +126,13 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `assemble` (chỉ IT) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
 | `kana` | Chữ kana, cho màn `kana`; phải có dữ liệu nét (mục 9) |
 | `maze` | Id mê cung, cho màn `maze` |
+| `board` | Id hình máy, cho màn `assemble` (mục 8a) |
 
 Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
 (`draft` | `reviewed`; thiếu = `reviewed`). Vùng `draft` không hiện cho người chơi. **Không đổi `id` của màn đã phát hành**
@@ -222,6 +223,31 @@ trong Unicode ≤ 12 để máy cũ hiện được.
 phép, tối đa một tầng lặp, số lần lặp 2–9) và đòi `optimal` bằng đúng số khối đó; có `solution` thì chạy để chắc Bit về nhà
 và dùng đúng `optimal` khối. Khối lặp không đặt được trong khối lặp khác (nhóm Cây được lặp lồng, có thể ngắn hơn `optimal`:
 vẫn 3 sao).
+
+## 8a. Hình máy (Phòng Lắp Máy)
+
+`packages/content/data/assembly/it.json` (chỉ IT). Cả file có `status` như vùng: `draft` thì màn `assemble` không mở được
+(trừ bản xem trước) và vùng đã duyệt không được dùng hình máy của file này (`validateRegions`).
+
+```json
+{
+  "id": "it-asm-desk",
+  "titleVi": "Máy tính để bàn",
+  "emoji": "🖥️",
+  "slots": [{ "itemId": "it-screen", "x": 50, "y": 22 }]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `id` | Bắt đầu bằng `it-asm-`, không trùng |
+| `titleVi` | Tên máy, Tomo đọc khi mở màn (có trong danh sách âm thanh) |
+| `emoji` | Hình nhỏ cạnh tên máy (tạm thay hình máy tới khi có hình hoạ sĩ) |
+| `slots` | Ít nhất 3 ô. `itemId` là id thẻ IT có sẵn (tên, nghĩa, emoji, lời giải thích lấy từ thẻ), không lặp trong một máy; `x`, `y` là tâm ô theo % khung 4 : 3 |
+
+Ô rộng 18 %, cao 22 % khung (`ASSEMBLY_SLOT`, `packages/content/src/assembly.ts`): tâm ô cách mép ít nhất nửa ô và hai ô
+không chồng nhau (`validateAssembly`). Thẻ của ô phải có trong bộ từ người chơi thấy (`playableDeck`): thẻ chỉ nằm ở vùng
+`draft` thì ô đó bị bỏ khi chơi bản phát hành.
 
 ## 9. Kana (Vẽ Kana)
 

@@ -105,7 +105,8 @@ merge, hoặc rebase theo chúng.
   - [ ] 13.2 I5 Dọn Kho `sort` (sau 13). Test luật + kéo-thả
 - [ ] 14. Trò cần loại nội dung mới (sau 11) — **[dev]** + **chờ chủ sản phẩm** (duyệt nội dung từng trò)
   - [ ] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh
-  - [ ] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`
+  - [x] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`. Xong 2026-12-13 (`docs/dod/game-assemble_2026-12-13.md`):
+        file hình máy còn `draft` chờ chủ sản phẩm duyệt; chưa có màn vùng (việc 14.8 / P2-Q23)
   - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
   - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)
   - [ ] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17)

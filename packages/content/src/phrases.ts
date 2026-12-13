@@ -18,6 +18,9 @@ export const phrases = {
   sentenceIntro: 'Nghe câu, rồi xếp các khối chữ theo đúng thứ tự.',
   sentenceWrong: 'Có khối chưa đúng chỗ. Xếp lại nhé.',
   blankIntro: 'Nghe câu, rồi chọn khối chữ còn thiếu nhé.',
+  // Phòng Lắp Máy (phase-2 I4)
+  assembleIntro: 'Kéo từng linh kiện vào đúng chỗ trên máy nhé. Chạm linh kiện rồi chạm chỗ trống cũng được.',
+  assembleWrong: 'Linh kiện này không lắp ở chỗ đó. Thử chỗ khác nhé.',
   listenIntro: 'Nghe thật kỹ, rồi chọn đáp án đúng.',
   memoryIntro: 'Lật hai thẻ giống nghĩa nhau để ghép cặp.',
   writeIntro: 'Nghe từ, rồi gõ lại thật đúng nhé.',

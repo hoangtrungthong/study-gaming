@@ -8,6 +8,7 @@ import {
   validateRegions,
   validateRegionShape,
   validateSentence,
+  type AssemblyFile,
   type Deck,
   type MazeLevel,
   type Region,
@@ -32,6 +33,8 @@ export interface ReleaseInput {
   sentences?: SentenceDeck;
   mazes: MazeLevel[];
   kanaChars: Set<string>;
+  /** File hình máy của môn (`data/assembly/<môn>.json`), khi có. */
+  assembly?: AssemblyFile;
 }
 
 export interface ReleasePlan {
@@ -84,6 +87,7 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       sentenceDecks: input.sentences ? { [subject]: input.sentences } : {},
       mazes: input.mazes,
       kanaChars: input.kanaChars,
+      ...(input.assembly ? { assembly: input.assembly } : {}),
     }),
     ...validateRegionShape(subject, after),
   ];

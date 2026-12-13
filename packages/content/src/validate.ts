@@ -1,10 +1,12 @@
 import { isKanaOnly, primaryAnswer } from './answer.js';
 import { DOT_LETTERS, isDotStroke } from './letterStrokes.js';
+import { ASSEMBLY_SLOT } from './assembly.js';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze.js';
 import { gameAllowed, isAlphabetGame, TIERS } from './regions.js';
 import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES } from './types.js';
 import type {
   AlphabetFile,
+  AssemblyFile,
   Deck,
   GameKind,
   KanaStrokes,
@@ -193,6 +195,8 @@ export interface RegionContent {
   mazes: MazeLevel[];
   /** Chữ kana có dữ liệu nét; bỏ trống khi chưa có dữ liệu nét. */
   kanaChars?: Set<string>;
+  /** File hình máy của môn (Phòng Lắp Máy); bỏ trống thì không kiểm `level.board`. */
+  assembly?: AssemblyFile;
 }
 
 /**
@@ -206,6 +210,7 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   // Bài gõ không có nội dung trong vùng: đã báo lỗi riêng ở `validateRegions`, không báo thêm
   typing: () => true,
   blank: (level) => !!level.sentences?.length,
+  assemble: (level) => !!level.board,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
@@ -254,12 +259,59 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
       missing(lw, 'từ mới', level.newWords, itemIds);
       missing(lw, 'câu', level.sentences, sentenceIds);
       if (level.maze && !mazeIds.has(level.maze)) errors.push(`${lw}: mê cung "${level.maze}" không tồn tại`);
+      if (level.board && content.assembly) errors.push(...boardErrors(lw, region, level.board, content.assembly));
       if (content.kanaChars) {
         for (const k of level.kana ?? []) {
           if (!content.kanaChars.has(k)) errors.push(`${lw}: kana "${k}" chưa có dữ liệu nét`);
         }
       }
       if (!levelHasContent(level)) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
+    });
+  }
+  return errors;
+}
+
+/** Màn trỏ tới hình máy có thật; vùng đã duyệt không dùng file hình máy còn `draft`. */
+function boardErrors(lw: string, region: Region, board: string, file: AssemblyFile): string[] {
+  if (!file.boards.some((b) => b.id === board)) return [`${lw}: hình máy "${board}" không tồn tại`];
+  if (region.status !== 'draft' && file.status === 'draft')
+    return [`${lw}: vùng đã duyệt dùng hình máy "${board}" của file còn draft`];
+  return [];
+}
+
+/**
+ * Kiểm file hình máy (Phòng Lắp Máy, phase-2 design §4.3): mã `<môn>-asm-…` không trùng, có tên, emoji, ít nhất
+ * `ASSEMBLY_SLOT.minSlots` ô; mỗi ô trỏ tới thẻ có thật của bộ từ, không lặp thẻ trong một hình, nằm trong khung và không chồng
+ * ô khác (cỡ ô `ASSEMBLY_SLOT`).
+ */
+export function validateAssembly(file: AssemblyFile, deck: Deck): string[] {
+  const errors: string[] = [];
+  const where = `assembly/${deck.subject}`;
+  if (file.status !== undefined && !REGION_STATUSES.includes(file.status))
+    errors.push(`${where}: status phải là draft hoặc reviewed`);
+  const itemIds = new Set(deck.items.map((i) => i.id));
+  const ids = new Set<string>();
+  const { width: w, height: h, minSlots } = ASSEMBLY_SLOT;
+  for (const board of file.boards) {
+    const bw = `${where}/${board.id}`;
+    if (!board.id.startsWith(`${deck.subject}-asm-`)) errors.push(`${bw}: id phải bắt đầu bằng "${deck.subject}-asm-"`);
+    if (ids.has(board.id)) errors.push(`${bw}: trùng id`);
+    ids.add(board.id);
+    if (!board.titleVi?.trim()) errors.push(`${bw}: thiếu titleVi`);
+    if (!board.emoji?.trim()) errors.push(`${bw}: thiếu emoji`);
+    if (board.slots.length < minSlots) errors.push(`${bw}: cần ít nhất ${minSlots} ô`);
+    const used = new Set<string>();
+    board.slots.forEach((slot, i) => {
+      const sw = `${bw}/ô ${i + 1}`;
+      if (!itemIds.has(slot.itemId)) errors.push(`${sw}: thẻ "${slot.itemId}" không tồn tại`);
+      if (used.has(slot.itemId)) errors.push(`${sw}: thẻ "${slot.itemId}" lặp trong hình`);
+      used.add(slot.itemId);
+      if (slot.x < w / 2 || slot.x > 100 - w / 2 || slot.y < h / 2 || slot.y > 100 - h / 2)
+        errors.push(`${sw}: ô ra ngoài khung`);
+      board.slots.slice(0, i).forEach((other, j) => {
+        if (Math.abs(other.x - slot.x) < w && Math.abs(other.y - slot.y) < h)
+          errors.push(`${sw}: chồng lên ô ${j + 1}`);
+      });
     });
   }
   return errors;
