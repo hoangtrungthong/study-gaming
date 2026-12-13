@@ -205,6 +205,7 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   maze: (level) => !!level.maze,
   // Bài gõ không có nội dung trong vùng: đã báo lỗi riêng ở `validateRegions`, không báo thêm
   typing: () => true,
+  blank: (level) => !!level.sentences?.length,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
