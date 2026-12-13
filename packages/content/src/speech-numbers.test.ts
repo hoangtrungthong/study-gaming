@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decks } from './decks';
 import { phrases } from './phrases';
 import { FINGER_NAMES_VI } from './typing';
+import { TOPICS } from './types';
 import { SPOKEN_NUMBER_MAX, collectSpeech, gameNamesVi, numberSegments, speechKey, spokenNumbers } from './speech';
 
 const texts = (n: number) => numberSegments(n).map((s) => s.text);
@@ -45,6 +46,12 @@ describe('collectSpeech — số, tên trò, tên đảo', () => {
   it('gồm tên tiếng Việt của mọi trò và tên đảo', () => {
     for (const name of Object.values(gameNamesVi)) expect(keys.has(`vi|${name}`)).toBe(true);
     expect(keys.has(`vi|${decks.en.titleVi}`)).toBe(true);
+  });
+
+  it('gồm câu và tên các nhóm chủ đề của Thư Viện Bay (lời "Tìm sách về nhóm … Con vật", phase-2 E1)', () => {
+    for (const name of Object.values(TOPICS)) expect(keys.has(`vi|${name}`)).toBe(true);
+    for (const text of [phrases.libraryIntro, phrases.libraryFind, phrases.libraryWrong])
+      expect(keys.has(`vi|${text}`)).toBe(true);
   });
 
   it('gồm tên ngón của Luyện gõ (lời "Tìm phím … ngón trỏ trái", phase-2 design §2.4)', () => {

@@ -1,6 +1,7 @@
 import { phrases, transferPhrases } from './phrases.js';
 import { tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
+import { TOPICS } from './types.js';
 import type {
   AlphabetLetter,
   Deck,
@@ -146,6 +147,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   typing: 'Luyện Gõ',
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
+  library: 'Thư Viện Bay',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -206,6 +208,8 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   Object.values(gameNamesVi).forEach((name) => add(viSegment(name)));
   // Luyện gõ: lần đầu gặp phím mới Tomo nói ngón phụ trách ("ngón trỏ trái", phase-2 design §2.4)
   Object.values(FINGER_NAMES_VI).forEach((name) => add(viSegment(name)));
+  // Thư Viện Bay: Tomo đọc tên nhóm cần tìm sau `phrases.libraryFind` (phase-2 E1)
+  Object.values(TOPICS).forEach((name) => add(viSegment(name)));
   spokenNumbers().forEach((n) => add(viSegment(String(n))));
   for (const deck of decks) {
     // Tên đảo: nhóm Mầm nghe khi chạm đảo ở trang chủ (Yêu cầu 11.2).

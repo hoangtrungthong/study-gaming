@@ -183,7 +183,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(15);
+    expect(games).toHaveLength(16);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -251,6 +251,12 @@ describe('registry và lối vào tạm', () => {
     } finally {
       regions.en = kept;
     }
+  });
+
+  it('Thư Viện Bay (E1): chỉ ở Chơi tự do của đảo tiếng Anh (từ của màn đã mở có đủ 2 nhóm chủ đề)', () => {
+    expect(gameInfo('library').nameVi).toBe('Thư Viện Bay');
+    expect(gamesFor('en').map((g) => g.kind)).toContain('library');
+    for (const s of ['ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('library');
   });
 
   it('IslandView: Chơi tự do liệt kê trò của đảo và phát freePlay theo loại', async () => {
