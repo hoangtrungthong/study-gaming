@@ -76,6 +76,8 @@ export interface LearnItem {
   itLevel?: ItLevel;
   /** Có khi `example` lấy từ Tatoeba (ghi công từng câu, CS-5). */
   exampleSource?: ExampleSource;
+  /** Nhóm chủ đề (P2-Q13), mã trong `TOPICS`; cho trò chia nhóm (E1 Thư Viện Bay, I5 Dọn Kho). AI gắn, chủ sản phẩm duyệt. */
+  topic?: Topic;
 }
 
 export interface Deck {
@@ -238,3 +240,35 @@ export interface MazeLevel {
   solution?: Block[];
   hintVi: string;
 }
+
+/**
+ * Nhóm chủ đề cố định của từ (phase-2 P2-Q13, design §4.3): mã tiếng Anh → tên tiếng Việt. Nhóm chung cho en / ja, nhóm IT
+ * (`hardware` … `safety`) cho it; `function` là từ chức năng (mạo từ, đại từ, giới từ…) như `FUNCTION_TOPIC` của
+ * content-sources. `validateDeck` báo lỗi khi `topic` không có trong danh sách.
+ */
+export const TOPICS = {
+  animal: 'Con vật',
+  food: 'Đồ ăn, đồ uống',
+  color: 'Màu sắc',
+  nature: 'Thiên nhiên',
+  family: 'Gia đình',
+  people: 'Con người',
+  number: 'Con số',
+  greeting: 'Lời chào',
+  household: 'Đồ dùng trong nhà',
+  school: 'Trường lớp',
+  vehicle: 'Xe cộ',
+  place: 'Nơi chốn',
+  play: 'Vui chơi',
+  time: 'Thời gian',
+  action: 'Hoạt động',
+  describe: 'Tính chất',
+  function: 'Từ chức năng',
+  hardware: 'Phần cứng',
+  software: 'Phần mềm',
+  coding: 'Lập trình',
+  network: 'Mạng, internet',
+  data: 'Dữ liệu',
+  safety: 'An toàn thông tin',
+} as const;
+export type Topic = keyof typeof TOPICS;

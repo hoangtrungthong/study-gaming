@@ -5,7 +5,15 @@
  * lấy qua `LEVEL_REVIEW_ROWS` để trò mới (phase-2 P2-B) thêm loại nội dung bằng một dòng.
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
-import { gameNamesVi, type Deck, type Level, type Region, type SentenceDeck, type Subject } from '@study/content';
+import {
+  gameNamesVi,
+  TOPICS,
+  type Deck,
+  type Level,
+  type Region,
+  type SentenceDeck,
+  type Subject,
+} from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
 export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung'] as const;
@@ -26,6 +34,8 @@ export interface ReviewRow {
   example: string;
   exampleVi: string;
   explainVi: string;
+  /** Nhóm chủ đề của thẻ (P2-Q13): "tên tiếng Việt (mã)", AI gắn, chờ chủ sản phẩm duyệt; dòng không phải thẻ để trống. */
+  topic: string;
 }
 
 export interface ReviewSheet {
@@ -84,11 +94,21 @@ export const REVIEW_COLUMNS: readonly [keyof ReviewRow | 'approve' | 'note', str
   ['example', 'Câu ví dụ'],
   ['exampleVi', 'Dịch ví dụ'],
   ['explainVi', 'Giải thích'],
+  ['topic', 'Chủ đề'],
   ['approve', 'Duyệt'],
   ['note', 'Ghi chú'],
 ];
 
-const EMPTY = { reading: '', hanViet: '', emoji: '', meaningVi: '', example: '', exampleVi: '', explainVi: '' };
+const EMPTY = {
+  reading: '',
+  hanViet: '',
+  emoji: '',
+  meaningVi: '',
+  example: '',
+  exampleVi: '',
+  explainVi: '',
+  topic: '',
+};
 
 /** Phần riêng của một dòng nội dung màn: loại, mã, nội dung; cột khác thiếu thì để trống. */
 export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<typeof EMPTY>;
@@ -127,6 +147,7 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['example', 'Câu ví dụ'],
       ['exampleVi', 'Dịch'],
       ['explainVi', 'Giải thích'],
+      ['topic', 'Chủ đề'],
     ],
   },
   {
@@ -193,6 +214,12 @@ export function buildReviewSheet(
           example: item.example ?? '',
           exampleVi: item.exampleVi ?? '',
           explainVi: item.explainVi ?? '',
+          // Mã lạ (chưa qua validateDeck) thì ghi nguyên mã để chủ sản phẩm thấy
+          topic: !item.topic
+            ? ''
+            : Object.hasOwn(TOPICS, item.topic)
+              ? `${TOPICS[item.topic]} (${item.topic})`
+              : item.topic,
         });
       }
       for (const id of level.sentences ?? []) {
@@ -253,6 +280,10 @@ export function renderReviewMarkdown(sheet: ReviewSheet, date: string): string {
       `${sheet.rows.filter((r) => r.kind === 'câu').length} câu mới. Sinh bằng \`pnpm content-sources review-sheet ` +
       `${sheet.subject}${only}\` (cùng bản CSV để mở bằng Google Sheets). Mỗi thẻ chỉ ghi ở màn dạy nó lần đầu, mỗi câu ở màn dùng nó lần đầu; màn ôn không ghi lại.`,
     'Ghi "ok" vào cột Duyệt, hoặc ghi cách sửa vào Ghi chú.',
+    'Cột Chủ đề do AI gắn (P2-Q13), chờ chủ sản phẩm duyệt: sửa thì ghi nhóm khác vào Ghi chú. Các nhóm: ' +
+      `${Object.entries(TOPICS)
+        .map(([code, label]) => `${label} (${code})`)
+        .join(', ')}.`,
   ];
   const byRegion = new Map<string, ReviewRow[]>();
   for (const row of sheet.rows) byRegion.set(row.regionId, [...(byRegion.get(row.regionId) ?? []), row]);

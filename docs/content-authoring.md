@@ -36,6 +36,7 @@ nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alpha
 | `jlpt` | Không | Tiếng Nhật: cấp `N5`–`N3` theo danh sách Waller — ước lượng, không chính thức |
 | `itLevel` | Không | IT: `kids`, `school`, `intro`, `pro` (cấp tự đặt) |
 | `pos` | Không | Tiếng Anh: từ loại app dạy (đúng chữ cột `pos` của CEFR-J), để chọn cấp khi từ có nhiều từ loại; gắn theo nghĩa câu ví dụ đang dạy (spec `content-sources` CS-18) |
+| `topic` | Không | Nhóm chủ đề (phase-2 P2-Q13) cho trò chia nhóm (E1 Thư Viện Bay, I5 Dọn Kho): một mã của `TOPICS` (`packages/content/src/types.ts`) — chung en / ja: `animal`, `food`, `color`, `nature`, `family`, `people`, `number`, `greeting`, `household`, `school`, `vehicle`, `place`, `play`, `time`, `action`, `describe`, `function` (từ chức năng); IT: `hardware`, `software`, `coding`, `network`, `data`, `safety`. Mã lạ thì `validateDeck` báo lỗi. AI gắn, chủ sản phẩm duyệt ở cột Chủ đề của bảng duyệt; từ của vùng 1–5 mỗi đảo phải có (`validate-topic.test.ts`) |
 | `exampleSource` | Khi `example` lấy từ Tatoeba | `tatoebaId`, `author`, `license` (`CC BY 2.0 FR` / `CC0`), `viFrom` (`tatoeba` / `ai`) để ghi công từng câu |
 
 ## 2. Quy tắc từng môn

@@ -114,6 +114,10 @@ chưa có nội dung (mở hết màn vẫn không có gì) không hiện ở Ch
 `packages/content/src/regions.ts`); loại nội dung mới vào bảng duyệt qua `LEVEL_REVIEW_ROWS`, `REVIEW_KINDS`, `REVIEW_TABLES`
 (`tools/content-sources/src/reviewSheet.ts`, mỗi loại nội dung một bảng Markdown có cột riêng).
 
+Nhóm chủ đề (phase-2 P2-Q13, việc 13): `LearnItem.topic` là mã của `TOPICS` (`packages/content/src/types.ts`, mã → tên
+tiếng Việt; `validateDeck` báo lỗi mã lạ, test `validate-topic.test.ts`). Từ của vùng 1–5 mỗi đảo đã có nhóm do AI gắn, chờ
+chủ sản phẩm duyệt; bảng duyệt có cột Chủ đề (`ReviewRow.topic`). Trò dùng nhóm: E1 `library`, I5 `sort` (việc 13.1, 13.2).
+
 Luyện gõ (phase-2 P2-A): `GameKind` `'typing'` (chỉ ở góc Luyện Gõ, `isCornerGame`; `validateRegions` báo lỗi khi màn vùng
 dùng), màn một bài `src/games/typing/TypingView.vue` (lời đọc "Tìm phím" + tên chữ `letterNameSegment` + ngón, bài từ đọc từ +
 nghĩa; sai thì phím đúng nhấp nháy; `finish` có `firstTry` / `wrong` rỗng), luật `TypingGame.ts` (lượt, sai không trừ,

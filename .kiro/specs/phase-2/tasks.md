@@ -97,6 +97,8 @@ merge, hoặc rebase theo chúng.
   - [x] 12.3 G8 Điền Chỗ Trống `blank` (en, ja). Test luật (khối đúng có trong lựa chọn, nhiễu không trùng)
 - [ ] 13. Nhóm chủ đề `topic` (P2-Q13) — **[dev]** + **chờ chủ sản phẩm**: `LearnItem.topic`, `TOPICS`, kiểm mã trong
       `validate.ts`; AI gắn cho từ của vùng đã duyệt và lô P2-C; cột trong bảng duyệt; chủ sản phẩm duyệt. Test validate
+      Phần dev xong 2026-12-13 (`docs/dod/topic-groups_2026-12-13.md`): 23 mã `TOPICS`, 278 từ vùng 1–5 đã gắn (AI nháp),
+      cột Chủ đề ở bảng duyệt, test `validate-topic.test.ts`. Còn: chủ sản phẩm duyệt nhóm (**chờ chủ sản phẩm**)
   - [ ] 13.1 E1 Thư Viện Bay `library` (sau 13). Test luật + màn
   - [ ] 13.2 I5 Dọn Kho `sort` (sau 13). Test luật + kéo-thả
 - [ ] 14. Trò cần loại nội dung mới (sau 11) — **[dev]** + **chờ chủ sản phẩm** (duyệt nội dung từng trò)
