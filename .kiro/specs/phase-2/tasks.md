@@ -64,9 +64,14 @@ merge, hoặc rebase theo chúng.
         Chưa quyết: công tắc hiện với mọi nhóm tuổi (design §2.6 không nói chỉ hiện cho Mầm), chờ chủ sản phẩm
 - [ ] 6. Giọng đọc — **[dev]**, sau alphabet việc 6.2–6.3 (âm thanh tên chữ): câu mới của Luyện gõ vào `pnpm speech-list` →
       `tools/tts`; chủ sản phẩm nghe duyệt (**chờ chủ sản phẩm**); bộ âm thanh phát hành có clip mới
-- [ ] 7. E2E — **[dev]**, sau 3, 4, 5: `e2e/typing.spec.ts` (hồ sơ Mầm vào Luyện Gõ, gõ bài 1 bằng `page.keyboard` và chạm phím
+- [x] 7. E2E — **[dev]**, sau 3, 4, 5: `e2e/typing.spec.ts` (hồ sơ Mầm vào Luyện Gõ, gõ bài 1 bằng `page.keyboard` và chạm phím
       trên màn, sai một lần vẫn 3 sao; Cây Thử thách tốc độ; Hạt không thấy nút); Mầm xong chặng QWERTY thấy QWERTY trong Mưa
-      Chữ; `offline.spec.ts` một bài khi tắt mạng; ảnh `shot()` khổ 390 px (phím không tràn)
+      Chữ; `offline.spec.ts` một bài khi tắt mạng; ảnh `shot()` khổ 390 px (phím không tràn). Xong 2026-12-13
+      (`docs/dod/typing-e2e_2026-12-13.md`): `typing.spec.ts` (Mầm bài 1 phím thật + chạm phím, sai một lần, Hạt không có nút,
+      ảnh 390 px kiểm từng phím nằm trong màn), `offline.spec.ts` (Mầm một bài khi mất mạng, tải lại còn sao), hàm chung
+      `typeLesson` trong `helpers.ts`. Cây Thử thách tốc độ (và Chồi đồng hồ) nằm ở PR việc 4 (`feat/typing-speed`); Mầm thấy
+      QWERTY trong Mưa Chữ / Viết Lại Từ đã có ở `little-keyboard.spec.ts` (việc 5.2). Chưa quyết (chờ chủ sản phẩm): luật sao
+      chung `starsByMistakes` cho sai một lần **2 sao**, không phải 3 như việc này ghi; test theo luật đang có
 - [ ] 8. Tài liệu + DoD nhóm P2-A: design §13 phần Luyện gõ, `docs/feature-checklist.md`; skill `dod-report` →
       `docs/dod/phase-2-typing_<ngày>.md`
 

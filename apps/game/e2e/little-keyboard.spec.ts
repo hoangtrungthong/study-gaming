@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/audio/manifest.json', (route) => route.fulfill({ json: { voices: [], clips: {} } }));
 });
 
-/** Hồ sơ Mầm mới, rồi ghi vào máy như đã có sao bài 17 của Luyện gõ (màn Luyện gõ chưa có ở bản này). */
+/** Hồ sơ Mầm mới, rồi ghi vào máy như đã có sao bài 17 của Luyện gõ (chơi đủ 17 bài trong E2E quá lâu). */
 async function mamWithQwertyDone(page: Page): Promise<void> {
   await startNewProfile(page, { age: 'mam' });
   await waitSaved(page, (docs) => docs.length === 1);
