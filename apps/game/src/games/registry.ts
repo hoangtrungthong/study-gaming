@@ -135,6 +135,13 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  {
+    kind: 'assemble',
+    nameVi: 'Phòng Lắp Máy',
+    descVi: 'Kéo linh kiện vào đúng chỗ trên máy tính',
+    icon: '🔧',
+    ...lazy(() => import('./assemble/AssembleView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */

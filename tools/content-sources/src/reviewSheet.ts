@@ -16,7 +16,7 @@ import {
 } from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'hình máy'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -120,6 +120,7 @@ export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<t
 export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] = [
   (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
   (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
+  (level) => (level.board ? [{ kind: 'hình máy', id: level.board, term: level.board }] : []),
 ];
 
 export interface ReviewTable {
@@ -151,7 +152,7 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
     ],
   },
   {
-    kinds: ['câu', 'kana', 'mê cung'],
+    kinds: ['câu', 'kana', 'mê cung', 'hình máy'],
     columns: [
       ['levelId', 'Màn'],
       ['game', 'Trò'],

@@ -1,4 +1,5 @@
 import type { AgeGroup } from '@study/content';
+import type { AssembleConfig } from './assemble/AssembleGame';
 import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
 import type { TypingConfig } from './typing/TypingGame';
@@ -220,4 +221,16 @@ export const BINARY_CONFIG: Record<AgeGroup, BinaryConfig> = {
   mam: { bulbs: [3, 3, 3, 3, 3], showSum: true },
   choi: { bulbs: [4, 4, 5, 5, 6, 6], showSum: true },
   cay: { bulbs: [8, 8, 8, 8, 8, 8], showSum: false },
+};
+
+/**
+ * Phòng Lắp Máy (I4, phase-2 design §4.2): Mầm lắp 3 linh kiện, ô trống có hình mờ của linh kiện; Chồi lắp 5, ô trống ghi
+ * nghĩa tiếng Việt, khay có 1 linh kiện nhiễu; Cây lắp hết (tối đa 6), linh kiện chỉ có chữ, 2 linh kiện nhiễu. Số là đề xuất,
+ * chỉnh sau khi thử. Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const ASSEMBLE_CONFIG: Record<AgeGroup, AssembleConfig> = {
+  hat: { parts: 3, clue: 'emoji', partEmoji: true, distractors: 0 },
+  mam: { parts: 3, clue: 'emoji', partEmoji: true, distractors: 0 },
+  choi: { parts: 5, clue: 'meaning', partEmoji: true, distractors: 1 },
+  cay: { parts: 6, clue: 'meaning', partEmoji: false, distractors: 2 },
 };
