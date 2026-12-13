@@ -14,7 +14,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | G4 | Nghe Chọn | ✅ | `apps/game/src/games/listen/` (`ListenGame.ts`, `ListenView.vue`) |
 | G5 | Lật Thẻ Nhớ | ✅ | `apps/game/src/games/memory/` (`MemoryGame.ts`, `MemoryView.vue`) |
 | G6 | Ai Nói Gì | ⏳ giai đoạn 2 | |
-| G7 | Đúng / Sai Siêu Tốc | ⏳ giai đoạn 2 | |
+| G7 | Đúng / Sai Siêu Tốc | ⚠️ trò chơi được ở Chơi tự do cả ba đảo; chưa có ở màn vùng (vùng mới xoay trò mới, phase-2 P2-Q23), giọng tạo sẵn cho câu hướng dẫn mới chờ việc tạo âm thanh | `apps/game/src/games/truefalse/` (`TrueFalseGame.ts`, `TrueFalseView.vue`, vuốt Pointer Events `swipe.ts` + hai nút ✓ / ✗) |
 | G8 | Điền Chỗ Trống | ⏳ giai đoạn 2 | |
 | W1 | Viết Lại Từ | ✅ (chế độ nghe viết có sẵn trong luật, chưa gắn nhóm tuổi) | `apps/game/src/games/write/` (`WriteGame.ts`, `WriteView.vue`); nối sau màn có từ mới ở `App.vue`. Mầm xong chặng QWERTY gõ bằng QWERTY trên màn (phase-2 việc 5.2, `games/keyboardMode.ts`); phụ huynh tắt được ở Cài đặt, phần sau cổng (công tắc "QWERTY cho Mầm", việc 5.3) |
 | W2 | Mưa Chữ (3 chế độ: từ gốc / nghĩa / chỉ nghe) | ✅ | `apps/game/src/games/rain/` (`RainGame.ts`, `RainView.vue`, `RainScene.ts`). Mầm xong chặng QWERTY gõ bằng QWERTY trên màn, vùng mưa co theo chỗ còn lại (phase-2 việc 5.2, E2E `e2e/little-keyboard.spec.ts`); phụ huynh tắt được ở Cài đặt (việc 5.3) |

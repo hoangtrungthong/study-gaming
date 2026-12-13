@@ -180,3 +180,19 @@ export const TYPING_CONFIG: Record<AgeGroup, TypingConfig> = {
   choi: { keyTurns: 20, wordTurns: 6 },
   cay: { keyTurns: 20, wordTurns: 6 },
 };
+
+/**
+ * Đúng / Sai Siêu Tốc (G7, phase-2 design §4.2): số câu và cách hiện nghĩa như Nghe Chọn (`picture` chỉ hình, `both` hình +
+ * chữ, `text` chỉ chữ). Số câu là đề xuất, chỉnh sau khi thử. Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ.
+ */
+export interface TrueFalseConfig {
+  rounds: number;
+  mode: 'picture' | 'both' | 'text';
+}
+
+export const TRUEFALSE_CONFIG: Record<AgeGroup, TrueFalseConfig> = {
+  hat: { rounds: 6, mode: 'picture' },
+  mam: { rounds: 6, mode: 'picture' },
+  choi: { rounds: 8, mode: 'both' },
+  cay: { rounds: 10, mode: 'text' },
+};
