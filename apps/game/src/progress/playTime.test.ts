@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { phrases, type AgeGroup } from '@study/content';
 import { useDatabase, type Db } from '../db';
 import { memoryDb, memoryStorage } from '../test/progress';
+import { PLAY_LIMIT_CHOICES, type Settings } from '../settings';
 import { setClock } from './clock';
 
 const audio = vi.hoisted(() => ({
@@ -28,7 +29,9 @@ const {
   PLAY_LIMIT_MINUTES,
   addPlayMinute,
   disposePlayTime,
+  extraMinutes,
   grantExtraTime,
+  limitMinutes,
   minutesOn,
   onPlayLimit,
   playLimit,
@@ -65,6 +68,11 @@ async function playedAlready(minutes: number, day = DAY) {
     for (let i = 0; i < minutes; i++) next = addPlayMinute(next, progress.deviceId, day);
     return next;
   });
+}
+
+/** Phụ huynh đặt giờ chơi trong cài đặt của gói (đồng bộ mọi máy, design §8.3). */
+async function setLimits(limits: Pick<Settings, 'playLimit' | 'playExtra'>) {
+  await updateActiveDoc((doc) => ({ ...doc, settings: { ...doc.settings, ...limits } }));
 }
 
 function setVisibility(value: DocumentVisibilityState) {
@@ -121,6 +129,81 @@ describe('playLimit', () => {
     expect(minutesOn(added, DAY)).toBe(4);
     expect(added.byDevice.a).toBe(doc.byDevice.a);
     expect(minutesOn(addPlayMinute(added, 'c', DAY), DAY)).toBe(5);
+  });
+});
+
+describe('giới hạn của hồ sơ (phase-2 P2-Q31)', () => {
+  const GROUPS: readonly AgeGroup[] = ['hat', 'mam', 'choi', 'cay'];
+
+  it('bảng nhóm × giá trị: trẻ nhỏ tới giới hạn thì cổng, nhóm lớn thì nhắc; null thì không bao giờ', () => {
+    for (const group of GROUPS) {
+      const reached = group === 'hat' || group === 'mam' ? 'gate' : 'remind';
+      for (const limit of PLAY_LIMIT_CHOICES[group]) {
+        expect(playLimit(group, limit - 1, 0, limit), `${group} ${limit}`).toBe('none');
+        expect(playLimit(group, limit, 0, limit), `${group} ${limit}`).toBe(reached);
+        expect(playLimit(group, limit + 9, 10, limit), `${group} ${limit} + 10`).toBe('none');
+      }
+      expect(playLimit(group, 24 * 60, 0, null)).toBe('none');
+    }
+  });
+
+  it('chưa đặt thì như cũ (mặc định theo nhóm); đặt thì theo phụ huynh', () => {
+    expect(GROUPS.map((ageGroup) => limitMinutes({ ageGroup }))).toEqual([15, 20, 30, null]);
+    expect(GROUPS.map((ageGroup) => extraMinutes({ ageGroup }))).toEqual([15, 20, 20, 20]);
+    expect(limitMinutes({ ageGroup: 'mam', playLimit: 45 })).toBe(45);
+    expect(limitMinutes({ ageGroup: 'choi', playLimit: null })).toBeNull();
+    expect(limitMinutes({ ageGroup: 'cay', playLimit: 60 })).toBe(60);
+    expect(extraMinutes({ ageGroup: 'hat', playExtra: 10 })).toBe(10);
+  });
+
+  it('Mầm đặt 10 phút, mở thêm 10: cổng ở phút 10, qua cổng chơi thêm đúng 10 phút', async () => {
+    await start('mam');
+    await setLimits({ playLimit: 10, playExtra: 10 });
+    await playedAlready(9);
+    expect(startPlayTime()).toBe('none');
+    minutes(1);
+    expect(playLocked()).toBe(true);
+    grantExtraTime();
+    expect(playExtraToday(DAY)).toBe(10);
+    minutes(9);
+    expect(playLocked()).toBe(false);
+    minutes(1);
+    expect(playLocked()).toBe(true);
+  });
+
+  it('Hạt không giới hạn: chơi quá mặc định vẫn không cổng', async () => {
+    await start('hat');
+    await setLimits({ playLimit: null });
+    await playedAlready(120);
+    expect(startPlayTime()).toBe('none');
+    expect(playLocked()).toBe(false);
+  });
+
+  it('Cây bật nhắc 45 phút: tới 45 thì Tomo nhắc, không cổng; Chồi tắt nhắc thì không nhắc', async () => {
+    await start('cay');
+    await setLimits({ playLimit: 45 });
+    await playedAlready(44);
+    const listener = vi.fn();
+    onPlayLimit(listener);
+    startPlayTime();
+    minutes(1);
+    expect(listener).toHaveBeenCalledExactlyOnceWith('remind');
+    expect(said()).toEqual([phrases.playRemind]);
+    expect(playLocked()).toBe(false);
+    stopPlayTime();
+
+    await createProfile({ ageGroup: 'choi', avatar: 'fox' });
+    await setLimits({ playLimit: null });
+    await playedAlready(90);
+    expect(startPlayTime()).toBe('none');
+  });
+
+  it('giá trị không hợp nhóm (vừa đổi nhóm tuổi) thì về mặc định của nhóm', async () => {
+    await start('mam');
+    // 90 chỉ hợp Cây: Mầm dùng lại mặc định 20 phút
+    await setLimits({ playLimit: 90 });
+    await playedAlready(20);
+    expect(startPlayTime()).toBe('gate');
   });
 });
 

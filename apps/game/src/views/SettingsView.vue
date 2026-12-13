@@ -4,6 +4,7 @@ import {
   alphabetStates,
   computeStreak,
   dayKey,
+  isLittle,
   phrases,
   speechLangs,
   voiceSamples,
@@ -12,7 +13,7 @@ import {
 } from '@study/content';
 import { manifest, speaker } from '../audio';
 import { ENGLISH_ACCENTS, type EnglishAccent } from '../audio/accent';
-import { DEFAULT_RATE, settings } from '../settings';
+import { DEFAULT_RATE, assignSettings, parseSettings, settings } from '../settings';
 import { ageOptions as ages } from '../components/ageOptions';
 import { avatarOf } from '../components/avatars';
 import ParentGate from '../components/ParentGate.vue';
@@ -49,6 +50,8 @@ const emit = defineEmits<{
   account: [];
   buy: [];
   parent: [];
+  /** Mở Góc phụ huynh (phase-2 P2-Q29): báo cáo, thời gian chơi, hồ sơ, bỏ quảng cáo. */
+  corner: [];
 }>();
 
 const parentTitle = ref<HTMLElement | null>(null);
@@ -122,8 +125,10 @@ function applyAge() {
   const age = ageGate.value!;
   ageGate.value = null;
   if (profile.value) ageAnswers.markAnswered(profile.value.id);
-  settings.ageGroup = age;
-  settings.rate = DEFAULT_RATE[age];
+  // Giờ chơi phụ huynh đặt (phase-2 §8.3): giá trị không hợp nhóm mới về mặc định; `null` đổi nghĩa giữa trẻ nhỏ
+  // ("không giới hạn") và nhóm lớn ("tắt nhắc") nên cũng bỏ khi đổi giữa hai loại nhóm.
+  if (isLittle(age) !== isLittle(settings.ageGroup) && settings.playLimit === null) delete settings.playLimit;
+  assignSettings(settings, parseSettings({ ...settings, ageGroup: age, rate: DEFAULT_RATE[age] }));
 }
 
 // Giọng đã lưu nhưng không còn trong danh sách (vd. giọng Mỹ chọn trước khi có tuỳ chọn accent): hiện "Mặc định", đúng với
@@ -195,6 +200,9 @@ function preview(lang: SpeechLang) {
       <h3 ref="parentTitle" class="parent-title" tabindex="-1" data-testid="settings-parent">
         <span aria-hidden="true">👪</span> Dành cho bố mẹ
       </h3>
+      <button type="button" class="account-button" data-testid="open-parent-corner" @click="emit('corner')">
+        📊 Góc phụ huynh: báo cáo, thời gian chơi
+      </button>
 
       <fieldset v-if="profile" data-testid="settings-profile">
         <legend>Hồ sơ</legend>

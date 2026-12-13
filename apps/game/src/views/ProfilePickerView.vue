@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue';
-import { isLittle, phrases, viSegment } from '@study/content';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { isLittle, phrases, switchNeedsGate, viSegment } from '@study/content';
 import { speaker } from '../audio';
 import { ageOptions } from '../components/ageOptions';
 import { avatarOf } from '../components/avatars';
+import ParentGate from '../components/ParentGate.vue';
 import { readLabel } from '../components/readLabel';
 import { MAX_PROFILES, progress, selectProfile, type ProfileSummary } from '../progress/store';
 import { settings } from '../settings';
 
-// Màn chọn hồ sơ (CC-2). Chạm một hồ sơ thì gọi `selectProfile` rồi phát `pick`; App chuyển màn.
+// Màn chọn hồ sơ (CC-2). Chạm một hồ sơ thì gọi `selectProfile` rồi phát `pick`; App chuyển màn. Rời hồ sơ trẻ nhỏ sang hồ sơ
+// nhóm lớn thì qua cổng phụ huynh trước (phase-2 P2-Q33).
 withDefaults(defineProps<{ showBack?: boolean }>(), { showBack: false });
 const emit = defineEmits<{ pick: [profileId: string]; add: []; back: [] }>();
 
@@ -25,6 +27,32 @@ const LITTLE_LABEL_MAX_MS = 1500;
 let leaving = false;
 let alive = true;
 
+/** Hồ sơ đang chờ cổng phụ huynh trước khi vào (rời hồ sơ trẻ nhỏ sang Chồi / Cây, P2-Q33). */
+const gateFor = ref<ProfileSummary | null>(null);
+
+/**
+ * Chạm một hồ sơ: hồ sơ đang chơi là trẻ nhỏ mà hồ sơ chọn thuộc nhóm lớn thì hỏi cổng phụ huynh trước (để bé hết giờ không
+ * sang hồ sơ khác chơi tiếp); giữa các hồ sơ trẻ nhỏ hoặc chọn lại chính mình thì vào luôn.
+ */
+function pick(p: ProfileSummary) {
+  // Cổng đang mở: hồ sơ phía sau vẫn tới được bằng bàn phím, bỏ qua để không đổi hồ sơ chờ hoặc vào hồ sơ khác
+  if (leaving || gateFor.value) return;
+  const from = progress.profiles.find((x) => x.id === progress.activeProfileId)?.ageGroup;
+  if (switchNeedsGate(from, p.ageGroup)) {
+    speaker.stop();
+    gateFor.value = p;
+    return;
+  }
+  void enter(p);
+}
+
+/** Phụ huynh đã qua cổng: vào hồ sơ đã chọn. */
+function passGate() {
+  const p = gateFor.value!;
+  gateFor.value = null;
+  void enter(p);
+}
+
 /**
  * Mầm chưa đọc được chữ: đọc tên hồ sơ để bé biết đã chọn đúng, đọc xong (tối đa `LITTLE_LABEL_MAX_MS`) mới sang màn sau, để
  * lời mở của trang chủ / cảnh mở đầu không cắt tên. Biệt danh chỉ đọc bằng giọng chạy trên máy (không bao giờ gửi lên giọng
@@ -32,8 +60,7 @@ let alive = true;
  * thêm trong lúc đọc thì bỏ qua; bấm nút biết nói khác (🤖, Quay lại) thì lần bấm sau thắng. Hồ sơ khác thì dừng lời hướng
  * dẫn đang đọc và vào luôn.
  */
-async function pick(p: ProfileSummary) {
-  if (leaving) return;
+async function enter(p: ProfileSummary) {
   if (!isLittle(p.ageGroup)) {
     speaker.stop();
     await selectProfile(p.id);
@@ -115,6 +142,7 @@ onMounted(sayInstruction);
         </button>
       </li>
     </ul>
+    <ParentGate v-if="gateFor" @pass="passGate" @cancel="gateFor = null" />
   </main>
 </template>
 

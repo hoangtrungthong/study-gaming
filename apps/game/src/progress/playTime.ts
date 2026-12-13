@@ -1,13 +1,17 @@
 import { readonly, ref } from 'vue';
 import { dayKey, emptyCounters, isLittle, phrases, viSegment, type AgeGroup, type DayKey } from '@study/content';
 import { speaker } from '../audio';
+import { parseSettings, type Settings } from '../settings';
 import { now } from './clock';
 import { activeDoc, grantPlayExtra, playExtraToday, progress, updateActiveDoc, type GameDoc } from './store';
 
 /** Kết quả luật thời gian chơi (design §4.5): không gì / nhắc nghỉ (chơi tiếp được) / cần cổng phụ huynh. */
 export type PlayLimit = 'none' | 'remind' | 'gate';
 
-/** Số phút mỗi ngày trước khi nhắc (Chồi) hoặc chặn bằng cổng phụ huynh (Hạt, Mầm); Cây không giới hạn (CC-18, alphabet AB-Q10). */
+/**
+ * Số phút mỗi ngày mặc định trước khi nhắc (Chồi) hoặc chặn bằng cổng phụ huynh (Hạt, Mầm); Cây không giới hạn (CC-18,
+ * alphabet AB-Q10). Phụ huynh đặt khác cho từng hồ sơ thì theo `settings.playLimit` (`limitMinutes`, phase-2 P2-Q31).
+ */
 export const PLAY_LIMIT_MINUTES: Record<AgeGroup, number | null> = { hat: 15, mam: 20, choi: 30, cay: null };
 /** Qua cổng phụ huynh thì trẻ nhỏ được chơi thêm bấy nhiêu phút: Hạt 15 cho khớp giới hạn của Hạt (chủ sản phẩm chốt
  * 2026-12-10), Mầm 20. Chồi / Cây không có cổng giờ chơi, giữ 20 cho đủ kiểu. */
@@ -16,9 +20,29 @@ export const EXTRA_MINUTES: Record<AgeGroup, number> = { hat: 15, mam: 20, choi:
 const TICK_MS = 1000;
 const SECONDS_PER_MINUTE = 60;
 
-/** Luật nhắc nghỉ (CC-18): trẻ nhỏ (Hạt, Mầm) tới giới hạn + phút đã mở thêm thì `gate`; Chồi tới 30 phút thì `remind`; Cây không giới hạn. */
-export function playLimit(ageGroup: AgeGroup, minutesToday: number, extraGranted = 0): PlayLimit {
-  const limit = PLAY_LIMIT_MINUTES[ageGroup];
+/**
+ * Giới hạn phút mỗi ngày của hồ sơ (phase-2 P2-Q31, design §8.3): phụ huynh đặt (`playLimit`, `null` = không giới hạn / tắt
+ * nhắc) hoặc mặc định theo nhóm khi chưa đặt. Giá trị đã được `parseSettings` kiểm theo nhóm.
+ */
+export function limitMinutes(profile: Pick<Settings, 'ageGroup' | 'playLimit'>): number | null {
+  return profile.playLimit === undefined ? PLAY_LIMIT_MINUTES[profile.ageGroup] : profile.playLimit;
+}
+
+/** Số phút mở thêm mỗi lần qua cổng phụ huynh: phụ huynh chọn (`playExtra`) hoặc mặc định theo nhóm. */
+export function extraMinutes(profile: Pick<Settings, 'ageGroup' | 'playExtra'>): number {
+  return profile.playExtra ?? EXTRA_MINUTES[profile.ageGroup];
+}
+
+/**
+ * Luật nhắc nghỉ (CC-18): trẻ nhỏ (Hạt, Mầm) tới giới hạn + phút đã mở thêm thì `gate`; nhóm lớn (Chồi, Cây khi phụ huynh
+ * bật) tới giới hạn thì `remind`; giới hạn `null` thì không. `limit` thiếu = mặc định của nhóm.
+ */
+export function playLimit(
+  ageGroup: AgeGroup,
+  minutesToday: number,
+  extraGranted = 0,
+  limit: number | null = PLAY_LIMIT_MINUTES[ageGroup],
+): PlayLimit {
   if (limit === null || minutesToday < limit + extraGranted) return 'none';
   return isLittle(ageGroup) ? 'gate' : 'remind';
 }
@@ -33,6 +57,20 @@ export function addPlayMinute(doc: GameDoc, deviceId: string, day: DayKey): Game
   const counters = doc.byDevice[deviceId] ?? emptyCounters();
   const minutes = { ...counters.minutes, [day]: (counters.minutes[day] ?? 0) + 1 };
   return { ...doc, byDevice: { ...doc.byDevice, [deviceId]: { ...counters, minutes } } };
+}
+
+/**
+ * Cài đặt giờ chơi của hồ sơ đang chơi, đọc từ gói (không từ `settings` đang sửa, để luật theo đúng hồ sơ). Kiểm lại theo
+ * nhóm tuổi trong hồ sơ: vừa đổi nhóm thì giá trị không hợp nhóm mới về mặc định (design §8.3).
+ */
+function limitsOf(doc: GameDoc): Settings {
+  return parseSettings({ ...doc.settings, ageGroup: doc.profile.ageGroup });
+}
+
+/** Luật của hồ sơ `doc` hôm nay. */
+function limitOn(doc: GameDoc, day: DayKey): PlayLimit {
+  const profile = limitsOf(doc);
+  return playLimit(profile.ageGroup, minutesOn(doc, day), playExtraToday(day), limitMinutes(profile));
 }
 
 type LimitListener = (kind: Exclude<PlayLimit, 'none'>) => void;
@@ -85,7 +123,7 @@ function notify(kind: Exclude<PlayLimit, 'none'>): void {
 }
 
 /**
- * Xét luật với số phút hiện có; tới giới hạn thì báo cho App (mỗi lần chặn / mỗi ngày nhắc một lần). Nhắc nghỉ (Chồi) thì
+ * Xét luật với số phút hiện có; tới giới hạn thì báo cho App (mỗi lần chặn / mỗi ngày nhắc một lần). Nhắc nghỉ (Chồi, Cây) thì
  * Tomo đọc luôn ở đây; hết giờ (Mầm) thì App hiện lời nghỉ và tự đọc (CC-27), để lời đó không bị câu khác cắt ngang.
  */
 function check(): PlayLimit {
@@ -93,7 +131,7 @@ function check(): PlayLimit {
   if (!doc) return 'none';
   const day = dayKey(now());
   const key = keyOf(doc, day);
-  const limit = playLimit(doc.profile.ageGroup, minutesOn(doc, day), playExtraToday(day));
+  const limit = limitOn(doc, day);
   if (limit === 'gate' && !state.gated) {
     setGated(true);
     pause();
@@ -140,13 +178,13 @@ export function stopPlayTime(): void {
 }
 
 /**
- * Phụ huynh đã qua cổng (`ParentGate` phát `pass`): mở thêm `EXTRA_MINUTES[nhóm]` phút hôm nay cho hồ sơ đang chơi, đếm tiếp.
+ * Phụ huynh đã qua cổng (`ParentGate` phát `pass`): mở thêm `extraMinutes` (phụ huynh chọn, mặc định theo nhóm) phút hôm nay cho hồ sơ đang chơi, đếm tiếp.
  * Phút thêm lưu trên máy theo hồ sơ, tải lại app trong ngày vẫn còn (CC-26). Khoá từ hôm trước mà qua cổng sau nửa đêm thì
  * hôm nay chưa hết giờ: chỉ mở khoá, không cộng phút thêm vào ngày mới.
  */
 export function grantExtraTime(): void {
   if (!activeDoc.value) return;
-  if (playLocked()) void grantPlayExtra(dayKey(now()), EXTRA_MINUTES[activeDoc.value.profile.ageGroup]);
+  if (playLocked()) void grantPlayExtra(dayKey(now()), extraMinutes(limitsOf(activeDoc.value)));
   setGated(false);
   resume();
 }
@@ -164,8 +202,7 @@ export function onPlayLimit(listener: LimitListener): () => void {
 export function playLocked(): boolean {
   const doc = activeDoc.value;
   if (!doc) return false;
-  const day = dayKey(now());
-  return playLimit(doc.profile.ageGroup, minutesOn(doc, day), playExtraToday(day)) === 'gate';
+  return limitOn(doc, dayKey(now())) === 'gate';
 }
 
 /** Phút chơi hôm nay của hồ sơ đang chơi. */

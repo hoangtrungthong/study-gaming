@@ -16,6 +16,7 @@ vi.mock('../audio', async () => {
 });
 
 const { default: ProfilePickerView } = await import('./ProfilePickerView.vue');
+const { default: ParentGate } = await import('../components/ParentGate.vue');
 
 beforeEach(async () => {
   audio.mock!.said.length = 0;
@@ -137,8 +138,8 @@ describe('ProfilePickerView', () => {
   });
 
   it('hồ sơ Chồi / Cây thì không đọc tên, chỉ dừng lời hướng dẫn; Mầm không có biệt danh nghe tên hình', async () => {
-    const choi = await createProfile({ ageGroup: 'choi', avatar: 'fox', nickname: 'Bin' });
     const mam = await createProfile({ ageGroup: 'mam', avatar: 'dog' });
+    const choi = await createProfile({ ageGroup: 'choi', avatar: 'fox', nickname: 'Bin' });
     const w = mount(ProfilePickerView);
     await w.get(`[data-testid="profile-${choi}"]`).trigger('click');
     await w.get(`[data-testid="profile-${mam}"]`).trigger('click');
@@ -148,6 +149,52 @@ describe('ProfilePickerView', () => {
     expect(audio.mock!.speaker.say).toHaveBeenCalledTimes(2);
     expect(audio.mock!.speaker.stop).toHaveBeenCalledTimes(1);
     expect(w.emitted('pick')).toEqual([[choi], [mam]]);
+  });
+
+  it('rời hồ sơ trẻ nhỏ sang Chồi / Cây phải qua cổng phụ huynh; Thôi thì ở lại (P2-Q33)', async () => {
+    const choi = await createProfile({ ageGroup: 'choi', avatar: 'fox' });
+    const cay = await createProfile({ ageGroup: 'cay', avatar: 'panda' });
+    const mam = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    const w = mount(ProfilePickerView);
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+
+    await w.get(`[data-testid="profile-${choi}"]`).trigger('click');
+    await flushPromises();
+    expect(w.findComponent(ParentGate).exists()).toBe(true);
+    expect(audio.mock!.speaker.stop).toHaveBeenCalled();
+    expect(progress.activeProfileId).toBe(mam);
+    w.findComponent(ParentGate).vm.$emit('cancel');
+    await flushPromises();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+    expect(progress.activeProfileId).toBe(mam);
+    expect(w.emitted('pick')).toBeUndefined();
+
+    await w.get(`[data-testid="profile-${cay}"]`).trigger('click');
+    await flushPromises();
+    // Cổng đang mở: chạm hồ sơ khác (bàn phím tới được) không đổi gì
+    await w.get(`[data-testid="profile-${choi}"]`).trigger('click');
+    await w.get(`[data-testid="profile-${mam}"]`).trigger('click');
+    await flushPromises();
+    expect(w.emitted('pick')).toBeUndefined();
+    w.findComponent(ParentGate).vm.$emit('pass');
+    await flushPromises();
+    expect(w.findComponent(ParentGate).exists()).toBe(false);
+    expect(progress.activeProfileId).toBe(cay);
+    expect(w.emitted('pick')).toEqual([[cay]]);
+  });
+
+  it('không cần cổng: từ nhóm lớn sang trẻ nhỏ, giữa hai hồ sơ trẻ nhỏ, chọn lại chính mình', async () => {
+    const hat = await createProfile({ ageGroup: 'hat', avatar: 'dog' });
+    const mam = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    await createProfile({ ageGroup: 'choi', avatar: 'fox' });
+    const w = mount(ProfilePickerView);
+    for (const id of [hat, mam, mam]) {
+      await w.get(`[data-testid="profile-${id}"]`).trigger('click');
+      await flushPromises();
+      expect(w.findComponent(ParentGate).exists()).toBe(false);
+      expect(progress.activeProfileId).toBe(id);
+    }
+    expect(w.emitted('pick')).toEqual([[hat], [mam], [mam]]);
   });
 
   it('đủ 4 hồ sơ thì ẩn nút Thêm hồ sơ; nút Thêm và Quay lại dừng đọc rồi phát sự kiện', async () => {

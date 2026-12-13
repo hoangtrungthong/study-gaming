@@ -42,6 +42,7 @@ const { default: ParentHoldButton } = await import('./components/ParentHoldButto
 const { default: IslandView } = await import('./views/IslandView.vue');
 const { default: SettingsView } = await import('./views/SettingsView.vue');
 const { default: CreditsView } = await import('./views/CreditsView.vue');
+const { default: ParentCornerView } = await import('./views/ParentCornerView.vue');
 const { default: ProfileFormView } = await import('./views/ProfileFormView.vue');
 const { default: ProfilePickerView } = await import('./views/ProfilePickerView.vue');
 const { setupPwa, updateReady } = await import('./pwa');
@@ -1239,6 +1240,38 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     expect(handleBack()).toBe(true);
     await settle();
     expect(w.findComponent(SettingsView).exists()).toBe(true);
+  });
+
+  it('Góc phụ huynh (phase-2 §8.1): mở từ lớp sau cổng của Cài đặt, không quảng cáo; mua / Tài khoản quay về góc; quay lại và Back về Cài đặt vẫn mở', async () => {
+    await profile('cay');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('settings');
+    await settle();
+    await unlockParent(w);
+    await w.get('[data-testid="open-parent-corner"]').trigger('click');
+    await settle();
+    expect(w.findComponent(ParentCornerView).exists()).toBe(true);
+    expect(adActivity.base).toBe('parent');
+    await w.get('[data-testid="parent-open-buy"]').trigger('click');
+    await flushPromises();
+    await w.get('[data-testid="buy-back"]').trigger('click');
+    await settle();
+    expect(w.findComponent(ParentCornerView).exists()).toBe(true);
+    await w.get('[data-testid="parent-account"]').trigger('click');
+    await flushPromises();
+    await w.get('[data-testid="account-back"]').trigger('click');
+    await settle();
+    expect(w.findComponent(ParentCornerView).exists()).toBe(true);
+    await w.get('[data-testid="parent-corner-back"]').trigger('click');
+    await settle();
+    // Đi trong khu Cài đặt: lớp của bố mẹ vẫn mở
+    expect(w.find('[data-testid="settings-parent"]').exists()).toBe(true);
+    await w.get('[data-testid="open-parent-corner"]').trigger('click');
+    await settle();
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(SettingsView).exists()).toBe(true);
+    expect(w.find('[data-testid="settings-parent"]').exists()).toBe(true);
   });
 
   it('màn của vùng draft (chưa duyệt) không mở được bằng mã màn', async () => {

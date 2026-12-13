@@ -342,7 +342,7 @@ export interface SavedDoc {
   activeDays: string[];
   byDevice: Record<string, { hintsUsed: number; review: { runs: number } }>;
   missions: Record<string, { done: string[] }>;
-  settings: { englishAccent?: string; soundEffects?: boolean; littleQwerty?: boolean };
+  settings: { englishAccent?: string; soundEffects?: boolean; littleQwerty?: boolean; playLimit?: number | null };
   /** Lịch ôn (review-srs): itemId → bậc, ngày đến hạn. */
   srs: Record<string, { step: number; due: string }>;
 }

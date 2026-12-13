@@ -124,17 +124,17 @@ merge, hoặc rebase theo chúng.
 
 ## P2-E — Góc phụ huynh (sau P2-B; cần ui-redesign việc 6; phần tài khoản chờ Q-5)
 
-- [ ] 18. Góc phụ huynh — **[dev]**
-  - [ ] 18.1 `progress/report.ts` `parentReport` (design §8.2). Test `report.test.ts` với gói mẫu (phút 7 / 30 ngày, chuỗi,
+- [x] 18. Góc phụ huynh — **[dev]**
+  - [x] 18.1 `progress/report.ts` `parentReport` (design §8.2). Test `report.test.ts` với gói mẫu (phút 7 / 30 ngày, chuỗi,
         `srsSummary`, sao mỗi đảo, bài gõ, Hạt)
-  - [ ] 18.2 `playTime.ts` nhận giới hạn của hồ sơ (P2-Q31), dùng `settings.playLimit` / `playExtra` của việc 1.2. Test
+  - [x] 18.2 `playTime.ts` nhận giới hạn của hồ sơ (P2-Q31), dùng `settings.playLimit` / `playExtra` của việc 1.2. Test
         `playTime.test.ts` bảng nhóm × giá trị; mặc định không đổi
-  - [ ] 18.3 `switchNeedsGate` + cổng ở `ProfilePickerView.vue:39, 44` (P2-Q33). Test `ProfilePickerView.test.ts`
-  - [ ] 18.4 `AppScreen` + `'parent'`, `views/ParentCornerView.vue` bốn thẻ, nút trong lớp sau cổng (UI-8). Test màn, không quảng
+  - [x] 18.3 `switchNeedsGate` + cổng ở `ProfilePickerView.vue:39, 44` (P2-Q33). Test `ProfilePickerView.test.ts`
+  - [x] 18.4 `AppScreen` + `'parent'`, `views/ParentCornerView.vue` bốn thẻ, nút trong lớp sau cổng (UI-8). Test màn, không quảng
         cáo (`ads-off`)
-  - [ ] 18.5 E2E `parent.spec.ts`: vào qua cổng, đặt giới hạn 10 phút cho Mầm (đồng hồ giả), hết giờ ra cổng; Mầm đổi sang hồ
+  - [x] 18.5 E2E `parent.spec.ts`: vào qua cổng, đặt giới hạn 10 phút cho Mầm (đồng hồ giả), hết giờ ra cổng; Mầm đổi sang hồ
         sơ Cây phải qua cổng; Mầm ↔ Hạt không
-  - [ ] 18.6 Tài liệu + DoD: `docs/feature-checklist.md`, `docs/game-design.md` mục 4, 9; `docs/dod/phase-2-parent_<ngày>.md`
+  - [x] 18.6 Tài liệu + DoD: `docs/feature-checklist.md`, `docs/game-design.md` mục 4, 9; `docs/dod/phase-2-parent_<ngày>.md`
 
 ## P2-D — Nhà của Tomo (sau P2-E và màn trùm 15; hình chờ hoạ sĩ)
 
