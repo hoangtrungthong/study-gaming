@@ -1,6 +1,7 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
 import type { TypingConfig } from './typing/TypingGame';
+import type { BugConfig } from './bug/BugGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -207,4 +208,15 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Săn Bọ (phase-2 I3): số đoạn code mỗi lượt. Đề xuất, chờ chủ sản phẩm chốt nhóm tuổi chơi (P2-Q17 (a) chỉ nói Python cho
+ * Cây). Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const BUG_CONFIG: Record<AgeGroup, BugConfig> = {
+  hat: { rounds: 3 },
+  mam: { rounds: 3 },
+  choi: { rounds: 4 },
+  cay: { rounds: 5 },
 };

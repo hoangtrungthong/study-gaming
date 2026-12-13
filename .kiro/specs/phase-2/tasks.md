@@ -108,7 +108,12 @@ merge, hoặc rebase theo chúng.
   - [ ] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`
   - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
   - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)
-  - [ ] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17)
+  - [x] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17). Xong 2026-12-12
+        (`docs/dod/game-bug_2026-12-12.md`): luật `games/bug/BugGame.ts`, màn `BugView.vue`, `BUG_CONFIG`; kiểu `BugSnippet` /
+        `BugFile`, `Level.snippets`; file mẫu `data/bugs/it.json` (`status: draft`, 5 đoạn `it-bug-sample-*`), nạp + kiểm ở
+        `packages/content/src/bugs.ts`; vùng đã duyệt không dùng được file còn `draft` (`validateRegions`, `release`); bảng
+        duyệt "đoạn code". Chưa màn nào dùng nên chưa hiện ở Chơi tự do (B-4). Chờ chủ sản phẩm: nhóm tuổi chơi, số đoạn mỗi
+        lượt, Đèn Pin, giới hạn 32 ký tự / dòng, cột bảng duyệt, có thêm dòng sửa đúng, cách mở trò khi chưa có tầng IT sau
   - [ ] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng
   - [ ] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
   - Mỗi trò: kiểu + kiểm trong `validate.ts` (test lỗi bằng file mẫu nhỏ), luật + test `seededRng`, màn + test lời đọc / `finish`,

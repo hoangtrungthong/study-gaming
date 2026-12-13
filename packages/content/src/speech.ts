@@ -3,6 +3,7 @@ import { tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
 import type {
   AlphabetLetter,
+  BugSnippet,
   Deck,
   GameKind,
   KanaStrokes,
@@ -146,6 +147,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   typing: 'Luyện Gõ',
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
+  bug: 'Săn Bọ',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -184,6 +186,8 @@ export interface ExtraSpeech {
   tiers?: string[];
   /** Chữ cái của góc chữ cái (spec `alphabet` §9.4): tên chữ (kèm `say`), âm, từ ví dụ, nghĩa, "is for", "Find". */
   alphabet?: AlphabetLetter[];
+  /** Đoạn code Săn Bọ (phase-2 I3): lời giải thích lỗi Tomo đọc. Code không đọc. */
+  bugs?: BugSnippet[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -229,6 +233,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const tier of extra.tiers ?? []) add(viSegment(tierNameVi(tier)));
   if (extra.alphabet?.length) [FIND, IS_FOR].forEach(add);
   for (const letter of extra.alphabet ?? []) letterSegments(letter).forEach(add);
+  for (const snippet of extra.bugs ?? []) add(viSegment(snippet.explainVi));
   return [...seen.values()];
 }
 
