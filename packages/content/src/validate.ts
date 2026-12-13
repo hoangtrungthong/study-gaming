@@ -212,6 +212,8 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   blank: (level) => !!level.sentences?.length,
   // Đèn Nhị Phân sinh số trong luật (phase-2 design §4.2): màn không cần nội dung
   binary: () => true,
+  // Ghép Bộ Kanji: chữ trong bảng ghép `data/kanji-parts/ja.json` (`validateKanjiLevels` kiểm chữ có thật)
+  kanji: (level) => !!level.kanjiSet?.length,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */

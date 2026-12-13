@@ -184,7 +184,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(16);
+    expect(games).toHaveLength(17);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -255,6 +255,20 @@ describe('registry và lối vào tạm', () => {
       expect(gamesFor('en').map((g) => g.kind)).toContain('blank');
     } finally {
       regions.en = kept;
+    }
+  });
+
+  it('Ghép Bộ Kanji (J3): chỉ đảo Nhật, ẩn ở Chơi tự do khi đảo chưa có màn kanji', () => {
+    expect(gameInfo('kanji').nameVi).toBe('Ghép Bộ Kanji');
+    for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('kanji');
+    const kept = regions.ja;
+    try {
+      regions.ja = kept.map((r, i) =>
+        i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l99`, game: 'kanji', kanjiSet: ['休'] }] } : r,
+      );
+      expect(gamesFor('ja').map((g) => g.kind)).toContain('kanji');
+    } finally {
+      regions.ja = kept;
     }
   });
 

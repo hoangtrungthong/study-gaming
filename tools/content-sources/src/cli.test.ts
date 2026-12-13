@@ -344,6 +344,16 @@ describe('lệnh release', () => {
     expect(lines.at(-1)).toBe('en: chưa phát hành, 2 lỗi; không ghi file nào.');
   });
 
+  it('lô có màn Ghép Bộ Kanji khi bảng ghép kanji còn draft thì bị chặn (phase-2 J3)', async () => {
+    const r2 = region(2, 'draft');
+    r2.levels[1] = { id: 'en-r2-l2', game: 'kanji', kanjiSet: ['休'] } as unknown as (typeof r2.levels)[number];
+    write('regions/en/A1.json', { regions: [region(1), r2] });
+    const before = snapshot();
+    expect(await main(['release', 'en', '2'], deps)).toBe(1);
+    expect(lines).toContain('  ! en/en-r2-l2: vùng đã duyệt không được dùng bảng ghép kanji còn draft');
+    expect(snapshot()).toEqual(before);
+  });
+
   it('đảo chưa có file tầng thì báo vùng không có', async () => {
     expect(await main(['release', 'ja', '1'], deps)).toBe(1);
     expect(lines).toContain('  ! ja-r1: không có vùng này');

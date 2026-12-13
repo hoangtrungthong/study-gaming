@@ -182,8 +182,8 @@ export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> 
 }
 
 /**
- * Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà và Đèn Nhị Phân chỉ IT, Xếp Câu không có ở IT, trò
- * chữ cái chỉ tiếng Anh).
+ * Trò nào dùng được ở môn nào (Vẽ Kana, Ghép Bộ Kanji chỉ tiếng Nhật, Đưa Bit Về Nhà và Đèn Nhị Phân chỉ IT, Xếp Câu không có
+ * ở IT, trò chữ cái chỉ tiếng Anh).
  */
 export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (isAlphabetGame(game)) return subject === 'en';
@@ -192,6 +192,7 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (game === 'sentence') return subject !== 'it';
   // Điền Chỗ Trống dùng câu Xếp Câu nên cũng không có ở IT
   if (game === 'blank') return subject !== 'it';
+  if (game === 'kanji') return subject === 'ja';
   return true;
 }
 
@@ -255,12 +256,15 @@ export const ISLAND_LEVEL_SUFFIX = '-all';
 
 /** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung lấy cái đầu tiên. */
 function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
-  const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana') => [...new Set(levels.flatMap((l) => l[key] ?? []))];
+  const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana' | 'kanjiSet') => [
+    ...new Set(levels.flatMap((l) => l[key] ?? [])),
+  ];
   const all: Level = { id, game };
   if (levels.some((l) => l.items)) all.items = uniq('items');
   if (levels.some((l) => l.newWords)) all.newWords = uniq('newWords');
   if (levels.some((l) => l.sentences)) all.sentences = uniq('sentences');
   if (levels.some((l) => l.kana)) all.kana = uniq('kana');
+  if (levels.some((l) => l.kanjiSet)) all.kanjiSet = uniq('kanjiSet');
   const maze = levels.find((l) => l.maze)?.maze;
   if (maze) all.maze = maze;
   return all;
