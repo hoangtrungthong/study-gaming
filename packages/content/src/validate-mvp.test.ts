@@ -274,6 +274,24 @@ describe('validateRegions', () => {
     expect(levelHasContent({ id: 'x', game: 'hasOwnProperty' as Level['game'], items: ['a'] })).toBe(true);
   });
 
+  it('màn Thư Viện Bay (E1) cần từ có nhóm chủ đề, ít nhất 2 nhóm (từ chức năng, từ chưa gắn nhóm không tính)', () => {
+    const lib = (items: string[]): Region => region({ levels: [{ id: 'en-r1-l1', game: 'library', items }] });
+    expect(validateRegions('en', [lib(['en-apple', 'en-cat'])], content)).toEqual([]);
+    for (const items of [['en-cat', 'en-dog', 'en-the', 'en-book'], ['en-book']]) {
+      expect(validateRegions('en', [lib(items)], content)).toEqual([
+        'en/en-r1-l1: màn library cần từ có nhóm chủ đề, ít nhất 2 nhóm',
+      ]);
+    }
+    // Màn trống chỉ báo "chưa có nội dung"; trò chỉ của đảo tiếng Anh
+    expect(validateRegions('en', [lib([])], content)).toEqual(['en/en-r1-l1: màn library chưa có nội dung']);
+    const ja = region({
+      id: 'ja-r1',
+      subject: 'ja',
+      levels: [{ id: 'ja-r1-l1', game: 'library', items: ['ja-neko'] }],
+    });
+    expect(validateRegions('ja', [ja], content)).toContain('ja/ja-r1-l1: trò library không dùng cho môn ja');
+  });
+
   it('kana phải có dữ liệu nét khi có danh sách nét', () => {
     const ja = region({
       id: 'ja-r1',

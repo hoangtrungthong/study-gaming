@@ -1,6 +1,6 @@
 import { dialogueSegments } from './dialogue.js';
 import { phrases, transferPhrases } from './phrases.js';
-import { gameAllowed, tierNameVi } from './regions.js';
+import { gameAllowed, libraryTopics, tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
 import { TOPICS } from './types.js';
 import type {
@@ -164,6 +164,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   sort: 'Dọn Kho Của Byte',
   story: 'Truyện Nghe Chọn Nhánh',
   bakery: 'Tiệm Bánh Ông Haru',
+  library: 'Thư Viện Bay',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -268,6 +269,10 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
     // Dọn Kho Của Byte: Tomo đọc tên giỏ (tên nhóm chủ đề) của đảo có trò này (phase-2 I5)
     if (gameAllowed('sort', deck.subject)) {
       for (const item of deck.items) if (item.topic) add(viSegment(TOPICS[item.topic]));
+    }
+    // Thư Viện Bay: Tomo đọc tên nhóm cần tìm sau `phrases.libraryFind` (phase-2 E1), chỉ nhóm dùng được ở trò
+    if (gameAllowed('library', deck.subject)) {
+      for (const topic of libraryTopics(deck.items)) add(viSegment(TOPICS[topic]));
     }
     for (const item of deck.items) cardSegments(deck, item).forEach(add);
   }

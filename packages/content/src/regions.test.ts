@@ -18,6 +18,9 @@ import {
   levelMaze,
   levelNewWords,
   levelSentences,
+  LIBRARY_MIN_TOPICS,
+  libraryItems,
+  libraryTopics,
   mazes,
   mergeTiers,
   draftRegionsShown,
@@ -121,6 +124,9 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('sort', 'it')).toBe(true);
     expect(gameAllowed('sort', 'en')).toBe(false);
     expect(gameAllowed('sort', 'ja')).toBe(false);
+    expect(gameAllowed('library', 'en')).toBe(true);
+    expect(gameAllowed('library', 'ja')).toBe(false);
+    expect(gameAllowed('library', 'it')).toBe(false);
   });
 
   it('trò của góc riêng: ba trò chữ cái và Luyện gõ (phase-2 design §2.2); trò vùng thì không', () => {
@@ -339,6 +345,26 @@ describe('Chơi tự do (CC-22)', () => {
     const at = (topic?: 'hardware' | 'data') => ({ id: 'x', term: 'x', emoji: '⭐', meaningVi: 'x', topic });
     expect(itemTopics([at('data'), at(), at('hardware'), at('data')])).toEqual(['data', 'hardware']);
     expect(itemTopics([])).toEqual([]);
+  });
+
+  it('Thư Viện Bay (E1): từ có nhóm, bỏ từ chức năng và từ chưa gắn nhóm; cần ít nhất 2 nhóm', () => {
+    const pick = (...ids: string[]) => ids.map((id) => decks.en.items.find((i) => i.id === id)!);
+    const items = pick('en-apple', 'en-cat', 'en-the', 'en-book', 'en-dog');
+    expect(libraryItems(items).map((i) => i.id)).toEqual(['en-apple', 'en-cat', 'en-dog']);
+    expect(libraryTopics(items)).toEqual(['food', 'animal']);
+    expect(LIBRARY_MIN_TOPICS).toBe(2);
+    expect(ITEM_GAMES).toContain('library');
+    // Màn 1 tiếng Anh có từ của nhiều nhóm: chơi được ngay
+    expect(freePlayContent('en', 'library', [])!.items).toEqual(level('en-r1-l1').items);
+    expect(freePlayHasContent('en', 'library')).toBe(true);
+    // Đã mở mà từ chỉ thuộc một nhóm: khoá (null)
+    const one: Region[] = [
+      { ...regions.en[0]!, levels: [{ id: 'en-r1-l1', game: 'match', items: ['en-red', 'en-blue', 'en-the'] }] },
+    ];
+    expect(freePlayContent('en', 'library', ['en-r1-l1'], one)).toBeNull();
+    expect(freePlayHasContent('en', 'library', one)).toBe(false);
+    // Trò khác không cần nhóm
+    expect(freePlayContent('en', 'match', ['en-r1-l1'], one)!.items).toHaveLength(3);
   });
 
   it('trò câu / kana / mê cung chưa có màn đã mở cùng trò: khoá (null), không lộ nội dung màn chưa mở (CC-24)', () => {

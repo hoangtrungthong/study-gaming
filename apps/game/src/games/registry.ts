@@ -205,6 +205,13 @@ export const games: GameInfo[] = [
     icon: '🥐',
     ...lazy(() => import('./bakery/BakeryView.vue')),
   },
+  {
+    kind: 'library',
+    nameVi: 'Thư Viện Bay',
+    descVi: 'Chạm sách bay có từ cùng nhóm',
+    icon: '📚',
+    ...lazy(() => import('./library/LibraryView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */

@@ -32,6 +32,10 @@ export const phrases = {
   bossEmpty: 'Vùng này chưa có trò nào cho màn trùm.',
   sortIntro: 'Giúp Byte dọn kho nhé. Đưa mỗi thẻ vào đúng giỏ.',
   sortWrong: 'Thẻ này không thuộc giỏ đó. Thử giỏ khác nhé.',
+  // Thư Viện Bay (phase-2 E1): sau `libraryFind` Tomo đọc tên nhóm (`TOPICS`)
+  libraryIntro: 'Sách đang bay qua thư viện. Chạm vào sách cùng nhóm Tomo đọc nhé.',
+  libraryFind: 'Tìm sách về nhóm',
+  libraryWrong: 'Sách này thuộc nhóm khác rồi.',
   listenIntro: 'Nghe thật kỹ, rồi chọn đáp án đúng.',
   memoryIntro: 'Lật hai thẻ giống nghĩa nhau để ghép cặp.',
   writeIntro: 'Nghe từ, rồi gõ lại thật đúng nhé.',

@@ -200,6 +200,8 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (game === 'sort') return subject === 'it';
   if (game === 'story') return subject === 'en';
   if (game === 'bakery') return subject === 'ja';
+  // Thư Viện Bay là trò của đảo tiếng Anh (phase-2 design §4.2, E1)
+  if (game === 'library') return subject === 'en';
   return true;
 }
 
@@ -237,7 +239,17 @@ export function findPlayableLevel(
 }
 
 /** Trò chơi dựa trên bộ từ vựng. */
-export const ITEM_GAMES: GameKind[] = ['match', 'rain', 'star', 'listen', 'memory', 'write', 'truefalse', 'sort'];
+export const ITEM_GAMES: GameKind[] = [
+  'match',
+  'rain',
+  'star',
+  'listen',
+  'memory',
+  'write',
+  'truefalse',
+  'sort',
+  'library',
+];
 
 /** Dọn Kho Của Byte (I5) cần thẻ của ít nhất 2 nhóm chủ đề: một giỏ thì không có gì để chia. */
 export const SORT_MIN_TOPICS = 2;
@@ -245,6 +257,22 @@ export const SORT_MIN_TOPICS = 2;
 /** Các nhóm chủ đề khác nhau của các từ, theo thứ tự gặp; từ không có `topic` (không bắt buộc) bị bỏ qua. */
 export function itemTopics(items: readonly LearnItem[]): Topic[] {
   return [...new Set(items.flatMap((i) => (i.topic ? [i.topic] : [])))];
+}
+
+/** Thư Viện Bay (E1) cần từ của ít nhất 2 nhóm: một nhóm để tìm, nhóm khác làm sách nhiễu. */
+export const LIBRARY_MIN_TOPICS = 2;
+
+/** Nhóm không dùng ở Thư Viện Bay (đề xuất): từ chức năng (the, and…) không có hình, trẻ khó đoán nhóm. */
+const LIBRARY_SKIP: readonly Topic[] = ['function'];
+
+/** Từ dùng được ở Thư Viện Bay: có nhóm chủ đề (`topic` không bắt buộc) và không thuộc nhóm bị bỏ. */
+export function libraryItems(items: readonly LearnItem[]): LearnItem[] {
+  return items.filter((i) => i.topic !== undefined && !LIBRARY_SKIP.includes(i.topic));
+}
+
+/** Các nhóm khác nhau của những từ dùng được ở Thư Viện Bay, theo thứ tự gặp. */
+export function libraryTopics(items: readonly LearnItem[]): Topic[] {
+  return [...new Set(libraryItems(items).map((i) => i.topic!))];
 }
 
 const byId = <T extends { id: string }>(list: readonly T[], ids: readonly string[] | undefined): T[] =>
@@ -309,7 +337,7 @@ export const FREE_PLAY_SUFFIX = '-free';
  * Nội dung Chơi tự do của một trò (CC-22): gộp các màn đã mở của đảo có trò này. Chưa mở màn nào thì coi như đã mở màn 1.
  * Không có màn đã mở nào cùng trò: trò từ vựng dùng mọi từ của các màn đã mở; trò cần nội dung riêng (câu, kana, mê cung)
  * trả `null` = trò hiện nhưng khoá, không lấy nội dung của màn chưa mở (CC-24). Không có gì để chơi cũng trả `null`; Dọn
- * Kho còn cần từ của ít nhất `SORT_MIN_TOPICS` nhóm.
+ * Kho còn cần từ của ít nhất `SORT_MIN_TOPICS` nhóm, Thư Viện Bay `LIBRARY_MIN_TOPICS` nhóm.
  */
 export function freePlayContent(
   subject: Subject,
@@ -320,6 +348,8 @@ export function freePlayContent(
   const level = freePlayLevel(subject, game, openLevelIds, list);
   // Dọn Kho: từ đã mở chưa đủ 2 nhóm thì chưa chơi được (khoá như trò chưa mở)
   if (level && game === 'sort' && itemTopics(levelItems(subject, level)).length < SORT_MIN_TOPICS) return null;
+  // Thư Viện Bay: từ đã mở chưa đủ 2 nhóm thì chưa chơi được (khoá như trò chưa mở)
+  if (level && game === 'library' && libraryTopics(levelItems(subject, level)).length < LIBRARY_MIN_TOPICS) return null;
   return level;
 }
 
