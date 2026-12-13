@@ -128,6 +128,14 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  // Màn trùm (phase-2 design §5): chỉ là màn 7 của vùng, trộn các trò của vùng; không có ở Chơi tự do.
+  {
+    kind: 'boss',
+    nameVi: 'Màn Trùm',
+    descVi: 'Ôn cả vùng để đuổi Bóng Quên',
+    icon: '☁️',
+    ...lazy(() => import('./boss/BossView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */
@@ -140,10 +148,12 @@ export function gameInfo(kind: GameKind): GameInfo {
 /**
  * Các trò của một đảo ở Chơi tự do (Vẽ Kana chỉ đảo Nhật, Đưa Bit Về Nhà chỉ đảo IT, Xếp Câu không có ở đảo IT). Ba trò chữ
  * cái và Luyện gõ chỉ chơi qua góc riêng nên không có ở đây (alphabet design §7.4, phase-2 design §2.2). Trò mà đảo chưa có
- * nội dung (mở hết màn cũng không có gì để chơi) cũng không có ở đây (phase-2 B-4).
+ * nội dung (mở hết màn cũng không có gì để chơi) cũng không có ở đây (phase-2 B-4). Màn trùm chỉ chơi ở màn 7 của vùng
+ * (phase-2 design §5.1), không có ở đây.
  */
 export function gamesFor(subject: Subject): GameInfo[] {
   return games.filter(
-    (g) => gameAllowed(g.kind, subject) && !isCornerGame(g.kind) && freePlayHasContent(subject, g.kind),
+    (g) =>
+      g.kind !== 'boss' && gameAllowed(g.kind, subject) && !isCornerGame(g.kind) && freePlayHasContent(subject, g.kind),
   );
 }
