@@ -27,7 +27,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | I1 | Đưa Bit Về Nhà (khối lệnh) | ✅ | `apps/game/src/games/maze/` (`MazeGame.ts`, `MazeView.vue`, `MazeProgram.vue`); chạy `packages/content/src/maze.ts` |
 | I2–I7 | Đèn Nhị Phân, Săn Bọ, Phòng Lắp Máy, Dọn Kho, Gửi Thư Qua Mạng, Từ Điển IT | ⏳ giai đoạn 2 | |
 | I8–I9 | Xây Thành Phố Mây, Phòng Thi Thử (chứng chỉ đám mây) | ⏳ chờ Q-30 | |
-| — | Màn trùm cuối vùng | ⏳ giai đoạn 2 | |
+| — | Màn trùm cuối vùng | ⚠️ có màn chơi, chưa có màn 7 trong dữ liệu vùng (phase-2 việc 15.4), chưa mở khoá theo B-3 (15.2), chưa có cảnh kết đảo (15.5) | Khuôn vùng cho màn 7 (`validate.ts`, việc 15.1); `apps/game/src/games/boss/` (`BossGame.ts` kế hoạch đợt theo tuổi, `BossView.vue`), `BOSS_CONFIG`; Đèn Pin tối đa 3 mỗi trận từ kho chung; thua đợt mưa thì chơi lại ngay đợt đó (việc 15.3) |
 | P2-A | Luyện Gõ (góc riêng, Mầm trở lên; phase-2) | ⚠️ 18 bài chơi được; tốc độ xong (việc 4: Chồi công tắc "Đếm giờ" + kỷ lục giờ của bài, Cây "Thử thách tốc độ" 60 giây, từ / phút, độ chính xác, kỷ lục `typingBest`); còn giọng tạo sẵn cho câu mới (6), E2E đầy đủ (7) | Góc `apps/game/src/views/TypingHomeView.vue` (nút trên trang chủ, ẩn với Hạt), màn `games/typing/TypingView.vue` + luật `TypingGame.ts`, Thử thách tốc độ `games/typing/TypingSpeedView.vue` + luật `TypingSpeed.ts`, bài `packages/content/src/typing.ts`, bàn phím `components/QwertyKeyboard.vue`; E2E khói `e2e/typing.spec.ts` |
 
 ## Học và giọng đọc (mục 4, 6)

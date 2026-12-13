@@ -183,7 +183,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(15);
+    expect(games).toHaveLength(16);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -248,6 +248,20 @@ describe('registry và lối vào tạm', () => {
         i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l99`, game: 'blank', sentences: ['x'] }] } : r,
       );
       expect(gamesFor('en').map((g) => g.kind)).toContain('blank');
+    } finally {
+      regions.en = kept;
+    }
+  });
+
+  it('màn trùm có trong registry nhưng không có ở Chơi tự do, kể cả khi vùng đã có màn 7 (phase-2 design §5.1)', () => {
+    expect(gameInfo('boss').nameVi).toBe('Màn Trùm');
+    const kept = regions.en;
+    try {
+      regions.en = kept.map((r, i) =>
+        i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l7`, game: 'boss', kind: 'boss' }] } : r,
+      );
+      expect(gamesFor('en').map((g) => g.kind)).not.toContain('boss');
+      expect(gamesFor('en').map((g) => g.kind)).toContain('match');
     } finally {
       regions.en = kept;
     }

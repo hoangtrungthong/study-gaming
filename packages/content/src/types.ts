@@ -110,7 +110,7 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
 /**
  * Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). `typing` = Luyện gõ (phase-2 P2-A): chỉ ở
  * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `boss` = màn trùm (phase-2 design §5): chỉ
- * là màn 7 của vùng, luôn đi cùng `kind: 'boss'`, chưa có màn chơi (việc 15.3) nên không có ở Chơi tự do.
+ * là màn 7 của vùng, luôn đi cùng `kind: 'boss'`, không có ở Chơi tự do (`gamesFor`).
  */
 export type GameKind =
   | 'match'

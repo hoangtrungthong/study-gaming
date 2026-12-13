@@ -24,9 +24,11 @@ import { BLANK_CONFIG } from '../ageConfig';
 import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
+import type { WaveOptions } from '../wave';
 import { BlankGame, type BlankOption } from './BlankGame';
 
-const props = defineProps<{ deck: Deck; level: Level }>();
+// `wave`: đợt của màn trùm (ít câu hơn, Bóng Quên che hình, B-2).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 const game = shallowRef(newGame());
@@ -41,10 +43,14 @@ const fb = useFeedback();
  */
 let readBack = 0;
 const round = computed(() => (finished.value ? undefined : game.value.rounds[view.index]));
+/** Bóng Quên che hình minh hoạ câu; tắt tiếng Việt thì câu chỉ còn hình nên vẫn hiện. */
+const hidePictures = computed(() => props.wave?.noPictures === true && settings.showVietnamese);
 const stars = computed(() => starsByMistakes(game.value.mistakes, game.value.rounds.length, usedHint.value));
 
 function newGame() {
-  return new BlankGame(levelSentences(props.deck.subject, props.level), BLANK_CONFIG[settings.ageGroup]);
+  const config = BLANK_CONFIG[settings.ageGroup];
+  const sized = props.wave ? { ...config, rounds: props.wave.rounds } : config;
+  return new BlankGame(levelSentences(props.deck.subject, props.level), sized);
 }
 
 function sync() {
@@ -105,7 +111,7 @@ function finish() {
     wrong: [...g.wrong],
     usedHint: usedHint.value,
   });
-  void speaker.say([viSegment(phrases.roundWin)]);
+  if (!props.wave) void speaker.say([viSegment(phrases.roundWin)]);
 }
 
 async function restart() {
@@ -155,7 +161,7 @@ onBeforeUnmount(() => {
 
     <div v-else-if="round" class="board">
       <div class="prompt">
-        <span v-if="round.sentence.emoji" class="emoji" aria-hidden="true"
+        <span v-if="round.sentence.emoji && !hidePictures" class="emoji" aria-hidden="true"
           ><EmojiIcon :char="round.sentence.emoji"
         /></span>
         <p v-if="settings.showVietnamese" class="vi">{{ round.sentence.textVi }}</p>

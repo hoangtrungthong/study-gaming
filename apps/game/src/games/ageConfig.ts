@@ -1,5 +1,6 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
+import type { BossConfig } from './boss/BossGame';
 import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
@@ -207,4 +208,16 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Màn trùm (phase-2 design §5.2, P2-Q19 (a)): Chồi / Cây 3 đợt trò của vùng + Mưa Chữ; Mầm bản ngắn 2 đợt + Mưa Chữ (Mầm vốn
+ * chỉ 1 hạt mưa một lúc, `RAIN_CONFIG.mam`). Số lượt mỗi đợt và giây của đợt mưa là **đề xuất** (trận khoảng 3 phút với Mầm,
+ * 3–5 phút với Chồi / Cây), chỉnh sau khi chủ sản phẩm chơi thử. Hạt không có màn trùm (không có bản đồ, AB-2): 0 đợt.
+ */
+export const BOSS_CONFIG: Record<AgeGroup, BossConfig> = {
+  hat: { waves: 0, rounds: 0, rainSeconds: 0 },
+  mam: { waves: 2, rounds: 4, rainSeconds: 45 },
+  choi: { waves: 3, rounds: 5, rainSeconds: 60 },
+  cay: { waves: 3, rounds: 6, rainSeconds: 60 },
 };

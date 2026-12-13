@@ -122,7 +122,11 @@ merge, hoặc rebase theo chúng.
         registry tới 15.3; `docs/dod/boss-validate_2026-12-13.md`)
   - [ ] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
         không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở
-  - [ ] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
+  - [x] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
+        (2026-12-13: `boss` vào `registry.ts` (16 trò), không ở Chơi tự do; trò làm đợt nhận prop `wave` (`games/wave.ts`):
+        match, star, listen, memory, sentence, truefalse, blank; Mưa Chữ nhận `wave.seconds`, phát `lose`; giới hạn Đèn Pin của
+        trận là `hintLimit` trong `hints.ts` (thay cho `BossGame.hintsLeft` ở design §5.2); số đợt / lượt / giây là đề xuất;
+        `docs/dod/boss-game_2026-12-13.md`)
   - [ ] 15.4 Dữ liệu: thêm `<vùng>-l7` cho mọi vùng đã duyệt, nối mã cuối `released-level-ids.json` (**chờ chủ sản phẩm** chơi
         thử); nút trùm trên bản đồ (sau ui-redesign việc 7)
   - [ ] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test
