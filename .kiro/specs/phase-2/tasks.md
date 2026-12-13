@@ -115,7 +115,13 @@ merge, hoặc rebase theo chúng.
 - [ ] 14. Trò cần loại nội dung mới (sau 11) — **[dev]** + **chờ chủ sản phẩm** (duyệt nội dung từng trò)
   - [ ] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh
   - [ ] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`
-  - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
+  - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json` — **[dev] xong 2026-12-13** (`docs/dod/game-dialog_2026-12-13.md`),
+        **chờ chủ sản phẩm** duyệt nội dung: luật `games/dialog/DialogGame.ts`, màn `DialogView.vue`, `DIALOG_CONFIG`; kiểu
+        `Dialogue` / `DialogueFile`, `Level.dialogues`; lời thoại bản nháp `data/dialogues/en.json` (13), `ja.json` (9)
+        (`status: draft`), nạp + kiểm ở `packages/content/src/dialogue.ts`; vùng đã duyệt không dùng được file `draft`
+        (`validateDialogueLevels`, `release`); bảng duyệt "lời thoại"; âm thanh gom cả file `draft`. Chưa màn nào dùng nên chưa
+        hiện ở Chơi tự do (B-4). Chờ chủ sản phẩm: duyệt lời thoại, đặt màn `dialog` vào vùng nào, giọng riêng nhân vật, lời
+        thoại IT, số lượt / số câu đáp theo tuổi
   - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)
   - [ ] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17)
   - [ ] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng

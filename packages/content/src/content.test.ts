@@ -3,6 +3,8 @@ import { decks, subjects } from './decks';
 import { cardSegments, collectSpeech, speechKey } from './speech';
 import { validateDeck } from './validate';
 import { phrases } from './phrases';
+import { dialogueFiles, validateDialogueFile, validateDialogueLevels } from './dialogue';
+import { regions } from './regions';
 import type { Deck } from './types';
 
 describe('nội dung bài học', () => {
@@ -91,6 +93,17 @@ describe('giọng đọc', () => {
       for (const item of decks[s].items) {
         for (const seg of cardSegments(decks[s], item)) expect(keys).toContain(speechKey(seg));
       }
+    }
+  });
+});
+
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả file lời thoại Ai Nói Gì và màn dùng chúng (phase-2 G6)
+describe('file lời thoại Ai Nói Gì', () => {
+  it('hợp lệ; vùng đã duyệt không dùng lời thoại của file còn draft', () => {
+    for (const subject of subjects) {
+      const file = dialogueFiles[subject];
+      if (file) expect(validateDialogueFile(file, regions[subject])).toEqual([]);
+      expect(validateDialogueLevels(subject, regions[subject])).toEqual([]);
     }
   });
 });

@@ -7,6 +7,7 @@ import {
   alphabets,
   collectSpeech,
   decks,
+  dialogueFiles,
   mazes,
   regions,
   sentenceDecks,
@@ -31,6 +32,11 @@ const segments = collectSpeech(
     tiers: subjects.flatMap((s) => TIERS[s]),
     // Gom cả file chữ cái còn `draft`: chủ sản phẩm cần nghe âm thanh khi duyệt (AB-Q15).
     alphabet: subjects.flatMap((s) => alphabets[s]?.letters ?? []),
+    // Ai Nói Gì: gom cả file lời thoại còn `draft` như file chữ cái, để chủ sản phẩm nghe khi duyệt (phase-2 G6)
+    dialogues: subjects.flatMap((s) => {
+      const file = dialogueFiles[s];
+      return file ? [{ deck: decks[s], dialogues: file.dialogues }] : [];
+    }),
   },
 );
 writeFileSync(out, `${JSON.stringify({ segments }, null, 2)}\n`, 'utf8');

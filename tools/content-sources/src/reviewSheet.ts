@@ -6,9 +6,13 @@
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
 import {
+  DIALOGUE_SPEAKERS,
+  dialogueById,
+  dialogueFiles,
   gameNamesVi,
   TOPICS,
   type Deck,
+  type DialogueFile,
   type Level,
   type Region,
   type SentenceDeck,
@@ -16,7 +20,7 @@ import {
 } from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'lời thoại'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -120,7 +124,42 @@ export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<t
 export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] = [
   (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
   (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
+  (level) => dialogueReviewRows(level),
 ];
+
+/** Một câu kèm cách đọc (tiếng Nhật có kanji): `山です。 (やまです。)`. */
+const withReading = (text: string, reading?: string) => (reading ? `${text} (${reading})` : text);
+
+/**
+ * Dòng duyệt của các lời thoại Ai Nói Gì của màn (phase-2 G6), lấy cả file còn `draft`: `term` là "nhân vật: lời", `reading`
+ * cách đọc của lời, `meaningVi` dịch lời, `example` / `exampleVi` / `emoji` câu đáp đúng, `explainVi` các câu đáp sai. Mã không
+ * có trong file thì chỉ ghi mã (`validateDialogueLevels` báo lỗi).
+ */
+export function dialogueReviewRows(
+  level: Level,
+  files: Partial<Record<Subject, DialogueFile>> = dialogueFiles,
+): LevelReviewRow[] {
+  return (level.dialogues ?? []).map((id) => {
+    const d = dialogueById(id, files);
+    if (!d) return { kind: 'lời thoại', id, term: id };
+    const right = d.choices.find((c) => c.correct);
+    const name = DIALOGUE_SPEAKERS[d.speaker]?.nameVi ?? d.speaker;
+    return {
+      kind: 'lời thoại',
+      id,
+      term: `${name}: ${d.line}`,
+      reading: d.reading ?? '',
+      meaningVi: d.lineVi,
+      emoji: right?.emoji ?? '',
+      example: right ? withReading(right.text, right.reading) : '',
+      exampleVi: right?.textVi ?? '',
+      explainVi: d.choices
+        .filter((c) => !c.correct)
+        .map((c) => `${c.emoji} ${withReading(c.text, c.reading)} (${c.textVi})`)
+        .join('; '),
+    };
+  });
+}
 
 export interface ReviewTable {
   /** Các loại nội dung ghi vào bảng này. */
@@ -161,6 +200,22 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['emoji', 'Emoji'],
       ['meaningVi', 'Nghĩa'],
       ['explainVi', 'Giải thích'],
+    ],
+  },
+  // Ai Nói Gì (phase-2 G6): lời nhân vật và các câu đáp
+  {
+    kinds: ['lời thoại'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['id', 'Mã'],
+      ['term', 'Lời nhân vật'],
+      ['reading', 'Cách đọc'],
+      ['meaningVi', 'Dịch'],
+      ['emoji', 'Hình câu đúng'],
+      ['example', 'Câu đáp đúng'],
+      ['exampleVi', 'Dịch câu đáp'],
+      ['explainVi', 'Câu đáp sai'],
     ],
   },
 ];

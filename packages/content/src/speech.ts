@@ -1,9 +1,11 @@
+import { dialogueSegments } from './dialogue.js';
 import { phrases, transferPhrases } from './phrases.js';
 import { tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
 import type {
   AlphabetLetter,
   Deck,
+  Dialogue,
   GameKind,
   KanaStrokes,
   LearnItem,
@@ -147,6 +149,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
   binary: 'Đèn Nhị Phân',
+  dialog: 'Ai Nói Gì',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -185,6 +188,8 @@ export interface ExtraSpeech {
   tiers?: string[];
   /** Chữ cái của góc chữ cái (spec `alphabet` §9.4): tên chữ (kèm `say`), âm, từ ví dụ, nghĩa, "is for", "Find". */
   alphabet?: AlphabetLetter[];
+  /** Lời thoại Ai Nói Gì (phase-2 G6) của từng đảo: lời nhân vật, câu đáp đúng, kèm dòng dịch. */
+  dialogues?: { deck: Deck; dialogues: Dialogue[] }[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -230,6 +235,9 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const tier of extra.tiers ?? []) add(viSegment(tierNameVi(tier)));
   if (extra.alphabet?.length) [FIND, IS_FOR].forEach(add);
   for (const letter of extra.alphabet ?? []) letterSegments(letter).forEach(add);
+  for (const { deck, dialogues } of extra.dialogues ?? []) {
+    for (const d of dialogues) dialogueSegments(deck, d).forEach(add);
+  }
   return [...seen.values()];
 }
 

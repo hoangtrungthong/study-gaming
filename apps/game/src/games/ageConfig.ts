@@ -1,6 +1,7 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
+import type { DialogConfig } from './dialog/DialogGame';
 import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
@@ -220,4 +221,16 @@ export const BINARY_CONFIG: Record<AgeGroup, BinaryConfig> = {
   mam: { bulbs: [3, 3, 3, 3, 3], showSum: true },
   choi: { bulbs: [4, 4, 5, 5, 6, 6], showSum: true },
   cay: { bulbs: [8, 8, 8, 8, 8, 8], showSum: false },
+};
+
+/**
+ * Ai Nói Gì (G6, phase-2 design §4.2): số lời thoại mỗi lượt, số câu đáp và cách hiện câu đáp. Mầm chọn bằng hình (design),
+ * Chồi hình + chữ, Cây chỉ chữ; số lượt, số câu đáp là đề xuất, chỉnh sau khi thử. Khoá `hat` chỉ để đủ kiểu: Hạt không vào
+ * bản đồ.
+ */
+export const DIALOG_CONFIG: Record<AgeGroup, DialogConfig> = {
+  hat: { rounds: 4, choices: 2, mode: 'picture' },
+  mam: { rounds: 4, choices: 2, mode: 'picture' },
+  choi: { rounds: 5, choices: 3, mode: 'both' },
+  cay: { rounds: 6, choices: 4, mode: 'text' },
 };

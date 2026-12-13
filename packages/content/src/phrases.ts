@@ -210,6 +210,8 @@ export const phrases = {
   buyFailed: 'Chưa mua được. Thử lại sau nhé.',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
+  // Ai Nói Gì (phase-2 G6)
+  dialogIntro: 'Nghe nhân vật nói, rồi chọn câu trả lời hợp nhé.',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;
