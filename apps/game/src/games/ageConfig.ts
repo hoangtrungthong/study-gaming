@@ -1,5 +1,6 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
+import type { BinaryConfig } from './binary/BinaryGame';
 import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
@@ -207,4 +208,16 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Đèn Nhị Phân (I2, phase-2 design §4.2): Mầm 3 bóng (số 1–7), Chồi 4 → 6 bóng tăng dần, Cây 8 bóng (số 1–255). Số lượt và
+ * hiện tổng là đề xuất, chỉnh sau khi thử. Cây không thấy tổng: tự cộng. Khoá `hat` như Mầm: Hạt không có bản đồ, nhưng vẫn
+ * vào được đảo khi góc chữ cái chưa bật.
+ */
+export const BINARY_CONFIG: Record<AgeGroup, BinaryConfig> = {
+  hat: { bulbs: [3, 3, 3, 3, 3], showSum: true },
+  mam: { bulbs: [3, 3, 3, 3, 3], showSum: true },
+  choi: { bulbs: [4, 4, 5, 5, 6, 6], showSum: true },
+  cay: { bulbs: [8, 8, 8, 8, 8, 8], showSum: false },
 };
