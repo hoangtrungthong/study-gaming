@@ -5,10 +5,23 @@
  * lấy qua `LEVEL_REVIEW_ROWS` để trò mới (phase-2 P2-B) thêm loại nội dung bằng một dòng.
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
-import { gameNamesVi, type Deck, type Level, type Region, type SentenceDeck, type Subject } from '@study/content';
+import {
+  bakeryFile,
+  bakeryLineText,
+  bakeryLineVi,
+  bakeryShop,
+  decks,
+  gameNamesVi,
+  type BakeryFile,
+  type Deck,
+  type Level,
+  type Region,
+  type SentenceDeck,
+  type Subject,
+} from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'tiệm bánh'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -100,6 +113,7 @@ export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<t
 export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] = [
   (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
   (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
+  (level) => (level.game === 'bakery' ? [bakeryReviewRow()] : []),
 ];
 
 export interface ReviewTable {
@@ -142,7 +156,42 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['explainVi', 'Giải thích'],
     ],
   },
+  // Tiệm Bánh (phase-2 J2): thực đơn, số đếm và một câu khách mẫu
+  {
+    kinds: ['tiệm bánh'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['term', 'Món'],
+      ['emoji', 'Emoji'],
+      ['meaningVi', 'Nghĩa'],
+      ['reading', 'Số đếm'],
+      ['example', 'Câu khách mẫu'],
+      ['exampleVi', 'Dịch'],
+    ],
+  },
 ];
+
+/**
+ * Dòng duyệt của màn Tiệm Bánh (phase-2 J2): món của thực đơn (từ, emoji, nghĩa), các số đếm, và câu khách mẫu với món đầu
+ * + số lớn nhất. Đọc cả thực đơn còn `draft` (đang chờ duyệt).
+ */
+export function bakeryReviewRow(file: BakeryFile = bakeryFile, deck: Deck = decks.ja): LevelReviewRow {
+  const shop = bakeryShop(deck, { ...file, status: 'reviewed' })!;
+  const food = shop.menu[0];
+  const counter = shop.counters.at(-1);
+  const sample = food && counter;
+  return {
+    kind: 'tiệm bánh',
+    id: 'bakery/ja',
+    term: shop.menu.map((i) => i.term).join(', '),
+    emoji: shop.menu.map((i) => i.emoji).join(' '),
+    meaningVi: shop.menu.map((i) => i.meaningVi).join(', '),
+    reading: shop.counters.map((i) => i.reading ?? i.term).join(', '),
+    example: sample ? bakeryLineText(food, counter) : '',
+    exampleVi: sample ? bakeryLineVi(food, shop.counters.length) : '',
+  };
+}
 
 /**
  * Các dòng duyệt của các vùng `draft` của một môn, theo thứ tự vùng rồi thứ tự màn. `only` (số vùng, P2-C duyệt theo lô):

@@ -1,0 +1,15 @@
+{
+  "status": "draft",
+  "menu": ["ja-pan", "ja-keeki", "ja-ringo", "ja-ichigo", "ja-mikan", "ja-banana"],
+  "counters": [
+    "ja-hitotsu",
+    "ja-futatsu",
+    "ja-mittsu",
+    "ja-yottsu",
+    "ja-itsutsu",
+    "ja-muttsu",
+    "ja-nanatsu",
+    "ja-yattsu",
+    "ja-kokonotsu"
+  ]
+}
