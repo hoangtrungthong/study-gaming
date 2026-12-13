@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   TIERS,
   alphabets,
+  bakerySpeech,
   collectSpeech,
   decks,
   mazes,
@@ -31,6 +32,8 @@ const segments = collectSpeech(
     tiers: subjects.flatMap((s) => TIERS[s]),
     // Gom cả file chữ cái còn `draft`: chủ sản phẩm cần nghe âm thanh khi duyệt (AB-Q15).
     alphabet: subjects.flatMap((s) => alphabets[s]?.letters ?? []),
+    // Tiệm Bánh: gom cả thực đơn còn `draft` như chữ cái, để chủ sản phẩm nghe câu khách khi duyệt (phase-2 J2)
+    bakery: bakerySpeech(decks.ja),
   },
 );
 writeFileSync(out, `${JSON.stringify({ segments }, null, 2)}\n`, 'utf8');

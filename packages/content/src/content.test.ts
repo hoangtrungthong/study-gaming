@@ -3,6 +3,8 @@ import { decks, subjects } from './decks';
 import { cardSegments, collectSpeech, speechKey } from './speech';
 import { validateDeck } from './validate';
 import { phrases } from './phrases';
+import { bakeryFile, validateBakeryFile, validateBakeryLevels } from './bakery';
+import { regions } from './regions';
 import type { Deck } from './types';
 
 describe('nội dung bài học', () => {
@@ -92,5 +94,13 @@ describe('giọng đọc', () => {
         for (const seg of cardSegments(decks[s], item)) expect(keys).toContain(speechKey(seg));
       }
     }
+  });
+});
+
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả thực đơn Tiệm Bánh và màn Tiệm Bánh của vùng (phase-2 J2)
+describe('thực đơn Tiệm Bánh', () => {
+  it('hợp lệ, vùng không dùng thực đơn còn draft', () => {
+    expect(validateBakeryFile(bakeryFile, decks.ja)).toEqual([]);
+    for (const s of subjects) expect(validateBakeryLevels(s, regions[s])).toEqual([]);
   });
 });

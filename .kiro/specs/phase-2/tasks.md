@@ -113,7 +113,12 @@ merge, hoặc rebase theo chúng.
   - [ ] 13.1 E1 Thư Viện Bay `library` (sau 13). Test luật + màn
   - [ ] 13.2 I5 Dọn Kho `sort` (sau 13). Test luật + kéo-thả
 - [ ] 14. Trò cần loại nội dung mới (sau 11) — **[dev]** + **chờ chủ sản phẩm** (duyệt nội dung từng trò)
-  - [ ] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh
+  - [x] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh. Phần dev xong
+        2026-12-13 (`docs/dod/game-bakery_2026-12-13.md`): `games/bakery/` (`BakeryGame.ts`, `BakeryView.vue`),
+        `BAKERY_CONFIG`; `BakeryFile`, `src/bakery.ts` (`bakeryShop`, `bakerySpeech`, `validateBakeryFile`,
+        `validateBakeryLevels`), thực đơn `data/bakery/ja.json` AI soạn (`draft`, 6 món × 9 số đếm); bảng duyệt loại
+        `tiệm bánh`; `release` chặn lô có màn Tiệm Bánh khi thực đơn còn `draft`. **Còn chờ chủ sản phẩm**: duyệt thực đơn +
+        nghe câu khách, thẻ とお, chọn vùng đặt màn (14.8)
   - [ ] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`
   - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
   - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)

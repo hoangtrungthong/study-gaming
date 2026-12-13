@@ -147,6 +147,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
   binary: 'Đèn Nhị Phân',
+  bakery: 'Tiệm Bánh Ông Haru',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -185,6 +186,8 @@ export interface ExtraSpeech {
   tiers?: string[];
   /** Chữ cái của góc chữ cái (spec `alphabet` §9.4): tên chữ (kèm `say`), âm, từ ví dụ, nghĩa, "is for", "Find". */
   alphabet?: AlphabetLetter[];
+  /** Tiệm Bánh (phase-2 J2): lời Ông Haru và câu khách món × số đếm (`bakerySpeech`). */
+  bakery?: SpeechSegment[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -230,6 +233,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const tier of extra.tiers ?? []) add(viSegment(tierNameVi(tier)));
   if (extra.alphabet?.length) [FIND, IS_FOR].forEach(add);
   for (const letter of extra.alphabet ?? []) letterSegments(letter).forEach(add);
+  (extra.bakery ?? []).forEach(add);
   return [...seen.values()];
 }
 

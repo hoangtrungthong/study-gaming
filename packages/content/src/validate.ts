@@ -212,6 +212,8 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   blank: (level) => !!level.sentences?.length,
   // Đèn Nhị Phân sinh số trong luật (phase-2 design §4.2): màn không cần nội dung
   binary: () => true,
+  // Tiệm Bánh: đơn sinh lúc chơi từ thực đơn `data/bakery/ja.json`, màn không cần nội dung riêng (`validateBakeryLevels`)
+  bakery: () => true,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */

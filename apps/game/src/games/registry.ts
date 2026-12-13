@@ -135,6 +135,14 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  // Tiệm Bánh Ông Haru (phase-2 J2): chưa vùng nào có màn Tiệm Bánh, thực đơn còn draft nên chưa hiện ở Chơi tự do (B-4)
+  {
+    kind: 'bakery',
+    nameVi: 'Tiệm Bánh Ông Haru',
+    descVi: 'Nghe khách gọi món, đặt đúng bánh, đúng số lên khay',
+    icon: '🥐',
+    ...lazy(() => import('./bakery/BakeryView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */

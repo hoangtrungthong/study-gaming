@@ -210,6 +210,13 @@ export const phrases = {
   buyFailed: 'Chưa mua được. Thử lại sau nhé.',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
+  // Tiệm Bánh Ông Haru (phase-2 J2, kịch bản §8)
+  bakeryIntro: 'Ông Haru chào khách: Xin mời quý khách vào! Khách tới rồi, mình giúp ông bán bánh nhé!',
+  bakeryHowTo: 'Nghe khách gọi món, chạm bánh để đặt lên khay, rồi bấm Giao bánh.',
+  bakeryWrongFood: 'Khay chưa đúng món khách gọi. Nghe lại nhé.',
+  bakeryWrongCount: 'Đúng món rồi, nhưng chưa đúng số. Khách muốn',
+  bakeryEmptyTray: 'Khay còn trống. Chạm bánh để đặt lên khay nhé.',
+  bakeryThanks: 'Ông Haru cảm ơn bạn đó!',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;
