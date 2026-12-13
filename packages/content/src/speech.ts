@@ -13,6 +13,9 @@ import type {
   Sentence,
   SpeechLang,
   SpeechSegment,
+  Story,
+  StoryChoice,
+  StoryNode,
 } from './types.js';
 
 /** Đoạn đọc riêng từ đang học. Tiếng Nhật đọc theo かな để giọng máy không đọc sai kanji. */
@@ -147,6 +150,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
   binary: 'Đèn Nhị Phân',
+  story: 'Truyện Nghe Chọn Nhánh',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -174,6 +178,31 @@ export function spokenNumbers(): number[] {
   return out;
 }
 
+/** Tên truyện (giọng tiếng Anh) + dòng dịch (phase-2 E3). */
+export function storyTitleSegments(story: Story): SpeechSegment[] {
+  return [{ lang: 'en', text: story.title }, translationSegment(story.titleVi)];
+}
+
+/** Một đoạn truyện: câu tiếng Anh, dòng dịch, rồi câu hỏi của Tomo khi là chỗ rẽ. */
+export function storyNodeSegments(node: StoryNode): SpeechSegment[] {
+  const out: SpeechSegment[] = [{ lang: 'en', text: node.text }, translationSegment(node.textVi)];
+  if (node.askVi) out.push(viSegment(node.askVi));
+  return out;
+}
+
+/** Một lựa chọn: câu tiếng Anh + dòng dịch. */
+export function storyChoiceSegments(choice: StoryChoice): SpeechSegment[] {
+  return [{ lang: 'en', text: choice.text }, translationSegment(choice.textVi)];
+}
+
+/** Mọi đoạn đọc của một truyện, cho danh sách âm thanh tạo sẵn. */
+export function storySpeech(story: Story): SpeechSegment[] {
+  return [
+    ...storyTitleSegments(story),
+    ...story.nodes.flatMap((n) => [...storyNodeSegments(n), ...(n.choices ?? []).flatMap(storyChoiceSegments)]),
+  ];
+}
+
 /** Nội dung thêm ngoài bộ từ cần tạo sẵn âm thanh. */
 export interface ExtraSpeech {
   sentenceDecks?: { deck: Deck; sentences: SentenceDeck }[];
@@ -185,6 +214,8 @@ export interface ExtraSpeech {
   tiers?: string[];
   /** Chữ cái của góc chữ cái (spec `alphabet` §9.4): tên chữ (kèm `say`), âm, từ ví dụ, nghĩa, "is for", "Find". */
   alphabet?: AlphabetLetter[];
+  /** Truyện (phase-2 E3): tên truyện, từng đoạn, câu hỏi của Tomo, từng lựa chọn, mỗi câu kèm dòng dịch. */
+  stories?: Story[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -230,6 +261,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const tier of extra.tiers ?? []) add(viSegment(tierNameVi(tier)));
   if (extra.alphabet?.length) [FIND, IS_FOR].forEach(add);
   for (const letter of extra.alphabet ?? []) letterSegments(letter).forEach(add);
+  for (const story of extra.stories ?? []) storySpeech(story).forEach(add);
   return [...seen.values()];
 }
 

@@ -127,12 +127,13 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `story` (chỉ tiếng Anh, mục 7a) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
 | `kana` | Chữ kana, cho màn `kana`; phải có dữ liệu nét (mục 9) |
 | `maze` | Id mê cung, cho màn `maze` |
+| `story` | Id truyện, cho màn `story` (mục 7a) |
 
 Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
 (`draft` | `reviewed`; thiếu = `reviewed`). Vùng `draft` không hiện cho người chơi. **Không đổi `id` của màn đã phát hành**
@@ -192,6 +193,64 @@ phẩm chơi thử vùng `draft` bằng bản xem trước `VITE_SHOW_DRAFTS=1` 
 Khối so khớp phân biệt hoa thường. Tiếng Anh: cụm có thể đổi chỗ (`after the rain`, `in the sky`) viết thường và đặt cuối
 câu, để không có thứ tự đúng nào bị chấm sai chỉ vì chữ hoa; thứ tự khác vẫn tự nhiên thì thêm vào `accept`. Emoji chọn
 trong Unicode ≤ 12 để máy cũ hiện được.
+
+## 7a. Truyện (Truyện Nghe Chọn Nhánh)
+
+`packages/content/data/stories/en.json` (phase-2 E3, việc 14.6, P2-Q14 (a)). AI soạn nháp, `status: "draft"` chờ chủ sản phẩm
+duyệt; hiện có 3 truyện cho vùng `en-r3`…`en-r5`. **Chưa vùng nào có màn `story`** (cách đặt truyện vào vùng chờ chủ sản phẩm
+chốt), nên trò chưa hiện ở Chơi tự do (B-4). Truyện tự soạn, không dùng nhân vật hay truyện có bản quyền.
+
+```json
+{
+  "status": "draft",
+  "stories": [
+    {
+      "id": "en-story-duck-family",
+      "regionId": "en-r3",
+      "title": "The Duck Family",
+      "titleVi": "Gia đình Vịt",
+      "nodes": [
+        {
+          "id": "n1",
+          "text": "Hello! Tomo is a friend of the duck family.",
+          "textVi": "Xin chào! Tomo là bạn của gia đình vịt.",
+          "askVi": "Tomo là bạn của gia đình nào?",
+          "choices": [
+            { "text": "The duck family", "textVi": "Gia đình vịt", "emoji": "🦆", "next": "n2", "correct": true },
+            { "text": "The frog family", "textVi": "Gia đình ếch", "emoji": "🐸", "next": "n1", "correct": false }
+          ]
+        },
+        { "id": "n2", "text": "…", "textVi": "…" }
+      ]
+    }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì người chơi không thấy truyện (trừ bản xem trước `VITE_SHOW_DRAFTS=1`), vùng đã duyệt không được dùng truyện của nó (`validateStoryLevels`) |
+| `id` | `en-story-<slug>`, không trùng |
+| `regionId` | Vùng của truyện: có thật ở đảo tiếng Anh, từ vùng 3, mỗi vùng tối đa một truyện |
+| `title`, `titleVi` | Tên truyện; `title` cũng chỉ dùng từ đã học |
+| `nodes` | 4–6 đoạn; đoạn đầu mở truyện. Đoạn có `choices` là chỗ rẽ, không có là đoạn kết |
+| `text`, `textVi` | Câu tiếng Anh (câu đơn, tối đa 160 ký tự) và dòng dịch |
+| `askVi` | Câu Tomo hỏi ở chỗ rẽ (tiếng Việt, tối đa 80 ký tự); chỉ ở chỗ rẽ, bắt buộc ở đó |
+| `choices` | Đúng 2 lựa chọn, đúng 1 cái `correct`. `text` tiếng Anh tối đa 40 ký tự (Chồi / Cây chọn bằng câu), `textVi`, `emoji` bắt buộc và khác nhau (Mầm chọn bằng hình). Lựa chọn đúng: `next` là đoạn kế; lựa chọn sai: `next` là chính chỗ rẽ (nhân vật hỏi lại) |
+
+Kiểm (`validateStoryFile`, `packages/content/src/stories.ts`, chạy trong test và git hook):
+
+- đi theo lựa chọn đúng từ đoạn đầu qua **mọi** đoạn tới một đoạn kết, không vòng;
+- **chỉ dùng từ đã học**: mọi câu tiếng Anh (tên, đoạn, lựa chọn) chỉ gồm dạng của từ đã là từ mới (`newWords`) từ vùng 1 tới
+  hết vùng của truyện (nguyên dạng, -s / -es / -ies, đuôi sở hữu `'s` như `Grandma's`; chữ trong cụm đã dạy như "ice cream"
+  cũng được), cộng các từ ở `STORY_FREE_WORDS` (đề xuất: `is`, `are`, `am`, `Tomo`). Từ của bộ từ chưa dạy tới vùng báo "dùng
+  từ chưa dạy" (kể cả từ trùng dạng -s của từ đã dạy: `news`, `hers`), chữ khác báo "từ không có trong bộ từ". Động từ / số
+  nhiều bất quy tắc (`children`), từ có dấu chấm (`Mr.`, `a.m.`), chữ số, tên riêng khác đều bị báo: viết lại câu.
+
+Bảng duyệt (`review-sheet en`) có bảng truyện ở mỗi vùng có truyện: một dòng tên, một dòng mỗi đoạn (kèm câu Tomo hỏi), một
+dòng mỗi lựa chọn (`✓ … → n2` đúng, `✗ … (hỏi lại)` sai). Âm thanh: `pnpm speech-list` gom tên, đoạn, câu hỏi, lựa chọn (câu
+tiếng Anh + dòng dịch) kể cả khi file còn `draft`, như file chữ cái, để chủ sản phẩm nghe khi duyệt (đề xuất). Emoji của truyện
+chưa đóng gói Twemoji (file `draft` hiện emoji của máy, mục 4a); duyệt xong thì thêm vào `playerEmoji` và chạy `pnpm twemoji`.
 
 ## 8. Mê cung (Đưa Bit Về Nhà)
 

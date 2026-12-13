@@ -3,6 +3,8 @@ import { decks, subjects } from './decks';
 import { cardSegments, collectSpeech, speechKey } from './speech';
 import { validateDeck } from './validate';
 import { phrases } from './phrases';
+import { regions } from './regions';
+import { storyFile, validateStoryFile, validateStoryLevels } from './stories';
 import type { Deck } from './types';
 
 describe('nội dung bài học', () => {
@@ -92,5 +94,13 @@ describe('giọng đọc', () => {
         for (const seg of cardSegments(decks[s], item)) expect(keys).toContain(speechKey(seg));
       }
     }
+  });
+});
+
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả file truyện (phase-2 E3)
+describe('file truyện', () => {
+  it('hợp lệ, chỉ dùng từ đã học tới vùng của truyện', () => {
+    expect(validateStoryFile(storyFile, decks.en, regions.en)).toEqual([]);
+    expect(validateStoryLevels('en', regions.en)).toEqual([]);
   });
 });

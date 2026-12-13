@@ -1,6 +1,7 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
+import type { StoryConfig } from './story/StoryGame';
 import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
@@ -220,4 +221,15 @@ export const BINARY_CONFIG: Record<AgeGroup, BinaryConfig> = {
   mam: { bulbs: [3, 3, 3, 3, 3], showSum: true },
   choi: { bulbs: [4, 4, 5, 5, 6, 6], showSum: true },
   cay: { bulbs: [8, 8, 8, 8, 8, 8], showSum: false },
+};
+
+/**
+ * Truyện Nghe Chọn Nhánh (phase-2 E3, P2-Q14 (a)): Mầm chọn bằng hình, Chồi / Cây chọn bằng câu. Khoá `hat` chỉ để đủ kiểu: Hạt
+ * không vào bản đồ (AB-2).
+ */
+export const STORY_CONFIG: Record<AgeGroup, StoryConfig> = {
+  hat: { choices: 'picture' },
+  mam: { choices: 'picture' },
+  choi: { choices: 'text' },
+  cay: { choices: 'text' },
 };

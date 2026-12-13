@@ -135,6 +135,14 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  // Truyện Nghe Chọn Nhánh (phase-2 E3): file truyện còn draft, chưa màn nào dùng nên chưa hiện ở Chơi tự do (B-4)
+  {
+    kind: 'story',
+    nameVi: 'Truyện Nghe Chọn Nhánh',
+    descVi: 'Nghe truyện rồi chọn cho truyện đi tiếp',
+    icon: '📖',
+    ...lazy(() => import('./story/StoryView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */
