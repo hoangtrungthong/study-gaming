@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { muteSpeech, newProfileFreeGame, playListen, playMatch, shot } from './helpers';
+import { findItem, heardItem, muteSpeech, newProfileFreeGame, playListen, playMatch, shot, testIds } from './helpers';
 
 // Thành phần dùng chung (spec ui-redesign Yêu cầu 3): ô đáp án, lớp phủ kết quả. Ảnh chụp để so trước / sau.
 
@@ -53,4 +53,24 @@ test('Nghe Chọn: ô đáp án dùng chung và nút "Tiếp" là nút chính', 
   await playListen(page, 'en');
   await expect(page.getByTestId('result')).toBeVisible();
   await shot(page, info, 'ui-listen-result');
+});
+
+test('Nghe Chọn: chọn đúng thì ô xanh, lớp phủ ✓ trong suốt nên chữ / hình trong ô vẫn thấy rõ', async ({
+  page,
+}, info) => {
+  await newProfileFreeGame(page, 'en', 'listen');
+  await expect(page.locator('[data-testid^="listen-option-"]').first()).toBeVisible();
+  const options = (await testIds(page, 'listen-option-')).map((id) => findItem('en', id));
+  const answer = await heardItem(page, 'en', options);
+  const tile = page.getByTestId(`listen-option-${answer.id}`);
+  await tile.click();
+  const mark = tile.locator('[data-feedback="right"]');
+  await expect(mark).toBeVisible();
+  // Màu trạng thái "đúng" nằm trên ô (khác ô chưa chọn), không lan xuống lớp phủ nằm trên nội dung ô (z-index 1)
+  const background = (el: Element) => getComputedStyle(el).backgroundColor;
+  expect(await mark.evaluate(background)).toBe('rgba(0, 0, 0, 0)');
+  const other = page.locator('[data-testid^="listen-option-"]').filter({ hasNot: page.locator('[data-feedback]') });
+  const paper = await other.first().evaluate(background);
+  await expect.poll(() => tile.evaluate(background)).not.toBe(paper);
+  await shot(page, info, 'ui-listen-right');
 });

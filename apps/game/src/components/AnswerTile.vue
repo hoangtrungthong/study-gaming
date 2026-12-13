@@ -66,28 +66,32 @@ const mark = computed(() => props.feedback ?? (props.state === 'right' ? 'right'
 .answer-tile:disabled {
   cursor: default;
 }
-.selected {
+/*
+ * Lớp trạng thái luôn đi kèm `.answer-tile`: thẻ gốc của FeedbackMark (cũng mang `right` / `wrong`) nhận luôn thuộc tính
+ * scoped của ô cha, nên `.right` trơn sẽ tô nền xanh lên lớp phủ ✓ (z-index 1) và che mất chữ trong ô.
+ */
+.answer-tile.selected {
   border-color: var(--sea);
   background: var(--sea-50);
   box-shadow: 0 4px 0 var(--sea);
 }
-.right,
-.done {
+.answer-tile.right,
+.answer-tile.done {
   background: var(--leaf-soft);
   border-color: var(--success);
 }
-.done {
+.answer-tile.done {
   box-shadow: none;
 }
-.out {
+.answer-tile.out {
   opacity: 0.3;
   box-shadow: none;
 }
 /* Vừa chọn sai: rõ màu một lúc (FeedbackMark) rồi mới mờ đi như lựa chọn bị loại. */
-.out.fb-shake {
+.answer-tile.out.fb-shake {
   opacity: 1;
 }
-.hint {
+.answer-tile.hint {
   border-color: var(--sun);
   background: var(--sun-soft);
   box-shadow: 0 0 0 4px var(--sun);
