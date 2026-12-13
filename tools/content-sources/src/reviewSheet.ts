@@ -5,10 +5,19 @@
  * lấy qua `LEVEL_REVIEW_ROWS` để trò mới (phase-2 P2-B) thêm loại nội dung bằng một dòng.
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
-import { gameNamesVi, type Deck, type Level, type Region, type SentenceDeck, type Subject } from '@study/content';
+import {
+  gameNamesVi,
+  kanjiPartsFile,
+  type Deck,
+  type KanjiPartsFile,
+  type Level,
+  type Region,
+  type SentenceDeck,
+  type Subject,
+} from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'ghép kanji'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -100,7 +109,29 @@ export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<t
 export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] = [
   (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
   (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
+  (level) => kanjiReviewRows(level),
 ];
+
+/**
+ * Dòng duyệt của màn Ghép Bộ Kanji (phase-2 J3): mỗi chữ của `kanjiSet` một dòng, phép ghép "人 + 木 = 休", âm On / Kun, Hán
+ * Việt, nghĩa, câu dễ nhớ. Đọc cả bảng ghép còn `draft` (đang chờ duyệt); chữ không có trong bảng thì ghi rõ để người duyệt thấy.
+ */
+export function kanjiReviewRows(level: Level, file: KanjiPartsFile = kanjiPartsFile): LevelReviewRow[] {
+  return (level.kanjiSet ?? []).map((k) => {
+    const entry = file.kanji.find((e) => e.kanji === k);
+    if (!entry) return { kind: 'ghép kanji', id: k, term: `${k} (chưa có trong bảng ghép)` };
+    return {
+      kind: 'ghép kanji',
+      id: k,
+      term: `${entry.parts.join(' + ')} = ${k}`,
+      reading: [entry.on, entry.kun].filter(Boolean).join(' / '),
+      hanViet: entry.hanViet,
+      emoji: entry.emoji,
+      meaningVi: entry.meaningVi,
+      explainVi: entry.explainVi,
+    };
+  });
+}
 
 export interface ReviewTable {
   /** Các loại nội dung ghi vào bảng này. */
@@ -140,6 +171,20 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['emoji', 'Emoji'],
       ['meaningVi', 'Nghĩa'],
       ['explainVi', 'Giải thích'],
+    ],
+  },
+  // Ghép Bộ Kanji (phase-2 J3): phép ghép, cách đọc, Hán Việt, câu dễ nhớ
+  {
+    kinds: ['ghép kanji'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['term', 'Phép ghép'],
+      ['reading', 'On / Kun'],
+      ['hanViet', 'Hán Việt'],
+      ['emoji', 'Emoji'],
+      ['meaningVi', 'Nghĩa'],
+      ['explainVi', 'Câu dễ nhớ'],
     ],
   },
 ];

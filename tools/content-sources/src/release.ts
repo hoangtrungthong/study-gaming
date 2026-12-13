@@ -5,6 +5,7 @@
  */
 import {
   validateDeck,
+  validateKanjiLevels,
   validateRegions,
   validateRegionShape,
   validateSentence,
@@ -86,6 +87,8 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       kanaChars: input.kanaChars,
     }),
     ...validateRegionShape(subject, after),
+    // Ghép Bộ Kanji (phase-2 J3): bảng ghép còn `draft` thì lô có màn Ghép Bộ Kanji không phát hành được
+    ...validateKanjiLevels(subject, after),
   ];
   // Lỗi thuộc lô: theo mã vùng, mã màn kiểu `<vùng>-l<số>`, hoặc mã màn nằm trong vùng của lô (kể cả màn đặt sai mã)
   const batchLevels = new Set(batch.flatMap((r) => r.levels.map((l) => l.id)));

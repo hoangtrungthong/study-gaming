@@ -1,5 +1,6 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
+import type { KanjiConfig } from './kanji/KanjiGame';
 import type { TypingConfig } from './typing/TypingGame';
 
 export interface RainConfig {
@@ -207,4 +208,16 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Ghép Bộ Kanji (J3, phase-2 design §4.2): Mầm 3 chữ, 1 ô nhiễu, thấy chữ cần ghép; Chồi 4 chữ, 2 ô nhiễu; Cây 5 chữ, 3 ô nhiễu,
+ * không thấy chữ (chỉ âm Hán Việt, nghĩa, emoji), ghép xong mới hiện. Số chữ, số ô là đề xuất, chỉnh sau khi thử. Khoá `hat`
+ * chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const KANJI_CONFIG: Record<AgeGroup, KanjiConfig> = {
+  hat: { rounds: 3, extra: 1, showKanji: true },
+  mam: { rounds: 3, extra: 1, showKanji: true },
+  choi: { rounds: 4, extra: 2, showKanji: true },
+  cay: { rounds: 5, extra: 3, showKanji: false },
 };

@@ -110,7 +110,9 @@ merge, hoặc rebase theo chúng.
   - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)
   - [ ] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17)
   - [ ] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng
-  - [ ] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
+  - [x] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
+        Xong 2026-12-13 (`docs/dod/game-kanji_2026-12-13.md`): trò + bảng ghép 21 chữ `draft`; chờ chủ sản phẩm duyệt bảng,
+        chưa vào màn vùng (14.8 / P2-Q23)
   - Mỗi trò: kiểu + kiểm trong `validate.ts` (test lỗi bằng file mẫu nhỏ), luật + test `seededRng`, màn + test lời đọc / `finish`,
     tên trong `gameNamesVi`, `gameAllowed`, cấu hình tuổi, âm thanh mới (`collectSpeech`)
   - [ ] 14.8 `build-tiers` xoay trò mới cho vùng draft, tối đa 1 trò mới / vùng (P2-Q23). Test `buildTiers.test.ts`: vùng

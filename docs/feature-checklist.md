@@ -20,7 +20,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | W2 | Mưa Chữ (3 chế độ: từ gốc / nghĩa / chỉ nghe) | ✅ | `apps/game/src/games/rain/` (`RainGame.ts`, `RainView.vue`, `RainScene.ts`). Mầm xong chặng QWERTY gõ bằng QWERTY trên màn, vùng mưa co theo chỗ còn lại (phase-2 việc 5.2, E2E `e2e/little-keyboard.spec.ts`); phụ huynh tắt được ở Cài đặt (việc 5.3) |
 | J1 | Vẽ Kana | ✅ | `apps/game/src/games/kana/` (`KanaTrace.ts`, `strokeMatch.ts`, `KanaView.vue` dùng `trace/TraceBoard.vue`); nét `packages/content/data/kana-strokes.json` |
 | J2 | Tiệm Bánh Ông Haru | ⏳ giai đoạn 2 | |
-| J3 | Ghép Bộ Kanji | ⏳ giai đoạn 2 | |
+| J3 | Ghép Bộ Kanji | ⚠️ có trò, bảng ghép còn `draft` (chờ chủ sản phẩm duyệt), chưa có màn trong dữ liệu vùng (chưa hiện ở Chơi tự do) | `apps/game/src/games/kanji/` (`KanjiGame.ts`, `KanjiView.vue`); bảng ghép 21 kanji N5 `packages/content/data/kanji-parts/ja.json` (`src/kanjiParts.ts`); cấu hình `KANJI_CONFIG` (phase-2 việc 14.7) |
 | E1–E3 | Thư Viện Bay, Đọc Theo Tomo, Truyện Nghe Chọn Nhánh | ⏳ giai đoạn 2 (E2 chấm phát âm: chờ Q-7) | |
 | E4 | Tô Chữ (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | `apps/game/src/games/trace/` (`TraceGame.ts`, `TraceView.vue`, bảng tô `TraceBoard.vue` dùng chung với Vẽ Kana); nét `packages/content/data/letter-strokes.json` (`pnpm letter-strokes`) |
 | E5–E6 | Tìm Chữ, Chữ và Hình (spec `alphabet`) | ⚠️ chỉ bản xem trước (file chữ cái `draft`) | Luật chung `apps/game/src/games/find/LetterChoiceGame.ts`, màn chung `find/LetterChoiceView.vue` (`FindView.vue`, `picture/PictureView.vue` là vỏ mỏng); màn ở `packages/content/data/alphabet/en.json`, không có trong Chơi tự do (`gamesFor`) |

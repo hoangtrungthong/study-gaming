@@ -124,7 +124,8 @@ export type GameKind =
   | 'typing'
   | AlphabetGame
   | 'truefalse'
-  | 'blank';
+  | 'blank'
+  | 'kanji';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -162,6 +163,8 @@ export interface Level {
   letterCase?: 'lower';
   /** Từ mới của màn: có thì sau trò chính chuyển sang Viết Lại Từ với các từ này. */
   newWords?: string[];
+  /** Chữ kanji để ghép (Ghép Bộ Kanji, phase-2 J3): mỗi chữ có dòng trong `data/kanji-parts/ja.json`. */
+  kanjiSet?: string[];
 }
 
 /** Một câu cho Xếp Câu, chia thành các khối. */
@@ -237,4 +240,40 @@ export interface MazeLevel {
   /** Lời giải mẫu, bắt buộc khi có khối lặp (validateMaze chạy để chắc tới nhà và đúng `optimal`). */
   solution?: Block[];
   hintVi: string;
+}
+
+/** Một bộ phận dùng để ghép kanji (Ghép Bộ Kanji, phase-2 J3): âm Hán Việt (chữ in hoa như `LearnItem.hanViet`) và nghĩa. */
+export interface KanjiPartName {
+  hanViet: string;
+  meaningVi: string;
+}
+
+/** Một chữ kanji ghép được từ các bộ phận (design §4.3, P2-Q16 (a)): 人 + 木 = 休. */
+export interface KanjiPart {
+  kanji: string;
+  /** Các bộ phận theo thứ tự viết (trái → phải, trên → dưới); mỗi bộ phận có tên ở `KanjiPartsFile.names`. */
+  parts: string[];
+  /** Âm Hán Việt, chữ in hoa như `LearnItem.hanViet`. */
+  hanViet: string;
+  meaningVi: string;
+  emoji: string;
+  /** Âm On chính (カタカナ). */
+  on: string;
+  /** Âm Kun chính (ひらがな), thiếu khi chữ ít dùng một mình. */
+  kun?: string;
+  /** Câu dễ nhớ vì sao các bộ phận ghép thành chữ này. */
+  explainVi: string;
+  /** Id `LearnItem` của bộ tiếng Nhật viết đúng chữ này (khi có): âm Hán Việt phải khớp. */
+  itemId?: string;
+}
+
+/**
+ * File bảng ghép kanji (`data/kanji-parts/ja.json`, phase-2 J3). Thiếu `status` = `reviewed`; còn `draft` thì người chơi không
+ * thấy (trừ bản xem trước), vùng đã duyệt không được có màn Ghép Bộ Kanji.
+ */
+export interface KanjiPartsFile {
+  status?: RegionStatus;
+  /** Tên của mọi bộ phận dùng trong `kanji`, theo chữ của bộ phận. */
+  names: Record<string, KanjiPartName>;
+  kanji: KanjiPart[];
 }
