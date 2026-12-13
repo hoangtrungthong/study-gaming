@@ -77,8 +77,8 @@ merge, hoặc rebase theo chúng.
   - Ghi chú việc 8 (2026-12-13, nhánh `docs/typing-group-dod`): phần tài liệu đã làm. Design §2.7 (đã làm, lệch so với
     thiết kế) và §13; `docs/game-design.md` mục 5.7 (Luyện gõ), 12.1 (dòng P2-Q1…P2-Q10), 12.2 số 9 (câu chờ chủ sản phẩm);
     `docs/feature-checklist.md` dòng P2-A; `docs/ai/` đã khớp code, không sửa. Báo cáo nhóm
-    `docs/dod/phase-2-typing_2026-12-13.md`. Chưa đánh dấu vì nhóm chưa đạt DoD: việc 6 chưa làm, việc 7 ở PR #71 chờ merge,
-    CI của `main` `6064ec0` đỏ (`RainView.test.ts` chập chờn). Xong 6, 7 thì sửa dòng P2-A và báo cáo nhóm rồi đánh dấu
+    `docs/dod/phase-2-typing_2026-12-13.md`. Chưa đánh dấu vì nhóm chưa đạt DoD: việc 6 chưa làm (việc 7 đã merge ở PR #71, ca `RainView.test.ts` chập chờn
+    đã sửa ở PR #85). Xong 6 thì sửa dòng P2-A và báo cáo nhóm rồi đánh dấu
 
 ## P2-C — Vùng mới (nhánh `content/regions-batch-1`, song song ngay)
 

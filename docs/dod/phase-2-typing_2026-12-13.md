@@ -1,8 +1,8 @@
 # Luyện gõ bàn phím (phase-2 nhóm P2-A)
 
 Ngày 2026-12-13. Báo cáo cả nhóm P2-A, việc 1–7 của `.kiro/specs/phase-2/tasks.md` (requirements Yêu cầu 1–4, P2-Q1…P2-Q10,
-P2-3, P2-4; design §2, §3). Đây là việc 8, chỉ sửa tài liệu. Nhánh `docs/typing-group-dod`, rẽ từ `origin/main` `6064ec0`.
-Chưa commit. Mỗi dòng checklist dưới đây lấy bằng chứng từ báo cáo của từng việc và từ CI của PR. Việc 8 không chạy lại test.
+P2-3, P2-4; design §2, §3). Đây là việc 8, chỉ sửa tài liệu. Nhánh `docs/typing-group-dod`, rẽ từ `origin/main` `6064ec0`, rebase lên `1377137` (sau khi merge #71, #85).
+Mỗi dòng checklist dưới đây lấy bằng chứng từ báo cáo của từng việc và từ CI của PR. Việc 8 không chạy lại test.
 
 ## Đã làm
 
@@ -15,7 +15,7 @@ Chưa commit. Mỗi dòng checklist dưới đây lấy bằng chứng từ báo
 | 5.1, 5.2 | `littleKeyboard`, QWERTY của Mầm trong Mưa Chữ / Viết Lại Từ | #56 | [little-keyboard_2026-12-12.md](little-keyboard_2026-12-12.md) |
 | 5.3 | Công tắc "QWERTY cho Mầm" sau cổng trong Cài đặt | #60 | [little-qwerty-setting_2026-12-12.md](little-qwerty-setting_2026-12-12.md) |
 | 6 | Giọng tạo sẵn cho câu mới | — | Chưa làm: chờ alphabet 6.2–6.3 và chủ sản phẩm nghe duyệt |
-| 7 | E2E: Mầm bài 1, sai một lần, Hạt không có nút, ảnh 390 px, một bài khi mất mạng | #71 (chờ merge) | `typing-e2e_2026-12-13.md` trên nhánh `test/typing-e2e` |
+| 7 | E2E: Mầm bài 1, sai một lần, Hạt không có nút, ảnh 390 px, một bài khi mất mạng | #71 | [typing-e2e_2026-12-13.md](typing-e2e_2026-12-13.md) |
 | 8 | Tài liệu nhóm (PR này) | — | Báo cáo này |
 
 Tài liệu của việc 8:
@@ -36,22 +36,22 @@ Tài liệu của việc 8:
 | # | Mục | Kết quả | Bằng chứng / thiếu gì |
 |---|---|---|---|
 | 1 | Đúng yêu cầu | Chưa đạt | Yêu cầu 1–4 có code và test (báo cáo từng việc). Còn thiếu Yêu cầu 1.4 "mọi từ có âm thanh tạo sẵn" (việc 6). Một câu lệch giữa việc 7 và luật sao chung: kịch bản 12.2 số 9 (a) |
-| 2 | Test xanh | Chưa đạt | Mỗi PR #49, #50, #56, #58, #60, #67 có job "Lint, kiểu, unit + API test + độ phủ, build" xanh. Run CI của `main` `6064ec0` (sau khi merge #67) đỏ 1 ca: `RainView.test.ts:109` "Mầm xong chặng, tiếng Nhật: gõ romaji bằng phím thật…" (`expected +0 to be 1`), 1260 / 1261 passed. Cùng ca này đã đỏ chập chờn một lần ở báo cáo việc 5.3. Việc 8 chỉ sửa tài liệu nên không sửa ca này |
+| 2 | Test xanh | Chưa đạt | Mỗi PR #49, #50, #56, #58, #60, #67 có job "Lint, kiểu, unit + API test + độ phủ, build" xanh. Run CI của `main` `6064ec0` (sau khi merge #67) đỏ 1 ca: `RainView.test.ts:109` "Mầm xong chặng, tiếng Nhật: gõ romaji bằng phím thật…" (`expected +0 to be 1`), 1260 / 1261 passed. Cùng ca này đã đỏ chập chờn một lần ở báo cáo việc 5.3. Đã sửa ở PR #85 (7 từ tiếng Nhật không gõ lại được bằng romaji Hepburn, test chỉ lấy từ gõ được). Chưa đạt vì việc 6 chưa làm |
 | 2a | Độ phủ 100% file bị đổi | Đạt | Mỗi PR có `coverage:changed` 100% (báo cáo từng việc; CI chạy cùng lệnh). Việc 8 không đổi code |
 | 2b | Lint, typecheck | Đạt | Sạch ở mỗi PR. Việc 8: `pnpm format:check` sạch |
-| 3 | Chơi không cần mạng | Chưa đạt | Không có tài nguyên mới; màn gõ là chunk JS trong precache. Ca "một bài khi mất mạng" nằm ở `offline.spec.ts` của PR #71, chưa merge |
+| 3 | Chơi không cần mạng | Chưa đạt | Không có tài nguyên mới; màn gõ là chunk JS trong precache. Ca "một bài khi mất mạng" ở `offline.spec.ts` (PR #71, đã merge). Để Chưa đạt tới khi xong việc 6 và kiểm lại cả nhóm |
 | 4 | Song ngữ, giọng đọc | Chưa đạt | 20 câu `typing*` trong `phrases.ts` và 8 tên ngón (`FINGER_NAMES_VI`) nằm trong `pnpm speech-list`. Chưa chạy `tools/tts`, chưa có người nghe duyệt (việc 6): các câu này đang dùng giọng của máy |
 | 5 | Nhóm tuổi | Đạt | Hạt không có nút và bị chặn ở `openTyping` / `playTyping`. Mầm: 12 phím / 4 từ, không đồng hồ. Chồi: 20 / 6, có công tắc đồng hồ. Cây: 20 / 6, có Thử thách tốc độ. Có test cho từng nhóm (`TypingHomeView.test.ts`, `TypingView.test.ts`, `App.test.ts`, `keyboardMode.test.ts`) |
 | 6 | Nội dung bài học | Đạt | Không thêm nội dung. Từ chỉ lấy từ vùng đã duyệt (`typing.test.ts`). Bài 6 chưa có từ: câu chờ 12.2 số 9 (b) |
 | 7 | Quảng cáo, mua bán | Đạt | Góc là `'island-map'` (A-5), trong bài và thử thách là `'playing'` (`App.test.ts`). Không đụng mua bán |
 | 8 | Dữ liệu trẻ em, bảo mật | Đạt | Không gọi mạng mới, không log, không lưu phím đã gõ. `typingBest` chỉ gồm số và thời điểm, có kiểm khoảng (`validTypingBest`) |
 | 9 | Cấu hình, build | Đạt | Không thêm biến môi trường hay thư viện. `pnpm build` (có PWA) xanh ở mỗi PR. `docs/deploy.md`: máy chủ lên gói 4 trước app |
-| 10 | Chạy thật, E2E | Chưa đạt | Trên `main` đã có: `typing.spec.ts` (Mầm bài 1, Chồi đếm giờ, Cây thử thách) và `little-keyboard.spec.ts`; job E2E của #67 xanh. Các ca sai một lần, Hạt, ảnh 390 px, mất mạng ở PR #71, chưa merge. Chưa thử trên máy thật, chưa thử bộ gõ Unikey / EVKey trên Windows |
+| 10 | Chạy thật, E2E | Chưa đạt | Trên `main` đã có: `typing.spec.ts` (Mầm bài 1, Chồi đếm giờ, Cây thử thách) và `little-keyboard.spec.ts`; job E2E của #67 xanh. Các ca sai một lần, Hạt, ảnh 390 px, mất mạng đã có ở PR #71 (đã merge). Chưa thử trên máy thật, chưa thử bộ gõ Unikey / EVKey trên Windows |
 | 11 | Tài liệu | Đạt | Xem "Đã làm" |
 | 12 | Self review | Đạt | Đọc lại các tài liệu đã sửa, so `file:dòng` với code. Sửa 3 chỗ: dòng của `wordMode` (`TypingView.vue:108`); bỏ khoảng dòng sai của `phrases.ts`; mục 5.7 nói rõ bài phím không có Đèn Pin |
 | 13 | Review + phản biện | Đạt | Mỗi PR có một vòng review, không còn Critical / High mở (#49: 1 High bị phản biện bác nhưng vẫn sửa; #50: 1 High đã sửa theo P2-4). Việc 8 chỉ sửa tài liệu |
 | 14 | Bảo mật | Đạt | Lượt bảo mật của mỗi PR: 0 Critical / High |
-| 15 | CI xanh | Chưa đạt | CI của `main` `6064ec0` đỏ (mục 2). PR #71: job unit xanh, E2E đang chạy lúc viết. PR của việc 8 chưa push |
+| 15 | CI xanh | Chưa đạt | CI của `main` `6064ec0` đỏ (mục 2), đã sửa ở PR #85; CI của `main` `1377137` đang chạy lúc rebase. Chưa đạt vì việc 6 chưa làm |
 
 ## Review
 
@@ -83,9 +83,6 @@ Tài liệu của việc 8:
 
 - Việc 6: tạo âm thanh cho 20 câu `typing*` và 8 tên ngón bằng `tools/tts`, chủ sản phẩm nghe duyệt. Việc này chờ alphabet
   6.2–6.3.
-- Việc 7: merge PR #71. PR này và #71 cùng sửa dòng P2-A của `feature-checklist.md`, nên merge sau phải gộp tay. #71 cũng
-  sửa ghi chú việc 7 trong `tasks.md` (PR này không sửa dòng đó).
-- CI `main`: `RainView.test.ts:109` đỏ chập chờn. Cần một việc sửa test riêng.
 
 **Chưa sửa từ các PR** (Medium / Low, không chặn):
 
@@ -100,4 +97,4 @@ Tài liệu của việc 8:
 - Điện thoại xoay ngang, màn 320 px (phím khoảng 25 px).
 - Máy thật.
 
-Khi xong việc 6, 7: sửa báo cáo này (mục 1, 3, 4, 10, 15), dòng P2-A của `feature-checklist.md`, rồi đánh dấu việc 8.
+Khi xong việc 6: sửa báo cáo này (mục 1, 3, 4, 10, 15), dòng P2-A của `feature-checklist.md`, rồi đánh dấu việc 8.
