@@ -252,7 +252,9 @@ export const ISLAND_LEVEL_SUFFIX = '-all';
 
 /** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung lấy cái đầu tiên. */
 function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
-  const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana') => [...new Set(levels.flatMap((l) => l[key] ?? []))];
+  const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana' | 'dialogues') => [
+    ...new Set(levels.flatMap((l) => l[key] ?? [])),
+  ];
   const all: Level = { id, game };
   if (levels.some((l) => l.items)) all.items = uniq('items');
   if (levels.some((l) => l.newWords)) all.newWords = uniq('newWords');
@@ -260,6 +262,7 @@ function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   if (levels.some((l) => l.kana)) all.kana = uniq('kana');
   const maze = levels.find((l) => l.maze)?.maze;
   if (maze) all.maze = maze;
+  if (levels.some((l) => l.dialogues)) all.dialogues = uniq('dialogues');
   return all;
 }
 

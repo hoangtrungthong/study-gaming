@@ -1,6 +1,7 @@
 import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
 import type { TypingConfig } from './typing/TypingGame';
+import type { DialogConfig } from './dialog/DialogGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -207,4 +208,16 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Ai Nói Gì (G6, phase-2 design §4.2): số lời thoại mỗi lượt, số câu đáp và cách hiện câu đáp. Mầm chọn bằng hình (design),
+ * Chồi hình + chữ, Cây chỉ chữ; số lượt, số câu đáp là đề xuất, chỉnh sau khi thử. Khoá `hat` chỉ để đủ kiểu: Hạt không vào
+ * bản đồ.
+ */
+export const DIALOG_CONFIG: Record<AgeGroup, DialogConfig> = {
+  hat: { rounds: 4, choices: 2, mode: 'picture' },
+  mam: { rounds: 4, choices: 2, mode: 'picture' },
+  choi: { rounds: 5, choices: 3, mode: 'both' },
+  cay: { rounds: 6, choices: 4, mode: 'text' },
 };

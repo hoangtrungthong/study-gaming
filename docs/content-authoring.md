@@ -2,7 +2,8 @@
 
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
 Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8) và
-nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a). Kiểu dữ liệu: `packages/content/src/types.ts`.
+nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), lời thoại Ai Nói Gì
+(`dialogues/`, mục 9c). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -126,12 +127,13 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `dialog` (mục 9c) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
 | `kana` | Chữ kana, cho màn `kana`; phải có dữ liệu nét (mục 9) |
 | `maze` | Id mê cung, cho màn `maze` |
+| `dialogues` | Id lời thoại, cho màn `dialog` (Ai Nói Gì, mục 9c) |
 
 Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
 (`draft` | `reviewed`; thiếu = `reviewed`). Vùng `draft` không hiện cho người chơi. **Không đổi `id` của màn đã phát hành**
@@ -141,7 +143,7 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
-(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, trò khác cần `items`; trò mới của
+(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, Ai Nói Gì `dialogues`, trò khác cần `items`; trò mới của
 phase-2 thêm một dòng).
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
@@ -270,6 +272,50 @@ Duyệt trước khi bật cho mọi người (việc 6.3, 9 của spec):
    Mầm ở bản xem trước thấy nhóm "ABC" đầu `en-r1` trên bản đồ (AB-Q9); duyệt xong thì bản thường cũng thấy.
 3. Duyệt xong: đổi `status` của `data/alphabet/en.json` sang `reviewed`, nối mã màn `en-r1-abc*` vào cuối
    `data/released-level-ids.json`; `released.test.ts` phải xanh.
+
+## 9c. Lời thoại (Ai Nói Gì)
+
+`packages/content/data/dialogues/<môn>.json` (phase-2 G6, việc 14.3). Hiện có `en.json` (13 lời thoại, cô Lily) và `ja.json`
+(9 lời thoại, ông Haru), **bản nháp do AI soạn** (`status: "draft"`) bằng từ của các vùng đã duyệt (`en-r1`, `en-r2`, `ja-r1`,
+`ja-r2`), chờ chủ sản phẩm duyệt; chưa vùng nào dùng. Đảo IT chưa có file (chờ chủ sản phẩm chốt lời thoại IT nói bằng tiếng gì).
+
+```json
+{
+  "status": "draft",
+  "subject": "ja",
+  "dialogues": [
+    {
+      "id": "ja-dlg-tabemasu",
+      "regionId": "ja-r2",
+      "speaker": "haru",
+      "line": "なにを 食べますか。",
+      "reading": "なにを たべますか。",
+      "lineVi": "Cháu ăn gì?",
+      "choices": [
+        { "text": "ケーキを 食べます。", "reading": "ケーキを たべます。", "textVi": "Cháu ăn bánh kem.", "emoji": "🍰", "correct": true },
+        { "text": "ピアノです。", "textVi": "Là đàn piano.", "emoji": "🎹", "correct": false }
+      ]
+    }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì người chơi không thấy (trừ bản xem trước `VITE_SHOW_DRAFTS=1`), vùng đã duyệt không được dùng: `validateDialogueLevels` (test, git hook) và `content-sources release` báo lỗi |
+| `subject` | Môn của file, trùng tên file |
+| `id` | `<môn>-dlg-<slug>`, không trùng |
+| `regionId` | Vùng có các từ mà lời thoại dùng. Màn chỉ được dùng lời thoại của vùng mình hoặc vùng trước (chỉ dùng từ đã học) |
+| `speaker` | Mã nhân vật trong `DIALOGUE_SPEAKERS` (`packages/content/src/dialogue.ts`) của đúng đảo: `lily` (en), `haru` (ja), `bit` / `byte` (it). Tên và hình tạm (emoji) hiện trên màn |
+| `line`, `lineVi` | Lời nhân vật (ngôn ngữ đang học, tối đa 60 ký tự) và dịch tiếng Việt (dòng dịch: tắt tiếng Việt thì không đọc, không hiện) |
+| `reading` | Chỉ tiếng Nhật, bắt buộc khi câu có kanji: cả câu bằng かな, giọng máy đọc theo đây. Có ở cả lời nhân vật và câu đáp |
+| `choices` | 2–4 câu đáp, đúng một câu `correct: true`. Mỗi câu có `text` (tối đa 60 ký tự), `textVi`, `emoji` (bắt buộc, không trùng trong lời thoại: Mầm chọn bằng hình). Câu sai phải sai rõ (không phải một câu đáp khác cũng hợp) |
+
+Kiểm: `validateDialogueFile` (`packages/content/src/dialogue.ts`, chạy trong `content.test.ts` và git hook). Màn Ai Nói Gì ghi
+id lời thoại vào `dialogues`. Bảng duyệt (`review-sheet`) có bảng "lời thoại" riêng: Màn, Trò, Mã, Lời nhân vật (kèm tên),
+Cách đọc, Dịch, Hình câu đúng, Câu đáp đúng, Dịch câu đáp, Câu đáp sai. Âm thanh: `pnpm speech-list` gom lời nhân vật, câu
+đáp đúng và dòng dịch của mọi file, kể cả file còn `draft` (như file chữ cái, để chủ sản phẩm nghe khi duyệt); lời nhân vật
+hiện đọc bằng giọng chung của ngôn ngữ (chưa có giọng riêng cho từng nhân vật).
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 

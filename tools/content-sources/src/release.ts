@@ -5,6 +5,7 @@
  */
 import {
   validateDeck,
+  validateDialogueLevels,
   validateRegions,
   validateRegionShape,
   validateSentence,
@@ -86,6 +87,8 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       kanaChars: input.kanaChars,
     }),
     ...validateRegionShape(subject, after),
+    // Ai Nói Gì: vùng của lô không được dùng lời thoại của file còn `draft` (phase-2 G6)
+    ...validateDialogueLevels(subject, after),
   ];
   // Lỗi thuộc lô: theo mã vùng, mã màn kiểu `<vùng>-l<số>`, hoặc mã màn nằm trong vùng của lô (kể cả màn đặt sai mã)
   const batchLevels = new Set(batch.flatMap((r) => r.levels.map((l) => l.id)));
