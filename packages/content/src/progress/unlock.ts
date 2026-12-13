@@ -13,12 +13,14 @@ export interface LevelStateInfo {
   state: UnlockState;
   /** Chỉ có khi màn đã xong. */
   bestStars?: LevelProgress['bestStars'];
+  /** Chỉ có ở màn trùm (`kind: 'boss'`, phase-2 design §5.3): không tính "vùng xong", không là cổng, "Chơi tiếp" bỏ qua. */
+  boss?: true;
 }
 
 export interface RegionStateInfo {
   regionId: string;
   tier: string;
-  /** `done` khi mọi màn của vùng đã xong. */
+  /** `done` khi mọi màn của vùng đã xong, không tính màn trùm (phase-2 design §5.3). */
   state: UnlockState;
   levels: LevelStateInfo[];
 }
@@ -36,11 +38,20 @@ export interface IslandStates {
   /** levelId → trạng thái, chỉ gồm màn của vùng người chơi thấy. */
   levels: Record<string, LevelStateInfo>;
   regions: Record<string, RegionStateInfo>;
-  /** Màn mở đầu tiên chưa xong theo thứ tự bản đồ (nút "chơi tiếp", "Màn tiếp"); hết thì `null`. */
+  /**
+   * Màn mở đầu tiên chưa xong theo thứ tự bản đồ (nút "chơi tiếp", "Màn tiếp"), bỏ qua màn trùm (phase-2 B-3); hết thì
+   * `null`.
+   */
   nextLevelId: string | null;
 }
 
 type Done = ProgressDoc['levels'];
+
+/**
+ * Màn trùm (phase-2 design §5, P2-Q18 (a)): màn thứ 7 `kind: 'boss'` cuối vùng, không bắt buộc. Không tính vào "vùng xong",
+ * không bao giờ là màn cổng, "Chơi tiếp" / "Màn tiếp" bỏ qua (B-3); vẫn mở khi màn trước nó xong như màn thường.
+ */
+export const isBossLevel = (level: Pick<Level, 'kind'>): boolean => level.kind === 'boss';
 
 function regionState(region: Region, tier: string, reached: boolean, done: Done): RegionStateInfo {
   // Xem trước bản nháp (`showDraftRegions`): mọi màn của vùng `draft` mở sẵn để chủ sản phẩm duyệt màn bất kỳ.
@@ -53,9 +64,11 @@ function regionState(region: Region, tier: string, reached: boolean, done: Done)
     const base = { levelId: level.id, regionId: region.id, tier };
     const state: UnlockState = progress ? 'done' : preview || (i === 0 ? open : prevDone) ? 'open' : 'locked';
     prevDone = progress !== undefined;
-    return progress ? { ...base, state, bestStars: progress.bestStars } : { ...base, state };
+    const info: LevelStateInfo = progress ? { ...base, state, bestStars: progress.bestStars } : { ...base, state };
+    return isBossLevel(level) ? { ...info, boss: true } : info;
   });
-  const state: UnlockState = levels.every((l) => l.state === 'done') ? 'done' : open ? 'open' : 'locked';
+  // Màn trùm không bắt buộc: vùng đã xong 6 màn thường vẫn `done` khi thêm màn trùm (Yêu cầu 6.2).
+  const state: UnlockState = levels.every((l) => l.boss || l.state === 'done') ? 'done' : open ? 'open' : 'locked';
   return { regionId: region.id, tier, state, levels };
 }
 
@@ -66,6 +79,7 @@ export const releasedLevelIds: readonly string[] = releasedData.levelIds;
  * Điều kiện mở vùng / tầng sau: "màn cổng" của phần trước đã xong. Màn cổng là màn cuối (theo bản đồ) của `before` được phát
  * hành trước màn đầu `first` của vùng / tầng sau; màn nối thêm vào cuối vùng / tầng trước ở bản sau không thành cổng mới, nên
  * vùng / tầng sau đã mở không bị khoá lại (Yêu cầu 4.2). Không có màn nào như vậy (mã chưa phát hành) thì cổng là màn cuối.
+ * Màn trùm không bao giờ là cổng, kể cả khi phát hành cùng lô với vùng (phase-2 design §5.3).
  */
 function gatePassed(
   before: readonly Level[],
@@ -75,7 +89,8 @@ function gatePassed(
 ): boolean {
   const at = (id: string) => order.get(id) ?? Infinity;
   const limit = first ? at(first.id) : Infinity;
-  const gate = before.filter((l) => at(l.id) < limit).at(-1) ?? before.at(-1)!;
+  const normal = before.filter((l) => !isBossLevel(l));
+  const gate = normal.filter((l) => at(l.id) < limit).at(-1) ?? normal.at(-1)!;
   return done[gate.id] !== undefined;
 }
 
@@ -89,6 +104,7 @@ function gatePassed(
  * "Màn cuối" ở đây là màn cuối được phát hành trước màn đầu của vùng / tầng sau (`gatePassed`, theo thứ tự trong
  * `released`): nội dung nối màn vào cuối vùng `k − 1` hoặc nối vùng vào cuối tầng `t − 1` không khoá lại vùng `k` / tầng
  * `t` đã mở mà chưa chơi (Yêu cầu 4.2). Vì vậy `released-level-ids.json` chỉ được nối mã mới vào cuối, không sắp lại.
+ * "Màn cuối" không bao giờ là màn trùm (`isBossLevel`): màn trùm mở khi màn trước nó xong nhưng không chặn vùng / tầng sau.
  */
 export function tierStates<S extends object>(
   doc: ProgressDoc<S>,
@@ -139,13 +155,13 @@ export function levelStates<S extends object>(
     regions[region.regionId] = region;
     for (const level of region.levels) {
       levels[level.levelId] = level;
-      if (next === null && level.state === 'open') next = level.levelId;
+      if (next === null && level.state === 'open' && !level.boss) next = level.levelId;
     }
   }
   return { subject, tiers, levels, regions, nextLevelId: next };
 }
 
-/** Màn mở đầu tiên chưa xong của đảo; hết màn thì `null`. */
+/** Màn mở đầu tiên chưa xong của đảo, bỏ qua màn trùm (B-3); hết màn thì `null`. */
 export function nextLevelId<S extends object>(
   doc: ProgressDoc<S>,
   subject: Subject,
@@ -164,11 +180,12 @@ export function openLevelIds(states: IslandStates): string[] {
 
 /**
  * Màn ngay sau `levelId` theo thứ tự bản đồ (sang vùng sau khi hết vùng) nếu màn đó đã mở hoặc đã xong: nút "Màn tiếp"
- * (Yêu cầu 5.2). Màn cuối, màn sau còn khoá, hoặc `levelId` không có trên bản đồ thì `null`.
+ * (Yêu cầu 5.2). Bỏ qua màn trùm (B-3: trùm chỉ mời ở màn nhận đồ cuối vùng và nút riêng trên bản đồ), nên màn 6 và màn trùm
+ * đều đi tiếp sang màn đầu vùng sau. Màn cuối, màn sau còn khoá, hoặc `levelId` không có trên bản đồ thì `null`.
  */
 export function levelAfter(states: IslandStates, levelId: string): string | null {
   const order = Object.values(states.levels);
   const i = order.findIndex((l) => l.levelId === levelId);
-  const next = i < 0 ? undefined : order[i + 1];
+  const next = i < 0 ? undefined : order.slice(i + 1).find((l) => !l.boss);
   return next && next.state !== 'locked' ? next.levelId : null;
 }

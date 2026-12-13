@@ -61,7 +61,9 @@ tuổi) và trò cho từng phần (phần 1 nhận ra, Chồi / Cây thêm ph�
 suốt lượt, nút "Tiếp: <trò>" giữa hai phần, bảng giữa không tính cho quảng cáo (`resultCountsForAdsKey`). Vào ôn từ task ôn
 của nhiệm vụ hoặc điểm "Ôn" trên đường đi của bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
 
-Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
+Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates` (mở khoá `unlock.ts`;
+màn trùm `kind: 'boss'` qua `isBossLevel`: mở khi màn trước xong, không tính "vùng xong", không là cổng, `nextLevelId` /
+`levelAfter` bỏ qua, `LevelStateInfo.boss`; phase-2 §5.3, B-3), `makeMission`,
 `mergeProgress`, `migrateProgress` (gói `schema: 4` cho mọi hồ sơ, đọc gói 1…4; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
 máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), kho Đèn Pin
 `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,

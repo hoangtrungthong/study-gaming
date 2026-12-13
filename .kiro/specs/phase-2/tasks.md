@@ -127,8 +127,9 @@ merge, hoặc rebase theo chúng.
 - [ ] 15. Màn trùm (P2-Q18…P2-Q20) — **[dev]**, sau 12–14 (cần đủ trò), sau P2-C 10.3 (không đổi vùng đang duyệt), sau việc 0 (B-2,
       B-3)
   - [ ] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
-  - [ ] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
-        không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở
+  - [x] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
+        không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở. Xong 2026-12-13: `isBossLevel`, `LevelStateInfo.boss`;
+        `levelAfter` ("Màn tiếp") cũng bỏ qua trùm; `docs/dod/boss-unlock_2026-12-13.md`
   - [ ] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
   - [ ] 15.4 Dữ liệu: thêm `<vùng>-l7` cho mọi vùng đã duyệt, nối mã cuối `released-level-ids.json` (**chờ chủ sản phẩm** chơi
         thử); nút trùm trên bản đồ (sau ui-redesign việc 7)

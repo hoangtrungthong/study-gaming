@@ -3,7 +3,7 @@ import { TIERS, regions as realRegions, showDraftRegions } from '../regions';
 import type { Level, Region } from '../types';
 import { emptyProgress } from './migrate';
 import type { ProgressDoc } from './types';
-import { levelAfter, levelStates, nextLevelId, openLevelIds, tierStates } from './unlock';
+import { isBossLevel, levelAfter, levelStates, nextLevelId, openLevelIds, tierStates } from './unlock';
 
 const base = (ageGroup: 'mam' | 'choi' | 'cay' = 'choi'): ProgressDoc =>
   emptyProgress({
@@ -229,5 +229,95 @@ describe('openLevelIds / levelAfter', () => {
     const all = states(withDone(base(), { a1: 3, a2: 3, a3: 3, b1: 3, b2: 3 }));
     expect(levelAfter(all, 'b2')).toBeNull();
     expect(levelAfter(all, 'khong-co')).toBeNull();
+  });
+});
+
+describe('màn trùm (phase-2 design §5.3, B-3)', () => {
+  // Dữ liệu trùm thật dùng `game: 'boss'` (việc 15.1); luật mở chỉ đọc `kind`.
+  const boss = (id: string): Level => ({ id, game: 'match', kind: 'boss' });
+  const withBoss = (r: Region, id: string): Region => ({ ...r, levels: [...r.levels, boss(id)] });
+  const bossMap = [withBoss(region('r1', 1, ['a1', 'a2']), 'r1-boss'), region('r2', 2, ['b1', 'b2'])];
+
+  it('isBossLevel chỉ nhận kind boss', () => {
+    expect(isBossLevel(boss('x'))).toBe(true);
+    expect(isBossLevel(lv('x'))).toBe(false);
+  });
+
+  it('bản đồ thật: gói có en-r1 xong 6 màn, thêm en-r1-l7 trùm: en-r1 vẫn done, en-r2 vẫn mở, Chơi tiếp sang en-r2', () => {
+    const ids = Array.from({ length: 6 }, (_, i) => `en-r1-l${i + 1}`);
+    const doc = withDone(base(), Object.fromEntries(ids.map((id) => [id, 3 as const])));
+    const before = levelStates(doc, 'en');
+    const list = [withBoss(regionOf('en-r1'), 'en-r1-l7'), regionOf('en-r2')];
+    // Mã trùm nối cuối danh sách phát hành (mặc định), hoặc phát hành ngay trước en-r2: đều không thành cổng.
+    const r2 = regionOf('en-r2').levels.map((l) => l.id);
+    for (const released of [undefined, [...ids, 'en-r1-l7', ...r2]]) {
+      const s = levelStates(doc, 'en', list, released);
+      expect(s.regions['en-r1']!.state).toBe('done');
+      expect(s.regions['en-r2']!.state).toBe('open');
+      expect(s.levels['en-r2-l1']!.state).toBe('open');
+      expect(s.levels['en-r1-l7']).toEqual({
+        levelId: 'en-r1-l7',
+        regionId: 'en-r1',
+        tier: 'A1',
+        state: 'open',
+        boss: true,
+      });
+      expect(s.nextLevelId).toBe('en-r2-l1');
+      expect(s.levels['en-r1-l6']).toEqual(before.levels['en-r1-l6']);
+    }
+  });
+
+  it('trùm mở khi màn trước nó xong; vùng xong không cần trùm; vùng sau mở', () => {
+    expect(stateOf(base(), bossMap)).toEqual({
+      a1: 'open',
+      a2: 'locked',
+      'r1-boss': 'locked',
+      b1: 'locked',
+      b2: 'locked',
+    });
+    const s = states(withDone(base(), { a1: 3, a2: 2 }), bossMap);
+    expect(s.regions.r1!.state).toBe('done');
+    expect(s.levels['r1-boss']!.state).toBe('open');
+    expect(s.levels.b1!.state).toBe('open');
+    expect(s.nextLevelId).toBe('b1');
+    expect(openLevelIds(s)).toEqual(['a1', 'a2', 'r1-boss', 'b1']);
+  });
+
+  it('thắng trùm: trùm done có sao, vùng vẫn done', () => {
+    const s = states(withDone(base(), { a1: 3, a2: 2, 'r1-boss': 1 }), bossMap);
+    expect(s.levels['r1-boss']).toMatchObject({ state: 'done', bestStars: 1, boss: true });
+    expect(s.regions.r1!.state).toBe('done');
+    expect(s.nextLevelId).toBe('b1');
+  });
+
+  it('Chơi tiếp không dừng ở trùm: hết màn thường của đảo thì null dù trùm chưa chơi, tầng vẫn done', () => {
+    const doc = withDone(base(), { a1: 3, a2: 3, b1: 3, b2: 3 });
+    const list = [bossMap[0]!, withBoss(bossMap[1]!, 'r2-boss')];
+    expect(nextLevelId(doc, 'en', list)).toBeNull();
+    expect(tierStates(doc, 'en', list)[0]!.state).toBe('done');
+  });
+
+  it('Màn tiếp bỏ qua trùm: từ màn cuối vùng hoặc từ trùm đều sang màn đầu vùng sau', () => {
+    const s = states(withDone(base(), { a1: 3, a2: 3 }), bossMap);
+    expect(levelAfter(s, 'a1')).toBe('a2');
+    expect(levelAfter(s, 'a2')).toBe('b1');
+    expect(levelAfter(s, 'r1-boss')).toBe('b1');
+    const last = states(withDone(base(), { a1: 3, a2: 3, b1: 3, b2: 3 }), [
+      bossMap[0]!,
+      withBoss(bossMap[1]!, 'r2-boss'),
+    ]);
+    expect(levelAfter(last, 'b2')).toBeNull();
+  });
+
+  it('trùm cuối tầng không là cổng tầng sau, kể cả phát hành trước vùng tầng sau', () => {
+    TIERS.en = ['A1', 'A2'];
+    const list = [bossMap[0]!, region('r3', 3, ['c1'], { tier: 'A2' })];
+    const doc = withDone(base(), { a1: 1, a2: 1 });
+    for (const released of [undefined, ['a1', 'a2', 'r1-boss', 'c1']]) {
+      const s = levelStates(doc, 'en', list, released);
+      expect(s.tiers.map((t) => t.state)).toEqual(['done', 'open']);
+      expect(s.levels.c1!.state).toBe('open');
+      expect(s.nextLevelId).toBe('c1');
+    }
   });
 });
