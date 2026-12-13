@@ -15,7 +15,9 @@ export type AppScreen =
   | 'account'
   | 'buy'
   /** Góc phụ huynh (phase-2 design §8.1): mở từ lớp sau cổng của Cài đặt, luôn có nút quay lại Cài đặt. */
-  | 'parent';
+  | 'parent'
+  /** Cảnh kết đảo "Bóng Quên làm bạn" (phase-2 P2-Q20, design §5.4): Back như nút Bỏ qua (về đảo). */
+  | 'islandEnd';
 
 export interface BackState {
   screen: AppScreen;

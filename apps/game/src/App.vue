@@ -42,6 +42,7 @@ import ProfilePickerView from './views/ProfilePickerView.vue';
 import ParentCornerView from './views/ParentCornerView.vue';
 import ProfileFormView from './views/ProfileFormView.vue';
 import IntroView from './views/IntroView.vue';
+import IslandEndView from './views/IslandEndView.vue';
 import ParentGate from './components/ParentGate.vue';
 import SafariSavePrompt, { shouldShowSafariPrompt } from './components/SafariSavePrompt.vue';
 import GameHoldDialog from './components/GameHoldDialog.vue';
@@ -348,6 +349,18 @@ function rememberSubject(s: Subject) {
   if (progress.activeProfileId !== null) void setLastSubject(s);
 }
 
+/** Đảo của cảnh kết đảo đang phát (màn `islandEnd`). */
+const islandEndOf = ref<Subject>('en');
+
+/**
+ * Cảnh kết đảo "Bóng Quên làm bạn" (phase-2 P2-Q20, design §5.4). Nơi gọi (việc 15.3, kết quả màn trùm): lấy
+ * `islandEndDue(levelId, gói trước khi ghi)`, khác `null` thì gọi hàm này khi rời bảng kết quả. Xong / Bỏ qua thì về đảo đó.
+ */
+function openIslandEnd(s: Subject) {
+  islandEndOf.value = s;
+  screen.value = 'islandEnd';
+}
+
 function openIsland(s: Subject) {
   rememberSubject(s);
   focusLevelId.value = undefined;
@@ -528,7 +541,7 @@ function exitGame() {
   }
 }
 
-defineExpose({ lastResult, nextStep, gameLevel, mode, countsForAds });
+defineExpose({ lastResult, nextStep, gameLevel, mode, countsForAds, openIslandEnd });
 
 /** Màn nền cho bộ luật quảng cáo (spec mvp-ads); bảng kết quả, lời mời thưởng, cổng phụ huynh chồng lớp riêng. */
 const AD_SCREEN: Record<Screen, AdScreen> = {
@@ -550,6 +563,8 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   buy: 'parent',
   // Góc phụ huynh: của người lớn, không quảng cáo (phase-2 design §8.1)
   parent: 'parent',
+  // Cảnh kết đảo như cảnh mở đầu
+  islandEnd: 'home',
 };
 watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
 
@@ -662,7 +677,9 @@ function onBack(): boolean {
     // Màn Tài khoản, màn mua luôn có nút quay lại (về màn đã mở nó)
     screen.value === 'account' ||
     screen.value === 'buy' ||
-    screen.value === 'parent';
+    screen.value === 'parent' ||
+    // Cảnh kết đảo luôn có nút Bỏ qua
+    screen.value === 'islandEnd';
   const next = backAction({
     screen: screen.value,
     dialogOpen: lock.value !== null || safariPrompt.value || settingsGate.value || screenDialog() !== null,
@@ -690,6 +707,7 @@ function onBack(): boolean {
       else if (screen.value === 'account') closeAccount();
       else if (screen.value === 'buy') closeBuy();
       else if (screen.value === 'parent') screen.value = 'settings';
+      else if (screen.value === 'islandEnd') openIsland(islandEndOf.value);
       else onIntroDone();
       break;
   }
@@ -812,6 +830,7 @@ onBeforeUnmount(() => {
       @back="screen = 'home'"
     />
     <IntroView v-else-if="screen === 'intro'" @done="onIntroDone" />
+    <IslandEndView v-else-if="screen === 'islandEnd'" :subject="islandEndOf" @done="openIsland(islandEndOf)" />
     <HomeView
       v-else-if="screen === 'home'"
       @open="openIsland"

@@ -28,6 +28,7 @@ Trạng thái: ✅ đã làm · ⚠️ làm một phần · ⏳ chưa làm (ghi 
 | I2–I7 | Đèn Nhị Phân, Săn Bọ, Phòng Lắp Máy, Dọn Kho, Gửi Thư Qua Mạng, Từ Điển IT | ⏳ giai đoạn 2 | |
 | I8–I9 | Xây Thành Phố Mây, Phòng Thi Thử (chứng chỉ đám mây) | ⏳ chờ Q-30 | |
 | — | Màn trùm cuối vùng | ⏳ giai đoạn 2 | |
+| — | Cảnh kết đảo "Bóng Quên làm bạn" (kịch bản mục 3, phase-2 P2-Q20) | ⚠️ có cảnh và luật phát, chưa nối vào kết quả màn trùm (chờ việc 15.3); lời thoại bản nháp, chưa tạo âm thanh (kịch bản 12.2 P2-E1) | `apps/game/src/views/IslandEndView.vue` (màn `islandEnd` của `App.vue`, `openIslandEnd`), luật `packages/content/src/progress/islandEnd.ts` (`islandEndDue`, `ISLAND_END_REGION`), câu `phrases.islandEnd*` |
 | P2-A | Luyện Gõ (góc riêng, Mầm trở lên; phase-2) | ⚠️ 18 bài chơi được; tốc độ xong (việc 4: Chồi công tắc "Đếm giờ" + kỷ lục giờ của bài, Cây "Thử thách tốc độ" 60 giây, từ / phút, độ chính xác, kỷ lục `typingBest`); còn giọng tạo sẵn cho câu mới (6), E2E đầy đủ (7) | Góc `apps/game/src/views/TypingHomeView.vue` (nút trên trang chủ, ẩn với Hạt), màn `games/typing/TypingView.vue` + luật `TypingGame.ts`, Thử thách tốc độ `games/typing/TypingSpeedView.vue` + luật `TypingSpeed.ts`, bài `packages/content/src/typing.ts`, bàn phím `components/QwertyKeyboard.vue`; E2E khói `e2e/typing.spec.ts` |
 
 ## Học và giọng đọc (mục 4, 6)

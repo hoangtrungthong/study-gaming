@@ -134,6 +134,14 @@ export const phrases = {
   introBeach: 'Tomo tỉnh dậy trên bãi biển, bộ nhớ trống trơn.',
   introGreeting: 'Xin chào? Ơ… mình nói được ba thứ tiếng mà không nhớ nghĩa gì cả!',
   introJourney: 'Bạn đi cùng Tomo qua các đảo, tìm lại chữ và nghĩa nhé!',
+  // Cảnh kết đảo "Bóng Quên làm bạn" (phase-2 P2-Q20, design §5.4; kịch bản mục 3). Bản nháp, chờ chủ sản phẩm duyệt lời.
+  islandEndRain: 'Bóng Quên tan thành mưa. Mưa rơi lách tách khắp đảo.',
+  islandEndRainbow: 'Nhìn kìa, cầu vồng! Chữ và nghĩa đã về lại đảo rồi.',
+  islandEndCloudSorry: 'Xin lỗi các bạn. Mình chỉ là một đám mây cô đơn thôi.',
+  islandEndCloudAsk: 'Mình cũng muốn được học cùng. Mình làm bạn với các bạn được không?',
+  islandEndTomoYes: 'Được chứ! Từ nay tụi mình là bạn nhé.',
+  islandEndCloudReview: 'Vậy mình sẽ làm mưa bằng những từ sắp quên, để các bạn ôn lại nhé!',
+  islandEndThanks: 'Cảm ơn bạn đã cùng Tomo làm đảo có màu trở lại!',
   gateAsk: 'Nhờ bố mẹ giúp nhé.',
   gateWrong: 'Chưa đúng. Bố mẹ thử phép tính khác nhé.',
   // Nút vào phần của bố mẹ trong Cài đặt (ui-redesign UI-8): chạm nhẹ thì Tomo đọc câu này, giữ 2 giây mới mở cổng.
