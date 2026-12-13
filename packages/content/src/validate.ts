@@ -11,12 +11,21 @@ import {
   SORT_MIN_TOPICS,
   TIERS,
 } from './regions.js';
-import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES, TOPICS } from './types.js';
+import {
+  CEFR_LEVELS,
+  DECOR_SOURCES,
+  IT_LEVELS,
+  JLPT_LEVELS,
+  PARTS_OF_SPEECH,
+  TATOEBA_LICENSES,
+  TOPICS,
+} from './types.js';
 import type {
   AlphabetFile,
   AssemblyFile,
   BugFile,
   Deck,
+  DecorFile,
   GameKind,
   KanaStrokes,
   LearnItem,
@@ -519,5 +528,60 @@ export function validateAlphabet(file: AlphabetFile, regionLevelIds: ReadonlySet
     if ((level.game === 'find' || level.game === 'picture') && learned.size < ALPHABET_MIN_CHOICES)
       errors.push(`${lw}: cần ít nhất ${ALPHABET_MIN_CHOICES} chữ đã học để chọn`);
   }
+  return errors;
+}
+
+/** Số ô của phòng (phase-2 P2-Q26: "khoảng 6–9 ô"). */
+export const DECOR_SLOT_RANGE = { min: 6, max: 9 } as const;
+
+/** Mã ô: chữ thường, số, gạch nối; không trùng được khoá `updatedAt` / `updatedBy` của `decor.room`. */
+const DECOR_SLUG = /^[a-z][a-z0-9-]*$/;
+
+/**
+ * Kiểm `data/decor.json` (phase-2 design §7.1): 6–9 ô, mã ô dạng slug không trùng, có tên; mỗi đồ có mã `<vùng>-<nguồn>`
+ * không trùng, vùng có thật (`regionIds`), nguồn `region` / `boss` / `bonus`, emoji không trùng đồ khác, tên, ô có thật; mỗi
+ * vùng có đồ thì đủ ba nguồn (D-1); ô nào cũng có ít nhất một đồ.
+ */
+export function validateDecor(file: DecorFile, regionIds: ReadonlySet<string>): string[] {
+  const errors: string[] = [];
+  const { min, max } = DECOR_SLOT_RANGE;
+  if (file.slots.length < min || file.slots.length > max) errors.push(`decor: phòng cần ${min}–${max} ô`);
+  const slots = new Set<string>();
+  for (const slot of file.slots) {
+    const where = `decor/ô ${slot.id}`;
+    if (!DECOR_SLUG.test(slot.id)) errors.push(`${where}: mã ô chỉ dùng chữ thường, số, gạch nối`);
+    if (slots.has(slot.id)) errors.push(`${where}: trùng mã ô`);
+    slots.add(slot.id);
+    if (!slot.nameVi?.trim()) errors.push(`${where}: thiếu tên tiếng Việt`);
+  }
+
+  const ids = new Set<string>();
+  const emojis = new Set<string>();
+  const used = new Set<string>();
+  const sourcesOf = new Map<string, Set<string>>();
+  for (const item of file.items) {
+    const where = `decor/${item.id}`;
+    if (item.id !== `${item.regionId}-${item.source}`) errors.push(`${where}: mã đồ phải là "<vùng>-<nguồn>"`);
+    if (ids.has(item.id)) errors.push(`${where}: trùng mã đồ`);
+    ids.add(item.id);
+    if (!regionIds.has(item.regionId)) errors.push(`${where}: không có vùng ${item.regionId}`);
+    if (!(DECOR_SOURCES as readonly string[]).includes(item.source))
+      errors.push(`${where}: nguồn phải là region, boss hoặc bonus`);
+    // So không kể U+FE0F: `🖼️` và `🖼` là một hình
+    const bare = item.emoji?.replace(/\uFE0F/g, '').trim();
+    if (!bare) errors.push(`${where}: thiếu emoji`);
+    else if (emojis.has(bare)) errors.push(`${where}: emoji ${item.emoji} trùng đồ khác`);
+    else emojis.add(bare);
+    if (!item.nameVi?.trim()) errors.push(`${where}: thiếu tên tiếng Việt`);
+    if (!slots.has(item.slot)) errors.push(`${where}: không có ô ${item.slot}`);
+    used.add(item.slot);
+    if (item.art !== undefined && !item.art.trim()) errors.push(`${where}: art rỗng`);
+    sourcesOf.set(item.regionId, (sourcesOf.get(item.regionId) ?? new Set()).add(item.source));
+  }
+  for (const [regionId, sources] of sourcesOf) {
+    const missing = DECOR_SOURCES.filter((s) => !sources.has(s));
+    if (missing.length > 0) errors.push(`decor/${regionId}: thiếu đồ ${missing.join(', ')}`);
+  }
+  for (const slot of slots) if (!used.has(slot)) errors.push(`decor/ô ${slot}: chưa có đồ nào`);
   return errors;
 }

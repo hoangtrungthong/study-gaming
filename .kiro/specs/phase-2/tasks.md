@@ -203,8 +203,11 @@ merge, hoặc rebase theo chúng.
 ## P2-D — Nhà của Tomo (sau P2-E và màn trùm 15; hình chờ hoạ sĩ)
 
 - [ ] 19. Nhà của Tomo — **[dev]**, sau việc 0 (D-1), 1, 15
-  - [ ] 19.1 `data/decor.json` (đồ mỗi vùng, ô, emoji tạm) + kiểm trong `validate.ts`; `progress/decor.ts` `ownedDecor`,
-        `placeDecor`. Test: đồ suy từ `levels`, gộp không mất đồ, bày đồ đổi ô
+  - [x] 19.1 `data/decor.json` (đồ mỗi vùng, ô, emoji tạm) + kiểm trong `validate.ts`; `progress/decor.ts` `ownedDecor`,
+        `placeDecor`. Test: đồ suy từ `levels`, gộp không mất đồ, bày đồ đổi ô. Xong 2026-12-14: 7 ô, 45 đồ
+        `<vùng>-<nguồn>` cho `*-r1…r5` (emoji bản nháp chờ duyệt), `validateDecor`; thêm `placedDecor`, `grantBonusDecor`
+        (D-1: việc 19.2 gọi cho Mầm khi xong vùng), `regionDecor`. Không nâng `schema` (gói 4 đã có `decor`, việc 1), máy
+        chủ không đổi (`docs/dod/tomo-house-data_2026-12-13.md`)
   - [ ] 19.2 `views/TomoHouseView.vue` + nút trang chủ (ẩn với Hạt); màn nhận đồ cuối vùng. Test màn, vùng chạm theo tuổi
   - [ ] 19.3 Nhân đôi: `ads/rewards.ts` cộng `decor.bonus`; người đã mua nhận ngay. Test `rewards.test.ts`; sau ui-redesign việc 8
   - [ ] 19.4 Hình hoạ sĩ thay emoji (**chờ chủ sản phẩm**: thuê hoạ sĩ, UI-2), ghi nguồn trong màn Nguồn dữ liệu
