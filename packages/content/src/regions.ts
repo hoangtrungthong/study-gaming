@@ -199,6 +199,7 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   // Dọn Kho Của Byte chia thẻ theo nhóm IT (phần cứng, phần mềm…), phase-2 design §4.2 I5
   if (game === 'sort') return subject === 'it';
   if (game === 'story') return subject === 'en';
+  if (game === 'bakery') return subject === 'ja';
   return true;
 }
 

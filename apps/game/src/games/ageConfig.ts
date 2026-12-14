@@ -10,6 +10,7 @@ import type { NetworkOptions } from './network/NetworkGame';
 import type { BugConfig } from './bug/BugGame';
 import type { DialogConfig } from './dialog/DialogGame';
 import type { StoryConfig } from './story/StoryGame';
+import type { BakeryOptions } from './bakery/BakeryGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -326,4 +327,21 @@ export const STORY_CONFIG: Record<AgeGroup, StoryConfig> = {
   mam: { choices: 'picture' },
   choi: { choices: 'text' },
   cay: { choices: 'text' },
+};
+
+/**
+ * Tiệm Bánh Ông Haru (phase-2 J2, P2-Q15 (a)): Mầm 1 món số 1–3, Chồi 1 món 1–5, Cây 2 món 1–10 (thực đơn hiện chỉ tới ここのつ
+ * thì tới 9). Phụ đề ở 2 khách đầu (kịch bản §8). Số khách, số món trên kệ là đề xuất, chỉnh sau khi thử. `showTerm`: tên món
+ * bằng chữ Nhật dưới hình (Mầm chưa đọc được, chỉ hình). Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export interface BakeryConfig extends BakeryOptions {
+  subtitles: number;
+  showTerm: boolean;
+}
+
+export const BAKERY_CONFIG: Record<AgeGroup, BakeryConfig> = {
+  hat: { customers: 4, shelf: 3, lines: 1, maxCount: 3, subtitles: 2, showTerm: false },
+  mam: { customers: 4, shelf: 3, lines: 1, maxCount: 3, subtitles: 2, showTerm: false },
+  choi: { customers: 5, shelf: 4, lines: 1, maxCount: 5, subtitles: 2, showTerm: true },
+  cay: { customers: 5, shelf: 6, lines: 2, maxCount: 10, subtitles: 2, showTerm: true },
 };

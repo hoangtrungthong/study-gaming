@@ -137,7 +137,8 @@ export type GameKind =
   | 'boss'
   | 'dialog'
   | 'sort'
-  | 'story';
+  | 'story'
+  | 'bakery';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -472,4 +473,17 @@ export interface Story {
 export interface StoryFile {
   status?: RegionStatus;
   stories: Story[];
+}
+
+/**
+ * File thực đơn Tiệm Bánh Ông Haru (`data/bakery/ja.json`, phase-2 J2, design §4.3, P2-Q15). Đơn của khách sinh lúc chơi từ
+ * món × số đếm ("〜を 〜つ ください"). Thiếu `status` = `reviewed`; còn `draft` thì người chơi không thấy (trừ bản xem trước),
+ * vùng đã duyệt không được có màn Tiệm Bánh.
+ */
+export interface BakeryFile {
+  status?: RegionStatus;
+  /** Id `LearnItem` món bán ở tiệm (có emoji). */
+  menu: string[];
+  /** Id `LearnItem` số đếm đồ vật theo thứ tự: phần tử thứ i là số i + 1 (ひとつ, ふたつ…). */
+  counters: string[];
 }

@@ -4,7 +4,7 @@ Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja
 Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8), bản đồ
 mạng (`networks/`, mục 8a), hình máy cho Phòng Lắp Máy (`assembly/`, mục 8b), nét kana (`kana-strokes.json`, mục 9), chữ cái và
 nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), đoạn code Săn Bọ (`bugs/it.json`, mục 9b), bảng ghép kanji
-(`kanji-parts/ja.json`, mục 9c), lời thoại Ai Nói Gì (`dialogues/`, mục 9d). Kiểu dữ liệu: `packages/content/src/types.ts`.
+(`kanji-parts/ja.json`, mục 9c), lời thoại Ai Nói Gì (`dialogues/`, mục 9d), thực đơn Tiệm Bánh (`bakery/`, mục 9e). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -129,7 +129,7 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `story` (chỉ tiếng Anh, mục 7a), `dialog` (mục 9d), `network` (chỉ IT, mục 8a), `assemble` (chỉ IT, mục 8b), `bug` (chỉ IT, mục 9b) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `bakery` (chỉ tiếng Nhật, mục 9e), `story` (chỉ tiếng Anh, mục 7a), `dialog` (mục 9d), `network` (chỉ IT, mục 8a), `assemble` (chỉ IT, mục 8b), `bug` (chỉ IT, mục 9b) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
@@ -149,7 +149,7 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
-(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, Gửi Thư Qua Mạng `network`, Săn Bọ `snippets`, Ai Nói Gì `dialogues`, trò khác cần `items`; màn trùm không cần nội dung riêng; trò mới của
+(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, Gửi Thư Qua Mạng `network`, Săn Bọ `snippets`, Ai Nói Gì `dialogues`, Tiệm Bánh không cần (đơn sinh từ thực đơn), trò khác cần `items`; màn trùm không cần nội dung riêng; trò mới của
 phase-2 thêm một dòng).
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
@@ -499,6 +499,39 @@ id lời thoại vào `dialogues`. Bảng duyệt (`review-sheet`) có bảng "l
 Cách đọc, Dịch, Hình câu đúng, Câu đáp đúng, Dịch câu đáp, Câu đáp sai. Âm thanh: `pnpm speech-list` gom lời nhân vật, câu
 đáp đúng và dòng dịch của mọi file, kể cả file còn `draft` (như file chữ cái, để chủ sản phẩm nghe khi duyệt); lời nhân vật
 hiện đọc bằng giọng chung của ngôn ngữ (chưa có giọng riêng cho từng nhân vật).
+
+## 9e. Thực đơn Tiệm Bánh (Tiệm Bánh Ông Haru, phase-2 J2)
+
+`packages/content/data/bakery/ja.json` (P2-Q15 (a)). **Bản hiện tại do AI soạn, `"status": "draft"`, chờ chủ sản phẩm duyệt**:
+người chơi không thấy (trừ bản xem trước `VITE_SHOW_DRAFTS=1`), vùng đã duyệt không được có màn Tiệm Bánh và lệnh `release`
+chặn lô có màn Tiệm Bánh (`validateBakeryLevels`). Chưa vùng nào có màn `bakery`.
+
+```json
+{
+  "status": "draft",
+  "menu": ["ja-pan", "ja-keeki", "ja-ringo", "ja-ichigo", "ja-mikan", "ja-banana"],
+  "counters": ["ja-hitotsu", "ja-futatsu", "ja-mittsu", "…", "ja-kokonotsu"]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed` |
+| `menu` | 5–8 món, mỗi món là thẻ có thật của `ja.json`, có emoji, không trùng món, không trùng emoji (người chơi chọn món theo hình). Nên dùng từ đã có ở vùng đã duyệt (bản hiện tại: 6 món của `ja-r1`, `ja-r2`) |
+| `counters` | Số đếm đồ vật theo thứ tự 1, 2, 3…: phần tử thứ i phải đọc là ひとつ, ふたつ, みっつ… (`COUNTER_READINGS`), tối đa 10 (とお). Bộ từ chưa có thẻ とお nên hiện tới ここのつ (9) |
+
+Đơn của khách sinh lúc chơi: câu `〜を 〜つ ください。` viết bằng かな (`bakeryLineText`, vd. `パンを みっつ ください。`) và dòng dịch
+`Cho tôi ba bánh mì.` (`bakeryLineVi`, số bằng chữ). Mầm 1 món số 1–3, Chồi 1 món 1–5, Cây 2 món 1–10 (`BAKERY_CONFIG`,
+`apps/game/src/games/ageConfig.ts`); Cây gọi 2 món bằng hai câu liền nhau để dùng lại âm thanh tạo sẵn của từng câu. Phụ đề ở
+2 khách đầu, từ khách 3 chạm giữ để xem.
+
+- Màn `bakery` chỉ đặt ở vùng có số đếm (một màn của vùng có số đếm của thực đơn trong `items` hoặc `newWords`), chỉ đảo
+  tiếng Nhật; màn không cần `items` (`LEVEL_CONTENT`).
+- Âm thanh: `bakerySpeech` gom lời chào / cảm ơn của Ông Haru (いらっしゃいませ！, ありがとう！) và mọi câu món × số đếm kèm dòng dịch
+  (6 × 9 = 54 câu Nhật + 54 dòng dịch); `pnpm speech-list` gom cả file `draft` (như chữ cái) để chủ sản phẩm nghe khi duyệt.
+- Kiểm: `validateBakeryFile`, `validateBakeryLevels` (`packages/content/src/bakery.ts`, test `bakery.test.ts`, hook
+  pre-commit qua `content.test.ts`). Bảng duyệt có bảng riêng cho loại `tiệm bánh` (Màn, Trò, Món, Emoji, Nghĩa, Số đếm,
+  Câu khách mẫu, Dịch) khi vùng draft có màn Tiệm Bánh. Duyệt xong thì đổi `status` sang `reviewed`.
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 

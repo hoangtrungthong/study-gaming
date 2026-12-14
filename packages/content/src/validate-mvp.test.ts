@@ -235,6 +235,7 @@ describe('validateRegions', () => {
   it('màn đủ nội dung theo bảng LEVEL_CONTENT của trò; trò không có dòng (trò từ vựng) cần items', () => {
     expect(Object.keys(LEVEL_CONTENT).sort()).toEqual([
       'assemble',
+      'bakery',
       'binary',
       'blank',
       'boss',

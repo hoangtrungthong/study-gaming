@@ -163,6 +163,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   dialog: 'Ai Nói Gì',
   sort: 'Dọn Kho Của Byte',
   story: 'Truyện Nghe Chọn Nhánh',
+  bakery: 'Tiệm Bánh Ông Haru',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -236,6 +237,8 @@ export interface ExtraSpeech {
   dialogues?: { deck: Deck; dialogues: Dialogue[] }[];
   /** Truyện (phase-2 E3): tên truyện, từng đoạn, câu hỏi của Tomo, từng lựa chọn, mỗi câu kèm dòng dịch. */
   stories?: Story[];
+  /** Tiệm Bánh (phase-2 J2): lời Ông Haru và câu khách món × số đếm (`bakerySpeech`). */
+  bakery?: SpeechSegment[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -292,6 +295,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
     for (const d of dialogues) dialogueSegments(deck, d).forEach(add);
   }
   for (const story of extra.stories ?? []) storySpeech(story).forEach(add);
+  (extra.bakery ?? []).forEach(add);
   return [...seen.values()];
 }
 

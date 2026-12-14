@@ -6,6 +6,10 @@
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
 import {
+  bakeryFile,
+  bakeryLineText,
+  bakeryLineVi,
+  bakeryShop,
   bugFile,
   decks,
   DIALOGUE_SPEAKERS,
@@ -16,6 +20,7 @@ import {
   levelSnippets,
   networkFile,
   TOPICS,
+  type BakeryFile,
   type BugFile,
   type Deck,
   type DialogueFile,
@@ -41,6 +46,7 @@ export const REVIEW_KINDS = [
   'lời thoại',
   'truyện',
   'lựa chọn',
+  'tiệm bánh',
 ] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
@@ -173,6 +179,7 @@ export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] 
   (level) => kanjiReviewRows(level),
   (level) => (level.board ? [{ kind: 'hình máy', id: level.board, term: level.board }] : []),
   (level) => dialogueReviewRows(level),
+  (level) => (level.game === 'bakery' ? [bakeryReviewRow()] : []),
 ];
 
 /** Một câu kèm cách đọc (tiếng Nhật có kanji): `山です。 (やまです。)`. */
@@ -344,6 +351,20 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['explainVi', 'Tomo hỏi'],
     ],
   },
+  // Tiệm Bánh (phase-2 J2): thực đơn, số đếm và một câu khách mẫu
+  {
+    kinds: ['tiệm bánh'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['term', 'Món'],
+      ['emoji', 'Emoji'],
+      ['meaningVi', 'Nghĩa'],
+      ['reading', 'Số đếm'],
+      ['example', 'Câu khách mẫu'],
+      ['exampleVi', 'Dịch'],
+    ],
+  },
 ];
 
 /**
@@ -365,6 +386,27 @@ export function networkReviewRow(id: string, file: NetworkFile = networkFile, de
     term: names(map.path, 'term').join(' → '),
     meaningVi: names(map.path, 'meaningVi').join(' → '),
     explainVi: names(others, 'term').join(', '),
+  };
+}
+
+/**
+ * Dòng duyệt của màn Tiệm Bánh (phase-2 J2): món của thực đơn (từ, emoji, nghĩa), các số đếm, và câu khách mẫu với món đầu
+ * + số lớn nhất. Đọc cả thực đơn còn `draft` (đang chờ duyệt).
+ */
+export function bakeryReviewRow(file: BakeryFile = bakeryFile, deck: Deck = decks.ja): LevelReviewRow {
+  const shop = bakeryShop(deck, { ...file, status: 'reviewed' })!;
+  const food = shop.menu[0];
+  const counter = shop.counters.at(-1);
+  const sample = food && counter;
+  return {
+    kind: 'tiệm bánh',
+    id: 'bakery/ja',
+    term: shop.menu.map((i) => i.term).join(', '),
+    emoji: shop.menu.map((i) => i.emoji).join(' '),
+    meaningVi: shop.menu.map((i) => i.meaningVi).join(', '),
+    reading: shop.counters.map((i) => i.reading ?? i.term).join(', '),
+    example: sample ? bakeryLineText(food, counter) : '',
+    exampleVi: sample ? bakeryLineVi(food, shop.counters.length) : '',
   };
 }
 

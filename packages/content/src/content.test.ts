@@ -8,6 +8,7 @@ import { kanjiPartsFile, validateKanjiLevels, validateKanjiParts } from './kanji
 import { dialogueFiles, validateDialogueFile, validateDialogueLevels } from './dialogue';
 import { regions } from './regions';
 import { storyFile, validateStoryFile, validateStoryLevels } from './stories';
+import { bakeryFile, validateBakeryFile, validateBakeryLevels } from './bakery';
 import type { Deck } from './types';
 
 describe('nội dung bài học', () => {
@@ -128,5 +129,12 @@ describe('file truyện', () => {
   it('hợp lệ, chỉ dùng từ đã học tới vùng của truyện', () => {
     expect(validateStoryFile(storyFile, decks.en, regions.en)).toEqual([]);
     expect(validateStoryLevels('en', regions.en)).toEqual([]);
+  });
+});
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả thực đơn Tiệm Bánh và màn Tiệm Bánh của vùng (phase-2 J2)
+describe('thực đơn Tiệm Bánh', () => {
+  it('hợp lệ, vùng không dùng thực đơn còn draft', () => {
+    expect(validateBakeryFile(bakeryFile, decks.ja)).toEqual([]);
+    for (const s of subjects) expect(validateBakeryLevels(s, regions[s])).toEqual([]);
   });
 });

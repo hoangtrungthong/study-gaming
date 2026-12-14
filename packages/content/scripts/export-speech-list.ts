@@ -7,6 +7,7 @@ import {
   alphabets,
   assemblies,
   bugFile,
+  bakerySpeech,
   collectSpeech,
   decks,
   dialogueFiles,
@@ -36,6 +37,8 @@ const segments = collectSpeech(
     tiers: subjects.flatMap((s) => TIERS[s]),
     // Gom cả file chữ cái còn `draft`: chủ sản phẩm cần nghe âm thanh khi duyệt (AB-Q15).
     alphabet: subjects.flatMap((s) => alphabets[s]?.letters ?? []),
+    // Tiệm Bánh: gom cả thực đơn còn `draft` như chữ cái, để chủ sản phẩm nghe câu khách khi duyệt (phase-2 J2)
+    bakery: bakerySpeech(decks.ja),
     // Truyện (phase-2 E3): gom cả file còn `draft` như file chữ cái, để chủ sản phẩm nghe khi duyệt (đề xuất, chờ chốt)
     stories: storyFile.stories,
     // Ai Nói Gì: gom cả file lời thoại còn `draft` như file chữ cái, để chủ sản phẩm nghe khi duyệt (phase-2 G6)

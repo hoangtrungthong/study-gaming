@@ -228,6 +228,8 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   boss: () => true,
   dialog: (level) => !!level.dialogues?.length,
   story: (level) => !!level.story,
+  // Tiệm Bánh: đơn sinh lúc chơi từ thực đơn `data/bakery/ja.json`, màn không cần nội dung riêng (`validateBakeryLevels`)
+  bakery: () => true,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
