@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   validateRegionShape,
   type Deck,
@@ -11,7 +12,10 @@ import {
   buildTier,
   FUNCTION_TOPIC,
   groupWords,
+  NEW_GAMES,
+  newGamesFor,
   parseTopics,
+  pickNewGame,
   planGames,
   SKIP_TOPIC,
   slug,
@@ -19,7 +23,9 @@ import {
   TOPIC_ORDER,
   type BuildInput,
   type TierWord,
+  withNewGame,
 } from './buildTiers';
+import { formatJson } from './json';
 import { parseCefrj } from './parse/cefrj';
 import { parseGdpt } from './parse/gdpt';
 import { parseWallerKanji, parseWallerVocab } from './parse/waller';
@@ -412,4 +418,169 @@ describe('buildTier', () => {
     expect(spare.newWords).toBeUndefined();
     expect(validateRegionShape('it', [mvp, ...result.added])).toEqual([]);
   });
+});
+
+describe('trò mới vào vùng draft (P2-Q23)', () => {
+  const vocab = ['match', 'listen', 'memory', 'star', 'rain'];
+
+  it('newGamesFor: bảng theo môn, bỏ trò không hợp môn, trò cũ, Viết Lại Từ và trò cần nội dung riêng', () => {
+    expect(NEW_GAMES).toEqual({ en: ['truefalse'], ja: ['truefalse'], it: ['truefalse'] });
+    expect(newGamesFor('en')).toEqual(['truefalse']);
+    const table = {
+      en: ['find', 'typing', 'sentence'],
+      ja: ['kana', 'blank', 'truefalse'],
+      it: ['maze', 'match', 'write', 'truefalse'],
+    } as const;
+    const copy = { en: [...table.en], ja: [...table.ja], it: [...table.it] };
+    expect(newGamesFor('ja', copy)).toEqual(['truefalse']);
+    expect(newGamesFor('it', copy)).toEqual(['truefalse']);
+    expect(newGamesFor('en', copy)).toEqual([]);
+  });
+
+  it('pickNewGame: xoay trò theo số vùng, xoay màn dạy, tránh màn đầu trùng màn cuối vùng trước', () => {
+    const games = ['match', 'listen', 'memory', 'star', 'sentence', 'write'] as const;
+    const two = ['truefalse', 'blank'] as const;
+    const picks = [3, 4, 5, 6].map((order) => pickNewGame(games, [0, 1, 2, 3], order, [...two]));
+    expect(picks).toEqual([
+      { slot: 3, game: 'blank' },
+      { slot: 0, game: 'truefalse' },
+      { slot: 1, game: 'blank' },
+      { slot: 2, game: 'truefalse' },
+    ]);
+    expect(pickNewGame(games, [0, 1, 2, 3], 4, ['truefalse'], 'truefalse')).toEqual({ slot: 1, game: 'truefalse' });
+    expect(pickNewGame(games, [0], 4, ['truefalse'], 'truefalse')).toBeUndefined();
+    expect(pickNewGame(games, [], 4, ['truefalse'])).toBeUndefined();
+    expect(pickNewGame(games, [0, 1], 4, [])).toBeUndefined();
+    // Đã có trò mới (kể cả trò soạn tay không có trong danh sách): không thêm trò thứ hai
+    expect(pickNewGame(['truefalse', ...games.slice(1)], [1, 2], 4, ['truefalse'])).toBeUndefined();
+    expect(pickNewGame(['blank', ...games.slice(1)], [1, 2], 4, ['truefalse'])).toBeUndefined();
+  });
+
+  it.each([
+    ['en', 3, false],
+    ['ja', 4, true],
+    ['it', 5, false],
+  ] as const)(
+    'planGames %s vùng %i: đúng 1 trò mới ở màn dạy, vẫn khác trò, Viết Lại Từ ở màn 5–6',
+    (subject, order, kanaLeft) => {
+      const base = planGames({ subject, order, kanaLeft });
+      const games = planGames({ subject, order, kanaLeft, newGames: ['truefalse'] });
+      expect(games.filter((g) => g === 'truefalse')).toHaveLength(1);
+      expect(new Set(games).size).toBe(6);
+      expect(vocab).toContain(base[games.indexOf('truefalse')]);
+      expect(games.filter((g, i) => g !== base[i])).toEqual(['truefalse']);
+      if (games.includes('write')) expect(games.indexOf('write')).toBeGreaterThanOrEqual(4);
+      expect(games.indexOf('truefalse')).toBeLessThan(5);
+    },
+  );
+
+  it('withNewGame: chỉ vùng draft chưa phát hành; đổi game một màn dạy, giữ mã màn, items, newWords', () => {
+    const words = [['a'], ['b'], ['c'], ['d']];
+    const draft = {
+      ...region('en', 3, ['match', 'listen', 'memory', 'star', 'sentence', 'write'], words),
+      status: 'draft' as const,
+    };
+    const reviewed = { ...draft, status: 'reviewed' as const };
+    expect(withNewGame(reviewed, ['truefalse'], undefined)).toBe(reviewed);
+    expect(withNewGame({ ...draft, status: undefined }, ['truefalse'], undefined).levels[3]!.game).toBe('star');
+    const released = new Set(['en-r3-l1']);
+    expect(withNewGame(draft, ['truefalse'], undefined, released)).toBe(draft);
+    const changed = withNewGame(draft, ['truefalse'], undefined);
+    expect(changed.levels.map((l) => l.game)).toEqual(['match', 'listen', 'memory', 'truefalse', 'sentence', 'write']);
+    expect(changed.levels.map((l) => l.id)).toEqual(draft.levels.map((l) => l.id));
+    expect(changed.levels[3]).toEqual({ ...draft.levels[3], game: 'truefalse' });
+    expect(withNewGame(changed, ['truefalse'], undefined)).toBe(changed);
+    // Màn cuối có từ mới (như vùng MVP) không bị thay: màn đầu vùng sau so với nó
+    const lastTeach = {
+      ...region(
+        'en',
+        4,
+        ['sentence', 'write', 'match', 'listen', 'memory', 'star'],
+        [[], [], ['a'], ['b'], ['c'], ['d']],
+      ),
+      status: 'draft' as const,
+    };
+    expect(withNewGame(lastTeach, ['truefalse'], undefined).levels.map((l) => l.game)).toEqual([
+      'sentence',
+      'write',
+      'match',
+      'truefalse',
+      'memory',
+      'star',
+    ]);
+  });
+
+  it('buildTier: vùng draft đã có nhận trò mới, vùng reviewed và tầng khác giữ nguyên; chạy lại không đổi', () => {
+    const words = [['w1'], ['w2'], ['w3'], ['w4']];
+    const games = ['match', 'listen', 'memory', 'star', 'sentence', 'write'] as const;
+    const r1 = { ...region('en', 1, [...games], words), status: 'reviewed' as const };
+    const r2 = {
+      ...region('en', 2, [...games], [['x1'], ['x2'], ['x3'], ['x4']]),
+      status: 'draft' as const,
+      tier: 'A2',
+    };
+    const input: BuildInput = {
+      subject: 'en',
+      tier: 'A1',
+      deck: deck('en'),
+      island: [r1],
+      tierRegions: [r1],
+      mazes: [],
+      kanaChars: [],
+      sources: {},
+    };
+    const first = buildTier({ ...input, island: [r1, r2], tierRegions: [r1] });
+    expect(first.tierRegions[0]).toBe(r1);
+    expect(first.newGameChanges).toEqual([]);
+    const own = { ...r2, tier: undefined };
+    const second = buildTier({ ...input, island: [r1, own], tierRegions: [r1, own] });
+    expect(second.tierRegions[0]).toBe(r1);
+    expect(second.newGameChanges).toEqual(['en-r2-l3: memory → truefalse']);
+    expect(second.shapeErrors).toEqual([]);
+    const again = buildTier({ ...input, island: second.tierRegions, tierRegions: second.tierRegions });
+    expect(again.newGameChanges).toEqual([]);
+    expect(again.tierRegions).toEqual(second.tierRegions);
+    expect(buildTier({ ...input, island: [r1, own], tierRegions: [r1, own], newGames: [] }).newGameChanges).toEqual([]);
+  });
+
+  it.each([
+    ['en', 'A1'],
+    ['ja', 'N5'],
+    ['it', 'kids'],
+  ] as const)(
+    'dữ liệu thật %s %s: vùng reviewed không đổi byte, mỗi vùng draft đúng 1 trò mới, khuôn hợp lệ',
+    (subject, tier) => {
+      const data = (path: string) => new URL(`../../../packages/content/data/${path}`, import.meta.url);
+      const text = readFileSync(data(`regions/${subject}/${tier}.json`), 'utf8');
+      const regions = (JSON.parse(text) as { regions: Region[] }).regions;
+      const released = new Set(
+        (JSON.parse(readFileSync(data('released-level-ids.json'), 'utf8')) as { levelIds: string[] }).levelIds,
+      );
+      const result = buildTier({
+        subject,
+        tier,
+        deck: JSON.parse(readFileSync(data(`${subject}.json`), 'utf8')) as Deck,
+        island: regions,
+        tierRegions: regions,
+        mazes: [],
+        kanaChars: [],
+        sources: {},
+        maxRegions: 0,
+        released,
+      });
+      expect(result.added).toEqual([]);
+      expect(result.shapeErrors).toEqual([]);
+      const reviewed = (list: Region[]) => formatJson(list.filter((r) => r.status !== 'draft'));
+      expect(reviewed(result.tierRegions)).toBe(reviewed(regions));
+      expect(result.tierRegions.filter((r) => r.status !== 'draft').length).toBeGreaterThan(0);
+      for (const r of result.tierRegions) {
+        const fresh = r.levels.filter((l) => !vocab.includes(l.game) && newGamesFor(r.subject).includes(l.game));
+        expect(fresh.length).toBe(r.status === 'draft' ? 1 : 0);
+        for (const l of r.levels) if (r.status !== 'draft') expect(released.has(l.id)).toBe(true);
+      }
+      // Mã màn, từ và nội dung màn của mọi vùng giữ nguyên: chỉ `game` của một màn mỗi vùng draft đổi
+      const strip = (list: Region[]) => list.map((r) => ({ ...r, levels: r.levels.map(({ game: _, ...l }) => l) }));
+      expect(strip(result.tierRegions)).toEqual(strip(regions));
+    },
+  );
 });

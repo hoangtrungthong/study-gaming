@@ -53,7 +53,7 @@ export interface CliDeps {
 const HELP = `Dùng:
   pnpm content-sources fetch [--update] [tên nguồn | nhóm ...]   tải nguồn vào .cache/, ghi sources.lock.json
   pnpm content-sources tag-levels                                gắn cefr / jlpt cho từ MVP từ CEFR-J / Waller
-  pnpm content-sources build-tiers <môn> <tầng> [--regions N]    nối vùng draft cho tầng (en A1, ja N5, it kids)
+  pnpm content-sources build-tiers <môn> <tầng> [--regions N] [--dry-run]  nối vùng draft + xoay trò mới vào vùng draft
   pnpm content-sources examples <en|ja>                          câu Tatoeba cho thẻ còn trống ví dụ + credits.json
   pnpm content-check                                             đối chiếu → docs/content-review/<ngày>.md
   pnpm content-sources review-sheet [en|ja|it ...] [--regions 3-5]  bảng duyệt vùng draft → docs/content-review/draft-<môn>.md, .csv
@@ -285,7 +285,10 @@ function tierSources(subject: Subject, tier: string, deps: CliDeps): TierSources
   return sources;
 }
 
-/** `build-tiers <môn> <tầng> [--regions N]` (việc 8): nối vùng `draft` + thẻ từ trống, in việc cần soạn. */
+/**
+ * `build-tiers <môn> <tầng> [--regions N] [--dry-run]` (việc 8): nối vùng `draft` + thẻ từ trống, xoay trò mới vào vùng
+ * `draft` chưa phát hành (P2-Q23), in việc cần soạn. `--dry-run` chỉ in, không ghi file.
+ */
 function buildTiersCommand(args: string[], deps: CliDeps): number {
   const [subject, tier] = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--regions') as [
     Subject,
@@ -305,6 +308,8 @@ function buildTiersCommand(args: string[], deps: CliDeps): number {
   const tierFile = (t: string) => join(data, 'regions', subject, `${t}.json`);
   const load = (t: string) => (existsSync(tierFile(t)) ? readJson<{ regions: Region[] }>(tierFile(t)).regions : []);
   const deckPath = join(data, `${subject}.json`);
+  const releasedPath = join(data, 'released-level-ids.json');
+  const released = existsSync(releasedPath) ? readJson<{ levelIds: string[] }>(releasedPath).levelIds : [];
   const result = buildTier({
     subject,
     tier,
@@ -314,11 +319,20 @@ function buildTiersCommand(args: string[], deps: CliDeps): number {
     mazes: readJson<{ mazes: MazeLevel[] }>(join(data, 'mazes.json')).mazes,
     kanaChars: readJson<{ kana: KanaStrokes[] }>(join(data, 'kana-strokes.json')).kana.map((k) => k.char),
     sources: tierSources(subject, tier, deps),
+    released: new Set(released),
     ...(maxRegions ? { maxRegions } : {}),
   });
-  mkdirSync(dirname(tierFile(tier)), { recursive: true });
-  writeFileSync(tierFile(tier), formatJson({ regions: result.tierRegions }));
-  writeFileSync(deckPath, formatJson(result.deck));
+  const dryRun = args.includes('--dry-run');
+  if (!dryRun) {
+    mkdirSync(dirname(tierFile(tier)), { recursive: true });
+    writeFileSync(tierFile(tier), formatJson({ regions: result.tierRegions }));
+    writeFileSync(deckPath, formatJson(result.deck));
+  }
+  deps.log(
+    `${subject} ${tier}: ${result.newGameChanges.length} màn draft đổi sang trò mới` +
+      (dryRun ? ' (--dry-run: không ghi file).' : '.'),
+  );
+  for (const line of result.newGameChanges) deps.log(`  ~ ${line}`);
   deps.log(
     `${subject} ${tier}: thêm ${result.added.length} vùng draft (${result.added.map((r) => r.id).join(', ') || 'không có'}), ` +
       `còn ${result.remaining} từ chưa vào vùng.`,
