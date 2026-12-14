@@ -114,6 +114,7 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
  * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `binary` = Đèn Nhị Phân (I2, phase-2
  * P2-B): số sinh trong luật, không cần nội dung. `boss` = màn trùm (phase-2 design §5): chỉ là màn 7 của vùng, luôn đi cùng
  * `kind: 'boss'`, không có ở Chơi tự do (`gamesFor`). `sort` = Dọn Kho Của Byte (phase-2 I5, chia thẻ theo `LearnItem.topic`).
+ * P2-B): số sinh trong luật, không cần nội dung. `library` = Thư Viện Bay (phase-2 E1).
  */
 export type GameKind =
   | 'match'
@@ -138,7 +139,8 @@ export type GameKind =
   | 'dialog'
   | 'sort'
   | 'story'
-  | 'bakery';
+  | 'bakery'
+  | 'library';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {

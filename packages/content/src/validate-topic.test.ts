@@ -86,13 +86,15 @@ describe('Dọn Kho Của Byte (sort, phase-2 I5)', () => {
     ]);
   });
 
-  it('danh sách âm thanh có tên trò và tên nhóm của từ IT (tên giỏ), không có nhóm chỉ của en / ja', () => {
+  it('danh sách âm thanh có tên trò và tên nhóm của từ IT (tên giỏ); từ chức năng không có (không dùng ở trò nào)', () => {
     const keys = new Set(collectSpeech(subjects.map((s) => decks[s])).map(speechKey));
     const vi = (text: string) => speechKey({ lang: 'vi', text });
     expect(keys.has(vi(gameNamesVi.sort))).toBe(true);
     const itTopics = new Set(decks.it.items.flatMap((i) => (i.topic ? [i.topic] : [])));
     expect([...itTopics].sort()).toEqual(['coding', 'data', 'hardware', 'network', 'safety', 'software']);
     for (const t of itTopics) expect(keys.has(vi(TOPICS[t]))).toBe(true);
-    expect(keys.has(vi(TOPICS.animal))).toBe(false);
+    // Nhóm của en có vì Thư Viện Bay (E1) đọc tên nhóm; nhóm từ chức năng không dùng ở Thư Viện Bay nên không có
+    expect(keys.has(vi(TOPICS.animal))).toBe(true);
+    expect(keys.has(vi(TOPICS.function))).toBe(false);
   });
 });

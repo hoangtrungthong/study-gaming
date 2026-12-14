@@ -4,6 +4,7 @@ import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
 import type { KanjiConfig } from './kanji/KanjiGame';
 import type { BossConfig } from './boss/BossGame';
+import type { LibraryConfig } from './library/LibraryGame';
 import type { SortConfig } from './sort/SortGame';
 import type { TypingConfig } from './typing/TypingGame';
 import type { NetworkOptions } from './network/NetworkGame';
@@ -344,4 +345,16 @@ export const BAKERY_CONFIG: Record<AgeGroup, BakeryConfig> = {
   mam: { customers: 4, shelf: 3, lines: 1, maxCount: 3, subtitles: 2, showTerm: false },
   choi: { customers: 5, shelf: 4, lines: 1, maxCount: 5, subtitles: 2, showTerm: true },
   cay: { customers: 5, shelf: 6, lines: 2, maxCount: 10, subtitles: 2, showTerm: true },
+};
+
+/**
+ * Thư Viện Bay (E1, phase-2 design §4.2: "Mầm 1 nhóm, chậm"). Mầm cả màn tìm một nhóm, ít sách, bay chậm, bìa chỉ có hình;
+ * Chồi / Cây mỗi lượt một nhóm, nhiều sách hơn, bay nhanh hơn, Cây bìa chỉ có từ. Số lượt, số sách, tốc độ là đề xuất, chỉnh
+ * sau khi thử. Không đếm giờ: sách bay vòng lại, không mất. Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const LIBRARY_CONFIG: Record<AgeGroup, LibraryConfig> = {
+  hat: { rounds: 3, books: 4, targets: 2, oneTopic: true, crossSeconds: 16, mode: 'picture' },
+  mam: { rounds: 3, books: 4, targets: 2, oneTopic: true, crossSeconds: 16, mode: 'picture' },
+  choi: { rounds: 4, books: 6, targets: 2, oneTopic: false, crossSeconds: 11, mode: 'both' },
+  cay: { rounds: 5, books: 8, targets: 3, oneTopic: false, crossSeconds: 8, mode: 'text' },
 };
