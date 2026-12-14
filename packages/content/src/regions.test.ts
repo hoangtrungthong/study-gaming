@@ -100,6 +100,9 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('binary', 'it')).toBe(true);
     expect(gameAllowed('binary', 'en')).toBe(false);
     expect(gameAllowed('binary', 'ja')).toBe(false);
+    expect(gameAllowed('kanji', 'ja')).toBe(true);
+    expect(gameAllowed('kanji', 'en')).toBe(false);
+    expect(gameAllowed('kanji', 'it')).toBe(false);
   });
 
   it('trò của góc riêng: ba trò chữ cái và Luyện gõ (phase-2 design §2.2); trò vùng thì không', () => {
@@ -330,6 +333,25 @@ describe('trò có nội dung ở Chơi tự do (phase-2 B-4)', () => {
     expect(freePlayHasContent('it', 'maze', noMaze)).toBe(false);
     expect(freePlayHasContent('it', 'match', noMaze)).toBe(true);
     expect(freePlayHasContent('en', 'match', [])).toBe(false);
+  });
+
+  it('Ghép Bộ Kanji (phase-2 J3): chưa có màn kanji thì ẩn; có màn thì Chơi tự do gộp kanjiSet không trùng', () => {
+    expect(freePlayHasContent('ja', 'kanji')).toBe(false);
+    const withKanji = regions.ja.map((r, i) =>
+      i === 0
+        ? {
+            ...r,
+            levels: [
+              ...r.levels,
+              { id: `${r.id}-l98`, game: 'kanji' as const, kanjiSet: ['休', '本'] },
+              { id: `${r.id}-l99`, game: 'kanji' as const, kanjiSet: ['本', '東'] },
+            ],
+          }
+        : r,
+    );
+    expect(freePlayHasContent('ja', 'kanji', withKanji)).toBe(true);
+    const ids = withKanji[0]!.levels.map((l) => l.id);
+    expect(freePlayContent('ja', 'kanji', ids, withKanji)!.kanjiSet).toEqual(['休', '本', '東']);
   });
 });
 

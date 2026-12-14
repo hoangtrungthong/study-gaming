@@ -84,6 +84,21 @@ describe('playerEmoji', () => {
     expect(playerEmoji(src)).toEqual(['⭐', '🌸', '🍎', '🐶', '🦓'].sort());
   });
 
+  it('bảng ghép kanji (phase-2 J3): chỉ lấy emoji khi đã duyệt (thiếu status là đã duyệt)', () => {
+    const entry = {
+      kanji: '休',
+      parts: ['人', '木'],
+      hanViet: 'HƯU',
+      meaningVi: 'nghỉ',
+      emoji: '😌',
+      on: 'キュウ',
+      explainVi: 'x',
+    };
+    const file = { names: {}, kanji: [entry] };
+    expect(playerEmoji({ ...src, kanjiParts: { ...file, status: 'draft' } })).not.toContain('😌');
+    expect(playerEmoji({ ...src, kanjiParts: file })).toContain('😌');
+  });
+
   it('mặc định đọc dữ liệu thật của gói', () => {
     const list = playerEmoji();
     expect(list.length).toBeGreaterThan(50);

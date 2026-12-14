@@ -150,6 +150,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   network: 'Gửi Thư Qua Mạng',
   binary: 'Đèn Nhị Phân',
   bug: 'Săn Bọ',
+  kanji: 'Ghép Bộ Kanji',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -190,6 +191,8 @@ export interface ExtraSpeech {
   alphabet?: AlphabetLetter[];
   /** Đoạn code Săn Bọ (phase-2 I3): lời giải thích lỗi Tomo đọc. Code không đọc. */
   bugs?: BugSnippet[];
+  /** Ghép Bộ Kanji (phase-2 J3): đề, câu ghép, âm On / Kun, câu dễ nhớ, tên bộ phận (`kanjiSpeech`). */
+  kanji?: SpeechSegment[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -236,6 +239,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   if (extra.alphabet?.length) [FIND, IS_FOR].forEach(add);
   for (const letter of extra.alphabet ?? []) letterSegments(letter).forEach(add);
   for (const snippet of extra.bugs ?? []) add(viSegment(snippet.explainVi));
+  (extra.kanji ?? []).forEach(add);
   return [...seen.values()];
 }
 

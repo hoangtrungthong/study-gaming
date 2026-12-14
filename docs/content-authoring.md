@@ -3,7 +3,8 @@
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
 Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8) và
 nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), bản đồ mạng
-(`networks/`, mục 8a), đoạn code Săn Bọ (`bugs/it.json`, mục 9b). Kiểu dữ liệu: `packages/content/src/types.ts`.
+(`networks/`, mục 8a), đoạn code Săn Bọ (`bugs/it.json`, mục 9b), bảng ghép kanji (`kanji-parts/ja.json`, mục 9c). Kiểu dữ
+liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -347,6 +348,23 @@ Kiểm: `validateBugFile` (`packages/content/src/bugs.ts`, chạy trong test và
 `snippets`. Bảng duyệt (`review-sheet`) có bảng "đoạn code" riêng: Màn, Trò, Mã, Code (dòng đánh số, nối bằng ⏎, thụt lề
 thành `·`), Dòng lỗi, Giải thích. Âm thanh: `pnpm speech-list` gom `explainVi` khi file không còn `draft` (đoạn mẫu không
 tạo âm thanh).
+
+## 9c. Bảng ghép kanji (Ghép Bộ Kanji)
+
+`packages/content/data/kanji-parts/ja.json` (phase-2 J3, P2-Q16 (a): tự soạn, không lấy phân tách KanjiVG / KRADFILE). Kiểu
+`KanjiPartsFile` (`types.ts`), kiểm bằng `validateKanjiParts` (`src/kanjiParts.ts`):
+
+- `kanji`: mỗi chữ một dòng `{ kanji, parts, hanViet, meaningVi, emoji, on, kun?, explainVi, itemId? }`. Chữ phải thuộc 79
+  kanji N5 (`N5_KANJI`), ghép rõ từ 2–3 bộ phận (chữ không ghép rõ như 一, 二 thì không đưa vào). `hanViet` in hoa một âm
+  như thẻ; `on` bằng カタカナ, `kun` bằng ひらがな (bỏ khi chữ ít dùng một mình); `explainVi` là câu dễ nhớ Tomo đọc khi ghép
+  xong. `itemId` (khi bộ từ có thẻ viết đúng chữ đó) phải cùng âm Hán Việt với thẻ.
+- `names`: tên mọi bộ phận (`hanViet` in hoa + `meaningVi`), Tomo đọc khi bé đặt đúng bộ phận ("Mộc, cây.") và trong câu ghép
+  ("Nhân với Mộc thành Hưu.").
+- Màn trỏ tới chữ bằng `kanjiSet` (`game: "kanji"`); `validateKanjiLevels` kiểm chữ có trong bảng.
+- `status`: `draft` thì người chơi không thấy (trừ bản xem trước) và vùng đã duyệt không được có màn `kanji`; `release` chặn lô có
+  màn `kanji` khi bảng còn `draft`. Emoji của bảng chỉ vào danh sách đóng gói (`playerEmoji`) khi đã duyệt: đổi sang `reviewed`
+  thì chạy `pnpm twemoji`.
+- Lời đọc (đề, câu ghép, On / Kun, câu dễ nhớ, tên bộ phận) vào `pnpm speech-list` qua `kanjiSpeech()`, kể cả khi còn `draft`.
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 

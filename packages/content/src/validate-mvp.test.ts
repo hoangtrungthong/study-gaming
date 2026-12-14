@@ -238,6 +238,7 @@ describe('validateRegions', () => {
       'blank',
       'bug',
       'kana',
+      'kanji',
       'maze',
       'network',
       'sentence',
@@ -255,6 +256,9 @@ describe('validateRegions', () => {
     // Điền Chỗ Trống (G8) dùng câu Xếp Câu, không dùng items
     expect(levelHasContent({ id: 'x', game: 'blank', sentences: ['s'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'blank', items: ['en-apple'] })).toBe(false);
+    // Ghép Bộ Kanji (J3) dùng chữ của bảng ghép, không dùng items
+    expect(levelHasContent({ id: 'x', game: 'kanji', kanjiSet: ['休'] })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'kanji', items: ['ja-ki'] })).toBe(false);
     // Mã trò trùng tên thuộc tính của Object không đọc lên prototype: vẫn cần items
     expect(levelHasContent({ id: 'x', game: 'toString' as Level['game'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'hasOwnProperty' as Level['game'], items: ['a'] })).toBe(true);

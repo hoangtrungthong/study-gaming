@@ -110,6 +110,7 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | I2 | Đèn Nhị Phân | `binary/` | Luật `BinaryGame.ts` (số sinh trong luật, không cần nội dung; Đèn Pin bật bóng lớn nhất cần sáng), số bóng theo tuổi `BINARY_CONFIG`; chỉ đảo IT (`gameAllowed`), Chơi tự do luôn mở (`freePlayContent`); `finish` có `firstTry` / `wrong` rỗng |
 | I6 | Gửi Thư Qua Mạng | `network/` | Luật `NetworkGame.ts` (đi từng chặng theo `path`, Đèn Pin chỉ nút kế), kéo lá thư bằng `useDrag` hoặc chạm nút; bản đồ `levelNetwork` (`packages/content/src/network.ts`). Chỉ có file mẫu `draft`, nội dung chờ tầng IT sau (P2-Q17) |
 | I3 | Săn Bọ | `bug/` | Phase-2 việc 14.5: chạm dòng code có lỗi (`BugGame.ts`, Đèn Pin loại nửa số dòng không lỗi, luôn chừa một dòng sai), code hiện thành chữ trong `<ol>` (phông `--font-code`, xuống dòng thay vì cuộn ngang, không `v-html`); số đoạn `BUG_CONFIG`. Chưa màn nào dùng (P2-Q17) |
+| J3 | Ghép Bộ Kanji | `kanji/` | `GameKind` `'kanji'` (chỉ ja, `gameAllowed`); chữ của màn ở `level.kanjiSet` (dòng `kanji` ở `LEVEL_CONTENT`), tra bảng ghép `packages/content/data/kanji-parts/ja.json` (`src/kanjiParts.ts`: `levelKanji`, `validateKanjiParts`, `validateKanjiLevels`, lời đọc `kanjiSpeech`); luật `KanjiGame.ts` (ô bộ phận + ô nhiễu từ chữ khác của màn rồi bảng ghép; chạm theo thứ tự nào cũng được; Đèn Pin loại một ô nhiễu); `KANJI_CONFIG` (Cây không thấy chữ trước). Bảng ghép còn `draft` và chưa có màn `kanji` trong dữ liệu vùng nên chưa hiện ở Chơi tự do |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 

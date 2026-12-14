@@ -152,6 +152,13 @@ export const games: GameInfo[] = [
     icon: '🐛',
     ...lazy(() => import('./bug/BugView.vue')),
   },
+  {
+    kind: 'kanji',
+    nameVi: 'Ghép Bộ Kanji',
+    descVi: 'Ghép các bộ phận thành chữ Hán',
+    icon: '🈴',
+    ...lazy(() => import('./kanji/KanjiView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */

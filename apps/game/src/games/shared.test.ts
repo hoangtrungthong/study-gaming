@@ -258,6 +258,20 @@ describe('registry và lối vào tạm', () => {
     }
   });
 
+  it('Ghép Bộ Kanji (J3): chỉ đảo Nhật, ẩn ở Chơi tự do khi đảo chưa có màn kanji', () => {
+    expect(gameInfo('kanji').nameVi).toBe('Ghép Bộ Kanji');
+    for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('kanji');
+    const kept = regions.ja;
+    try {
+      regions.ja = kept.map((r, i) =>
+        i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l99`, game: 'kanji', kanjiSet: ['休'] }] } : r,
+      );
+      expect(gamesFor('ja').map((g) => g.kind)).toContain('kanji');
+    } finally {
+      regions.ja = kept;
+    }
+  });
+
   it('IslandView: Chơi tự do liệt kê trò của đảo và phát freePlay theo loại', async () => {
     const w = mount(IslandView, { props: { deck: decks.it } });
     expect(w.find('[data-testid="play-memory"]').exists()).toBe(false);
