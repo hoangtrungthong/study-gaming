@@ -680,3 +680,9 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
    dấu cách cũng không phá được hạt trong Mưa Chữ (lỗi này có từ trước). Vùng đã phát hành chưa có từ như vậy, nhưng phải
    quyết trước khi duyệt các vùng đó. Ba cách: tự chèn ký tự, bỏ qua `-` / `'` khi so, hoặc thêm phím;
    (h) **Công tắc "QWERTY cho Mầm":** đang hiện ở Cài đặt với mọi nhóm tuổi và cũng áp dụng cho Hạt. Có chỉ hiện cho Mầm không?
+10. **P2-E1 Cảnh kết đảo "Bóng Quên làm bạn" (phase-2 việc 15.5, design §5.4):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
+    (a) lời thoại 7 câu ở `packages/content/src/phrases.ts` (`islandEnd*`) là bản nháp, cần duyệt lời; (b) mọi câu, kể cả lời
+    Bóng Quên, đọc bằng giọng tiếng Việt của Tomo, chỉ phụ đề ghi tên người nói; có muốn giọng riêng cho Bóng Quên không;
+    (c) vùng cuối là hằng `ISLAND_END_REGION` = vùng 5 mỗi đảo (`en-r5`, `ja-r5`, `it-r5`, theo P2-Q21); nếu IT `kids` duyệt
+    cả tầng 6 vùng (P2-Q22) thì cảnh của IT dời sang `it-r6-l7` không; (d) cảnh chỉ phát một lần lúc thắng lần đầu; có muốn nút
+    xem lại (ví dụ trong Cài đặt như phim mở đầu) không; (e) khung hình tạm bằng emoji, chờ hình Bóng Quên của hoạ sĩ.

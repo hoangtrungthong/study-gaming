@@ -176,7 +176,10 @@ merge, hoặc rebase theo chúng.
         `docs/dod/boss-game_2026-12-13.md`)
   - [ ] 15.4 Dữ liệu: thêm `<vùng>-l7` cho mọi vùng đã duyệt, nối mã cuối `released-level-ids.json` (**chờ chủ sản phẩm** chơi
         thử); nút trùm trên bản đồ (sau ui-redesign việc 7)
-  - [ ] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test
+  - [x] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test — luật `progress/islandEnd.ts`
+        (`ISLAND_END_REGION` vùng 5, `islandEndDue(levelId, gói trước khi ghi)`, "đã xem" = `levels[<vùng 5>-l7]`, không đổi gói),
+        màn `islandEnd` của `App.vue` (`openIslandEnd`), 7 câu `phrases.islandEnd*` (bản nháp, kịch bản 12.2 P2-E1).
+        **Còn:** 15.3 gọi `openIslandEnd(islandEndDue(...))` khi rời bảng kết quả màn trùm
   - [ ] 15.6 E2E `boss.spec.ts`: thắng, thua chơi lại, hồ sơ có tiến độ cũ không bị khoá; `offline.spec.ts`
 - [ ] 17. Tài liệu + DoD nhóm P2-B: design §13, `docs/feature-checklist.md` (dòng G6–G8, E1, E3, J2, J3, I2–I6, màn trùm),
       `docs/content-authoring.md`; `docs/dod/phase-2-games_<ngày>.md`

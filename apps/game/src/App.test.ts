@@ -1086,6 +1086,26 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     expect(w.findComponent(SettingsView).exists()).toBe(true);
   });
 
+  it('cảnh kết đảo (phase-2 P2-Q20): xong thì về đảo đó; Back như Bỏ qua; không quảng cáo riêng', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = w.vm as unknown as { openIslandEnd: (s: 'en' | 'ja' | 'it') => void };
+    vm.openIslandEnd('ja');
+    await settle();
+    expect(w.find('[data-testid="island-end"]').exists()).toBe(true);
+    expect(adActivity.base).toBe('home');
+    await w.get('[data-testid="island-end-done"]').trigger('click');
+    await settle();
+    expect(w.getComponent(IslandView).props('deck')).toMatchObject({ subject: 'ja' });
+
+    vm.openIslandEnd('it');
+    await settle();
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.find('[data-testid="island-end"]').exists()).toBe(false);
+    expect(w.getComponent(IslandView).props('deck')).toMatchObject({ subject: 'it' });
+  });
+
   it('trang chủ: thoát app; Đảo, Cài đặt: về trang chủ', async () => {
     await profile();
     const w = mountApp();

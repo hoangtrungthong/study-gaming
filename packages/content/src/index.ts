@@ -37,3 +37,4 @@ export * from './kanjiParts.js';
 export * from './dialogue.js';
 export * from './stories.js';
 export * from './bakery.js';
+export * from './progress/islandEnd.js';
