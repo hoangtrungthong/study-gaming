@@ -66,7 +66,7 @@ Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`
 màn trùm `kind: 'boss'` qua `isBossLevel`: mở khi màn trước xong, không tính "vùng xong", không là cổng, `nextLevelId` /
 `levelAfter` bỏ qua, `LevelStateInfo.boss`; phase-2 §5.3, B-3), `makeMission`,
 `mergeProgress`, `migrateProgress` (gói `schema: 4` cho mọi hồ sơ, đọc gói 1…4; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
-máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), kho Đèn Pin
+máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), Nhà của Tomo `decor.ts` (`ownedDecor` suy đồ từ `levels` + `decor.bonus`, `placeDecor`, `placedDecor`, `grantBonusDecor`, `regionDecor`; phase-2 §7.1, việc 19.1), kho Đèn Pin
 `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi, giới hạn theo `settings.playLimit` / `playExtra` của hồ sơ); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 
@@ -175,6 +175,8 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
   qua `islandAbc` / `islandHere` ở `apps/game/src/progress/map.ts`). Nét tô: `data/letter-strokes.json`
   (sinh từ `art/letters/*.svg` bằng `pnpm letter-strokes`, `scripts/build-letter-strokes.ts`), nạp lazy
   `loadLetterStrokes` (`src/letterStrokes.ts:56`).
+- Đồ trang trí Nhà của Tomo (phase-2 §7.1): `data/decor.json` (ô `slots`, đồ `items` mã `<vùng>-<nguồn>`, emoji tạm),
+  kiểm bằng `validateDecor` (`src/validate.ts`), nạp ở `src/progress/decor.ts` (`decorFile`); `docs/content-authoring.md` mục 9f.
 - Emoji đóng gói (ui-redesign UI-15): SVG Twemoji ở `apps/game/public/emoji/<mã>.svg` (precache), tải bằng `pnpm twemoji`
   (`scripts/vendor-twemoji.ts`); danh sách emoji người chơi thấy và tên file ở `src/emoji.ts` (`playerEmoji`,
   `twemojiCode`), test `src/emoji.test.ts` báo thiếu / thừa. Game vẽ bằng `apps/game/src/components/EmojiIcon.vue`.

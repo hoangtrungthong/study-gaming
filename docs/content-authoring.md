@@ -533,6 +533,23 @@ chặn lô có màn Tiệm Bánh (`validateBakeryLevels`). Chưa vùng nào có 
   pre-commit qua `content.test.ts`). Bảng duyệt có bảng riêng cho loại `tiệm bánh` (Màn, Trò, Món, Emoji, Nghĩa, Số đếm,
   Câu khách mẫu, Dịch) khi vùng draft có màn Tiệm Bánh. Duyệt xong thì đổi `status` sang `reviewed`.
 
+## 9f. Đồ trang trí (Nhà của Tomo)
+
+Spec `.kiro/specs/phase-2/` (design §7.1, P2-Q24…P2-Q27, D-1). File `packages/content/data/decor.json`, nạp ở
+`packages/content/src/progress/decor.ts` (`decorFile`), `validateDecor` (`src/validate.ts`) kiểm trong
+`src/validate-decor.test.ts` (`pnpm test`, CI).
+
+- `slots`: các ô cố định của phòng, 6–9 ô (P2-Q26). `id` là slug tiếng Anh (`wall-left`), **không đổi** sau khi phát hành
+  vì gói tiến độ lưu đồ đang bày theo mã ô (`decor.room`); `nameVi` là tên ô.
+- `items`: mỗi vùng ba đồ (D-1), mã `<vùng>-<nguồn>` (`en-r1-region`, `en-r1-boss`, `en-r1-bonus`), **không đổi** sau khi
+  phát hành (gói lưu mã đồ thưởng và đồ đang bày). `source`: `region` (xong vùng), `boss` (thắng màn trùm
+  `<vùng>-l7`), `bonus` (thưởng nhân đôi). `emoji` là hình tạm (Twemoji, P2-Q27) tới khi có `art` của hoạ sĩ (việc 19.4);
+  emoji không trùng giữa các đồ. `slot` là ô bày được đồ đó. `nameVi`: tên ngắn, Tomo sẽ đọc.
+- Vùng có đồ phải đủ ba nguồn; ô nào cũng phải có ít nhất một đồ. Hiện có 45 đồ cho 15 vùng `*-r1…r5` (bản nháp chờ chủ
+  sản phẩm duyệt). Thêm vùng sau thì thêm ba đồ của vùng đó.
+- Đồ chưa vào `playerEmoji` (chưa có màn hiện đồ): việc 19.2 thêm emoji của đồ vào `playerEmoji` rồi chạy `pnpm twemoji`
+  (mục 4a), và đưa `nameVi` vào `pnpm speech-list`.
+
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 
 Công cụ ở `tools/content-sources/` (Node 22 + tsx), chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI.
