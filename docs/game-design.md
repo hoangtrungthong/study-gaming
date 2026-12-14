@@ -156,7 +156,7 @@ E4–E6 (spec `alphabet`) chỉ chơi qua màn chữ cái (mục 7.1), không c�
 | # | Tên | Cách chơi | Kiến thức |
 |---|---|---|---|
 | I1 | **Đưa Bit Về Nhà** | Xếp khối lệnh (⬆️ đi tới, ↩️ rẽ trái, 🔁 lặp lại) để mèo Bit đi hết mê cung | Tuần tự, vòng lặp, điều kiện |
-| I2 | **Đèn Nhị Phân** | Bật/tắt 4–8 bóng đèn để ra đúng số | Hệ nhị phân |
+| I2 | **Đèn Nhị Phân** | Bật/tắt 3–8 bóng đèn để ra đúng số (Mầm 3 bóng, Chồi 4–6, Cây 8; phase-2 design §4.2) | Hệ nhị phân |
 | I3 | **Săn Bọ** | Đọc đoạn code ngắn, chạm vào dòng có lỗi; Tomo đọc giải thích lỗi | Đọc code, debug |
 | I4 | **Phòng Lắp Máy** | Kéo linh kiện vào đúng chỗ trong máy tính | Phần cứng |
 | I5 | **Dọn Kho Của Byte** | Phân loại thẻ vào các giỏ (phần cứng / phần mềm, HTML / CSS / JS…) | Khái niệm cơ bản |
@@ -168,6 +168,31 @@ E4–E6 (spec `alphabet`) chỉ chơi qua màn chữ cái (mục 7.1), không c�
 ### 5.6. Màn trùm (cuối mỗi vùng)
 
 Trộn 3–4 khuôn game của vùng đó thành một trận 3–5 phút, **luôn có một đợt Mưa Chữ** với các từ của vùng. Bóng Quên "che" bớt gợi ý. Người chơi có 3 lượt dùng **Đèn Pin** để soi gợi ý. Thua thì chơi lại ngay, không bị phạt.
+
+### 5.7. Luyện gõ (góc riêng, Mầm trở lên; giai đoạn 2)
+
+Trò dạy vị trí phím và gõ mười ngón (spec `phase-2` P2-A, P2-Q1…P2-Q10). Nút "⌨️ Luyện Gõ" nằm trên trang chủ. Hạt không thấy
+nút này. Trò không thuộc vùng nào, không có trong Chơi tự do, không tạo thẻ ôn.
+
+- **18 bài theo thứ tự.** Hàng phím cơ sở trước (F J · D K · S L · A G · H), rồi hàng trên, rồi hàng dưới. Mỗi bài tối đa 2
+  phím mới. Sau mỗi hàng có một bài gõ từ (bài 6, 12, 17). Bài 18 là bài tổng hợp, dùng từ dài hơn.
+  - Bài đầu mở sẵn. Bài sau mở khi bài trước có sao.
+  - Từ chỉ lấy từ tiếng Anh của vùng đã duyệt, gồm toàn phím đã học.
+  - Mỗi bài 20 phím hoặc 6 từ. Mầm 12 phím hoặc 4 từ.
+- **Cách chơi.** Tomo đọc "Tìm phím" + tên chữ tiếng Anh + ngón (lần đầu gặp phím mới). Bài từ: Tomo đọc từ và nghĩa.
+  - Người chơi bấm phím trên bàn phím thật, hoặc chạm QWERTY trên màn (có hình tay, màu ngón).
+  - Phím thật nhận theo vị trí phím, nên bộ gõ tiếng Việt / tiếng Nhật đang bật không làm chấm sai.
+  - Gõ sai không trừ gì: phím đúng nhấp nháy, Tomo đọc lại chữ.
+  - Sao theo số lần sai như mọi trò.
+  - Bài phím: phím cần gõ luôn sáng. Bài từ: phím không sáng, Đèn Pin tô sáng phím và ngón (đã dùng thì tối đa 2 sao).
+- **Tốc độ.**
+  - Mầm: không đồng hồ.
+  - Chồi: công tắc "Đếm giờ" trên góc. Bật thì hiện thời gian và kỷ lục giờ của bài. Sao vẫn theo lỗi.
+  - Cây: "Thử thách tốc độ" 60 giây với từ của các phím đã học, đo từ / phút và độ chính xác. Kỷ lục `typingBest` đi theo hồ
+    sơ, đồng bộ giữa các máy. Thử thách không ghi sao.
+- **Chặng QWERTY.** Xong bài 17 là xong chặng QWERTY. Mầm xong chặng thì Mưa Chữ và Viết Lại Từ dùng QWERTY trên màn thay
+  bàn phím chữ (mục 4). Phụ huynh tắt được trong Cài đặt.
+- Quảng cáo ở góc theo luật bản đồ, trong bài không có quảng cáo (A-5). Câu còn chờ chủ sản phẩm: mục 12.2, số 8 và 9.
 
 ---
 
@@ -616,6 +641,7 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Âm thanh app Android (spec `play-asset-delivery`, PAD-Q1..PAD-Q10, 2026-12-09) | Âm thanh giọng mặc định vào một asset pack `install-time` `audio_bundled` (có tiếng ngay lần mở đầu, không mạng), đọc qua `assets/public/`, không thêm thư viện vào app (`bundletool` chỉ ở CI); kiểm dung lượng từng module (base ≤ 150 MB); CI lấy âm thanh từ GitHub Release + SHA-256; làm trước với âm thanh giả; bản web giữ nguyên; người thử và máy thật: chờ chủ sản phẩm |
 | Làm lại giao diện (spec `ui-redesign` UI-1..UI-16, 2026-12-10) | Hướng A "Đảo Giấy Thủ Công" + dấu ✓ / ✗ và nảy của hướng B; thuê hoạ sĩ vẽ Tomo 6 trạng thái, nhân vật phụ, ~30 icon (trả lời Q-6); Tomo bằng SVG / sprite theo mốc karaoke, không thêm thư viện; giữ emoji bài học nhưng đóng gói Twemoji; phông Baloo 2 / Nunito / Andika / M PLUS Rounded 1c; bản đồ đường đi cuộn dọc; cùng bố cục khác mật độ, Mầm có trang chủ riêng; Cài đặt hai lớp, cổng giữ 2 giây; chuỗi ngày Mầm chỉ ở khu phụ huynh; ~8 hiệu ứng âm thanh CC0, nhạc nền chỉ ở bản đồ; giữ nhóm tuổi; quảng cáo toàn màn hình của Cây chỉ khi "Màn tiếp", không khi "Về đảo" / "Chơi lại" (thay CC-16); làm theo thứ tự sửa nhanh → token → từng màn |
 | Bảng chữ cái và nhóm tuổi Hạt (spec `alphabet` AB-1..AB-5, AB-Q1..AB-Q15, 2026-12-10) | Tiếng Anh A–Z ở vùng `en-r1` "Bến Cảng ABC"; nhóm tuổi mới Hạt 🌰 khoảng 3–4 tuổi, chỉ có góc chữ cái (Tomo + một nút "Chơi"), không quảng cáo, không đồng hồ trong trò, 15 phút / ngày rồi cổng phụ huynh, đọc 0,8× (sửa UI-11: bốn nhóm tuổi); ba trò Tô Chữ / Tìm Chữ / Chữ và Hình, nhóm 2 chữ × 3 màn A → Z = 39 màn, thêm 13 màn Tìm Chữ chữ thường; đọc tên chữ rồi từ ví dụ ("B… ball"), âm đơn lẻ chờ giọng thu thật; có sao, không chuỗi ngày / nhiệm vụ / Đèn Pin; "Find B!" kèm dòng dịch tiếng Việt; 26 từ ví dụ (X → fox); Mầm thấy màn chữ cái, không bắt buộc, Chồi / Cây không thấy; nét chữ khớp Andika, tự vẽ; chỉ gói hồ sơ Hạt lên `schema: 3`; không tự chuyển Hạt → Mầm; giọng máy UK + US, chủ sản phẩm nghe duyệt |
+| Luyện gõ (spec `phase-2` P2-Q1…P2-Q10, 2026-12-10; P2-4, 2026-12-11) | Góc "Luyện Gõ" riêng mở từ trang chủ, Mầm trở lên, Hạt không thấy (P2-Q1); QWERTY trên màn luôn hiện + phím thật theo vị trí (P2-Q2), cỡ bàn phím máy trên điện thoại, ngoại lệ UI-7 (P2-Q3); hàng cơ sở trước, mỗi bài 2 phím mới (P2-Q4); hình tay và màu ngón, không chấm ngón (P2-Q5); tên chữ tiếng Anh + lời Việt (P2-Q6); bài từ lấy từ `en.json` chỉ gồm phím đã học (P2-Q7); Mầm không đồng hồ, Cây đo từ / phút, sai không trừ (P2-Q8); Mầm xong chặng QWERTY thì dùng QWERTY trong Mưa Chữ và Viết Lại Từ (P2-Q9 (b), P2-Q10); kỷ lục `typingBest`: độ chính xác là phân số 0…1, từ / phút tối đa 200 (P2-4) |
 | Đề xuất kỹ thuật giai đoạn 2 (phase-2 design §12, 2026-12-11) | Chủ sản phẩm chốt cả 15 điểm X-1, X-2, A-1…A-5, B-1…B-4, C-1, D-1, E-1, F-1 theo đề xuất; X-1 vẫn hỏi lại trước khi thêm thư viện iOS |
 
 ### 12.2. Còn chờ trả lời
@@ -639,3 +665,18 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
    (c) chỉ học hàng cơ sở (chưa có từ đã duyệt nào) thì thử thách gõ từng chữ; (d) thử thách không tự đọc từng từ mới (đọc sẽ
    chậm và bị cắt khi gõ nhanh), có nút "Nghe lại"; (e) đồng hồ (của bài và của thử thách) chạy từ phím đầu tiên, không tính
    lúc Tomo đọc hướng dẫn.
+9. **P2-T2 Luyện gõ, bài và bàn phím (phase-2 việc 2, 3, 5, 7; design §2.7):** code đang làm theo cách tạm dưới đây, chờ
+   chủ sản phẩm xác nhận hoặc chọn cách khác:
+   (a) **Sao khi gõ sai:** việc 7 ghi "sai một lần vẫn 3 sao". Luật sao chung `starsByMistakes` cho sai 1–2 lần **2 sao**,
+   và Luyện gõ đang theo luật này. Muốn Luyện gõ dễ hơn thì phải đổi luật trong `TypingGame.ts`;
+   (b) **Bài 6 không có từ:** vùng đã duyệt (`en-r1`, `en-r2`) không có từ nào chỉ gồm A S D F G H J K L, nên bài 6 thành bài
+   ôn phím hàng cơ sở. Cách khác: lấy cả từ chưa thuộc vùng nào, hoặc chờ duyệt thêm vùng;
+   (c) **Độ dài từ:** bài 18 "từ dài hơn" dùng từ 5–8 chữ;
+   (d) **Trộn lượt:** bài phím xen phím mới và phím ôn, khoảng một nửa là phím mới. Bài từ có ít từ hơn số lượt thì lặp từ;
+   (e) **Phím sáng:** bài phím luôn sáng phím cần gõ, nên không có Đèn Pin. Bài từ không sáng phím, chỉ sáng khi dùng Đèn Pin
+   hoặc sau một lần gõ sai;
+   (f) **Xong cả 18 bài:** nút "Chơi" mở bài 18 (góc chữ cái chọn ngẫu nhiên, AB-Q6);
+   (g) **Ký tự không phải chữ:** QWERTY của Mầm chỉ có a–z và ⌫. Từ có `-` / `'` (`T-shirt`, `o'clock`) không gõ được. Cụm có
+   dấu cách cũng không phá được hạt trong Mưa Chữ (lỗi này có từ trước). Vùng đã phát hành chưa có từ như vậy, nhưng phải
+   quyết trước khi duyệt các vùng đó. Ba cách: tự chèn ký tự, bỏ qua `-` / `'` khi so, hoặc thêm phím;
+   (h) **Công tắc "QWERTY cho Mầm":** đang hiện ở Cài đặt với mọi nhóm tuổi và cũng áp dụng cho Hạt. Có chỉ hiện cho Mầm không?

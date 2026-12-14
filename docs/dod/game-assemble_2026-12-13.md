@@ -30,7 +30,7 @@
 - Luật theo tuổi (`ASSEMBLE_CONFIG`, số là đề xuất): Mầm lắp 3, ô trống có hình mờ của linh kiện, không nhiễu; Chồi lắp 5, ô trống
   ghi nghĩa tiếng Việt, 1 nhiễu; Cây lắp hết (tối đa 6), linh kiện chỉ có chữ, ô ghi nghĩa, 2 nhiễu. Ẩn tiếng Việt thì ô dùng hình
   mờ. Hạt chỉ để đủ kiểu (không vào bản đồ). Không đếm giờ.
-- Tài liệu: `docs/feature-checklist.md` dòng I4, `docs/ai/00-overview.md` (16 trò, dòng I4), `docs/content-authoring.md` mục 8a,
+- Tài liệu: `docs/feature-checklist.md` dòng I4, `docs/ai/00-overview.md` (16 trò, dòng I4), `docs/content-authoring.md` mục 8b,
   tasks 14.2 `[x]`.
 
 ## Checklist
@@ -49,7 +49,7 @@
 | 8 | Dữ liệu trẻ em, bảo mật | Không đổi | Không gửi gì ra ngoài; kết quả chỉ có id thẻ |
 | 9 | Cấu hình, build | Đạt | Không biến môi trường mới, không thư viện mới |
 | 10 | Chạy thật, E2E | Chưa đạt | Chưa có màn `assemble` trong vùng và Chơi tự do ẩn trò (B-4): chưa có lối vào để viết E2E / chụp ảnh. Làm khi có màn (14.8 / P2-Q23) |
-| 11 | Tài liệu | Đạt | `feature-checklist.md`, `docs/ai/00-overview.md`, `content-authoring.md` mục 8a, tasks 14.2 |
+| 11 | Tài liệu | Đạt | `feature-checklist.md`, `docs/ai/00-overview.md`, `content-authoring.md` mục 8b, tasks 14.2 |
 | 12 | Self review | Đạt | Sửa: ô trống chưa chọn chỉ đọc nghĩa (lúc đầu đọc cả từ, lộ đáp án); lời khen cuối nối sau lời giải thích (không cắt nhau); tiêu đề máy là `p` (tránh hai `h2`) |
 | 13 | Review + phản biện | Chưa làm | Để agent cha review trước khi commit |
 | 14 | Bảo mật | Không đổi | Không có đầu vào người dùng mới ngoài chạm / kéo |
