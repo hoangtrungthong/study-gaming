@@ -13,10 +13,12 @@ import { MATCH_CONFIG } from '../ageConfig';
 import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
+import { winLine, type WaveOptions } from '../wave';
 import { MatchGame } from './MatchGame';
 
 // `level`: màn đang chơi; không có (hoặc màn không có từ) thì dùng toàn bộ từ của đảo.
-const props = defineProps<{ deck: Deck; level?: Level }>();
+// `wave`: đợt của màn trùm (ít cặp hơn, Bóng Quên che hình: chữ ↔ nghĩa, B-2).
+const props = defineProps<{ deck: Deck; level?: Level; wave?: WaveOptions }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 /** Đèn Pin loé sáng nghĩa đúng của từ đang chọn trong 1 giây (chốt 2026-11-18). */
@@ -33,11 +35,17 @@ const fb = useFeedback();
 const lastMatched = ref<LearnItem | null>(null);
 const finished = computed(() => view.matched.length === game.value.left.length);
 
+/** Bóng Quên che hình; tắt tiếng Việt thì nghĩa chỉ còn hình nên vẫn hiện. */
+const hidePictures = computed(() => props.wave?.noPictures === true && settings.showVietnamese);
+
 let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
 function newGame() {
   const items = props.level ? levelItems(props.deck.subject, props.level) : [];
-  return new MatchGame(items.length > 0 ? items : props.deck.items, MATCH_CONFIG[settings.ageGroup].pairs);
+  return new MatchGame(
+    items.length > 0 ? items : props.deck.items,
+    props.wave?.rounds ?? MATCH_CONFIG[settings.ageGroup].pairs,
+  );
 }
 
 function clearFlash() {
@@ -64,7 +72,7 @@ function pickLeft(item: LearnItem) {
   if (view.selected) void speaker.say([termSegment(props.deck, item)]);
 }
 
-const winTail = [viSegment(phrases.roundWin)];
+const winTail = winLine(props.wave);
 
 function pickRight(item: LearnItem) {
   const result = game.value.selectRight(item.id);
@@ -76,7 +84,7 @@ function pickRight(item: LearnItem) {
     lastMatched.value = item;
     // Tắt tự đọc thì thẻ im lặng, nhưng lời khen cuối màn vẫn phải có. Chờ thẻ cũ gỡ xong
     // (nó gọi speaker.stop() khi gỡ) rồi mới đọc, như restart().
-    if (game.value.done && !settings.autoRead) void nextTick(() => speaker.say(winTail));
+    if (game.value.done && !settings.autoRead && winTail.length > 0) void nextTick(() => speaker.say(winTail));
     if (game.value.done) finish();
   } else if (result === 'wrong') {
     fb.show(item.id, 'wrong');
@@ -161,7 +169,7 @@ onBeforeUnmount(() => {
             :data-testid="`right-${item.id}`"
             @click="pickRight(item)"
           >
-            <span class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
+            <span v-if="!hidePictures" class="emoji" aria-hidden="true"><EmojiIcon :char="item.emoji" /></span>
             <span v-if="settings.showVietnamese" class="main">{{ item.meaningVi }}</span>
           </AnswerTile>
         </div>

@@ -328,3 +328,26 @@ describe('StarView', () => {
     expect(scene.started).toBe(0);
   });
 });
+
+describe('StarView: đợt của màn trùm (prop wave, phase-2 design §5.2)', () => {
+  it('ít đề hơn, đề không có hình (tắt tiếng Việt thì vẫn có); xong đợt không đọc lời khen của màn', async () => {
+    const wave = { rounds: 2, noPictures: true };
+    const w = mount(StarView, { props: { deck: decks.en, level: realLevel, wave }, attachTo: document.body });
+    await w.get('[data-testid="star-start"]').trigger('click');
+    await flushPromises();
+    expect(ctl().game.prompts).toHaveLength(2);
+    expect(w.find('[data-testid="star-prompt"] .emoji').exists()).toBe(false);
+    ctl().onEvents([{ type: 'over' }]);
+    await flushPromises();
+    expect(w.emitted('finish')).toHaveLength(1);
+    expect(audio.mock!.said.flat()).not.toContainEqual({ lang: 'vi', text: phrases.roundWin });
+    w.unmount();
+
+    settings.showVietnamese = false;
+    const pics = mount(StarView, { props: { deck: decks.en, level: realLevel, wave }, attachTo: document.body });
+    await pics.get('[data-testid="star-start"]').trigger('click');
+    await flushPromises();
+    expect(pics.find('[data-testid="star-prompt"] .emoji').exists()).toBe(true);
+    pics.unmount();
+  });
+});

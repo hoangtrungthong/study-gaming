@@ -24,7 +24,7 @@ G6). Nhánh `feat/game-dialog` cắt từ `origin/main` d1d5e8b; thay đổi ch�
   như file chữ cái.
 - Bảng duyệt: loại "lời thoại", bảng riêng Màn / Trò / Mã / Lời nhân vật / Cách đọc / Dịch / Hình câu đúng / Câu đáp đúng / Dịch
   câu đáp / Câu đáp sai (dùng lại cột có sẵn, không thêm cột CSV).
-- Tài liệu: `docs/feature-checklist.md` (G6), `docs/ai/00-overview.md`, `docs/content-authoring.md` mục 9c, `tasks.md` 14.3.
+- Tài liệu: `docs/feature-checklist.md` (G6), `docs/ai/00-overview.md`, `docs/content-authoring.md` mục 9d, `tasks.md` 14.3.
 
 ## Checklist
 

@@ -1,6 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { dayKey, decks, findLevel, phrases, showDraftRegions, type GameKind, type LevelProgress } from '@study/content';
+import {
+  dayKey,
+  decks,
+  findLevel,
+  phrases,
+  regions,
+  showDraftRegions,
+  type GameKind,
+  type LevelProgress,
+} from '@study/content';
 import { useDatabase } from './db';
 import { defaultSettings, settings } from './settings';
 import {
@@ -1350,6 +1359,26 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     await settle();
     expect(w.find('[data-testid="game-hold-resume"]').exists()).toBe(false);
     expect(gameHeld.value).toBe(false);
+  });
+
+  it('màn trùm mở từ mã màn 7; ẩn app giữa trận thì giữ trò như trò chạy theo thời gian (luôn có đợt Mưa Chữ)', async () => {
+    const kept = regions.en;
+    regions.en = kept.map((r, i) =>
+      i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l7`, game: 'boss', kind: 'boss' }] } : r,
+    );
+    try {
+      await profile();
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l7');
+      await settle();
+      expect(vmOf(w).gameLevel.game).toBe('boss');
+      expect(w.find('[data-testid="boss-start"]').exists()).toBe(true);
+      notifyVisibility(false);
+      await settle();
+      expect(w.find('[data-testid="game-hold-resume"]').exists()).toBe(true);
+    } finally {
+      regions.en = kept;
+    }
   });
 
   it('ẩn app ngoài trò chạy theo thời gian (trang chủ, trò bấm từng lượt): chỉ dừng đọc, không hiện "Chơi tiếp"', async () => {

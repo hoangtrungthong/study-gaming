@@ -22,11 +22,13 @@ import { gamePaused } from '../pause';
 import { STAR_CONFIG } from '../ageConfig';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
+import { winLine, type WaveOptions } from '../wave';
 import { promptLabel } from '../rain/labels';
 import { StarGame, type Star, type StarEvent } from './StarGame';
 import { canvasFontsReady, canvasSample } from '../../theme/fonts';
 
-const props = defineProps<{ deck: Deck; level: Level }>();
+// `wave`: đợt của màn trùm (ít đề hơn, Bóng Quên che hình của đề, B-2).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 /** Giây làm chậm rơi cho mỗi Đèn Pin (đã chốt 2026-11-18). */
@@ -53,6 +55,8 @@ const items = computed(() => {
   const list = levelItems(props.deck.subject, props.level);
   return list.length > 0 ? list : props.deck.items;
 });
+/** Bóng Quên che hình của đề; tắt tiếng Việt thì đề chỉ còn hình nên vẫn hiện. */
+const hidePictures = computed(() => props.wave?.noPictures === true && settings.showVietnamese);
 const fontScale = computed(() => (isLittle(settings.ageGroup) ? 1.3 : 1));
 const rounds = computed(() => game.value?.prompts.length ?? 0);
 const stars = computed(() => starsByMistakes(game.value?.mistakes ?? 0, rounds.value, usedHint.value));
@@ -83,7 +87,7 @@ function handleEvents(events: readonly StarEvent[]) {
     if (e.type === 'round') segments.push(...promptSegments());
     if (e.type === 'over') over = true;
   }
-  if (over) segments.push(viSegment(phrases.roundWin));
+  if (over) segments.push(...winLine(props.wave));
   if (segments.length > 0) void speaker.say(segments);
   if (events.length > 0) refreshHud();
   if (over) finish();
@@ -112,7 +116,8 @@ async function start() {
   usedHint.value = false;
   keepCatchFocus = false;
   phase.value = 'playing';
-  game.value = new StarGame(items.value, STAR_CONFIG[settings.ageGroup]);
+  const config = STAR_CONFIG[settings.ageGroup];
+  game.value = new StarGame(items.value, props.wave ? { ...config, rounds: props.wave.rounds } : config);
   refreshHud();
   void speaker.say(promptSegments());
   await nextTick();
@@ -221,7 +226,7 @@ onBeforeUnmount(() => {
         data-testid="star-prompt"
         @click="speaker.say(promptSegments())"
       >
-        <span class="emoji" aria-hidden="true"><EmojiIcon :char="hud.prompt.emoji" /></span>
+        <span v-if="!hidePictures" class="emoji" aria-hidden="true"><EmojiIcon :char="hud.prompt.emoji" /></span>
         <span v-if="settings.showVietnamese">{{ hud.prompt.meaningVi }}</span>
         <span v-else class="sr-only">Hình {{ hud.prompt.emoji }}</span>
         <span aria-hidden="true">🔊</span>

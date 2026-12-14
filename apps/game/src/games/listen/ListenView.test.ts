@@ -266,3 +266,18 @@ describe('ListenView', () => {
     expect(audio.mock!.speaker.stop).toHaveBeenCalled();
   });
 });
+
+describe('ListenView: đợt của màn trùm (prop wave, phase-2 design §5.2)', () => {
+  it('ít lượt hơn, Bóng Quên che hình (chỉ chữ); xong đợt không đọc lời khen của màn', async () => {
+    settings.ageGroup = 'mam';
+    const wave = { rounds: 2, noPictures: true };
+    const w = mount(ListenView, { props: { deck: decks.en, level, wave } });
+    expect(w.get('[data-testid="game-progress"]').attributes('aria-valuemax')).toBe('2');
+    expect(w.find('.options .emoji').exists()).toBe(false);
+    expect(w.find('.options .text').exists()).toBe(true);
+    await solveRound(w);
+    await solveRound(w);
+    expect(w.emitted('finish')).toHaveLength(1);
+    expect(said().flat()).not.toContainEqual({ lang: 'vi', text: phrases.roundWin });
+  });
+});

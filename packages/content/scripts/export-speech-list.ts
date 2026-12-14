@@ -5,9 +5,12 @@ import { fileURLToPath } from 'node:url';
 import {
   TIERS,
   alphabets,
+  assemblies,
+  bugFile,
   collectSpeech,
   decks,
   dialogueFiles,
+  kanjiSpeech,
   mazes,
   regions,
   sentenceDecks,
@@ -37,6 +40,12 @@ const segments = collectSpeech(
       const file = dialogueFiles[s];
       return file ? [{ deck: decks[s], dialogues: file.dialogues }] : [];
     }),
+    // Gom cả file hình máy còn `draft`, như file chữ cái
+    assembly: subjects.flatMap((s) => assemblies[s]?.boards ?? []),
+    // Săn Bọ: file còn `draft` chỉ có đoạn mẫu (P2-Q17), chưa tạo âm thanh để bộ âm thanh phát hành không có lời của đoạn mẫu
+    bugs: bugFile.status === 'draft' ? [] : bugFile.snippets,
+    // Ghép Bộ Kanji: gom cả bảng ghép còn `draft`, như chữ cái (phase-2 J3)
+    kanji: kanjiSpeech(),
   },
 );
 writeFileSync(out, `${JSON.stringify({ segments }, null, 2)}\n`, 'utf8');

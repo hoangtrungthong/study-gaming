@@ -12,7 +12,7 @@ pnpm workspace (`pnpm-workspace.yaml`), Node 22, TypeScript 6 strict (`tsconfig.
 | `apps/game/` | Game: Vue 3 + Phaser 4 + Vite 8, PWA (`vite-plugin-pwa`) | App Android bằng Capacitor 8 (`capacitor.config.ts`, `android/`, `src/native/`; [../mobile-app.md](../mobile-app.md)); iOS giai đoạn 2 |
 | `packages/content/` | `@study/content`: kiểu dữ liệu, bộ bài, chấm đáp án, danh sách câu đọc, luật tiến độ | Game / Vitest đọc thẳng nguồn TS (điều kiện `source` của `exports`); máy chủ (Node) đọc `dist/` sau `pnpm --filter @study/content build`. Import tương đối phải có đuôi `.js` |
 | `tools/tts/` | Python: tạo sẵn file âm thanh, ghi `apps/game/public/audio/manifest.json` | Chạy trên máy nhóm, không chạy lúc chơi |
-| `tools/content-sources/` | `@study/content-sources` (Node 22 + tsx): tải nguồn mở, gắn cấp CEFR / JLPT, đối chiếu nội dung → `docs/content-review/`, bảng duyệt vùng draft (`review-sheet [--regions]`), phát hành lô vùng đã duyệt (`release`, `src/release.ts`: ghi `packages/content/data/regions/*`, `released-level-ids.json`) | Chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI; nguồn tải về ở `.cache/` (không commit) |
+| `tools/content-sources/` | `@study/content-sources` (Node 22 + tsx): tải nguồn mở, gắn cấp CEFR / JLPT, dựng vùng draft theo tầng và xoay trò mới vào vùng draft (`build-tiers`, `src/buildTiers.ts`, P2-Q23), đối chiếu nội dung → `docs/content-review/`, bảng duyệt vùng draft (`review-sheet [--regions]`), phát hành lô vùng đã duyệt (`release`, `src/release.ts`: ghi `packages/content/data/regions/*`, `released-level-ids.json`) | Chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI; nguồn tải về ở `.cache/` (không commit) |
 | `docs/` | Kịch bản, tài liệu, báo cáo DoD | |
 | `apps/server/` | `@study/server`: NestJS 12 + Drizzle + PostgreSQL 17 — tài khoản (Google, email OTP), phiên, đồng bộ tiến độ, xoá tài khoản, CLI quản trị | Có (spec mvp-accounts). Chạy bằng compose (`docker compose up -d db mailpit server`) |
 | `apps/server/src/billing/` | Gói bỏ quảng cáo (spec mvp-purchases): bảng `orders`, `bank_transactions`, `webhook_events`, `store_purchases`, `entitlement_grants` (`db/schema.ts`, `migrations/0001_billing.sql`); `EntitlementService` (nơi duy nhất cấp / thu hồi quyền), `OrderService` (giá, mã đơn, VietQR, hết hạn), `PaymentRecorder` + `SepayDriver` (webhook), `GooglePlayService` (verify / claim / Voided Purchases), `AdminBillingService` (duyệt, từ chối, gán, hoàn tiền, cấp tay, chuyển quyền, doanh thu, nhật ký), lệnh định kỳ ở `billing-maintenance.service.ts` | Endpoint: `GET /billing/offer`, `POST /billing/orders`, `GET /billing/orders/:code`, `POST …/cancel`, `POST /billing/webhooks/:provider`, `POST /billing/google/verify`, `/claim`, `GET /me/entitlements`, `/admin/*` (AdminGuard). Cấu hình ở `billing/config.ts`, thiếu biến thì phần đó tắt |
@@ -41,7 +41,7 @@ là `nextAlphabetLevel` (`App.vue:216-225`). File còn `draft` (bản thường)
 | Góc chữ cái (Hạt) | `src/views/AlphabetHomeView.vue` | Màn `abc`: Tomo, nút "Chơi" mở `nextAlphabetLevel` (xong hết thì chơi lại ngẫu nhiên một màn đã xong, AB-Q6), dải 26 chữ (chữ đã học sáng, chạm thì đọc `letterSegments`), bánh răng, đổi hồ sơ |
 | Góc Luyện Gõ (Mầm trở lên) | `src/views/TypingHomeView.vue` | Màn `typing` (phase-2 design §2.1), mở bằng nút `open-typing` của trang chủ (ẩn với Hạt): Tomo, "Chơi" vào `nextTypingLesson` (xong hết thì bài tổng hợp 18), dải 18 bài theo `typingStates` (xong có sao, bài kế tiếp mở, bài sau khoá); bài chơi trên màn `game` (`playTyping`, `App.vue`), "Màn tiếp" là `typingLessonAfter`, rời bài / Back về `typing`; quảng cáo nền `island-map` (A-5) |
 | Đảo (bản đồ) | `src/views/IslandView.vue` + `views/mapPath.ts` | Một đường đi cuộn dọc cho cả đảo (UI-6): tầng là biển tên (`tierLabel`, tầng khoá chỉ có biển), vùng là một khúc có biển tên, màn là điểm lệch trái / phải nối bằng nét SVG (`buildPath`, `trailD`; `levelStates`); điểm "Bạn ở đây" (màn chơi tiếp, có Tomo) và nút nổi "Về chỗ của mình" khi cuộn xa (IntersectionObserver); điểm "Ôn" chen ngay trước "Bạn ở đây"; Mầm thấy khúc "Chữ cái · ABC" (màn chữ cái, `islandAbc`) trước khúc `en-r1`, "Bạn ở đây" theo `islandHere` (AB-Q9, chỉ khi file chữ cái hiện); cỡ điểm theo `--touch`; "Chơi tự do" (`freePlayContent`, trò chưa mở thì khoá) |
-| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 16 trò, mỗi trò một chunk tải lazy (`defineAsyncComponent`); ba trò chữ cái và Luyện gõ không có trong Chơi tự do (`gamesFor` lọc `isCornerGame`), trò mà đảo chưa có nội dung cũng không (`freePlayHasContent`, phase-2 B-4) |
+| Trò chơi | `src/games/<trò>/<Trò>View.vue`, chọn qua `src/games/registry.ts` | 22 trò (kể cả màn trùm `boss`), mỗi trò một chunk tải lazy (`defineAsyncComponent`); ba trò chữ cái và Luyện gõ không có trong Chơi tự do (`gamesFor` lọc `isCornerGame`), màn trùm cũng không (chỉ là màn 7 của vùng), trò mà đảo chưa có nội dung cũng không (`freePlayHasContent`, phase-2 B-4) |
 | Cài đặt | `src/views/SettingsView.vue` | Hai lớp (ui-redesign UI-8): lớp bé (âm thanh hiệu ứng, giọng Anh / Mỹ) luôn hiện; phần "Dành cho bố mẹ" mở bằng `components/ParentHoldButton.vue` (giữ 2 giây, chạm nhẹ thì Tomo đọc `phrases.parentHold`) rồi cổng phụ huynh của `App.vue` (`parentUnlocked`, giữ qua các màn con của Cài đặt, về màn của bé thì khoá). Phần bố mẹ: hồ sơ (sửa, phim mở đầu, xoá qua `ParentGate` thêm lần nữa), nhóm tuổi (cổng), chuỗi ngày của Mầm (UI-9), giọng đọc, công tắc "QWERTY cho Mầm" (`settings.littleQwerty`, phase-2 việc 5.3), bỏ quảng cáo, tài khoản, ghi công, "Nguồn dữ liệu" |
 | Nguồn dữ liệu | `src/views/CreditsView.vue` | Màn `credits` (không có router: là một màn trong `App.vue`, Back / nút quay lại về Cài đặt): nguồn có dữ liệu trong app + giấy phép (`credits.json`, cả Twemoji), ghi công từng câu Tatoeba có ô tìm; link ra ngoài qua cổng phụ huynh |
 | Tài khoản | `src/views/AccountView.vue`, `components/OtpInput.vue` | Đăng nhập Google (web: GIS `account/googleWeb.ts`; app: `account/googleNative.ts`) hoặc email + mã; ô đồng ý của người lớn; cổng phụ huynh khi hồ sơ không phải Cây (Hạt / Mầm / Chồi); đồng bộ ngay, đăng xuất, xoá dữ liệu trên máy, xoá tài khoản |
@@ -61,7 +61,9 @@ tuổi) và trò cho từng phần (phần 1 nhận ra, Chồi / Cây thêm ph�
 suốt lượt, nút "Tiếp: <trò>" giữa hai phần, bảng giữa không tính cho quảng cáo (`resultCountsForAdsKey`). Vào ôn từ task ôn
 của nhiệm vụ hoặc điểm "Ôn" trên đường đi của bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
 
-Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
+Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates` (mở khoá `unlock.ts`;
+màn trùm `kind: 'boss'` qua `isBossLevel`: mở khi màn trước xong, không tính "vùng xong", không là cổng, `nextLevelId` /
+`levelAfter` bỏ qua, `LevelStateInfo.boss`; phase-2 §5.3, B-3), `makeMission`,
 `mergeProgress`, `migrateProgress` (gói `schema: 4` cho mọi hồ sơ, đọc gói 1…4; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
 máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), kho Đèn Pin
 `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
@@ -105,6 +107,12 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | E6 | Chữ và Hình | `picture/` | `PictureView.vue` là vỏ của `find/LetterChoiceView.vue` |
 | I1 | Đưa Bit Về Nhà | `maze/` | Khối lệnh `blocks.ts`, chương trình `MazeProgram.vue`; chạy bằng `runMaze` |
 | G8 | Điền Chỗ Trống | `blank/` | `GameKind` `'blank'` (en, ja; không ở IT, `gameAllowed`); dùng câu Xếp Câu của màn (`level.sentences`, dòng `blank` ở `LEVEL_CONTENT`), che một khối; luật `BlankGame.ts` (nhiễu: khối nhiễu soạn sẵn với Cây, khối cùng vị trí của câu khác, rồi mọi khối; không trùng chữ / cách đọc); chọn bằng `AnswerTile`, Đèn Pin loại một lựa chọn sai; `BLANK_CONFIG`. Chưa có màn `blank` trong dữ liệu vùng nên chưa hiện ở Chơi tự do (`freePlayHasContent`) |
+| I2 | Đèn Nhị Phân | `binary/` | Luật `BinaryGame.ts` (số sinh trong luật, không cần nội dung; Đèn Pin bật bóng lớn nhất cần sáng), số bóng theo tuổi `BINARY_CONFIG`; chỉ đảo IT (`gameAllowed`), Chơi tự do luôn mở (`freePlayContent`); `finish` có `firstTry` / `wrong` rỗng |
+| I6 | Gửi Thư Qua Mạng | `network/` | Luật `NetworkGame.ts` (đi từng chặng theo `path`, Đèn Pin chỉ nút kế), kéo lá thư bằng `useDrag` hoặc chạm nút; bản đồ `levelNetwork` (`packages/content/src/network.ts`). Chỉ có file mẫu `draft`, nội dung chờ tầng IT sau (P2-Q17) |
+| I3 | Săn Bọ | `bug/` | Phase-2 việc 14.5: chạm dòng code có lỗi (`BugGame.ts`, Đèn Pin loại nửa số dòng không lỗi, luôn chừa một dòng sai), code hiện thành chữ trong `<ol>` (phông `--font-code`, xuống dòng thay vì cuộn ngang, không `v-html`); số đoạn `BUG_CONFIG`. Chưa màn nào dùng (P2-Q17) |
+| J3 | Ghép Bộ Kanji | `kanji/` | `GameKind` `'kanji'` (chỉ ja, `gameAllowed`); chữ của màn ở `level.kanjiSet` (dòng `kanji` ở `LEVEL_CONTENT`), tra bảng ghép `packages/content/data/kanji-parts/ja.json` (`src/kanjiParts.ts`: `levelKanji`, `validateKanjiParts`, `validateKanjiLevels`, lời đọc `kanjiSpeech`); luật `KanjiGame.ts` (ô bộ phận + ô nhiễu từ chữ khác của màn rồi bảng ghép; chạm theo thứ tự nào cũng được; Đèn Pin loại một ô nhiễu); `KANJI_CONFIG` (Cây không thấy chữ trước). Bảng ghép còn `draft` và chưa có màn `kanji` trong dữ liệu vùng nên chưa hiện ở Chơi tự do |
+| I4 | Phòng Lắp Máy | `assemble/` | `GameKind` `'assemble'` (chỉ IT, `gameAllowed`); màn trỏ tới hình máy (`level.board`, dòng `assemble` ở `LEVEL_CONTENT`) trong `packages/content/data/assembly/it.json` (`assemblies`, `levelBoard`, `validateAssembly`; file `draft` thì chỉ mở ở bản xem trước). Luật `AssembleGame.ts`: trống ngẫu nhiên `parts` ô, còn lại lắp sẵn; khay = linh kiện của ô trống + nhiễu lấy từ máy khác (không trùng emoji / chữ); Đèn Pin lắp hộ một ô (`hinted`). Màn kéo bằng `useDrag` hoặc chạm linh kiện rồi chạm ô (bàn phím: Enter trên linh kiện rồi ô); `ASSEMBLE_CONFIG`. Chưa có màn `assemble` trong dữ liệu vùng nên chưa hiện ở Chơi tự do |
+| §5.6 | Màn Trùm | `boss/` | Màn 7 `<vùng>-l7` (`game`/`kind` `boss`, không nội dung riêng). `bossPlan` (`BossGame.ts`) chọn đợt từ trò của vùng có trong `WAVE_GAMES` (Mầm 2, Chồi / Cây 3) + đợt Mưa Chữ với từ của vùng; `BossView.vue` gắn lần lượt `view` của registry với prop `wave` (`games/wave.ts`: ít lượt hơn, Bóng Quên che hình; Mưa Chữ luôn từ gốc, theo giây, hết chậu hoa phát `lose` → chơi lại đợt mưa). Đèn Pin tối đa `BOSS_HINTS` = 3 mỗi trận, trừ kho chung (`hintLimit` trong `hints.ts`); `BOSS_CONFIG`; Hạt không có. Trò mới muốn làm đợt: nhận prop `wave` rồi thêm vào `WAVE_GAMES` |
 | G6 | Ai Nói Gì | `dialog/` | Phase-2 việc 14.3: nhân vật nói (`dialogueLineSegments`), chọn câu đáp (`DialogGame.ts`: câu đúng + câu sai ngẫu nhiên theo `DIALOG_CONFIG`, Đèn Pin loại một câu sai); Mầm chọn bằng hình, Chồi hình + chữ, Cây chỉ chữ; đúng thì đọc lại câu đáp. Lời thoại còn `draft` nên chưa màn nào dùng |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
@@ -114,6 +122,10 @@ Khung chung cho trò mới (phase-2 P2-B, việc 11): trò dùng loại nội du
 chưa có nội dung (mở hết màn vẫn không có gì) không hiện ở Chơi tự do (`gamesFor` lọc `freePlayHasContent`,
 `packages/content/src/regions.ts`); loại nội dung mới vào bảng duyệt qua `LEVEL_REVIEW_ROWS`, `REVIEW_KINDS`, `REVIEW_TABLES`
 (`tools/content-sources/src/reviewSheet.ts`, mỗi loại nội dung một bảng Markdown có cột riêng).
+
+Nhóm chủ đề (phase-2 P2-Q13, việc 13): `LearnItem.topic` là mã của `TOPICS` (`packages/content/src/types.ts`, mã → tên
+tiếng Việt; `validateDeck` báo lỗi mã lạ, test `validate-topic.test.ts`). Từ của vùng 1–5 mỗi đảo đã có nhóm do AI gắn, chờ
+chủ sản phẩm duyệt; bảng duyệt có cột Chủ đề (`ReviewRow.topic`). Trò dùng nhóm: E1 `library`, I5 `sort` (việc 13.1, 13.2).
 
 Luyện gõ (phase-2 P2-A): `GameKind` `'typing'` (chỉ ở góc Luyện Gõ, `isCornerGame`; `validateRegions` báo lỗi khi màn vùng
 dùng), màn một bài `src/games/typing/TypingView.vue` (lời đọc "Tìm phím" + tên chữ `letterNameSegment` + ngón, bài từ đọc từ +
@@ -136,7 +148,10 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
 
 - Bộ bài JSON: `packages/content/data/{en,ja,it}.json`, nạp ở `packages/content/src/decks.ts`.
 - Vùng và màn: `data/regions/<môn>/<tầng>.json` (`en/A1`, `ja/N5`, `it/kids`), gộp theo `TIERS` ở `TIER_FILES` /
-  `mergeTiers`; câu: `data/sentences/{en,ja}.json`; mê cung: `data/mazes.json`; lời thoại Ai Nói Gì: `data/dialogues/{en,ja}.json`
+  `mergeTiers`; câu: `data/sentences/{en,ja}.json`; mê cung: `data/mazes.json`; bản đồ mạng (mẫu `draft`):
+  `data/networks/it.json` (`src/network.ts`); đoạn code Săn Bọ: `data/bugs/it.json`
+  (`status: draft`, chỉ có đoạn mẫu, nạp và kiểm ở `src/bugs.ts`: `bugFile`, `levelSnippets`, `validateBugFile`; vùng đã duyệt
+  không được dùng đoạn của file còn `draft`, `validateRegions` khi có `bugs`, lệnh `release`); lời thoại Ai Nói Gì: `data/dialogues/{en,ja}.json`
   (`status: draft`, nạp và kiểm ở `src/dialogue.ts`: `dialogueFiles`, `levelDialogues` rỗng khi file `draft` trừ bản xem trước,
   `validateDialogueFile`, `validateDialogueLevels` chặn vùng đã duyệt dùng file `draft`, cả ở lệnh `release`); tra cứu ở `packages/content/src/regions.ts`
   (`findLevel`, `findPlayableLevel` bỏ vùng `draft`, `playableRegions`, `levelItems`, `levelSentences`, `levelMaze`,
@@ -160,7 +175,8 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
   kiểm dữ liệu.
 - Kiểu: `packages/content/src/types.ts`.
 - Kiểm hợp lệ: `validateDeck`, `validateSentence`, `validateMaze`, `validateKanaStrokes`, `validateRegions`,
-  `validateAlphabet` (`:346`), `validateLetterStrokes` (`:170`)
+  `validateAlphabet` (`:346`), `validateLetterStrokes` (`:170`); bản đồ mạng `validateNetworkFile`, `validateNetworkLevels`
+  (`src/network.ts`)
   (`packages/content/src/validate.ts`), chạy trong test của `packages/content` và hook pre-commit.
 - Cách viết nội dung: [docs/content-authoring.md](../content-authoring.md).
 
