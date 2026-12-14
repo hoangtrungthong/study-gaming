@@ -18,7 +18,7 @@ phiên chính commit và push.
 - **App.vue**: màn `islandEnd`, `openIslandEnd(môn)` (có trong `defineExpose`). Xong, Bỏ qua, nút Back của Android đều về đảo
   đó. Nền quảng cáo `'home'` như cảnh mở đầu. `native/backButton.ts` thêm `'islandEnd'`.
 - **Câu đọc**: 7 câu `phrases.islandEnd*` (bản nháp), `pnpm speech-list` tự lấy qua `collectSpeech`.
-- **Tài liệu**: `tasks.md` việc 15.5, `docs/game-design.md` mục 12.2 số 9 (P2-E1), `docs/feature-checklist.md`,
+- **Tài liệu**: `tasks.md` việc 15.5, `docs/game-design.md` mục 12.2 số 10 (P2-E1), `docs/feature-checklist.md`,
   `docs/ai/00-overview.md`.
 
 ## Checklist
@@ -47,7 +47,7 @@ phiên chính commit và push.
 
 - **Nối từ việc 15.3** (một chỗ gọi): ở luồng kết quả màn trùm của `App.vue`, lấy `const end = islandEndDue(levelId, activeDoc.value)`
   **trước** `recordLevelResult`, và khi rời bảng kết quả (Về đảo / Màn tiếp) mà `end` khác `null` thì `openIslandEnd(end)`.
-- **Cần chủ sản phẩm quyết** (`docs/game-design.md` mục 12.2, số 9, P2-E1):
+- **Cần chủ sản phẩm quyết** (`docs/game-design.md` mục 12.2, số 10, P2-E1):
   - (a) Duyệt lời 7 câu thoại (bản nháp).
   - (b) Bóng Quên có giọng riêng không (nay dùng giọng tiếng Việt của Tomo).
   - (c) Vùng cuối là vùng 5; nếu IT `kids` duyệt cả 6 vùng (P2-Q22) thì cảnh của IT dời sang `it-r6-l7` không.

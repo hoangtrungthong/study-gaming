@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
-import { toRomaji } from 'wanakana';
 import { QWERTY_STAGE_LESSON, decks, type Deck } from '@study/content';
 import { defaultSettings, settings } from '../../settings';
+import { romajiDeck, romajiOf } from '../../test/romaji';
 import { activeDoc, type GameDoc } from '../../progress/store';
 import type { RainController } from './RainScene';
 
@@ -36,15 +36,18 @@ const qwertyDoc = () =>
 
 /**
  * Từ ≥ 3 chữ gõ được chỉ bằng phím chữ (tiếng Nhật: romaji chỉ có a–z): từ ngắn trúng ngay ở phím đầu làm ca "gõ dở" mất
- * ý nghĩa; từ có dấu cách / dấu gạch không gõ được trên QWERTY.
+ * ý nghĩa; từ có dấu cách / dấu gạch không gõ được trên QWERTY. Tiếng Nhật còn phải gõ lại romaji ra đúng かな (`romajiDeck`).
  */
-const typable = (deck: Deck): Deck => ({
-  ...deck,
-  items: deck.items.filter((i) => {
-    const answer = i.reading ?? i.term;
-    return [...answer].length >= 3 && /^[a-z]+$/.test(deck.subject === 'ja' ? toRomaji(answer) : answer);
-  }),
-});
+const typable = (deck: Deck): Deck => {
+  const base = romajiDeck(deck);
+  return {
+    ...base,
+    items: base.items.filter((i) => {
+      const answer = i.reading ?? i.term;
+      return [...answer].length >= 3 && /^[a-z]+$/.test(deck.subject === 'ja' ? romajiOf(i) : answer);
+    }),
+  };
+};
 
 beforeEach(() => {
   Object.assign(settings, defaultSettings());
@@ -102,7 +105,7 @@ describe('RainView: bàn phím của Mầm theo chặng QWERTY', () => {
     expect(w.find('[data-testid="qwerty-keyboard"]').exists()).toBe(true);
     const ctl = scene.ctl!;
     const drop = ctl.game.drops[0]!;
-    for (const c of toRomaji(drop.item.reading ?? drop.item.term)) {
+    for (const c of romajiOf(drop.item)) {
       window.dispatchEvent(new KeyboardEvent('keydown', { code: `Key${c.toUpperCase()}` }));
       await w.vm.$nextTick();
     }

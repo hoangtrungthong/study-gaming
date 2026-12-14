@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { hints } from '../games/hints';
+import { hintsShown as hints } from '../games/hints';
 
-// Nút Đèn Pin dùng chung cho mọi trò, luôn ở góc phải của thanh trò chơi (GameHud): luôn hiện số Đèn Pin còn lại.
+// Nút Đèn Pin dùng chung cho mọi trò, luôn ở góc phải của thanh trò chơi (GameHud): luôn hiện số Đèn Pin còn lại (màn
+// trùm: không quá số còn được dùng trong trận).
 // Hết Đèn Pin thì chỉ đổi kiểu (`aria-disabled`) chứ không tắt hẳn: vẫn bấm/Tab tới được để Tomo nói
 // "Hết Đèn Pin rồi…" (trò gọi useHint()) và trình đọc màn hình vẫn đọc được số còn lại.
 // `disabled`: trò tự tắt hẳn khi lúc này không có gì để gợi ý (vd. chưa chọn thẻ).

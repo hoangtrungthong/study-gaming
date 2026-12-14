@@ -1,10 +1,13 @@
 import { isKanaOnly, primaryAnswer } from './answer.js';
 import { DOT_LETTERS, isDotStroke } from './letterStrokes.js';
+import { ASSEMBLY_SLOT } from './assembly.js';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze.js';
-import { gameAllowed, isAlphabetGame, TIERS } from './regions.js';
-import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES } from './types.js';
+import { gameAllowed, isAlphabetGame, itemTopics, SORT_MIN_TOPICS, TIERS } from './regions.js';
+import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES, TOPICS } from './types.js';
 import type {
   AlphabetFile,
+  AssemblyFile,
+  BugFile,
   Deck,
   GameKind,
   KanaStrokes,
@@ -49,6 +52,10 @@ export function validateDeck(deck: Deck): string[] {
       errors.push(`${where}: reading/hanViet chỉ dùng cho tiếng Nhật`);
     }
     errors.push(...validateLevelFields(deck.subject, item, where));
+    // Nhóm chủ đề (P2-Q13): không bắt buộc, có thì phải là mã trong TOPICS
+    if (item.topic !== undefined && !Object.hasOwn(TOPICS, item.topic)) {
+      errors.push(`${where}: topic phải là một trong ${Object.keys(TOPICS).join(', ')}`);
+    }
   }
   return errors;
 }
@@ -193,6 +200,10 @@ export interface RegionContent {
   mazes: MazeLevel[];
   /** Chữ kana có dữ liệu nét; bỏ trống khi chưa có dữ liệu nét. */
   kanaChars?: Set<string>;
+  /** File hình máy của môn (Phòng Lắp Máy); bỏ trống thì không kiểm `level.board`. */
+  assembly?: AssemblyFile;
+  /** File đoạn code Săn Bọ (`data/bugs/it.json`); bỏ trống thì không kiểm đoạn code của màn. */
+  bugs?: BugFile;
 }
 
 /**
@@ -206,6 +217,19 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   // Bài gõ không có nội dung trong vùng: đã báo lỗi riêng ở `validateRegions`, không báo thêm
   typing: () => true,
   blank: (level) => !!level.sentences?.length,
+  // Đèn Nhị Phân sinh số trong luật (phase-2 design §4.2): màn không cần nội dung
+  binary: () => true,
+  network: (level) => !!level.network,
+  bug: (level) => !!level.snippets?.length,
+  // Ghép Bộ Kanji: chữ trong bảng ghép `data/kanji-parts/ja.json` (`validateKanjiLevels` kiểm chữ có thật)
+  kanji: (level) => !!level.kanjiSet?.length,
+  assemble: (level) => !!level.board,
+  // Màn trùm lấy nội dung từ các màn của vùng lúc chạy (phase-2 design §5.1)
+  boss: () => true,
+  dialog: (level) => !!level.dialogues?.length,
+  story: (level) => !!level.story,
+  // Tiệm Bánh: đơn sinh lúc chơi từ thực đơn `data/bakery/ja.json`, màn không cần nội dung riêng (`validateBakeryLevels`)
+  bakery: () => true,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */
@@ -215,6 +239,12 @@ export function levelHasContent(level: Level): boolean {
 }
 
 const REGION_STATUSES: readonly string[] = ['draft', 'reviewed'] satisfies RegionStatus[];
+
+/** Màn trùm (phase-2 design §5.1): không vào khuôn 6 màn và luật khác trò. */
+const isBoss = (level: Level): boolean => level.kind === 'boss';
+
+/** Trường nội dung mà màn trùm không được có: nội dung lấy từ các màn của vùng lúc chạy. */
+const BOSS_FREE_FIELDS = ['items', 'newWords', 'sentences', 'kana', 'maze', 'letters'] as const;
 
 /** Kiểm các vùng của một môn và mọi màn trỏ tới nội dung có thật. */
 export function validateRegions(subject: Subject, list: Region[], content: RegionContent): string[] {
@@ -243,7 +273,10 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
     region.levels.forEach((level, i) => {
       const lw = `${subject}/${level.id}`;
       if (level.kind !== undefined && level.kind !== 'boss') errors.push(`${lw}: kind chỉ được là boss`);
-      if (level.kind === 'boss' && i !== region.levels.length - 1) errors.push(`${lw}: màn trùm phải là màn cuối vùng`);
+      if (isBoss(level) && i !== region.levels.length - 1) errors.push(`${lw}: màn trùm phải là màn cuối vùng`);
+      if (isBoss(level) !== (level.game === 'boss')) errors.push(`${lw}: game boss phải đi cùng kind boss`);
+      if (isBoss(level) && BOSS_FREE_FIELDS.some((f) => level[f] !== undefined))
+        errors.push(`${lw}: màn trùm không có nội dung riêng (${BOSS_FREE_FIELDS.join(', ')})`);
       if (ids.has(level.id)) errors.push(`${lw}: trùng id`);
       ids.add(level.id);
       if (!level.id.startsWith(`${region.id}-l`)) errors.push(`${lw}: id màn phải bắt đầu bằng "${region.id}-l"`);
@@ -254,12 +287,70 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
       missing(lw, 'từ mới', level.newWords, itemIds);
       missing(lw, 'câu', level.sentences, sentenceIds);
       if (level.maze && !mazeIds.has(level.maze)) errors.push(`${lw}: mê cung "${level.maze}" không tồn tại`);
+      if (level.board && content.assembly) errors.push(...boardErrors(lw, region, level.board, content.assembly));
       if (content.kanaChars) {
         for (const k of level.kana ?? []) {
           if (!content.kanaChars.has(k)) errors.push(`${lw}: kana "${k}" chưa có dữ liệu nét`);
         }
       }
       if (!levelHasContent(level)) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
+      else if (level.game === 'sort') {
+        const items = content.decks[subject].items.filter((i) => level.items!.includes(i.id));
+        if (itemTopics(items).length < SORT_MIN_TOPICS)
+          errors.push(`${lw}: màn sort cần từ có nhóm chủ đề, ít nhất ${SORT_MIN_TOPICS} nhóm`);
+      }
+      if (content.bugs && level.snippets?.length) {
+        missing(lw, 'đoạn code', level.snippets, new Set(content.bugs.snippets.map((s) => s.id)));
+        // Đoạn mẫu / chưa duyệt không được ra người chơi: vùng đã duyệt chỉ dùng file đoạn code đã duyệt
+        if ((region.status ?? 'reviewed') === 'reviewed' && content.bugs.status === 'draft')
+          errors.push(`${lw}: vùng đã duyệt dùng đoạn code của file bugs còn draft`);
+      }
+    });
+  }
+  return errors;
+}
+
+/** Màn trỏ tới hình máy có thật; vùng đã duyệt không dùng file hình máy còn `draft`. */
+function boardErrors(lw: string, region: Region, board: string, file: AssemblyFile): string[] {
+  if (!file.boards.some((b) => b.id === board)) return [`${lw}: hình máy "${board}" không tồn tại`];
+  if (region.status !== 'draft' && file.status === 'draft')
+    return [`${lw}: vùng đã duyệt dùng hình máy "${board}" của file còn draft`];
+  return [];
+}
+
+/**
+ * Kiểm file hình máy (Phòng Lắp Máy, phase-2 design §4.3): mã `<môn>-asm-…` không trùng, có tên, emoji, ít nhất
+ * `ASSEMBLY_SLOT.minSlots` ô; mỗi ô trỏ tới thẻ có thật của bộ từ, không lặp thẻ trong một hình, nằm trong khung và không chồng
+ * ô khác (cỡ ô `ASSEMBLY_SLOT`).
+ */
+export function validateAssembly(file: AssemblyFile, deck: Deck): string[] {
+  const errors: string[] = [];
+  const where = `assembly/${deck.subject}`;
+  if (file.status !== undefined && !REGION_STATUSES.includes(file.status))
+    errors.push(`${where}: status phải là draft hoặc reviewed`);
+  const itemIds = new Set(deck.items.map((i) => i.id));
+  const ids = new Set<string>();
+  const { width: w, height: h, minSlots } = ASSEMBLY_SLOT;
+  for (const board of file.boards) {
+    const bw = `${where}/${board.id}`;
+    if (!board.id.startsWith(`${deck.subject}-asm-`)) errors.push(`${bw}: id phải bắt đầu bằng "${deck.subject}-asm-"`);
+    if (ids.has(board.id)) errors.push(`${bw}: trùng id`);
+    ids.add(board.id);
+    if (!board.titleVi?.trim()) errors.push(`${bw}: thiếu titleVi`);
+    if (!board.emoji?.trim()) errors.push(`${bw}: thiếu emoji`);
+    if (board.slots.length < minSlots) errors.push(`${bw}: cần ít nhất ${minSlots} ô`);
+    const used = new Set<string>();
+    board.slots.forEach((slot, i) => {
+      const sw = `${bw}/ô ${i + 1}`;
+      if (!itemIds.has(slot.itemId)) errors.push(`${sw}: thẻ "${slot.itemId}" không tồn tại`);
+      if (used.has(slot.itemId)) errors.push(`${sw}: thẻ "${slot.itemId}" lặp trong hình`);
+      used.add(slot.itemId);
+      if (slot.x < w / 2 || slot.x > 100 - w / 2 || slot.y < h / 2 || slot.y > 100 - h / 2)
+        errors.push(`${sw}: ô ra ngoài khung`);
+      board.slots.slice(0, i).forEach((other, j) => {
+        if (Math.abs(other.x - slot.x) < w && Math.abs(other.y - slot.y) < h)
+          errors.push(`${sw}: chồng lên ô ${j + 1}`);
+      });
     });
   }
   return errors;
@@ -283,7 +374,8 @@ export interface RegionShapeOptions {
 }
 
 /**
- * Kiểm khuôn của đảo (các vùng của mọi tầng theo thứ tự, CS-12): mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong
+ * Kiểm khuôn của đảo (các vùng của mọi tầng theo thứ tự, CS-12): mỗi vùng 6 màn, có thể thêm một màn trùm là màn 7
+ * `<vùng>-l7` (phase-2 P2-Q18, không bắt buộc), mỗi màn tối đa 5 từ mới, từ mới nằm trong
  * `items` của màn (khi màn có `items`), mỗi từ chỉ là từ mới một lần trong đảo, Viết Lại Từ và Xếp Câu chỉ dùng từ đã là từ
  * mới ở màn đó hoặc màn trước, và quy tắc "khác trò" (`gameOrderErrors`).
  */
@@ -291,9 +383,16 @@ export function validateRegionShape(subject: Subject, list: Region[], options: R
   const errors: string[] = [];
   const taught = new Set<string>();
   for (const region of list) {
-    if (region.levels.length !== REGION_SHAPE.levels) {
+    const bosses = region.levels.filter(isBoss);
+    if (region.levels.length - bosses.length !== REGION_SHAPE.levels) {
       errors.push(`${subject}/${region.id}: cần đúng ${REGION_SHAPE.levels} màn`);
     }
+    if (bosses.length > 1) errors.push(`${subject}/${region.id}: tối đa một màn trùm`);
+    const bossId = `${region.id}-l${REGION_SHAPE.levels + 1}`;
+    region.levels.forEach((level, i) => {
+      if (isBoss(level) && (i !== REGION_SHAPE.levels || level.id !== bossId))
+        errors.push(`${subject}/${level.id}: màn trùm phải là màn ${REGION_SHAPE.levels + 1}, mã "${bossId}"`);
+    });
     for (const level of region.levels) {
       const lw = `${subject}/${level.id}`;
       const newWords = level.newWords ?? [];
@@ -323,27 +422,28 @@ export function validateRegionShape(subject: Subject, list: Region[], options: R
 
 /**
  * Quy tắc "mỗi màn một trò khác" (QĐ-2): trong vùng không trùng trò (CS-Q5), màn đầu vùng khác màn cuối vùng trước kể cả
- * qua ranh giới tầng (CS-Q5), tối đa một màn Viết Lại Từ và chỉ ở màn 5–6 (CS-Q6), không có màn trùm (CS-Q7).
+ * qua ranh giới tầng (CS-Q5), tối đa một màn Viết Lại Từ và chỉ ở màn 5–6 (CS-Q6). Màn trùm không tính (phase-2 design
+ * §5.1): "màn cuối vùng trước" là màn cuối không phải trùm.
  */
 export function gameOrderErrors(subject: Subject, list: Region[]): string[] {
   const errors: string[] = [];
   let previous: Level | undefined;
   for (const region of list) {
     const where = `${subject}/${region.id}`;
-    const games = region.levels.map((l) => l.game);
+    const levels = region.levels.filter((l) => !isBoss(l));
+    const games = levels.map((l) => l.game);
     const repeated = [...new Set(games.filter((g, i) => games.indexOf(g) !== i))];
     if (repeated.length > 0) errors.push(`${where}: trò lặp trong vùng: ${repeated.join(', ')}`);
-    const first = region.levels[0];
+    const first = levels[0];
     if (first && previous && first.game === previous.game) {
       errors.push(
         `${subject}/${first.id}: màn đầu vùng trùng trò ${first.game} với màn cuối vùng trước (${previous.id})`,
       );
     }
-    region.levels.forEach((level, i) => {
+    levels.forEach((level, i) => {
       if (level.game === 'write' && i < 4) errors.push(`${subject}/${level.id}: màn Viết Lại Từ chỉ ở màn 5 hoặc 6`);
-      if (level.kind === 'boss') errors.push(`${subject}/${level.id}: đợt này không có màn trùm`);
     });
-    previous = region.levels.at(-1) ?? previous;
+    previous = levels.at(-1) ?? previous;
   }
   return errors;
 }

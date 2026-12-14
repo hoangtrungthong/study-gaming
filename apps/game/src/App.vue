@@ -282,8 +282,11 @@ provide(nextStepKey, nextStep);
  * chơi tiếp đúng lượt đó. Trò Phaser (Mưa Chữ, Hứng Sao) dừng rơi theo `gamePaused` (`games/pause.ts`).
  */
 const lock = ref<'rest' | 'gate' | 'quit' | 'resume' | null>(null);
-/** Trò chạy theo thời gian: app / tab bị ẩn giữa ván thì dừng, hiện lại thì chờ bé bấm "Chơi tiếp" (design §5). */
-const TIMED_GAMES: readonly GameKind[] = ['rain', 'star'];
+/**
+ * Trò chạy theo thời gian: app / tab bị ẩn giữa ván thì dừng, hiện lại thì chờ bé bấm "Chơi tiếp" (design §5). Màn trùm
+ * luôn có đợt Mưa Chữ (có thể có Hứng Sao) nên cũng dừng.
+ */
+const TIMED_GAMES: readonly GameKind[] = ['rain', 'star', 'boss'];
 /** Lượt bé vừa chọn khi đã hết giờ: qua cổng thì vào lượt này; `null` khi khoá giữa lượt đang chơi. */
 let pendingStart: (() => void) | null = null;
 const restAsk = ref<HTMLButtonElement | null>(null);

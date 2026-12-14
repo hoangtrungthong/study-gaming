@@ -12,7 +12,7 @@ vi.mock('../audio', async () => {
   return audio.mock;
 });
 
-const { hints, useHint, START_HINTS } = await import('./hints');
+const { hintLimit, hints, hintsShown, useHint, START_HINTS } = await import('./hints');
 const store = await import('../progress/store');
 
 async function open() {
@@ -54,5 +54,43 @@ describe('Đèn Pin theo hồ sơ', () => {
     expect(useHint()).toBe(false);
     expect(hints.value).toBe(0);
     expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.noHints }]);
+  });
+});
+
+describe('Đèn Pin của màn trùm: tối đa 3 lần mỗi trận, trừ kho chung (phase-2 design §5.2)', () => {
+  afterEach(() => {
+    hintLimit.value = null;
+  });
+
+  it('dùng tới giới hạn thì Bóng Quên báo hết lượt của trận, kho chung không bị trừ thêm', async () => {
+    // Chưa có hồ sơ: kho chỉ đếm trong bộ nhớ, đặt số tuỳ ý được
+    await open();
+    hints.value = 10;
+    hintLimit.value = 3;
+    expect(hintsShown.value).toBe(3);
+    for (let i = 0; i < 3; i++) expect(useHint()).toBe(true);
+    expect(hints.value).toBe(7);
+    expect(hintsShown.value).toBe(0);
+    expect(useHint()).toBe(false);
+    expect(hints.value).toBe(7);
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.bossNoHints }]);
+  });
+
+  it('kho chung ít hơn giới hạn: nút hiện số của kho, hết kho thì báo hết Đèn Pin như mọi màn', async () => {
+    // Chưa có hồ sơ: kho chỉ đếm trong bộ nhớ, đặt số tuỳ ý được
+    await open();
+    hints.value = 1;
+    hintLimit.value = 3;
+    expect(hintsShown.value).toBe(1);
+    expect(useHint()).toBe(true);
+    expect(useHint()).toBe(false);
+    expect(hintLimit.value).toBe(2);
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.noHints }]);
+  });
+
+  it('ngoài màn trùm (không giới hạn) nút hiện đúng kho chung', async () => {
+    await open();
+    hints.value = 9;
+    expect(hintsShown.value).toBe(9);
   });
 });

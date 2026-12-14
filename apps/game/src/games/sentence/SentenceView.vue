@@ -24,9 +24,11 @@ import { useDrag } from '../drag';
 import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
+import type { WaveOptions } from '../wave';
 import { SentenceGame, type Piece } from './SentenceGame';
 
-const props = defineProps<{ deck: Deck; level: Level }>();
+// `wave`: đợt của màn trùm (ít câu hơn, Bóng Quên che hình, B-2).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 const game = shallowRef(newGame());
@@ -51,10 +53,14 @@ const usedHint = ref(false);
 let readBack = 0;
 const current = computed(() => (view.done ? undefined : game.value.sentences[view.index]));
 const full = computed(() => view.slots.length > 0 && view.slots.every((p) => p !== null));
+/** Bóng Quên che hình minh hoạ câu; tắt tiếng Việt thì câu chỉ còn hình nên vẫn hiện. */
+const hidePictures = computed(() => props.wave?.noPictures === true && settings.showVietnamese);
 const stars = computed(() => starsByMistakes(game.value.mistakes, game.value.sentences.length, usedHint.value));
 
 function newGame() {
-  return new SentenceGame(levelSentences(props.deck.subject, props.level), SENTENCE_CONFIG[settings.ageGroup]);
+  const config = SENTENCE_CONFIG[settings.ageGroup];
+  const sized = props.wave ? { ...config, sentences: props.wave.rounds } : config;
+  return new SentenceGame(levelSentences(props.deck.subject, props.level), sized);
 }
 
 function sync() {
@@ -174,7 +180,7 @@ function finish() {
     wrong: [...g.wrong],
     usedHint: usedHint.value,
   };
-  void speaker.say([viSegment(phrases.roundWin)]);
+  if (!props.wave) void speaker.say([viSegment(phrases.roundWin)]);
   emit('finish', result);
 }
 
@@ -229,7 +235,9 @@ onBeforeUnmount(() => {
 
     <div v-else-if="current" class="board">
       <div class="prompt">
-        <span v-if="current.emoji" class="emoji" aria-hidden="true"><EmojiIcon :char="current.emoji" /></span>
+        <span v-if="current.emoji && !hidePictures" class="emoji" aria-hidden="true"
+          ><EmojiIcon :char="current.emoji"
+        /></span>
         <p v-if="settings.showVietnamese" class="vi">{{ current.textVi }}</p>
       </div>
 
