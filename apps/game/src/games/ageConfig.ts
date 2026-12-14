@@ -2,6 +2,7 @@ import type { AgeGroup } from '@study/content';
 import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
 import type { TypingConfig } from './typing/TypingGame';
+import type { NetworkOptions } from './network/NetworkGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -220,4 +221,21 @@ export const BINARY_CONFIG: Record<AgeGroup, BinaryConfig> = {
   mam: { bulbs: [3, 3, 3, 3, 3], showSum: true },
   choi: { bulbs: [4, 4, 5, 5, 6, 6], showSum: true },
   cay: { bulbs: [8, 8, 8, 8, 8, 8], showSum: false },
+};
+
+/** Gửi Thư Qua Mạng (phase-2 I6). */
+export interface NetworkConfig extends NetworkOptions {
+  /** Ô nút hiện thuật ngữ tiếng Anh (`term`) cạnh hình. */
+  showTerm: boolean;
+}
+
+/**
+ * Gửi Thư Qua Mạng (phase-2 I6): số nút nhiễu bày cạnh các nút của đường; Mầm thấy hình + nghĩa, Chồi / Cây thấy thêm thuật
+ * ngữ tiếng Anh. Khoá `hat` chỉ để đủ kiểu: Hạt không có bản đồ (AB-2).
+ */
+export const NETWORK_CONFIG: Record<AgeGroup, NetworkConfig> = {
+  hat: { extraNodes: 1, showTerm: false },
+  mam: { extraNodes: 1, showTerm: false },
+  choi: { extraNodes: 2, showTerm: true },
+  cay: { extraNodes: 4, showTerm: true },
 };

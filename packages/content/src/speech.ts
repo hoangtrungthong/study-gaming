@@ -146,6 +146,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   typing: 'Luyện Gõ',
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
+  network: 'Gửi Thư Qua Mạng',
   binary: 'Đèn Nhị Phân',
 };
 
