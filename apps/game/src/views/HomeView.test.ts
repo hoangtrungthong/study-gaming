@@ -265,6 +265,27 @@ describe('HomeView', () => {
     hat.unmount();
   });
 
+  it('nút Nhà của Tomo (phase-2 design §7.2): Chồi mở ngay; Mầm nghe tên rồi mới mở; Hạt không thấy (P2-Q24)', async () => {
+    const w = mount(HomeView);
+    expect(w.get('[data-testid="open-house"]').text()).toContain(phrases.houseName);
+    await w.get('[data-testid="open-house"]').trigger('click');
+    expect(w.emitted('house')).toHaveLength(1);
+    w.unmount();
+
+    settings.ageGroup = 'mam';
+    const little = mount(HomeView);
+    await little.get('[data-testid="open-house"]').trigger('click');
+    await flushPromises();
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.houseName }]);
+    expect(little.emitted('house')).toHaveLength(1);
+    little.unmount();
+
+    settings.ageGroup = 'hat';
+    const hat = mount(HomeView);
+    expect(hat.find('[data-testid="open-house"]').exists()).toBe(false);
+    hat.unmount();
+  });
+
   it('tổng sao đảo cộng màn chữ cái chỉ với Mầm (alphabet AB-Q9 (a)); file chữ cái còn draft thì không cộng', async () => {
     await start();
     await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: 'Bin' });

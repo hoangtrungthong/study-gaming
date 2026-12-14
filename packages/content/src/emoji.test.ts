@@ -99,6 +99,18 @@ describe('playerEmoji', () => {
     expect(playerEmoji({ ...src, kanjiParts: file })).toContain('😌');
   });
 
+  it('đồ trang trí Nhà của Tomo: chỉ lấy đồ của vùng người chơi thấy (bỏ vùng draft)', () => {
+    const decor = {
+      slots: [{ id: 'wall', nameVi: 'Tường' }],
+      items: [
+        { id: 'en-r1-region', regionId: 'en-r1', source: 'region' as const, emoji: '⚓', nameVi: 'a', slot: 'wall' },
+        { id: 'en-r2-region', regionId: 'en-r2', source: 'region' as const, emoji: '🌻', nameVi: 'b', slot: 'wall' },
+      ],
+    };
+    expect(playerEmoji({ ...src, decor })).toContain('⚓');
+    expect(playerEmoji({ ...src, decor })).not.toContain('🌻');
+  });
+
   it('mặc định đọc dữ liệu thật của gói', () => {
     const list = playerEmoji();
     expect(list.length).toBeGreaterThan(50);

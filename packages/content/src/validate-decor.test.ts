@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decorFile } from './progress/decor';
 import { regions } from './regions';
+import { collectSpeech, speechKey } from './speech';
 import type { DecorFile, DecorItem } from './types';
 import { validateDecor } from './validate';
 
@@ -95,5 +96,12 @@ describe('data/decor.json', () => {
     const expected = ['en', 'ja', 'it'].flatMap((s) => [1, 2, 3, 4, 5].map((n) => `${s}-r${n}`));
     expect(decorFile.items).toHaveLength(45);
     expect([...new Set(decorFile.items.map((i) => i.regionId))].sort()).toEqual(expected.sort());
+  });
+
+  it('tên ô và tên đồ vào danh sách âm thanh tạo sẵn (Tomo đọc khi chạm, phase-2 design §7.2)', () => {
+    const keys = new Set(collectSpeech([], { decor: decorFile }).map(speechKey));
+    for (const name of [...decorFile.slots, ...decorFile.items].map((x) => x.nameVi)) {
+      expect(keys.has(`vi|${name}`), name).toBe(true);
+    }
   });
 });

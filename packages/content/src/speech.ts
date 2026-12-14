@@ -8,6 +8,7 @@ import type {
   AssemblyBoard,
   BugSnippet,
   Deck,
+  DecorFile,
   Dialogue,
   GameKind,
   KanaStrokes,
@@ -240,6 +241,8 @@ export interface ExtraSpeech {
   stories?: Story[];
   /** Tiệm Bánh (phase-2 J2): lời Ông Haru và câu khách món × số đếm (`bakerySpeech`). */
   bakery?: SpeechSegment[];
+  /** Nhà của Tomo (phase-2 design §7.2): tên ô và tên đồ Tomo đọc khi chạm (gom cả đồ của vùng còn `draft` để nghe duyệt). */
+  decor?: DecorFile;
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -301,6 +304,8 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   }
   for (const story of extra.stories ?? []) storySpeech(story).forEach(add);
   (extra.bakery ?? []).forEach(add);
+  for (const slot of extra.decor?.slots ?? []) add(viSegment(slot.nameVi));
+  for (const item of extra.decor?.items ?? []) add(viSegment(item.nameVi));
   return [...seen.values()];
 }
 
