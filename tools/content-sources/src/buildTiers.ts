@@ -1,6 +1,8 @@
 import {
   gameAllowed,
+  isCornerGame,
   kanaToRomaji,
+  LEVEL_CONTENT,
   PARTS_OF_SPEECH,
   TIERS,
   validateRegionShape,
@@ -25,7 +27,59 @@ export const TIER_SHAPE = { wordsPerRegion: 20, teachLevels: 4, newWordsPerLevel
 export const VOCAB_GAMES: GameKind[] = ['match', 'listen', 'memory', 'star', 'rain'];
 
 /** Số từ của màn theo trò (như vùng MVP): từ mới + từ ôn cho đủ. */
-export const LEVEL_SIZE: Partial<Record<GameKind, number>> = { match: 6, listen: 8, memory: 8, star: 10, rain: 10 };
+export const LEVEL_SIZE: Partial<Record<GameKind, number>> = {
+  match: 6,
+  listen: 8,
+  memory: 8,
+  star: 10,
+  rain: 10,
+  truefalse: 8,
+};
+
+/**
+ * Trò mới (P2-B) xoay vào vùng `draft` (P2-Q23, phase-2 design §4.4), theo môn, theo thứ tự xoay. Chỉ ghi trò đã có trên
+ * `main` và `build-tiers` tự điền được nội dung màn: trò dùng `items` của màn dạy (không có dòng trong `LEVEL_CONTENT`).
+ * Trò cần nội dung riêng (`blank` cần câu, `dialog`, `story`, `bakery`, `kanji`, `assemble`…) để ngoài tới khi công cụ soạn
+ * được nội dung đó; ghi vào đây cũng bị `newGamesFor` bỏ qua.
+ */
+export const NEW_GAMES: Record<Subject, GameKind[]> = {
+  en: ['truefalse'],
+  ja: ['truefalse'],
+  it: ['truefalse'],
+};
+
+/** Trò `build-tiers` đặt sẵn (5 trò từ vựng + chỗ ôn); trò khác trong vùng là trò mới (P2-Q23). */
+const BASE_GAMES: readonly GameKind[] = [...VOCAB_GAMES, 'write', 'sentence', 'kana', 'maze'];
+
+/**
+ * Trò mới dùng được cho môn: có trong bảng, hợp môn (`gameAllowed`), không phải trò sẵn có hay trò của góc riêng (chữ cái,
+ * Luyện gõ), chỉ cần `items`.
+ */
+export function newGamesFor(subject: Subject, table: Record<Subject, GameKind[]> = NEW_GAMES): GameKind[] {
+  return table[subject].filter(
+    (g) => gameAllowed(g, subject) && !BASE_GAMES.includes(g) && !isCornerGame(g) && !Object.hasOwn(LEVEL_CONTENT, g),
+  );
+}
+
+/**
+ * Chọn trò mới và màn dạy bị thay cho vùng số `order` (P2-Q23): trò thứ `order % n` của danh sách (vùng liền nhau nhận trò
+ * khác nhau), màn dạy xoay theo `order`; không đặt vào màn đầu khi trùng trò màn cuối vùng trước (CS-Q5). Vùng đã có trò
+ * ngoài `BASE_GAMES` (kể cả trò soạn tay, trò đã bỏ khỏi bảng) thì không thêm: tối đa 1 trò mới mỗi vùng, chạy lại không đổi.
+ */
+export function pickNewGame(
+  games: readonly GameKind[],
+  teachSlots: readonly number[],
+  order: number,
+  newGames: readonly GameKind[],
+  previous?: GameKind,
+): { slot: number; game: GameKind } | undefined {
+  if (newGames.length === 0 || games.some((g) => !BASE_GAMES.includes(g))) return undefined;
+  const game = newGames[order % newGames.length]!;
+  const start = order % Math.max(teachSlots.length, 1);
+  const slots = [...teachSlots.slice(start), ...teachSlots.slice(0, start)];
+  const slot = slots.find((s) => !(s === 0 && game === previous));
+  return slot === undefined ? undefined : { slot, game };
+}
 const WRITE_SIZE = 8;
 const KANA_PER_LEVEL = 5;
 
@@ -315,14 +369,25 @@ export interface GamePlanInput {
   previous?: GameKind;
   /** Còn chữ kana chưa vào màn (CS-Q9). */
   kanaLeft: boolean;
+  /** Trò mới thay một màn dạy (P2-Q23, `newGamesFor`); không có thì chỉ 5 trò từ vựng. */
+  newGames?: GameKind[];
 }
 
 /**
  * Trò của 6 màn (QĐ-2, `design.md` "Cách build-tiers chọn trò"): 4 màn dạy lấy 4 trò từ vựng xoay vòng điểm bắt đầu theo
  * số vùng, màn đầu khác màn cuối vùng trước; chỗ ôn: en Xếp Câu + Viết Lại Từ, ja Vẽ Kana (khi còn chữ) + Xếp Câu hoặc Viết
  * Lại Từ, it mê cung + Viết Lại Từ hoặc trò từ vựng còn lại. Viết Lại Từ chỉ ở màn 5–6 (CS-Q6), không màn trùm (CS-Q7).
+ * Có `newGames` thì một màn dạy đổi sang trò mới (`pickNewGame`, P2-Q23).
  */
-export function planGames({ subject, order, previous, kanaLeft }: GamePlanInput): GameKind[] {
+export function planGames(input: GamePlanInput): GameKind[] {
+  const games = baseGames(input);
+  const teachSlots = games.flatMap((g, i) => (VOCAB_GAMES.includes(g) ? [i] : [])).slice(0, TIER_SHAPE.teachLevels);
+  const pick = pickNewGame(games, teachSlots, input.order, input.newGames ?? [], input.previous);
+  if (pick) games[pick.slot] = pick.game;
+  return games;
+}
+
+function baseGames({ subject, order, previous, kanaLeft }: GamePlanInput): GameKind[] {
   let start = order % VOCAB_GAMES.length;
   if (VOCAB_GAMES[start] === previous) start = (start + 1) % VOCAB_GAMES.length;
   const rotated = [...VOCAB_GAMES.slice(start), ...VOCAB_GAMES.slice(0, start)];
@@ -331,6 +396,28 @@ export function planGames({ subject, order, previous, kanaLeft }: GamePlanInput)
   if (subject === 'it') return [t1, t2, 'maze', t3, t4, even ? 'write' : spare];
   if (subject === 'ja' && kanaLeft) return [t1, 'kana', t2, t3, t4, even ? 'sentence' : 'write'];
   return [t1, t2, t3, t4, ...((even ? ['sentence', 'write'] : ['write', 'sentence']) as GameKind[])];
+}
+
+/**
+ * Vùng đã có nhận trò mới (P2-Q23): chỉ vùng `draft` chưa có mã màn nào trong `released-level-ids.json`; một màn dạy (màn có
+ * từ mới, trò từ vựng) đổi `game`, giữ mã màn, `items`, `newWords`. Vùng khác trả lại đúng object cũ (không đổi byte).
+ */
+export function withNewGame(
+  region: Region,
+  newGames: readonly GameKind[],
+  previous: GameKind | undefined,
+  released: ReadonlySet<string> = new Set(),
+): Region {
+  if (region.status !== 'draft' || region.levels.some((l) => released.has(l.id))) return region;
+  const games = region.levels.map((l) => l.game);
+  // Không thay màn cuối: màn đầu vùng sau so với nó (CS-Q5)
+  const teachSlots = region.levels
+    .slice(0, -1)
+    .flatMap((l, i) => (l.newWords?.length && VOCAB_GAMES.includes(l.game) ? [i] : []))
+    .slice(0, TIER_SHAPE.teachLevels);
+  const pick = pickNewGame(games, teachSlots, region.order, newGames, previous);
+  if (!pick) return region;
+  return { ...region, levels: region.levels.map((l, i) => (i === pick.slot ? { ...l, game: pick.game } : l)) };
 }
 
 /** Chia đều các từ của vùng vào 4 màn dạy, mỗi màn ≤ 5 từ. */
@@ -362,6 +449,10 @@ export interface BuildInput {
   sources: TierSources;
   /** Chỉ dựng tối đa chừng này vùng mới (soạn theo lô). */
   maxRegions?: number;
+  /** Trò mới xoay vào vùng draft (mặc định `newGamesFor(subject)`, P2-Q23). */
+  newGames?: GameKind[];
+  /** Mã màn đã phát hành (`released-level-ids.json`): vùng có mã trong này không đổi trò. */
+  released?: ReadonlySet<string>;
 }
 
 export interface BuildResult {
@@ -375,16 +466,36 @@ export interface BuildResult {
   shapeErrors: string[];
   /** Số từ của tầng còn chưa vào vùng nào sau lần dựng này. */
   remaining: number;
+  /** Màn của vùng draft đã có đổi sang trò mới, dạng `en-r3-l4: listen → truefalse` (P2-Q23). */
+  newGameChanges: string[];
 }
 
 const LEVEL_FIELD: Record<Subject, 'cefr' | 'jlpt' | 'itLevel'> = { en: 'cefr', ja: 'jlpt', it: 'itLevel' };
 
 /**
  * Dựng khung vùng `draft` cho một tầng (việc 8): chọn từ chưa dạy của tầng, chia vùng, chọn trò từng màn, thêm thẻ từ
- * trống cho từ chưa có (AI soạn tiếp, D-4). Vùng đã có (đã duyệt hay nháp) giữ nguyên; chạy lại chỉ nối vùng mới.
+ * trống cho từ chưa có (AI soạn tiếp, D-4). Vùng đã có giữ từ, mã màn và nội dung; chạy lại chỉ nối vùng mới. Riêng vùng
+ * `draft` chưa phát hành của tầng nhận trò mới (`withNewGame`, P2-Q23); vùng `reviewed` giữ nguyên từng byte.
  */
 export function buildTier(input: BuildInput): BuildResult {
-  const { subject, tier, island, mazes, kanaChars } = input;
+  const { subject, tier, mazes, kanaChars } = input;
+  const newGames = input.newGames ?? newGamesFor(subject);
+  // Vùng draft của tầng đang dựng nhận trò mới trước, theo thứ tự đảo (màn đầu so với màn cuối vùng trước đã đổi)
+  const ownIds = new Set(input.tierRegions.map((r) => r.id));
+  const updated = new Map<string, Region>();
+  const newGameChanges: string[] = [];
+  let before: GameKind | undefined;
+  const island = input.island.map((r) => {
+    const next = ownIds.has(r.id) ? withNewGame(r, newGames, before, input.released) : r;
+    if (next !== r) {
+      updated.set(r.id, next);
+      next.levels.forEach((l, i) => {
+        if (l.game !== r.levels[i]!.game) newGameChanges.push(`${l.id}: ${r.levels[i]!.game} → ${l.game}`);
+      });
+    }
+    before = next.levels.at(-1)?.game;
+    return next;
+  });
   const deck: Deck = { ...input.deck, items: input.deck.items.map((i) => ({ ...i })) };
   const taught = new Set(island.flatMap((r) => r.levels.flatMap((l) => l.newWords ?? [])));
   const words = tierWords(subject, tier, deck, input.sources).filter((w) => !taught.has(w.id));
@@ -405,7 +516,7 @@ export function buildTier(input: BuildInput): BuildResult {
   for (const group of picked) {
     order++;
     const id = `${subject}-r${order}`;
-    const games = planGames({ subject, order, previous, kanaLeft: freeKana.length > 0 });
+    const games = planGames({ subject, order, previous, kanaLeft: freeKana.length > 0, newGames });
     const teach = splitTeach(group.map((w) => w.id));
     const regionWords: string[] = [];
     let t = 0;
@@ -462,7 +573,7 @@ export function buildTier(input: BuildInput): BuildResult {
   if (untagged.length > 0) {
     todo.push(`${untagged.length} từ chưa có nhóm chủ đề (data/topics/${subject}-${tier}.csv): ${untagged.join(', ')}`);
   }
-  const tierRegions = [...input.tierRegions, ...added];
+  const tierRegions = [...input.tierRegions.map((r) => updated.get(r.id) ?? r), ...added];
   const shapeErrors = validateRegionShape(subject, [...island, ...added]);
   return {
     tierRegions,
@@ -471,5 +582,6 @@ export function buildTier(input: BuildInput): BuildResult {
     todo,
     shapeErrors,
     remaining: groups.slice(picked.length).reduce((n, g) => n + g.length, 0),
+    newGameChanges,
   };
 }

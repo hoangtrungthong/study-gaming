@@ -59,6 +59,12 @@ export const phrases = {
   typingSpeedAccuracy: 'Độ chính xác là',
   typingSpeedPercent: 'phần trăm.',
   typingSpeedRecord: 'Kỷ lục mới! Giỏi quá!',
+  // Đèn Nhị Phân (I2, phase-2 P2-B)
+  binaryIntro: 'Mỗi bóng đèn có một số. Bật đèn sao cho cộng các số của bóng sáng ra đúng số Tomo đọc nhé.',
+  binaryMake: 'Bật đèn để ra số',
+  binaryNotYet: 'Chưa đúng rồi. Cộng các số của bóng đang sáng xem nào.',
+  binaryCheck: 'Xong',
+  binaryAnswer: 'viết bằng số nhị phân là',
   mazeIntro: 'Xếp các khối lệnh để đưa mèo Bit về nhà, rồi bấm Chạy.',
   mazeWall: 'Ối, Bit đụng tường rồi. Sửa khối màu đỏ nhé.',
   mazeNotHome: 'Bit chưa tới nhà. Thêm khối lệnh nữa nhé.',
@@ -204,6 +210,11 @@ export const phrases = {
   buyFailed: 'Chưa mua được. Thử lại sau nhé.',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
+  // Gửi Thư Qua Mạng (phase-2 I6)
+  networkIntro: 'Đưa lá thư đi qua từng nút mạng cho tới đích.',
+  networkGoal: 'Đích đến là',
+  networkWrong: 'Thư chưa đi qua nút này được. Thử nút khác nhé.',
+  networkArrived: 'Thư đã tới nơi rồi!',
   // Săn Bọ (phase-2 I3)
   bugIntro: 'Đọc đoạn code, rồi chạm vào dòng có lỗi nhé.',
   bugWrong: 'Dòng này chưa có lỗi. Tìm dòng khác nhé.',

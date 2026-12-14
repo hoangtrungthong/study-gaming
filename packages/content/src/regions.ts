@@ -181,14 +181,18 @@ export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> 
   return region && alphabetShown(file) && regionShown(region) ? region : undefined;
 }
 
-/** Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà chỉ IT, Xếp Câu không có ở IT, trò chữ cái chỉ tiếng Anh). */
+/**
+ * Trò nào dùng được ở môn nào (Vẽ Kana chỉ tiếng Nhật, Đưa Bit Về Nhà và Đèn Nhị Phân chỉ IT, Xếp Câu không có ở IT, trò
+ * chữ cái chỉ tiếng Anh).
+ */
 export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (isAlphabetGame(game)) return subject === 'en';
   if (game === 'kana') return subject === 'ja';
-  if (game === 'maze') return subject === 'it';
+  if (game === 'maze' || game === 'binary') return subject === 'it';
   if (game === 'sentence') return subject !== 'it';
   // Điền Chỗ Trống dùng câu Xếp Câu nên cũng không có ở IT
   if (game === 'blank') return subject !== 'it';
+  if (game === 'network') return subject === 'it';
   if (game === 'bug') return subject === 'it';
   return true;
 }
@@ -251,7 +255,7 @@ export function levelMaze(level: Level): MazeLevel | undefined {
 /** Đuôi id của màn gộp cả đảo (`en-match-all`): kết quả chơi màn này không gắn với màn thật nào. */
 export const ISLAND_LEVEL_SUFFIX = '-all';
 
-/** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung lấy cái đầu tiên. */
+/** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung, bản đồ mạng lấy cái đầu tiên. */
 function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana' | 'snippets') => [
     ...new Set(levels.flatMap((l) => l[key] ?? [])),
@@ -263,6 +267,8 @@ function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   if (levels.some((l) => l.kana)) all.kana = uniq('kana');
   const maze = levels.find((l) => l.maze)?.maze;
   if (maze) all.maze = maze;
+  const network = levels.find((l) => l.network)?.network;
+  if (network) all.network = network;
   if (levels.some((l) => l.snippets)) all.snippets = uniq('snippets');
   return all;
 }
@@ -297,6 +303,8 @@ export function freePlayContent(
   if (opened.length === 0) opened.push(...island.slice(0, 1));
   const same = opened.filter((l) => l.game === game);
   if (same.length > 0) return mergeLevels(id, game, same);
+  // Đèn Nhị Phân sinh số trong luật (phase-2 design §4.2), không cần nội dung của màn nào: luôn chơi được
+  if (game === 'binary') return { id, game };
   if (!ITEM_GAMES.includes(game)) return null;
   const words = [...new Set(opened.flatMap((l) => [...(l.items ?? []), ...(l.newWords ?? [])]))];
   return words.length > 0 ? { id, game, items: words } : null;
