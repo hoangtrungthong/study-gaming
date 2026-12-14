@@ -7,6 +7,7 @@ import { phrases } from './phrases';
 import { kanjiPartsFile, validateKanjiLevels, validateKanjiParts } from './kanjiParts';
 import { dialogueFiles, validateDialogueFile, validateDialogueLevels } from './dialogue';
 import { regions } from './regions';
+import { storyFile, validateStoryFile, validateStoryLevels } from './stories';
 import type { Deck } from './types';
 
 describe('nội dung bài học', () => {
@@ -120,5 +121,12 @@ describe('file lời thoại Ai Nói Gì', () => {
       if (file) expect(validateDialogueFile(file, regions[subject])).toEqual([]);
       expect(validateDialogueLevels(subject, regions[subject])).toEqual([]);
     }
+  });
+});
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả file truyện (phase-2 E3)
+describe('file truyện', () => {
+  it('hợp lệ, chỉ dùng từ đã học tới vùng của truyện', () => {
+    expect(validateStoryFile(storyFile, decks.en, regions.en)).toEqual([]);
+    expect(validateStoryLevels('en', regions.en)).toEqual([]);
   });
 });

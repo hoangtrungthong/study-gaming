@@ -140,7 +140,13 @@ merge, hoặc rebase theo chúng.
         `packages/content/src/bugs.ts`; vùng đã duyệt không dùng được file còn `draft` (`validateRegions`, `release`); bảng
         duyệt "đoạn code". Chưa màn nào dùng nên chưa hiện ở Chơi tự do (B-4). Chờ chủ sản phẩm: nhóm tuổi chơi, số đoạn mỗi
         lượt, Đèn Pin, giới hạn 32 ký tự / dòng, cột bảng duyệt, có thêm dòng sửa đúng, cách mở trò khi chưa có tầng IT sau
-  - [ ] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng
+  - [x] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng. Phần dev xong 2026-12-13
+        (`docs/dod/game-story_2026-12-13.md`): luật `games/story/StoryGame.ts`, màn `StoryView.vue`, `STORY_CONFIG`; kiểu
+        `Story` / `StoryNode` / `StoryChoice` / `StoryFile`, `Level.story`; 3 truyện nháp `data/stories/en.json` (`status: draft`,
+        vùng `en-r3`…`en-r5`), nạp + kiểm ở `packages/content/src/stories.ts` (kiểm "chỉ dùng từ đã học tới vùng" + danh sách
+        `STORY_FREE_WORDS` đề xuất); file `draft` chỉ hiện ở bản xem trước, vùng đã duyệt không dùng được (`validateStoryLevels`);
+        bảng duyệt truyện theo vùng (`REGION_REVIEW_ROWS`); câu truyện vào danh sách âm thanh. **Chờ chủ sản phẩm:** duyệt nội
+        dung 3 truyện; cách đặt truyện vào vùng (chưa vùng nào có màn `story`); các điểm đề xuất ở báo cáo DoD
   - [x] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
         Xong 2026-12-13 (`docs/dod/game-kanji_2026-12-13.md`): trò + bảng ghép 21 chữ `draft`; chờ chủ sản phẩm duyệt bảng,
         chưa vào màn vùng (14.8 / P2-Q23)

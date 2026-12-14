@@ -136,7 +136,8 @@ export type GameKind =
   | 'assemble'
   | 'boss'
   | 'dialog'
-  | 'sort';
+  | 'sort'
+  | 'story';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -187,6 +188,8 @@ export interface Level {
   kanjiSet?: string[];
   /** Id `Dialogue` (Ai Nói Gì, phase-2 G6). */
   dialogues?: string[];
+  /** Id `Story` (Truyện Nghe Chọn Nhánh, phase-2 E3). */
+  story?: string;
 }
 
 /** Một câu cho Xếp Câu, chia thành các khối. */
@@ -430,4 +433,43 @@ export interface DialogueFile {
   status?: RegionStatus;
   subject: Subject;
   dialogues: Dialogue[];
+}
+
+/** Một lựa chọn ở chỗ rẽ của truyện (phase-2 E3, design §4.3). */
+export interface StoryChoice {
+  /** Câu tiếng Anh của lựa chọn (Chồi / Cây chọn bằng câu). */
+  text: string;
+  textVi: string;
+  /** Hình của lựa chọn (Mầm chọn bằng hình, P2-Q14). */
+  emoji?: string;
+  /** Đoạn kế tiếp. Lựa chọn sai trỏ về chính chỗ rẽ: nhân vật hỏi lại (P2-Q14 (a)). */
+  next: string;
+  correct: boolean;
+}
+
+/** Một đoạn truyện. Có `choices` là chỗ rẽ; không có là đoạn kết. */
+export interface StoryNode {
+  id: string;
+  /** Câu tiếng Anh, đọc bằng giọng tạo sẵn; chỉ dùng từ đã học tới vùng của truyện. */
+  text: string;
+  textVi: string;
+  /** Câu Tomo hỏi ở chỗ rẽ (tiếng Việt, đọc bằng `viSegment`). Bắt buộc khi có `choices` (đề xuất, chờ chủ sản phẩm chốt). */
+  askVi?: string;
+  choices?: StoryChoice[];
+}
+
+/** Một truyện, gắn với một vùng (một truyện mỗi vùng từ vùng 3, P2-Q14). Đoạn đầu của `nodes` là đoạn mở truyện. */
+export interface Story {
+  id: string;
+  regionId: string;
+  /** Tên truyện (tiếng Anh / tiếng Việt), hiện trên đầu màn và trong bảng duyệt. */
+  title: string;
+  titleVi: string;
+  nodes: StoryNode[];
+}
+
+/** File truyện (`data/stories/en.json`). Thiếu `status` = `reviewed`; `draft` thì người chơi không thấy, vùng đã duyệt không dùng được. */
+export interface StoryFile {
+  status?: RegionStatus;
+  stories: Story[];
 }

@@ -198,6 +198,7 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (game === 'kanji') return subject === 'ja';
   // Dọn Kho Của Byte chia thẻ theo nhóm IT (phần cứng, phần mềm…), phase-2 design §4.2 I5
   if (game === 'sort') return subject === 'it';
+  if (game === 'story') return subject === 'en';
   return true;
 }
 
@@ -267,7 +268,7 @@ export function levelMaze(level: Level): MazeLevel | undefined {
 /** Đuôi id của màn gộp cả đảo (`en-match-all`): kết quả chơi màn này không gắn với màn thật nào. */
 export const ISLAND_LEVEL_SUFFIX = '-all';
 
-/** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung, bản đồ mạng, hình máy lấy cái đầu tiên. */
+/** Gộp nội dung các màn cùng trò thành một màn, không trùng; mê cung, bản đồ mạng, hình máy, truyện lấy cái đầu tiên. */
 function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   const uniq = (key: 'items' | 'newWords' | 'sentences' | 'kana' | 'kanjiSet' | 'snippets' | 'dialogues') => [
     ...new Set(levels.flatMap((l) => l[key] ?? [])),
@@ -286,6 +287,8 @@ function mergeLevels(id: string, game: GameKind, levels: Level[]): Level {
   const board = levels.find((l) => l.board)?.board;
   if (board) all.board = board;
   if (levels.some((l) => l.dialogues)) all.dialogues = uniq('dialogues');
+  const story = levels.find((l) => l.story)?.story;
+  if (story) all.story = story;
   return all;
 }
 

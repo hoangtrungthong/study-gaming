@@ -9,6 +9,7 @@ import type { TypingConfig } from './typing/TypingGame';
 import type { NetworkOptions } from './network/NetworkGame';
 import type { BugConfig } from './bug/BugGame';
 import type { DialogConfig } from './dialog/DialogGame';
+import type { StoryConfig } from './story/StoryGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -314,4 +315,15 @@ export const SORT_CONFIG: Record<AgeGroup, SortConfig> = {
   mam: { bins: 2, cards: 6, picture: true },
   choi: { bins: 3, cards: 8, picture: true },
   cay: { bins: 3, cards: 10, picture: false },
+};
+
+/**
+ * Truyện Nghe Chọn Nhánh (phase-2 E3, P2-Q14 (a)): Mầm chọn bằng hình, Chồi / Cây chọn bằng câu. Khoá `hat` chỉ để đủ kiểu: Hạt
+ * không vào bản đồ (AB-2).
+ */
+export const STORY_CONFIG: Record<AgeGroup, StoryConfig> = {
+  hat: { choices: 'picture' },
+  mam: { choices: 'picture' },
+  choi: { choices: 'text' },
+  cay: { choices: 'text' },
 };

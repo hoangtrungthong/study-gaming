@@ -26,6 +26,7 @@ import {
   type SentenceDeck,
   type Subject,
 } from '@study/content';
+import { storyReviewRows } from './storyReview';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
 export const REVIEW_KINDS = [
@@ -38,6 +39,8 @@ export const REVIEW_KINDS = [
   'ghép kanji',
   'hình máy',
   'lời thoại',
+  'truyện',
+  'lựa chọn',
 ] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
@@ -227,6 +230,14 @@ export function kanjiReviewRows(level: Level, file: KanjiPartsFile = kanjiPartsF
   });
 }
 
+/** Dòng nội dung gắn với vùng chứ không với một màn (truyện, phase-2 E3); tự ghi màn và trò. */
+export type RegionReviewRow = LevelReviewRow & Pick<ReviewRow, 'levelId' | 'game'>;
+
+/** Nội dung riêng của vùng ghi vào bảng duyệt, sau các màn của vùng; mỗi loại nội dung một hàm. */
+export const REGION_REVIEW_ROWS: readonly ((region: Region) => RegionReviewRow[])[] = [
+  (region) => storyReviewRows(region),
+];
+
 export interface ReviewTable {
   /** Các loại nội dung ghi vào bảng này. */
   kinds: readonly ReviewKind[];
@@ -319,6 +330,18 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['emoji', 'Emoji'],
       ['meaningVi', 'Nghĩa'],
       ['explainVi', 'Câu dễ nhớ'],
+    ],
+  },
+  {
+    kinds: ['truyện', 'lựa chọn'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['kind', 'Loại'],
+      ['id', 'Mã'],
+      ['term', 'Nội dung'],
+      ['emoji', 'Emoji'],
+      ['meaningVi', 'Dịch'],
+      ['explainVi', 'Tomo hỏi'],
     ],
   },
 ];
@@ -424,6 +447,7 @@ export function buildReviewSheet(
       }
       for (const rowsOf of LEVEL_REVIEW_ROWS) for (const row of rowsOf(level)) rows.push({ ...at, ...EMPTY, ...row });
     }
+    for (const rowsOf of REGION_REVIEW_ROWS) for (const row of rowsOf(region)) rows.push({ ...base, ...EMPTY, ...row });
   }
   return { subject, regions: drafts.length, rows, ...(only ? { only: [...only] } : {}) };
 }

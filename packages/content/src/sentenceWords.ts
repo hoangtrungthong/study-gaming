@@ -4,7 +4,7 @@ import type { Deck, LearnItem, Sentence, SentenceDeck } from './types.js';
  * Các dạng của một từ tiếng Anh để tìm trong câu: nguyên dạng, thêm -s / -es / -ies cho từ từ 3 chữ cái (từ ngắn như
  * "a", "I" thêm -s thành "as", "is" là từ khác). Động từ bất quy tắc (is, are của be) không nhận ra được.
  */
-function englishForms(term: string): string[] {
+export function englishForms(term: string): string[] {
   const lower = term.toLowerCase();
   if (lower.length < 3) return [lower];
   return [lower, `${lower}s`, `${lower}es`, lower.replace(/y$/, 'ies')];

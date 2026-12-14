@@ -14,6 +14,7 @@ import {
   mazes,
   regions,
   sentenceDecks,
+  storyFile,
   subjects,
   type KanaStrokes,
 } from '../src/index';
@@ -35,6 +36,8 @@ const segments = collectSpeech(
     tiers: subjects.flatMap((s) => TIERS[s]),
     // Gom cả file chữ cái còn `draft`: chủ sản phẩm cần nghe âm thanh khi duyệt (AB-Q15).
     alphabet: subjects.flatMap((s) => alphabets[s]?.letters ?? []),
+    // Truyện (phase-2 E3): gom cả file còn `draft` như file chữ cái, để chủ sản phẩm nghe khi duyệt (đề xuất, chờ chốt)
+    stories: storyFile.stories,
     // Ai Nói Gì: gom cả file lời thoại còn `draft` như file chữ cái, để chủ sản phẩm nghe khi duyệt (phase-2 G6)
     dialogues: subjects.flatMap((s) => {
       const file = dialogueFiles[s];

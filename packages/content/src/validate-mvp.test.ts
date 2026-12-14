@@ -245,6 +245,7 @@ describe('validateRegions', () => {
       'maze',
       'network',
       'sentence',
+      'story',
       'typing',
     ]);
     expect(levelHasContent({ id: 'x', game: 'binary' })).toBe(true);
