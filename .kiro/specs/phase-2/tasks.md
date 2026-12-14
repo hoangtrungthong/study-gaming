@@ -52,7 +52,7 @@ merge, hoặc rebase theo chúng.
       `recordTypingBest` (cùng luật gộp), mã `typing-speed` không ghi sao (`isStarLevel`). Chưa quyết (chờ chủ sản phẩm):
       công tắc và kỷ lục giờ của Chồi chỉ lưu trên máy (gói 4 không có trường, design §2.5 không nói chỗ lưu); Cây chưa xong
       bài nào thì nút Thử thách khoá (design "từ của mọi phím đã học"); thử thách không tự đọc từng từ (có "Nghe lại")
-- [ ] 5. Bàn phím của Mầm trong Mưa Chữ và Viết Lại Từ (P2-Q9, P2-Q10, design §2.6) — **[dev]**, sau 1.2, 2.2, 2.1
+- [x] 5. Bàn phím của Mầm trong Mưa Chữ và Viết Lại Từ (P2-Q9, P2-Q10, design §2.6) — **[dev]**, sau 1.2, 2.2, 2.1
   - [x] 5.1 `games/keyboardMode.ts` `littleKeyboard`. Test bảng nhóm × xong chặng × công tắc
   - [x] 5.2 `RainView.vue`, `WriteView.vue` đổi thành phần theo `littleKeyboard`; vùng mưa không bị che. Test `RainView.test.ts`,
         `WriteView.test.ts` (Mầm chưa xong chặng giữ bàn phím chữ; xong chặng thấy QWERTY không sáng phím; tiếng Nhật gõ romaji
@@ -74,6 +74,11 @@ merge, hoặc rebase theo chúng.
       chung `starsByMistakes` cho sai một lần **2 sao**, không phải 3 như việc này ghi; test theo luật đang có
 - [ ] 8. Tài liệu + DoD nhóm P2-A: design §13 phần Luyện gõ, `docs/feature-checklist.md`; skill `dod-report` →
       `docs/dod/phase-2-typing_<ngày>.md`
+  - Ghi chú việc 8 (2026-12-13, nhánh `docs/typing-group-dod`): phần tài liệu đã làm. Design §2.7 (đã làm, lệch so với
+    thiết kế) và §13; `docs/game-design.md` mục 5.7 (Luyện gõ), 12.1 (dòng P2-Q1…P2-Q10), 12.2 số 9 (câu chờ chủ sản phẩm);
+    `docs/feature-checklist.md` dòng P2-A; `docs/ai/` đã khớp code, không sửa. Báo cáo nhóm
+    `docs/dod/phase-2-typing_2026-12-13.md`. Chưa đánh dấu vì nhóm chưa đạt DoD: việc 6 chưa làm (việc 7 đã merge ở PR #71, ca `RainView.test.ts` chập chờn
+    đã sửa ở PR #85). Xong 6 thì sửa dòng P2-A và báo cáo nhóm rồi đánh dấu
 
 ## P2-C — Vùng mới (nhánh `content/regions-batch-1`, song song ngay)
 
