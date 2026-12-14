@@ -24,7 +24,7 @@ import {
 } from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'mạng', 'đoạn code', 'ghép kanji'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'mạng', 'đoạn code', 'ghép kanji', 'hình máy'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -154,6 +154,7 @@ export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] 
   (level) => (level.network ? [networkReviewRow(level.network)] : []),
   (level) => snippetReviewRows(level),
   (level) => kanjiReviewRows(level),
+  (level) => (level.board ? [{ kind: 'hình máy', id: level.board, term: level.board }] : []),
 ];
 
 /**
@@ -206,7 +207,7 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
     ],
   },
   {
-    kinds: ['câu', 'kana', 'mê cung'],
+    kinds: ['câu', 'kana', 'mê cung', 'hình máy'],
     columns: [
       ['levelId', 'Màn'],
       ['game', 'Trò'],

@@ -234,6 +234,7 @@ describe('validateRegions', () => {
 
   it('màn đủ nội dung theo bảng LEVEL_CONTENT của trò; trò không có dòng (trò từ vựng) cần items', () => {
     expect(Object.keys(LEVEL_CONTENT).sort()).toEqual([
+      'assemble',
       'binary',
       'blank',
       'bug',
@@ -256,6 +257,9 @@ describe('validateRegions', () => {
     // Điền Chỗ Trống (G8) dùng câu Xếp Câu, không dùng items
     expect(levelHasContent({ id: 'x', game: 'blank', sentences: ['s'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'blank', items: ['en-apple'] })).toBe(false);
+    // Phòng Lắp Máy (I4) dùng hình máy, không dùng items
+    expect(levelHasContent({ id: 'x', game: 'assemble', board: 'it-asm-desk' })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'assemble', items: ['it-cpu'] })).toBe(false);
     // Ghép Bộ Kanji (J3) dùng chữ của bảng ghép, không dùng items
     expect(levelHasContent({ id: 'x', game: 'kanji', kanjiSet: ['休'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'kanji', items: ['ja-ki'] })).toBe(false);

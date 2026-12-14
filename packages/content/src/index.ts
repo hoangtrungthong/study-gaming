@@ -9,6 +9,7 @@ export * from './regions.js';
 export * from './sentenceWords.js';
 export * from './credits.js';
 export * from './maze.js';
+export * from './assembly.js';
 export * from './kana.js';
 export * from './letterStrokes.js';
 export * from './alphabet.js';

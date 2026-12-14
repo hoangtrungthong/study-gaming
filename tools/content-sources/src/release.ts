@@ -9,6 +9,7 @@ import {
   validateRegions,
   validateRegionShape,
   validateSentence,
+  type AssemblyFile,
   type BugFile,
   type Deck,
   type MazeLevel,
@@ -34,6 +35,8 @@ export interface ReleaseInput {
   sentences?: SentenceDeck;
   mazes: MazeLevel[];
   kanaChars: Set<string>;
+  /** File hình máy của môn (`data/assembly/<môn>.json`), khi có. */
+  assembly?: AssemblyFile;
   /** File đoạn code Săn Bọ: vùng của lô không được dùng đoạn của file còn `draft` (đoạn mẫu, P2-Q17). */
   bugs?: BugFile;
 }
@@ -88,6 +91,7 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       sentenceDecks: input.sentences ? { [subject]: input.sentences } : {},
       mazes: input.mazes,
       kanaChars: input.kanaChars,
+      ...(input.assembly ? { assembly: input.assembly } : {}),
       ...(input.bugs ? { bugs: input.bugs } : {}),
     }),
     ...validateRegionShape(subject, after),

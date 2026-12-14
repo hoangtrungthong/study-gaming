@@ -184,7 +184,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(16);
+    expect(games).toHaveLength(20);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -269,6 +269,19 @@ describe('registry và lối vào tạm', () => {
       expect(gamesFor('ja').map((g) => g.kind)).toContain('kanji');
     } finally {
       regions.ja = kept;
+    }
+  });
+  it('Phòng Lắp Máy (I4): ẩn ở Chơi tự do khi đảo IT chưa có màn assemble; có màn thì hiện, chỉ ở đảo IT', () => {
+    expect(gameInfo('assemble').nameVi).toBe('Phòng Lắp Máy');
+    for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('assemble');
+    const kept = regions.it;
+    try {
+      regions.it = kept.map((r, i) =>
+        i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l99`, game: 'assemble', board: 'it-asm-desk' }] } : r,
+      );
+      expect(gamesFor('it').map((g) => g.kind)).toContain('assemble');
+    } finally {
+      regions.it = kept;
     }
   });
 

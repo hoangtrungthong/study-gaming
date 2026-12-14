@@ -228,13 +228,16 @@ describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
     for (const t of REVIEW_TABLES) for (const [key] of t.columns) expect(csvKeys).toContain(key);
   });
 
-  it('nội dung riêng của màn lấy qua LEVEL_REVIEW_ROWS: kana, mê cung; màn không có thì không có dòng', () => {
+  it('nội dung riêng của màn lấy qua LEVEL_REVIEW_ROWS: kana, mê cung, hình máy; màn không có thì không có dòng', () => {
     const rowsOf = (level: Region['levels'][number]) => LEVEL_REVIEW_ROWS.flatMap((f) => f(level));
     expect(rowsOf({ id: 'ja-r1-l2', game: 'kana', kana: ['か', 'き'] })).toEqual([
       { kind: 'kana', id: 'ja-r1-l2', term: 'か き' },
     ]);
     expect(rowsOf({ id: 'it-r1-l5', game: 'maze', maze: 'it-m-07' })).toEqual([
       { kind: 'mê cung', id: 'it-m-07', term: 'it-m-07' },
+    ]);
+    expect(rowsOf({ id: 'it-r1-l6', game: 'assemble', board: 'it-asm-desk' })).toEqual([
+      { kind: 'hình máy', id: 'it-asm-desk', term: 'it-asm-desk' },
     ]);
     expect(rowsOf({ id: 'ja-r1-l1', game: 'match', items: ['ja-mizu'], kana: [] })).toEqual([]);
   });

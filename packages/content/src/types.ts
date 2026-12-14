@@ -131,7 +131,8 @@ export type GameKind =
   | 'blank'
   | 'network'
   | 'bug'
-  | 'kanji';
+  | 'kanji'
+  | 'assemble';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -163,6 +164,8 @@ export interface Level {
   kana?: string[];
   /** Id `MazeLevel` (Đưa Bit Về Nhà). */
   maze?: string;
+  /** Id `AssemblyBoard` (Phòng Lắp Máy). */
+  board?: string;
   /** Chữ cái của màn chữ cái (chữ hoa, `AlphabetLetter.upper`): Tô Chữ, Tìm Chữ, Chữ và Hình. */
   letters?: string[];
   /** Tìm Chữ hỏi chữ thường (lượt chữ thường sau chữ Z, AB-Q4); thiếu = chữ hoa. */
@@ -358,4 +361,27 @@ export interface KanjiPartsFile {
   /** Tên của mọi bộ phận dùng trong `kanji`, theo chữ của bộ phận. */
   names: Record<string, KanjiPartName>;
   kanji: KanjiPart[];
+}
+/** Một ô trên hình máy của Phòng Lắp Máy: linh kiện (id `LearnItem` IT) và tâm ô, toạ độ % của khung (0–100). */
+export interface AssemblySlot {
+  itemId: string;
+  x: number;
+  y: number;
+}
+
+/** Một hình máy để lắp (Phòng Lắp Máy, phase-2 design §4.3). */
+export interface AssemblyBoard {
+  id: string;
+  /** Tên máy, Tomo đọc khi mở màn. */
+  titleVi: string;
+  /** Emoji mờ làm nền khung (tạm thay hình máy tới khi có hình hoạ sĩ). */
+  emoji: string;
+  slots: AssemblySlot[];
+}
+
+/** File hình máy của một môn (`data/assembly/<môn>.json`). */
+export interface AssemblyFile {
+  /** Thiếu = `reviewed`; `draft` thì màn không mở được (trừ xem trước), như vùng `draft`. */
+  status?: RegionStatus;
+  boards: AssemblyBoard[];
 }

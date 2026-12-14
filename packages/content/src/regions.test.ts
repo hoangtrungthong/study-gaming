@@ -39,11 +39,21 @@ import type { Region } from './types';
 import { validateRegions } from './validate';
 import { loadKanaStrokes } from './kana';
 import { subjects } from './decks';
+import { assemblies } from './assembly';
 
 describe('dữ liệu vùng thật', () => {
   it.each(subjects)('vùng của môn %s hợp lệ, kana của màn Vẽ Kana có dữ liệu nét', async (subject) => {
     const kanaChars = new Set((await loadKanaStrokes()).map((k) => k.char));
-    expect(validateRegions(subject, regions[subject], { decks, sentenceDecks, mazes, kanaChars })).toEqual([]);
+    const assembly = assemblies[subject];
+    expect(
+      validateRegions(subject, regions[subject], {
+        decks,
+        sentenceDecks,
+        mazes,
+        kanaChars,
+        ...(assembly ? { assembly } : {}),
+      }),
+    ).toEqual([]);
   });
 });
 
@@ -97,6 +107,9 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('blank', 'en')).toBe(true);
     expect(gameAllowed('blank', 'ja')).toBe(true);
     expect(gameAllowed('blank', 'it')).toBe(false);
+    expect(gameAllowed('assemble', 'it')).toBe(true);
+    expect(gameAllowed('assemble', 'en')).toBe(false);
+    expect(gameAllowed('assemble', 'ja')).toBe(false);
     expect(gameAllowed('binary', 'it')).toBe(true);
     expect(gameAllowed('binary', 'en')).toBe(false);
     expect(gameAllowed('binary', 'ja')).toBe(false);
