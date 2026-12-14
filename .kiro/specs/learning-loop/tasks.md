@@ -22,22 +22,31 @@ LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), không
 
 ## Phần A — Gói 5 (nhánh `feat/loop-schema5`)
 
-- [ ] 1. Gói `schema: 5` (design §3) — **[dev]**, sau việc 0 (LL-Q4, LL-Q5)
-  - [ ] 1.1 `progress/types.ts`: `PROGRESS_SCHEMA = 5`, `SrsCard` mới (`ivl`, `ease`), `SrsCardV4`, `MissionTask` thêm `stars` /
+- [x] 1. Gói `schema: 5` (design §3) — **[dev]**, sau việc 0 (LL-Q4, LL-Q5). **Xong 2026-12-14** (nhánh `feat/loop-schema5`,
+      DoD `docs/dod/learning-loop-schema5_2026-12-14.md`)
+  - [x] 1.1 `progress/types.ts`: `PROGRESS_SCHEMA = 5`, `SrsCard` mới (`ivl`, `ease`), `SrsCardV4`, `MissionTask` thêm `stars` /
         `free` / `typing`, `RewardClaim`, `ProgressDocV5.claims?`, alias `ProgressDoc`, `schemaOf` trả 5; sửa comment kho Đèn Pin
-        (`types.ts:60`). Đổi chỗ dùng kiểu cũ trong `packages/content` và `apps/game`. Test kiểu qua `pnpm typecheck`
-  - [ ] 1.2 `progress/srs.ts`: hằng số `EASE_*`, `IVL_MAX`, `MASTERED_IVL`, `LEGACY_INTERVALS` (chưa đổi luật, việc 2);
-        `applyOutcome` tạm ghi thẻ mới bằng thang cũ (`ivl = LEGACY_INTERVALS[bậc]`) để việc 1 merge được riêng
-  - [ ] 1.3 `progress/migrate.ts`: đọc 1…5; thẻ 2…4 → `fromV4` (design §3.3); `readCard` gói 5 kẹp số; `readTask` loại mới;
+        (`types.ts:60`). Đổi chỗ dùng kiểu cũ trong `packages/content` và `apps/game`. Test kiểu qua `pnpm typecheck`.
+        **2026-12-14:** thêm `CLAIM_HINTS_MAX` cạnh `RewardClaim`; `ProgressDocV2.srs` dùng `SrsCardV4`. `MissionCard.vue`
+        chỉ đổi đủ để kiểu đúng: `stars` mở màn như `level`, `free` hiện bằng mã việc, `free` / `typing` chưa mở (nối ở 5.2)
+  - [x] 1.2 `progress/srs.ts`: hằng số `EASE_*`, `IVL_MAX`, `MASTERED_IVL`, `LEGACY_INTERVALS` (chưa đổi luật, việc 2);
+        `applyOutcome` tạm ghi thẻ mới bằng thang cũ (`ivl = LEGACY_INTERVALS[bậc]`) để việc 1 merge được riêng.
+        **2026-12-14:** bậc suy từ `ivl` (bậc lớn nhất có khoảng ≤ `ivl`), `ease` giữ nguyên, thẻ `ivl` > 30 (của luật sau) đúng
+        thì không rút ngắn; `fromV4` / `easeFromLapses` đặt ở `srs.ts`
+  - [x] 1.3 `progress/migrate.ts`: đọc 1…5; thẻ 2…4 → `fromV4` (design §3.3); `readCard` gói 5 kẹp số; `readTask` loại mới;
         `readClaims`; `cardsFromCounters` đi qua `fromV4`. Test `migrate.test.ts`: từng bản gói lên 5, 4 mức `lapses`, nâng hai
-        lần cùng kết quả, thẻ hỏng, gói 6 `'newer'`, khoá `claims` hỏng, `__proto__`, 2.000 thẻ + 1.250 khoá < 512 KB
-  - [ ] 1.4 `progress/merge.ts`: `claims` (`mergeOptional` + `mergeRecord`, giữ lần nhận sớm). Test `merge.test.ts`: cùng khoá,
+        lần cùng kết quả, thẻ hỏng, gói 6 `'newer'`, khoá `claims` hỏng, `__proto__`, 2.000 thẻ + 1.250 khoá < 512 KB.
+        **2026-12-14:** thẻ gói 5 thiếu `ease` suy từ số lần quên (như `fromV4`), số lẻ làm tròn xuống; thứ Hai kiểm bằng
+        `diffDays` tới một thứ Hai cố định (`week.ts` của việc 8 chưa có)
+  - [x] 1.4 `progress/merge.ts`: `claims` (`mergeOptional` + `mergeRecord`, giữ lần nhận sớm). Test `merge.test.ts`: cùng khoá,
         khác khoá, giao hoán / kết hợp / chạy lại trên gói có `claims` và thẻ mới
-  - [ ] 1.5 `progress/review.ts` (`dueCards` sắp theo `ivl`), `progress/summary.ts` (`MASTERED_IVL`). Test thứ tự, 29 / 30 / 60
-  - [ ] 1.6 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca gói 5 lưu được, gói 4 của app cũ gộp vào dòng
-        gói 5 không mất `claims`, gói 6 giữ nguyên (`pnpm test:api`, **[CI]**)
-  - [ ] 1.7 `docs/deploy.md` (mục gói tiến độ đổi `schema`, `:158-168`): gói 5, lên máy chủ trước app, thẻ app cũ ôn mất ease
-        đã học (design §3.4)
+  - [x] 1.5 `progress/review.ts` (`dueCards` sắp theo `ivl`), `progress/summary.ts` (`MASTERED_IVL`). Test thứ tự, 29 / 30 / 60
+  - [x] 1.6 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca gói 5 lưu được, gói 4 của app cũ gộp vào dòng
+        gói 5 không mất `claims`, gói 6 giữ nguyên (`pnpm test:api`, **[CI]**). **2026-12-14:** thêm cả ca dòng gói 4 đã lưu
+        gộp với gói 5; chạy trên PostgreSQL 17 tạm trong Docker (kết quả ở DoD)
+  - [x] 1.7 `docs/deploy.md` (mục gói tiến độ đổi `schema`, `:158-168`): gói 5, lên máy chủ trước app, thẻ app cũ ôn mất ease
+        đã học (design §3.4). **2026-12-14:** thêm khoảng app cũ không nhận gộp khi deploy `main` trước bản
+        cửa hàng, và không hạ bản máy chủ sau gói 5
 
 ## Phần B — Ôn tập thích ứng (nhánh `feat/loop-srs`)
 
