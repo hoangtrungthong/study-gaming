@@ -2,9 +2,11 @@ import { reactive, ref, shallowRef, watch } from 'vue';
 import {
   START_HINTS,
   addAdHints,
+  grantBonusDecor,
   hintCount,
   mergeProgress,
   migrateProgress,
+  placeDecor,
   recordLevel,
   recordTypingBest,
   schemaOf,
@@ -12,6 +14,7 @@ import {
   type AgeGroup,
   type DayKey,
   type LevelRecordInput,
+  type SlotId,
   type Subject,
   type TypingBest,
 } from '@study/content';
@@ -968,6 +971,29 @@ export function saveLessonTime(lessonId: string, ms: number): boolean {
     view.device = { ...view.device, typingClock: { ...view.device.typingClock, [id]: next } };
   }, 'soon');
   return true;
+}
+
+/**
+ * Bày đồ `itemId` vào ô `slot` của Nhà của Tomo cho hồ sơ đang chơi (`null` = cất đồ; phase-2 design §7.2), ghi dấu sửa của
+ * máy này cho cả phòng (gộp "sửa sau cùng"). Đồ chưa có / sai ô thì `placeDecor` bỏ qua. Chưa có hồ sơ thì thôi.
+ */
+export function placeActiveDecor(slot: SlotId, itemId: string | null): void {
+  const doc = activeDoc.value;
+  if (!doc) return;
+  void changeDoc(doc.profileId, (d, view) =>
+    placeDecor(d, slot, itemId, { updatedAt: now().toISOString(), updatedBy: view.device.deviceId }),
+  );
+}
+
+/**
+ * Ghi đồ thưởng `itemIds` cho hồ sơ đang chơi (D-1: Mầm nhận luôn khi xong vùng), lưu ngay. Đồ đã có giữ lúc nhận cũ. Chưa
+ * có hồ sơ hoặc không có đồ nào thì thôi.
+ */
+export function grantActiveBonusDecor(itemIds: readonly string[]): void {
+  const doc = activeDoc.value;
+  if (!doc || itemIds.length === 0) return;
+  const at = now().toISOString();
+  void changeDoc(doc.profileId, (d) => itemIds.reduce((x, id) => grantBonusDecor(x, id, at), d), 'now');
 }
 
 /** Phút chơi thêm (qua cổng phụ huynh) của hồ sơ đang chơi trong `day` (CC-26); chưa có hồ sơ thì 0. */

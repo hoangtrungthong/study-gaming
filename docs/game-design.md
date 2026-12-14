@@ -686,3 +686,10 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     (c) vùng cuối là hằng `ISLAND_END_REGION` = vùng 5 mỗi đảo (`en-r5`, `ja-r5`, `it-r5`, theo P2-Q21); nếu IT `kids` duyệt
     cả tầng 6 vùng (P2-Q22) thì cảnh của IT dời sang `it-r6-l7` không; (d) cảnh chỉ phát một lần lúc thắng lần đầu; có muốn nút
     xem lại (ví dụ trong Cài đặt như phim mở đầu) không; (e) khung hình tạm bằng emoji, chờ hình Bóng Quên của hoạ sĩ.
+11. **P2-D1 Nhà của Tomo, màn (phase-2 việc 19.2, design §7.2):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
+    (a) Mầm đã xong vùng **trước** khi có Nhà: đề xuất nhận bù đồ thưởng khi mở Nhà (đang làm như vậy, `openHouse` trong
+    `apps/game/src/App.vue`; chỉ thêm đồ, không bớt); (b) danh sách 7 ô, 45 đồ / emoji / tên / ô của từng đồ (bản nháp từ
+    việc 19.1); (c) 14 câu Tomo `phrases.house*` / `decorReward*` là bản nháp; (d) Nhà và màn nhận đồ không có quảng cáo
+    (nền `home`; màn nhận đồ là chỗ `region-reward` chỉ để mời nhân đôi ở việc 19.3); (e) Nhà chỉ hiện đồ của vùng đã duyệt
+    (đồ vùng `draft` không hiện bóng mờ); (f) nút "Nhận đồ mới" thay "Màn tiếp" ở bảng kết quả khi lượt cho đồ mới, "Để sau"
+    về đảo (không đi tiếp màn sau); (g) Nhà mở từ "Bày ngay" thì Back / "Quay lại" về trang chủ (không về đảo).

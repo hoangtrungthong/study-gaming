@@ -208,7 +208,12 @@ merge, hoặc rebase theo chúng.
         `<vùng>-<nguồn>` cho `*-r1…r5` (emoji bản nháp chờ duyệt), `validateDecor`; thêm `placedDecor`, `grantBonusDecor`
         (D-1: việc 19.2 gọi cho Mầm khi xong vùng), `regionDecor`. Không nâng `schema` (gói 4 đã có `decor`, việc 1), máy
         chủ không đổi (`docs/dod/tomo-house-data_2026-12-13.md`)
-  - [ ] 19.2 `views/TomoHouseView.vue` + nút trang chủ (ẩn với Hạt); màn nhận đồ cuối vùng. Test màn, vùng chạm theo tuổi
+  - [x] 19.2 `views/TomoHouseView.vue` + nút trang chủ (ẩn với Hạt); màn nhận đồ cuối vùng. Test màn, vùng chạm theo tuổi.
+        Xong 2026-12-14: màn `house` (7 ô, dải đồ, "Cất đi", Mầm chỉ hình + giọng, nền quảng cáo `home`), màn `decorReward`
+        `views/DecorRewardView.vue` (so `ownedDecor` trước / sau lượt; Mầm nhận luôn đồ thưởng, D-1; mời màn trùm; nền
+        `region-reward`, chỗ đặt lời mời 19.3), `placeActiveDecor` / `grantActiveBonusDecor`, `regionBonusDue`, 13 SVG Twemoji,
+        14 câu `phrases.house*` / `decorReward*` (bản nháp). Đề xuất chờ chốt: Mầm nhận bù đồ thưởng khi mở Nhà
+        (`docs/dod/tomo-house-view_2026-12-14.md`)
   - [ ] 19.3 Nhân đôi: `ads/rewards.ts` cộng `decor.bonus`; người đã mua nhận ngay. Test `rewards.test.ts`; sau ui-redesign việc 8
   - [ ] 19.4 Hình hoạ sĩ thay emoji (**chờ chủ sản phẩm**: thuê hoạ sĩ, UI-2), ghi nguồn trong màn Nguồn dữ liệu
   - [ ] 19.5 E2E `house.spec.ts`: xong vùng nhận đồ, bày, tải lại còn; `offline.spec.ts`
