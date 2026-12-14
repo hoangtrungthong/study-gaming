@@ -97,6 +97,9 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('blank', 'en')).toBe(true);
     expect(gameAllowed('blank', 'ja')).toBe(true);
     expect(gameAllowed('blank', 'it')).toBe(false);
+    expect(gameAllowed('binary', 'it')).toBe(true);
+    expect(gameAllowed('binary', 'en')).toBe(false);
+    expect(gameAllowed('binary', 'ja')).toBe(false);
     expect(gameAllowed('kanji', 'ja')).toBe(true);
     expect(gameAllowed('kanji', 'en')).toBe(false);
     expect(gameAllowed('kanji', 'it')).toBe(false);
@@ -303,6 +306,11 @@ describe('Chơi tự do (CC-22)', () => {
     expect(freePlayContent('ja', 'kana', ['ja-r1-l1', 'ja-r1-l2'])!.kana).toEqual(level('ja-r1-l2').kana);
   });
 
+  it('Đèn Nhị Phân sinh số trong luật: luôn chơi được, kể cả khi chưa mở màn nào (phase-2 design §4.2)', () => {
+    expect(freePlayContent('it', 'binary', [])).toEqual({ id: 'it-binary-free', game: 'binary' });
+    expect(freePlayContent('it', 'binary', ['it-r1-l1'], [])).toEqual({ id: 'it-binary-free', game: 'binary' });
+  });
+
   it('không có nội dung nào để chơi thì khoá (null)', () => {
     expect(freePlayContent('en', 'kana', ['en-r1-l1'])).toBeNull();
     expect(freePlayContent('it', 'listen', ['it-r1-l3'])).toBeNull();
@@ -316,6 +324,8 @@ describe('trò có nội dung ở Chơi tự do (phase-2 B-4)', () => {
     expect(freePlayHasContent('ja', 'kana')).toBe(true);
     expect(freePlayHasContent('en', 'sentence')).toBe(true);
     expect(freePlayHasContent('it', 'write')).toBe(true);
+    // Đèn Nhị Phân sinh số trong luật: có nội dung dù đảo không có màn nào của trò
+    expect(freePlayHasContent('it', 'binary', [])).toBe(true);
   });
 
   it('mở hết màn vẫn không có gì để chơi: không có nội dung (trò ẩn, không phải khoá)', () => {

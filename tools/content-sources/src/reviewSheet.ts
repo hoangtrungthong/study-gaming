@@ -6,18 +6,25 @@
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
 import {
+  bugFile,
+  decks,
   gameNamesVi,
   kanjiPartsFile,
+  levelSnippets,
+  networkFile,
+  TOPICS,
+  type BugFile,
   type Deck,
   type KanjiPartsFile,
   type Level,
+  type NetworkFile,
   type Region,
   type SentenceDeck,
   type Subject,
 } from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'ghép kanji'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'mạng', 'đoạn code', 'ghép kanji'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -35,6 +42,10 @@ export interface ReviewRow {
   example: string;
   exampleVi: string;
   explainVi: string;
+  /** Săn Bọ: số dòng có lỗi. */
+  bugLine: string;
+  /** Nhóm chủ đề của thẻ (P2-Q13): "tên tiếng Việt (mã)", AI gắn, chờ chủ sản phẩm duyệt; dòng không phải thẻ để trống. */
+  topic: string;
 }
 
 export interface ReviewSheet {
@@ -93,14 +104,45 @@ export const REVIEW_COLUMNS: readonly [keyof ReviewRow | 'approve' | 'note', str
   ['example', 'Câu ví dụ'],
   ['exampleVi', 'Dịch ví dụ'],
   ['explainVi', 'Giải thích'],
+  ['bugLine', 'Dòng lỗi'],
+  ['topic', 'Chủ đề'],
   ['approve', 'Duyệt'],
   ['note', 'Ghi chú'],
 ];
 
-const EMPTY = { reading: '', hanViet: '', emoji: '', meaningVi: '', example: '', exampleVi: '', explainVi: '' };
+const EMPTY = {
+  reading: '',
+  hanViet: '',
+  emoji: '',
+  meaningVi: '',
+  example: '',
+  exampleVi: '',
+  explainVi: '',
+  bugLine: '',
+  topic: '',
+};
 
 /** Phần riêng của một dòng nội dung màn: loại, mã, nội dung; cột khác thiếu thì để trống. */
 export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<typeof EMPTY>;
+
+/**
+ * Code của một đoạn Săn Bọ trên một ô: dòng đánh số, nối bằng ⏎ (ô Markdown không xuống dòng được), thụt lề đầu dòng đổi thành
+ * `·` để còn thấy (Markdown gộp dấu cách).
+ */
+export function snippetCell(lines: readonly string[]): string {
+  return lines.map((line, i) => `${i + 1}: ${line.replace(/^ +/, (m) => '·'.repeat(m.length))}`).join(' ⏎ ');
+}
+
+/** Dòng duyệt của các đoạn code Săn Bọ của màn (phase-2 I3). */
+export function snippetReviewRows(level: Level, file: BugFile = bugFile): LevelReviewRow[] {
+  return levelSnippets(level, file).map((s) => ({
+    kind: 'đoạn code',
+    id: s.id,
+    term: snippetCell(s.lines),
+    bugLine: String(s.bugLine),
+    explainVi: s.explainVi,
+  }));
+}
 
 /**
  * Nội dung riêng của màn (ngoài thẻ mới và câu) ghi vào bảng duyệt, mỗi loại nội dung một hàm (phase-2 design §4.1). Trò mới
@@ -109,6 +151,8 @@ export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<t
 export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] = [
   (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
   (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
+  (level) => (level.network ? [networkReviewRow(level.network)] : []),
+  (level) => snippetReviewRows(level),
   (level) => kanjiReviewRows(level),
 ];
 
@@ -158,6 +202,7 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['example', 'Câu ví dụ'],
       ['exampleVi', 'Dịch'],
       ['explainVi', 'Giải thích'],
+      ['topic', 'Chủ đề'],
     ],
   },
   {
@@ -170,6 +215,29 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['reading', 'Cách đọc'],
       ['emoji', 'Emoji'],
       ['meaningVi', 'Nghĩa'],
+      ['explainVi', 'Giải thích'],
+    ],
+  },
+  // Gửi Thư Qua Mạng (phase-2 I6): đường thư đi (thuật ngữ, nghĩa) và các nút không nằm trên đường
+  {
+    kinds: ['mạng'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['id', 'Mã bản đồ'],
+      ['term', 'Đường thư đi'],
+      ['meaningVi', 'Nghĩa'],
+      ['explainVi', 'Nút khác'],
+    ],
+  },
+  {
+    kinds: ['đoạn code'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['id', 'Mã'],
+      ['term', 'Code'],
+      ['bugLine', 'Dòng lỗi'],
       ['explainVi', 'Giải thích'],
     ],
   },
@@ -188,6 +256,28 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
     ],
   },
 ];
+
+/**
+ * Dòng duyệt của một bản đồ mạng (phase-2 I6): `term` là đường thư đi theo thuật ngữ, `meaningVi` theo nghĩa tiếng Việt,
+ * `explainVi` các nút không nằm trên đường. Bản đồ không có trong file thì chỉ ghi mã (`validateNetworkLevels` báo lỗi).
+ */
+export function networkReviewRow(id: string, file: NetworkFile = networkFile, deck: Deck = decks.it): LevelReviewRow {
+  const map = file.networks.find((n) => n.id === id);
+  if (!map) return { kind: 'mạng', id, term: id };
+  const item = (nodeId: string) => {
+    const itemId = map.nodes.find((n) => n.id === nodeId)?.itemId;
+    return deck.items.find((i) => i.id === itemId);
+  };
+  const names = (ids: string[], key: 'term' | 'meaningVi') => ids.map((n) => item(n)?.[key] ?? n);
+  const others = map.nodes.filter((n) => !map.path.includes(n.id)).map((n) => n.id);
+  return {
+    kind: 'mạng',
+    id,
+    term: names(map.path, 'term').join(' → '),
+    meaningVi: names(map.path, 'meaningVi').join(' → '),
+    explainVi: names(others, 'term').join(', '),
+  };
+}
 
 /**
  * Các dòng duyệt của các vùng `draft` của một môn, theo thứ tự vùng rồi thứ tự màn. `only` (số vùng, P2-C duyệt theo lô):
@@ -238,6 +328,13 @@ export function buildReviewSheet(
           example: item.example ?? '',
           exampleVi: item.exampleVi ?? '',
           explainVi: item.explainVi ?? '',
+          bugLine: '',
+          // Mã lạ (chưa qua validateDeck) thì ghi nguyên mã để chủ sản phẩm thấy
+          topic: !item.topic
+            ? ''
+            : Object.hasOwn(TOPICS, item.topic)
+              ? `${TOPICS[item.topic]} (${item.topic})`
+              : item.topic,
         });
       }
       for (const id of level.sentences ?? []) {
@@ -282,8 +379,11 @@ export function renderReviewCsv(sheet: ReviewSheet): string {
   return '﻿' + lines.map((cells) => cells.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-/** Thoát ký tự Markdown / HTML để chữ nội dung không thành cột bảng, liên kết hay thẻ HTML. */
-const mdCell = (value: string) => value.replace(/[|<>[\]`\\]/g, (ch) => `\\${ch}`).replace(/\r?\n/g, ' ');
+/**
+ * Thoát ký tự Markdown / HTML để chữ nội dung không thành cột bảng, liên kết, thẻ HTML hay chữ đậm / nghiêng (code Săn Bọ có
+ * `__init__`, `a * b`).
+ */
+const mdCell = (value: string) => value.replace(/[|<>[\]`\\*_~&]/g, (ch) => `\\${ch}`).replace(/\r?\n/g, ' ');
 
 /**
  * Markdown: mỗi vùng một mục, mỗi bảng của `REVIEW_TABLES` có dòng thì ghi (thẻ rồi câu / kana / mê cung); ô Duyệt để ghi "ok"
@@ -298,6 +398,10 @@ export function renderReviewMarkdown(sheet: ReviewSheet, date: string): string {
       `${sheet.rows.filter((r) => r.kind === 'câu').length} câu mới. Sinh bằng \`pnpm content-sources review-sheet ` +
       `${sheet.subject}${only}\` (cùng bản CSV để mở bằng Google Sheets). Mỗi thẻ chỉ ghi ở màn dạy nó lần đầu, mỗi câu ở màn dùng nó lần đầu; màn ôn không ghi lại.`,
     'Ghi "ok" vào cột Duyệt, hoặc ghi cách sửa vào Ghi chú.',
+    'Cột Chủ đề do AI gắn (P2-Q13), chờ chủ sản phẩm duyệt: sửa thì ghi nhóm khác vào Ghi chú. Các nhóm: ' +
+      `${Object.entries(TOPICS)
+        .map(([code, label]) => `${label} (${code})`)
+        .join(', ')}.`,
   ];
   const byRegion = new Map<string, ReviewRow[]>();
   for (const row of sheet.rows) byRegion.set(row.regionId, [...(byRegion.get(row.regionId) ?? []), row]);

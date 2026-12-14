@@ -31,6 +31,7 @@ const deck: Deck = {
       example: '水を のみます。',
       exampleVi: 'Tôi uống nước.',
       explainVi: 'Đọc là Thủy.',
+      topic: 'nature',
     },
     { id: 'ja-ie', term: 'いえ', emoji: '🏠', meaningVi: 'nhà | căn nhà' },
   ],
@@ -92,7 +93,10 @@ describe('bảng duyệt vùng draft', () => {
       reading: 'みず',
       hanViet: 'THỦY',
     });
-    expect(r3[1]).toMatchObject({ reading: '', hanViet: '', example: '', exampleVi: '', explainVi: '' });
+    expect(r3[0]!.topic).toBe('Thiên nhiên (nature)');
+    const odd = { ...deck, items: [{ ...deck.items[0]!, topic: 'constructor' as 'food' }, deck.items[1]!] };
+    expect(buildReviewSheet('ja', [region('ja-r3', 3, 'draft')], odd, sentences).rows[0]!.topic).toBe('constructor');
+    expect(r3[1]).toMatchObject({ reading: '', hanViet: '', example: '', exampleVi: '', explainVi: '', topic: '' });
     expect(r3[2]!.term).toBe('か き');
     // Câu: khối không có kanji giữ nguyên trong cách đọc; câu không có kanji thì để trống
     expect(r3[3]).toMatchObject({
@@ -101,7 +105,7 @@ describe('bảng duyệt vùng draft', () => {
       meaningVi: 'Tôi uống nước, "mát".',
       explainVi: 'Khối nhiễu: を, ます',
     });
-    expect(r3[4]).toMatchObject({ reading: '', emoji: '', explainVi: '' });
+    expect(r3[4]).toMatchObject({ reading: '', emoji: '', explainVi: '', topic: '' });
     // Câu đã ghi ở vùng trước không ghi lại
     expect(sheet.rows.filter((r) => r.kind === 'câu')).toHaveLength(2);
   });
@@ -164,8 +168,11 @@ describe('bảng duyệt vùng draft', () => {
     expect(md).toContain('1 vùng draft, 2 thẻ mới, 2 câu mới');
     expect(md).toContain('## ja-r3 — Vùng 3 — ちいき3');
     expect(md).toContain(
-      '| ja-r3-l1 | Ghép Đôi | 水 | みず | THỦY | 💧 | nước | 水を のみます。 | Tôi uống nước. | Đọc là Thủy. |  |  |',
+      '| ja-r3-l1 | Ghép Đôi | 水 | みず | THỦY | 💧 | nước | 水を のみます。 | Tôi uống nước. | Đọc là Thủy. | Thiên nhiên (nature) |  |  |',
     );
+    // Chủ đề do AI gắn: bảng ghi rõ chờ chủ sản phẩm duyệt, kèm danh sách nhóm
+    expect(md).toContain('Cột Chủ đề do AI gắn (P2-Q13), chờ chủ sản phẩm duyệt');
+    expect(md).toContain('Con vật (animal), Đồ ăn, đồ uống (food)');
     expect(md).toContain('nhà \\| căn nhà');
     expect(md).toContain(
       '| ja-r3-l3 | Xếp Câu | câu | 水をのみます | みずをのみます | 💧 | Tôi uống nước, "mát". | Khối nhiễu: を, ます |  |  |',
@@ -268,8 +275,8 @@ describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
     expect(lines.slice(at, at + 4)).toEqual([
       '## ja-r3 — Vùng 3 — ちいき3',
       '',
-      '| Màn | Trò | Từ | Cách đọc | Hán Việt | Emoji | Nghĩa | Câu ví dụ | Dịch | Giải thích | Duyệt | Ghi chú |',
-      '|---|---|---|---|---|---|---|---|---|---|---|---|',
+      '| Màn | Trò | Từ | Cách đọc | Hán Việt | Emoji | Nghĩa | Câu ví dụ | Dịch | Giải thích | Chủ đề | Duyệt | Ghi chú |',
+      '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
     ]);
     const other = lines.indexOf(
       '| Màn | Trò | Loại | Nội dung | Cách đọc | Emoji | Nghĩa | Giải thích | Duyệt | Ghi chú |',

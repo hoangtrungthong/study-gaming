@@ -27,7 +27,7 @@
   On, Kun, câu dễ nhớ, rồi sang chữ sau. Bảng ghép `draft` hoặc màn không có chữ thì về lại, không ghi sao.
 - `KANJI_CONFIG` (đề xuất): Mầm 3 chữ, 1 ô nhiễu, thấy chữ mờ; Chồi 4 chữ, 2 ô nhiễu, thấy chữ; Cây 5 chữ, 3 ô nhiễu, không thấy
   chữ (dấu ?) tới khi ghép xong. Hạt chỉ để đủ kiểu. Không đếm giờ ở nhóm nào.
-- Tài liệu: `docs/content-authoring.md` mục 9b, `docs/feature-checklist.md` J3, `docs/ai/00-overview.md` (16 trò, dòng J3), tasks
+- Tài liệu: `docs/content-authoring.md` mục 9c, `docs/feature-checklist.md` J3, `docs/ai/00-overview.md` (16 trò, dòng J3), tasks
   14.7 `[x]`.
 
 ## Checklist

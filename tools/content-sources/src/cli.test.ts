@@ -413,6 +413,41 @@ describe('lệnh build-tiers', () => {
     expect(lines.some((l) => l.includes('soạn mê cung mới'))).toBe(true);
   });
 
+  it('xoay trò mới vào vùng draft chưa phát hành; --dry-run chỉ in, không ghi file (P2-Q23)', async () => {
+    copyFileSync(join(FIXTURES, 'gdpt-informatics.csv'), join(baseDir(), 'data', 'gdpt-2018-informatics.csv'));
+    const level = (r: number, i: number, game: string) => ({
+      id: `it-r${r}-l${i + 1}`,
+      game,
+      ...(i < 4 ? { items: [`w${r}-${i}`], newWords: [`w${r}-${i}`] } : { items: [`w${r}-0`] }),
+    });
+    const games = ['match', 'listen', 'memory', 'star', 'rain', 'write'];
+    const reg = (r: number, status: string) => ({
+      id: `it-r${r}`,
+      subject: 'it',
+      order: r,
+      titleVi: 'v',
+      titleTarget: 'v',
+      status,
+      levels: games.map((g, i) => level(r, i, g)),
+    });
+    const regionsFile = { regions: [reg(1, 'reviewed'), reg(2, 'draft'), reg(3, 'draft')] };
+    write('regions/it/kids.json', regionsFile);
+    write('released-level-ids.json', { levelIds: [...games.map((_, i) => `it-r1-l${i + 1}`), 'it-r3-l1'] });
+    const before = readFileSync(join(dataDir(), 'regions/it/kids.json'), 'utf8');
+    const deckBefore = readFileSync(join(dataDir(), 'it.json'), 'utf8');
+    expect(await main(['build-tiers', 'it', 'kids', '--dry-run'], deps)).toBe(0);
+    expect(lines).toContain('it kids: 1 màn draft đổi sang trò mới (--dry-run: không ghi file).');
+    expect(lines).toContain('  ~ it-r2-l3: memory → truefalse');
+    expect(readFileSync(join(dataDir(), 'regions/it/kids.json'), 'utf8')).toBe(before);
+    expect(readFileSync(join(dataDir(), 'it.json'), 'utf8')).toBe(deckBefore);
+    expect(await main(['build-tiers', 'it', 'kids', '--regions', '1'], deps)).toBe(0);
+    expect(lines).toContain('it kids: 1 màn draft đổi sang trò mới.');
+    const after = read('regions/it/kids.json').regions as { levels: { game: string }[] }[];
+    expect(after[0]).toEqual(regionsFile.regions[0]);
+    expect(after[1]!.levels[2]!.game).toBe('truefalse');
+    expect(after[2]).toEqual(regionsFile.regions[2]);
+  });
+
   it('đảo đang sai khuôn thì in lỗi khuôn, mã 1', async () => {
     const bad = { id: 'en-r1', subject: 'en', order: 1, titleVi: 'v', titleTarget: 'v', levels: [] };
     write('regions/en/A1.json', { regions: [bad] });

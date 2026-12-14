@@ -9,6 +9,7 @@ import {
   validateRegions,
   validateRegionShape,
   validateSentence,
+  type BugFile,
   type Deck,
   type MazeLevel,
   type Region,
@@ -33,6 +34,8 @@ export interface ReleaseInput {
   sentences?: SentenceDeck;
   mazes: MazeLevel[];
   kanaChars: Set<string>;
+  /** File đoạn code Săn Bọ: vùng của lô không được dùng đoạn của file còn `draft` (đoạn mẫu, P2-Q17). */
+  bugs?: BugFile;
 }
 
 export interface ReleasePlan {
@@ -85,6 +88,7 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       sentenceDecks: input.sentences ? { [subject]: input.sentences } : {},
       mazes: input.mazes,
       kanaChars: input.kanaChars,
+      ...(input.bugs ? { bugs: input.bugs } : {}),
     }),
     ...validateRegionShape(subject, after),
     // Ghép Bộ Kanji (phase-2 J3): bảng ghép còn `draft` thì lô có màn Ghép Bộ Kanji không phát hành được

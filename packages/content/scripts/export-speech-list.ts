@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   TIERS,
   alphabets,
+  bugFile,
   collectSpeech,
   decks,
   kanjiSpeech,
@@ -32,6 +33,8 @@ const segments = collectSpeech(
     tiers: subjects.flatMap((s) => TIERS[s]),
     // Gom cả file chữ cái còn `draft`: chủ sản phẩm cần nghe âm thanh khi duyệt (AB-Q15).
     alphabet: subjects.flatMap((s) => alphabets[s]?.letters ?? []),
+    // Săn Bọ: file còn `draft` chỉ có đoạn mẫu (P2-Q17), chưa tạo âm thanh để bộ âm thanh phát hành không có lời của đoạn mẫu
+    bugs: bugFile.status === 'draft' ? [] : bugFile.snippets,
     // Ghép Bộ Kanji: gom cả bảng ghép còn `draft`, như chữ cái (phase-2 J3)
     kanji: kanjiSpeech(),
   },
