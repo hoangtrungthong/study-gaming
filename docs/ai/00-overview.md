@@ -109,6 +109,7 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | G8 | Điền Chỗ Trống | `blank/` | `GameKind` `'blank'` (en, ja; không ở IT, `gameAllowed`); dùng câu Xếp Câu của màn (`level.sentences`, dòng `blank` ở `LEVEL_CONTENT`), che một khối; luật `BlankGame.ts` (nhiễu: khối nhiễu soạn sẵn với Cây, khối cùng vị trí của câu khác, rồi mọi khối; không trùng chữ / cách đọc); chọn bằng `AnswerTile`, Đèn Pin loại một lựa chọn sai; `BLANK_CONFIG`. Chưa có màn `blank` trong dữ liệu vùng nên chưa hiện ở Chơi tự do (`freePlayHasContent`) |
 | I2 | Đèn Nhị Phân | `binary/` | Luật `BinaryGame.ts` (số sinh trong luật, không cần nội dung; Đèn Pin bật bóng lớn nhất cần sáng), số bóng theo tuổi `BINARY_CONFIG`; chỉ đảo IT (`gameAllowed`), Chơi tự do luôn mở (`freePlayContent`); `finish` có `firstTry` / `wrong` rỗng |
 | I6 | Gửi Thư Qua Mạng | `network/` | Luật `NetworkGame.ts` (đi từng chặng theo `path`, Đèn Pin chỉ nút kế), kéo lá thư bằng `useDrag` hoặc chạm nút; bản đồ `levelNetwork` (`packages/content/src/network.ts`). Chỉ có file mẫu `draft`, nội dung chờ tầng IT sau (P2-Q17) |
+| I3 | Săn Bọ | `bug/` | Phase-2 việc 14.5: chạm dòng code có lỗi (`BugGame.ts`, Đèn Pin loại nửa số dòng không lỗi, luôn chừa một dòng sai), code hiện thành chữ trong `<ol>` (phông `--font-code`, xuống dòng thay vì cuộn ngang, không `v-html`); số đoạn `BUG_CONFIG`. Chưa màn nào dùng (P2-Q17) |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
 
@@ -144,7 +145,9 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
 - Bộ bài JSON: `packages/content/data/{en,ja,it}.json`, nạp ở `packages/content/src/decks.ts`.
 - Vùng và màn: `data/regions/<môn>/<tầng>.json` (`en/A1`, `ja/N5`, `it/kids`), gộp theo `TIERS` ở `TIER_FILES` /
   `mergeTiers`; câu: `data/sentences/{en,ja}.json`; mê cung: `data/mazes.json`; bản đồ mạng (mẫu `draft`):
-  `data/networks/it.json` (`src/network.ts`); tra cứu ở `packages/content/src/regions.ts`
+  `data/networks/it.json` (`src/network.ts`); đoạn code Săn Bọ: `data/bugs/it.json`
+  (`status: draft`, chỉ có đoạn mẫu, nạp và kiểm ở `src/bugs.ts`: `bugFile`, `levelSnippets`, `validateBugFile`; vùng đã duyệt
+  không được dùng đoạn của file còn `draft`, `validateRegions` khi có `bugs`, lệnh `release`); tra cứu ở `packages/content/src/regions.ts`
   (`findLevel`, `findPlayableLevel` bỏ vùng `draft`, `playableRegions`, `levelItems`, `levelSentences`, `levelMaze`,
   `islandContent`, `gameAllowed`). Khuôn vùng và quy tắc "mỗi màn một trò khác": `validateRegionShape` / `gameOrderErrors`
   (`src/validate.ts`).

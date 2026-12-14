@@ -3,6 +3,7 @@ import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
 import type { TypingConfig } from './typing/TypingGame';
 import type { NetworkOptions } from './network/NetworkGame';
+import type { BugConfig } from './bug/BugGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -238,4 +239,15 @@ export const NETWORK_CONFIG: Record<AgeGroup, NetworkConfig> = {
   mam: { extraNodes: 1, showTerm: false },
   choi: { extraNodes: 2, showTerm: true },
   cay: { extraNodes: 4, showTerm: true },
+};
+
+/**
+ * Săn Bọ (phase-2 I3): số đoạn code mỗi lượt. Đề xuất, chờ chủ sản phẩm chốt nhóm tuổi chơi (P2-Q17 (a) chỉ nói Python cho
+ * Cây). Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const BUG_CONFIG: Record<AgeGroup, BugConfig> = {
+  hat: { rounds: 3 },
+  mam: { rounds: 3 },
+  choi: { rounds: 4 },
+  cay: { rounds: 5 },
 };

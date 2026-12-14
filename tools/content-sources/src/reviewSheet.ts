@@ -6,10 +6,13 @@
  * Xuất Markdown (đọc trên GitHub) và CSV (mở bằng Google Sheets / Excel).
  */
 import {
+  bugFile,
   decks,
   gameNamesVi,
+  levelSnippets,
   networkFile,
   TOPICS,
+  type BugFile,
   type Deck,
   type Level,
   type NetworkFile,
@@ -19,7 +22,7 @@ import {
 } from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'mạng'] as const;
+export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'mạng', 'đoạn code'] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -37,6 +40,8 @@ export interface ReviewRow {
   example: string;
   exampleVi: string;
   explainVi: string;
+  /** Săn Bọ: số dòng có lỗi. */
+  bugLine: string;
   /** Nhóm chủ đề của thẻ (P2-Q13): "tên tiếng Việt (mã)", AI gắn, chờ chủ sản phẩm duyệt; dòng không phải thẻ để trống. */
   topic: string;
 }
@@ -97,6 +102,7 @@ export const REVIEW_COLUMNS: readonly [keyof ReviewRow | 'approve' | 'note', str
   ['example', 'Câu ví dụ'],
   ['exampleVi', 'Dịch ví dụ'],
   ['explainVi', 'Giải thích'],
+  ['bugLine', 'Dòng lỗi'],
   ['topic', 'Chủ đề'],
   ['approve', 'Duyệt'],
   ['note', 'Ghi chú'],
@@ -110,11 +116,31 @@ const EMPTY = {
   example: '',
   exampleVi: '',
   explainVi: '',
+  bugLine: '',
   topic: '',
 };
 
 /** Phần riêng của một dòng nội dung màn: loại, mã, nội dung; cột khác thiếu thì để trống. */
 export type LevelReviewRow = Pick<ReviewRow, 'kind' | 'id' | 'term'> & Partial<typeof EMPTY>;
+
+/**
+ * Code của một đoạn Săn Bọ trên một ô: dòng đánh số, nối bằng ⏎ (ô Markdown không xuống dòng được), thụt lề đầu dòng đổi thành
+ * `·` để còn thấy (Markdown gộp dấu cách).
+ */
+export function snippetCell(lines: readonly string[]): string {
+  return lines.map((line, i) => `${i + 1}: ${line.replace(/^ +/, (m) => '·'.repeat(m.length))}`).join(' ⏎ ');
+}
+
+/** Dòng duyệt của các đoạn code Săn Bọ của màn (phase-2 I3). */
+export function snippetReviewRows(level: Level, file: BugFile = bugFile): LevelReviewRow[] {
+  return levelSnippets(level, file).map((s) => ({
+    kind: 'đoạn code',
+    id: s.id,
+    term: snippetCell(s.lines),
+    bugLine: String(s.bugLine),
+    explainVi: s.explainVi,
+  }));
+}
 
 /**
  * Nội dung riêng của màn (ngoài thẻ mới và câu) ghi vào bảng duyệt, mỗi loại nội dung một hàm (phase-2 design §4.1). Trò mới
@@ -124,6 +150,7 @@ export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] 
   (level) => (level.kana?.length ? [{ kind: 'kana', id: level.id, term: level.kana.join(' ') }] : []),
   (level) => (level.maze ? [{ kind: 'mê cung', id: level.maze, term: level.maze }] : []),
   (level) => (level.network ? [networkReviewRow(level.network)] : []),
+  (level) => snippetReviewRows(level),
 ];
 
 export interface ReviewTable {
@@ -177,6 +204,17 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['term', 'Đường thư đi'],
       ['meaningVi', 'Nghĩa'],
       ['explainVi', 'Nút khác'],
+    ],
+  },
+  {
+    kinds: ['đoạn code'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['id', 'Mã'],
+      ['term', 'Code'],
+      ['bugLine', 'Dòng lỗi'],
+      ['explainVi', 'Giải thích'],
     ],
   },
 ];
@@ -252,6 +290,7 @@ export function buildReviewSheet(
           example: item.example ?? '',
           exampleVi: item.exampleVi ?? '',
           explainVi: item.explainVi ?? '',
+          bugLine: '',
           // Mã lạ (chưa qua validateDeck) thì ghi nguyên mã để chủ sản phẩm thấy
           topic: !item.topic
             ? ''
@@ -302,8 +341,11 @@ export function renderReviewCsv(sheet: ReviewSheet): string {
   return '﻿' + lines.map((cells) => cells.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
-/** Thoát ký tự Markdown / HTML để chữ nội dung không thành cột bảng, liên kết hay thẻ HTML. */
-const mdCell = (value: string) => value.replace(/[|<>[\]`\\]/g, (ch) => `\\${ch}`).replace(/\r?\n/g, ' ');
+/**
+ * Thoát ký tự Markdown / HTML để chữ nội dung không thành cột bảng, liên kết, thẻ HTML hay chữ đậm / nghiêng (code Săn Bọ có
+ * `__init__`, `a * b`).
+ */
+const mdCell = (value: string) => value.replace(/[|<>[\]`\\*_~&]/g, (ch) => `\\${ch}`).replace(/\r?\n/g, ' ');
 
 /**
  * Markdown: mỗi vùng một mục, mỗi bảng của `REVIEW_TABLES` có dòng thì ghi (thẻ rồi câu / kana / mê cung); ô Duyệt để ghi "ok"

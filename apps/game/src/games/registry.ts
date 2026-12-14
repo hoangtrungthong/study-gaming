@@ -143,6 +143,15 @@ export const games: GameInfo[] = [
     icon: '✉️',
     ...lazy(() => import('./network/NetworkView.vue')),
   },
+  // Săn Bọ (phase-2 I3): khuôn trò, nội dung chờ tầng IT sau (P2-Q17). Chưa màn nào có đoạn code nên chưa hiện ở
+  // Chơi tự do (B-4)
+  {
+    kind: 'bug',
+    nameVi: 'Săn Bọ',
+    descVi: 'Chạm vào dòng code có lỗi',
+    icon: '🐛',
+    ...lazy(() => import('./bug/BugView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */

@@ -3,6 +3,7 @@ import {
   regions,
   sentenceDecks,
   TIERS,
+  type BugFile,
   type Deck,
   type KanaStrokes,
   type MazeLevel,
@@ -201,6 +202,7 @@ function releaseCommand(args: string[], deps: CliDeps): number {
   const releasedPath = join(data, 'released-level-ids.json');
   const releasedFile = readJson<{ levelIds: string[] }>(releasedPath);
   const sentencePath = join(data, 'sentences', `${subject}.json`);
+  const bugPath = join(data, 'bugs', 'it.json');
   const plan = planRelease({
     subject,
     numbers,
@@ -210,6 +212,7 @@ function releaseCommand(args: string[], deps: CliDeps): number {
     ...(existsSync(sentencePath) ? { sentences: readJson<SentenceDeck>(sentencePath) } : {}),
     mazes: readJson<{ mazes: MazeLevel[] }>(join(data, 'mazes.json')).mazes,
     kanaChars: new Set(readJson<{ kana: KanaStrokes[] }>(join(data, 'kana-strokes.json')).kana.map((k) => k.char)),
+    ...(existsSync(bugPath) ? { bugs: readJson<BugFile>(bugPath) } : {}),
   });
   if (plan.errors.length) {
     for (const line of plan.errors) deps.log(`  ! ${line}`);

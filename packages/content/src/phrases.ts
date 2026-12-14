@@ -215,6 +215,9 @@ export const phrases = {
   networkGoal: 'Đích đến là',
   networkWrong: 'Thư chưa đi qua nút này được. Thử nút khác nhé.',
   networkArrived: 'Thư đã tới nơi rồi!',
+  // Săn Bọ (phase-2 I3)
+  bugIntro: 'Đọc đoạn code, rồi chạm vào dòng có lỗi nhé.',
+  bugWrong: 'Dòng này chưa có lỗi. Tìm dòng khác nhé.',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;

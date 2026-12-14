@@ -1,0 +1,40 @@
+{
+  "status": "draft",
+  "snippets": [
+    {
+      "id": "it-bug-sample-01",
+      "lang": "python",
+      "lines": ["def add(a, b):", "    return a - b", "", "print(add(2, 3))"],
+      "bugLine": 2,
+      "explainVi": "Hàm add phải cộng hai số, nhưng dòng 2 lại trừ. Đổi dấu trừ thành dấu cộng nhé."
+    },
+    {
+      "id": "it-bug-sample-02",
+      "lang": "python",
+      "lines": ["for i in range(3)", "    print(i)"],
+      "bugLine": 1,
+      "explainVi": "Dòng for phải kết thúc bằng dấu hai chấm. Dòng 1 thiếu dấu hai chấm."
+    },
+    {
+      "id": "it-bug-sample-03",
+      "lang": "python",
+      "lines": ["# In các số từ 1 đến 5", "for n in range(1, 5):", "    print(n)"],
+      "bugLine": 2,
+      "explainVi": "Hàm range từ 1 tới 5 dừng trước số 5, nên chỉ in tới 4. Đổi số 5 thành số 6 nhé."
+    },
+    {
+      "id": "it-bug-sample-04",
+      "lang": "python",
+      "lines": ["age = 10", "if age = 10:", "    print(\"Mười tuổi\")"],
+      "bugLine": 2,
+      "explainVi": "Muốn so sánh bằng thì dùng hai dấu bằng. Một dấu bằng là gán giá trị."
+    },
+    {
+      "id": "it-bug-sample-05",
+      "lang": "python",
+      "lines": ["score = 5", "print(\"Điểm: \" + score)"],
+      "bugLine": 2,
+      "explainVi": "Không cộng chữ với số được. Dùng hàm str để đổi số thành chữ nhé."
+    }
+  ]
+}

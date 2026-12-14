@@ -129,7 +129,8 @@ export type GameKind =
   | AlphabetGame
   | 'truefalse'
   | 'blank'
-  | 'network';
+  | 'network'
+  | 'bug';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -167,6 +168,8 @@ export interface Level {
   letterCase?: 'lower';
   /** Từ mới của màn: có thì sau trò chính chuyển sang Viết Lại Từ với các từ này. */
   newWords?: string[];
+  /** Id `BugSnippet` (Săn Bọ, phase-2 I3). */
+  snippets?: string[];
   /** Id `NetworkMap` (Gửi Thư Qua Mạng, phase-2 I6). */
   network?: string;
 }
@@ -246,6 +249,24 @@ export interface MazeLevel {
   hintVi: string;
 }
 
+/** Một đoạn code của Săn Bọ (phase-2 I3, design §4.3): code chỉ hiện thành chữ, không bao giờ chạy. */
+export interface BugSnippet {
+  id: string;
+  /** Ngôn ngữ code (P2-Q17 (a): Python). */
+  lang: 'python';
+  /** Các dòng code, thụt lề bằng dấu cách. */
+  lines: string[];
+  /** Số thứ tự dòng có lỗi, đếm từ 1 như số dòng hiện trên màn. */
+  bugLine: number;
+  /** Tomo đọc khi người chơi chạm đúng dòng lỗi. */
+  explainVi: string;
+}
+
+/** File đoạn code Săn Bọ (`data/bugs/it.json`). `status` thiếu = `reviewed`; còn `draft` thì vùng đã duyệt không dùng được. */
+export interface BugFile {
+  status?: RegionStatus;
+  snippets: BugSnippet[];
+}
 /** Một nút trên bản đồ mạng (Gửi Thư Qua Mạng, phase-2 I6): mã riêng trong bản đồ, trỏ tới thẻ IT (máy tính, wifi…). */
 export interface NetworkNode {
   id: string;

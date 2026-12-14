@@ -236,6 +236,7 @@ describe('validateRegions', () => {
     expect(Object.keys(LEVEL_CONTENT).sort()).toEqual([
       'binary',
       'blank',
+      'bug',
       'kana',
       'maze',
       'network',
