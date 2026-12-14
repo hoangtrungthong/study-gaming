@@ -9,6 +9,7 @@
       "term": "CPU",
       "emoji": "🧠",
       "meaningVi": "bộ xử lý trung tâm",
+      "topic": "hardware",
       "explainVi": "CPU là bộ não của máy tính, nó tính toán và ra lệnh cho mọi bộ phận."
     },
     {
@@ -16,6 +17,7 @@
       "term": "RAM",
       "emoji": "🗒️",
       "meaningVi": "bộ nhớ tạm",
+      "topic": "hardware",
       "explainVi": "RAM giống tờ giấy nháp. Máy dùng để ghi tạm khi đang làm việc, tắt máy là mất."
     },
     {
@@ -23,6 +25,7 @@
       "term": "keyboard",
       "emoji": "⌨️",
       "meaningVi": "bàn phím",
+      "topic": "hardware",
       "explainVi": "Bàn phím dùng để gõ chữ và số vào máy tính."
     },
     {
@@ -30,6 +33,7 @@
       "term": "mouse",
       "emoji": "🖱️",
       "meaningVi": "con chuột máy tính",
+      "topic": "hardware",
       "explainVi": "Mouse vừa là con chuột, vừa là chuột máy tính, vì nó nhỏ và có dây như cái đuôi.",
       "itLevel": "kids"
     },
@@ -38,6 +42,7 @@
       "term": "screen",
       "emoji": "🖥️",
       "meaningVi": "màn hình",
+      "topic": "hardware",
       "explainVi": "Màn hình cho ta thấy máy tính đang làm gì.",
       "itLevel": "kids"
     },
@@ -46,6 +51,7 @@
       "term": "bug",
       "emoji": "🐛",
       "meaningVi": "lỗi phần mềm",
+      "topic": "coding",
       "explainVi": "Bug nghĩa gốc là con bọ. Ngày xưa có con bọ chui vào máy tính làm hỏng máy, nên lỗi được gọi là bug."
     },
     {
@@ -53,6 +59,7 @@
       "term": "loop",
       "emoji": "🔁",
       "meaningVi": "vòng lặp",
+      "topic": "coding",
       "explainVi": "Vòng lặp là làm đi làm lại một việc. Giống như mỗi sáng bạn đều đánh răng."
     },
     {
@@ -75,6 +82,7 @@
       "term": "internet",
       "emoji": "🌐",
       "meaningVi": "mạng internet",
+      "topic": "network",
       "explainVi": "Internet là mạng nối hàng tỷ máy tính trên thế giới lại với nhau.",
       "itLevel": "kids"
     },
@@ -83,6 +91,7 @@
       "term": "password",
       "emoji": "🔑",
       "meaningVi": "mật khẩu",
+      "topic": "safety",
       "explainVi": "Mật khẩu là chìa khoá bí mật. Không bao giờ cho người lạ biết mật khẩu.",
       "itLevel": "kids"
     },
@@ -91,6 +100,7 @@
       "term": "file",
       "emoji": "📄",
       "meaningVi": "tệp tin",
+      "topic": "data",
       "explainVi": "File là một tệp chứa dữ liệu, ví dụ một bức ảnh hay một bài văn.",
       "itLevel": "kids"
     },
@@ -99,6 +109,7 @@
       "term": "folder",
       "emoji": "📁",
       "meaningVi": "thư mục",
+      "topic": "data",
       "explainVi": "Thư mục giống cái cặp hồ sơ, dùng để xếp các file cho gọn.",
       "itLevel": "kids"
     },
@@ -114,6 +125,7 @@
       "term": "code",
       "emoji": "💻",
       "meaningVi": "mã lệnh",
+      "topic": "coding",
       "explainVi": "Code là những câu lệnh ta viết để bảo máy tính làm việc.",
       "itLevel": "kids"
     },
@@ -122,6 +134,7 @@
       "term": "wifi",
       "emoji": "📶",
       "meaningVi": "mạng không dây",
+      "topic": "network",
       "explainVi": "Wifi giúp máy kết nối mạng mà không cần dây.",
       "accept": ["wi-fi"],
       "itLevel": "kids"
@@ -159,6 +172,7 @@
       "term": "printer",
       "emoji": "🖨️",
       "meaningVi": "máy in",
+      "topic": "hardware",
       "explainVi": "Máy in đưa chữ và hình từ máy tính ra tờ giấy."
     },
     {
@@ -166,6 +180,7 @@
       "term": "speaker",
       "emoji": "🔊",
       "meaningVi": "loa",
+      "topic": "hardware",
       "explainVi": "Loa phát ra âm thanh, như tiếng nhạc hay tiếng nói, từ máy tính."
     },
     {
@@ -173,6 +188,7 @@
       "term": "headphones",
       "emoji": "🎧",
       "meaningVi": "tai nghe",
+      "topic": "hardware",
       "explainVi": "Tai nghe đeo lên tai, giúp mình nghe tiếng mà không làm ồn người bên cạnh.",
       "accept": ["headphone"]
     },
@@ -181,6 +197,7 @@
       "term": "microphone",
       "emoji": "🎤",
       "meaningVi": "micrô",
+      "topic": "hardware",
       "explainVi": "Micrô thu giọng nói của mình vào máy tính.",
       "accept": ["mic"]
     },
@@ -189,6 +206,7 @@
       "term": "camera",
       "emoji": "📷",
       "meaningVi": "máy ảnh",
+      "topic": "hardware",
       "explainVi": "Camera chụp ảnh và quay phim. Nhiều máy tính có camera nhỏ ở phía trên màn hình."
     },
     {
@@ -196,6 +214,7 @@
       "term": "smartphone",
       "emoji": "📱",
       "meaningVi": "điện thoại thông minh",
+      "topic": "hardware",
       "explainVi": "Điện thoại thông minh cũng là một chiếc máy tính nhỏ, bỏ vừa túi áo."
     },
     {
@@ -203,6 +222,7 @@
       "term": "battery",
       "emoji": "🔋",
       "meaningVi": "pin",
+      "topic": "hardware",
       "explainVi": "Pin cất điện bên trong, giúp máy chạy được khi không cắm dây."
     },
     {
@@ -210,6 +230,7 @@
       "term": "charger",
       "emoji": "🔌",
       "meaningVi": "bộ sạc",
+      "topic": "hardware",
       "explainVi": "Bộ sạc cắm vào ổ điện để nạp điện lại cho pin."
     },
     {
@@ -217,6 +238,7 @@
       "term": "command",
       "emoji": "📢",
       "meaningVi": "lệnh",
+      "topic": "coding",
       "explainVi": "Lệnh là một việc mình bảo máy tính làm, ví dụ: đi tới một bước."
     },
     {
@@ -224,6 +246,7 @@
       "term": "program",
       "emoji": "📜",
       "meaningVi": "chương trình",
+      "topic": "coding",
       "explainVi": "Chương trình là nhiều lệnh xếp theo thứ tự. Máy làm lần lượt từng lệnh, từ trên xuống dưới."
     },
     {
@@ -231,6 +254,7 @@
       "term": "step",
       "emoji": "👣",
       "meaningVi": "bước",
+      "topic": "coding",
       "explainVi": "Mỗi lệnh đi tới làm Bit bước thêm một ô."
     },
     {
@@ -238,6 +262,7 @@
       "term": "forward",
       "emoji": "⬆️",
       "meaningVi": "đi tới",
+      "topic": "coding",
       "explainVi": "Lệnh đi tới làm Bit bước thẳng một ô theo hướng đang nhìn."
     },
     {
@@ -245,6 +270,7 @@
       "term": "left",
       "emoji": "⬅️",
       "meaningVi": "bên trái",
+      "topic": "coding",
       "explainVi": "Rẽ trái là quay người sang bên trái. Bit đứng yên tại chỗ, chỉ đổi hướng nhìn."
     },
     {
@@ -252,6 +278,7 @@
       "term": "right",
       "emoji": "➡️",
       "meaningVi": "bên phải",
+      "topic": "coding",
       "explainVi": "Rẽ phải là quay người sang bên phải. Bit đứng yên tại chỗ, chỉ đổi hướng nhìn."
     },
     {
@@ -259,6 +286,7 @@
       "term": "turn",
       "emoji": "🔄",
       "meaningVi": "rẽ, quay",
+      "topic": "coding",
       "explainVi": "Turn là quay sang hướng khác. Có rẽ trái và rẽ phải."
     },
     {
@@ -266,6 +294,7 @@
       "term": "repeat",
       "emoji": "🔂",
       "meaningVi": "lặp lại",
+      "topic": "coding",
       "explainVi": "Khối lặp lại làm cùng một việc nhiều lần, nên mình không phải xếp cùng một khối nhiều lần."
     },
     {
@@ -273,6 +302,7 @@
       "term": "goal",
       "emoji": "🎯",
       "meaningVi": "đích",
+      "topic": "coding",
       "explainVi": "Đích là nơi mình muốn tới. Trong mê cung, đích của Bit là ngôi nhà."
     },
     {
@@ -280,6 +310,7 @@
       "term": "start",
       "emoji": "▶️",
       "meaningVi": "bắt đầu",
+      "topic": "coding",
       "explainVi": "Bấm bắt đầu thì chương trình chạy từ lệnh đầu tiên."
     },
     {
@@ -287,6 +318,7 @@
       "term": "stop",
       "emoji": "🛑",
       "meaningVi": "dừng lại",
+      "topic": "coding",
       "explainVi": "Lệnh dừng làm máy ngưng chạy chương trình."
     },
     {
@@ -294,6 +326,7 @@
       "term": "debug",
       "emoji": "🔧",
       "meaningVi": "gỡ lỗi",
+      "topic": "coding",
       "explainVi": "Gỡ lỗi là tìm chỗ sai trong chương trình rồi sửa lại cho đúng."
     },
     {
@@ -301,6 +334,7 @@
       "term": "algorithm",
       "emoji": "📋",
       "meaningVi": "thuật toán",
+      "topic": "coding",
       "explainVi": "Thuật toán là các bước giải một bài toán, giống công thức nấu ăn ghi từng bước."
     },
     {
@@ -308,6 +342,7 @@
       "term": "information",
       "emoji": "ℹ️",
       "meaningVi": "thông tin",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Thông tin là điều em biết thêm, như tên bạn mới hay giờ vào lớp."
     },
@@ -316,6 +351,7 @@
       "term": "information processing",
       "emoji": "🧮",
       "meaningVi": "xử lí thông tin",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Xử lí thông tin là biến điều đã biết thành điều mới, như cộng hai số để ra kết quả."
     },
@@ -324,6 +360,7 @@
       "term": "text",
       "emoji": "🔤",
       "meaningVi": "chữ, văn bản",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Text là chữ viết. Một đoạn chữ dài trên máy tính gọi là văn bản."
     },
@@ -332,6 +369,7 @@
       "term": "sound",
       "emoji": "🎵",
       "meaningVi": "âm thanh",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Âm thanh là thứ em nghe bằng tai, như tiếng nhạc hay tiếng chuông."
     },
@@ -340,6 +378,7 @@
       "term": "image",
       "emoji": "🖼️",
       "meaningVi": "hình ảnh",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Hình ảnh là thứ em nhìn bằng mắt, như bức ảnh hay bức tranh trên màn hình."
     },
@@ -348,6 +387,7 @@
       "term": "desktop computer",
       "emoji": "🏠",
       "meaningVi": "máy tính để bàn",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Máy tính để bàn to, nặng, đặt cố định trên bàn, cắm điện mới chạy."
     },
@@ -356,6 +396,7 @@
       "term": "laptop",
       "emoji": "💼",
       "meaningVi": "máy tính xách tay",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Laptop gập lại được, có pin, mang theo như một chiếc cặp."
     },
@@ -364,6 +405,7 @@
       "term": "tablet",
       "emoji": "📒",
       "meaningVi": "máy tính bảng",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Máy tính bảng mỏng như quyển vở, em chạm tay lên màn hình để dùng."
     },
@@ -372,6 +414,7 @@
       "term": "computer case",
       "emoji": "🗳️",
       "meaningVi": "thân máy",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Thân máy là chiếc hộp chứa bộ não và bộ nhớ của máy tính để bàn."
     },
@@ -380,6 +423,7 @@
       "term": "touchscreen",
       "emoji": "👆",
       "meaningVi": "màn hình cảm ứng",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Màn hình cảm ứng hiểu được ngón tay em chạm vào, không cần chuột."
     },
@@ -388,6 +432,7 @@
       "term": "double-click",
       "emoji": "✌️",
       "meaningVi": "nháy đúp chuột",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Nháy đúp là bấm nút chuột hai lần thật nhanh để mở một thứ."
     },
@@ -396,6 +441,7 @@
       "term": "drag and drop",
       "emoji": "🤏",
       "meaningVi": "kéo thả",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Kéo thả là giữ nút chuột, kéo đồ vật sang chỗ khác rồi thả tay ra."
     },
@@ -404,6 +450,7 @@
       "term": "application software",
       "emoji": "🧩",
       "meaningVi": "phần mềm ứng dụng",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Phần mềm ứng dụng giúp em làm một việc, như vẽ tranh hay soạn bài."
     },
@@ -412,6 +459,7 @@
       "term": "home row",
       "emoji": "🏡",
       "meaningVi": "hàng phím cơ sở",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Hàng phím cơ sở là hàng phím ở giữa, nơi các ngón tay nghỉ khi gõ."
     },
@@ -420,6 +468,7 @@
       "term": "hardware",
       "emoji": "🔩",
       "meaningVi": "phần cứng",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Phần cứng là các bộ phận cầm nắm được của máy tính, như chuột và bàn phím."
     },
@@ -428,6 +477,7 @@
       "term": "web page",
       "emoji": "📃",
       "meaningVi": "trang web",
+      "topic": "network",
       "itLevel": "kids",
       "explainVi": "Trang web là một trang trên Internet, có chữ, hình và đường liên kết."
     },
@@ -436,6 +486,7 @@
       "term": "data",
       "emoji": "🔢",
       "meaningVi": "dữ liệu",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Dữ liệu là những con số, chữ hay hình mà máy tính cất giữ và dùng."
     },
@@ -444,6 +495,7 @@
       "term": "tree diagram",
       "emoji": "🌳",
       "meaningVi": "sơ đồ hình cây",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Sơ đồ hình cây chia nhánh như cành cây, giúp em sắp xếp mọi thứ cho gọn."
     },
@@ -452,6 +504,7 @@
       "term": "drive",
       "emoji": "💽",
       "meaningVi": "ổ đĩa",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Ổ đĩa là nơi máy tính cất giữ tệp, tắt máy rồi vẫn còn."
     },
@@ -460,6 +513,7 @@
       "term": "directory tree",
       "emoji": "🌲",
       "meaningVi": "cây thư mục",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Cây thư mục cho em thấy thư mục nào nằm trong thư mục nào, như cành và nhánh."
     },
@@ -468,6 +522,7 @@
       "term": "subfolder",
       "emoji": "📂",
       "meaningVi": "thư mục con",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Thư mục con là thư mục nằm bên trong một thư mục khác."
     },
@@ -476,6 +531,7 @@
       "term": "software",
       "emoji": "💿",
       "meaningVi": "phần mềm",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Phần mềm là các chương trình chạy trong máy. Em không cầm được phần mềm."
     },
@@ -484,6 +540,7 @@
       "term": "error",
       "emoji": "❌",
       "meaningVi": "lỗi",
+      "topic": "coding",
       "itLevel": "kids",
       "explainVi": "Lỗi là khi máy làm không đúng như mong muốn. Máy thường hiện thông báo lỗi."
     },
@@ -492,6 +549,7 @@
       "term": "number row",
       "emoji": "🔟",
       "meaningVi": "hàng phím số",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Hàng phím số là hàng phím trên cùng, có các số từ một đến không."
     },
@@ -500,6 +558,7 @@
       "term": "hypertext",
       "emoji": "🔗",
       "meaningVi": "siêu văn bản",
+      "topic": "network",
       "itLevel": "kids",
       "explainVi": "Siêu văn bản là chữ có đường liên kết. Bấm vào là sang trang khác."
     },
@@ -508,6 +567,7 @@
       "term": "keyword",
       "emoji": "🏷️",
       "meaningVi": "từ khoá",
+      "topic": "network",
       "itLevel": "kids",
       "explainVi": "Từ khoá là vài chữ quan trọng em gõ vào để tìm thứ mình cần."
     },
@@ -516,6 +576,7 @@
       "term": "search engine",
       "emoji": "🔍",
       "meaningVi": "máy tìm kiếm",
+      "topic": "network",
       "itLevel": "kids",
       "explainVi": "Máy tìm kiếm giúp em tìm trang web có chứa từ khoá em gõ vào."
     },
@@ -524,6 +585,7 @@
       "term": "website",
       "emoji": "🕸️",
       "meaningVi": "trang web, website",
+      "topic": "network",
       "itLevel": "kids",
       "explainVi": "Website gồm nhiều trang web của cùng một nơi, nối với nhau."
     },
@@ -532,6 +594,7 @@
       "term": "personal information",
       "emoji": "📇",
       "meaningVi": "thông tin cá nhân",
+      "topic": "safety",
       "itLevel": "kids",
       "explainVi": "Thông tin cá nhân là tên, địa chỉ, số điện thoại của em. Đừng nói cho người lạ trên mạng."
     },
@@ -540,6 +603,7 @@
       "term": "presentation software",
       "emoji": "📊",
       "meaningVi": "phần mềm trình chiếu",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Phần mềm trình chiếu giúp em làm các trang chiếu để kể cho cả lớp nghe."
     },
@@ -548,6 +612,7 @@
       "term": "icon",
       "emoji": "😀",
       "meaningVi": "biểu tượng",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Biểu tượng là hình nhỏ trên màn hình. Bấm vào biểu tượng để mở phần mềm."
     },
@@ -556,6 +621,7 @@
       "term": "slide",
       "emoji": "🖌️",
       "meaningVi": "trang chiếu",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Trang chiếu là một trang trong bài trình chiếu, có chữ và hình."
     },
@@ -564,6 +630,7 @@
       "term": "mouse pointer",
       "emoji": "👉",
       "meaningVi": "con trỏ chuột",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Con trỏ chuột là mũi tên nhỏ chạy theo chuột trên màn hình."
     },
@@ -572,6 +639,7 @@
       "term": "scroll wheel",
       "emoji": "🎡",
       "meaningVi": "nút cuộn",
+      "topic": "hardware",
       "itLevel": "kids",
       "explainVi": "Nút cuộn là bánh xe nhỏ trên chuột. Lăn nó để trang đi lên đi xuống."
     },
@@ -580,6 +648,7 @@
       "term": "copy",
       "emoji": "📑",
       "meaningVi": "sao chép",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Sao chép là tạo thêm một bản giống hệt, bản cũ vẫn còn nguyên."
     },
@@ -588,6 +657,7 @@
       "term": "freeware",
       "emoji": "🎁",
       "meaningVi": "phần mềm miễn phí",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Phần mềm miễn phí là phần mềm được dùng mà không phải trả tiền."
     },
@@ -596,6 +666,7 @@
       "term": "copyright",
       "emoji": "©️",
       "meaningVi": "bản quyền",
+      "topic": "safety",
       "itLevel": "kids",
       "explainVi": "Bản quyền là quyền của người làm ra bài hát, bức tranh hay phần mềm. Muốn dùng thì phải xin phép."
     },
@@ -604,6 +675,7 @@
       "term": "slide transition",
       "emoji": "🎞️",
       "meaningVi": "hiệu ứng chuyển trang",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Hiệu ứng chuyển trang làm trang chiếu sau hiện ra thật đẹp, như bay vào hay mờ dần."
     },
@@ -612,6 +684,7 @@
       "term": "word processor",
       "emoji": "📝",
       "meaningVi": "phần mềm soạn thảo văn bản",
+      "topic": "software",
       "itLevel": "kids",
       "explainVi": "Phần mềm soạn thảo văn bản giúp em gõ, sửa và trình bày một bài viết."
     },
@@ -620,6 +693,7 @@
       "term": "multimedia",
       "emoji": "🎬",
       "meaningVi": "đa phương tiện",
+      "topic": "data",
       "itLevel": "kids",
       "explainVi": "Đa phương tiện là chữ, hình, âm thanh và phim cùng ở một chỗ."
     },
@@ -628,6 +702,7 @@
       "term": "information search",
       "emoji": "🕵️",
       "meaningVi": "tìm kiếm thông tin",
+      "topic": "network",
       "itLevel": "kids",
       "explainVi": "Tìm kiếm thông tin là đi tìm điều em cần biết, trong sách hay trên mạng."
     },
@@ -636,6 +711,7 @@
       "term": "search tool",
       "emoji": "🧭",
       "meaningVi": "công cụ tìm kiếm",
+      "topic": "network",
       "itLevel": "kids",
       "explainVi": "Công cụ tìm kiếm là phần mềm giúp em tìm thông tin cho nhanh."
     },
@@ -644,6 +720,7 @@
       "term": "information security",
       "emoji": "🛡️",
       "meaningVi": "bảo mật thông tin",
+      "topic": "safety",
       "itLevel": "kids",
       "explainVi": "Bảo mật thông tin là giữ thông tin cẩn thận, không cho người lạ lấy mất."
     },
@@ -652,6 +729,7 @@
       "term": "privacy",
       "emoji": "🙈",
       "meaningVi": "tính riêng tư",
+      "topic": "safety",
       "itLevel": "kids",
       "explainVi": "Riêng tư là chuyện của em, em được giữ kín, không ai được xem nếu em không cho."
     },

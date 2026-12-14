@@ -61,7 +61,9 @@ tuổi) và trò cho từng phần (phần 1 nhận ra, Chồi / Cây thêm ph�
 suốt lượt, nút "Tiếp: <trò>" giữa hai phần, bảng giữa không tính cho quảng cáo (`resultCountsForAdsKey`). Vào ôn từ task ôn
 của nhiệm vụ hoặc điểm "Ôn" trên đường đi của bản đồ (`ReviewButton.vue`; `progress/map.ts`: `reviewPlan`, `reviewStatus`).
 
-Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates`, `makeMission`,
+Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates` (mở khoá `unlock.ts`;
+màn trùm `kind: 'boss'` qua `isBossLevel`: mở khi màn trước xong, không tính "vùng xong", không là cổng, `nextLevelId` /
+`levelAfter` bỏ qua, `LevelStateInfo.boss`; phase-2 §5.3, B-3), `makeMission`,
 `mergeProgress`, `migrateProgress` (gói `schema: 4` cho mọi hồ sơ, đọc gói 1…4; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
 máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), kho Đèn Pin
 `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
@@ -105,6 +107,7 @@ nền, `ResultPanel` / `RewardOffer` / `ParentGate` chồng lớp màn (`useAdSc
 | E6 | Chữ và Hình | `picture/` | `PictureView.vue` là vỏ của `find/LetterChoiceView.vue` |
 | I1 | Đưa Bit Về Nhà | `maze/` | Khối lệnh `blocks.ts`, chương trình `MazeProgram.vue`; chạy bằng `runMaze` |
 | G8 | Điền Chỗ Trống | `blank/` | `GameKind` `'blank'` (en, ja; không ở IT, `gameAllowed`); dùng câu Xếp Câu của màn (`level.sentences`, dòng `blank` ở `LEVEL_CONTENT`), che một khối; luật `BlankGame.ts` (nhiễu: khối nhiễu soạn sẵn với Cây, khối cùng vị trí của câu khác, rồi mọi khối; không trùng chữ / cách đọc); chọn bằng `AnswerTile`, Đèn Pin loại một lựa chọn sai; `BLANK_CONFIG`. Chưa có màn `blank` trong dữ liệu vùng nên chưa hiện ở Chơi tự do (`freePlayHasContent`) |
+| I2 | Đèn Nhị Phân | `binary/` | Luật `BinaryGame.ts` (số sinh trong luật, không cần nội dung; Đèn Pin bật bóng lớn nhất cần sáng), số bóng theo tuổi `BINARY_CONFIG`; chỉ đảo IT (`gameAllowed`), Chơi tự do luôn mở (`freePlayContent`); `finish` có `firstTry` / `wrong` rỗng |
 | I6 | Gửi Thư Qua Mạng | `network/` | Luật `NetworkGame.ts` (đi từng chặng theo `path`, Đèn Pin chỉ nút kế), kéo lá thư bằng `useDrag` hoặc chạm nút; bản đồ `levelNetwork` (`packages/content/src/network.ts`). Chỉ có file mẫu `draft`, nội dung chờ tầng IT sau (P2-Q17) |
 
 Cấu hình theo nhóm tuổi của mọi trò: `src/games/ageConfig.ts`.
@@ -114,6 +117,10 @@ Khung chung cho trò mới (phase-2 P2-B, việc 11): trò dùng loại nội du
 chưa có nội dung (mở hết màn vẫn không có gì) không hiện ở Chơi tự do (`gamesFor` lọc `freePlayHasContent`,
 `packages/content/src/regions.ts`); loại nội dung mới vào bảng duyệt qua `LEVEL_REVIEW_ROWS`, `REVIEW_KINDS`, `REVIEW_TABLES`
 (`tools/content-sources/src/reviewSheet.ts`, mỗi loại nội dung một bảng Markdown có cột riêng).
+
+Nhóm chủ đề (phase-2 P2-Q13, việc 13): `LearnItem.topic` là mã của `TOPICS` (`packages/content/src/types.ts`, mã → tên
+tiếng Việt; `validateDeck` báo lỗi mã lạ, test `validate-topic.test.ts`). Từ của vùng 1–5 mỗi đảo đã có nhóm do AI gắn, chờ
+chủ sản phẩm duyệt; bảng duyệt có cột Chủ đề (`ReviewRow.topic`). Trò dùng nhóm: E1 `library`, I5 `sort` (việc 13.1, 13.2).
 
 Luyện gõ (phase-2 P2-A): `GameKind` `'typing'` (chỉ ở góc Luyện Gõ, `isCornerGame`; `validateRegions` báo lỗi khi màn vùng
 dùng), màn một bài `src/games/typing/TypingView.vue` (lời đọc "Tìm phím" + tên chữ `letterNameSegment` + ngón, bài từ đọc từ +

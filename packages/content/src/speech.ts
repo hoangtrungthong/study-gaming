@@ -147,6 +147,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
   network: 'Gửi Thư Qua Mạng',
+  binary: 'Đèn Nhị Phân',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */

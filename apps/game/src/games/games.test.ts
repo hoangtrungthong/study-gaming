@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { decks, phrases, type Level } from '@study/content';
 import { defaultSettings, settings } from '../settings';
+import { romajiDeck, romajiOf } from '../test/romaji';
 import { FEEDBACK_MS } from './feedback';
 import { hints, START_HINTS } from './hints';
 import type { LevelResult } from './result';
@@ -281,7 +282,8 @@ describe('RainView', () => {
 
   it('bắt đầu thì dựng cảnh; gõ romaji đúng thì phá hạt mưa, cộng điểm, đọc từ và xoá ô gõ', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearInterval'] });
-    const w = await startGame();
+    // Hạt đầu tiên rơi ngẫu nhiên: chỉ dùng từ mà romaji `toRomaji` gõ lại vẫn đúng
+    const w = await startGame(romajiDeck(decks.ja));
     expect(scene.started).toBe(1);
     const ctl = scene.ctl!;
     // Cảnh đọc cờ tạm dừng chung (lớp nghỉ / cổng phụ huynh của playTime); lúc thường không dừng.
@@ -293,7 +295,7 @@ describe('RainView', () => {
     expect(ctl.label(drop).main).toBe(drop.item.term);
 
     const input = w.get('[data-testid="rain-input"]');
-    const romaji = (await import('wanakana')).toRomaji(drop.item.reading ?? drop.item.term);
+    const romaji = romajiOf(drop.item);
     await input.setValue(romaji.slice(0, 1));
     expect(ctl.game.score).toBe(0);
     await input.setValue(romaji);
