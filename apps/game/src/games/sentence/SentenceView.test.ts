@@ -386,3 +386,18 @@ describe('SentenceView', () => {
     w.unmount();
   });
 });
+
+describe('SentenceView: đợt của màn trùm (prop wave, phase-2 design §5.2)', () => {
+  it('ít câu hơn, Bóng Quên che hình minh hoạ; xong đợt không đọc lời khen của màn', async () => {
+    const w = mount(SentenceView, {
+      props: { deck: decks.en, level: enLevel, wave: { rounds: 1, noPictures: true } },
+      attachTo: document.body,
+    });
+    expect(w.get('.count').text()).toBe('1/1');
+    expect(w.find('.prompt .emoji').exists()).toBe(false);
+    await solve(w, current(w, enLevel, 'en').chunks);
+    expect(w.emitted('finish')).toHaveLength(1);
+    expect(said().flat()).not.toContainEqual({ lang: 'vi', text: phrases.roundWin });
+    w.unmount();
+  });
+});

@@ -145,11 +145,17 @@ merge, hoặc rebase theo chúng.
         được. **Chưa chạy lên dữ liệu thật** (sẽ đổi cả `r3…r5` đang duyệt ở 10.1): chờ chủ sản phẩm
 - [ ] 15. Màn trùm (P2-Q18…P2-Q20) — **[dev]**, sau 12–14 (cần đủ trò), sau P2-C 10.3 (không đổi vùng đang duyệt), sau việc 0 (B-2,
       B-3)
-  - [ ] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
+  - [x] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
+        (2026-12-13: `GameKind` thêm `boss`, `gameNamesVi.boss`; trùm không bắt buộc, vùng 6 màn không đổi; chưa có trong
+        registry tới 15.3; `docs/dod/boss-validate_2026-12-13.md`)
   - [x] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
         không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở. Xong 2026-12-13: `isBossLevel`, `LevelStateInfo.boss`;
         `levelAfter` ("Màn tiếp") cũng bỏ qua trùm; `docs/dod/boss-unlock_2026-12-13.md`
-  - [ ] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
+  - [x] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
+        (2026-12-13: `boss` vào `registry.ts` (16 trò), không ở Chơi tự do; trò làm đợt nhận prop `wave` (`games/wave.ts`):
+        match, star, listen, memory, sentence, truefalse, blank; Mưa Chữ nhận `wave.seconds`, phát `lose`; giới hạn Đèn Pin của
+        trận là `hintLimit` trong `hints.ts` (thay cho `BossGame.hintsLeft` ở design §5.2); số đợt / lượt / giây là đề xuất;
+        `docs/dod/boss-game_2026-12-13.md`)
   - [ ] 15.4 Dữ liệu: thêm `<vùng>-l7` cho mọi vùng đã duyệt, nối mã cuối `released-level-ids.json` (**chờ chủ sản phẩm** chơi
         thử); nút trùm trên bản đồ (sau ui-redesign việc 7)
   - [ ] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test

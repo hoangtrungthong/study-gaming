@@ -234,3 +234,19 @@ describe('BlankView (G8 Điền Chỗ Trống)', () => {
     w.unmount();
   });
 });
+
+describe('BlankView: đợt của màn trùm (prop wave, phase-2 design §5.2)', () => {
+  it('ít câu hơn, Bóng Quên che hình minh hoạ; xong đợt không đọc lời khen của màn', async () => {
+    settings.ageGroup = 'choi';
+    const w = mount(BlankView, {
+      props: { deck: decks.en, level: enLevel, wave: { rounds: 2, noPictures: true } },
+      attachTo: document.body,
+    });
+    expect(w.get('[data-testid="game-progress"]').attributes('aria-valuemax')).toBe('2');
+    expect(w.find('.prompt .emoji').exists()).toBe(false);
+    for (let i = 0; i < 2; i++) await solve(w);
+    expect(w.emitted('finish')).toHaveLength(1);
+    expect(said().flat()).not.toContainEqual({ lang: 'vi', text: phrases.roundWin });
+    w.unmount();
+  });
+});

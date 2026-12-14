@@ -153,6 +153,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   bug: 'Săn Bọ',
   kanji: 'Ghép Bộ Kanji',
   assemble: 'Phòng Lắp Máy',
+  boss: 'Màn Trùm',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */

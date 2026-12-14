@@ -273,3 +273,20 @@ describe('MemoryView', () => {
     expect(w.emitted('exit')).toHaveLength(1);
   });
 });
+
+describe('MemoryView: đợt của màn trùm (prop wave, phase-2 design §5.2)', () => {
+  it('ít cặp hơn, thẻ nghĩa không có hình (tắt tiếng Việt thì vẫn có hình); xong đợt không đọc lời khen', async () => {
+    settings.ageGroup = 'cay';
+    const wave = { rounds: 2, noPictures: true };
+    const w = mount(MemoryView, { props: { deck: decks.en, level, wave } });
+    expect(layout(w).count).toBe(4);
+    expect(w.find('.emoji').exists()).toBe(false);
+    await solve(w);
+    expect(w.emitted('finish')).toHaveLength(1);
+    expect(audio.mock!.said.flat()).not.toContainEqual({ lang: 'vi', text: phrases.roundWin });
+
+    settings.showVietnamese = false;
+    const pics = mount(MemoryView, { props: { deck: decks.en, level, wave } });
+    expect(pics.find('.emoji').exists()).toBe(true);
+  });
+});

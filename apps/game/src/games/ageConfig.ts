@@ -3,6 +3,7 @@ import type { AssembleConfig } from './assemble/AssembleGame';
 import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
 import type { KanjiConfig } from './kanji/KanjiGame';
+import type { BossConfig } from './boss/BossGame';
 import type { TypingConfig } from './typing/TypingGame';
 import type { NetworkOptions } from './network/NetworkGame';
 import type { BugConfig } from './bug/BugGame';
@@ -276,4 +277,16 @@ export const ASSEMBLE_CONFIG: Record<AgeGroup, AssembleConfig> = {
   mam: { parts: 3, clue: 'emoji', partEmoji: true, distractors: 0 },
   choi: { parts: 5, clue: 'meaning', partEmoji: true, distractors: 1 },
   cay: { parts: 6, clue: 'meaning', partEmoji: false, distractors: 2 },
+};
+
+/**
+ * Màn trùm (phase-2 design §5.2, P2-Q19 (a)): Chồi / Cây 3 đợt trò của vùng + Mưa Chữ; Mầm bản ngắn 2 đợt + Mưa Chữ (Mầm vốn
+ * chỉ 1 hạt mưa một lúc, `RAIN_CONFIG.mam`). Số lượt mỗi đợt và giây của đợt mưa là **đề xuất** (trận khoảng 3 phút với Mầm,
+ * 3–5 phút với Chồi / Cây), chỉnh sau khi chủ sản phẩm chơi thử. Hạt không có màn trùm (không có bản đồ, AB-2): 0 đợt.
+ */
+export const BOSS_CONFIG: Record<AgeGroup, BossConfig> = {
+  hat: { waves: 0, rounds: 0, rainSeconds: 0 },
+  mam: { waves: 2, rounds: 4, rainSeconds: 45 },
+  choi: { waves: 3, rounds: 5, rainSeconds: 60 },
+  cay: { waves: 3, rounds: 6, rainSeconds: 60 },
 };

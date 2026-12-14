@@ -24,13 +24,16 @@ import { TRUEFALSE_CONFIG } from '../ageConfig';
 import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
+import type { WaveOptions } from '../wave';
 import { swipeSide, useSwipe } from './swipe';
 import { TrueFalseGame } from './TrueFalseGame';
 
-const props = defineProps<{ deck: Deck; level: Level }>();
+// `wave`: đợt của màn trùm (ít câu hơn, Bóng Quên che hình: chỉ chữ, B-2).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 const config = computed(() => TRUEFALSE_CONFIG[settings.ageGroup]);
+const mode = computed(() => (props.wave?.noPictures ? 'text' : config.value.mode));
 const game = shallowRef(newGame());
 // Bản phản ứng của trạng thái game để giao diện cập nhật.
 const view = reactive({ index: 0, solved: false, ruledOut: null as boolean | null, revealed: false });
@@ -41,13 +44,14 @@ const stars = computed(() => starsByMistakes(game.value.mistakes, game.value.rou
 const round = computed(() => game.value.rounds[view.index]!);
 
 /** Như Nghe Chọn: nghĩa tiếng Việt là dòng dịch nên ẩn tiếng Việt thì chỉ còn hình. */
-const showText = computed(() => config.value.mode !== 'picture' && settings.showVietnamese);
-const showEmoji = computed(() => config.value.mode !== 'text' || !showText.value);
+const showText = computed(() => mode.value !== 'picture' && settings.showVietnamese);
+const showEmoji = computed(() => mode.value !== 'text' || !showText.value);
 
 function newGame() {
   const pool = levelItems(props.deck.subject, props.level);
   // Màn mà mọi từ cùng nghĩa / cùng hình thì không ghép được câu sai: lấy nghĩa sai từ cả đảo.
-  return new TrueFalseGame(pool, TRUEFALSE_CONFIG[settings.ageGroup].rounds, Math.random, props.deck.items);
+  const rounds = props.wave?.rounds ?? TRUEFALSE_CONFIG[settings.ageGroup].rounds;
+  return new TrueFalseGame(pool, rounds, Math.random, props.deck.items);
 }
 
 function sync() {
@@ -126,6 +130,7 @@ async function finish() {
   // Như Ghép Đôi: chỉ ghi khi có từ đúng nhờ Đèn Pin
   if (g.hinted.length > 0) result.hinted = g.hinted;
   emit('finish', result);
+  if (props.wave) return;
   await nextTick();
   void speaker.say([viSegment(phrases.roundWin)]);
 }
