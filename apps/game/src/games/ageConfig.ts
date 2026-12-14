@@ -7,6 +7,7 @@ import type { BossConfig } from './boss/BossGame';
 import type { TypingConfig } from './typing/TypingGame';
 import type { NetworkOptions } from './network/NetworkGame';
 import type { BugConfig } from './bug/BugGame';
+import type { DialogConfig } from './dialog/DialogGame';
 
 export interface RainConfig {
   /** Số hạt mưa tối đa cùng lúc. */
@@ -289,4 +290,16 @@ export const BOSS_CONFIG: Record<AgeGroup, BossConfig> = {
   mam: { waves: 2, rounds: 4, rainSeconds: 45 },
   choi: { waves: 3, rounds: 5, rainSeconds: 60 },
   cay: { waves: 3, rounds: 6, rainSeconds: 60 },
+};
+
+/**
+ * Ai Nói Gì (G6, phase-2 design §4.2): số lời thoại mỗi lượt, số câu đáp và cách hiện câu đáp. Mầm chọn bằng hình (design),
+ * Chồi hình + chữ, Cây chỉ chữ; số lượt, số câu đáp là đề xuất, chỉnh sau khi thử. Khoá `hat` chỉ để đủ kiểu: Hạt không vào
+ * bản đồ.
+ */
+export const DIALOG_CONFIG: Record<AgeGroup, DialogConfig> = {
+  hat: { rounds: 4, choices: 2, mode: 'picture' },
+  mam: { rounds: 4, choices: 2, mode: 'picture' },
+  choi: { rounds: 5, choices: 3, mode: 'both' },
+  cay: { rounds: 6, choices: 4, mode: 'text' },
 };

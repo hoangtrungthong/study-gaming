@@ -226,6 +226,7 @@ export const LEVEL_CONTENT: Partial<Record<GameKind, (level: Level) => boolean>>
   assemble: (level) => !!level.board,
   // Màn trùm lấy nội dung từ các màn của vùng lúc chạy (phase-2 design §5.1)
   boss: () => true,
+  dialog: (level) => !!level.dialogues?.length,
 };
 
 /** Màn có nội dung cho trò của nó (`LEVEL_CONTENT`, mặc định có `items`). Mã trò lạ (vd. `toString`) không đọc lên prototype. */

@@ -174,6 +174,14 @@ export const games: GameInfo[] = [
     icon: '☁️',
     ...lazy(() => import('./boss/BossView.vue')),
   },
+  // Ai Nói Gì (phase-2 G6): lời thoại còn bản nháp, chưa màn nào dùng nên chưa hiện ở Chơi tự do (B-4)
+  {
+    kind: 'dialog',
+    nameVi: 'Ai Nói Gì',
+    descVi: 'Nghe nhân vật nói rồi chọn câu trả lời hợp',
+    icon: '💬',
+    ...lazy(() => import('./dialog/DialogView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */

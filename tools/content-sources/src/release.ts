@@ -5,6 +5,7 @@
  */
 import {
   validateDeck,
+  validateDialogueLevels,
   validateKanjiLevels,
   validateRegions,
   validateRegionShape,
@@ -95,6 +96,8 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       ...(input.bugs ? { bugs: input.bugs } : {}),
     }),
     ...validateRegionShape(subject, after),
+    // Ai Nói Gì: vùng của lô không được dùng lời thoại của file còn `draft` (phase-2 G6)
+    ...validateDialogueLevels(subject, after),
     // Ghép Bộ Kanji (phase-2 J3): bảng ghép còn `draft` thì lô có màn Ghép Bộ Kanji không phát hành được
     ...validateKanjiLevels(subject, after),
   ];

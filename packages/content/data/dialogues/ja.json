@@ -1,0 +1,257 @@
+{
+  "status": "draft",
+  "subject": "ja",
+  "dialogues": [
+    {
+      "id": "ja-dlg-konnichiwa",
+      "regionId": "ja-r1",
+      "speaker": "haru",
+      "line": "こんにちは！",
+      "lineVi": "Xin chào!",
+      "choices": [
+        {
+          "text": "こんにちは！",
+          "textVi": "Cháu chào ông!",
+          "emoji": "👋",
+          "correct": true
+        },
+        {
+          "text": "ありがとう！",
+          "textVi": "Cảm ơn!",
+          "emoji": "🙏",
+          "correct": false
+        },
+        {
+          "text": "ねこです。",
+          "textVi": "Là con mèo.",
+          "emoji": "🐱",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-ringo-douzo",
+      "regionId": "ja-r1",
+      "speaker": "haru",
+      "line": "りんごを どうぞ。",
+      "lineVi": "Ông mời cháu ăn táo.",
+      "choices": [
+        {
+          "text": "ありがとう！",
+          "textVi": "Cháu cảm ơn ông!",
+          "emoji": "🙏",
+          "correct": true
+        },
+        {
+          "text": "こんにちは！",
+          "textVi": "Xin chào!",
+          "emoji": "👋",
+          "correct": false
+        },
+        {
+          "text": "山です。",
+          "reading": "やまです。",
+          "textVi": "Là ngọn núi.",
+          "emoji": "⛰️",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-ikutsu",
+      "regionId": "ja-r1",
+      "speaker": "haru",
+      "line": "りんごを いくつ 食べますか。",
+      "reading": "りんごを いくつ たべますか。",
+      "lineVi": "Cháu ăn mấy quả táo?",
+      "choices": [
+        {
+          "text": "ふたつ 食べます。",
+          "reading": "ふたつ たべます。",
+          "textVi": "Cháu ăn hai quả.",
+          "emoji": "2️⃣",
+          "correct": true
+        },
+        {
+          "text": "ねこが います。",
+          "textVi": "Có một con mèo.",
+          "emoji": "🐱",
+          "correct": false
+        },
+        {
+          "text": "こんにちは！",
+          "textVi": "Xin chào!",
+          "emoji": "👋",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-nani-ga-suki",
+      "regionId": "ja-r1",
+      "speaker": "haru",
+      "line": "なにが すきですか。",
+      "lineVi": "Cháu thích gì?",
+      "choices": [
+        {
+          "text": "うさぎが すきです。",
+          "textVi": "Cháu thích thỏ.",
+          "emoji": "🐰",
+          "correct": true
+        },
+        {
+          "text": "ありがとう！",
+          "textVi": "Cảm ơn!",
+          "emoji": "🙏",
+          "correct": false
+        },
+        {
+          "text": "水を ください。",
+          "reading": "みずを ください。",
+          "textVi": "Cho cháu nước.",
+          "emoji": "💧",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-irasshaimase",
+      "regionId": "ja-r2",
+      "speaker": "haru",
+      "line": "いらっしゃいませ！",
+      "lineVi": "Mời cháu vào!",
+      "choices": [
+        {
+          "text": "パンを ください。",
+          "textVi": "Cho cháu bánh mì ạ.",
+          "emoji": "🍞",
+          "correct": true
+        },
+        {
+          "text": "山です。",
+          "reading": "やまです。",
+          "textVi": "Là ngọn núi.",
+          "emoji": "⛰️",
+          "correct": false
+        },
+        {
+          "text": "ふたつです。",
+          "textVi": "Hai cái.",
+          "emoji": "2️⃣",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-nomimasu",
+      "regionId": "ja-r2",
+      "speaker": "haru",
+      "line": "なにを のみますか。",
+      "lineVi": "Cháu uống gì?",
+      "choices": [
+        {
+          "text": "ミルクを のみます。",
+          "textVi": "Cháu uống sữa.",
+          "emoji": "🥛",
+          "correct": true
+        },
+        {
+          "text": "パンを のみます。",
+          "textVi": "Cháu uống bánh mì.",
+          "emoji": "🍞",
+          "correct": false
+        },
+        {
+          "text": "バスです。",
+          "textVi": "Là xe buýt.",
+          "emoji": "🚌",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-tabemasu",
+      "regionId": "ja-r2",
+      "speaker": "haru",
+      "line": "なにを 食べますか。",
+      "reading": "なにを たべますか。",
+      "lineVi": "Cháu ăn gì?",
+      "choices": [
+        {
+          "text": "ケーキを 食べます。",
+          "reading": "ケーキを たべます。",
+          "textVi": "Cháu ăn bánh kem.",
+          "emoji": "🍰",
+          "correct": true
+        },
+        {
+          "text": "ジュースを 食べます。",
+          "reading": "ジュースを たべます。",
+          "textVi": "Cháu ăn nước trái cây.",
+          "emoji": "🧃",
+          "correct": false
+        },
+        {
+          "text": "ピアノです。",
+          "textVi": "Là đàn piano.",
+          "emoji": "🎹",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-inu-suki",
+      "regionId": "ja-r2",
+      "speaker": "haru",
+      "line": "いぬが すきですか。",
+      "lineVi": "Cháu có thích chó không?",
+      "choices": [
+        {
+          "text": "はい、すきです。",
+          "textVi": "Dạ, cháu thích.",
+          "emoji": "👍",
+          "correct": true
+        },
+        {
+          "text": "パンを ください。",
+          "textVi": "Cho cháu bánh mì.",
+          "emoji": "🍞",
+          "correct": false
+        },
+        {
+          "text": "カメラです。",
+          "textVi": "Là máy ảnh.",
+          "emoji": "📷",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "ja-dlg-keki-douzo",
+      "regionId": "ja-r2",
+      "speaker": "haru",
+      "line": "ケーキを どうぞ。",
+      "lineVi": "Ông mời cháu ăn bánh kem.",
+      "choices": [
+        {
+          "text": "ありがとう！",
+          "textVi": "Cháu cảm ơn ông!",
+          "emoji": "🙏",
+          "correct": true
+        },
+        {
+          "text": "バナナを のみます。",
+          "textVi": "Cháu uống chuối.",
+          "emoji": "🍌",
+          "correct": false
+        },
+        {
+          "text": "タクシーです。",
+          "textVi": "Là xe taxi.",
+          "emoji": "🚕",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

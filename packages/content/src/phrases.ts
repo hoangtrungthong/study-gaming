@@ -230,6 +230,8 @@ export const phrases = {
   // Săn Bọ (phase-2 I3)
   bugIntro: 'Đọc đoạn code, rồi chạm vào dòng có lỗi nhé.',
   bugWrong: 'Dòng này chưa có lỗi. Tìm dòng khác nhé.',
+  // Ai Nói Gì (phase-2 G6)
+  dialogIntro: 'Nghe nhân vật nói, rồi chọn câu trả lời hợp nhé.',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;

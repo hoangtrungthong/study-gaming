@@ -134,7 +134,8 @@ export type GameKind =
   | 'bug'
   | 'kanji'
   | 'assemble'
-  | 'boss';
+  | 'boss'
+  | 'dialog';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -183,6 +184,8 @@ export interface Level {
   network?: string;
   /** Chữ kanji để ghép (Ghép Bộ Kanji, phase-2 J3): mỗi chữ có dòng trong `data/kanji-parts/ja.json`. */
   kanjiSet?: string[];
+  /** Id `Dialogue` (Ai Nói Gì, phase-2 G6). */
+  dialogues?: string[];
 }
 
 /** Một câu cho Xếp Câu, chia thành các khối. */
@@ -389,4 +392,41 @@ export interface AssemblyFile {
   /** Thiếu = `reviewed`; `draft` thì màn không mở được (trừ xem trước), như vùng `draft`. */
   status?: RegionStatus;
   boards: AssemblyBoard[];
+}
+
+/** Một câu đáp của Ai Nói Gì (phase-2 G6): đúng một câu đáp của lời thoại có `correct: true`. */
+export interface DialogueChoice {
+  /** Câu đáp bằng ngôn ngữ đang học. */
+  text: string;
+  /** Tiếng Nhật: cách đọc かな của cả câu khi `text` có kanji (giọng máy đọc theo đây). */
+  reading?: string;
+  textVi: string;
+  /** Hình của câu đáp: Mầm chọn bằng hình (design §4.2), nên câu đáp nào cũng có và không trùng trong một lời thoại. */
+  emoji: string;
+  correct: boolean;
+}
+
+/** Một lời thoại của Ai Nói Gì (phase-2 G6, design §4.3): nhân vật nói một câu, người chơi chọn câu đáp hợp. */
+export interface Dialogue {
+  /** `<môn>-dlg-<slug>`. */
+  id: string;
+  /** Vùng có các từ mà lời thoại dùng: màn chỉ được dùng lời thoại của vùng mình hoặc vùng trước. */
+  regionId: string;
+  /** Mã nhân vật nói (`DIALOGUE_SPEAKERS`). */
+  speaker: string;
+  line: string;
+  /** Tiếng Nhật: cách đọc かな của cả câu khi `line` có kanji. */
+  reading?: string;
+  lineVi: string;
+  choices: DialogueChoice[];
+}
+
+/**
+ * File lời thoại của một môn (`data/dialogues/<môn>.json`). Thiếu `status` = `reviewed`; `draft` thì người chơi không thấy (trừ
+ * bản xem trước), vùng đã duyệt không được dùng.
+ */
+export interface DialogueFile {
+  status?: RegionStatus;
+  subject: Subject;
+  dialogues: Dialogue[];
 }

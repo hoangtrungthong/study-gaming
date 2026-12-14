@@ -34,3 +34,4 @@ export * from './progress/report.js';
 export * from './network.js';
 export * from './bugs.js';
 export * from './kanjiParts.js';
+export * from './dialogue.js';

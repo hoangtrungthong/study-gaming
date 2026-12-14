@@ -121,7 +121,13 @@ merge, hoặc rebase theo chúng.
   - [ ] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh
   - [x] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`. Xong 2026-12-13 (`docs/dod/game-assemble_2026-12-13.md`):
         file hình máy còn `draft` chờ chủ sản phẩm duyệt; chưa có màn vùng (việc 14.8 / P2-Q23)
-  - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
+  - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json` — **[dev] xong 2026-12-13** (`docs/dod/game-dialog_2026-12-13.md`),
+        **chờ chủ sản phẩm** duyệt nội dung: luật `games/dialog/DialogGame.ts`, màn `DialogView.vue`, `DIALOG_CONFIG`; kiểu
+        `Dialogue` / `DialogueFile`, `Level.dialogues`; lời thoại bản nháp `data/dialogues/en.json` (13), `ja.json` (9)
+        (`status: draft`), nạp + kiểm ở `packages/content/src/dialogue.ts`; vùng đã duyệt không dùng được file `draft`
+        (`validateDialogueLevels`, `release`); bảng duyệt "lời thoại"; âm thanh gom cả file `draft`. Chưa màn nào dùng nên chưa
+        hiện ở Chơi tự do (B-4). Chờ chủ sản phẩm: duyệt lời thoại, đặt màn `dialog` vào vùng nào, giọng riêng nhân vật, lời
+        thoại IT, số lượt / số câu đáp theo tuổi
   - [x] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17). Xong 2026-12-12
         (`docs/dod/game-network_2026-12-12.md`): `games/network/` (`NetworkGame.ts`, `NetworkView.vue`), `NETWORK_CONFIG`;
         `NetworkMap` / `NetworkFile`, `Level.network`, file mẫu `data/networks/it.json` (`draft`), `src/network.ts`

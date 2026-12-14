@@ -1,0 +1,357 @@
+{
+  "status": "draft",
+  "subject": "en",
+  "dialogues": [
+    {
+      "id": "en-dlg-hello",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "Hello!",
+      "lineVi": "Xin chào!",
+      "choices": [
+        {
+          "text": "Hello, Lily!",
+          "textVi": "Cháu chào cô Lily!",
+          "emoji": "👋",
+          "correct": true
+        },
+        {
+          "text": "Five fish.",
+          "textVi": "Năm con cá.",
+          "emoji": "🐟",
+          "correct": false
+        },
+        {
+          "text": "An apple.",
+          "textVi": "Một quả táo.",
+          "emoji": "🍎",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-how-are-you",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "How are you?",
+      "lineVi": "Cháu có khỏe không?",
+      "choices": [
+        {
+          "text": "I'm fine, thank you.",
+          "textVi": "Cháu khỏe, cảm ơn cô.",
+          "emoji": "😊",
+          "correct": true
+        },
+        {
+          "text": "I'm a duck.",
+          "textVi": "Cháu là con vịt.",
+          "emoji": "🦆",
+          "correct": false
+        },
+        {
+          "text": "Two eggs.",
+          "textVi": "Hai quả trứng.",
+          "emoji": "🥚",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-how-old",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "How old are you?",
+      "lineVi": "Cháu mấy tuổi?",
+      "choices": [
+        {
+          "text": "I'm five.",
+          "textVi": "Cháu năm tuổi.",
+          "emoji": "5️⃣",
+          "correct": true
+        },
+        {
+          "text": "I'm a cat.",
+          "textVi": "Cháu là con mèo.",
+          "emoji": "🐱",
+          "correct": false
+        },
+        {
+          "text": "Hello!",
+          "textVi": "Xin chào!",
+          "emoji": "👋",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-what-do-you-like",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "What do you like?",
+      "lineVi": "Cháu thích gì?",
+      "choices": [
+        {
+          "text": "I like apples.",
+          "textVi": "Cháu thích táo.",
+          "emoji": "🍎",
+          "correct": true
+        },
+        {
+          "text": "I'm fine.",
+          "textVi": "Cháu khỏe.",
+          "emoji": "😊",
+          "correct": false
+        },
+        {
+          "text": "Four.",
+          "textVi": "Bốn.",
+          "emoji": "4️⃣",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-count",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "Let's count! One, two…",
+      "lineVi": "Cùng đếm nào! Một, hai…",
+      "choices": [
+        {
+          "text": "Three!",
+          "textVi": "Ba!",
+          "emoji": "3️⃣",
+          "correct": true
+        },
+        {
+          "text": "Fish!",
+          "textVi": "Cá!",
+          "emoji": "🐟",
+          "correct": false
+        },
+        {
+          "text": "Hello!",
+          "textVi": "Xin chào!",
+          "emoji": "👋",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-here-is-an-egg",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "Here is an egg.",
+      "lineVi": "Cô cho cháu một quả trứng.",
+      "choices": [
+        {
+          "text": "Thank you!",
+          "textVi": "Cháu cảm ơn cô!",
+          "emoji": "🙏",
+          "correct": true
+        },
+        {
+          "text": "I'm five.",
+          "textVi": "Cháu năm tuổi.",
+          "emoji": "5️⃣",
+          "correct": false
+        },
+        {
+          "text": "A crab.",
+          "textVi": "Một con cua.",
+          "emoji": "🦀",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-in-the-sea",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "What is in the sea?",
+      "lineVi": "Dưới biển có gì?",
+      "choices": [
+        {
+          "text": "A fish.",
+          "textVi": "Một con cá.",
+          "emoji": "🐟",
+          "correct": true
+        },
+        {
+          "text": "The sun.",
+          "textVi": "Mặt trời.",
+          "emoji": "☀️",
+          "correct": false
+        },
+        {
+          "text": "A dog.",
+          "textVi": "Một con chó.",
+          "emoji": "🐶",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-goodbye",
+      "regionId": "en-r1",
+      "speaker": "lily",
+      "line": "Goodbye!",
+      "lineVi": "Tạm biệt cháu!",
+      "choices": [
+        {
+          "text": "Goodbye, Lily!",
+          "textVi": "Tạm biệt cô Lily!",
+          "emoji": "👋",
+          "correct": true
+        },
+        {
+          "text": "Two ducks.",
+          "textVi": "Hai con vịt.",
+          "emoji": "2️⃣",
+          "correct": false
+        },
+        {
+          "text": "I like fish.",
+          "textVi": "Cháu thích cá.",
+          "emoji": "🐟",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-favorite-color",
+      "regionId": "en-r2",
+      "speaker": "lily",
+      "line": "What color do you like?",
+      "lineVi": "Cháu thích màu gì?",
+      "choices": [
+        {
+          "text": "I like blue.",
+          "textVi": "Cháu thích màu xanh dương.",
+          "emoji": "🔵",
+          "correct": true
+        },
+        {
+          "text": "I like frogs.",
+          "textVi": "Cháu thích ếch.",
+          "emoji": "🐸",
+          "correct": false
+        },
+        {
+          "text": "I'm fine.",
+          "textVi": "Cháu khỏe.",
+          "emoji": "😊",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-sky",
+      "regionId": "en-r2",
+      "speaker": "lily",
+      "line": "What color is the sky?",
+      "lineVi": "Bầu trời màu gì?",
+      "choices": [
+        {
+          "text": "It's blue.",
+          "textVi": "Màu xanh dương ạ.",
+          "emoji": "🔵",
+          "correct": true
+        },
+        {
+          "text": "It's a bee.",
+          "textVi": "Đó là con ong.",
+          "emoji": "🐝",
+          "correct": false
+        },
+        {
+          "text": "Three!",
+          "textVi": "Ba!",
+          "emoji": "3️⃣",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-frog",
+      "regionId": "en-r2",
+      "speaker": "lily",
+      "line": "What color is the frog?",
+      "lineVi": "Con ếch màu gì?",
+      "choices": [
+        {
+          "text": "Green.",
+          "textVi": "Màu xanh lá.",
+          "emoji": "🟢",
+          "correct": true
+        },
+        {
+          "text": "Purple.",
+          "textVi": "Màu tím.",
+          "emoji": "🟣",
+          "correct": false
+        },
+        {
+          "text": "Hello.",
+          "textVi": "Xin chào.",
+          "emoji": "👋",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-bees",
+      "regionId": "en-r2",
+      "speaker": "lily",
+      "line": "What do bees like?",
+      "lineVi": "Con ong thích gì?",
+      "choices": [
+        {
+          "text": "Flowers!",
+          "textVi": "Hoa!",
+          "emoji": "🌸",
+          "correct": true
+        },
+        {
+          "text": "Fish!",
+          "textVi": "Cá!",
+          "emoji": "🐟",
+          "correct": false
+        },
+        {
+          "text": "Rain!",
+          "textVi": "Mưa!",
+          "emoji": "🌧️",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "id": "en-dlg-rainbow",
+      "regionId": "en-r2",
+      "speaker": "lily",
+      "line": "Look! A rainbow!",
+      "lineVi": "Nhìn kìa! Cầu vồng!",
+      "choices": [
+        {
+          "text": "Wow! I like rainbows!",
+          "textVi": "Ồ! Cháu thích cầu vồng!",
+          "emoji": "🌈",
+          "correct": true
+        },
+        {
+          "text": "Goodbye, duck.",
+          "textVi": "Tạm biệt vịt.",
+          "emoji": "🦆",
+          "correct": false
+        },
+        {
+          "text": "Two snails.",
+          "textVi": "Hai con ốc sên.",
+          "emoji": "🐌",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

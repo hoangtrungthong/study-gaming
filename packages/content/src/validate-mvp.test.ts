@@ -239,6 +239,7 @@ describe('validateRegions', () => {
       'blank',
       'boss',
       'bug',
+      'dialog',
       'kana',
       'kanji',
       'maze',

@@ -8,6 +8,9 @@
 import {
   bugFile,
   decks,
+  DIALOGUE_SPEAKERS,
+  dialogueById,
+  dialogueFiles,
   gameNamesVi,
   kanjiPartsFile,
   levelSnippets,
@@ -15,6 +18,7 @@ import {
   TOPICS,
   type BugFile,
   type Deck,
+  type DialogueFile,
   type KanjiPartsFile,
   type Level,
   type NetworkFile,
@@ -24,7 +28,17 @@ import {
 } from '@study/content';
 
 /** Các loại nội dung của bảng duyệt; mỗi loại nằm ở đúng một bảng của `REVIEW_TABLES`. */
-export const REVIEW_KINDS = ['thẻ', 'câu', 'kana', 'mê cung', 'mạng', 'đoạn code', 'ghép kanji', 'hình máy'] as const;
+export const REVIEW_KINDS = [
+  'thẻ',
+  'câu',
+  'kana',
+  'mê cung',
+  'mạng',
+  'đoạn code',
+  'ghép kanji',
+  'hình máy',
+  'lời thoại',
+] as const;
 export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 export interface ReviewRow {
@@ -155,7 +169,42 @@ export const LEVEL_REVIEW_ROWS: readonly ((level: Level) => LevelReviewRow[])[] 
   (level) => snippetReviewRows(level),
   (level) => kanjiReviewRows(level),
   (level) => (level.board ? [{ kind: 'hình máy', id: level.board, term: level.board }] : []),
+  (level) => dialogueReviewRows(level),
 ];
+
+/** Một câu kèm cách đọc (tiếng Nhật có kanji): `山です。 (やまです。)`. */
+const withReading = (text: string, reading?: string) => (reading ? `${text} (${reading})` : text);
+
+/**
+ * Dòng duyệt của các lời thoại Ai Nói Gì của màn (phase-2 G6), lấy cả file còn `draft`: `term` là "nhân vật: lời", `reading`
+ * cách đọc của lời, `meaningVi` dịch lời, `example` / `exampleVi` / `emoji` câu đáp đúng, `explainVi` các câu đáp sai. Mã không
+ * có trong file thì chỉ ghi mã (`validateDialogueLevels` báo lỗi).
+ */
+export function dialogueReviewRows(
+  level: Level,
+  files: Partial<Record<Subject, DialogueFile>> = dialogueFiles,
+): LevelReviewRow[] {
+  return (level.dialogues ?? []).map((id) => {
+    const d = dialogueById(id, files);
+    if (!d) return { kind: 'lời thoại', id, term: id };
+    const right = d.choices.find((c) => c.correct);
+    const name = DIALOGUE_SPEAKERS[d.speaker]?.nameVi ?? d.speaker;
+    return {
+      kind: 'lời thoại',
+      id,
+      term: `${name}: ${d.line}`,
+      reading: d.reading ?? '',
+      meaningVi: d.lineVi,
+      emoji: right?.emoji ?? '',
+      example: right ? withReading(right.text, right.reading) : '',
+      exampleVi: right?.textVi ?? '',
+      explainVi: d.choices
+        .filter((c) => !c.correct)
+        .map((c) => `${c.emoji} ${withReading(c.text, c.reading)} (${c.textVi})`)
+        .join('; '),
+    };
+  });
+}
 
 /**
  * Dòng duyệt của màn Ghép Bộ Kanji (phase-2 J3): mỗi chữ của `kanjiSet` một dòng, phép ghép "人 + 木 = 休", âm On / Kun, Hán
@@ -217,6 +266,22 @@ export const REVIEW_TABLES: readonly ReviewTable[] = [
       ['emoji', 'Emoji'],
       ['meaningVi', 'Nghĩa'],
       ['explainVi', 'Giải thích'],
+    ],
+  },
+  // Ai Nói Gì (phase-2 G6): lời nhân vật và các câu đáp
+  {
+    kinds: ['lời thoại'],
+    columns: [
+      ['levelId', 'Màn'],
+      ['game', 'Trò'],
+      ['id', 'Mã'],
+      ['term', 'Lời nhân vật'],
+      ['reading', 'Cách đọc'],
+      ['meaningVi', 'Dịch'],
+      ['emoji', 'Hình câu đúng'],
+      ['example', 'Câu đáp đúng'],
+      ['exampleVi', 'Dịch câu đáp'],
+      ['explainVi', 'Câu đáp sai'],
     ],
   },
   // Gửi Thư Qua Mạng (phase-2 I6): đường thư đi (thuật ngữ, nghĩa) và các nút không nằm trên đường
