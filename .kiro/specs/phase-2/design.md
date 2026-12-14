@@ -169,6 +169,79 @@ Theo mẫu `RainGame.ts`: nhận `lesson`, `words`, `rng`, cấu hình tuổi; t
   việc 6 merge, đặt sau `ParentGate` trong `SettingsView.vue` như đổi nhóm tuổi (`SettingsView.vue:160`). **Đề xuất.**
 - Chồi / Cây không đổi (Yêu cầu 4.3).
 
+### 2.7. Đã làm, lệch so với thiết kế (2026-12-13, `main` `6064ec0`)
+
+Việc 1–5 đã merge (PR #49, #50, #56, #58, #60, #67). Báo cáo từng phần ở `docs/dod/` (danh sách trong
+`docs/dod/phase-2-typing_2026-12-13.md`). Phần dưới chỉ ghi chỗ code khác hoặc chi tiết hơn §2.1–§2.6.
+
+**File.** Bài: `packages/content/src/typing.ts`. Bàn phím: `apps/game/src/components/QwertyKeyboard.vue`, `components/qwerty.ts`.
+Luật: `games/typing/TypingGame.ts`, `TypingSpeed.ts`. Màn: `games/typing/TypingView.vue`, `TypingSpeedView.vue`,
+`views/TypingHomeView.vue`. Bàn phím của Mầm: `games/keyboardMode.ts`. Số lượt: `TYPING_CONFIG` (`games/ageConfig.ts:178`).
+
+**Bài (§2.2, A-1, A-2).**
+
+- 18 bài đúng bảng §2.2. `TypingLesson` thêm `wordLength?`. Bài 18 lấy từ 5–8 chữ, các bài từ khác 2–6 (`WORD_LENGTH`).
+- Thêm các hàm: `typingLesson`, `lessonWords`, `typingStates`, `nextTypingLesson`, `typingLessonAfter`, `learnedTypingKeys`.
+  `typingWords` nhận thêm `options` (vùng, độ dài). Chỉ lấy chữ thường a–z, không trùng chữ.
+- `qwertyDone` = `levels['typing-l17']` có mặt (`QWERTY_STAGE_LESSON`, `typing.ts:85`). Bài đầu mở sẵn. Bài sau mở khi bài
+  ngay trước có sao.
+- Bài 6 chưa có từ: vùng đã duyệt (`en-r1`, `en-r2`) không có từ nào chỉ gồm hàng cơ sở. Bài từ không có từ thì chơi như bài
+  phím (`wordMode`, `TypingView.vue:108`).
+- Số lượt theo A-2: 20 phím / 6 từ, Mầm 12 / 4. Khoá `hat` có giá trị cho đủ kiểu, Hạt không vào được.
+
+**Bàn phím (§2.3).**
+
+- Có thêm prop `backspace`: ⌫ chỉ hiện ở Mưa Chữ / Viết Lại Từ.
+- `keyFromEvent` (`qwerty.ts:41`) bỏ phím khi có Ctrl / Alt / Meta, phím lặp, hoặc đang gõ vào một ô soạn chữ. Bàn phím cũng
+  không nhận phím khi màn bị lớp khoá `inert` phủ.
+- Phím 64 px chỉ khi màn rộng ≥ 768 px **và** cao ≥ 600 px. Màn rộng 320 px thì phím còn khoảng 25 px.
+
+**Luật bài (§2.4).**
+
+- `press()` trả `'ok' | 'wrong' | null` (`null` khi đã xong bài).
+- Lần đầu gặp phím mới có cờ `firstMeet`. Sau đó phím mới và phím ôn xen nhau, không có ba lượt liền cùng một phím.
+- Phím sáng:
+  - bài phím: phím cần gõ luôn sáng, không có nút Đèn Pin;
+  - bài từ: phím không sáng. Chỉ sáng khi dùng Đèn Pin, hoặc sau một lần gõ sai cho tới khi gõ đúng.
+- Gõ sai: phím đúng nhấp nháy 900 ms, Tomo đọc "Tìm phím" + tên chữ.
+- Phím chưa học không bấm được, nên không tính là sai.
+- Sao theo `starsByMistakes` (`games/result.ts:22`): sai 1–2 lần được 2 sao.
+
+**Màn và điều hướng (§2.1, A-5).**
+
+- `GameHud` thêm prop `backLabel` ("← Luyện Gõ"), `ResultPanel` thêm `exitLabel` ("Về Luyện Gõ").
+- Rời bài (nút, Back, màn mua, màn Tài khoản) về góc Luyện Gõ.
+- Chạm bài khoá thì Tomo nói vì sao. Xong cả 18 bài thì "Chơi" mở bài 18.
+- Hồ sơ đổi thành Hạt khi đang ở góc thì về trang chủ. `AD_SCREEN.typing = 'island-map'` (`App.vue:540`).
+
+**Tốc độ (§2.5, A-3, P2-4).**
+
+- Chồi: công tắc "Đếm giờ" (`typing-clock-switch`) và kỷ lục giờ của bài chỉ lưu trên máy (`DeviceStateV1.typingClock`,
+  `setTypingClock` / `saveLessonTime` ở `progress/store.ts`). Lý do: gói 4 không có trường cho chúng.
+- Đồng hồ (bài và thử thách) chạy từ phím đầu tiên.
+- Cây: nút "Thử thách tốc độ" khoá tới khi có một bài xong (`App.vue:412`). Từ lấy theo `learnedTypingKeys`. Chưa có từ đã
+  duyệt nào thì gõ từng chữ. Không tự đọc từng từ, có nút "Nghe lại".
+- Từ / phút = (chữ đúng / 5) / phút, làm tròn, tối đa 200 (`TYPING_MAX_WPM`, `progress/types.ts:142`). Độ chính xác là phân
+  số 0…1. Ô từ / phút hiện "–" trong 5 giây đầu.
+- Đồng hồ dừng khi App giữ trò (`gamePaused`) hoặc app bị ẩn.
+- Kỷ lục ghi bằng `recordTypingBest` (`progress/merge.ts:126`, cùng luật gộp). Không gõ đúng chữ nào thì không ghi. Kỷ lục
+  ngoài khoảng (`validTypingBest`) coi như chưa có.
+- Thử thách chạy ở chế độ `'free'`, mã `TYPING_SPEED_ID` không ghi sao. `ResultPanel` cho phép bỏ hàng sao.
+
+**Bàn phím của Mầm (§2.6, A-4).**
+
+- Làm đúng §2.6. Công tắc "QWERTY cho Mầm" nằm ở phần "Dành cho bố mẹ" của Cài đặt và hiện với mọi nhóm tuổi.
+- `littleKeyboard` dùng `isLittle`, nên công tắc cũng áp dụng cho Hạt (Hạt không có Mưa Chữ / Viết Lại Từ).
+- QWERTY chỉ có a–z và ⌫. Từ có `-` / `'` (`T-shirt`, `o'clock`) không gõ được. Vùng đã phát hành chưa có từ như vậy.
+
+**Gói 4 (§3, P2-4).** Máy chủ có một thay đổi: gói app cũ (< 4) gửi lên thì giữ `playLimit`, `playExtra`, `littleQwerty`
+theo dòng đang lưu (`keepNewSettings`). Cây chọn giới hạn 45 / 60 / 90 phút.
+
+**Giọng đọc.** 20 câu `typing*` (`packages/content/src/phrases.ts`) và 8 tên ngón (`FINGER_NAMES_VI`) đã nằm trong
+`pnpm speech-list`. Tới khi xong việc 6, các câu này dùng giọng của máy.
+
+**Câu hỏi còn chờ chủ sản phẩm:** `docs/game-design.md` mục 12.2, số 8 và 9.
+
 ## 3. Gói tiến độ `schema: 4`
 
 ### 3.1. Vì sao phải nâng gói
@@ -489,6 +562,15 @@ Các điểm dưới là đề xuất kỹ thuật cho chỗ requirements để 
 - `docs/feature-checklist.md`, `docs/ai/00-overview.md`, `docs/ai/40-conventions.md` (file mẫu cho trò nhiều đợt, bàn phím QWERTY).
 - `docs/mobile-app.md` (iOS), `docs/deploy.md` (máy chủ trước app cho gói 4; biến môi trường Apple), `docs/ads.md` (nhân đôi đồ).
 - `AGENTS.md` mục 4 nếu thêm lệnh (`build:ios`, `content-sources release`).
+
+Phần Luyện gõ (P2-A), xong 2026-12-13 (việc 8):
+
+- `docs/game-design.md`: mục 4 (ngoại lệ UI-7, bàn phím Mầm, đồng hồ Chồi, thử thách Cây), mục 5.7 (Luyện gõ), mục 12.1
+  (dòng P2-Q1…P2-Q10), mục 12.2 (số 8, 9).
+- `docs/feature-checklist.md` (dòng P2-A, W1, W2), `docs/ai/00-overview.md`, `docs/ai/40-conventions.md` (bàn phím QWERTY).
+- `docs/deploy.md` (máy chủ trước app cho gói 4).
+- Đã làm khác thiết kế: §2.7.
+- Khi xong việc 6 (giọng) và 7 (E2E) thì sửa lại dòng P2-A của `feature-checklist.md` và báo cáo nhóm.
 
 ## 14. Rủi ro
 
