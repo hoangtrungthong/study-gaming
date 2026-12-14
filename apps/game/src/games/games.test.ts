@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { decks, phrases, type Level } from '@study/content';
 import { defaultSettings, settings } from '../settings';
+import { romajiDeck, romajiOf } from '../test/romaji';
 import { FEEDBACK_MS } from './feedback';
 import { hints, START_HINTS } from './hints';
 import type { LevelResult } from './result';
@@ -281,7 +282,8 @@ describe('RainView', () => {
 
   it('bắt đầu thì dựng cảnh; gõ romaji đúng thì phá hạt mưa, cộng điểm, đọc từ và xoá ô gõ', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearInterval'] });
-    const w = await startGame();
+    // Hạt đầu tiên rơi ngẫu nhiên: chỉ dùng từ mà romaji `toRomaji` gõ lại vẫn đúng
+    const w = await startGame(romajiDeck(decks.ja));
     expect(scene.started).toBe(1);
     const ctl = scene.ctl!;
     // Cảnh đọc cờ tạm dừng chung (lớp nghỉ / cổng phụ huynh của playTime); lúc thường không dừng.
@@ -293,7 +295,7 @@ describe('RainView', () => {
     expect(ctl.label(drop).main).toBe(drop.item.term);
 
     const input = w.get('[data-testid="rain-input"]');
-    const romaji = (await import('wanakana')).toRomaji(drop.item.reading ?? drop.item.term);
+    const romaji = romajiOf(drop.item);
     await input.setValue(romaji.slice(0, 1));
     expect(ctl.game.score).toBe(0);
     await input.setValue(romaji);
@@ -764,5 +766,58 @@ describe('RainView — hồi chậu hoa bằng quảng cáo có thưởng (spec 
     await flushPromises();
     expect(scene.started).toBe(1);
     expect(audio.mock!.said).toEqual([]);
+  });
+});
+
+describe('đợt của màn trùm (prop wave, phase-2 design §5.2)', () => {
+  it('Ghép Đôi: ít cặp hơn, cột nghĩa chỉ chữ (tắt tiếng Việt thì vẫn có hình); xong đợt không đọc lời khen', async () => {
+    settings.autoRead = false;
+    const wave = { rounds: 2, noPictures: true };
+    const w = mount(MatchView, { props: { deck: decks.en, level: fakeLevel('en-r1-l7-w1', 'match', 6), wave } });
+    const ids = w.findAll('[data-testid^="left-"]').map((b) => b.attributes('data-testid')!.slice('left-'.length));
+    expect(ids).toHaveLength(2);
+    expect(w.find('.meaning .emoji').exists()).toBe(false);
+    for (const id of ids) {
+      await w.get(`[data-testid="left-${id}"]`).trigger('click');
+      await w.get(`[data-testid="right-${id}"]`).trigger('click');
+    }
+    await flushPromises();
+    expect(finishOf(w)).toHaveLength(1);
+    expect(audio.mock!.said.flat()).not.toContainEqual({ lang: 'vi', text: phrases.roundWin });
+
+    settings.showVietnamese = false;
+    const pics = mount(MatchView, { props: { deck: decks.en, wave } });
+    expect(pics.find('.meaning .emoji').exists()).toBe(true);
+  });
+
+  it('Mưa Chữ: không chọn chế độ (luôn từ gốc), trận theo giây của đợt; hết giờ phát finish, không đọc lời tổng kết', async () => {
+    settings.ageGroup = 'mam';
+    const w = mount(RainView, {
+      props: { deck: decks.en, level: fakeLevel('en-r1-l7-w3', 'rain', 6), wave: { seconds: 30 } },
+    });
+    expect(w.find('input[value="meaning"]').exists()).toBe(false);
+    await w.get('[data-testid="rain-start"]').trigger('click');
+    await flushPromises();
+    const ctl = scene.ctl!;
+    expect(ctl.game.timeLeft).toBe(30);
+    ctl.onEvents(ctl.game.tick(0.01));
+    expect(ctl.label(ctl.game.drops[0]!)).toEqual({ main: ctl.game.drops[0]!.item.term });
+    ctl.onEvents([{ type: 'over', reason: 'time' }]);
+    await flushPromises();
+    expect(finishOf(w)).toHaveLength(1);
+    expect(audio.mock!.said.flat()).not.toContainEqual({ lang: 'vi', text: phrases.rainOver });
+  });
+
+  it('Mưa Chữ: hết chậu hoa thì phát lose (không mời hồi chậu hoa, không phát finish)', async () => {
+    const w = mount(RainView, {
+      props: { deck: decks.en, level: fakeLevel('en-r1-l7-w4', 'rain', 6), wave: { seconds: 60 } },
+    });
+    await w.get('[data-testid="rain-start"]').trigger('click');
+    await flushPromises();
+    scene.ctl!.onEvents([{ type: 'over', reason: 'lives' }]);
+    await flushPromises();
+    expect(w.emitted('lose')).toHaveLength(1);
+    expect(finishOf(w)).toBeUndefined();
+    expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
   });
 });

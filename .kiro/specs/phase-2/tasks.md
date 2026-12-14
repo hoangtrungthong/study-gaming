@@ -52,7 +52,7 @@ merge, hoặc rebase theo chúng.
       `recordTypingBest` (cùng luật gộp), mã `typing-speed` không ghi sao (`isStarLevel`). Chưa quyết (chờ chủ sản phẩm):
       công tắc và kỷ lục giờ của Chồi chỉ lưu trên máy (gói 4 không có trường, design §2.5 không nói chỗ lưu); Cây chưa xong
       bài nào thì nút Thử thách khoá (design "từ của mọi phím đã học"); thử thách không tự đọc từng từ (có "Nghe lại")
-- [ ] 5. Bàn phím của Mầm trong Mưa Chữ và Viết Lại Từ (P2-Q9, P2-Q10, design §2.6) — **[dev]**, sau 1.2, 2.2, 2.1
+- [x] 5. Bàn phím của Mầm trong Mưa Chữ và Viết Lại Từ (P2-Q9, P2-Q10, design §2.6) — **[dev]**, sau 1.2, 2.2, 2.1
   - [x] 5.1 `games/keyboardMode.ts` `littleKeyboard`. Test bảng nhóm × xong chặng × công tắc
   - [x] 5.2 `RainView.vue`, `WriteView.vue` đổi thành phần theo `littleKeyboard`; vùng mưa không bị che. Test `RainView.test.ts`,
         `WriteView.test.ts` (Mầm chưa xong chặng giữ bàn phím chữ; xong chặng thấy QWERTY không sáng phím; tiếng Nhật gõ romaji
@@ -64,11 +64,21 @@ merge, hoặc rebase theo chúng.
         Chưa quyết: công tắc hiện với mọi nhóm tuổi (design §2.6 không nói chỉ hiện cho Mầm), chờ chủ sản phẩm
 - [ ] 6. Giọng đọc — **[dev]**, sau alphabet việc 6.2–6.3 (âm thanh tên chữ): câu mới của Luyện gõ vào `pnpm speech-list` →
       `tools/tts`; chủ sản phẩm nghe duyệt (**chờ chủ sản phẩm**); bộ âm thanh phát hành có clip mới
-- [ ] 7. E2E — **[dev]**, sau 3, 4, 5: `e2e/typing.spec.ts` (hồ sơ Mầm vào Luyện Gõ, gõ bài 1 bằng `page.keyboard` và chạm phím
+- [x] 7. E2E — **[dev]**, sau 3, 4, 5: `e2e/typing.spec.ts` (hồ sơ Mầm vào Luyện Gõ, gõ bài 1 bằng `page.keyboard` và chạm phím
       trên màn, sai một lần vẫn 3 sao; Cây Thử thách tốc độ; Hạt không thấy nút); Mầm xong chặng QWERTY thấy QWERTY trong Mưa
-      Chữ; `offline.spec.ts` một bài khi tắt mạng; ảnh `shot()` khổ 390 px (phím không tràn)
+      Chữ; `offline.spec.ts` một bài khi tắt mạng; ảnh `shot()` khổ 390 px (phím không tràn). Xong 2026-12-13
+      (`docs/dod/typing-e2e_2026-12-13.md`): `typing.spec.ts` (Mầm bài 1 phím thật + chạm phím, sai một lần, Hạt không có nút,
+      ảnh 390 px kiểm từng phím nằm trong màn), `offline.spec.ts` (Mầm một bài khi mất mạng, tải lại còn sao), hàm chung
+      `typeLesson` trong `helpers.ts`. Cây Thử thách tốc độ (và Chồi đồng hồ) nằm ở PR việc 4 (`feat/typing-speed`); Mầm thấy
+      QWERTY trong Mưa Chữ / Viết Lại Từ đã có ở `little-keyboard.spec.ts` (việc 5.2). Chưa quyết (chờ chủ sản phẩm): luật sao
+      chung `starsByMistakes` cho sai một lần **2 sao**, không phải 3 như việc này ghi; test theo luật đang có
 - [ ] 8. Tài liệu + DoD nhóm P2-A: design §13 phần Luyện gõ, `docs/feature-checklist.md`; skill `dod-report` →
       `docs/dod/phase-2-typing_<ngày>.md`
+  - Ghi chú việc 8 (2026-12-13, nhánh `docs/typing-group-dod`): phần tài liệu đã làm. Design §2.7 (đã làm, lệch so với
+    thiết kế) và §13; `docs/game-design.md` mục 5.7 (Luyện gõ), 12.1 (dòng P2-Q1…P2-Q10), 12.2 số 9 (câu chờ chủ sản phẩm);
+    `docs/feature-checklist.md` dòng P2-A; `docs/ai/` đã khớp code, không sửa. Báo cáo nhóm
+    `docs/dod/phase-2-typing_2026-12-13.md`. Chưa đánh dấu vì nhóm chưa đạt DoD: việc 6 chưa làm (việc 7 đã merge ở PR #71, ca `RainView.test.ts` chập chờn
+    đã sửa ở PR #85). Xong 6 thì sửa dòng P2-A và báo cáo nhóm rồi đánh dấu
 
 ## P2-C — Vùng mới (nhánh `content/regions-batch-1`, song song ngay)
 
@@ -94,15 +104,20 @@ merge, hoặc rebase theo chúng.
       (`reviewSheet.ts`). Test ở `shared.test.ts` (chỗ có test `gamesFor`), `regions.test.ts`, `validate-mvp.test.ts`,
       `reviewSheet.test.ts`. Chưa khai báo trước `GameKind` của trò P2-B: mỗi trò tự thêm ở PR của nó (việc 12, 14)
 - [ ] 12. Trò không cần nội dung mới (P2-Q12), làm lần lượt hoặc song song từng PR — **[dev]**
-  - [ ] 12.1 I2 Đèn Nhị Phân `binary`. Test luật (số trong khoảng theo tuổi, Đèn Pin), màn
+  - [x] 12.1 I2 Đèn Nhị Phân `binary`. Test luật (số trong khoảng theo tuổi, Đèn Pin), màn. Xong 2026-12-12 (nhánh
+        `feat/game-binary`, `apps/game/src/games/binary/`, `docs/dod/game-binary_2026-12-12.md`); vào từ Chơi tự do đảo IT, chưa
+        có màn vùng
   - [x] 12.2 G7 Đúng / Sai `truefalse`: vuốt + hai nút. Test luật (tỉ lệ đúng / sai, không lặp), vuốt bằng Pointer Events.
         Xong 2026-12-12 (`docs/dod/game-truefalse_2026-12-12.md`): chơi được ở Chơi tự do (trò từ vựng, `ITEM_GAMES`); chưa
         vào màn vùng (việc 11 / P2-Q23)
   - [x] 12.3 G8 Điền Chỗ Trống `blank` (en, ja). Test luật (khối đúng có trong lựa chọn, nhiễu không trùng)
 - [ ] 13. Nhóm chủ đề `topic` (P2-Q13) — **[dev]** + **chờ chủ sản phẩm**: `LearnItem.topic`, `TOPICS`, kiểm mã trong
       `validate.ts`; AI gắn cho từ của vùng đã duyệt và lô P2-C; cột trong bảng duyệt; chủ sản phẩm duyệt. Test validate
+      Phần dev xong 2026-12-13 (`docs/dod/topic-groups_2026-12-13.md`): 23 mã `TOPICS`, 278 từ vùng 1–5 đã gắn (AI nháp),
+      cột Chủ đề ở bảng duyệt, test `validate-topic.test.ts`. Còn: chủ sản phẩm duyệt nhóm (**chờ chủ sản phẩm**)
   - [ ] 13.1 E1 Thư Viện Bay `library` (sau 13). Test luật + màn
-  - [ ] 13.2 I5 Dọn Kho `sort` (sau 13). Test luật + kéo-thả
+  - [x] 13.2 I5 Dọn Kho `sort` (sau 13). Test luật + kéo-thả. Xong 2026-12-13 (`docs/dod/game-sort_2026-12-13.md`): chơi được
+        ở Chơi tự do đảo IT (trò từ vựng, `ITEM_GAMES`, cần từ của ≥ 2 nhóm); chưa vào màn vùng (P2-Q23)
 - [ ] 14. Trò cần loại nội dung mới (sau 11) — **[dev]** + **chờ chủ sản phẩm** (duyệt nội dung từng trò)
   - [x] 14.1 J2 Tiệm Bánh `bakery` + `data/bakery/ja.json` (P2-Q15); câu khách vào danh sách âm thanh. Phần dev xong
         2026-12-13 (`docs/dod/game-bakery_2026-12-13.md`): `games/bakery/` (`BakeryGame.ts`, `BakeryView.vue`),
@@ -110,22 +125,55 @@ merge, hoặc rebase theo chúng.
         `validateBakeryLevels`), thực đơn `data/bakery/ja.json` AI soạn (`draft`, 6 món × 9 số đếm); bảng duyệt loại
         `tiệm bánh`; `release` chặn lô có màn Tiệm Bánh khi thực đơn còn `draft`. **Còn chờ chủ sản phẩm**: duyệt thực đơn +
         nghe câu khách, thẻ とお, chọn vùng đặt màn (14.8)
-  - [ ] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`
-  - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json`
-  - [ ] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17)
-  - [ ] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17)
-  - [ ] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng
-  - [ ] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
+  - [x] 14.2 I4 Phòng Lắp Máy `assemble` + `data/assembly/it.json`. Xong 2026-12-13 (`docs/dod/game-assemble_2026-12-13.md`):
+        file hình máy còn `draft` chờ chủ sản phẩm duyệt; chưa có màn vùng (việc 14.8 / P2-Q23)
+  - [ ] 14.3 G6 Ai Nói Gì `dialog` + `data/dialogues/<môn>.json` — **[dev] xong 2026-12-13** (`docs/dod/game-dialog_2026-12-13.md`),
+        **chờ chủ sản phẩm** duyệt nội dung: luật `games/dialog/DialogGame.ts`, màn `DialogView.vue`, `DIALOG_CONFIG`; kiểu
+        `Dialogue` / `DialogueFile`, `Level.dialogues`; lời thoại bản nháp `data/dialogues/en.json` (13), `ja.json` (9)
+        (`status: draft`), nạp + kiểm ở `packages/content/src/dialogue.ts`; vùng đã duyệt không dùng được file `draft`
+        (`validateDialogueLevels`, `release`); bảng duyệt "lời thoại"; âm thanh gom cả file `draft`. Chưa màn nào dùng nên chưa
+        hiện ở Chơi tự do (B-4). Chờ chủ sản phẩm: duyệt lời thoại, đặt màn `dialog` vào vùng nào, giọng riêng nhân vật, lời
+        thoại IT, số lượt / số câu đáp theo tuổi
+  - [x] 14.4 I6 Gửi Thư Qua Mạng `network`: khuôn + file mẫu, nội dung chờ tầng IT sau (P2-Q17). Xong 2026-12-12
+        (`docs/dod/game-network_2026-12-12.md`): `games/network/` (`NetworkGame.ts`, `NetworkView.vue`), `NETWORK_CONFIG`;
+        `NetworkMap` / `NetworkFile`, `Level.network`, file mẫu `data/networks/it.json` (`draft`), `src/network.ts`
+        (`levelNetwork`, `validateNetworkFile`, `validateNetworkLevels`); bảng duyệt loại `mạng`. Chưa vùng nào có màn
+        `network` (chờ tầng IT sau, 14.8)
+  - [x] 14.5 I3 Săn Bọ `bug`: khuôn + file mẫu Python, nội dung chờ tầng IT sau (P2-Q17). Xong 2026-12-12
+        (`docs/dod/game-bug_2026-12-12.md`): luật `games/bug/BugGame.ts`, màn `BugView.vue`, `BUG_CONFIG`; kiểu `BugSnippet` /
+        `BugFile`, `Level.snippets`; file mẫu `data/bugs/it.json` (`status: draft`, 5 đoạn `it-bug-sample-*`), nạp + kiểm ở
+        `packages/content/src/bugs.ts`; vùng đã duyệt không dùng được file còn `draft` (`validateRegions`, `release`); bảng
+        duyệt "đoạn code". Chưa màn nào dùng nên chưa hiện ở Chơi tự do (B-4). Chờ chủ sản phẩm: nhóm tuổi chơi, số đoạn mỗi
+        lượt, Đèn Pin, giới hạn 32 ký tự / dòng, cột bảng duyệt, có thêm dòng sửa đúng, cách mở trò khi chưa có tầng IT sau
+  - [x] 14.6 E3 Truyện `story` + `data/stories/en.json` (P2-Q14), kiểm từ đã học theo vùng. Phần dev xong 2026-12-13
+        (`docs/dod/game-story_2026-12-13.md`): luật `games/story/StoryGame.ts`, màn `StoryView.vue`, `STORY_CONFIG`; kiểu
+        `Story` / `StoryNode` / `StoryChoice` / `StoryFile`, `Level.story`; 3 truyện nháp `data/stories/en.json` (`status: draft`,
+        vùng `en-r3`…`en-r5`), nạp + kiểm ở `packages/content/src/stories.ts` (kiểm "chỉ dùng từ đã học tới vùng" + danh sách
+        `STORY_FREE_WORDS` đề xuất); file `draft` chỉ hiện ở bản xem trước, vùng đã duyệt không dùng được (`validateStoryLevels`);
+        bảng duyệt truyện theo vùng (`REGION_REVIEW_ROWS`); câu truyện vào danh sách âm thanh. **Chờ chủ sản phẩm:** duyệt nội
+        dung 3 truyện; cách đặt truyện vào vùng (chưa vùng nào có màn `story`); các điểm đề xuất ở báo cáo DoD
+  - [x] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
+        Xong 2026-12-13 (`docs/dod/game-kanji_2026-12-13.md`): trò + bảng ghép 21 chữ `draft`; chờ chủ sản phẩm duyệt bảng,
+        chưa vào màn vùng (14.8 / P2-Q23)
   - Mỗi trò: kiểu + kiểm trong `validate.ts` (test lỗi bằng file mẫu nhỏ), luật + test `seededRng`, màn + test lời đọc / `finish`,
     tên trong `gameNamesVi`, `gameAllowed`, cấu hình tuổi, âm thanh mới (`collectSpeech`)
-  - [ ] 14.8 `build-tiers` xoay trò mới cho vùng draft, tối đa 1 trò mới / vùng (P2-Q23). Test `buildTiers.test.ts`: vùng
-        `reviewed` không đổi byte
+  - [x] 14.8 `build-tiers` xoay trò mới cho vùng draft, tối đa 1 trò mới / vùng (P2-Q23). Test `buildTiers.test.ts`: vùng
+        `reviewed` không đổi byte. Xong code 2026-12-13 (`NEW_GAMES`, `withNewGame`, `--dry-run`; nhánh `feat/tiers-new-games`,
+        `docs/dod/tiers-new-games_2026-12-13.md`). Trò trong bảng: `truefalse`; trò cần nội dung riêng thêm khi công cụ soạn
+        được. **Chưa chạy lên dữ liệu thật** (sẽ đổi cả `r3…r5` đang duyệt ở 10.1): chờ chủ sản phẩm
 - [ ] 15. Màn trùm (P2-Q18…P2-Q20) — **[dev]**, sau 12–14 (cần đủ trò), sau P2-C 10.3 (không đổi vùng đang duyệt), sau việc 0 (B-2,
       B-3)
-  - [ ] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
-  - [ ] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
-        không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở
-  - [ ] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
+  - [x] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test
+        (2026-12-13: `GameKind` thêm `boss`, `gameNamesVi.boss`; trùm không bắt buộc, vùng 6 màn không đổi; chưa có trong
+        registry tới 15.3; `docs/dod/boss-validate_2026-12-13.md`)
+  - [x] 15.2 `unlock.ts`: trùm không tính "vùng xong", không là cổng, `nextLevelId` theo B-3. Test: mọi test `unlock.test.ts` cũ
+        không đổi; gói mẫu có `en-r1` xong vẫn `done`, `en-r2` vẫn mở. Xong 2026-12-13: `isBossLevel`, `LevelStateInfo.boss`;
+        `levelAfter` ("Màn tiếp") cũng bỏ qua trùm; `docs/dod/boss-unlock_2026-12-13.md`
+  - [x] 15.3 `games/boss/BossGame.ts` + `BossView.vue`: kế hoạch đợt theo tuổi, 3 Đèn Pin từ kho chung, thua chơi lại. Test
+        (2026-12-13: `boss` vào `registry.ts` (16 trò), không ở Chơi tự do; trò làm đợt nhận prop `wave` (`games/wave.ts`):
+        match, star, listen, memory, sentence, truefalse, blank; Mưa Chữ nhận `wave.seconds`, phát `lose`; giới hạn Đèn Pin của
+        trận là `hintLimit` trong `hints.ts` (thay cho `BossGame.hintsLeft` ở design §5.2); số đợt / lượt / giây là đề xuất;
+        `docs/dod/boss-game_2026-12-13.md`)
   - [ ] 15.4 Dữ liệu: thêm `<vùng>-l7` cho mọi vùng đã duyệt, nối mã cuối `released-level-ids.json` (**chờ chủ sản phẩm** chơi
         thử); nút trùm trên bản đồ (sau ui-redesign việc 7)
   - [ ] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test

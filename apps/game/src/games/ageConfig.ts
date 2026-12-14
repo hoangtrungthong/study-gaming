@@ -1,6 +1,15 @@
 import type { AgeGroup } from '@study/content';
+import type { AssembleConfig } from './assemble/AssembleGame';
 import type { BlankConfig } from './blank/BlankGame';
+import type { BinaryConfig } from './binary/BinaryGame';
+import type { KanjiConfig } from './kanji/KanjiGame';
+import type { BossConfig } from './boss/BossGame';
+import type { SortConfig } from './sort/SortGame';
 import type { TypingConfig } from './typing/TypingGame';
+import type { NetworkOptions } from './network/NetworkGame';
+import type { BugConfig } from './bug/BugGame';
+import type { DialogConfig } from './dialog/DialogGame';
+import type { StoryConfig } from './story/StoryGame';
 import type { BakeryOptions } from './bakery/BakeryGame';
 
 export interface RainConfig {
@@ -208,6 +217,116 @@ export const BLANK_CONFIG: Record<AgeGroup, BlankConfig> = {
   mam: { rounds: 4, options: 3, distractors: false },
   choi: { rounds: 5, options: 3, distractors: false },
   cay: { rounds: 6, options: 4, distractors: true },
+};
+
+/**
+ * Đèn Nhị Phân (I2, phase-2 design §4.2): Mầm 3 bóng (số 1–7), Chồi 4 → 6 bóng tăng dần, Cây 8 bóng (số 1–255). Số lượt và
+ * hiện tổng là đề xuất, chỉnh sau khi thử. Cây không thấy tổng: tự cộng. Khoá `hat` như Mầm: Hạt không có bản đồ, nhưng vẫn
+ * vào được đảo khi góc chữ cái chưa bật.
+ */
+export const BINARY_CONFIG: Record<AgeGroup, BinaryConfig> = {
+  hat: { bulbs: [3, 3, 3, 3, 3], showSum: true },
+  mam: { bulbs: [3, 3, 3, 3, 3], showSum: true },
+  choi: { bulbs: [4, 4, 5, 5, 6, 6], showSum: true },
+  cay: { bulbs: [8, 8, 8, 8, 8, 8], showSum: false },
+};
+
+/** Gửi Thư Qua Mạng (phase-2 I6). */
+export interface NetworkConfig extends NetworkOptions {
+  /** Ô nút hiện thuật ngữ tiếng Anh (`term`) cạnh hình. */
+  showTerm: boolean;
+}
+
+/**
+ * Gửi Thư Qua Mạng (phase-2 I6): số nút nhiễu bày cạnh các nút của đường; Mầm thấy hình + nghĩa, Chồi / Cây thấy thêm thuật
+ * ngữ tiếng Anh. Khoá `hat` chỉ để đủ kiểu: Hạt không có bản đồ (AB-2).
+ */
+export const NETWORK_CONFIG: Record<AgeGroup, NetworkConfig> = {
+  hat: { extraNodes: 1, showTerm: false },
+  mam: { extraNodes: 1, showTerm: false },
+  choi: { extraNodes: 2, showTerm: true },
+  cay: { extraNodes: 4, showTerm: true },
+};
+
+/**
+ * Săn Bọ (phase-2 I3): số đoạn code mỗi lượt. Đề xuất, chờ chủ sản phẩm chốt nhóm tuổi chơi (P2-Q17 (a) chỉ nói Python cho
+ * Cây). Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const BUG_CONFIG: Record<AgeGroup, BugConfig> = {
+  hat: { rounds: 3 },
+  mam: { rounds: 3 },
+  choi: { rounds: 4 },
+  cay: { rounds: 5 },
+};
+
+/**
+ * Ghép Bộ Kanji (J3, phase-2 design §4.2): Mầm 3 chữ, 1 ô nhiễu, thấy chữ cần ghép; Chồi 4 chữ, 2 ô nhiễu; Cây 5 chữ, 3 ô nhiễu,
+ * không thấy chữ (chỉ âm Hán Việt, nghĩa, emoji), ghép xong mới hiện. Số chữ, số ô là đề xuất, chỉnh sau khi thử. Khoá `hat`
+ * chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const KANJI_CONFIG: Record<AgeGroup, KanjiConfig> = {
+  hat: { rounds: 3, extra: 1, showKanji: true },
+  mam: { rounds: 3, extra: 1, showKanji: true },
+  choi: { rounds: 4, extra: 2, showKanji: true },
+  cay: { rounds: 5, extra: 3, showKanji: false },
+};
+
+/**
+ * Phòng Lắp Máy (I4, phase-2 design §4.2): Mầm lắp 3 linh kiện, ô trống có hình mờ của linh kiện; Chồi lắp 5, ô trống ghi
+ * nghĩa tiếng Việt, khay có 1 linh kiện nhiễu; Cây lắp hết (tối đa 6), linh kiện chỉ có chữ, 2 linh kiện nhiễu. Số là đề xuất,
+ * chỉnh sau khi thử. Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const ASSEMBLE_CONFIG: Record<AgeGroup, AssembleConfig> = {
+  hat: { parts: 3, clue: 'emoji', partEmoji: true, distractors: 0 },
+  mam: { parts: 3, clue: 'emoji', partEmoji: true, distractors: 0 },
+  choi: { parts: 5, clue: 'meaning', partEmoji: true, distractors: 1 },
+  cay: { parts: 6, clue: 'meaning', partEmoji: false, distractors: 2 },
+};
+
+/**
+ * Màn trùm (phase-2 design §5.2, P2-Q19 (a)): Chồi / Cây 3 đợt trò của vùng + Mưa Chữ; Mầm bản ngắn 2 đợt + Mưa Chữ (Mầm vốn
+ * chỉ 1 hạt mưa một lúc, `RAIN_CONFIG.mam`). Số lượt mỗi đợt và giây của đợt mưa là **đề xuất** (trận khoảng 3 phút với Mầm,
+ * 3–5 phút với Chồi / Cây), chỉnh sau khi chủ sản phẩm chơi thử. Hạt không có màn trùm (không có bản đồ, AB-2): 0 đợt.
+ */
+export const BOSS_CONFIG: Record<AgeGroup, BossConfig> = {
+  hat: { waves: 0, rounds: 0, rainSeconds: 0 },
+  mam: { waves: 2, rounds: 4, rainSeconds: 45 },
+  choi: { waves: 3, rounds: 5, rainSeconds: 60 },
+  cay: { waves: 3, rounds: 6, rainSeconds: 60 },
+};
+
+/**
+ * Ai Nói Gì (G6, phase-2 design §4.2): số lời thoại mỗi lượt, số câu đáp và cách hiện câu đáp. Mầm chọn bằng hình (design),
+ * Chồi hình + chữ, Cây chỉ chữ; số lượt, số câu đáp là đề xuất, chỉnh sau khi thử. Khoá `hat` chỉ để đủ kiểu: Hạt không vào
+ * bản đồ.
+ */
+export const DIALOG_CONFIG: Record<AgeGroup, DialogConfig> = {
+  hat: { rounds: 4, choices: 2, mode: 'picture' },
+  mam: { rounds: 4, choices: 2, mode: 'picture' },
+  choi: { rounds: 5, choices: 3, mode: 'both' },
+  cay: { rounds: 6, choices: 4, mode: 'text' },
+};
+
+/**
+ * Dọn Kho Của Byte (I5, phase-2 design §4.2 "2–3 giỏ"; số thẻ là đề xuất): Mầm 2 giỏ 6 thẻ có hình, Chồi 3 giỏ 8 thẻ có
+ * hình, Cây 3 giỏ 10 thẻ chỉ có từ. Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const SORT_CONFIG: Record<AgeGroup, SortConfig> = {
+  hat: { bins: 2, cards: 6, picture: true },
+  mam: { bins: 2, cards: 6, picture: true },
+  choi: { bins: 3, cards: 8, picture: true },
+  cay: { bins: 3, cards: 10, picture: false },
+};
+
+/**
+ * Truyện Nghe Chọn Nhánh (phase-2 E3, P2-Q14 (a)): Mầm chọn bằng hình, Chồi / Cây chọn bằng câu. Khoá `hat` chỉ để đủ kiểu: Hạt
+ * không vào bản đồ (AB-2).
+ */
+export const STORY_CONFIG: Record<AgeGroup, StoryConfig> = {
+  hat: { choices: 'picture' },
+  mam: { choices: 'picture' },
+  choi: { choices: 'text' },
+  cay: { choices: 'text' },
 };
 
 /**

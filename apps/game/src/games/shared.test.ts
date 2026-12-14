@@ -73,6 +73,7 @@ describe('cấu hình nhóm tuổi của các trò mới', () => {
       ageConfig.WRITE_CONFIG,
       ageConfig.KANA_CONFIG,
       ageConfig.MAZE_CONFIG,
+      ageConfig.BINARY_CONFIG,
     ];
     for (const c of configs) {
       expect(Object.keys(c).sort()).toEqual(['cay', 'choi', 'hat', 'mam']);
@@ -183,7 +184,7 @@ describe('VirtualKeyboard', () => {
 
 describe('registry và lối vào tạm', () => {
   it('mỗi trò có tên, biểu tượng, màn; tra theo loại', () => {
-    expect(games).toHaveLength(16);
+    expect(games).toHaveLength(25);
     for (const g of games) expect(g.nameVi && g.icon && g.view).toBeTruthy();
     expect(gameInfo('maze').nameVi).toBe('Đưa Bit Về Nhà');
   });
@@ -200,6 +201,9 @@ describe('registry và lối vào tạm', () => {
     expect(kinds('ja')).toContain('kana');
     expect(kinds('en')).not.toContain('kana');
     expect(kinds('it')).toContain('maze');
+    expect(kinds('it')).toContain('binary');
+    expect(kinds('en')).not.toContain('binary');
+    expect(kinds('ja')).not.toContain('binary');
     expect(kinds('it')).not.toContain('sentence');
     expect(kinds('en')).toContain('sentence');
   });
@@ -227,7 +231,8 @@ describe('registry và lối vào tạm', () => {
       expect(kinds).not.toContain('maze');
       expect(kinds).toContain('match');
       regions.it = [];
-      expect(gamesFor('it')).toEqual([]);
+      // Chỉ còn Đèn Nhị Phân: số sinh trong luật, không cần màn (phase-2 design §4.2)
+      expect(gamesFor('it').map((g) => g.kind)).toEqual(['binary']);
     } finally {
       regions.it = kept;
     }
@@ -237,6 +242,12 @@ describe('registry và lối vào tạm', () => {
   it('Đúng / Sai Siêu Tốc (G7) có ở Chơi tự do của cả ba đảo', () => {
     expect(gameInfo('truefalse').nameVi).toBe('Đúng Sai Siêu Tốc');
     for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).toContain('truefalse');
+  });
+
+  it('Dọn Kho Của Byte (I5): có ở Chơi tự do của đảo IT (từ có nhóm chủ đề), không có ở en / ja', () => {
+    expect(gameInfo('sort').nameVi).toBe('Dọn Kho Của Byte');
+    expect(gamesFor('it').map((g) => g.kind)).toContain('sort');
+    for (const s of ['en', 'ja'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('sort');
   });
 
   it('Điền Chỗ Trống (G8): ẩn ở Chơi tự do khi đảo chưa có màn blank; có màn blank thì hiện, trừ đảo IT', () => {
@@ -253,12 +264,55 @@ describe('registry và lối vào tạm', () => {
     }
   });
 
+  it('Ghép Bộ Kanji (J3): chỉ đảo Nhật, ẩn ở Chơi tự do khi đảo chưa có màn kanji', () => {
+    expect(gameInfo('kanji').nameVi).toBe('Ghép Bộ Kanji');
+    for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('kanji');
+    const kept = regions.ja;
+    try {
+      regions.ja = kept.map((r, i) =>
+        i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l99`, game: 'kanji', kanjiSet: ['休'] }] } : r,
+      );
+      expect(gamesFor('ja').map((g) => g.kind)).toContain('kanji');
+    } finally {
+      regions.ja = kept;
+    }
+  });
+  it('Phòng Lắp Máy (I4): ẩn ở Chơi tự do khi đảo IT chưa có màn assemble; có màn thì hiện, chỉ ở đảo IT', () => {
+    expect(gameInfo('assemble').nameVi).toBe('Phòng Lắp Máy');
+    for (const s of ['en', 'ja', 'it'] as const) expect(gamesFor(s).map((g) => g.kind)).not.toContain('assemble');
+    const kept = regions.it;
+    try {
+      regions.it = kept.map((r, i) =>
+        i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l99`, game: 'assemble', board: 'it-asm-desk' }] } : r,
+      );
+      expect(gamesFor('it').map((g) => g.kind)).toContain('assemble');
+    } finally {
+      regions.it = kept;
+    }
+  });
+  it('màn trùm có trong registry nhưng không có ở Chơi tự do, kể cả khi vùng đã có màn 7 (phase-2 design §5.1)', () => {
+    expect(gameInfo('boss').nameVi).toBe('Màn Trùm');
+    const kept = regions.en;
+    try {
+      regions.en = kept.map((r, i) =>
+        i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l7`, game: 'boss', kind: 'boss' }] } : r,
+      );
+      expect(gamesFor('en').map((g) => g.kind)).not.toContain('boss');
+      expect(gamesFor('en').map((g) => g.kind)).toContain('match');
+    } finally {
+      regions.en = kept;
+    }
+  });
+
   it('IslandView: Chơi tự do liệt kê trò của đảo và phát freePlay theo loại', async () => {
     const w = mount(IslandView, { props: { deck: decks.it } });
     expect(w.find('[data-testid="play-memory"]').exists()).toBe(false);
     await w.get('[data-testid="free-play"]').trigger('click');
     expect(w.find('[data-testid="play-maze"]').exists()).toBe(true);
     expect(w.find('[data-testid="play-kana"]').exists()).toBe(false);
+    // Đèn Nhị Phân sinh số trong luật: mở ngay với hồ sơ mới (phase-2 design §4.2)
+    expect(w.get('[data-testid="play-binary"]').text()).toContain('Đèn Nhị Phân');
+    expect(w.get('[data-testid="play-binary"]').text()).not.toContain('🔒');
     await w.get('[data-testid="play-memory"]').trigger('click');
     expect(w.emitted('freePlay')).toEqual([['memory']]);
     expect(w.emitted('play')).toBeUndefined();

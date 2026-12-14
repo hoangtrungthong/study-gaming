@@ -24,7 +24,7 @@ J2 và §8. Nhánh `feat/game-bakery` (cắt từ `origin/main` d1d5e8b), chưa 
   `release` gọi `validateBakeryLevels` (chặn lô có màn Tiệm Bánh khi thực đơn còn `draft`). `content.test.ts` (hook
   pre-commit) kiểm thực đơn.
 - Chưa vùng nào có màn `bakery` nên trò không có ở Chơi tự do (B-4).
-- Tài liệu: `docs/content-authoring.md` mục 9b, `docs/feature-checklist.md` dòng J2, `docs/ai/00-overview.md`, tick 14.1
+- Tài liệu: `docs/content-authoring.md` mục 9e, `docs/feature-checklist.md` dòng J2, `docs/ai/00-overview.md`, tick 14.1
   (phần dev).
 
 ## Checklist
@@ -43,7 +43,7 @@ J2 và §8. Nhánh `feat/game-bakery` (cắt từ `origin/main` d1d5e8b), chưa 
 | 8 | Dữ liệu trẻ em, bảo mật | Không đổi | Không gửi gì ra ngoài; kết quả qua `LevelResult` có sẵn (chỉ id thẻ) |
 | 9 | Cấu hình, build | Đạt | Không biến mới; `pnpm build` xanh (game, admin) |
 | 10 | Chạy thật, E2E | Chưa đạt | Không có lối vào màn `bakery` (chưa vùng nào có màn, trò ẩn ở Chơi tự do, thực đơn `draft`) nên chưa có E2E / ảnh chụp; chờ chủ sản phẩm chọn vùng (việc 14.8) |
-| 11 | Tài liệu | Đạt | `tasks.md` 14.1 `[x]` (phần dev), `docs/content-authoring.md` mục 9b, `docs/feature-checklist.md` J2, `docs/ai/00-overview.md` |
+| 11 | Tài liệu | Đạt | `tasks.md` 14.1 `[x]` (phần dev), `docs/content-authoring.md` mục 9e, `docs/feature-checklist.md` J2, `docs/ai/00-overview.md` |
 | 12 | Self review | Đạt | Tự sửa 3 chỗ: nút xem phụ đề bị gỡ khi đang giữ (đưa nút ra ngoài khối phụ đề), Đèn Pin hết vẫn đánh dấu đơn (đổi thứ tự kiểm `useHint`), lỗi kiểu ở test |
 | 13 | Review + phản biện | Đạt | 1 vòng, không Critical / High; sửa 3 Medium / Low (xem dưới) |
 | 14 | Bảo mật | Đạt | Lượt bảo mật trong cùng reviewer: không finding (bảng duyệt thoát bằng `mdCell` / `csvCell`) |

@@ -44,6 +44,38 @@ describe('validateRegionShape', () => {
     expect(validateRegionShape('en', three)).toEqual([]);
   });
 
+  it('màn trùm không bắt buộc: 6 màn, hoặc 7 màn khi màn 7 là trùm `<vùng>-l7` (P2-Q18)', () => {
+    const boss = (id = 'en-r1-l7'): Level => ({ id, game: 'boss', kind: 'boss' });
+    const six = region(1).levels;
+    expect(validateRegionShape('en', [region(1, [...six, boss()])])).toEqual([]);
+    expect(
+      validateRegionShape('en', [
+        region(1, [...six, boss()]),
+        withGames(2, ['listen', 'match', 'memory', 'star', 'rain', 'sentence']),
+      ]),
+    ).toEqual([]);
+    // 7 màn thường thì vẫn sai số màn
+    expect(validateRegionShape('en', [region(1, [...six, level(7, { game: 'truefalse' })])])).toEqual([
+      'en/en-r1: cần đúng 6 màn',
+    ]);
+    // Trùm không phải màn 7 / sai mã
+    expect(validateRegionShape('en', [region(1, [...six.slice(0, 5), boss('en-r1-l6')])])).toEqual([
+      'en/en-r1: cần đúng 6 màn',
+      'en/en-r1-l6: màn trùm phải là màn 7, mã "en-r1-l7"',
+    ]);
+    expect(validateRegionShape('en', [region(1, [...six, boss('en-r1-l8')])])).toEqual([
+      'en/en-r1-l8: màn trùm phải là màn 7, mã "en-r1-l7"',
+    ]);
+    expect(validateRegionShape('en', [region(1, [six[0]!, boss(), ...six.slice(1)])])).toEqual([
+      'en/en-r1-l7: màn trùm phải là màn 7, mã "en-r1-l7"',
+    ]);
+    // Tối đa một màn trùm
+    expect(validateRegionShape('en', [region(1, [...six, boss(), boss('en-r1-l8')])])).toEqual([
+      'en/en-r1: tối đa một màn trùm',
+      'en/en-r1-l8: màn trùm phải là màn 7, mã "en-r1-l7"',
+    ]);
+  });
+
   it('báo lỗi số màn', () => {
     expect(validateRegionShape('en', [region(1, [level(1)]), withGames(2, GAMES.slice(1))])).toEqual([
       'en/en-r1: cần đúng 6 màn',
@@ -148,10 +180,21 @@ describe('gameOrderErrors (QĐ-2: mỗi màn một trò khác)', () => {
     expect(gameOrderErrors('en', [late])).toEqual([]);
   });
 
-  it('không có màn trùm ở đợt này (CS-Q7)', () => {
-    const r = region(1);
-    r.levels[5] = { ...r.levels[5]!, kind: 'boss' };
-    expect(gameOrderErrors('en', [r])).toEqual(['en/en-r1-l6: đợt này không có màn trùm']);
+  it('màn trùm không vào luật khác trò: không tính trùng trò, màn cuối vùng trước là màn 6 (phase-2 design §5.1)', () => {
+    const boss = (order: number): Level => ({ id: `en-r${order}-l7`, game: 'boss', kind: 'boss' });
+    const r1 = region(1, [...region(1).levels, boss(1)]);
+    const r2 = withGames(2, ['listen', 'match', 'memory', 'star', 'rain', 'sentence']);
+    r2.levels.push(boss(2));
+    expect(gameOrderErrors('en', [r1, r2])).toEqual([]);
+    // Màn đầu vùng sau so với màn 6 của vùng trước, không so với màn trùm
+    const r3 = withGames(3, ['sentence', 'match', 'listen', 'memory', 'star', 'rain']);
+    expect(gameOrderErrors('en', [r1, r3])).toEqual([
+      'en/en-r3-l1: màn đầu vùng trùng trò sentence với màn cuối vùng trước (en-r1-l6)',
+    ]);
+    // Vùng chỉ có màn trùm không làm mất màn cuối của vùng trước nó
+    expect(gameOrderErrors('en', [region(1), region(2, [boss(2)]), r3])).toEqual([
+      'en/en-r3-l1: màn đầu vùng trùng trò sentence với màn cuối vùng trước (en-r1-l6)',
+    ]);
   });
 
   it('validateRegionShape gộp lỗi khác trò', () => {
