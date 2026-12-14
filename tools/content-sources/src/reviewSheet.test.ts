@@ -5,6 +5,7 @@ import {
   buildReviewSheet,
   formatRegionNumbers,
   LEVEL_REVIEW_ROWS,
+  kanjiReviewRows,
   MAX_REGION_NUMBER,
   parseRegionNumbers,
   renderReviewCsv,
@@ -227,7 +228,7 @@ describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
     for (const t of REVIEW_TABLES) for (const [key] of t.columns) expect(csvKeys).toContain(key);
   });
 
-  it('nội dung riêng của màn lấy qua LEVEL_REVIEW_ROWS: kana, mê cung; màn không có thì không có dòng', () => {
+  it('nội dung riêng của màn lấy qua LEVEL_REVIEW_ROWS: kana, mê cung, hình máy; màn không có thì không có dòng', () => {
     const rowsOf = (level: Region['levels'][number]) => LEVEL_REVIEW_ROWS.flatMap((f) => f(level));
     expect(rowsOf({ id: 'ja-r1-l2', game: 'kana', kana: ['か', 'き'] })).toEqual([
       { kind: 'kana', id: 'ja-r1-l2', term: 'か き' },
@@ -235,7 +236,39 @@ describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
     expect(rowsOf({ id: 'it-r1-l5', game: 'maze', maze: 'it-m-07' })).toEqual([
       { kind: 'mê cung', id: 'it-m-07', term: 'it-m-07' },
     ]);
+    expect(rowsOf({ id: 'it-r1-l6', game: 'assemble', board: 'it-asm-desk' })).toEqual([
+      { kind: 'hình máy', id: 'it-asm-desk', term: 'it-asm-desk' },
+    ]);
     expect(rowsOf({ id: 'ja-r1-l1', game: 'match', items: ['ja-mizu'], kana: [] })).toEqual([]);
+  });
+
+  it('màn Ghép Bộ Kanji (phase-2 J3): mỗi chữ một dòng ở bảng riêng, chữ chưa có trong bảng ghép thì ghi rõ', () => {
+    const rowsOf = (level: Region['levels'][number]) => LEVEL_REVIEW_ROWS.flatMap((f) => f(level));
+    expect(rowsOf({ id: 'ja-r9-l3', game: 'kanji', kanjiSet: ['休', '何', '林'] })).toEqual([
+      {
+        kind: 'ghép kanji',
+        id: '休',
+        term: '人 + 木 = 休',
+        reading: 'キュウ / やすむ',
+        hanViet: 'HƯU',
+        emoji: '😌',
+        meaningVi: 'nghỉ ngơi',
+        explainVi: 'Người dựa vào gốc cây để nghỉ ngơi.',
+      },
+      expect.objectContaining({ id: '何', term: '人 + 可 = 何', reading: 'カ / なに' }),
+      { kind: 'ghép kanji', id: '林', term: '林 (chưa có trong bảng ghép)' },
+    ]);
+    // Chữ không có Kun thì chỉ ghi On
+    expect(kanjiReviewRows({ id: 'x', game: 'kanji', kanjiSet: ['校'] })[0]!.reading).toBe('コウ');
+    const level = { id: 'ja-r3-l1', game: 'kanji' as const, kanjiSet: ['休'] };
+    const md = renderReviewMarkdown(
+      buildReviewSheet('ja', [{ ...region('ja-r3', 3, 'draft'), levels: [level] }], deck, sentences),
+      'd',
+    );
+    expect(md).toContain(
+      '| Màn | Trò | Phép ghép | On / Kun | Hán Việt | Emoji | Nghĩa | Câu dễ nhớ | Duyệt | Ghi chú |',
+    );
+    expect(md).toContain('| ja-r3-l1 | Ghép Bộ Kanji | 人 + 木 = 休 | キュウ / やすむ | HƯU | 😌 | nghỉ ngơi |');
   });
 
   it('Markdown: mỗi bảng có tiêu đề theo cột của bảng, cách nhau một dòng trống', () => {

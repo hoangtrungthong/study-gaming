@@ -1,10 +1,14 @@
+import { dialogueSegments } from './dialogue.js';
 import { phrases, transferPhrases } from './phrases.js';
 import { gameAllowed, tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
 import { TOPICS } from './types.js';
 import type {
   AlphabetLetter,
+  AssemblyBoard,
+  BugSnippet,
   Deck,
+  Dialogue,
   GameKind,
   KanaStrokes,
   LearnItem,
@@ -147,6 +151,13 @@ export const gameNamesVi: Record<GameKind, string> = {
   typing: 'Luyện Gõ',
   truefalse: 'Đúng Sai Siêu Tốc',
   blank: 'Điền Chỗ Trống',
+  network: 'Gửi Thư Qua Mạng',
+  binary: 'Đèn Nhị Phân',
+  bug: 'Săn Bọ',
+  kanji: 'Ghép Bộ Kanji',
+  assemble: 'Phòng Lắp Máy',
+  boss: 'Màn Trùm',
+  dialog: 'Ai Nói Gì',
   sort: 'Dọn Kho Của Byte',
 };
 
@@ -186,6 +197,14 @@ export interface ExtraSpeech {
   tiers?: string[];
   /** Chữ cái của góc chữ cái (spec `alphabet` §9.4): tên chữ (kèm `say`), âm, từ ví dụ, nghĩa, "is for", "Find". */
   alphabet?: AlphabetLetter[];
+  /** Đoạn code Săn Bọ (phase-2 I3): lời giải thích lỗi Tomo đọc. Code không đọc. */
+  bugs?: BugSnippet[];
+  /** Ghép Bộ Kanji (phase-2 J3): đề, câu ghép, âm On / Kun, câu dễ nhớ, tên bộ phận (`kanjiSpeech`). */
+  kanji?: SpeechSegment[];
+  /** Hình máy của Phòng Lắp Máy: tên máy Tomo đọc khi mở màn (tên linh kiện là thẻ của bộ từ). */
+  assembly?: AssemblyBoard[];
+  /** Lời thoại Ai Nói Gì (phase-2 G6) của từng đảo: lời nhân vật, câu đáp đúng, kèm dòng dịch. */
+  dialogues?: { deck: Deck; dialogues: Dialogue[] }[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -228,6 +247,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
     }
   }
   for (const maze of extra.mazes ?? []) add(viSegment(maze.hintVi));
+  for (const board of extra.assembly ?? []) add(viSegment(board.titleVi));
   for (const k of extra.kana ?? []) add(kanaSegment(k.char));
   for (const { deck, regions } of extra.regions ?? []) {
     for (const region of regions) regionTitleSegments(deck, region).forEach(add);
@@ -235,6 +255,11 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const tier of extra.tiers ?? []) add(viSegment(tierNameVi(tier)));
   if (extra.alphabet?.length) [FIND, IS_FOR].forEach(add);
   for (const letter of extra.alphabet ?? []) letterSegments(letter).forEach(add);
+  for (const snippet of extra.bugs ?? []) add(viSegment(snippet.explainVi));
+  (extra.kanji ?? []).forEach(add);
+  for (const { deck, dialogues } of extra.dialogues ?? []) {
+    for (const d of dialogues) dialogueSegments(deck, d).forEach(add);
+  }
   return [...seen.values()];
 }
 

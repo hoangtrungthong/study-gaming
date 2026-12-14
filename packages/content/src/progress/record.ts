@@ -6,6 +6,7 @@ import { parseReviewId, reviewRuns } from './review.js';
 import { applyOutcome, isLearnItemId, outcomesOf } from './srs.js';
 import {
   REVIEW_PREFIX,
+  TYPING_SPEED_ID,
   type DayKey,
   type DeviceCounters,
   type LevelProgress,
@@ -31,9 +32,17 @@ export function emptyCounters(): DeviceCounters {
   return { plays: {}, items: {}, minutes: {}, hintsUsed: 0, adHints: 0, review: { runs: 0, cards: {} } };
 }
 
-/** Kết quả này có ghi sao màn không: Chơi tự do (`-free`), trận ôn tập (`review-…`) và lượt không có mã thì không. */
+/**
+ * Kết quả này có ghi sao màn không: Chơi tự do (`-free`), trận ôn tập (`review-…`), Thử thách tốc độ (`typing-speed`) và
+ * lượt không có mã thì không.
+ */
 export function isStarLevel(levelId: string | undefined): levelId is string {
-  return levelId !== undefined && !levelId.endsWith(FREE_PLAY_SUFFIX) && !levelId.startsWith(REVIEW_PREFIX);
+  return (
+    levelId !== undefined &&
+    levelId !== TYPING_SPEED_ID &&
+    !levelId.endsWith(FREE_PLAY_SUFFIX) &&
+    !levelId.startsWith(REVIEW_PREFIX)
+  );
 }
 
 /** Thêm vào danh sách tăng dần, không trùng. */

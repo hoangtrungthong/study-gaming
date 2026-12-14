@@ -30,14 +30,16 @@ import { RAIN_CONFIG } from '../ageConfig';
 import { littleKeyboard } from '../keyboardMode';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
+import type { RainWaveOptions } from '../wave';
 import { RainGame, type Drop, type RainEvent } from './RainGame';
 import { promptLabel, type PromptMode } from './labels';
 import { blocksWhileComposing } from './composition';
 import { canvasFontsReady, canvasSample } from '../../theme/fonts';
 
 // `level`: màn đang chơi; không có (hoặc màn không có từ) thì dùng toàn bộ từ của đảo.
-const props = defineProps<{ deck: Deck; level?: Level }>();
-const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
+// `wave`: đợt Mưa Chữ của màn trùm: hạt luôn hiện từ gốc, trận ngắn hơn, hết chậu hoa thì phát `lose` (không mời hồi chậu).
+const props = defineProps<{ deck: Deck; level?: Level; wave?: RainWaveOptions }>();
+const emit = defineEmits<{ exit: []; finish: [result: LevelResult]; lose: [] }>();
 
 /** Đèn Pin làm mưa rơi chậm 5 giây (chốt 2026-11-18). */
 const SLOW_SECONDS = 5;
@@ -45,7 +47,7 @@ const SLOW_SECONDS = 5;
 // `revive`: hết chậu hoa, đang mời hồi 1 chậu bằng quảng cáo có thưởng (spec mvp-ads, mỗi trận 1 lần).
 type Phase = 'setup' | 'playing' | 'revive' | 'over';
 const phase = ref<Phase>('setup');
-const mode = ref<PromptMode>(isLittle(settings.ageGroup) ? 'meaning' : 'term');
+const mode = ref<PromptMode>(props.wave || !isLittle(settings.ageGroup) ? 'term' : 'meaning');
 const typed = ref('');
 const flash = ref<'ok' | 'bad' | null>(null);
 const composing = ref(false);
@@ -161,7 +163,9 @@ async function start() {
   matchId = newId();
   const items = props.level ? levelItems(props.deck.subject, props.level) : [];
   const pool = items.length > 0 ? items : props.deck.items;
-  game.value = new RainGame(props.deck.subject, pool, RAIN_CONFIG[settings.ageGroup]);
+  const config = RAIN_CONFIG[settings.ageGroup];
+  const sized = props.wave ? { ...config, duration: props.wave.seconds } : config;
+  game.value = new RainGame(props.deck.subject, pool, sized);
   refreshHud();
   await runScene();
 }
@@ -207,6 +211,11 @@ function stopPlaying() {
 /** Trận kết thúc: hết chậu hoa thì mời hồi 1 chậu (nếu được mời), không thì tổng kết. Hết giờ thì không mời. */
 async function onOver(reason: 'time' | 'lives') {
   stopPlaying();
+  if (props.wave && reason === 'lives') {
+    phase.value = 'over';
+    emit('lose');
+    return;
+  }
   if (reason === 'lives' && game.value!.canRevive && adService.rewardOffer('revive', 'result', matchId) !== 'none') {
     phase.value = 'revive';
     return;
@@ -229,6 +238,8 @@ async function finish() {
   stopPlaying();
   phase.value = 'over';
   emitResult();
+  // Màn trùm: `BossView` đọc lời của trận
+  if (props.wave) return;
   const recap = missedOnce.value.flatMap((item) => [termSegment(props.deck, item), translationSegment(item.meaningVi)]);
   await speaker.say([viSegment(phrases.rainOver), ...recap]);
 }
@@ -352,8 +363,8 @@ onBeforeUnmount(() => {
     </GameHud>
 
     <section v-if="phase === 'setup'" class="setup">
-      <p>Hạt mưa sẽ hiện:</p>
-      <div class="modes" role="radiogroup" aria-label="Chế độ">
+      <p v-if="!wave">Hạt mưa sẽ hiện:</p>
+      <div v-if="!wave" class="modes" role="radiogroup" aria-label="Chế độ">
         <label :class="{ on: mode === 'term' }"
           ><input v-model="mode" type="radio" name="rain-mode" value="term" /> Từ gốc</label
         >

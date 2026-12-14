@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { decks, subjects } from './decks';
 import { cardSegments, collectSpeech, speechKey } from './speech';
 import { validateDeck } from './validate';
+import { bugFile, validateBugFile } from './bugs';
 import { phrases } from './phrases';
+import { kanjiPartsFile, validateKanjiLevels, validateKanjiParts } from './kanjiParts';
+import { dialogueFiles, validateDialogueFile, validateDialogueLevels } from './dialogue';
+import { regions } from './regions';
 import type { Deck } from './types';
 
 describe('nội dung bài học', () => {
@@ -91,6 +95,30 @@ describe('giọng đọc', () => {
       for (const item of decks[s].items) {
         for (const seg of cardSegments(decks[s], item)) expect(keys).toContain(speechKey(seg));
       }
+    }
+  });
+});
+
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả file đoạn code Săn Bọ
+describe('file đoạn code Săn Bọ', () => {
+  it('hợp lệ', () => {
+    expect(validateBugFile(bugFile)).toEqual([]);
+  });
+});
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả bảng ghép kanji và màn Ghép Bộ Kanji của vùng (phase-2 J3)
+describe('bảng ghép kanji', () => {
+  it('hợp lệ, vùng đã duyệt không dùng bảng còn draft', () => {
+    expect(validateKanjiParts(kanjiPartsFile, decks.ja)).toEqual([]);
+    for (const s of subjects) expect(validateKanjiLevels(s, regions[s])).toEqual([]);
+  });
+});
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả file lời thoại Ai Nói Gì và màn dùng chúng (phase-2 G6)
+describe('file lời thoại Ai Nói Gì', () => {
+  it('hợp lệ; vùng đã duyệt không dùng lời thoại của file còn draft', () => {
+    for (const subject of subjects) {
+      const file = dialogueFiles[subject];
+      if (file) expect(validateDialogueFile(file, regions[subject])).toEqual([]);
+      expect(validateDialogueLevels(subject, regions[subject])).toEqual([]);
     }
   });
 });

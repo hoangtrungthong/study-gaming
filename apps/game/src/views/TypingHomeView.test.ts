@@ -14,7 +14,7 @@ vi.mock('../audio', async () => {
   return audio.mock;
 });
 
-const { createProfile, disposeProgress, flushProgress, initProgress, updateActiveDoc } =
+const { createProfile, disposeProgress, flushProgress, initProgress, progress, updateActiveDoc } =
   await import('../progress/store');
 const { default: TypingHomeView } = await import('./TypingHomeView.vue');
 
@@ -131,6 +131,67 @@ describe('TypingHomeView (phase-2 design §2.1)', () => {
     await flushPromises();
     expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.typingAllDone }]);
     expect(w.emitted('play')).toEqual([['typing-l18']]);
+    w.unmount();
+  });
+});
+
+describe('TypingHomeView — tốc độ (phase-2 design §2.5, P2-Q8)', () => {
+  it('Mầm và Cây không có công tắc đồng hồ; Mầm và Chồi không có Thử thách tốc độ', async () => {
+    for (const age of ['mam', 'choi', 'cay'] as const) {
+      settings.ageGroup = age;
+      const w = mount(TypingHomeView);
+      expect(w.find('[data-testid="typing-clock-switch"]').exists()).toBe(age === 'choi');
+      expect(w.find('[data-testid="typing-speed"]').exists()).toBe(age === 'cay');
+      w.unmount();
+    }
+  });
+
+  it('Chồi: công tắc "Đếm giờ" mặc định tắt; bấm thì bật / tắt, Tomo nói, lưu theo hồ sơ', async () => {
+    settings.ageGroup = 'choi';
+    // Chưa có hồ sơ: không có chỗ lưu, bấm không đổi, Tomo không nói
+    const bare = mount(TypingHomeView);
+    audio.mock!.said.length = 0;
+    await bare.get('[data-testid="typing-clock-switch"]').trigger('click');
+    expect(audio.mock!.said).toEqual([]);
+    bare.unmount();
+    await withLessons({});
+    const w = mount(TypingHomeView);
+    const sw = () => w.get('[data-testid="typing-clock-switch"]');
+    expect(sw().attributes('role')).toBe('switch');
+    expect(sw().attributes('aria-checked')).toBe('false');
+    expect(sw().text()).toContain('Tắt');
+    await sw().trigger('click');
+    expect(progress.typingClock.on).toBe(true);
+    expect(sw().attributes('aria-checked')).toBe('true');
+    expect(sw().text()).toContain('Bật');
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.typingClockOn }]);
+    await sw().trigger('click');
+    expect(progress.typingClock.on).toBe(false);
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.typingClockOff }]);
+    w.unmount();
+  });
+
+  it('Cây: chưa xong bài nào thì Tomo nói vì sao, không mở; có bài xong thì mở; hiện kỷ lục', async () => {
+    settings.ageGroup = 'cay';
+    await withLessons({});
+    const w = mount(TypingHomeView);
+    expect(w.get('[data-testid="typing-speed-best"]').text()).toBe('Chưa có kỷ lục');
+    // Kỷ lục hỏng (ngoài khoảng) coi như chưa có
+    await updateActiveDoc((doc) => ({ ...doc, typingBest: { wpm: 999, accuracy: 0.5, at } }));
+    await flushPromises();
+    expect(w.get('[data-testid="typing-speed-best"]').text()).toBe('Chưa có kỷ lục');
+    await w.get('[data-testid="typing-speed"]').trigger('click');
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.typingSpeedLocked }]);
+    expect(w.emitted('speed')).toBeUndefined();
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      levels: { 'typing-l1': { bestStars: 3, firstDoneAt: at } },
+      typingBest: { wpm: 32, accuracy: 0.955, at },
+    }));
+    await flushPromises();
+    expect(w.get('[data-testid="typing-speed-best"]').text()).toBe('Kỷ lục: 32 từ / phút, đúng 96%');
+    await w.get('[data-testid="typing-speed"]').trigger('click');
+    expect(w.emitted('speed')).toHaveLength(1);
     w.unmount();
   });
 });

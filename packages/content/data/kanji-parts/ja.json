@@ -1,0 +1,325 @@
+{
+  "status": "draft",
+  "names": {
+    "人": {
+      "hanViet": "NHÂN",
+      "meaningVi": "người"
+    },
+    "木": {
+      "hanViet": "MỘC",
+      "meaningVi": "cây"
+    },
+    "田": {
+      "hanViet": "ĐIỀN",
+      "meaningVi": "ruộng"
+    },
+    "力": {
+      "hanViet": "LỰC",
+      "meaningVi": "sức"
+    },
+    "日": {
+      "hanViet": "NHẬT",
+      "meaningVi": "mặt trời"
+    },
+    "寺": {
+      "hanViet": "TỰ",
+      "meaningVi": "chùa"
+    },
+    "門": {
+      "hanViet": "MÔN",
+      "meaningVi": "cổng"
+    },
+    "耳": {
+      "hanViet": "NHĨ",
+      "meaningVi": "tai"
+    },
+    "言": {
+      "hanViet": "NGÔN",
+      "meaningVi": "lời nói"
+    },
+    "舌": {
+      "hanViet": "THIỆT",
+      "meaningVi": "cái lưỡi"
+    },
+    "五": {
+      "hanViet": "NGŨ",
+      "meaningVi": "năm"
+    },
+    "口": {
+      "hanViet": "KHẨU",
+      "meaningVi": "cái miệng"
+    },
+    "売": {
+      "hanViet": "MẠI",
+      "meaningVi": "bán"
+    },
+    "交": {
+      "hanViet": "GIAO",
+      "meaningVi": "gặp nhau"
+    },
+    "可": {
+      "hanViet": "KHẢ",
+      "meaningVi": "có thể"
+    },
+    "囗": {
+      "hanViet": "VI",
+      "meaningVi": "vòng rào"
+    },
+    "玉": {
+      "hanViet": "NGỌC",
+      "meaningVi": "viên ngọc"
+    },
+    "夕": {
+      "hanViet": "TỊCH",
+      "meaningVi": "buổi tối"
+    },
+    "卜": {
+      "hanViet": "BỐC",
+      "meaningVi": "bói"
+    },
+    "良": {
+      "hanViet": "LƯƠNG",
+      "meaningVi": "tốt"
+    },
+    "聿": {
+      "hanViet": "DUẬT",
+      "meaningVi": "cây bút"
+    },
+    "目": {
+      "hanViet": "MỤC",
+      "meaningVi": "con mắt"
+    },
+    "儿": {
+      "hanViet": "NHÂN",
+      "meaningVi": "đôi chân"
+    },
+    "一": {
+      "hanViet": "NHẤT",
+      "meaningVi": "một"
+    },
+    "大": {
+      "hanViet": "ĐẠI",
+      "meaningVi": "to"
+    },
+    "白": {
+      "hanViet": "BẠCH",
+      "meaningVi": "trắng"
+    }
+  },
+  "kanji": [
+    {
+      "kanji": "休",
+      "parts": ["人", "木"],
+      "hanViet": "HƯU",
+      "meaningVi": "nghỉ ngơi",
+      "emoji": "😌",
+      "on": "キュウ",
+      "kun": "やすむ",
+      "explainVi": "Người dựa vào gốc cây để nghỉ ngơi."
+    },
+    {
+      "kanji": "本",
+      "parts": ["木", "一"],
+      "hanViet": "BẢN",
+      "meaningVi": "sách, gốc",
+      "emoji": "📚",
+      "on": "ホン",
+      "kun": "もと",
+      "explainVi": "Một nét ngang đánh dấu gốc của cái cây.",
+      "itemId": "ja-hon"
+    },
+    {
+      "kanji": "東",
+      "parts": ["木", "日"],
+      "hanViet": "ĐÔNG",
+      "meaningVi": "phía đông",
+      "emoji": "🌅",
+      "on": "トウ",
+      "kun": "ひがし",
+      "explainVi": "Mặt trời mọc lên sau hàng cây ở phía đông.",
+      "itemId": "ja-higashi"
+    },
+    {
+      "kanji": "校",
+      "parts": ["木", "交"],
+      "hanViet": "HIỆU",
+      "meaningVi": "trường học",
+      "emoji": "🏫",
+      "on": "コウ",
+      "explainVi": "Dưới bóng cây, các bạn gặp nhau ở trường."
+    },
+    {
+      "kanji": "男",
+      "parts": ["田", "力"],
+      "hanViet": "NAM",
+      "meaningVi": "con trai, đàn ông",
+      "emoji": "👦",
+      "on": "ダン",
+      "kun": "おとこ",
+      "explainVi": "Người dùng sức làm ruộng là người đàn ông.",
+      "itemId": "ja-otoko"
+    },
+    {
+      "kanji": "時",
+      "parts": ["日", "寺"],
+      "hanViet": "THỜI",
+      "meaningVi": "giờ, thời gian",
+      "emoji": "⏰",
+      "on": "ジ",
+      "kun": "とき",
+      "explainVi": "Mặt trời đi qua mái chùa, chuông báo giờ."
+    },
+    {
+      "kanji": "間",
+      "parts": ["門", "日"],
+      "hanViet": "GIAN",
+      "meaningVi": "khoảng giữa",
+      "emoji": "🚪",
+      "on": "カン",
+      "kun": "あいだ",
+      "explainVi": "Mặt trời ló qua khe giữa hai cánh cổng."
+    },
+    {
+      "kanji": "聞",
+      "parts": ["門", "耳"],
+      "hanViet": "VĂN",
+      "meaningVi": "nghe",
+      "emoji": "👂",
+      "on": "ブン",
+      "kun": "きく",
+      "explainVi": "Áp tai vào cánh cổng để nghe."
+    },
+    {
+      "kanji": "話",
+      "parts": ["言", "舌"],
+      "hanViet": "THOẠI",
+      "meaningVi": "nói chuyện",
+      "emoji": "🗣️",
+      "on": "ワ",
+      "kun": "はなす",
+      "explainVi": "Lời nói phát ra nhờ cái lưỡi.",
+      "itemId": "ja-hanashi"
+    },
+    {
+      "kanji": "語",
+      "parts": ["言", "五", "口"],
+      "hanViet": "NGỮ",
+      "meaningVi": "ngôn ngữ",
+      "emoji": "💬",
+      "on": "ゴ",
+      "explainVi": "Lời nói của năm cái miệng thành một ngôn ngữ."
+    },
+    {
+      "kanji": "読",
+      "parts": ["言", "売"],
+      "hanViet": "ĐỘC",
+      "meaningVi": "đọc",
+      "emoji": "📖",
+      "on": "ドク",
+      "kun": "よむ",
+      "explainVi": "Người bán hàng đọc to lời rao."
+    },
+    {
+      "kanji": "何",
+      "parts": ["人", "可"],
+      "hanViet": "HÀ",
+      "meaningVi": "cái gì",
+      "emoji": "❓",
+      "on": "カ",
+      "kun": "なに",
+      "explainVi": "Người hỏi: có thể là cái gì nhỉ?",
+      "itemId": "ja-nan"
+    },
+    {
+      "kanji": "食",
+      "parts": ["人", "良"],
+      "hanViet": "THỰC",
+      "meaningVi": "ăn",
+      "emoji": "🍚",
+      "on": "ショク",
+      "kun": "たべる",
+      "explainVi": "Người ăn món ngon và tốt cho sức khỏe."
+    },
+    {
+      "kanji": "国",
+      "parts": ["囗", "玉"],
+      "hanViet": "QUỐC",
+      "meaningVi": "đất nước",
+      "emoji": "🗾",
+      "on": "コク",
+      "kun": "くに",
+      "explainVi": "Viên ngọc quý được vòng rào bảo vệ, đó là đất nước.",
+      "itemId": "ja-kuni"
+    },
+    {
+      "kanji": "外",
+      "parts": ["夕", "卜"],
+      "hanViet": "NGOẠI",
+      "meaningVi": "bên ngoài",
+      "emoji": "🌙",
+      "on": "ガイ",
+      "kun": "そと",
+      "explainVi": "Buổi tối, thầy bói ngồi ở bên ngoài.",
+      "itemId": "ja-soto"
+    },
+    {
+      "kanji": "名",
+      "parts": ["夕", "口"],
+      "hanViet": "DANH",
+      "meaningVi": "tên",
+      "emoji": "📛",
+      "on": "メイ",
+      "kun": "な",
+      "explainVi": "Buổi tối trời tối, phải dùng miệng gọi tên nhau."
+    },
+    {
+      "kanji": "書",
+      "parts": ["聿", "日"],
+      "hanViet": "THƯ",
+      "meaningVi": "viết",
+      "emoji": "✍️",
+      "on": "ショ",
+      "kun": "かく",
+      "explainVi": "Cầm bút viết mỗi ngày."
+    },
+    {
+      "kanji": "見",
+      "parts": ["目", "儿"],
+      "hanViet": "KIẾN",
+      "meaningVi": "nhìn",
+      "emoji": "👀",
+      "on": "ケン",
+      "kun": "みる",
+      "explainVi": "Con mắt đi trên đôi chân để nhìn mọi nơi."
+    },
+    {
+      "kanji": "大",
+      "parts": ["一", "人"],
+      "hanViet": "ĐẠI",
+      "meaningVi": "to, lớn",
+      "emoji": "🐘",
+      "on": "ダイ",
+      "kun": "おおきい",
+      "explainVi": "Người dang rộng hai tay để nói: to lắm!"
+    },
+    {
+      "kanji": "天",
+      "parts": ["一", "大"],
+      "hanViet": "THIÊN",
+      "meaningVi": "bầu trời",
+      "emoji": "☁️",
+      "on": "テン",
+      "explainVi": "Trên đầu người to lớn là bầu trời."
+    },
+    {
+      "kanji": "百",
+      "parts": ["一", "白"],
+      "hanViet": "BÁCH",
+      "meaningVi": "một trăm",
+      "emoji": "💯",
+      "on": "ヒャク",
+      "explainVi": "Một với màu trắng thành một trăm.",
+      "itemId": "ja-hyaku"
+    }
+  ]
+}

@@ -12,7 +12,8 @@ import UiButton from './UiButton.vue';
 import { nextStepKey, resultCountsForAdsKey } from './nextStep';
 
 const props = defineProps<{
-  stars: number;
+  /** Thiếu: lượt không có sao (Thử thách tốc độ của Luyện gõ, phase-2 design §2.5), không hiện hàng sao. */
+  stars?: number;
   message: string;
   /** Chữ nút rời bảng; thiếu = "Về đảo". Trò của góc riêng (Luyện gõ) về góc của nó. */
   exitLabel?: string;
@@ -101,7 +102,7 @@ const next = inject(nextStepKey, ref(null));
 const STAR_STEP_MS = 180;
 const sfxTimers: ReturnType<typeof setTimeout>[] = [];
 function starSounds(): void {
-  for (let n = 0; n < Math.min(props.stars, 3); n++)
+  for (let n = 0; n < Math.min(props.stars ?? 0, 3); n++)
     sfxTimers.push(setTimeout(() => playSfx('star'), n * STAR_STEP_MS));
   if (props.stars === 3) sfxTimers.push(setTimeout(() => playSfx('complete'), 3 * STAR_STEP_MS + 80));
 }
@@ -132,8 +133,8 @@ onMounted(() => {
       tabindex="-1"
     >
       <!-- Tomo tạm là emoji tới khi có hình riêng (việc 9); vui khi có sao, động viên khi chưa -->
-      <p class="tomo" :class="{ cheer: stars > 0 }" aria-hidden="true">🤖</p>
-      <p class="stars" :aria-label="`${stars} trên 3 sao`">
+      <p class="tomo" :class="{ cheer: stars !== 0 }" aria-hidden="true">🤖</p>
+      <p v-if="stars !== undefined" class="stars" :aria-label="`${stars} trên 3 sao`">
         <span v-for="n in 3" :key="n" class="star" :class="{ on: n <= stars }" aria-hidden="true">★</span>
       </p>
       <p class="msg">{{ message }}</p>

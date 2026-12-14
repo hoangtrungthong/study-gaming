@@ -111,8 +111,9 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
 
 /**
  * Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). `typing` = Luyện gõ (phase-2 P2-A): chỉ ở
- * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `sort` = Dọn Kho Của
- * Byte (phase-2 I5, chia thẻ theo `LearnItem.topic`).
+ * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `binary` = Đèn Nhị Phân (I2, phase-2
+ * P2-B): số sinh trong luật, không cần nội dung. `boss` = màn trùm (phase-2 design §5): chỉ là màn 7 của vùng, luôn đi cùng
+ * `kind: 'boss'`, không có ở Chơi tự do (`gamesFor`). `sort` = Dọn Kho Của Byte (phase-2 I5, chia thẻ theo `LearnItem.topic`).
  */
 export type GameKind =
   | 'match'
@@ -125,9 +126,16 @@ export type GameKind =
   | 'kana'
   | 'maze'
   | 'typing'
+  | 'binary'
   | AlphabetGame
   | 'truefalse'
   | 'blank'
+  | 'network'
+  | 'bug'
+  | 'kanji'
+  | 'assemble'
+  | 'boss'
+  | 'dialog'
   | 'sort';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
@@ -150,7 +158,10 @@ export type RegionStatus = 'draft' | 'reviewed';
 export interface Level {
   id: string;
   game: GameKind;
-  /** Màn trùm cuối vùng: chỉ được là màn cuối của vùng (CC-9, dùng từ giai đoạn 2). */
+  /**
+   * Màn trùm cuối vùng (CC-9, phase-2 P2-Q18): không bắt buộc; có thì là màn 7 `<vùng>-l7` với `game: 'boss'`, không có nội
+   * dung riêng (lấy từ 6 màn của vùng lúc chạy).
+   */
   kind?: 'boss';
   /** Id `LearnItem` (Ghép Đôi, Mưa Chữ, Hứng Sao, Nghe Chọn, Lật Thẻ, Viết Lại Từ). */
   items?: string[];
@@ -160,12 +171,22 @@ export interface Level {
   kana?: string[];
   /** Id `MazeLevel` (Đưa Bit Về Nhà). */
   maze?: string;
+  /** Id `AssemblyBoard` (Phòng Lắp Máy). */
+  board?: string;
   /** Chữ cái của màn chữ cái (chữ hoa, `AlphabetLetter.upper`): Tô Chữ, Tìm Chữ, Chữ và Hình. */
   letters?: string[];
   /** Tìm Chữ hỏi chữ thường (lượt chữ thường sau chữ Z, AB-Q4); thiếu = chữ hoa. */
   letterCase?: 'lower';
   /** Từ mới của màn: có thì sau trò chính chuyển sang Viết Lại Từ với các từ này. */
   newWords?: string[];
+  /** Id `BugSnippet` (Săn Bọ, phase-2 I3). */
+  snippets?: string[];
+  /** Id `NetworkMap` (Gửi Thư Qua Mạng, phase-2 I6). */
+  network?: string;
+  /** Chữ kanji để ghép (Ghép Bộ Kanji, phase-2 J3): mỗi chữ có dòng trong `data/kanji-parts/ja.json`. */
+  kanjiSet?: string[];
+  /** Id `Dialogue` (Ai Nói Gì, phase-2 G6). */
+  dialogues?: string[];
 }
 
 /** Một câu cho Xếp Câu, chia thành các khối. */
@@ -243,6 +264,46 @@ export interface MazeLevel {
   hintVi: string;
 }
 
+/** Một đoạn code của Săn Bọ (phase-2 I3, design §4.3): code chỉ hiện thành chữ, không bao giờ chạy. */
+export interface BugSnippet {
+  id: string;
+  /** Ngôn ngữ code (P2-Q17 (a): Python). */
+  lang: 'python';
+  /** Các dòng code, thụt lề bằng dấu cách. */
+  lines: string[];
+  /** Số thứ tự dòng có lỗi, đếm từ 1 như số dòng hiện trên màn. */
+  bugLine: number;
+  /** Tomo đọc khi người chơi chạm đúng dòng lỗi. */
+  explainVi: string;
+}
+
+/** File đoạn code Săn Bọ (`data/bugs/it.json`). `status` thiếu = `reviewed`; còn `draft` thì vùng đã duyệt không dùng được. */
+export interface BugFile {
+  status?: RegionStatus;
+  snippets: BugSnippet[];
+}
+/** Một nút trên bản đồ mạng (Gửi Thư Qua Mạng, phase-2 I6): mã riêng trong bản đồ, trỏ tới thẻ IT (máy tính, wifi…). */
+export interface NetworkNode {
+  id: string;
+  itemId: string;
+}
+
+/** Một bản đồ mạng (phase-2 design §4.3): các nút và đường gói tin đi từ nút đầu tới đích, theo thứ tự. */
+export interface NetworkMap {
+  id: string;
+  nodes: NetworkNode[];
+  /** Mã nút theo thứ tự gói tin đi: phần tử đầu là nơi gửi, phần tử cuối là đích. */
+  path: string[];
+}
+
+/**
+ * File bản đồ mạng (`data/networks/<môn>.json`). Thiếu `status` = `reviewed`; `draft` (như file mẫu chờ tầng IT sau,
+ * P2-Q17) thì người chơi không thấy, vùng đã duyệt không được dùng.
+ */
+export interface NetworkFile {
+  status?: RegionStatus;
+  networks: NetworkMap[];
+}
 /**
  * Nhóm chủ đề cố định của từ (phase-2 P2-Q13, design §4.3): mã tiếng Anh → tên tiếng Việt. Nhóm chung cho en / ja, nhóm IT
  * (`hardware` … `safety`) cho it; `function` là từ chức năng (mạo từ, đại từ, giới từ…) như `FUNCTION_TOPIC` của
@@ -274,3 +335,99 @@ export const TOPICS = {
   safety: 'An toàn thông tin',
 } as const;
 export type Topic = keyof typeof TOPICS;
+
+/** Một bộ phận dùng để ghép kanji (Ghép Bộ Kanji, phase-2 J3): âm Hán Việt (chữ in hoa như `LearnItem.hanViet`) và nghĩa. */
+export interface KanjiPartName {
+  hanViet: string;
+  meaningVi: string;
+}
+
+/** Một chữ kanji ghép được từ các bộ phận (design §4.3, P2-Q16 (a)): 人 + 木 = 休. */
+export interface KanjiPart {
+  kanji: string;
+  /** Các bộ phận theo thứ tự viết (trái → phải, trên → dưới); mỗi bộ phận có tên ở `KanjiPartsFile.names`. */
+  parts: string[];
+  /** Âm Hán Việt, chữ in hoa như `LearnItem.hanViet`. */
+  hanViet: string;
+  meaningVi: string;
+  emoji: string;
+  /** Âm On chính (カタカナ). */
+  on: string;
+  /** Âm Kun chính (ひらがな), thiếu khi chữ ít dùng một mình. */
+  kun?: string;
+  /** Câu dễ nhớ vì sao các bộ phận ghép thành chữ này. */
+  explainVi: string;
+  /** Id `LearnItem` của bộ tiếng Nhật viết đúng chữ này (khi có): âm Hán Việt phải khớp. */
+  itemId?: string;
+}
+
+/**
+ * File bảng ghép kanji (`data/kanji-parts/ja.json`, phase-2 J3). Thiếu `status` = `reviewed`; còn `draft` thì người chơi không
+ * thấy (trừ bản xem trước), vùng đã duyệt không được có màn Ghép Bộ Kanji.
+ */
+export interface KanjiPartsFile {
+  status?: RegionStatus;
+  /** Tên của mọi bộ phận dùng trong `kanji`, theo chữ của bộ phận. */
+  names: Record<string, KanjiPartName>;
+  kanji: KanjiPart[];
+}
+/** Một ô trên hình máy của Phòng Lắp Máy: linh kiện (id `LearnItem` IT) và tâm ô, toạ độ % của khung (0–100). */
+export interface AssemblySlot {
+  itemId: string;
+  x: number;
+  y: number;
+}
+
+/** Một hình máy để lắp (Phòng Lắp Máy, phase-2 design §4.3). */
+export interface AssemblyBoard {
+  id: string;
+  /** Tên máy, Tomo đọc khi mở màn. */
+  titleVi: string;
+  /** Emoji mờ làm nền khung (tạm thay hình máy tới khi có hình hoạ sĩ). */
+  emoji: string;
+  slots: AssemblySlot[];
+}
+
+/** File hình máy của một môn (`data/assembly/<môn>.json`). */
+export interface AssemblyFile {
+  /** Thiếu = `reviewed`; `draft` thì màn không mở được (trừ xem trước), như vùng `draft`. */
+  status?: RegionStatus;
+  boards: AssemblyBoard[];
+}
+
+/** Một câu đáp của Ai Nói Gì (phase-2 G6): đúng một câu đáp của lời thoại có `correct: true`. */
+export interface DialogueChoice {
+  /** Câu đáp bằng ngôn ngữ đang học. */
+  text: string;
+  /** Tiếng Nhật: cách đọc かな của cả câu khi `text` có kanji (giọng máy đọc theo đây). */
+  reading?: string;
+  textVi: string;
+  /** Hình của câu đáp: Mầm chọn bằng hình (design §4.2), nên câu đáp nào cũng có và không trùng trong một lời thoại. */
+  emoji: string;
+  correct: boolean;
+}
+
+/** Một lời thoại của Ai Nói Gì (phase-2 G6, design §4.3): nhân vật nói một câu, người chơi chọn câu đáp hợp. */
+export interface Dialogue {
+  /** `<môn>-dlg-<slug>`. */
+  id: string;
+  /** Vùng có các từ mà lời thoại dùng: màn chỉ được dùng lời thoại của vùng mình hoặc vùng trước. */
+  regionId: string;
+  /** Mã nhân vật nói (`DIALOGUE_SPEAKERS`). */
+  speaker: string;
+  line: string;
+  /** Tiếng Nhật: cách đọc かな của cả câu khi `line` có kanji. */
+  reading?: string;
+  lineVi: string;
+  choices: DialogueChoice[];
+}
+
+/**
+ * File lời thoại của một môn (`data/dialogues/<môn>.json`). Thiếu `status` = `reviewed`; `draft` thì người chơi không thấy (trừ
+ * bản xem trước), vùng đã duyệt không được dùng.
+ */
+export interface DialogueFile {
+  status?: RegionStatus;
+  subject: Subject;
+  dialogues: Dialogue[];
+}

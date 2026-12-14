@@ -83,6 +83,13 @@ export const games: GameInfo[] = [
     icon: '🐱',
     ...lazy(() => import('./maze/MazeView.vue')),
   },
+  {
+    kind: 'binary',
+    nameVi: 'Đèn Nhị Phân',
+    descVi: 'Bật đèn để ra đúng số',
+    icon: '💡',
+    ...lazy(() => import('./binary/BinaryView.vue')),
+  },
   // Ba trò chữ cái (spec alphabet): chỉ chơi qua màn chữ cái, không có ở Chơi tự do. Icon tạm tới khi có icon hoạ sĩ (UI-2).
   {
     kind: 'trace',
@@ -128,6 +135,53 @@ export const games: GameInfo[] = [
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
   },
+  // Gửi Thư Qua Mạng (phase-2 I6): chỉ đảo IT; nội dung chờ tầng IT sau (P2-Q17) nên chưa có ở Chơi tự do (B-4)
+  {
+    kind: 'network',
+    nameVi: 'Gửi Thư Qua Mạng',
+    descVi: 'Đưa lá thư qua các nút mạng tới đích',
+    icon: '✉️',
+    ...lazy(() => import('./network/NetworkView.vue')),
+  },
+  // Săn Bọ (phase-2 I3): khuôn trò, nội dung chờ tầng IT sau (P2-Q17). Chưa màn nào có đoạn code nên chưa hiện ở
+  // Chơi tự do (B-4)
+  {
+    kind: 'bug',
+    nameVi: 'Săn Bọ',
+    descVi: 'Chạm vào dòng code có lỗi',
+    icon: '🐛',
+    ...lazy(() => import('./bug/BugView.vue')),
+  },
+  {
+    kind: 'kanji',
+    nameVi: 'Ghép Bộ Kanji',
+    descVi: 'Ghép các bộ phận thành chữ Hán',
+    icon: '🈴',
+    ...lazy(() => import('./kanji/KanjiView.vue')),
+  },
+  {
+    kind: 'assemble',
+    nameVi: 'Phòng Lắp Máy',
+    descVi: 'Kéo linh kiện vào đúng chỗ trên máy tính',
+    icon: '🔧',
+    ...lazy(() => import('./assemble/AssembleView.vue')),
+  },
+  // Màn trùm (phase-2 design §5): chỉ là màn 7 của vùng, trộn các trò của vùng; không có ở Chơi tự do.
+  {
+    kind: 'boss',
+    nameVi: 'Màn Trùm',
+    descVi: 'Ôn cả vùng để đuổi Bóng Quên',
+    icon: '☁️',
+    ...lazy(() => import('./boss/BossView.vue')),
+  },
+  // Ai Nói Gì (phase-2 G6): lời thoại còn bản nháp, chưa màn nào dùng nên chưa hiện ở Chơi tự do (B-4)
+  {
+    kind: 'dialog',
+    nameVi: 'Ai Nói Gì',
+    descVi: 'Nghe nhân vật nói rồi chọn câu trả lời hợp',
+    icon: '💬',
+    ...lazy(() => import('./dialog/DialogView.vue')),
+  },
   {
     kind: 'sort',
     nameVi: 'Dọn Kho Của Byte',
@@ -137,6 +191,9 @@ export const games: GameInfo[] = [
   },
 ];
 
+/** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */
+export const typingSpeedView = lazy(() => import('./typing/TypingSpeedView.vue')).view;
+
 export function gameInfo(kind: GameKind): GameInfo {
   return games.find((g) => g.kind === kind)!;
 }
@@ -144,10 +201,12 @@ export function gameInfo(kind: GameKind): GameInfo {
 /**
  * Các trò của một đảo ở Chơi tự do (Vẽ Kana chỉ đảo Nhật, Đưa Bit Về Nhà chỉ đảo IT, Xếp Câu không có ở đảo IT). Ba trò chữ
  * cái và Luyện gõ chỉ chơi qua góc riêng nên không có ở đây (alphabet design §7.4, phase-2 design §2.2). Trò mà đảo chưa có
- * nội dung (mở hết màn cũng không có gì để chơi) cũng không có ở đây (phase-2 B-4).
+ * nội dung (mở hết màn cũng không có gì để chơi) cũng không có ở đây (phase-2 B-4). Màn trùm chỉ chơi ở màn 7 của vùng
+ * (phase-2 design §5.1), không có ở đây.
  */
 export function gamesFor(subject: Subject): GameInfo[] {
   return games.filter(
-    (g) => gameAllowed(g.kind, subject) && !isCornerGame(g.kind) && freePlayHasContent(subject, g.kind),
+    (g) =>
+      g.kind !== 'boss' && gameAllowed(g.kind, subject) && !isCornerGame(g.kind) && freePlayHasContent(subject, g.kind),
   );
 }

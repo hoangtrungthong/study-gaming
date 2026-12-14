@@ -30,6 +30,8 @@ export interface DeviceStateV1 {
   lastSubject: Record<string, Subject>;
   /** Phút Mầm được chơi thêm sau cổng phụ huynh, theo hồ sơ, chỉ còn trong ngày ghi (CC-26). Chỉ trên máy. */
   playExtra: Record<string, PlayExtra>;
+  /** Đồng hồ Luyện gõ của Chồi theo hồ sơ (phase-2 design §2.5, A-3): công tắc và kỷ lục giờ từng bài. Chỉ trên máy. */
+  typingClock: Record<string, TypingClock>;
   /**
    * Hồ sơ đã xoá trên máy này (mã → lúc xoá), để lần gộp với file / bộ nhớ của tab khác không làm hồ sơ sống lại (CC-19).
    * Giữ mãi: mã hồ sơ là UUID ngẫu nhiên nên không bao giờ dùng lại, mỗi dấu chỉ khoảng 70 byte và việc xoá hồ sơ hiếm
@@ -41,6 +43,17 @@ export interface DeviceStateV1 {
    * mốc này bị bỏ để hồ sơ nhận lại từ máy chủ không bị tab còn giữ dấu cũ xoá lần nữa.
    */
   forgotDeletedAt?: string;
+}
+
+/**
+ * Đồng hồ Luyện gõ của một hồ sơ. Không nằm trong gói đồng bộ: gói 4 không có trường cho kỷ lục giờ của bài, thêm trường
+ * là phải nâng gói (phase-2 design §3.1).
+ */
+export interface TypingClock {
+  /** Công tắc "Đếm giờ" (mặc định tắt). */
+  on: boolean;
+  /** Mã bài → thời gian gõ nhanh nhất (ms). */
+  best: Record<string, number>;
 }
 
 /** Phút chơi thêm của một hồ sơ trong một ngày. */
@@ -99,6 +112,7 @@ export function emptyDeviceState(deviceId: string): DeviceStateV1 {
     hints: { safariSaveShown: false },
     lastSubject: {},
     playExtra: {},
+    typingClock: {},
     deleted: {},
   };
 }
@@ -132,6 +146,16 @@ export function parseDeviceState(raw: unknown): DeviceStateV1 | null {
       if (isObj(extra) && isDayKey(extra.day) && Number.isInteger(extra.minutes) && (extra.minutes as number) > 0) {
         state.playExtra[id] = { day: extra.day, minutes: extra.minutes as number };
       }
+    }
+  }
+  // Bản lưu trước phase-2 việc 4 không có `typingClock`: đồng hồ tắt, chưa có kỷ lục giờ.
+  if (isObj(raw.typingClock)) {
+    for (const [id, clock] of Object.entries(raw.typingClock)) {
+      if (!isObj(clock)) continue;
+      const best = Object.entries(isObj(clock.best) ? clock.best : {}).filter(
+        (entry): entry is [string, number] => Number.isFinite(entry[1]) && (entry[1] as number) > 0,
+      );
+      state.typingClock[id] = { on: clock.on === true, best: Object.fromEntries(best) };
     }
   }
   if (isObj(raw.deleted)) {

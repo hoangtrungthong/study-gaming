@@ -23,12 +23,15 @@ import { LISTEN_CONFIG } from '../ageConfig';
 import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, starsByMistakes, type LevelResult } from '../result';
+import type { WaveOptions } from '../wave';
 import { ListenGame } from './ListenGame';
 
-const props = defineProps<{ deck: Deck; level: Level }>();
+// `wave`: đợt của màn trùm (ít lượt hơn, Bóng Quên che hình: chỉ chữ, B-2).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 const config = computed(() => LISTEN_CONFIG[settings.ageGroup]);
+const mode = computed(() => (props.wave?.noPictures ? 'text' : config.value.mode));
 const game = shallowRef(newGame());
 // Bản phản ứng của trạng thái game để giao diện cập nhật.
 const view = reactive({ index: 0, disabled: [] as string[], solved: false });
@@ -42,12 +45,13 @@ const answer = computed(() => game.value.rounds[view.index]!.answer);
  * Hiện gì trên lựa chọn: `picture` chỉ hình; `both` hình + nghĩa; `text` chỉ nghĩa. Nghĩa tiếng Việt là dòng dịch nên
  * khi ẩn tiếng Việt thì bỏ; lúc đó `text` quay về hình (hiện từ đang học thì lộ đáp án vì đề đọc chính từ đó).
  */
-const showText = computed(() => config.value.mode !== 'picture' && settings.showVietnamese);
-const showEmoji = computed(() => config.value.mode !== 'text' || !showText.value);
+const showText = computed(() => mode.value !== 'picture' && settings.showVietnamese);
+const showEmoji = computed(() => mode.value !== 'text' || !showText.value);
 
 function newGame() {
   const pool = levelItems(props.deck.subject, props.level);
-  const { options, rounds } = LISTEN_CONFIG[settings.ageGroup];
+  const { options } = LISTEN_CONFIG[settings.ageGroup];
+  const rounds = props.wave?.rounds ?? LISTEN_CONFIG[settings.ageGroup].rounds;
   // Màn ít từ (không đủ emoji khác nhau) thì lấy thêm lựa chọn nhiễu từ cả đảo.
   const distinct = new Set(pool.map((i) => i.emoji)).size;
   return new ListenGame(pool, { options, rounds }, Math.random, distinct >= options ? pool : props.deck.items);
@@ -100,6 +104,7 @@ async function finish() {
     wrong: [...g.wrong],
     usedHint: usedHint.value,
   });
+  if (props.wave) return;
   await nextTick();
   void speaker.say([viSegment(phrases.roundWin)]);
 }
@@ -141,7 +146,7 @@ onBeforeUnmount(() => speaker.stop());
     />
 
     <template v-else>
-      <div class="options" :class="`mode-${config.mode}`" aria-label="Lựa chọn">
+      <div class="options" :class="`mode-${mode}`" aria-label="Lựa chọn">
         <AnswerTile
           v-for="(item, i) in game.rounds[view.index]!.options"
           :key="`${view.index}-${item.id}`"

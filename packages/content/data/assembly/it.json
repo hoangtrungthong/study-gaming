@@ -1,0 +1,54 @@
+{
+  "status": "draft",
+  "boards": [
+    {
+      "id": "it-asm-desk",
+      "titleVi": "Máy tính để bàn",
+      "emoji": "🖥️",
+      "slots": [
+        { "itemId": "it-screen", "x": 50, "y": 22 },
+        { "itemId": "it-computer-case", "x": 85, "y": 40 },
+        { "itemId": "it-speaker", "x": 15, "y": 25 },
+        { "itemId": "it-keyboard", "x": 45, "y": 60 },
+        { "itemId": "it-mouse", "x": 75, "y": 75 },
+        { "itemId": "it-printer", "x": 15, "y": 75 }
+      ]
+    },
+    {
+      "id": "it-asm-case",
+      "titleVi": "Bên trong thân máy",
+      "emoji": "🗳️",
+      "slots": [
+        { "itemId": "it-cpu", "x": 35, "y": 30 },
+        { "itemId": "it-ram", "x": 68, "y": 30 },
+        { "itemId": "it-drive", "x": 50, "y": 72 }
+      ]
+    },
+    {
+      "id": "it-asm-laptop",
+      "titleVi": "Máy tính xách tay",
+      "emoji": "💻",
+      "slots": [
+        { "itemId": "it-camera", "x": 50, "y": 13 },
+        { "itemId": "it-screen", "x": 50, "y": 40 },
+        { "itemId": "it-keyboard", "x": 50, "y": 75 },
+        { "itemId": "it-speaker", "x": 16, "y": 72 },
+        { "itemId": "it-battery", "x": 84, "y": 72 },
+        { "itemId": "it-charger", "x": 86, "y": 30 }
+      ]
+    },
+    {
+      "id": "it-asm-online",
+      "titleVi": "Góc học trực tuyến",
+      "emoji": "🎧",
+      "slots": [
+        { "itemId": "it-camera", "x": 22, "y": 15 },
+        { "itemId": "it-screen", "x": 50, "y": 25 },
+        { "itemId": "it-microphone", "x": 78, "y": 15 },
+        { "itemId": "it-headphones", "x": 82, "y": 55 },
+        { "itemId": "it-keyboard", "x": 45, "y": 65 },
+        { "itemId": "it-mouse", "x": 75, "y": 85 }
+      ]
+    }
+  ]
+}
