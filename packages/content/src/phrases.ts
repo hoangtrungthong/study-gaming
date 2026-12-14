@@ -18,6 +18,10 @@ export const phrases = {
   sentenceIntro: 'Nghe câu, rồi xếp các khối chữ theo đúng thứ tự.',
   sentenceWrong: 'Có khối chưa đúng chỗ. Xếp lại nhé.',
   blankIntro: 'Nghe câu, rồi chọn khối chữ còn thiếu nhé.',
+  // Phòng Lắp Máy (phase-2 I4)
+  assembleIntro: 'Kéo từng linh kiện vào đúng chỗ trên máy nhé. Chạm linh kiện rồi chạm chỗ trống cũng được.',
+  assembleWrong: 'Linh kiện này không lắp ở chỗ đó. Thử chỗ khác nhé.',
+  kanjiIntro: 'Chạm các bộ phận để ghép thành chữ Hán nhé.',
   // Màn trùm (phase-2 design §5.2): Bóng Quên che bớt hình, Đèn Pin tối đa 3 lần mỗi trận, thua thì chơi lại đợt mưa.
   bossIntro: 'Bóng Quên tới rồi! Nó che bớt hình để bạn quên chữ. Cùng ôn lại để đuổi nó đi nhé.',
   bossWaveDone: 'Giỏi lắm! Bóng Quên nhỏ đi rồi. Sang đợt tiếp nhé.',
@@ -67,6 +71,12 @@ export const phrases = {
   typingSpeedAccuracy: 'Độ chính xác là',
   typingSpeedPercent: 'phần trăm.',
   typingSpeedRecord: 'Kỷ lục mới! Giỏi quá!',
+  // Đèn Nhị Phân (I2, phase-2 P2-B)
+  binaryIntro: 'Mỗi bóng đèn có một số. Bật đèn sao cho cộng các số của bóng sáng ra đúng số Tomo đọc nhé.',
+  binaryMake: 'Bật đèn để ra số',
+  binaryNotYet: 'Chưa đúng rồi. Cộng các số của bóng đang sáng xem nào.',
+  binaryCheck: 'Xong',
+  binaryAnswer: 'viết bằng số nhị phân là',
   mazeIntro: 'Xếp các khối lệnh để đưa mèo Bit về nhà, rồi bấm Chạy.',
   mazeWall: 'Ối, Bit đụng tường rồi. Sửa khối màu đỏ nhé.',
   mazeNotHome: 'Bit chưa tới nhà. Thêm khối lệnh nữa nhé.',
@@ -212,6 +222,14 @@ export const phrases = {
   buyFailed: 'Chưa mua được. Thử lại sau nhé.',
   /** Đọc số 101…999 có phần lẻ dưới 10, vd. "hai trăm linh năm" (`numberSegments`). */
   numberZeroTens: 'linh',
+  // Gửi Thư Qua Mạng (phase-2 I6)
+  networkIntro: 'Đưa lá thư đi qua từng nút mạng cho tới đích.',
+  networkGoal: 'Đích đến là',
+  networkWrong: 'Thư chưa đi qua nút này được. Thử nút khác nhé.',
+  networkArrived: 'Thư đã tới nơi rồi!',
+  // Săn Bọ (phase-2 I3)
+  bugIntro: 'Đọc đoạn code, rồi chạm vào dòng có lỗi nhé.',
+  bugWrong: 'Dòng này chưa có lỗi. Tìm dòng khác nhé.',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;

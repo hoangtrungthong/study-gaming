@@ -8,18 +8,20 @@ import {
   finishWithWrite,
   goOffline,
   homeHeading,
+  type NewProfile,
   openIsland,
   openParentSettings,
   playListen,
   playMatch,
   shot,
+  typeLesson,
   waitSaved,
 } from './helpers';
 
 /** Tạo hồ sơ khi mất mạng: kho tiến độ (sql.js + .wasm) phải mở được từ bộ nhớ đệm, nếu không app vào thẳng trang chủ. */
-async function createProfileOffline(page: Page): Promise<void> {
+async function createProfileOffline(page: Page, profile?: NewProfile): Promise<void> {
   await expect(page.getByTestId('profile-question')).toBeVisible();
-  await fillProfileForm(page);
+  await fillProfileForm(page, profile);
   await page.getByTestId('intro-skip').click();
   await expect(homeHeading(page)).toBeVisible();
 }
@@ -88,6 +90,27 @@ test('Mất mạng: tạo hồ sơ, chơi một màn, tải lại vẫn còn sao
   await expect(page.getByTestId('level-en-r1-l1')).toHaveClass(/level-done/);
   await expect(page.getByTestId('level-en-r1-l1').locator('.stars .on')).toHaveCount(3);
   await expect(page.getByTestId('level-en-r1-l2')).not.toHaveClass(/level-locked/);
+});
+
+test('Mất mạng: Mầm chơi một bài Luyện Gõ, tải lại vẫn còn sao và bài kế mở (phase-2 việc 7)', async ({
+  page,
+  context,
+}) => {
+  await goOffline(page, context);
+  await createProfileOffline(page, { age: 'mam' });
+  // Màn bài gõ (TypingView) tải theo kiểu lazy: phải có sẵn trong bộ nhớ đệm
+  await page.getByTestId('open-typing').click();
+  await page.getByTestId('typing-play').click();
+  await expect(page.getByTestId('qwerty-keyboard')).toBeVisible();
+  await typeLesson(page);
+  await expect(page.getByTestId('result').getByLabel('3 trên 3 sao')).toBeVisible();
+  await waitSaved(page, ([doc]) => doc?.levels['typing-l1']?.bestStars === 3);
+
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await page.getByTestId('open-typing').click();
+  await expect(page.getByTestId('typing-lesson-typing-l1')).toHaveAttribute('data-state', 'done');
+  await expect(page.getByTestId('typing-lesson-typing-l2')).toHaveAttribute('data-state', 'open');
 });
 
 test('Mất mạng: màn Nguồn dữ liệu vẫn đọc được, tìm được người viết câu Tatoeba đang dùng (CS-Q17)', async ({

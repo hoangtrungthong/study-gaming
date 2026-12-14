@@ -5,6 +5,7 @@ import {
   buildReviewSheet,
   formatRegionNumbers,
   LEVEL_REVIEW_ROWS,
+  kanjiReviewRows,
   MAX_REGION_NUMBER,
   parseRegionNumbers,
   renderReviewCsv,
@@ -30,6 +31,7 @@ const deck: Deck = {
       example: '水を のみます。',
       exampleVi: 'Tôi uống nước.',
       explainVi: 'Đọc là Thủy.',
+      topic: 'nature',
     },
     { id: 'ja-ie', term: 'いえ', emoji: '🏠', meaningVi: 'nhà | căn nhà' },
   ],
@@ -91,7 +93,10 @@ describe('bảng duyệt vùng draft', () => {
       reading: 'みず',
       hanViet: 'THỦY',
     });
-    expect(r3[1]).toMatchObject({ reading: '', hanViet: '', example: '', exampleVi: '', explainVi: '' });
+    expect(r3[0]!.topic).toBe('Thiên nhiên (nature)');
+    const odd = { ...deck, items: [{ ...deck.items[0]!, topic: 'constructor' as 'food' }, deck.items[1]!] };
+    expect(buildReviewSheet('ja', [region('ja-r3', 3, 'draft')], odd, sentences).rows[0]!.topic).toBe('constructor');
+    expect(r3[1]).toMatchObject({ reading: '', hanViet: '', example: '', exampleVi: '', explainVi: '', topic: '' });
     expect(r3[2]!.term).toBe('か き');
     // Câu: khối không có kanji giữ nguyên trong cách đọc; câu không có kanji thì để trống
     expect(r3[3]).toMatchObject({
@@ -100,7 +105,7 @@ describe('bảng duyệt vùng draft', () => {
       meaningVi: 'Tôi uống nước, "mát".',
       explainVi: 'Khối nhiễu: を, ます',
     });
-    expect(r3[4]).toMatchObject({ reading: '', emoji: '', explainVi: '' });
+    expect(r3[4]).toMatchObject({ reading: '', emoji: '', explainVi: '', topic: '' });
     // Câu đã ghi ở vùng trước không ghi lại
     expect(sheet.rows.filter((r) => r.kind === 'câu')).toHaveLength(2);
   });
@@ -163,8 +168,11 @@ describe('bảng duyệt vùng draft', () => {
     expect(md).toContain('1 vùng draft, 2 thẻ mới, 2 câu mới');
     expect(md).toContain('## ja-r3 — Vùng 3 — ちいき3');
     expect(md).toContain(
-      '| ja-r3-l1 | Ghép Đôi | 水 | みず | THỦY | 💧 | nước | 水を のみます。 | Tôi uống nước. | Đọc là Thủy. |  |  |',
+      '| ja-r3-l1 | Ghép Đôi | 水 | みず | THỦY | 💧 | nước | 水を のみます。 | Tôi uống nước. | Đọc là Thủy. | Thiên nhiên (nature) |  |  |',
     );
+    // Chủ đề do AI gắn: bảng ghi rõ chờ chủ sản phẩm duyệt, kèm danh sách nhóm
+    expect(md).toContain('Cột Chủ đề do AI gắn (P2-Q13), chờ chủ sản phẩm duyệt');
+    expect(md).toContain('Con vật (animal), Đồ ăn, đồ uống (food)');
     expect(md).toContain('nhà \\| căn nhà');
     expect(md).toContain(
       '| ja-r3-l3 | Xếp Câu | câu | 水をのみます | みずをのみます | 💧 | Tôi uống nước, "mát". | Khối nhiễu: を, ます |  |  |',
@@ -220,7 +228,7 @@ describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
     for (const t of REVIEW_TABLES) for (const [key] of t.columns) expect(csvKeys).toContain(key);
   });
 
-  it('nội dung riêng của màn lấy qua LEVEL_REVIEW_ROWS: kana, mê cung; màn không có thì không có dòng', () => {
+  it('nội dung riêng của màn lấy qua LEVEL_REVIEW_ROWS: kana, mê cung, hình máy; màn không có thì không có dòng', () => {
     const rowsOf = (level: Region['levels'][number]) => LEVEL_REVIEW_ROWS.flatMap((f) => f(level));
     expect(rowsOf({ id: 'ja-r1-l2', game: 'kana', kana: ['か', 'き'] })).toEqual([
       { kind: 'kana', id: 'ja-r1-l2', term: 'か き' },
@@ -228,7 +236,39 @@ describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
     expect(rowsOf({ id: 'it-r1-l5', game: 'maze', maze: 'it-m-07' })).toEqual([
       { kind: 'mê cung', id: 'it-m-07', term: 'it-m-07' },
     ]);
+    expect(rowsOf({ id: 'it-r1-l6', game: 'assemble', board: 'it-asm-desk' })).toEqual([
+      { kind: 'hình máy', id: 'it-asm-desk', term: 'it-asm-desk' },
+    ]);
     expect(rowsOf({ id: 'ja-r1-l1', game: 'match', items: ['ja-mizu'], kana: [] })).toEqual([]);
+  });
+
+  it('màn Ghép Bộ Kanji (phase-2 J3): mỗi chữ một dòng ở bảng riêng, chữ chưa có trong bảng ghép thì ghi rõ', () => {
+    const rowsOf = (level: Region['levels'][number]) => LEVEL_REVIEW_ROWS.flatMap((f) => f(level));
+    expect(rowsOf({ id: 'ja-r9-l3', game: 'kanji', kanjiSet: ['休', '何', '林'] })).toEqual([
+      {
+        kind: 'ghép kanji',
+        id: '休',
+        term: '人 + 木 = 休',
+        reading: 'キュウ / やすむ',
+        hanViet: 'HƯU',
+        emoji: '😌',
+        meaningVi: 'nghỉ ngơi',
+        explainVi: 'Người dựa vào gốc cây để nghỉ ngơi.',
+      },
+      expect.objectContaining({ id: '何', term: '人 + 可 = 何', reading: 'カ / なに' }),
+      { kind: 'ghép kanji', id: '林', term: '林 (chưa có trong bảng ghép)' },
+    ]);
+    // Chữ không có Kun thì chỉ ghi On
+    expect(kanjiReviewRows({ id: 'x', game: 'kanji', kanjiSet: ['校'] })[0]!.reading).toBe('コウ');
+    const level = { id: 'ja-r3-l1', game: 'kanji' as const, kanjiSet: ['休'] };
+    const md = renderReviewMarkdown(
+      buildReviewSheet('ja', [{ ...region('ja-r3', 3, 'draft'), levels: [level] }], deck, sentences),
+      'd',
+    );
+    expect(md).toContain(
+      '| Màn | Trò | Phép ghép | On / Kun | Hán Việt | Emoji | Nghĩa | Câu dễ nhớ | Duyệt | Ghi chú |',
+    );
+    expect(md).toContain('| ja-r3-l1 | Ghép Bộ Kanji | 人 + 木 = 休 | キュウ / やすむ | HƯU | 😌 | nghỉ ngơi |');
   });
 
   it('Markdown: mỗi bảng có tiêu đề theo cột của bảng, cách nhau một dòng trống', () => {
@@ -238,8 +278,8 @@ describe('bảng theo loại nội dung (phase-2 design §4.1)', () => {
     expect(lines.slice(at, at + 4)).toEqual([
       '## ja-r3 — Vùng 3 — ちいき3',
       '',
-      '| Màn | Trò | Từ | Cách đọc | Hán Việt | Emoji | Nghĩa | Câu ví dụ | Dịch | Giải thích | Duyệt | Ghi chú |',
-      '|---|---|---|---|---|---|---|---|---|---|---|---|',
+      '| Màn | Trò | Từ | Cách đọc | Hán Việt | Emoji | Nghĩa | Câu ví dụ | Dịch | Giải thích | Chủ đề | Duyệt | Ghi chú |',
+      '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
     ]);
     const other = lines.indexOf(
       '| Màn | Trò | Loại | Nội dung | Cách đọc | Emoji | Nghĩa | Giải thích | Duyệt | Ghi chú |',

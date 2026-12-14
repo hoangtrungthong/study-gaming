@@ -233,7 +233,20 @@ describe('validateRegions', () => {
   });
 
   it('màn đủ nội dung theo bảng LEVEL_CONTENT của trò; trò không có dòng (trò từ vựng) cần items', () => {
-    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual(['blank', 'boss', 'kana', 'maze', 'sentence', 'typing']);
+    expect(Object.keys(LEVEL_CONTENT).sort()).toEqual([
+      'assemble',
+      'binary',
+      'blank',
+      'boss',
+      'bug',
+      'kana',
+      'kanji',
+      'maze',
+      'network',
+      'sentence',
+      'typing',
+    ]);
+    expect(levelHasContent({ id: 'x', game: 'binary' })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'match', items: ['en-apple'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'match', sentences: ['s'] })).toBe(false);
     expect(levelHasContent({ id: 'x', game: 'sentence', sentences: ['s'] })).toBe(true);
@@ -245,6 +258,12 @@ describe('validateRegions', () => {
     // Điền Chỗ Trống (G8) dùng câu Xếp Câu, không dùng items
     expect(levelHasContent({ id: 'x', game: 'blank', sentences: ['s'] })).toBe(true);
     expect(levelHasContent({ id: 'x', game: 'blank', items: ['en-apple'] })).toBe(false);
+    // Phòng Lắp Máy (I4) dùng hình máy, không dùng items
+    expect(levelHasContent({ id: 'x', game: 'assemble', board: 'it-asm-desk' })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'assemble', items: ['it-cpu'] })).toBe(false);
+    // Ghép Bộ Kanji (J3) dùng chữ của bảng ghép, không dùng items
+    expect(levelHasContent({ id: 'x', game: 'kanji', kanjiSet: ['休'] })).toBe(true);
+    expect(levelHasContent({ id: 'x', game: 'kanji', items: ['ja-ki'] })).toBe(false);
     // Màn trùm lấy nội dung từ các màn của vùng lúc chạy
     expect(levelHasContent({ id: 'x', game: 'boss', kind: 'boss' })).toBe(true);
     // Mã trò trùng tên thuộc tính của Object không đọc lên prototype: vẫn cần items

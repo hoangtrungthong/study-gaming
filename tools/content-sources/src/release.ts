@@ -5,9 +5,12 @@
  */
 import {
   validateDeck,
+  validateKanjiLevels,
   validateRegions,
   validateRegionShape,
   validateSentence,
+  type AssemblyFile,
+  type BugFile,
   type Deck,
   type MazeLevel,
   type Region,
@@ -32,6 +35,10 @@ export interface ReleaseInput {
   sentences?: SentenceDeck;
   mazes: MazeLevel[];
   kanaChars: Set<string>;
+  /** File hình máy của môn (`data/assembly/<môn>.json`), khi có. */
+  assembly?: AssemblyFile;
+  /** File đoạn code Săn Bọ: vùng của lô không được dùng đoạn của file còn `draft` (đoạn mẫu, P2-Q17). */
+  bugs?: BugFile;
 }
 
 export interface ReleasePlan {
@@ -84,8 +91,12 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
       sentenceDecks: input.sentences ? { [subject]: input.sentences } : {},
       mazes: input.mazes,
       kanaChars: input.kanaChars,
+      ...(input.assembly ? { assembly: input.assembly } : {}),
+      ...(input.bugs ? { bugs: input.bugs } : {}),
     }),
     ...validateRegionShape(subject, after),
+    // Ghép Bộ Kanji (phase-2 J3): bảng ghép còn `draft` thì lô có màn Ghép Bộ Kanji không phát hành được
+    ...validateKanjiLevels(subject, after),
   ];
   // Lỗi thuộc lô: theo mã vùng, mã màn kiểu `<vùng>-l<số>`, hoặc mã màn nằm trong vùng của lô (kể cả màn đặt sai mã)
   const batchLevels = new Set(batch.flatMap((r) => r.levels.map((l) => l.id)));

@@ -83,6 +83,13 @@ export const games: GameInfo[] = [
     icon: '🐱',
     ...lazy(() => import('./maze/MazeView.vue')),
   },
+  {
+    kind: 'binary',
+    nameVi: 'Đèn Nhị Phân',
+    descVi: 'Bật đèn để ra đúng số',
+    icon: '💡',
+    ...lazy(() => import('./binary/BinaryView.vue')),
+  },
   // Ba trò chữ cái (spec alphabet): chỉ chơi qua màn chữ cái, không có ở Chơi tự do. Icon tạm tới khi có icon hoạ sĩ (UI-2).
   {
     kind: 'trace',
@@ -127,6 +134,37 @@ export const games: GameInfo[] = [
     descVi: 'Chọn khối chữ còn thiếu trong câu',
     icon: '🕳️',
     ...lazy(() => import('./blank/BlankView.vue')),
+  },
+  // Gửi Thư Qua Mạng (phase-2 I6): chỉ đảo IT; nội dung chờ tầng IT sau (P2-Q17) nên chưa có ở Chơi tự do (B-4)
+  {
+    kind: 'network',
+    nameVi: 'Gửi Thư Qua Mạng',
+    descVi: 'Đưa lá thư qua các nút mạng tới đích',
+    icon: '✉️',
+    ...lazy(() => import('./network/NetworkView.vue')),
+  },
+  // Săn Bọ (phase-2 I3): khuôn trò, nội dung chờ tầng IT sau (P2-Q17). Chưa màn nào có đoạn code nên chưa hiện ở
+  // Chơi tự do (B-4)
+  {
+    kind: 'bug',
+    nameVi: 'Săn Bọ',
+    descVi: 'Chạm vào dòng code có lỗi',
+    icon: '🐛',
+    ...lazy(() => import('./bug/BugView.vue')),
+  },
+  {
+    kind: 'kanji',
+    nameVi: 'Ghép Bộ Kanji',
+    descVi: 'Ghép các bộ phận thành chữ Hán',
+    icon: '🈴',
+    ...lazy(() => import('./kanji/KanjiView.vue')),
+  },
+  {
+    kind: 'assemble',
+    nameVi: 'Phòng Lắp Máy',
+    descVi: 'Kéo linh kiện vào đúng chỗ trên máy tính',
+    icon: '🔧',
+    ...lazy(() => import('./assemble/AssembleView.vue')),
   },
   // Màn trùm (phase-2 design §5): chỉ là màn 7 của vùng, trộn các trò của vùng; không có ở Chơi tự do.
   {
