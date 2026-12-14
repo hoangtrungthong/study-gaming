@@ -1,22 +1,24 @@
 # Kế hoạch triển khai — Vòng lặp học (learning-loop)
 
 Mỗi phần một hoặc vài nhánh từ `main` mới nhất (AGENTS mục 8), mỗi việc một PR nhỏ: `feat/loop-schema5`, `feat/loop-srs`,
-`feat/loop-missions`, `feat/loop-chest`, `feat/loop-week`. Thứ tự theo LL-Q18 (đề xuất (a)): gói 5 → ôn thích ứng → nhiệm vụ
+`feat/loop-missions`, `feat/loop-chest`, `feat/loop-week`. Thứ tự theo LL-Q18 (a): gói 5 → ôn thích ứng → nhiệm vụ
 đa dạng → rương ngày → tuần → câu đọc / âm thanh → E2E → tài liệu → DoD. Bản cửa hàng chỉ phát hành khi đủ cả ba phần (một
 lần nâng gói).
 
 Mỗi việc kèm test; file code bị đổi đạt 100% dòng (`pnpm -r test:coverage` rồi `pnpm coverage:changed`). E2E chạy khổ điện thoại
 (390 × 844) và máy tính (1280 × 800). Lint, format, typecheck, build, test sạch, không cảnh báo. Không thêm thư viện.
 
-Ký hiệu nơi làm: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm trên workflow; **chờ chủ sản phẩm** khi cần một câu
-LL-Q hoặc duyệt âm thanh / chữ.
+Ký hiệu nơi làm: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm trên workflow; **chờ chủ sản phẩm** khi cần duyệt âm
+thanh / chữ.
 
-Việc **bị chặn** cho tới khi câu tương ứng chốt: 1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7), 6–7 (LL-Q8…LL-Q10,
-LL-Q15, LL-Q17), 8–9 (LL-Q11…LL-Q14, LL-Q16). Nếu LL-Q1 là (a) (giữ thang cũ) thì bỏ việc 2–3 và phần thẻ của việc 1.
+LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), không còn việc nào bị chặn vì câu hỏi. Câu tương ứng của từng phần:
+1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7), 6–7 (LL-Q8…LL-Q10, LL-Q15, LL-Q17), 8–9 (LL-Q11…LL-Q14, LL-Q16).
 
-- [ ] 0. Hỏi chủ sản phẩm LL-Q1…LL-Q18 (`requirements.md`, mục "Chờ chốt"); ghi câu trả lời vào `docs/game-design.md` mục
-      12.1 (câu còn chờ ở 12.2), chuyển điểm đã chốt sang "Quyết định đã thống nhất" của spec, sửa `design.md` theo bảng §12
-      nếu chọn khác đề xuất. **chờ chủ sản phẩm**
+- [x] 0. Hỏi chủ sản phẩm LL-Q1…LL-Q18 (`requirements.md`); ghi câu trả lời vào `docs/game-design.md` mục 12.1, chuyển điểm đã
+      chốt sang "Quyết định đã thống nhất" của spec, sửa `design.md` theo câu đã chốt. **Xong 2026-12-14:** chủ sản phẩm chốt
+      cả 18 câu theo đề xuất ("chốt theo đề xuất hết, làm learning-loop đi"); ghi ở `requirements.md` mục "Điểm chốt
+      2026-12-14", `docs/game-design.md` mục 12.1 (dòng "Vòng lặp học"); `design.md` bỏ nhánh của phương án không chọn (§2.1,
+      §12)
 
 ## Phần A — Gói 5 (nhánh `feat/loop-schema5`)
 
@@ -43,7 +45,8 @@ LL-Q15, LL-Q17), 8–9 (LL-Q11…LL-Q14, LL-Q16). Nếu LL-Q1 là (a) (giữ tha
   - [ ] 2.1 `applyOutcome` theo bảng §2.1 (chỉ số nguyên), comment ghi chú bản quyền SuperMemo (SR-Q1). Test `srs.test.ts`:
         bảng §2.1, chuỗi §2.2, trễ ≤ / > `ivl`, sàn / trần ease, trần `ivl`, chưa đến hạn không đổi, giữ `kind`, cuối tháng /
         năm nhuận, mọi trường là số nguyên sau chuỗi dài tất định
-  - [ ] 2.2 Nếu LL-Q3 (b): `fuzz` FNV-1a số nguyên + test phân bố và tất định
+  - [x] 2.2 ~~`fuzz` FNV-1a số nguyên + test phân bố và tất định~~ — **bỏ** (2026-12-14): LL-Q3 chốt (a), không rải ngày đến
+        hạn
 - [ ] 3. Nối vào app và màn Nguồn dữ liệu — **[dev]**, sau việc 2
   - [ ] 3.1 `record.ts` dùng `applyOutcome` mới (không đổi luồng `updateCards`, `record.ts:96-106`); test `record.test.ts`: màn thật,
         Chơi tự do, lượt ôn phần 1 / 2 cập nhật thẻ đúng bảng
@@ -89,7 +92,7 @@ LL-Q15, LL-Q17), 8–9 (LL-Q11…LL-Q14, LL-Q16). Nếu LL-Q1 là (a) (giữ tha
 - [ ] 9. Dải tuần (design §6.4) — **[dev]**, sau việc 8, LL-Q16
   - [ ] 9.1 `components/WeekStrip.vue` trong `MissionCard.vue` (Chồi / Cây) và hộp quà Mầm; `ChestReveal` cho rương tuần. Test
         `WeekStrip.test.ts` (ô, `aria-label`, đọc), không quảng cáo
-  - [ ] 9.2 Nếu LL-Q12 (a) và phase-2 việc 19.1 đã xong: danh sách đồ "của tuần" trong `data/decor.json`, `claims[...].decor`,
+  - [ ] 9.2 Khi phase-2 việc 19.1 đã xong (LL-Q12 (a)): danh sách đồ "của tuần" trong `data/decor.json`, `claims[...].decor`,
         `ownedDecor` tính cả đồ tuần. Test gộp không mất đồ. Không thì để việc này mở
   - [ ] 9.3 Xem ảnh chụp khổ điện thoại và máy tính
 

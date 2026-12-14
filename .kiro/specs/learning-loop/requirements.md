@@ -1,7 +1,7 @@
 # Tài liệu yêu cầu — Vòng lặp học: ôn thích ứng, nhiệm vụ đa dạng, nhiệm vụ tuần (learning-loop)
 
-> Viết ngày 2026-12-14. Chưa code. Mọi điểm chủ sản phẩm chưa chọn nằm ở mục **"Chờ chốt"** (LL-Q1…LL-Q18), mỗi câu có
-> phương án **đề xuất** kèm lý do; đề xuất chưa phải quyết định. Hỏi hết trước khi code phần phụ thuộc (`tasks.md` việc 0).
+> Viết ngày 2026-12-14. Chưa code. **Cập nhật 2026-12-14:** chủ sản phẩm chốt LL-Q1…LL-Q18 theo đề xuất; cả 18 câu đã chuyển
+> sang "Quyết định đã thống nhất" (mục "Điểm chốt 2026-12-14"). Không còn câu chờ chốt (`tasks.md` việc 0 xong).
 
 ## Giới thiệu
 
@@ -144,11 +144,33 @@ Chỉ gồm điều đã chốt ở kịch bản mục 12.1, spec trước, ho�
 9. Đổi `schema`: máy chủ lên trước app cửa hàng (`docs/deploy.md:158-168`).
 10. Không thêm thư viện khi chưa hỏi (`AGENTS.md` mục 6).
 
-## Chờ chốt
+### Điểm chốt 2026-12-14 (LL-Q1…LL-Q18)
 
-Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi các phương án khác; **đề xuất** kèm lý do. "Việc" trỏ tới `tasks.md`.
+Chủ sản phẩm chốt cả 18 câu theo phương án đề xuất, ngày 2026-12-14 (nguyên văn: "chốt theo đề xuất hết, làm learning-loop
+đi"). Giữ các phương án khác và lý do để biết vì sao chọn. "Việc" trỏ tới `tasks.md`.
 
-### Ôn tập thích ứng
+| Mã | Câu hỏi | Chốt |
+|---|---|---|
+| LL-Q1 | Thuật toán lịch ôn | (b) SM-2 rút gọn, số nguyên (`ivl`, `ease` phần trăm), không thêm thư viện |
+| LL-Q2 | Thông số lịch thích ứng | (a) ease 250, sàn / trần 130 / 300; sai về 1 ngày, ease − 20; đúng hạn ease + 5; khoảng tối đa 60; "đã thuộc" khi khoảng ≥ 30 |
+| LL-Q3 | Rải ngày đến hạn | (a) không rải |
+| LL-Q4 | Nâng phiên bản gói | (a) gói 5 một lần cho cả ba phần |
+| LL-Q5 | Chuyển thẻ cũ | (a) giữ hạn, khoảng theo bậc cũ, ease = 250 − 20 × min(`lapses`, 3), giữ dấu sửa |
+| LL-Q6 | Loại việc mới | (b) Ba sao, Chơi tự do, Luyện gõ; mỗi việc xong bằng một lượt |
+| LL-Q7 | Số việc mỗi ngày | (a) 4 việc: 2 màn + 1 việc đổi món + 1 ôn |
+| LL-Q8 | Thưởng rương ngày | (a) 1 Đèn Pin, tất định |
+| LL-Q9 | Cách nhận rương | (a) tự nhận khi việc cuối xong; Tomo mở rương ở trang chủ |
+| LL-Q10 | Quảng cáo quanh rương | (a) không có, kể cả Cây; không "nhân đôi rương" |
+| LL-Q11 | Mục tiêu tuần | (a) số ngày nhận rương ngày ≥ Mầm 3, Chồi 4, Cây 4 |
+| LL-Q12 | Thưởng tuần | (a) 3 Đèn Pin; thêm 1 đồ "của tuần" khi Nhà của Tomo có dữ liệu đồ |
+| LL-Q13 | Tuần bắt đầu | (a) thứ Hai theo lịch giờ máy; mã tuần = `DayKey` thứ Hai |
+| LL-Q14 | Đồng hồ máy bị chỉnh | (a) chấp nhận; tính tuần bỏ rương của ngày sau `today` |
+| LL-Q15 | Nhóm Hạt | (a) không rương ngày, không nhiệm vụ tuần |
+| LL-Q16 | Hiển thị tiến độ tuần | (a) Chồi / Cây dải 7 ô; Mầm hộp quà nhỏ, Tomo đọc |
+| LL-Q17 | Trần kho Đèn Pin | (a) không trần |
+| LL-Q18 | Thứ tự làm, phát hành | (a) gói 5 → ôn → nhiệm vụ → rương → tuần; cửa hàng phát hành một bản khi đủ ba phần |
+
+#### Ôn tập thích ứng
 
 **LL-Q1. Thuật toán lịch ôn.**
 
@@ -158,16 +180,16 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
   nguyên. Không có chấm nhiều mức; bé không phải tự chấm.
 - (c) FSRS rút gọn tự viết (độ bền, độ khó, khả năng nhớ mục tiêu): dùng hàm mũ (`Math.exp` / `Math.pow`).
 - (d) FSRS qua thư viện `ts-fsrs`.
-- **Đề xuất: (b).** Lý do: thích ứng theo từng từ đúng yêu cầu mà chỉ cần đúng / sai / Đèn Pin như trò đang có; số nguyên nên
+- **Đã chốt (2026-12-14):** (b). Lý do: thích ứng theo từng từ đúng yêu cầu mà chỉ cần đúng / sai / Đèn Pin như trò đang có; số nguyên nên
   máy Android, iOS, máy chủ cho cùng kết quả (hàm mũ ở (c) có thể lệch giữa V8 và JavaScriptCore, xem tra cứu); dễ test
   bằng bảng; dễ giải thích cho phụ huynh ("từ này hay sai nên ôn lại sau 2 ngày"). (c) và (d) cần chấm 4 mức và tham số học
   từ dữ liệu mà dự án không thu (dữ liệu trẻ em); (d) thêm thư viện và cần Node 24. Ghi chú bản quyền SuperMemo theo SR-Q1
   ghi trong comment và màn Nguồn dữ liệu.
 - Việc: 2, 3.
 
-**LL-Q2. Thông số của lịch thích ứng** (chỉ áp khi LL-Q1 là (b)).
+**LL-Q2. Thông số của lịch thích ứng** (theo LL-Q1 (b)).
 
-| Thông số | Đề xuất | Ghi chú |
+| Thông số | Đã chốt | Ghi chú |
 |---|---|---|
 | Ease khởi đầu | 250 % | như SM-2 / Anki |
 | Sàn / trần ease | 130 % / 300 % | sàn 130 như SM-2; trần để từ "quá dễ" không biến mất quá lâu |
@@ -181,7 +203,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 | "Đã thuộc" (phụ huynh) | khoảng ≥ 30 ngày | khớp nghĩa cũ "bậc 30" (`summary.ts:38-39`) |
 
 - (a) Theo bảng đề xuất. (b) Khoảng tối đa 30 ngày (giữ trần cũ). (c) Khoảng tối đa 90 ngày.
-- **Đề xuất: (a).** Lý do: với ease 250 một từ luôn đúng đúng hạn đi 1 → 2 → 5 → 13 → 34 → 60 ngày, gần thang cũ ở đầu (bé
+- **Đã chốt (2026-12-14):** (a). Lý do: với ease 250 một từ luôn đúng đúng hạn đi 1 → 2 → 5 → 13 → 34 → 60 ngày, gần thang cũ ở đầu (bé
   quen nhịp); từ hay sai (ease 190) đi 1 → 2 → 3 → 6 → 12 ngày, tức dày gần gấp ba ở bước thứ năm (design §2.2); trần 60 giữ
   "nhắc thưa" cho từ đã thuộc.
 - Việc: 2.
@@ -190,7 +212,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 
 - (a) Không rải; trần ngày (SR-Q3) và thứ tự `dueCards` lo phần dồn.
 - (b) Rải tất định ±10 % cho khoảng ≥ 7 ngày, theo băm số nguyên của `itemId` + ngày (không `Math.random`).
-- **Đề xuất: (a).** Lý do: đơn giản, test dễ; lịch thích ứng đã tự tách các từ theo ease; khi số liệu cho thấy dồn thẻ thì
+- **Đã chốt (2026-12-14):** (a). Lý do: đơn giản, test dễ; lịch thích ứng đã tự tách các từ theo ease; khi số liệu cho thấy dồn thẻ thì
   thêm (b) sau mà không đổi gói.
 - Việc: 2.
 
@@ -201,7 +223,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 - (b) Không nâng: thêm trường tuỳ chọn vào gói 4. App cũ và máy chủ cũ **dựng lại gói khi đọc nên bỏ trường lạ**
   (`migrate.ts:175-203`): ease của thẻ và rương đã nhận mất âm thầm khi máy cũ ghi lại.
 - (c) Nâng hai lần: gói 5 cho ôn thích ứng, gói 6 cho nhiệm vụ / rương / tuần.
-- **Đề xuất: (a).** Lý do: (b) mất dữ liệu mà không báo; (c) bắt người dùng hai lần qua khoảng "Cập nhật game để đồng bộ";
+- **Đã chốt (2026-12-14):** (a). Lý do: (b) mất dữ liệu mà không báo; (c) bắt người dùng hai lần qua khoảng "Cập nhật game để đồng bộ";
   phase-2 đã làm đúng cách (a) (X-2). Khai báo đủ trường ngay việc 1, phần chưa làm thì để trống.
 - Việc: 1.
 
@@ -211,12 +233,12 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
   định, không dùng giờ hiện tại.
 - (b) Mọi thẻ ease 250, khoảng theo bậc, giữ hạn.
 - (c) Đặt lại mọi thẻ về hạn mai.
-- **Đề xuất: (a).** Lý do: không thẻ nào đổi ngày đến hạn nên bé không bị dồn bài ngay hôm cập nhật; từ đã từng quên bắt
+- **Đã chốt (2026-12-14):** (a). Lý do: không thẻ nào đổi ngày đến hạn nên bé không bị dồn bài ngay hôm cập nhật; từ đã từng quên bắt
   đầu "khó" hơn, đúng ý thích ứng; giữ dấu sửa để hai máy (và máy chủ) nâng cùng một thẻ ra cùng một kết quả. (c) phá công
   sức học trước đó.
 - Việc: 1, 3.
 
-### Nhiệm vụ đa dạng và rương ngày
+#### Nhiệm vụ đa dạng và rương ngày
 
 **LL-Q6. Loại việc mới trong nhiệm vụ hôm nay.**
 
@@ -226,7 +248,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
   - **Chơi tự do:** chơi một lượt Chơi tự do của một trò ở một đảo đã mở (trò bé ít chơi gần đây).
   - **Luyện gõ:** làm bài Luyện gõ tiếp theo (Mầm trở lên; P2-A).
 - (c) (b) + loại "đếm dồn" như "học 5 từ mới", "ôn 10 thẻ" (cần bộ đếm trong nhiệm vụ).
-- **Đề xuất: (b).** Lý do: mỗi việc vẫn mở bằng **một nút Chơi** (Mầm chỉ có nút lớn, `MissionCard.vue:174-181`); xong / chưa
+- **Đã chốt (2026-12-14):** (b). Lý do: mỗi việc vẫn mở bằng **một nút Chơi** (Mầm chỉ có nút lớn, `MissionCard.vue:174-181`); xong / chưa
   xong là một mã task, gộp bằng hợp như hiện nay; không thêm bộ đếm cần luật gộp mới. (c) để sau nếu cần.
 - Việc: 4, 5.
 
@@ -237,7 +259,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
   thứ ba như cũ.
 - (b) 5 việc: 3 màn + 1 đổi món + 1 ôn.
 - (c) Mầm 3 việc (1 màn + 1 đổi món + 1 ôn), Chồi / Cây theo (a).
-- **Đề xuất: (a).** Lý do: giữ thời lượng đã chốt; bé thấy việc khác mỗi ngày mà không dài thêm; luôn có ít nhất 2 màn để
+- **Đã chốt (2026-12-14):** (a). Lý do: giữ thời lượng đã chốt; bé thấy việc khác mỗi ngày mà không dài thêm; luôn có ít nhất 2 màn để
   tiến trên bản đồ.
 - Việc: 4.
 
@@ -247,7 +269,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 - (b) 2 Đèn Pin.
 - (c) 1 Đèn Pin + 1 đồ trang trí mỗi ngày (chờ P2-D).
 - Mọi phương án: phần thưởng **tất định** (không quay số, không "may mắn"), không mua được, không gắn quảng cáo (LL-Q10).
-- **Đề xuất: (a).** Lý do: Đèn Pin đã có kho, đã đồng bộ, dùng ở mọi trò; 1 / ngày không phá giá trị của sao (dùng Đèn Pin
+- **Đã chốt (2026-12-14):** (a). Lý do: Đèn Pin đã có kho, đã đồng bộ, dùng ở mọi trò; 1 / ngày không phá giá trị của sao (dùng Đèn Pin
   tối đa 2 sao); bé có Đèn Pin thì lời mời xem quảng cáo +3 (chỉ hiện khi kho ≤ 1) ít xuất hiện hơn. Đồ trang trí mỗi ngày
   cần rất nhiều hình (P2-Q27).
 - Việc: 6.
@@ -257,7 +279,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 - (a) **Tự nhận** ngay khi việc cuối xong (hoặc khi gộp từ máy khác làm nhiệm vụ đủ); lần tới về trang chủ Tomo mở rương cho
   bé xem và đọc phần quà. Không mở thì quà vẫn đã vào kho.
 - (b) Bé phải bấm mở rương trong ngày; qua ngày chưa mở thì mất.
-- **Đề xuất: (a).** Lý do: không phạt nặng, không tạo cảm giác "lỡ mất"; ghi trong cùng lần lưu với kết quả màn nên không
+- **Đã chốt (2026-12-14):** (a). Lý do: không phạt nặng, không tạo cảm giác "lỡ mất"; ghi trong cùng lần lưu với kết quả màn nên không
   thêm lần ghi; hai máy cùng nhận một ngày vẫn chỉ tính một lần (design §5.2).
 - Việc: 6, 7.
 
@@ -265,18 +287,18 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 
 - (a) **Không có** quảng cáo nào ở rương ngày, rương tuần, thẻ nhiệm vụ (kể cả Cây); không "nhân đôi rương".
 - (b) Cây (và Chồi) được "nhân đôi rương" bằng quảng cáo có thưởng.
-- **Đề xuất: (a).** Lý do: rương là phần thưởng cho việc học; gắn quảng cáo vào đó là thúc trẻ xem quảng cáo (Families
+- **Đã chốt (2026-12-14):** (a). Lý do: rương là phần thưởng cho việc học; gắn quảng cáo vào đó là thúc trẻ xem quảng cáo (Families
   Policy); ba phần thưởng quảng cáo hiện có đã đủ (`rules.ts:21`).
 - Việc: 7, 9.
 
-### Nhiệm vụ tuần
+#### Nhiệm vụ tuần
 
 **LL-Q11. Mục tiêu tuần.**
 
 - (a) **Số ngày xong nhiệm vụ (nhận rương ngày) trong tuần ≥ N:** Mầm 3, Chồi 4, Cây 4.
 - (b) Số ngày học (`activeDays`) trong tuần ≥ N.
 - (c) Nhiều mục tiêu (ôn X thẻ, xong Y màn mới, gõ Z bài).
-- **Đề xuất: (a).** Lý do: tính thẳng từ rương ngày đã nhận (không thêm bộ đếm, gộp an toàn); khuyến khích làm trọn nhiệm vụ
+- **Đã chốt (2026-12-14):** (a). Lý do: tính thẳng từ rương ngày đã nhận (không thêm bộ đếm, gộp an toàn); khuyến khích làm trọn nhiệm vụ
   mà không đòi đủ 7 ngày (không ép trẻ chơi mỗi ngày); (b) dễ đạt bằng một lượt chơi ngắn; (c) khó nghe hiểu với Mầm.
 - Việc: 8.
 
@@ -286,7 +308,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
   danh sách đồ riêng cho rương tuần.
 - (b) Chỉ Đèn Pin (3).
 - (c) Chỉ đồ trang trí, chờ P2-D xong mới làm nhiệm vụ tuần.
-- **Đề xuất: (a).** Lý do: làm được ngay với Đèn Pin; đồ trang trí là phần thưởng "nhìn thấy" hợp với tuần, thêm vào khi có
+- **Đã chốt (2026-12-14):** (a). Lý do: làm được ngay với Đèn Pin; đồ trang trí là phần thưởng "nhìn thấy" hợp với tuần, thêm vào khi có
   hình mà không đổi gói (chỗ ghi đồ đã có trong bản ghi rương, design §5.1). Đồ của tuần là danh sách riêng, không lẫn với
   `decor.bonus` (đồ nhân đôi bằng quảng cáo, P2-Q25).
 - Việc: 8, 9; phần đồ sau phase-2 việc 19.1.
@@ -295,7 +317,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 
 - (a) **Thứ Hai**, theo lịch giờ máy (như ngày, CC-15). Mã tuần = `DayKey` của thứ Hai.
 - (b) Chủ nhật.
-- **Đề xuất: (a).** Lý do: lịch Việt Nam và ISO 8601 bắt đầu tuần từ thứ Hai; mã tuần là một `DayKey` nên dùng lại
+- **Đã chốt (2026-12-14):** (a). Lý do: lịch Việt Nam và ISO 8601 bắt đầu tuần từ thứ Hai; mã tuần là một `DayKey` nên dùng lại
   `isDayKey`, `addDays`, không phải xử lý "tuần 53" của ISO.
 - Việc: 8.
 
@@ -304,18 +326,18 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 - (a) **Chấp nhận** như chuỗi ngày hiện nay: khi tính tuần bỏ rương của ngày sau `today` (`streak.ts:29` làm vậy với
   `activeDays`); không kiểm giờ máy chủ.
 - (b) (a) + không nhận rương khi `today` nhỏ hơn ngày lớn nhất đã có trong gói (đồng hồ bị lùi).
-- **Đề xuất: (a).** Lý do: chơi không cần mạng nên không có giờ tin cậy; phần thưởng nhỏ (Đèn Pin) nên gian lận không đáng
+- **Đã chốt (2026-12-14):** (a). Lý do: chơi không cần mạng nên không có giờ tin cậy; phần thưởng nhỏ (Đèn Pin) nên gian lận không đáng
   chặn; (b) chặn nhầm khi đi máy bay qua múi giờ hoặc khi một máy để sai giờ rồi đồng bộ.
 - Việc: 6, 8.
 
-### Chung
+#### Chung
 
 **LL-Q15. Nhóm Hạt.** Góc chữ cái của Hạt không có nhiệm vụ (`AlphabetHomeView.vue`).
 
 - (a) Hạt **không** có rương ngày, nhiệm vụ tuần trong spec này. Hạt vẫn có lịch ôn thích ứng nếu đang dùng trang chủ thường
   (file chữ cái còn `draft`).
 - (b) Hạt có "rương" sau 1 lượt chữ cái mỗi ngày.
-- **Đề xuất: (a).** Lý do: AB-2 giữ góc chữ cái tối giản; trò chữ cái không dùng Đèn Pin (AB-Q5) nên phần thưởng Đèn Pin vô
+- **Đã chốt (2026-12-14):** (a). Lý do: AB-2 giữ góc chữ cái tối giản; trò chữ cái không dùng Đèn Pin (AB-Q5) nên phần thưởng Đèn Pin vô
   nghĩa với Hạt.
 - Việc: 5, 7, 9.
 
@@ -324,7 +346,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 - (a) Chồi / Cây: dải 7 ô (thứ Hai → Chủ nhật) dưới thẻ nhiệm vụ, ô có rương đã nhận tô màu, kèm "2/4 ngày"; Mầm: một hộp quà
   nhỏ cạnh nút "Chơi" lớn với số chấm, chạm thì Tomo đọc "Tuần này bạn đã xong 2 ngày, còn 1 ngày nữa là mở rương tuần".
 - (b) Chỉ hiện trong Góc phụ huynh.
-- **Đề xuất: (a).** Lý do: bé cần thấy mục tiêu mới có động lực; Mầm không đọc chữ nên có lời Tomo; không đồng hồ đếm ngược,
+- **Đã chốt (2026-12-14):** (a). Lý do: bé cần thấy mục tiêu mới có động lực; Mầm không đọc chữ nên có lời Tomo; không đồng hồ đếm ngược,
   không "sắp mất" (không tạo áp lực).
 - Việc: 9.
 
@@ -332,7 +354,7 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 
 - (a) Không trần (như hiện nay, `hints.ts:17-21`).
 - (b) Trần 20: đủ 20 thì rương không cộng thêm (vẫn mở, Tomo nói kho đã đầy).
-- **Đề xuất: (a).** Lý do: phần thưởng nhỏ (tối đa ~10 / tuần); dùng Đèn Pin đã bị giới hạn bởi luật 2 sao; thêm trần là
+- **Đã chốt (2026-12-14):** (a). Lý do: phần thưởng nhỏ (tối đa ~10 / tuần); dùng Đèn Pin đã bị giới hạn bởi luật 2 sao; thêm trần là
   thêm một luật bé khó hiểu. Xem lại khi có số liệu.
 - Việc: 6.
 
@@ -341,8 +363,12 @@ Mỗi câu: lựa chọn theo hiện trạng đứng đầu (nếu có), rồi c
 - (a) Việc 1 (gói 5, khai báo đủ trường) → ôn thích ứng (2–3) → nhiệm vụ đa dạng (4–5) → rương ngày (6–7) → tuần (8–9);
   **phát hành một bản** sau khi đủ cả ba (một lần qua khoảng "Cập nhật game để đồng bộ").
 - (b) Phát hành từng phần (mỗi phần tự nâng gói).
-- **Đề xuất: (a).** Lý do: theo LL-Q4 (a); các PR vẫn nhỏ, merge dần vào `main`, chỉ bản cửa hàng chờ đủ.
+- **Đã chốt (2026-12-14):** (a). Lý do: theo LL-Q4 (a); các PR vẫn nhỏ, merge dần vào `main`, chỉ bản cửa hàng chờ đủ.
 - Việc: tất cả.
+
+## Chờ chốt
+
+Không còn câu nào: LL-Q1…LL-Q18 đã chốt ngày 2026-12-14 (mục "Điểm chốt 2026-12-14" ở trên).
 
 ## Thuật ngữ
 

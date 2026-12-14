@@ -1,7 +1,7 @@
 # Tài liệu thiết kế — Vòng lặp học (learning-loop)
 
-> Viết ngày 2026-12-14 theo phương án **đề xuất** của LL-Q1…LL-Q18 (`requirements.md`, "Chờ chốt"). Chủ sản phẩm chọn khác
-> thì sửa mục tương ứng trước khi code; mục 12 ghi phần nào đổi theo câu nào. Mọi `file:dòng` theo main `aa1d169`.
+> Viết ngày 2026-12-14 theo LL-Q1…LL-Q18, chủ sản phẩm đã chốt cả 18 câu theo đề xuất ngày 2026-12-14 (`requirements.md`,
+> mục "Điểm chốt 2026-12-14"). Mục 12 ghi câu nào quyết định phần nào. Mọi `file:dòng` theo main `aa1d169`.
 
 ## 1. Tổng quan các lớp
 
@@ -55,8 +55,7 @@ export function applyOutcome(card: SrsCard | undefined, outcome: Outcome, ctx: S
   (IEEE 754 đúng tuyệt đối với số nguyên < 2⁵³). Không `Math.pow`, `Math.exp`, `Math.random`. Đây là điều kiện để thẻ ghi
   ở Android, iOS (JavaScriptCore) và máy chủ (Node) giống hệt nhau, và để test bằng bảng.
 - Giữ `kind` của thẻ như hiện nay (`srs.ts:39-40`); dấu sửa `updatedAt = ctx.at`, `updatedBy = ctx.deviceId`.
-- Không rải ngày (LL-Q3 (a)). Nếu chủ sản phẩm chọn (b): thêm `fuzz(itemId, today, ivl)` dùng băm FNV-1a 32 bit
-  (`Math.imul`, số nguyên) — `applyOutcome` khi đó nhận thêm `itemId`.
+- Không rải ngày (LL-Q3 (a)): không có hàm `fuzz`, `applyOutcome` không cần `itemId`.
 
 ### 2.2. Ví dụ (test bảng)
 
@@ -388,19 +387,22 @@ Số đọc bằng `numberSegments` như hiện nay (`MissionCard.vue:126`).
 | Thành phần | `MissionCard.test.ts` nhãn / sự kiện loại mới, việc đã đổi; `ChestReveal.test.ts` đọc lời, đóng ghi đã xem, không quảng cáo; `WeekStrip.test.ts` ô, `aria-label`, Mầm đọc |
 | E2E | `mission.spec.ts` (mới): đồng hồ giả, làm đủ 4 việc → rương, kho +1, tải lại không hiện lại; 3 ngày (Mầm) → rương tuần; Hạt không có; khổ điện thoại + máy tính; `offline.spec.ts` thêm ca rương khi mất mạng; `review.spec.ts` chạy lại với thẻ mới |
 
-## 12. Điểm chờ chốt ảnh hưởng thiết kế
+## 12. Câu đã chốt và phần thiết kế theo câu
 
-| Câu | Nếu chọn khác đề xuất |
-|---|---|
-| LL-Q1 | (a): bỏ §2, giữ `step`; spec chỉ còn nhiệm vụ / rương / tuần. (c) / (d): viết lại §2, phải giải quyết tất định giữa máy (§2.1) |
-| LL-Q2, LL-Q3 | Chỉ đổi hằng số / thêm `fuzz` ở §2.1, bảng §2.2 |
-| LL-Q4 | (b): bỏ §3.1 phần `schema`, phải thêm luật giữ trường lạ ở `migrate` của bản hiện tại trước. (c): việc 1 tách đôi |
-| LL-Q5 | Chỉ đổi `fromV4` |
-| LL-Q6, LL-Q7 | Bảng §4.1, danh sách loại §4.2 |
-| LL-Q8, LL-Q12, LL-Q17 | Bảng §5.1; trần kho thì thêm `Math.min` ở `hintCount` và lời Tomo "kho đầy" |
-| LL-Q9 (b) | §5.2 bỏ tự nhận; thêm nút mở và hết hạn trong ngày |
-| LL-Q10 (b) | Thêm phần thưởng `doubleChest` ở `ads/rules.ts`, chỉ Chồi / Cây, `docs/ads.md` |
-| LL-Q11, LL-Q13, LL-Q14 | §6.1, §6.2 |
-| LL-Q15 (b) | Thêm nhiệm vụ một việc ở `AlphabetHomeView.vue` |
-| LL-Q16 (b) | Bỏ `WeekStrip`, thêm dòng ở Góc phụ huynh |
-| LL-Q18 (b) | Mỗi phần một bản gói; `docs/deploy.md` ghi ba lần nâng |
+Chủ sản phẩm chốt LL-Q1…LL-Q18 theo đề xuất ngày 2026-12-14 (`requirements.md`, mục "Điểm chốt 2026-12-14"). Các nhánh cho
+phương án không chọn (thang cũ, FSRS, rải ngày, giữ gói 4, nút mở rương, nhân đôi rương bằng quảng cáo, rương cho Hạt, tiến độ
+tuần chỉ ở Góc phụ huynh, phát hành từng phần) đã bỏ khỏi thiết kế.
+
+| Câu | Chốt | Phần thiết kế |
+|---|---|---|
+| LL-Q1, LL-Q2, LL-Q3 | (b), (a), (a) | §2 (số nguyên, không `fuzz`) |
+| LL-Q4 | (a) | §3.1, §3.4: gói 5 một lần |
+| LL-Q5 | (a) | §3.3 `fromV4` |
+| LL-Q6, LL-Q7 | (b), (a) | §4.1, §4.2 |
+| LL-Q8, LL-Q12, LL-Q17 | (a) | §5.1, §5.3: không trần kho; đồ tuần chờ phase-2 việc 19.1 |
+| LL-Q9 | (a) | §5.2 tự nhận |
+| LL-Q10 | (a) | §5.4, §8: không quảng cáo |
+| LL-Q11, LL-Q13, LL-Q14 | (a) | §6.1, §6.2, §6.3 |
+| LL-Q15 | (a) | §5.2 bước 1, §7 |
+| LL-Q16 | (a) | §6.4 `WeekStrip` |
+| LL-Q18 | (a) | §3.4: merge dần, cửa hàng phát hành một bản |
