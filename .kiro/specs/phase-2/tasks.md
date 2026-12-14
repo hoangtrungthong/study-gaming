@@ -122,8 +122,10 @@ merge, hoặc rebase theo chúng.
   - [ ] 14.7 J3 Ghép Bộ Kanji `kanji` + `data/kanji-parts/ja.json` (P2-Q16)
   - Mỗi trò: kiểu + kiểm trong `validate.ts` (test lỗi bằng file mẫu nhỏ), luật + test `seededRng`, màn + test lời đọc / `finish`,
     tên trong `gameNamesVi`, `gameAllowed`, cấu hình tuổi, âm thanh mới (`collectSpeech`)
-  - [ ] 14.8 `build-tiers` xoay trò mới cho vùng draft, tối đa 1 trò mới / vùng (P2-Q23). Test `buildTiers.test.ts`: vùng
-        `reviewed` không đổi byte
+  - [x] 14.8 `build-tiers` xoay trò mới cho vùng draft, tối đa 1 trò mới / vùng (P2-Q23). Test `buildTiers.test.ts`: vùng
+        `reviewed` không đổi byte. Xong code 2026-12-13 (`NEW_GAMES`, `withNewGame`, `--dry-run`; nhánh `feat/tiers-new-games`,
+        `docs/dod/tiers-new-games_2026-12-13.md`). Trò trong bảng: `truefalse`; trò cần nội dung riêng thêm khi công cụ soạn
+        được. **Chưa chạy lên dữ liệu thật** (sẽ đổi cả `r3…r5` đang duyệt ở 10.1): chờ chủ sản phẩm
 - [ ] 15. Màn trùm (P2-Q18…P2-Q20) — **[dev]**, sau 12–14 (cần đủ trò), sau P2-C 10.3 (không đổi vùng đang duyệt), sau việc 0 (B-2,
       B-3)
   - [ ] 15.1 `validate.ts`: 7 màn khi màn 7 là trùm; bỏ lỗi "không có màn trùm"; trùm không vào luật khác trò. Test

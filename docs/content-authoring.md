@@ -312,7 +312,7 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
 
 ### Soạn một tầng (spec `content-sources` đợt 2)
 
-1. `pnpm content-sources build-tiers <môn> <tầng> [--regions N]` (`tools/content-sources/src/buildTiers.ts`): lấy từ của tầng
+1. `pnpm content-sources build-tiers <môn> <tầng> [--regions N] [--dry-run]` (`tools/content-sources/src/buildTiers.ts`): lấy từ của tầng
    chưa dạy trong đảo, chia vùng ≈ 20 từ, chọn trò từng màn, **nối** vùng `status: 'draft'` vào `regions/<môn>/<tầng>.json`
    (vùng đã có, duyệt hay chưa, giữ nguyên) và thêm thẻ trống (`emoji`, `meaningVi` rỗng) vào `<môn>.json` cho từ chưa có.
    Từ đã có giữ id và nội dung (chỉ thêm `cefr` / `jlpt` / `itLevel` nếu thiếu). `--regions N` dựng N vùng mỗi lô. Lệnh in
@@ -333,6 +333,15 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
      vùng, màn đầu khác màn cuối vùng trước; chỗ ôn: en Xếp Câu + Viết Lại Từ; ja Vẽ Kana (màn 2, 5 chữ chưa dùng, tới khi hết
      chữ có nét) + Xếp Câu hoặc Viết Lại Từ; it mê cung (màn 3, mê cung chưa dùng, hết thì để trống và báo cần soạn) + Viết Lại
      Từ hoặc trò từ vựng còn lại. Màn dạy bù từ ôn (từ đã dạy gần nhất) cho đủ 6 / 8 / 10 từ như vùng MVP.
+   - **Trò mới (P2-Q23, phase-2 việc 14.8):** mỗi vùng `draft` nhận **tối đa 1 trò mới** thay một trò từ vựng ở màn dạy (màn
+     có từ mới), cả vùng mới dựng lẫn vùng `draft` đã có trong file tầng. Danh sách theo môn ở `NEW_GAMES` (hiện `truefalse`
+     cho cả ba đảo); `newGamesFor` chỉ giữ trò hợp môn (`gameAllowed`) và chỉ cần `items` của màn (không có dòng trong
+     `LEVEL_CONTENT`), nên trò cần nội dung riêng (`blank` cần câu, `dialog`, `story`…) chưa vào được. Xoay: vùng số `order`
+     nhận trò thứ `order % số trò`, màn dạy bị thay xoay theo `order`; không đặt vào màn đầu khi trùng màn cuối vùng trước.
+     Chỉ đổi `game` của màn: mã màn, `items`, `newWords` giữ nguyên. Vùng `reviewed` và vùng có mã màn trong
+     `released-level-ids.json` không đổi byte nào (test chạy trên dữ liệu thật ở `buildTiers.test.ts`); vùng đã có trò mới
+     không nhận thêm, nên chạy lại không đổi gì. Lệnh in từng màn đổi (`~ en-r3-l4: listen → truefalse`); `--dry-run` chỉ in,
+     không ghi file — dùng trước khi chạy lên vùng đang trong lô duyệt.
 2. `pnpm content-sources examples <en|ja>` (`src/examples.ts`): chọn câu Tatoeba cho thẻ của vùng `draft` còn trống ví dụ
    (CS-Q15): câu chứa từ, en ≤ 8 từ mà mọi chữ là từ của tầng, ja ≤ 15 ký tự mà mọi kanji thuộc kanji của tầng và katakana là từ
    của tầng, có người viết, có **bản dịch tiếng Việt trực tiếp** trên Tatoeba, không có chữ trong danh sách `UNSAFE` (câu cộng
