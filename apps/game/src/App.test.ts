@@ -46,6 +46,8 @@ const { default: App } = await import('./App.vue');
 const { default: HomeView } = await import('./views/HomeView.vue');
 const { default: AlphabetHomeView } = await import('./views/AlphabetHomeView.vue');
 const { default: TypingHomeView } = await import('./views/TypingHomeView.vue');
+const { default: TomoHouseView } = await import('./views/TomoHouseView.vue');
+const { default: DecorRewardView } = await import('./views/DecorRewardView.vue');
 const { default: ParentGate } = await import('./components/ParentGate.vue');
 const { default: ParentHoldButton } = await import('./components/ParentHoldButton.vue');
 const { default: IslandView } = await import('./views/IslandView.vue');
@@ -1693,5 +1695,181 @@ describe('App — góc Luyện Gõ (phase-2 design §2.1)', () => {
     await settle();
     expect(w.findComponent(TypingHomeView).exists()).toBe(false);
     expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+});
+
+describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
+  const firstFive = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`en-r1-l${n}`, 3 as const]));
+  const rewardIds = (w: VueWrapper) =>
+    (w.getComponent(DecorRewardView).props('items') as { id: string }[]).map((i) => i.id);
+
+  /** Thêm màn trùm `en-r1-l7` vào dữ liệu trong lúc chạy `run` (như test màn trùm ở trên). */
+  async function withBoss(run: () => Promise<void>) {
+    const kept = regions.en;
+    regions.en = kept.map((r, i) =>
+      i === 0 ? { ...r, levels: [...r.levels, { id: `${r.id}-l7`, game: 'boss', kind: 'boss' }] } : r,
+    );
+    try {
+      await run();
+    } finally {
+      regions.en = kept;
+    }
+  }
+
+  it('trang chủ → Nhà (không quảng cáo); nút quay lại và Back về trang chủ', async () => {
+    await profile('choi');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('house');
+    await settle();
+    expect(w.findComponent(TomoHouseView).exists()).toBe(true);
+    expect(w.getComponent(TomoHouseView).props('focusSlot')).toBeUndefined();
+    expect(adActivity.base).toBe('home');
+    expect(document.activeElement).toBe(w.get('main h1').element);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    w.getComponent(HomeView).vm.$emit('house');
+    await settle();
+    w.getComponent(TomoHouseView).vm.$emit('back');
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('Chồi xong vùng lần đầu: "Nhận đồ mới" → màn nhận đồ (chỗ region-reward); Back về đảo; chơi lại không nhận lại', async () => {
+    await profile('choi', firstFive);
+    const w = mountApp();
+    const vm = vmOf(w);
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l6');
+    await settle();
+    await finish(w, result('write'));
+    expect(vm.nextStep?.label).toBe('Nhận đồ mới');
+    // Không phải sang màn mới: không có quảng cáo toàn màn hình
+    expect(vm.nextStep?.interstitial).toBeUndefined();
+    // Đồ thưởng của Chồi / Cây ở lời mời nhân đôi (việc 19.3), không nhận luôn
+    expect(activeDoc.value!.decor?.bonus ?? {}).toEqual({});
+    vm.nextStep!.go();
+    await settle();
+    expect(rewardIds(w)).toEqual(['en-r1-region']);
+    expect(w.getComponent(DecorRewardView).props('bossLevelId')).toBeNull();
+    expect(adActivity.base).toBe('region-reward');
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.getComponent(IslandView).props('focusLevelId')).toBe('en-r1-l6');
+
+    w.getComponent(IslandView).vm.$emit('play', 'en-r1-l6');
+    await settle();
+    await finish(w, result('write'));
+    expect(vm.nextStep?.label).toBe('Màn tiếp');
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('Mầm xong vùng: nhận luôn đồ thưởng (D-1); rời bảng kết quả qua màn nhận đồ; "Bày ngay" mở Nhà ở ô của đồ', async () => {
+    await profile('mam', firstFive);
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l6');
+    await settle();
+    await finish(w, result('write'));
+    expect(Object.keys(activeDoc.value!.decor!.bonus)).toEqual(['en-r1-bonus']);
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(rewardIds(w)).toEqual(['en-r1-region', 'en-r1-bonus']);
+    w.getComponent(DecorRewardView).vm.$emit('place', 'wall-left');
+    await settle();
+    expect(w.getComponent(TomoHouseView).props('focusSlot')).toBe('wall-left');
+    expect(w.find('[data-testid="house-item-en-r1-region"]').attributes('data-state')).toBe('owned');
+  });
+
+  it('trên Safari: hộp nhắc lưu không che màn nhận đồ, hiện khi rời màn đó về đảo', async () => {
+    const ua = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1',
+      );
+    try {
+      await profile('choi', firstFive);
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l6');
+      await settle();
+      await finish(w, result('write'));
+      gameView(w).vm.$emit('exit');
+      await settle();
+      expect(w.findComponent(DecorRewardView).exists()).toBe(true);
+      expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+      w.getComponent(DecorRewardView).vm.$emit('done');
+      await settle();
+      expect(w.findComponent(IslandView).exists()).toBe(true);
+      expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(true);
+    } finally {
+      ua.mockRestore();
+    }
+  });
+
+  it('vùng có màn trùm: màn nhận đồ mời màn trùm; thắng trùm lần đầu nhận đồ trùm; "Để sau" về đảo', async () => {
+    await withBoss(async () => {
+      await profile('choi', firstFive);
+      const w = mountApp();
+      const vm = vmOf(w);
+      w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l6');
+      await settle();
+      await finish(w, result('write'));
+      vm.nextStep!.go();
+      await settle();
+      expect(w.getComponent(DecorRewardView).props('bossLevelId')).toBe('en-r1-l7');
+      w.getComponent(DecorRewardView).vm.$emit('boss', 'en-r1-l7');
+      await settle();
+      expect(vm.gameLevel.game).toBe('boss');
+      await finish(w, result('boss'));
+      vm.nextStep!.go();
+      await settle();
+      expect(rewardIds(w)).toEqual(['en-r1-boss']);
+      expect(w.getComponent(DecorRewardView).props('bossLevelId')).toBeNull();
+      w.getComponent(DecorRewardView).vm.$emit('done');
+      await settle();
+      expect(w.getComponent(IslandView).props('focusLevelId')).toBe('en-r1-l7');
+    });
+  });
+
+  it('đề xuất: Mầm đã xong vùng trước khi có Nhà nhận bù đồ thưởng khi mở Nhà; Chồi thì không', async () => {
+    await profile('choi', { ...firstFive, 'en-r1-l6': 3 });
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('house');
+    await settle();
+    expect(activeDoc.value!.decor?.bonus ?? {}).toEqual({});
+    w.unmount();
+
+    await profile('mam', { ...firstFive, 'en-r1-l6': 3 });
+    const little = mountApp();
+    little.getComponent(HomeView).vm.$emit('house');
+    await settle();
+    expect(Object.keys(activeDoc.value!.decor!.bonus)).toEqual(['en-r1-bonus']);
+  });
+
+  it('Hạt không có Nhà (P2-Q24): không mở, xong vùng không có màn nhận đồ; đổi thành Hạt khi đang ở Nhà thì về trang chủ', async () => {
+    await profile('hat', firstFive);
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('house');
+    await settle();
+    expect(w.findComponent(TomoHouseView).exists()).toBe(false);
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l6');
+    await settle();
+    expect(vmOf(w).gameLevel.id).toBe('en-r1-l6');
+    await finish(w, result('write'));
+    expect(activeDoc.value!.levels['en-r1-l6']).toBeDefined();
+    expect(vmOf(w).nextStep?.label).toBe('Màn tiếp');
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.findComponent(DecorRewardView).exists()).toBe(false);
+    w.unmount();
+
+    await profile('mam');
+    const little = mountApp();
+    little.getComponent(HomeView).vm.$emit('house');
+    await settle();
+    settings.ageGroup = 'hat';
+    await settle();
+    expect(little.findComponent(TomoHouseView).exists()).toBe(false);
+    expect(little.findComponent(HomeView).exists()).toBe(true);
   });
 });
