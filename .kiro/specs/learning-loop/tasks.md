@@ -1,0 +1,119 @@
+# Kế hoạch triển khai — Vòng lặp học (learning-loop)
+
+Mỗi phần một hoặc vài nhánh từ `main` mới nhất (AGENTS mục 8), mỗi việc một PR nhỏ: `feat/loop-schema5`, `feat/loop-srs`,
+`feat/loop-missions`, `feat/loop-chest`, `feat/loop-week`. Thứ tự theo LL-Q18 (đề xuất (a)): gói 5 → ôn thích ứng → nhiệm vụ
+đa dạng → rương ngày → tuần → câu đọc / âm thanh → E2E → tài liệu → DoD. Bản cửa hàng chỉ phát hành khi đủ cả ba phần (một
+lần nâng gói).
+
+Mỗi việc kèm test; file code bị đổi đạt 100% dòng (`pnpm -r test:coverage` rồi `pnpm coverage:changed`). E2E chạy khổ điện thoại
+(390 × 844) và máy tính (1280 × 800). Lint, format, typecheck, build, test sạch, không cảnh báo. Không thêm thư viện.
+
+Ký hiệu nơi làm: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm trên workflow; **chờ chủ sản phẩm** khi cần một câu
+LL-Q hoặc duyệt âm thanh / chữ.
+
+Việc **bị chặn** cho tới khi câu tương ứng chốt: 1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7), 6–7 (LL-Q8…LL-Q10,
+LL-Q15, LL-Q17), 8–9 (LL-Q11…LL-Q14, LL-Q16). Nếu LL-Q1 là (a) (giữ thang cũ) thì bỏ việc 2–3 và phần thẻ của việc 1.
+
+- [ ] 0. Hỏi chủ sản phẩm LL-Q1…LL-Q18 (`requirements.md`, mục "Chờ chốt"); ghi câu trả lời vào `docs/game-design.md` mục
+      12.1 (câu còn chờ ở 12.2), chuyển điểm đã chốt sang "Quyết định đã thống nhất" của spec, sửa `design.md` theo bảng §12
+      nếu chọn khác đề xuất. **chờ chủ sản phẩm**
+
+## Phần A — Gói 5 (nhánh `feat/loop-schema5`)
+
+- [ ] 1. Gói `schema: 5` (design §3) — **[dev]**, sau việc 0 (LL-Q4, LL-Q5)
+  - [ ] 1.1 `progress/types.ts`: `PROGRESS_SCHEMA = 5`, `SrsCard` mới (`ivl`, `ease`), `SrsCardV4`, `MissionTask` thêm `stars` /
+        `free` / `typing`, `RewardClaim`, `ProgressDocV5.claims?`, alias `ProgressDoc`, `schemaOf` trả 5; sửa comment kho Đèn Pin
+        (`types.ts:60`). Đổi chỗ dùng kiểu cũ trong `packages/content` và `apps/game`. Test kiểu qua `pnpm typecheck`
+  - [ ] 1.2 `progress/srs.ts`: hằng số `EASE_*`, `IVL_MAX`, `MASTERED_IVL`, `LEGACY_INTERVALS` (chưa đổi luật, việc 2);
+        `applyOutcome` tạm ghi thẻ mới bằng thang cũ (`ivl = LEGACY_INTERVALS[bậc]`) để việc 1 merge được riêng
+  - [ ] 1.3 `progress/migrate.ts`: đọc 1…5; thẻ 2…4 → `fromV4` (design §3.3); `readCard` gói 5 kẹp số; `readTask` loại mới;
+        `readClaims`; `cardsFromCounters` đi qua `fromV4`. Test `migrate.test.ts`: từng bản gói lên 5, 4 mức `lapses`, nâng hai
+        lần cùng kết quả, thẻ hỏng, gói 6 `'newer'`, khoá `claims` hỏng, `__proto__`, 2.000 thẻ + 1.250 khoá < 512 KB
+  - [ ] 1.4 `progress/merge.ts`: `claims` (`mergeOptional` + `mergeRecord`, giữ lần nhận sớm). Test `merge.test.ts`: cùng khoá,
+        khác khoá, giao hoán / kết hợp / chạy lại trên gói có `claims` và thẻ mới
+  - [ ] 1.5 `progress/review.ts` (`dueCards` sắp theo `ivl`), `progress/summary.ts` (`MASTERED_IVL`). Test thứ tự, 29 / 30 / 60
+  - [ ] 1.6 Máy chủ: không đổi code; `apps/server/test/sync.e2e.test.ts` thêm ca gói 5 lưu được, gói 4 của app cũ gộp vào dòng
+        gói 5 không mất `claims`, gói 6 giữ nguyên (`pnpm test:api`, **[CI]**)
+  - [ ] 1.7 `docs/deploy.md` (mục gói tiến độ đổi `schema`, `:158-168`): gói 5, lên máy chủ trước app, thẻ app cũ ôn mất ease
+        đã học (design §3.4)
+
+## Phần B — Ôn tập thích ứng (nhánh `feat/loop-srs`)
+
+- [ ] 2. Luật lịch thích ứng `srs.ts` (design §2) — **[dev]**, sau việc 1, LL-Q1…LL-Q3
+  - [ ] 2.1 `applyOutcome` theo bảng §2.1 (chỉ số nguyên), comment ghi chú bản quyền SuperMemo (SR-Q1). Test `srs.test.ts`:
+        bảng §2.1, chuỗi §2.2, trễ ≤ / > `ivl`, sàn / trần ease, trần `ivl`, chưa đến hạn không đổi, giữ `kind`, cuối tháng /
+        năm nhuận, mọi trường là số nguyên sau chuỗi dài tất định
+  - [ ] 2.2 Nếu LL-Q3 (b): `fuzz` FNV-1a số nguyên + test phân bố và tất định
+- [ ] 3. Nối vào app và màn Nguồn dữ liệu — **[dev]**, sau việc 2
+  - [ ] 3.1 `record.ts` dùng `applyOutcome` mới (không đổi luồng `updateCards`, `record.ts:96-106`); test `record.test.ts`: màn thật,
+        Chơi tự do, lượt ôn phần 1 / 2 cập nhật thẻ đúng bảng
+  - [ ] 3.2 Màn Nguồn dữ liệu (`views/CreditsView.vue`, `credits.ts`): dòng ghi chú SM-2 (SR-Q1). Test hiện dòng
+  - [ ] 3.3 `review.spec.ts` (E2E) chạy lại với thẻ mới: ôn đúng → thẻ thưa ra, sai → mai đến hạn (đồng hồ giả)
+
+## Phần C — Nhiệm vụ đa dạng (nhánh `feat/loop-missions`)
+
+- [ ] 4. Luật nhiệm vụ (design §4.1–§4.4) — **[dev]**, sau việc 1, LL-Q6, LL-Q7
+  - [ ] 4.1 `mission.ts`: `MISSION_LEVEL_TASKS = 2`, `pickVariety`, `dayIndex`, mã `stars:` / `free:` / `typing:`. Test
+        `mission.test.ts`: từng nhóm tuổi, xoay 7 ngày, không ứng viên → màn thứ ba, `free` bỏ boss / trò góc / trò không hợp
+        đảo, `typing` hết bài, tất định, nhiệm vụ đã có giữ nguyên
+  - [ ] 4.2 `record.ts` `markMissions` nhận `input`: `stars` (3 sao), `free` (`-free`), `typing`. Test: một lượt xong hai task,
+        2 sao không xong `stars`, lượt ôn giữ luật cũ
+  - [ ] 4.3 `rewards.ts` `missionComplete(mission, exists)` (design §4.4). Test màn bị gỡ tính xong
+- [ ] 5. Giao diện việc mới (design §4.5) — **[dev]**, sau việc 4
+  - [ ] 5.1 `MissionCard.vue`: nhãn, icon, sự kiện `playFree` / `playTyping`, việc "Đã đổi bài" mờ, Mầm nút lớn mở đúng việc.
+        Test `MissionCard.test.ts`
+  - [ ] 5.2 `HomeView.vue`, `App.vue` (`playFreeIn`, nối `playTyping`). Test `App.test.ts` mở đúng trò / bài; Hạt ở góc chữ cái
+        không mở được việc ngoài chữ cái (`App.vue:404`)
+  - [ ] 5.3 Xem ảnh chụp khổ điện thoại và máy tính (`apps/game/test-results/`)
+
+## Phần D — Rương ngày (nhánh `feat/loop-chest`)
+
+- [ ] 6. Luật rương (design §5.1–§5.3) — **[dev]**, sau việc 4, LL-Q8, LL-Q9, LL-Q15, LL-Q17
+  - [ ] 6.1 `rewards.ts`: `DAY_CHEST_HINTS`, khoá, `claimRewards` (phần ngày). Test: đủ / thiếu việc, Hạt không, ngày tương lai
+        không, nhận một lần, hai máy cùng nhận → gộp một
+  - [ ] 6.2 `hints.ts` cộng `claims[*].hints`. Test `hints.test.ts`: kho sau rương, sau gộp hai máy, chặn 0
+  - [ ] 6.3 `store.ts`: `claimRewards` trong `recordLevelResult` (cùng lần lưu) và sau `receiveSyncedDocs`; `MissionCard` gọi khi
+        gắn. Test `store.test.ts`, `storeSync.test.ts` với `memoryDb()`
+- [ ] 7. Màn mở rương (design §5.4) — **[dev]**, sau việc 6, LL-Q10
+  - [ ] 7.1 `components/ChestReveal.vue` + `HomeView.vue`: rương chưa xem của hôm nay, đọc lời, đóng ghi đã xem (`localStorage`
+        theo hồ sơ), giảm chuyển động, vùng chạm Mầm. Test `ChestReveal.test.ts`; không gọi `adService`
+  - [ ] 7.2 Mầm `big`: 🎁 thay 🎉, chạm đọc lại quà; lời khen cũ gộp vào lời rương. Test `MissionCard.test.ts`
+  - [ ] 7.3 Xem ảnh chụp khổ điện thoại và máy tính
+
+## Phần E — Nhiệm vụ tuần (nhánh `feat/loop-week`)
+
+- [ ] 8. Luật tuần (design §6.1–§6.3) — **[dev]**, sau việc 6, LL-Q11…LL-Q14
+  - [ ] 8.1 `week.ts`: `weekStart`, `weekDays`. Test mọi thứ trong tuần, qua năm 2026 → 2027, năm nhuận, giờ mùa hè (đặt `TZ`)
+  - [ ] 8.2 `WEEK_GOAL`, `weekProgress`, phần tuần của `claimRewards` (tuần này + tuần trước). Test đủ / thiếu, ngày tương lai
+        không tính, nhận một lần, nhóm tuổi đổi giữa tuần
+- [ ] 9. Dải tuần (design §6.4) — **[dev]**, sau việc 8, LL-Q16
+  - [ ] 9.1 `components/WeekStrip.vue` trong `MissionCard.vue` (Chồi / Cây) và hộp quà Mầm; `ChestReveal` cho rương tuần. Test
+        `WeekStrip.test.ts` (ô, `aria-label`, đọc), không quảng cáo
+  - [ ] 9.2 Nếu LL-Q12 (a) và phase-2 việc 19.1 đã xong: danh sách đồ "của tuần" trong `data/decor.json`, `claims[...].decor`,
+        `ownedDecor` tính cả đồ tuần. Test gộp không mất đồ. Không thì để việc này mở
+  - [ ] 9.3 Xem ảnh chụp khổ điện thoại và máy tính
+
+## Kết thúc
+
+- [ ] 10. Câu đọc và âm thanh (design §9) — **[dev]**, sau việc 5, 7, 9
+  - [ ] 10.1 `phrases.ts` thêm / sửa câu; test câu có trong danh sách đọc (`speech-mvp.test.ts` hoặc test tương ứng)
+  - [ ] 10.2 `pnpm speech-list`, `cd tools/tts && python generate.py`; nghe duyệt **chờ chủ sản phẩm**; file mới nằm trong
+        precache (`apps/game/vite.config.ts`)
+- [ ] 11. E2E — **[dev]**, sau việc 10
+  - [ ] 11.1 `apps/game/e2e/mission.spec.ts` (mới): đồng hồ giả, đủ 4 việc → rương, kho +1, tải lại không hiện lại; Mầm 3 ngày
+        → rương tuần; Chồi thấy dải tuần; Hạt không có rương
+  - [ ] 11.2 `offline.spec.ts`: rương khi mất mạng; `ads-off.spec.ts` / `ads.spec.ts`: không quảng cáo ở rương, Cây cũng không
+  - [ ] 11.3 Đồng bộ hai máy (`E2E_API=1`, `account.spec.ts` hoặc spec mới): mỗi máy nửa nhiệm vụ → sau đồng bộ một rương
+        (**[CI]** nếu cần compose)
+- [ ] 12. Tài liệu — cùng PR với phần tương ứng, rà lại ở PR cuối
+  - [ ] 12.1 `docs/game-design.md` mục 9 (dòng "Ôn tập thông minh" theo lịch thích ứng; thêm "Rương nhiệm vụ", "Nhiệm vụ tuần"),
+        mục 12.1 / 12.2 (LL-Q)
+  - [ ] 12.2 `docs/feature-checklist.md`: dòng "Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay" (`:78`), "Ôn tập lặp lại ngắt
+        quãng" (`:82`), thêm dòng rương / tuần
+  - [ ] 12.3 `docs/ai/00-overview.md`: `MissionCard` (`:41`), lượt ôn (`:63`), các file mới `rewards.ts`, `week.ts`,
+        `ChestReveal.vue`, `WeekStrip.vue`
+  - [ ] 12.4 `.kiro/specs/review-srs/requirements.md`: ghi ở SR-Q1 "thay bởi learning-loop LL-Q1" (không sửa nội dung đã chốt)
+  - [ ] 12.5 `docs/ads.md`: rương / tuần không có quảng cáo (LL-Q10); `docs/deploy.md` (việc 1.7)
+- [ ] 13. DoD — skill `dod-report` cho mỗi phần khi xong: `docs/dod/learning-loop-schema5_<ngày>.md`,
+      `learning-loop-srs_<ngày>.md`, `learning-loop-missions_<ngày>.md`, `learning-loop-chest_<ngày>.md`,
+      `learning-loop-week_<ngày>.md`; đánh dấu `- [x]` trong file này; mở PR vào `main` khi người dùng bảo
