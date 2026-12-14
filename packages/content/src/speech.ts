@@ -1,7 +1,8 @@
 import { dialogueSegments } from './dialogue.js';
 import { phrases, transferPhrases } from './phrases.js';
-import { tierNameVi } from './regions.js';
+import { gameAllowed, tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
+import { TOPICS } from './types.js';
 import type {
   AlphabetLetter,
   AssemblyBoard,
@@ -157,6 +158,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   assemble: 'Phòng Lắp Máy',
   boss: 'Màn Trùm',
   dialog: 'Ai Nói Gì',
+  sort: 'Dọn Kho Của Byte',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -229,6 +231,10 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const deck of decks) {
     // Tên đảo: nhóm Mầm nghe khi chạm đảo ở trang chủ (Yêu cầu 11.2).
     add(viSegment(deck.titleVi));
+    // Dọn Kho Của Byte: Tomo đọc tên giỏ (tên nhóm chủ đề) của đảo có trò này (phase-2 I5)
+    if (gameAllowed('sort', deck.subject)) {
+      for (const item of deck.items) if (item.topic) add(viSegment(TOPICS[item.topic]));
+    }
     for (const item of deck.items) cardSegments(deck, item).forEach(add);
   }
   // Đèn Pin của Viết Lại Từ đọc riêng chữ cái vừa hiện.

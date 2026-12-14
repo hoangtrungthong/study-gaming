@@ -182,6 +182,13 @@ export const games: GameInfo[] = [
     icon: '💬',
     ...lazy(() => import('./dialog/DialogView.vue')),
   },
+  {
+    kind: 'sort',
+    nameVi: 'Dọn Kho Của Byte',
+    descVi: 'Kéo mỗi thẻ vào đúng giỏ',
+    icon: '🗃️',
+    ...lazy(() => import('./sort/SortView.vue')),
+  },
 ];
 
 /** Màn Thử thách tốc độ của Luyện gõ (phase-2 design §2.5): cùng trò `typing`, mở từ góc Luyện Gõ, không phải một trò riêng. */

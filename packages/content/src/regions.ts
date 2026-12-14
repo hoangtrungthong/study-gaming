@@ -18,6 +18,7 @@ import {
   type Sentence,
   type SentenceDeck,
   type Subject,
+  type Topic,
 } from './types.js';
 
 /** IT chưa có câu cho Xếp Câu ở vùng 1–2. */
@@ -195,6 +196,8 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   if (game === 'network') return subject === 'it';
   if (game === 'bug') return subject === 'it';
   if (game === 'kanji') return subject === 'ja';
+  // Dọn Kho Của Byte chia thẻ theo nhóm IT (phần cứng, phần mềm…), phase-2 design §4.2 I5
+  if (game === 'sort') return subject === 'it';
   return true;
 }
 
@@ -232,7 +235,15 @@ export function findPlayableLevel(
 }
 
 /** Trò chơi dựa trên bộ từ vựng. */
-export const ITEM_GAMES: GameKind[] = ['match', 'rain', 'star', 'listen', 'memory', 'write', 'truefalse'];
+export const ITEM_GAMES: GameKind[] = ['match', 'rain', 'star', 'listen', 'memory', 'write', 'truefalse', 'sort'];
+
+/** Dọn Kho Của Byte (I5) cần thẻ của ít nhất 2 nhóm chủ đề: một giỏ thì không có gì để chia. */
+export const SORT_MIN_TOPICS = 2;
+
+/** Các nhóm chủ đề khác nhau của các từ, theo thứ tự gặp; từ không có `topic` (không bắt buộc) bị bỏ qua. */
+export function itemTopics(items: readonly LearnItem[]): Topic[] {
+  return [...new Set(items.flatMap((i) => (i.topic ? [i.topic] : [])))];
+}
 
 const byId = <T extends { id: string }>(list: readonly T[], ids: readonly string[] | undefined): T[] =>
   (ids ?? []).map((id) => list.find((x) => x.id === id)).filter((x): x is T => x !== undefined);
@@ -293,7 +304,8 @@ export const FREE_PLAY_SUFFIX = '-free';
 /**
  * Nội dung Chơi tự do của một trò (CC-22): gộp các màn đã mở của đảo có trò này. Chưa mở màn nào thì coi như đã mở màn 1.
  * Không có màn đã mở nào cùng trò: trò từ vựng dùng mọi từ của các màn đã mở; trò cần nội dung riêng (câu, kana, mê cung)
- * trả `null` = trò hiện nhưng khoá, không lấy nội dung của màn chưa mở (CC-24). Không có gì để chơi cũng trả `null`.
+ * trả `null` = trò hiện nhưng khoá, không lấy nội dung của màn chưa mở (CC-24). Không có gì để chơi cũng trả `null`; Dọn
+ * Kho còn cần từ của ít nhất `SORT_MIN_TOPICS` nhóm.
  */
 export function freePlayContent(
   subject: Subject,
@@ -301,6 +313,13 @@ export function freePlayContent(
   openLevelIds: Iterable<string>,
   list: Region[] = playableRegions(subject),
 ): Level | null {
+  const level = freePlayLevel(subject, game, openLevelIds, list);
+  // Dọn Kho: từ đã mở chưa đủ 2 nhóm thì chưa chơi được (khoá như trò chưa mở)
+  if (level && game === 'sort' && itemTopics(levelItems(subject, level)).length < SORT_MIN_TOPICS) return null;
+  return level;
+}
+
+function freePlayLevel(subject: Subject, game: GameKind, openLevelIds: Iterable<string>, list: Region[]): Level | null {
   const id = `${subject}-${game}${FREE_PLAY_SUFFIX}`;
   const island = list.flatMap((r) => r.levels);
   const open = new Set(openLevelIds);

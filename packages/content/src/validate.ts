@@ -2,7 +2,7 @@ import { isKanaOnly, primaryAnswer } from './answer.js';
 import { DOT_LETTERS, isDotStroke } from './letterStrokes.js';
 import { ASSEMBLY_SLOT } from './assembly.js';
 import { countBlocks, parseMaze, runMaze, shortestProgram } from './maze.js';
-import { gameAllowed, isAlphabetGame, TIERS } from './regions.js';
+import { gameAllowed, isAlphabetGame, itemTopics, SORT_MIN_TOPICS, TIERS } from './regions.js';
 import { CEFR_LEVELS, IT_LEVELS, JLPT_LEVELS, PARTS_OF_SPEECH, TATOEBA_LICENSES, TOPICS } from './types.js';
 import type {
   AlphabetFile,
@@ -291,6 +291,11 @@ export function validateRegions(subject: Subject, list: Region[], content: Regio
         }
       }
       if (!levelHasContent(level)) errors.push(`${lw}: màn ${level.game} chưa có nội dung`);
+      else if (level.game === 'sort') {
+        const items = content.decks[subject].items.filter((i) => level.items!.includes(i.id));
+        if (itemTopics(items).length < SORT_MIN_TOPICS)
+          errors.push(`${lw}: màn sort cần từ có nhóm chủ đề, ít nhất ${SORT_MIN_TOPICS} nhóm`);
+      }
       if (content.bugs && level.snippets?.length) {
         missing(lw, 'đoạn code', level.snippets, new Set(content.bugs.snippets.map((s) => s.id)));
         // Đoạn mẫu / chưa duyệt không được ra người chơi: vùng đã duyệt chỉ dùng file đoạn code đã duyệt

@@ -4,6 +4,7 @@ import type { BlankConfig } from './blank/BlankGame';
 import type { BinaryConfig } from './binary/BinaryGame';
 import type { KanjiConfig } from './kanji/KanjiGame';
 import type { BossConfig } from './boss/BossGame';
+import type { SortConfig } from './sort/SortGame';
 import type { TypingConfig } from './typing/TypingGame';
 import type { NetworkOptions } from './network/NetworkGame';
 import type { BugConfig } from './bug/BugGame';
@@ -302,4 +303,15 @@ export const DIALOG_CONFIG: Record<AgeGroup, DialogConfig> = {
   mam: { rounds: 4, choices: 2, mode: 'picture' },
   choi: { rounds: 5, choices: 3, mode: 'both' },
   cay: { rounds: 6, choices: 4, mode: 'text' },
+};
+
+/**
+ * Dọn Kho Của Byte (I5, phase-2 design §4.2 "2–3 giỏ"; số thẻ là đề xuất): Mầm 2 giỏ 6 thẻ có hình, Chồi 3 giỏ 8 thẻ có
+ * hình, Cây 3 giỏ 10 thẻ chỉ có từ. Khoá `hat` chỉ để đủ kiểu: Hạt không vào bản đồ (AB-2).
+ */
+export const SORT_CONFIG: Record<AgeGroup, SortConfig> = {
+  hat: { bins: 2, cards: 6, picture: true },
+  mam: { bins: 2, cards: 6, picture: true },
+  choi: { bins: 3, cards: 8, picture: true },
+  cay: { bins: 3, cards: 10, picture: false },
 };
