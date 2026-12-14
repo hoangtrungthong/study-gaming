@@ -1,8 +1,10 @@
 # Soạn nội dung bài học
 
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
-Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8) và
-nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a). Kiểu dữ liệu: `packages/content/src/types.ts`.
+Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8), bản đồ
+mạng (`networks/`, mục 8a), hình máy cho Phòng Lắp Máy (`assembly/`, mục 8b), nét kana (`kana-strokes.json`, mục 9), chữ cái và
+nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), đoạn code Săn Bọ (`bugs/it.json`, mục 9b), bảng ghép kanji
+(`kanji-parts/ja.json`, mục 9c), lời thoại Ai Nói Gì (`dialogues/`, mục 9d). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 ## 1. Một từ (LearnItem)
 
@@ -36,6 +38,7 @@ nét kana (`kana-strokes.json`, mục 9), chữ cái và nét chữ cái (`alpha
 | `jlpt` | Không | Tiếng Nhật: cấp `N5`–`N3` theo danh sách Waller — ước lượng, không chính thức |
 | `itLevel` | Không | IT: `kids`, `school`, `intro`, `pro` (cấp tự đặt) |
 | `pos` | Không | Tiếng Anh: từ loại app dạy (đúng chữ cột `pos` của CEFR-J), để chọn cấp khi từ có nhiều từ loại; gắn theo nghĩa câu ví dụ đang dạy (spec `content-sources` CS-18) |
+| `topic` | Không | Nhóm chủ đề (phase-2 P2-Q13) cho trò chia nhóm (E1 Thư Viện Bay, I5 Dọn Kho): một mã của `TOPICS` (`packages/content/src/types.ts`) — chung en / ja: `animal`, `food`, `color`, `nature`, `family`, `people`, `number`, `greeting`, `household`, `school`, `vehicle`, `place`, `play`, `time`, `action`, `describe`, `function` (từ chức năng); IT: `hardware`, `software`, `coding`, `network`, `data`, `safety`. Mã lạ thì `validateDeck` báo lỗi. AI gắn, chủ sản phẩm duyệt ở cột Chủ đề của bảng duyệt; từ của vùng 1–5 mỗi đảo phải có (`validate-topic.test.ts`) |
 | `exampleSource` | Khi `example` lấy từ Tatoeba | `tatoebaId`, `author`, `license` (`CC BY 2.0 FR` / `CC0`), `viFrom` (`tatoeba` / `ai`) để ghi công từng câu |
 
 ## 2. Quy tắc từng môn
@@ -126,12 +129,16 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `story` (chỉ tiếng Anh, mục 7a) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `story` (chỉ tiếng Anh, mục 7a), `dialog` (mục 9d), `network` (chỉ IT, mục 8a), `assemble` (chỉ IT, mục 8b), `bug` (chỉ IT, mục 9b) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
 | `kana` | Chữ kana, cho màn `kana`; phải có dữ liệu nét (mục 9) |
 | `maze` | Id mê cung, cho màn `maze` |
+| `network` | Id bản đồ mạng, cho màn `network` (mục 8a) |
+| `board` | Id hình máy, cho màn `assemble` (mục 8b) |
+| `snippets` | Id đoạn code, cho màn `bug` (Săn Bọ, mục 9b) |
+| `dialogues` | Id lời thoại, cho màn `dialog` (Ai Nói Gì, mục 9d) |
 | `story` | Id truyện, cho màn `story` (mục 7a) |
 
 Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
@@ -142,13 +149,17 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
-(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, trò khác cần `items`; trò mới của
+(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, Gửi Thư Qua Mạng `network`, Săn Bọ `snippets`, Ai Nói Gì `dialogues`, trò khác cần `items`; màn trùm không cần nội dung riêng; trò mới của
 phase-2 thêm một dòng).
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
 `validateRegionShape` kiểm hình dạng (số vùng không giới hạn, tuỳ số từ của tầng, CS-Q10):
 
 - mỗi vùng 6 màn, mỗi màn tối đa 5 từ mới, từ mới nằm trong `items` (khi màn có `items`);
+- **màn trùm** (phase-2 P2-Q18, không bắt buộc): có thì là màn thứ 7 `{ "id": "<vùng>-l7", "game": "boss", "kind": "boss" }`,
+  tối đa một màn mỗi vùng, không có `items` / `newWords` / `sentences` / `kana` / `maze` / `letters` (nội dung lấy từ 6 màn của
+  vùng lúc chạy); `game: "boss"` và `kind: "boss"` luôn đi cùng nhau (`validateRegions`). Vùng 6 màn không có trùm vẫn hợp lệ
+  như trước;
 - mỗi từ chỉ là **từ mới một lần** trong cả đảo (kể cả qua các tầng);
 - Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn đó hoặc trước đó;
 - **Xếp Câu tiếng Anh** chỉ dùng từ của bộ bài đã dạy ở màn đó hoặc trước đó (tách từ bằng `englishItemsInText`,
@@ -156,8 +167,8 @@ Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vù
   Câu tiếng Nhật không tách từ chắc được nên chỉ được liệt kê ở `pnpm content-check`. Bốn màn Xếp Câu của MVP
   (`LEGACY_SENTENCE_LEVELS`) có trước luật này và dùng từ chức năng chưa dạy: không kiểm, `content-check` vẫn liệt kê;
 - **mỗi màn một trò khác** (`gameOrderErrors`, quyết định QĐ-2, CS-Q5…CS-Q7): 6 màn của vùng là 6 trò khác nhau; màn đầu
-  vùng khác trò màn cuối vùng trước (kể cả qua ranh giới tầng); Viết Lại Từ tối đa một màn và chỉ ở màn 5 hoặc 6; chưa có màn
-  trùm (`kind: 'boss'`).
+  vùng khác trò màn cuối vùng trước (kể cả qua ranh giới tầng); Viết Lại Từ tối đa một màn và chỉ ở màn 5 hoặc 6. Màn trùm
+  không tính vào luật này: "màn cuối vùng trước" là màn 6, không phải màn trùm.
 
 Vùng `draft` không hiện trên bản đồ, nhiệm vụ, Chơi tự do (`regionsOf`, `playableRegions`) và không mở được bằng mã màn
 (`findPlayableLevel` trong `playLevel`); thẻ chỉ có ở vùng `draft` bị bỏ khỏi bộ từ đưa vào màn trò (`playableDeck`) và câu
@@ -282,6 +293,69 @@ phép, tối đa một tầng lặp, số lần lặp 2–9) và đòi `optimal`
 và dùng đúng `optimal` khối. Khối lặp không đặt được trong khối lặp khác (nhóm Cây được lặp lồng, có thể ngắn hơn `optimal`:
 vẫn 3 sao).
 
+## 8a. Bản đồ mạng (Gửi Thư Qua Mạng, phase-2 I6)
+
+`packages/content/data/networks/it.json`. **Hiện chỉ là file mẫu** (`"status": "draft"`, mã `it-net-sample-*`): nội dung thật
+chờ tầng IT sau (P2-Q17), chưa vùng nào có màn `network`. File `draft` không hiện cho người chơi (trừ bản xem trước
+`VITE_SHOW_DRAFTS=1`) và vùng đã duyệt không được dùng bản đồ của nó (`validateNetworkLevels`).
+
+```json
+{
+  "status": "draft",
+  "networks": [
+    {
+      "id": "it-net-sample-1",
+      "nodes": [
+        { "id": "laptop", "itemId": "it-laptop" },
+        { "id": "wifi", "itemId": "it-wifi" },
+        { "id": "internet", "itemId": "it-internet" },
+        { "id": "website", "itemId": "it-website" },
+        { "id": "printer", "itemId": "it-printer" }
+      ],
+      "path": ["laptop", "wifi", "internet", "website"]
+    }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed` |
+| `id` | Bắt đầu bằng `it-net-`, không trùng |
+| `nodes` | Ít nhất 3 nút; `id` nút không trùng trong bản đồ; `itemId` là thẻ có thật của `it.json`, hai nút không cùng thẻ (người chơi chọn nút theo hình / tên) |
+| `path` | Mã nút theo thứ tự thư đi, ít nhất 2 nút, không qua một nút hai lần; phải còn ít nhất 1 nút không nằm trên đường (nút nhiễu) |
+
+Màn `network` trỏ tới bản đồ bằng `"network": "<id>"`. Nhóm tuổi bày mọi nút của đường cùng số nút nhiễu khác nhau
+(`NETWORK_CONFIG`, `apps/game/src/games/ageConfig.ts`). Nút đọc thuật ngữ + `explainVi` của thẻ (thiếu thì `meaningVi`)
+khi thư tới, nên thẻ của nút nên có `explainVi`. Kiểm: `validateNetworkFile`, `validateNetworkLevels`
+(`packages/content/src/network.ts`, test `network.test.ts`). Bảng duyệt có bảng riêng cho loại `mạng` (Màn, Trò, Mã bản đồ,
+Đường thư đi, Nghĩa, Nút khác). Phát hành: duyệt xong thì đổi `status` sang `reviewed`.
+
+## 8b. Hình máy (Phòng Lắp Máy)
+
+`packages/content/data/assembly/it.json` (chỉ IT). Cả file có `status` như vùng: `draft` thì màn `assemble` không mở được
+(trừ bản xem trước) và vùng đã duyệt không được dùng hình máy của file này (`validateRegions`).
+
+```json
+{
+  "id": "it-asm-desk",
+  "titleVi": "Máy tính để bàn",
+  "emoji": "🖥️",
+  "slots": [{ "itemId": "it-screen", "x": 50, "y": 22 }]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `id` | Bắt đầu bằng `it-asm-`, không trùng |
+| `titleVi` | Tên máy, Tomo đọc khi mở màn (có trong danh sách âm thanh) |
+| `emoji` | Hình nhỏ cạnh tên máy (tạm thay hình máy tới khi có hình hoạ sĩ) |
+| `slots` | Ít nhất 3 ô. `itemId` là id thẻ IT có sẵn (tên, nghĩa, emoji, lời giải thích lấy từ thẻ), không lặp trong một máy; `x`, `y` là tâm ô theo % khung 4 : 3 |
+
+Ô rộng 18 %, cao 22 % khung (`ASSEMBLY_SLOT`, `packages/content/src/assembly.ts`): tâm ô cách mép ít nhất nửa ô và hai ô
+không chồng nhau (`validateAssembly`). Thẻ của ô phải có trong bộ từ người chơi thấy (`playableDeck`): thẻ chỉ nằm ở vùng
+`draft` thì ô đó bị bỏ khi chơi bản phát hành.
+
 ## 9. Kana (Vẽ Kana)
 
 Dữ liệu nét lấy từ KanjiVG (CC BY-SA 3.0): file SVG gốc ở `packages/content/vendor/kanjivg/` kèm giấy phép.
@@ -330,6 +404,102 @@ Duyệt trước khi bật cho mọi người (việc 6.3, 9 của spec):
 3. Duyệt xong: đổi `status` của `data/alphabet/en.json` sang `reviewed`, nối mã màn `en-r1-abc*` vào cuối
    `data/released-level-ids.json`; `released.test.ts` phải xanh.
 
+## 9b. Đoạn code (Săn Bọ)
+
+`packages/content/data/bugs/it.json` (phase-2 I3, việc 14.5). **Hiện chỉ có đoạn mẫu** (`it-bug-sample-*`, `status: "draft"`):
+nội dung thật chờ tầng IT sau (P2-Q17), chưa vùng nào dùng. Code bằng Python (P2-Q17 (a)), chỉ hiện thành chữ, không bao giờ
+chạy; Tomo đọc `explainVi`, không đọc code.
+
+```json
+{
+  "status": "draft",
+  "snippets": [
+    {
+      "id": "it-bug-sample-01",
+      "lang": "python",
+      "lines": ["def add(a, b):", "    return a - b", "", "print(add(2, 3))"],
+      "bugLine": 2,
+      "explainVi": "Hàm add phải cộng hai số, nhưng dòng 2 lại trừ. Đổi dấu trừ thành dấu cộng nhé."
+    }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì vùng đã duyệt không được dùng đoạn của nó: `validateRegions` (khi có `bugs`) và `content-sources release` báo lỗi, nên đoạn mẫu không ra người chơi |
+| `id` | `it-bug-<slug>`, không trùng; id có `-sample-` (đoạn mẫu) chỉ được ở file `draft` |
+| `lang` | `python` |
+| `lines` | 2–10 dòng, ít nhất 2 dòng có code; mỗi dòng tối đa 32 ký tự (vừa khổ điện thoại 390 px, đề xuất); thụt lề bằng dấu cách, không tab; dòng trống không chạm được |
+| `bugLine` | Số dòng có lỗi, đếm từ 1 như số dòng trên màn; phải là dòng có code |
+| `explainVi` | Lời giải thích lỗi Tomo đọc khi chạm đúng, tối đa 200 ký tự (khoảng 15 giây đọc). Giọng Việt đọc cả câu: viết code thành lời ("range một đến sáu" thay vì `range(1, 6)`) |
+
+Kiểm: `validateBugFile` (`packages/content/src/bugs.ts`, chạy trong test và git hook). Màn Săn Bọ ghi id đoạn vào
+`snippets`. Bảng duyệt (`review-sheet`) có bảng "đoạn code" riêng: Màn, Trò, Mã, Code (dòng đánh số, nối bằng ⏎, thụt lề
+thành `·`), Dòng lỗi, Giải thích. Âm thanh: `pnpm speech-list` gom `explainVi` khi file không còn `draft` (đoạn mẫu không
+tạo âm thanh).
+
+## 9c. Bảng ghép kanji (Ghép Bộ Kanji)
+
+`packages/content/data/kanji-parts/ja.json` (phase-2 J3, P2-Q16 (a): tự soạn, không lấy phân tách KanjiVG / KRADFILE). Kiểu
+`KanjiPartsFile` (`types.ts`), kiểm bằng `validateKanjiParts` (`src/kanjiParts.ts`):
+
+- `kanji`: mỗi chữ một dòng `{ kanji, parts, hanViet, meaningVi, emoji, on, kun?, explainVi, itemId? }`. Chữ phải thuộc 79
+  kanji N5 (`N5_KANJI`), ghép rõ từ 2–3 bộ phận (chữ không ghép rõ như 一, 二 thì không đưa vào). `hanViet` in hoa một âm
+  như thẻ; `on` bằng カタカナ, `kun` bằng ひらがな (bỏ khi chữ ít dùng một mình); `explainVi` là câu dễ nhớ Tomo đọc khi ghép
+  xong. `itemId` (khi bộ từ có thẻ viết đúng chữ đó) phải cùng âm Hán Việt với thẻ.
+- `names`: tên mọi bộ phận (`hanViet` in hoa + `meaningVi`), Tomo đọc khi bé đặt đúng bộ phận ("Mộc, cây.") và trong câu ghép
+  ("Nhân với Mộc thành Hưu.").
+- Màn trỏ tới chữ bằng `kanjiSet` (`game: "kanji"`); `validateKanjiLevels` kiểm chữ có trong bảng.
+- `status`: `draft` thì người chơi không thấy (trừ bản xem trước) và vùng đã duyệt không được có màn `kanji`; `release` chặn lô có
+  màn `kanji` khi bảng còn `draft`. Emoji của bảng chỉ vào danh sách đóng gói (`playerEmoji`) khi đã duyệt: đổi sang `reviewed`
+  thì chạy `pnpm twemoji`.
+- Lời đọc (đề, câu ghép, On / Kun, câu dễ nhớ, tên bộ phận) vào `pnpm speech-list` qua `kanjiSpeech()`, kể cả khi còn `draft`.
+
+## 9d. Lời thoại (Ai Nói Gì)
+
+`packages/content/data/dialogues/<môn>.json` (phase-2 G6, việc 14.3). Hiện có `en.json` (13 lời thoại, cô Lily) và `ja.json`
+(9 lời thoại, ông Haru), **bản nháp do AI soạn** (`status: "draft"`) bằng từ của các vùng đã duyệt (`en-r1`, `en-r2`, `ja-r1`,
+`ja-r2`), chờ chủ sản phẩm duyệt; chưa vùng nào dùng. Đảo IT chưa có file (chờ chủ sản phẩm chốt lời thoại IT nói bằng tiếng gì).
+
+```json
+{
+  "status": "draft",
+  "subject": "ja",
+  "dialogues": [
+    {
+      "id": "ja-dlg-tabemasu",
+      "regionId": "ja-r2",
+      "speaker": "haru",
+      "line": "なにを 食べますか。",
+      "reading": "なにを たべますか。",
+      "lineVi": "Cháu ăn gì?",
+      "choices": [
+        { "text": "ケーキを 食べます。", "reading": "ケーキを たべます。", "textVi": "Cháu ăn bánh kem.", "emoji": "🍰", "correct": true },
+        { "text": "ピアノです。", "textVi": "Là đàn piano.", "emoji": "🎹", "correct": false }
+      ]
+    }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì người chơi không thấy (trừ bản xem trước `VITE_SHOW_DRAFTS=1`), vùng đã duyệt không được dùng: `validateDialogueLevels` (test, git hook) và `content-sources release` báo lỗi |
+| `subject` | Môn của file, trùng tên file |
+| `id` | `<môn>-dlg-<slug>`, không trùng |
+| `regionId` | Vùng có các từ mà lời thoại dùng. Màn chỉ được dùng lời thoại của vùng mình hoặc vùng trước (chỉ dùng từ đã học) |
+| `speaker` | Mã nhân vật trong `DIALOGUE_SPEAKERS` (`packages/content/src/dialogue.ts`) của đúng đảo: `lily` (en), `haru` (ja), `bit` / `byte` (it). Tên và hình tạm (emoji) hiện trên màn |
+| `line`, `lineVi` | Lời nhân vật (ngôn ngữ đang học, tối đa 60 ký tự) và dịch tiếng Việt (dòng dịch: tắt tiếng Việt thì không đọc, không hiện) |
+| `reading` | Chỉ tiếng Nhật, bắt buộc khi câu có kanji: cả câu bằng かな, giọng máy đọc theo đây. Có ở cả lời nhân vật và câu đáp |
+| `choices` | 2–4 câu đáp, đúng một câu `correct: true`. Mỗi câu có `text` (tối đa 60 ký tự), `textVi`, `emoji` (bắt buộc, không trùng trong lời thoại: Mầm chọn bằng hình). Câu sai phải sai rõ (không phải một câu đáp khác cũng hợp) |
+
+Kiểm: `validateDialogueFile` (`packages/content/src/dialogue.ts`, chạy trong `content.test.ts` và git hook). Màn Ai Nói Gì ghi
+id lời thoại vào `dialogues`. Bảng duyệt (`review-sheet`) có bảng "lời thoại" riêng: Màn, Trò, Mã, Lời nhân vật (kèm tên),
+Cách đọc, Dịch, Hình câu đúng, Câu đáp đúng, Dịch câu đáp, Câu đáp sai. Âm thanh: `pnpm speech-list` gom lời nhân vật, câu
+đáp đúng và dòng dịch của mọi file, kể cả file còn `draft` (như file chữ cái, để chủ sản phẩm nghe khi duyệt); lời nhân vật
+hiện đọc bằng giọng chung của ngôn ngữ (chưa có giọng riêng cho từng nhân vật).
+
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 
 Công cụ ở `tools/content-sources/` (Node 22 + tsx), chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI.
@@ -370,7 +540,7 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
 
 ### Soạn một tầng (spec `content-sources` đợt 2)
 
-1. `pnpm content-sources build-tiers <môn> <tầng> [--regions N]` (`tools/content-sources/src/buildTiers.ts`): lấy từ của tầng
+1. `pnpm content-sources build-tiers <môn> <tầng> [--regions N] [--dry-run]` (`tools/content-sources/src/buildTiers.ts`): lấy từ của tầng
    chưa dạy trong đảo, chia vùng ≈ 20 từ, chọn trò từng màn, **nối** vùng `status: 'draft'` vào `regions/<môn>/<tầng>.json`
    (vùng đã có, duyệt hay chưa, giữ nguyên) và thêm thẻ trống (`emoji`, `meaningVi` rỗng) vào `<môn>.json` cho từ chưa có.
    Từ đã có giữ id và nội dung (chỉ thêm `cefr` / `jlpt` / `itLevel` nếu thiếu). `--regions N` dựng N vùng mỗi lô. Lệnh in
@@ -391,6 +561,15 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
      vùng, màn đầu khác màn cuối vùng trước; chỗ ôn: en Xếp Câu + Viết Lại Từ; ja Vẽ Kana (màn 2, 5 chữ chưa dùng, tới khi hết
      chữ có nét) + Xếp Câu hoặc Viết Lại Từ; it mê cung (màn 3, mê cung chưa dùng, hết thì để trống và báo cần soạn) + Viết Lại
      Từ hoặc trò từ vựng còn lại. Màn dạy bù từ ôn (từ đã dạy gần nhất) cho đủ 6 / 8 / 10 từ như vùng MVP.
+   - **Trò mới (P2-Q23, phase-2 việc 14.8):** mỗi vùng `draft` nhận **tối đa 1 trò mới** thay một trò từ vựng ở màn dạy (màn
+     có từ mới), cả vùng mới dựng lẫn vùng `draft` đã có trong file tầng. Danh sách theo môn ở `NEW_GAMES` (hiện `truefalse`
+     cho cả ba đảo); `newGamesFor` chỉ giữ trò hợp môn (`gameAllowed`) và chỉ cần `items` của màn (không có dòng trong
+     `LEVEL_CONTENT`), nên trò cần nội dung riêng (`blank` cần câu, `dialog`, `story`…) chưa vào được. Xoay: vùng số `order`
+     nhận trò thứ `order % số trò`, màn dạy bị thay xoay theo `order`; không đặt vào màn đầu khi trùng màn cuối vùng trước.
+     Chỉ đổi `game` của màn: mã màn, `items`, `newWords` giữ nguyên. Vùng `reviewed` và vùng có mã màn trong
+     `released-level-ids.json` không đổi byte nào (test chạy trên dữ liệu thật ở `buildTiers.test.ts`); vùng đã có trò mới
+     không nhận thêm, nên chạy lại không đổi gì. Lệnh in từng màn đổi (`~ en-r3-l4: listen → truefalse`); `--dry-run` chỉ in,
+     không ghi file — dùng trước khi chạy lên vùng đang trong lô duyệt.
 2. `pnpm content-sources examples <en|ja>` (`src/examples.ts`): chọn câu Tatoeba cho thẻ của vùng `draft` còn trống ví dụ
    (CS-Q15): câu chứa từ, en ≤ 8 từ mà mọi chữ là từ của tầng, ja ≤ 15 ký tự mà mọi kanji thuộc kanji của tầng và katakana là từ
    của tầng, có người viết, có **bản dịch tiếng Việt trực tiếp** trên Tatoeba, không có chữ trong danh sách `UNSAFE` (câu cộng

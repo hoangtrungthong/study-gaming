@@ -44,6 +44,7 @@ describe('câu đọc của các trò mới', () => {
       ],
       mazes,
       kana: [{ char: 'あ', romaji: 'a', strokes: [] }],
+      assembly: [{ id: 'it-asm-x', titleVi: 'Máy thử', emoji: '🖥️', slots: [] }],
     }).map(speechKey);
     expect(keys).toContain('en|I like apples');
     expect(keys).toContain('vi|Tôi thích táo.');
@@ -52,6 +53,8 @@ describe('câu đọc của các trò mới', () => {
     expect(keys).toContain(`vi|${mazes[0]!.hintVi}`);
     expect(keys).toContain('ja|あ');
     expect(keys).toContain(`vi|${phrases.mazeWall}`);
+    expect(keys).toContain('vi|Máy thử');
+    expect(keys).toContain(`vi|${phrases.assembleIntro}`);
     expect(new Set(keys).size).toBe(keys.length);
   });
 

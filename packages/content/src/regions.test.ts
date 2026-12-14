@@ -13,6 +13,7 @@ import {
   islandContent,
   islandMazes,
   ITEM_GAMES,
+  itemTopics,
   levelItems,
   levelMaze,
   levelNewWords,
@@ -27,6 +28,7 @@ import {
   regions,
   regionsOf,
   sentenceDecks,
+  SORT_MIN_TOPICS,
   showDraftRegions,
   TIERS,
   TIER_FILES,
@@ -39,11 +41,21 @@ import type { Region } from './types';
 import { validateRegions } from './validate';
 import { loadKanaStrokes } from './kana';
 import { subjects } from './decks';
+import { assemblies } from './assembly';
 
 describe('dữ liệu vùng thật', () => {
   it.each(subjects)('vùng của môn %s hợp lệ, kana của màn Vẽ Kana có dữ liệu nét', async (subject) => {
     const kanaChars = new Set((await loadKanaStrokes()).map((k) => k.char));
-    expect(validateRegions(subject, regions[subject], { decks, sentenceDecks, mazes, kanaChars })).toEqual([]);
+    const assembly = assemblies[subject];
+    expect(
+      validateRegions(subject, regions[subject], {
+        decks,
+        sentenceDecks,
+        mazes,
+        kanaChars,
+        ...(assembly ? { assembly } : {}),
+      }),
+    ).toEqual([]);
   });
 });
 
@@ -97,6 +109,18 @@ describe('tra cứu nội dung màn', () => {
     expect(gameAllowed('blank', 'en')).toBe(true);
     expect(gameAllowed('blank', 'ja')).toBe(true);
     expect(gameAllowed('blank', 'it')).toBe(false);
+    expect(gameAllowed('assemble', 'it')).toBe(true);
+    expect(gameAllowed('assemble', 'en')).toBe(false);
+    expect(gameAllowed('assemble', 'ja')).toBe(false);
+    expect(gameAllowed('binary', 'it')).toBe(true);
+    expect(gameAllowed('binary', 'en')).toBe(false);
+    expect(gameAllowed('binary', 'ja')).toBe(false);
+    expect(gameAllowed('kanji', 'ja')).toBe(true);
+    expect(gameAllowed('kanji', 'en')).toBe(false);
+    expect(gameAllowed('kanji', 'it')).toBe(false);
+    expect(gameAllowed('sort', 'it')).toBe(true);
+    expect(gameAllowed('sort', 'en')).toBe(false);
+    expect(gameAllowed('sort', 'ja')).toBe(false);
   });
 
   it('trò của góc riêng: ba trò chữ cái và Luyện gõ (phase-2 design §2.2); trò vùng thì không', () => {
@@ -292,12 +316,42 @@ describe('Chơi tự do (CC-22)', () => {
     expect(islandContent('it', 'truefalse').items).toHaveLength(decks.it.items.length);
   });
 
+  it('Dọn Kho (I5) là trò từ vựng của IT; từ đã mở chưa đủ ${SORT_MIN_TOPICS} nhóm chủ đề thì khoá (null)', () => {
+    expect(ITEM_GAMES).toContain('sort');
+    // Màn 1 của it-r1 có phần cứng + dữ liệu
+    const got = freePlayContent('it', 'sort', [])!;
+    expect(got.items).toEqual(level('it-r1-l1').items);
+    expect(itemTopics(levelItems('it', got)).length).toBeGreaterThanOrEqual(SORT_MIN_TOPICS);
+    // Chỉ mở màn toàn phần cứng (it-r1-l4): một nhóm, chưa chơi được
+    expect(itemTopics(levelItems('it', level('it-r1-l4')))).toEqual(['hardware']);
+    expect(freePlayContent('it', 'sort', ['it-r1-l4'])).toBeNull();
+    // Màn sort có sẵn trong vùng: chơi đúng từ của màn đó (cũng phải đủ nhóm)
+    const withSort = regions.it.map((r, i) =>
+      i === 0
+        ? { ...r, levels: [...r.levels, { id: 'it-r1-l99', game: 'sort' as const, items: ['it-cpu', 'it-file'] }] }
+        : r,
+    );
+    expect(freePlayContent('it', 'sort', ['it-r1-l99'], withSort)!.items).toEqual(['it-cpu', 'it-file']);
+    expect(freePlayHasContent('it', 'sort')).toBe(true);
+  });
+
+  it('itemTopics: nhóm khác nhau theo thứ tự gặp, bỏ từ không có nhóm', () => {
+    const at = (topic?: 'hardware' | 'data') => ({ id: 'x', term: 'x', emoji: '⭐', meaningVi: 'x', topic });
+    expect(itemTopics([at('data'), at(), at('hardware'), at('data')])).toEqual(['data', 'hardware']);
+    expect(itemTopics([])).toEqual([]);
+  });
+
   it('trò câu / kana / mê cung chưa có màn đã mở cùng trò: khoá (null), không lộ nội dung màn chưa mở (CC-24)', () => {
     expect(freePlayContent('ja', 'kana', ['ja-r1-l1'])).toBeNull();
     expect(freePlayContent('it', 'maze', [])).toBeNull();
     expect(freePlayContent('en', 'sentence', ['en-r1-l1'])).toBeNull();
     // Đã mở màn của trò đó thì chơi được đúng nội dung màn đó.
     expect(freePlayContent('ja', 'kana', ['ja-r1-l1', 'ja-r1-l2'])!.kana).toEqual(level('ja-r1-l2').kana);
+  });
+
+  it('Đèn Nhị Phân sinh số trong luật: luôn chơi được, kể cả khi chưa mở màn nào (phase-2 design §4.2)', () => {
+    expect(freePlayContent('it', 'binary', [])).toEqual({ id: 'it-binary-free', game: 'binary' });
+    expect(freePlayContent('it', 'binary', ['it-r1-l1'], [])).toEqual({ id: 'it-binary-free', game: 'binary' });
   });
 
   it('không có nội dung nào để chơi thì khoá (null)', () => {
@@ -313,6 +367,8 @@ describe('trò có nội dung ở Chơi tự do (phase-2 B-4)', () => {
     expect(freePlayHasContent('ja', 'kana')).toBe(true);
     expect(freePlayHasContent('en', 'sentence')).toBe(true);
     expect(freePlayHasContent('it', 'write')).toBe(true);
+    // Đèn Nhị Phân sinh số trong luật: có nội dung dù đảo không có màn nào của trò
+    expect(freePlayHasContent('it', 'binary', [])).toBe(true);
   });
 
   it('mở hết màn vẫn không có gì để chơi: không có nội dung (trò ẩn, không phải khoá)', () => {
@@ -320,6 +376,25 @@ describe('trò có nội dung ở Chơi tự do (phase-2 B-4)', () => {
     expect(freePlayHasContent('it', 'maze', noMaze)).toBe(false);
     expect(freePlayHasContent('it', 'match', noMaze)).toBe(true);
     expect(freePlayHasContent('en', 'match', [])).toBe(false);
+  });
+
+  it('Ghép Bộ Kanji (phase-2 J3): chưa có màn kanji thì ẩn; có màn thì Chơi tự do gộp kanjiSet không trùng', () => {
+    expect(freePlayHasContent('ja', 'kanji')).toBe(false);
+    const withKanji = regions.ja.map((r, i) =>
+      i === 0
+        ? {
+            ...r,
+            levels: [
+              ...r.levels,
+              { id: `${r.id}-l98`, game: 'kanji' as const, kanjiSet: ['休', '本'] },
+              { id: `${r.id}-l99`, game: 'kanji' as const, kanjiSet: ['本', '東'] },
+            ],
+          }
+        : r,
+    );
+    expect(freePlayHasContent('ja', 'kanji', withKanji)).toBe(true);
+    const ids = withKanji[0]!.levels.map((l) => l.id);
+    expect(freePlayContent('ja', 'kanji', ids, withKanji)!.kanjiSet).toEqual(['休', '本', '東']);
   });
 });
 

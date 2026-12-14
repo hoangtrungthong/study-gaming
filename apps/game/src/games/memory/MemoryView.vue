@@ -22,9 +22,11 @@ import { MEMORY_CONFIG } from '../ageConfig';
 import { useFeedback } from '../feedback';
 import { useHint } from '../hints';
 import { levelIdOf, type LevelResult } from '../result';
+import { winLine, type WaveOptions } from '../wave';
 import { MemoryGame, type MemoryCard } from './MemoryGame';
 
-const props = defineProps<{ deck: Deck; level: Level }>();
+// `wave`: đợt của màn trùm (ít cặp hơn, Bóng Quên che hình: thẻ nghĩa chỉ còn chữ, B-2).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 /** Đèn Pin soi sáng một cặp trong 1 giây (chốt 2026-11-18). */
@@ -38,11 +40,15 @@ const fb = useFeedback();
 // Lưới tối đa 4×4 (CC-15); 6 thẻ của nhóm Mầm xếp 3 cột cho thẻ to hơn.
 const columns = computed(() => (game.value.cards.length <= 6 ? 3 : 4));
 
+/** Bóng Quên che hình; tắt tiếng Việt thì thẻ nghĩa chỉ còn hình nên vẫn hiện. */
+const hidePictures = computed(() => props.wave?.noPictures === true && settings.showVietnamese);
+
 let flipTimer: ReturnType<typeof setTimeout> | undefined;
 let peekTimer: ReturnType<typeof setTimeout> | undefined;
 
 function newGame() {
-  return new MemoryGame(levelItems(props.deck.subject, props.level), MEMORY_CONFIG[settings.ageGroup].pairs);
+  const pairs = props.wave?.rounds ?? MEMORY_CONFIG[settings.ageGroup].pairs;
+  return new MemoryGame(levelItems(props.deck.subject, props.level), pairs);
 }
 
 function clearTimers() {
@@ -93,7 +99,7 @@ function flip(idx: number) {
   if (result === 'first') {
     void speaker.say([cardSegment(card)]);
   } else if (result === 'match') {
-    const tail = game.value.done ? [viSegment(phrases.roundWin)] : [];
+    const tail = game.value.done ? winLine(props.wave) : [];
     void speaker.say([termSegment(props.deck, card.item), translationSegment(card.item.meaningVi), ...tail]);
     if (game.value.done) finish();
   } else {
@@ -179,7 +185,7 @@ onBeforeUnmount(() => {
                 <span v-if="card.item.reading" class="sub" lang="ja">{{ card.item.reading }}</span>
               </template>
               <template v-else>
-                <span class="emoji"><EmojiIcon :char="card.item.emoji" /></span>
+                <span v-if="!hidePictures" class="emoji"><EmojiIcon :char="card.item.emoji" /></span>
                 <span v-if="settings.showVietnamese" class="meaning">{{ card.item.meaningVi }}</span>
               </template>
             </span>
