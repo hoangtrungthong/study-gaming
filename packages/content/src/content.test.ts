@@ -7,7 +7,6 @@ import { phrases } from './phrases';
 import { kanjiPartsFile, validateKanjiLevels, validateKanjiParts } from './kanjiParts';
 import { dialogueFiles, validateDialogueFile, validateDialogueLevels } from './dialogue';
 import { regions } from './regions';
-import { regions } from './regions';
 import { storyFile, validateStoryFile, validateStoryLevels } from './stories';
 import type { Deck } from './types';
 
