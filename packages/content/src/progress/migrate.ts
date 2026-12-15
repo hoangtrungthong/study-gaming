@@ -1,9 +1,11 @@
 import { AGE_GROUPS } from '../ages.js';
-import type { AgeGroup } from '../types.js';
+import type { AgeGroup, GameKind, Subject } from '../types.js';
 import { totalCounters } from './counters.js';
-import { addDays, isDayKey } from './day.js';
-import { SRS_LAST_STEP, isLearnItemId } from './srs.js';
+import { subjects } from '../decks.js';
+import { addDays, diffDays, isDayKey } from './day.js';
+import { EASE_MAX, EASE_MIN, IVL_MAX, LEGACY_INTERVALS, easeFromLapses, fromV4, isLearnItemId } from './srs.js';
 import {
+  CLAIM_HINTS_MAX,
   PROGRESS_SCHEMA,
   schemaOf,
   type DeviceCounters,
@@ -17,7 +19,9 @@ import {
   type ProgressDoc,
   type ProgressProfile,
   type ReviewCounters,
+  type RewardClaim,
   type SrsCard,
+  type SrsCardV4,
   type TypingBest,
   validTypingBest,
 } from './types.js';
@@ -34,6 +38,9 @@ const count = (value: unknown) =>
 const strings = (value: unknown) =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 const days = (value: unknown) => [...new Set(strings(value).filter(isDayKey))].sort();
+/** Số hữu hạn làm tròn xuống thành số nguyên; không phải số thì `undefined`. */
+const int = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) : undefined);
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /**
  * Giữ các phần tử đọc được của một bản ghi, bỏ phần tử hỏng (không bỏ cả gói vì một phần tử). Khoá `__proto__` (gói từ máy
@@ -64,12 +71,18 @@ function readLevel(value: unknown): LevelProgress | undefined {
   return { bestStars: stars, firstDoneAt: value.firstDoneAt };
 }
 
+/** Việc của nhiệm vụ; loại lạ (của bản sau) hoặc thiếu trường thì bỏ việc đó. `stars` / `free` / `typing` từ gói 5. */
 function readTask(value: unknown): MissionTask | undefined {
   if (!isObj(value) || typeof value.id !== 'string') return undefined;
-  if (value.kind === 'level' && typeof value.levelId === 'string') {
-    return { id: value.id, kind: 'level', levelId: value.levelId };
+  const { id, kind, levelId } = value;
+  if ((kind === 'level' || kind === 'stars' || kind === 'typing') && typeof levelId === 'string') {
+    return { id, kind, levelId };
   }
-  if (value.kind === 'review') return { id: value.id, kind: 'review', itemIds: strings(value.itemIds) };
+  if (kind === 'review') return { id, kind: 'review', itemIds: strings(value.itemIds) };
+  if (kind === 'free' && subjects.includes(value.subject as Subject) && typeof value.game === 'string') {
+    // Trò lạ vẫn giữ (bản sau có thể thêm trò); chỗ mở việc kiểm trò trước khi chơi (design §4.5)
+    return { id, kind: 'free', subject: value.subject as Subject, game: value.game as GameKind };
+  }
   return undefined;
 }
 
@@ -106,29 +119,100 @@ function readCounters(value: unknown): DeviceCounters | undefined {
   return { ...readCountersV1(value), review: readReview(value.review) };
 }
 
-/** Thẻ ôn đọc được; thiếu `due` hợp lệ hoặc `step` ngoài 0..4 thì bỏ thẻ đó. */
-function readCard(value: unknown): SrsCard | undefined {
+/** Bậc hợp lệ của thang cũ (số nguyên 0…4); khác thì `undefined`. */
+function legacyStep(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < LEGACY_INTERVALS.length
+    ? value
+    : undefined;
+}
+
+/** Thẻ ôn của gói 2…4; thiếu `due` hợp lệ hoặc `step` ngoài 0..4 thì bỏ thẻ đó (luật đọc của gói 4). */
+function readCardV4(value: unknown): SrsCardV4 | undefined {
   if (!isObj(value) || !isDayKey(value.due)) return undefined;
-  const step = value.step;
-  if (typeof step !== 'number' || !Number.isInteger(step) || step < 0 || step > SRS_LAST_STEP) return undefined;
-  const card: SrsCard = { step, due: value.due, lapses: count(value.lapses), ...stamp(value) };
+  const step = legacyStep(value.step);
+  if (step === undefined) return undefined;
+  const card: SrsCardV4 = { step, due: value.due, lapses: count(value.lapses), ...stamp(value) };
   if (typeof value.kind === 'string') card.kind = value.kind;
   return card;
 }
 
 /**
- * Thẻ ôn tạo từ bộ đếm của gói bản 1 (SR-Q12, design §3.4): từ đã sai → bậc 0, đến hạn ngày sau lần gặp cuối; chưa sai →
- * bậc 1, đến hạn 3 ngày sau. Không dùng giờ hiện tại, nên hai máy (hoặc máy chủ) nâng cùng một gói ra cùng một kết quả; dấu
- * sửa sớm nhất để mọi lần ôn thật thắng khi gộp. Chỉ mục học có thẻ (SR-Q6).
+ * Thẻ ôn của gói 5 (learning-loop design §3.3, Yêu cầu 2.3). Thiếu `due` hợp lệ thì bỏ thẻ (như gói 4); số hỏng không bỏ
+ * thẻ: `ivl` không phải số thì suy từ `step` (gói 5 do bản lỗi ghi), không có thì 1; `ease` không phải số thì suy từ số
+ * lần quên như `fromV4`; số ngoài khoảng thì kẹp, số lẻ thì làm tròn xuống, để thẻ luôn là số nguyên trong khoảng.
+ */
+function readCard(value: unknown): SrsCard | undefined {
+  if (!isObj(value) || !isDayKey(value.due)) return undefined;
+  const lapses = count(value.lapses);
+  const step = legacyStep(value.step);
+  const ivl = int(value.ivl) ?? (step === undefined ? 1 : LEGACY_INTERVALS[step]!);
+  const ease = int(value.ease);
+  const card: SrsCard = {
+    due: value.due,
+    ivl: clamp(ivl, 1, IVL_MAX),
+    ease: ease === undefined ? easeFromLapses(lapses) : clamp(ease, EASE_MIN, EASE_MAX),
+    lapses,
+    ...stamp(value),
+  };
+  if (typeof value.kind === 'string') card.kind = value.kind;
+  return card;
+}
+
+/**
+ * Thẻ ôn tạo từ bộ đếm của gói bản 1 (SR-Q12, review-srs design §3.4): từ đã sai → bậc 0, đến hạn ngày sau lần gặp cuối;
+ * chưa sai → bậc 1, đến hạn 3 ngày sau; rồi chuyển như thẻ gói 2…4 (`fromV4`). Không dùng giờ hiện tại, nên hai máy (hoặc
+ * máy chủ) nâng cùng một gói ra cùng một kết quả; dấu sửa sớm nhất để mọi lần ôn thật thắng khi gộp. Chỉ mục học có thẻ
+ * (SR-Q6).
  */
 function cardsFromCounters(byDevice: Record<string, DeviceCountersV1>): Record<string, SrsCard> {
   const out: Record<string, SrsCard> = {};
   for (const [id, c] of totalCounters(byDevice)) {
     if (!isLearnItemId(id)) continue;
     const [step, days] = c.wrong > 0 ? [0, 1] : [1, 3];
-    out[id] = { step, due: addDays(c.lastDay, days), lapses: 0, updatedAt: MISSING_STAMP_AT, updatedBy: '' };
+    const v4 = { step, due: addDays(c.lastDay, days), lapses: 0, updatedAt: MISSING_STAMP_AT, updatedBy: '' };
+    out[id] = fromV4(v4);
   }
   return out;
+}
+
+/** Thẻ ôn của gói `schema` bất kỳ đã đọc được, theo gói 5. */
+function readCards(raw: Obj, schema: number, byDevice: Record<string, DeviceCounters>): Record<string, SrsCard> {
+  if (schema === 1) return cardsFromCounters(byDevice);
+  if (schema === PROGRESS_SCHEMA) return entries(raw.srs, readCard);
+  return entries(raw.srs, (inner) => {
+    const card = readCardV4(inner);
+    return card && fromV4(card);
+  });
+}
+
+const CLAIM_KEY = /^(day|week):(.+)$/;
+/** Một thứ Hai cố định: tuần bắt đầu từ thứ Hai (LL-Q13). */
+const MONDAY = '2026-01-05';
+
+/**
+ * Khoá rương hợp lệ (learning-loop design §3.3): `day:<ngày thật>` hoặc `week:<thứ Hai>`. Tính thứ bằng số ngày tới một thứ
+ * Hai cố định (`diffDays` theo UTC), nên không lệch múi giờ.
+ */
+function isClaimKey(key: string): boolean {
+  const match = CLAIM_KEY.exec(key);
+  if (!match || !isDayKey(match[2])) return false;
+  return match[1] === 'day' || ((diffDays(match[2], MONDAY) % 7) + 7) % 7 === 0;
+}
+
+/** Một rương đã nhận; `hints` phải là số nguyên 0…`CLAIM_HINTS_MAX` (gói giả không làm kho phình), không thì bỏ rương. */
+function readClaim(value: unknown, key: string): RewardClaim | undefined {
+  if (!isClaimKey(key) || !isObj(value) || !isIso(value.at)) return undefined;
+  const { hints } = value;
+  if (typeof hints !== 'number' || !Number.isInteger(hints) || hints < 0 || hints > CLAIM_HINTS_MAX) return undefined;
+  const claim: RewardClaim = { at: value.at, hints };
+  if (Array.isArray(value.decor)) claim.decor = strings(value.decor);
+  return claim;
+}
+
+/** Rương đã nhận (gói 5); không còn rương nào đọc được thì coi như thiếu trường (gói giữ hình dạng). */
+function readClaims(value: unknown): Record<string, RewardClaim> | undefined {
+  const claims = entries(value, readClaim);
+  return Object.keys(claims).length > 0 ? claims : undefined;
 }
 
 /** Kỷ lục Thử thách tốc độ (gói 4); hỏng hoặc ngoài khoảng (`validTypingBest`) thì coi như chưa có kỷ lục. */
@@ -165,8 +249,9 @@ function readProfile(value: unknown): ProgressProfile | undefined {
 }
 
 /**
- * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (mvp-progress design §5.3). Đọc gói bản 1…4;
- * gói 1 có thêm lịch ôn tạo từ bộ đếm từng từ (review-srs design §3.4); gói 2 / 3 lên 4 không thêm gì (phase-2 design §3.2).
+ * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (mvp-progress design §5.3). Đọc gói bản 1…5;
+ * gói 1 có thêm lịch ôn tạo từ bộ đếm từng từ (review-srs design §3.4); gói 2 / 3 lên 4 không thêm trường (phase-2 design
+ * §3.2); thẻ ôn gói 1…4 đổi sang thẻ gói 5 (`fromV4`, learning-loop design §3.3).
  * - `'newer'`: gói của bản app mới hơn: không được ghi đè, ngừng đồng bộ hồ sơ đó (Yêu cầu 9.5).
  * - `'invalid'`: không đọc được (thiếu `profileId`, `createdAt`, nhóm tuổi hợp lệ, hoặc `schema` lạ): giữ bản gốc ở chỗ
  *   dự phòng, không ghi đè (Yêu cầu 8.2).
@@ -183,6 +268,7 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
   const byDevice = entries(raw.byDevice, readCounters);
   const typingBest = readTypingBest(raw.typingBest);
   const decor = readDecor(raw.decor);
+  const claims = readClaims(raw.claims);
   return {
     schema: schemaOf({ profile }),
     profileId: raw.profileId,
@@ -195,10 +281,11 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
     introSeen: raw.introSeen === true,
     hintGiftDays: days(raw.hintGiftDays),
     byDevice,
-    srs: raw.schema === 1 ? cardsFromCounters(byDevice) : entries(raw.srs, readCard),
-    // Trường gói 4 chỉ có mặt khi có giá trị: gói chưa dùng tới giữ nguyên hình dạng (so JSON ở máy chủ)
+    srs: readCards(raw, raw.schema, byDevice),
+    // Trường gói 4, 5 chỉ có mặt khi có giá trị: gói chưa dùng tới giữ nguyên hình dạng (so JSON ở máy chủ)
     ...(typingBest && { typingBest }),
     ...(decor && { decor }),
+    ...(claims && { claims }),
   };
 }
 

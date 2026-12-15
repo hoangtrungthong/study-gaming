@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { compareIso, keepNewSettings, mergeProgress, recordTypingBest } from './merge';
 import { emptyCounters } from './record';
+import { LEGACY_INTERVALS, easeFromLapses } from './srs';
 import type { DeviceCounters, Mission, ProgressDoc } from './types';
 
 const T0 = '2026-11-01T00:00:00.000Z';
 
 const doc = (over: Partial<ProgressDoc> = {}): ProgressDoc => ({
-  schema: 4,
+  schema: 5,
   profileId: 'p1',
   createdAt: T0,
   profile: { ageGroup: 'choi', avatar: 'fox', updatedAt: T0, updatedBy: 'dev-a' },
@@ -20,13 +21,16 @@ const doc = (over: Partial<ProgressDoc> = {}): ProgressDoc => ({
   srs: {},
   ...over,
 });
+/** Thẻ gói 5 ở bậc `step` của thang cũ (như thẻ vừa chuyển từ gói 4). */
 const card = (step: number, due: string, updatedAt: string, updatedBy: string, lapses = 0) => ({
-  step,
   due,
+  ivl: LEGACY_INTERVALS[step]!,
+  ease: easeFromLapses(lapses),
   lapses,
   updatedAt,
   updatedBy,
 });
+const claim = (at: string, hints = 1, decor?: string[]) => ({ at, hints, ...(decor && { decor }) });
 const counters = (over: Partial<DeviceCounters>): DeviceCounters => ({ ...emptyCounters(), ...over });
 const mission = (createdAt: string, levelIds: string[], done: string[] = []): Mission => ({
   createdAt,
@@ -153,15 +157,49 @@ describe('mergeProgress — từng trường', () => {
     });
   });
 
-  it('gộp luôn ra gói 4, kể cả hồ sơ Hạt (phase-2 P2-Q28 (a))', () => {
+  it('gộp luôn ra gói 5, kể cả hồ sơ Hạt (phase-2 P2-Q28 (a))', () => {
     const hat = doc({
       profile: { ageGroup: 'hat', avatar: 'fox', updatedAt: '2026-11-02T00:00:00Z', updatedBy: 'dev-a' },
     });
     const mamLater = doc({
       profile: { ageGroup: 'mam', avatar: 'fox', updatedAt: '2026-11-03T00:00:00Z', updatedBy: 'dev-b' },
     });
-    expect(mergeProgress(hat, doc())).toMatchObject({ schema: 4, profile: { ageGroup: 'hat' } });
-    expect(mergeProgress(hat, mamLater)).toMatchObject({ schema: 4, profile: { ageGroup: 'mam' } });
+    expect(mergeProgress(hat, doc())).toMatchObject({ schema: 5, profile: { ageGroup: 'hat' } });
+    expect(mergeProgress(hat, mamLater)).toMatchObject({ schema: 5, profile: { ageGroup: 'mam' } });
+  });
+
+  it('claims: khác khoá thì hợp; cùng khoá (hai máy cùng nhận một rương) giữ lần nhận sớm, chỉ còn một (learning-loop §3.2)', () => {
+    const a = doc({
+      claims: {
+        'day:2026-11-03': claim('2026-11-03T09:00:00+07:00', 1),
+        'week:2026-11-02': claim('2026-11-05T00:00:00Z', 3),
+      },
+    });
+    const b = doc({
+      claims: {
+        // 08:00+07:00 = 01:00Z: sớm hơn 02:00Z dù chuỗi lớn hơn
+        'day:2026-11-03': claim('2026-11-03T08:00:00+07:00', 2),
+        'day:2026-11-04': claim('2026-11-04T00:00:00Z', 1),
+      },
+    });
+    const merged = mergeProgress(a, b).claims;
+    expect(merged).toEqual({
+      'day:2026-11-03': claim('2026-11-03T08:00:00+07:00', 2),
+      'day:2026-11-04': claim('2026-11-04T00:00:00Z', 1),
+      'week:2026-11-02': claim('2026-11-05T00:00:00Z', 3),
+    });
+    expect(mergeProgress(b, a).claims).toEqual(merged);
+    // Cùng lúc nhận: chọn theo nội dung, thứ tự gộp không đổi kết quả
+    const x = doc({ claims: { 'week:2026-11-02': claim('2026-11-05T00:00:00Z', 3, ['a']) } });
+    const y = doc({ claims: { 'week:2026-11-02': claim('2026-11-05T00:00:00Z', 3, ['b']) } });
+    expect(mergeProgress(x, y).claims).toEqual(mergeProgress(y, x).claims);
+  });
+
+  it('claims thiếu ở cả hai bên thì gói gộp không có trường claims; thiếu một bên thì lấy bên kia', () => {
+    expect(mergeProgress(doc(), doc())).not.toHaveProperty('claims');
+    const one = doc({ claims: { 'day:2026-11-03': claim(T0) } });
+    expect(mergeProgress(doc(), one).claims).toBe(one.claims);
+    expect(mergeProgress(one, doc()).claims).toBe(one.claims);
   });
 
   it('typingBest: wpm cao hơn; bằng thì độ chính xác cao hơn; vẫn bằng thì lần lập sớm hơn; thiếu một bên lấy bên kia', () => {
@@ -312,6 +350,7 @@ const samples: Record<string, ProgressDoc> = {
       }),
     },
     srs: { w: card(0, '2026-11-04', '2026-11-03T00:00:00Z', 'dev-a', 1), v: card(1, '2026-11-06', T0, 'dev-a') },
+    claims: { 'day:2026-11-03': claim('2026-11-03T05:00:00Z'), 'week:2026-11-02': claim('2026-11-04T00:00:00Z', 3) },
     typingBest: { wpm: 30, accuracy: 0.9, at: '2026-11-03T00:00:00Z' },
     decor: {
       bonus: { b1: '2026-11-03T00:00:00Z' },
@@ -338,6 +377,11 @@ const samples: Record<string, ProgressDoc> = {
       }),
     },
     srs: { w: card(1, '2026-11-07', '2026-11-04T00:00:00Z', 'dev-b'), u: card(0, '2026-11-05', T0, 'dev-b') },
+    // Cùng rương ngày với mayA nhưng nhận sớm hơn (khác múi giờ); thêm rương ngày khác
+    claims: {
+      'day:2026-11-03': claim('2026-11-03T10:00:00+07:00'),
+      'day:2026-11-04': claim('2026-11-04T01:00:00Z'),
+    },
     typingBest: { wpm: 30, accuracy: 0.95, at: '2026-11-04T00:00:00Z' },
     decor: {
       bonus: { b1: '2026-11-02T00:00:00Z', b2: '2026-11-04T00:00:00Z' },
@@ -351,7 +395,16 @@ const samples: Record<string, ProgressDoc> = {
     activeDays: ['2026-11-05'],
     missions: {
       '2026-11-03': mission('2026-11-03T01:00:00Z', ['q'], ['level:y']),
-      '2026-11-05': mission('2026-11-05T01:00:00Z', ['y']),
+      '2026-11-05': {
+        createdAt: '2026-11-05T01:00:00Z',
+        tasks: [
+          { id: 'level:y', kind: 'level', levelId: 'y' },
+          { id: 'stars:y', kind: 'stars', levelId: 'y' },
+          { id: 'free:en-match', kind: 'free', subject: 'en', game: 'match' },
+          { id: 'typing:t1', kind: 'typing', levelId: 't1' },
+        ],
+        done: ['free:en-match'],
+      },
     },
     byDevice: {
       'dev-c': counters({ plays: { y: 1 }, adHints: 3 }),
@@ -365,6 +418,8 @@ const samples: Record<string, ProgressDoc> = {
     // Cùng kỷ lục với mayB nhưng lập sớm hơn: kiểm luật hoà
     typingBest: { wpm: 30, accuracy: 0.95, at: '2026-11-02T00:00:00Z' },
     decor: { bonus: { b3: '2026-11-05T00:00:00Z' }, room: { updatedAt: T0, updatedBy: '' } },
+    // Cùng rương tuần với mayA, cùng lúc nhận nhưng khác nội dung: kiểm luật hoà
+    claims: { 'week:2026-11-02': claim('2026-11-04T00:00:00Z', 3, ['d1']) },
   }),
   // Phòng cùng lúc sửa với mayB nhưng khác máy, khác đồ: kiểm luật hoà của "sửa sau cùng"
   mayD: doc({
@@ -440,6 +495,8 @@ describe('mergeProgress — tính chất', () => {
       expect(Object.keys(merged.decor?.bonus ?? {})).toEqual(
         expect.arrayContaining(Object.keys(source.decor?.bonus ?? {})),
       );
+      // Gói 5: không mất rương nào, mỗi khoá một rương
+      expect(Object.keys(merged.claims ?? {})).toEqual(expect.arrayContaining(Object.keys(source.claims ?? {})));
     }
   });
 

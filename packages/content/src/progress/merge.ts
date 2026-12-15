@@ -9,6 +9,7 @@ import {
   type Mission,
   type ProgressDoc,
   type ReviewCounters,
+  type RewardClaim,
   type TypingBest,
   SETTINGS_V4_KEYS,
   validTypingBest,
@@ -115,6 +116,15 @@ const mergeDecor = (a: DecorState, b: DecorState): DecorState => ({
   room: latest(a.room, b.room),
 });
 
+/**
+ * Cùng một rương nhận ở hai máy (cùng khoá): giữ lần nhận sớm hơn; cùng lúc thì so nội dung. Chọn phần tử nhỏ nhất theo một
+ * thứ tự toàn phần nên giao hoán, kết hợp, chạy lại không đổi, và kho Đèn Pin chỉ cộng một lần (learning-loop design §3.2).
+ */
+const firstClaim = (a: RewardClaim, b: RewardClaim): RewardClaim =>
+  (compareIso(a.at, b.at) || compareText(canonical(a), canonical(b))) <= 0 ? a : b;
+
+const mergeClaims = (a: Record<string, RewardClaim>, b: Record<string, RewardClaim>) => mergeRecord(a, b, firstClaim);
+
 /** Kỷ lục ngoài khoảng (lỗi hoặc gói giả) coi như không có, để không ở lại mãi khi gộp lấy số cao hơn (phase-2 P2-4). */
 const typingBestOf = (doc: ProgressDoc<object>) =>
   doc.typingBest && validTypingBest(doc.typingBest) ? doc.typingBest : undefined;
@@ -145,7 +155,7 @@ export function keepNewSettings<S extends object>(upload: ProgressDoc<S>, stored
 
 /**
  * Gộp hai gói của cùng một hồ sơ theo từng trường (mvp-progress design §5.2, CC-20; thẻ ôn theo bản sửa sau cùng, bộ đếm
- * lượt ôn theo max: review-srs design §3.3; `typingBest`, `decor`: phase-2 design §3.2). Giao hoán, kết hợp, gộp lại chính nó không đổi
+ * lượt ôn theo max: review-srs design §3.3; `typingBest`, `decor`: phase-2 design §3.2; `claims`: learning-loop design §3.2). Giao hoán, kết hợp, gộp lại chính nó không đổi
  * (với gói đã chuẩn hoá: danh sách tăng dần, không trùng), nên máy và máy chủ gộp theo thứ tự nào cũng ra một kết quả.
  * Không cắt dữ liệu cũ ở đây (cắt khi ghi, `recordLevel`).
  */
@@ -168,7 +178,9 @@ export function mergeProgress<S extends object>(a: ProgressDoc<S>, b: ProgressDo
   };
   const typingBest = mergeOptional(typingBestOf(a), typingBestOf(b), mergeTypingBest);
   const decor = mergeOptional(a.decor, b.decor, mergeDecor);
+  const claims = mergeOptional(a.claims, b.claims, mergeClaims);
   if (typingBest) merged.typingBest = typingBest;
   if (decor) merged.decor = decor;
+  if (claims) merged.claims = claims;
   return merged;
 }

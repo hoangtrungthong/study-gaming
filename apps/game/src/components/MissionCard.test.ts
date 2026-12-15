@@ -155,6 +155,26 @@ describe('MissionCard', () => {
     expect(w.text()).toContain('x-old');
   });
 
+  it('việc của gói 5: "Ba sao" mở màn như việc màn; "Chơi tự do" / "Luyện gõ" hiện bằng mã, chưa mở (learning-loop việc 1)', async () => {
+    await start();
+    const stars = { id: `stars:${enL1.id}`, kind: 'stars' as const, levelId: enL1.id };
+    const free = { id: 'free:en-match', kind: 'free' as const, subject: 'en' as const, game: 'match' as const };
+    const typing = { id: 'typing:typing-l1', kind: 'typing' as const, levelId: 'typing-l1' };
+    await setMission({ createdAt: '', tasks: [stars, free, typing], done: [] });
+    const w = mount(MissionCard);
+    expect(w.get(`[data-testid="mission-task-${stars.id}"]`).text()).toContain(`${regions.en[0]!.titleVi} · Màn 1`);
+    expect(w.get(`[data-testid="mission-task-${free.id}"]`).text()).toContain(free.id);
+    expect(w.get(`[data-testid="mission-task-${typing.id}"]`).text()).toContain('typing-l1');
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playLevel')).toEqual([[enL1.id]]);
+    for (const id of [stars.id, free.id]) {
+      await markDone(id);
+      await w.get('[data-testid="mission-play"]').trigger('click');
+    }
+    expect(w.emitted('playLevel')).toHaveLength(1);
+    expect(w.emitted('playReview')).toBeUndefined();
+  });
+
   it('xong hết: hiện "Đã xong hôm nay", Tomo khen một lần trong lần mở app, nút nghe đọc "đã xong"', async () => {
     await start();
     await setMission({

@@ -81,7 +81,7 @@ test('Chồi: thẻ đến hạn hôm sau; lượt ôn 2 phần khác trò; task
   await result.getByRole('button', { name: 'Về đảo' }).click();
   await page.getByRole('button', { name: '← Bản đồ' }).click();
   await expect(task).toHaveClass(/done/);
-  await waitSaved(page, ([doc]) => cardsOf(doc).every((c) => c.step === 1 && c.due === '2026-03-06'));
+  await waitSaved(page, ([doc]) => cardsOf(doc).every((c) => c.ivl === 3 && c.due === '2026-03-06'));
 
   // 3 ngày sau: thẻ lại đến hạn; lượt thứ 2 bắt đầu bằng trò khác (Ghép Đôi), phần 2 là Viết Lại Từ
   await goToDay(page, '2026-03-06');

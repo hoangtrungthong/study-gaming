@@ -1,14 +1,14 @@
 import { totalCounters, wrongRate } from './counters.js';
-import { SRS_LAST_STEP, isLearnItemId } from './srs.js';
+import { MASTERED_IVL, isLearnItemId } from './srs.js';
 import type { DayKey, ProgressDoc } from './types.js';
 
 /** Số từ hay sai nhất tối đa trong số liệu cho phụ huynh. */
 export const HARDEST_MAX = 10;
 
 export interface SrsSummary {
-  /** Thẻ chưa tới bậc cuối. */
+  /** Thẻ có khoảng ngày dưới `MASTERED_IVL`. */
   learning: number;
-  /** Thẻ ở bậc cuối ("đã thuộc"). */
+  /** Thẻ có khoảng ngày từ `MASTERED_IVL` (30 ngày) trở lên ("đã thuộc", LL-Q2). */
   mastered: number;
   /** Đến hạn đúng hôm nay. */
   dueToday: number;
@@ -35,8 +35,8 @@ export function srsSummary<S extends object>(doc: ProgressDoc<S>, today: DayKey)
     .slice(0, HARDEST_MAX)
     .map(([id]) => id);
   return {
-    learning: cards.filter(([, c]) => c.step < SRS_LAST_STEP).length,
-    mastered: cards.filter(([, c]) => c.step === SRS_LAST_STEP).length,
+    learning: cards.filter(([, c]) => c.ivl < MASTERED_IVL).length,
+    mastered: cards.filter(([, c]) => c.ivl >= MASTERED_IVL).length,
     dueToday: cards.filter(([, c]) => c.due === today).length,
     overdue: cards.filter(([, c]) => c.due < today).length,
     hardest,
