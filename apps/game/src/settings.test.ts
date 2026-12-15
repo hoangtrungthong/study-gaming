@@ -91,6 +91,23 @@ describe('settings', () => {
     expect(Object.keys(loaded).slice(-3)).toEqual(['playLimit', 'playExtra', 'littleQwerty']);
   });
 
+  it('mục tiêu ngày chỉ 20 / 40 / 60 / 100; công tắc Đèn Năng Lượng chỉ true / false; khoá gói 6 đứng cuối', () => {
+    expect(parseSettings({ dailyGoal: 60 }).dailyGoal).toBe(60);
+    expect(parseSettings({ dailyGoal: 50 })).not.toHaveProperty('dailyGoal');
+    expect(parseSettings({ energyOn: false }).energyOn).toBe(false);
+    expect(parseSettings({ energyOn: 'tắt' })).not.toHaveProperty('energyOn');
+    const s: Settings = { ...defaultSettings(), ageGroup: 'cay', littleQwerty: true, dailyGoal: 100, energyOn: false };
+    const loaded = parseSettings(JSON.parse(JSON.stringify(s)));
+    expect(loaded).toEqual(s);
+    expect(Object.keys(loaded).slice(-2)).toEqual(['dailyGoal', 'energyOn']);
+  });
+
+  it('assignSettings xoá trường tuỳ chọn gói 6 mà cài đặt mới không có', () => {
+    const target: Settings = { ...defaultSettings(), dailyGoal: 20, energyOn: false };
+    assignSettings(target, defaultSettings());
+    expect(target).toEqual(defaultSettings());
+  });
+
   it('assignSettings xoá trường tuỳ chọn mà cài đặt mới không có (không mang giới hạn của hồ sơ trước)', () => {
     const target: Settings = { ...defaultSettings(), playLimit: 15, playExtra: 20, littleQwerty: false };
     assignSettings(target, { ...defaultSettings(), rate: 0.8, playExtra: 10 });

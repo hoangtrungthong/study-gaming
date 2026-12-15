@@ -3,12 +3,16 @@ import { computed, nextTick, ref, watch } from 'vue';
 import {
   alphabetStates,
   computeStreak,
+  DAILY_GOALS,
+  DEFAULT_DAILY_GOAL,
   dayKey,
+  goalOf,
   isLittle,
   phrases,
   speechLangs,
   voiceSamples,
   type AgeGroup,
+  type DailyGoal,
   type SpeechLang,
 } from '@study/content';
 import { manifest, speaker } from '../audio';
@@ -158,6 +162,15 @@ const littleQwerty = computed({
   },
 });
 
+// Mục tiêu ngày (engagement EN-Q4): Chồi / Cây tự đổi ở đây; nhóm nhỏ chỉ bố mẹ đổi trong Góc phụ huynh.
+const ownGoal = computed(() => settings.ageGroup === 'choi' || settings.ageGroup === 'cay');
+const goal = computed(() => goalOf(settings));
+/** Chọn đúng mức mặc định thì bỏ trường, để Góc phụ huynh vẫn hiện "Mặc định". */
+function setGoal(value: DailyGoal) {
+  if (value === DEFAULT_DAILY_GOAL) delete settings.dailyGoal;
+  else settings.dailyGoal = value;
+}
+
 function preview(lang: SpeechLang) {
   void speaker.say([voiceSamples[lang]]);
 }
@@ -191,6 +204,23 @@ function preview(lang: SpeechLang) {
           @click="setAccent(a)"
         >
           {{ accentName[a] }}
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset v-if="ownGoal" data-testid="settings-goal">
+      <legend>Mục tiêu mỗi ngày</legend>
+      <div class="accents" role="group" aria-label="Mục tiêu Hạt Sáng mỗi ngày">
+        <button
+          v-for="g in DAILY_GOALS"
+          :key="g"
+          type="button"
+          :class="{ on: goal === g }"
+          :aria-pressed="goal === g"
+          :data-testid="`goal-${g}`"
+          @click="setGoal(g)"
+        >
+          {{ g }} ✨
         </button>
       </div>
     </fieldset>

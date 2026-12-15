@@ -56,7 +56,8 @@ const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a,
 function mergeRecord<T>(a: Record<string, T>, b: Record<string, T>, both: (x: T, y: T) => T): Record<string, T> {
   const out: Record<string, T> = { ...a };
   for (const [key, value] of Object.entries(b)) {
-    const mine = out[key];
+    // Chỉ khoá của chính bản ghi: khoá trùng tên thuộc tính kế thừa (`constructor`, `toString`) không được đọc nhầm.
+    const mine = Object.hasOwn(out, key) ? out[key] : undefined;
     out[key] = mine === undefined ? value : both(mine, value);
   }
   return out;

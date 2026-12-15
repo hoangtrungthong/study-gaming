@@ -4,7 +4,7 @@ import type { AgeGroup } from '../types.js';
 import { dayKey, diffDays } from './day.js';
 import { parseReviewId, reviewRuns } from './review.js';
 import { applyOutcome, isLearnItemId, outcomesOf } from './srs.js';
-import { addXp, missionBonus, xpForRun } from './xp.js';
+import { addXp, xpForRun } from './xp.js';
 import {
   REVIEW_PREFIX,
   TYPING_SPEED_ID,
@@ -168,8 +168,10 @@ export function recordLevel<S extends object>(
     review: countReview(counters.review, parseReviewId(input.levelId), reviewRuns(doc), seen, today),
   };
   if (mine.xp) mine.xp = keepRecent(mine.xp, today, MINUTES_KEEP_DAYS);
-  // Hạt Sáng (engagement design §3): điểm của lượt + thưởng nhiệm vụ vừa xong hết
-  byDevice[ctx.deviceId] = addXp(mine, today, xpForRun(input, firstTime) + missionBonus(doc.missions, missions));
+  // Hạt Sáng (engagement design §3): lượt ôn chỉ có điểm khi phần 1 được đếm lần đầu ("Chơi lại" ghi lại cùng mã). Thưởng
+  // nhiệm vụ tính trong `dayXp` từ nhiệm vụ đã gộp.
+  const fresh = input.levelId?.startsWith(REVIEW_PREFIX) ? mine.review.runs > counters.review.runs : firstTime;
+  byDevice[ctx.deviceId] = addXp(mine, today, xpForRun(input, fresh));
 
   return {
     ...doc,

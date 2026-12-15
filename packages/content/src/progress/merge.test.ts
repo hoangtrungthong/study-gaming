@@ -481,6 +481,15 @@ describe('mergeProgress — gói 6 (engagement design §2.1)', () => {
     expect(mergeProgress(a, b).skips).toEqual(mergeProgress(b, a).skips);
   });
 
+  it('khoá trùng tên thuộc tính kế thừa (constructor, toString) vẫn gộp đúng, thứ tự không đổi kết quả', () => {
+    const a = doc({ skips: { r1: { at: T0, score: 10 } } });
+    const b = doc({ skips: { constructor: { at: T0, score: 11 }, toString: { at: T0, score: 12 } } });
+    const ab = mergeProgress(a, b).skips;
+    expect(Object.keys(ab!).sort()).toEqual(['constructor', 'r1', 'toString']);
+    expect(ab!.constructor).toEqual({ at: T0, score: 11 });
+    expect(mergeProgress(b, a).skips).toEqual(ab);
+  });
+
   it('gói không có trường gói 6 thì kết quả cũng không có', () => {
     const merged = mergeProgress(doc(), doc({ byDevice: { d: counters({}) } }));
     expect(merged).not.toHaveProperty('skips');

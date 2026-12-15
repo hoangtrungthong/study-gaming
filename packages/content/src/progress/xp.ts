@@ -5,6 +5,8 @@ import { parseReviewId } from './review.js';
 import {
   REVIEW_PREFIX,
   TYPING_SPEED_ID,
+  XP_DAY_MAX,
+  XP_TOTAL_MAX,
   type DayKey,
   type DeviceCounters,
   type LevelRecordInput,
@@ -28,16 +30,17 @@ const TYPING_PREFIX = 'typing-';
 const stars = (n: number) => (Number.isFinite(n) ? Math.min(3, Math.max(1, Math.round(n))) : 1);
 
 /**
- * Hạt Sáng của một lượt (EN-Q2). `firstTime`: màn có sao chưa từng xong trước lượt này. Màn thật / màn trùm `10 + 2 × sao`,
- * chơi lại được nửa (làm tròn xuống); lượt ôn chỉ phần 1; bài Luyện gõ và Thử thách tốc độ 5; Chơi tự do 2; Thử thách tuần 15.
- * Lượt không có mã không có điểm.
+ * Hạt Sáng của một lượt (EN-Q2). `firstTime`: lượt mới, không phải chơi lại — màn có sao chưa từng xong trước lượt này, hoặc
+ * phần 1 của lượt ôn được đếm lần đầu (`countReview`). Màn thật / màn trùm `10 + 2 × sao`, chơi lại được nửa (làm tròn
+ * xuống); lượt ôn chỉ phần 1 và chỉ lần đầu; bài Luyện gõ và Thử thách tốc độ 5; Chơi tự do 2; Thử thách tuần 15 chỉ lần đầu
+ * của tuần (mã theo tuần). Lượt không có mã không có điểm. Thưởng nhiệm vụ không ở đây mà tính trong `dayXp`.
  */
 export function xpForRun(input: Pick<LevelRecordInput, 'levelId' | 'stars'>, firstTime: boolean): number {
   const id = input.levelId;
   if (id === undefined) return 0;
-  if (id.startsWith(REVIEW_PREFIX)) return parseReviewId(id)?.part === 1 ? XP.review : 0;
+  if (id.startsWith(REVIEW_PREFIX)) return firstTime && parseReviewId(id)?.part === 1 ? XP.review : 0;
   if (id === TYPING_SPEED_ID || id.startsWith(TYPING_PREFIX)) return XP.typing;
-  if (id.startsWith(THEME_PREFIX)) return XP.theme;
+  if (id.startsWith(THEME_PREFIX)) return firstTime ? XP.theme : 0;
   if (id.endsWith(FREE_PLAY_SUFFIX)) return XP.free;
   const full = XP.level + XP.perStar * stars(input.stars);
   return firstTime ? full : Math.floor(full / 2);
@@ -48,24 +51,26 @@ export const missionComplete = (mission: Mission | undefined): boolean =>
   mission !== undefined && mission.tasks.length > 0 && mission.tasks.every((task) => mission.done.includes(task.id));
 
 /**
- * Hạt Sáng thưởng vì nhiệm vụ vừa xong hết trong lượt này: mỗi nhiệm vụ chuyển từ chưa xong sang xong cho `XP.mission` một lần.
+ * Cộng `amount` Hạt Sáng vào ngày `today` của bộ đếm máy (gói 6), chặn ở trần `XP_DAY_MAX` / `XP_TOTAL_MAX` để lúc đọc lại
+ * (`migrateProgress`) ngày đó không bị bỏ vì vượt trần. `amount` ≤ 0 thì trả nguyên bộ đếm.
  */
-export function missionBonus(before: Record<DayKey, Mission>, after: Record<DayKey, Mission>): number {
-  return (
-    Object.entries(after).filter(([day, m]) => missionComplete(m) && !missionComplete(before[day])).length * XP.mission
-  );
-}
-
-/** Cộng `amount` Hạt Sáng vào ngày `today` của bộ đếm máy (gói 6). `amount` ≤ 0 thì trả nguyên bộ đếm. */
 export function addXp(counters: DeviceCounters, today: DayKey, amount: number): DeviceCounters {
   if (amount <= 0) return counters;
-  const xp = { ...counters.xp, [today]: (counters.xp?.[today] ?? 0) + amount };
-  return { ...counters, xp, xpTotal: (counters.xpTotal ?? 0) + amount };
+  const xp = { ...counters.xp, [today]: Math.min(XP_DAY_MAX, (counters.xp?.[today] ?? 0) + amount) };
+  return { ...counters, xp, xpTotal: Math.min(XP_TOTAL_MAX, (counters.xpTotal ?? 0) + amount) };
 }
 
-/** Hạt Sáng của hồ sơ trong ngày `day`: cộng mọi máy (mỗi máy chỉ ghi phần của mình). */
-export function dayXp(doc: Pick<ProgressDoc<object>, 'byDevice'>, day: DayKey): number {
-  return Object.values(doc.byDevice).reduce((sum, c) => sum + (c.xp?.[day] ?? 0), 0);
+/** Phần Hạt Sáng tính từ gói: các máy ghi điểm lượt chơi, nhiệm vụ ngày cho biết thưởng nhiệm vụ. */
+type XpDoc = Pick<ProgressDoc<object>, 'byDevice'> & { missions?: Record<DayKey, Mission> };
+
+/**
+ * Hạt Sáng của hồ sơ trong ngày `day`: cộng mọi máy (mỗi máy chỉ ghi phần của mình), thêm `XP.mission` khi nhiệm vụ của ngày
+ * đã xong hết. Thưởng nhiệm vụ suy ra từ nhiệm vụ đã gộp chứ không ghi vào bộ đếm máy, nên hai máy cùng làm xong một nhiệm vụ
+ * khi mất mạng cũng chỉ được thưởng một lần (Yêu cầu 1.1).
+ */
+export function dayXp(doc: XpDoc, day: DayKey): number {
+  const played = Object.values(doc.byDevice).reduce((sum, c) => sum + (c.xp?.[day] ?? 0), 0);
+  return played + (missionComplete(doc.missions?.[day]) ? XP.mission : 0);
 }
 
 /** Một thứ Hai cố định để tìm thứ Hai của tuần (như khoá `week:` của learning-loop LL-Q13). */
@@ -78,13 +83,13 @@ export function mondayOf(day: DayKey): DayKey {
 }
 
 /** Hạt Sáng 7 ngày bắt đầu từ `monday`. */
-export function weekXp(doc: Pick<ProgressDoc<object>, 'byDevice'>, monday: DayKey): number {
+export function weekXp(doc: XpDoc, monday: DayKey): number {
   let sum = 0;
   for (let i = 0; i < 7; i++) sum += dayXp(doc, addDays(monday, i));
   return sum;
 }
 
-/** Tổng Hạt Sáng từng có của hồ sơ (mọi máy). */
+/** Tổng Hạt Sáng của các lượt chơi từng có của hồ sơ (mọi máy; không gồm thưởng nhiệm vụ, vì nhiệm vụ cũ bị cắt sau 14 ngày). */
 export function totalXp(doc: Pick<ProgressDoc<object>, 'byDevice'>): number {
   return Object.values(doc.byDevice).reduce((sum, c) => sum + (c.xpTotal ?? 0), 0);
 }

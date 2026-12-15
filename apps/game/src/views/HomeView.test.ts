@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import {
   alphabet,
   decks,
+  emptyCounters,
   gameNamesVi,
   phrases,
   regions,
@@ -29,8 +30,9 @@ vi.mock('../audio', async () => {
 const { activeDoc, createProfile, disposeProgress, flushProgress, initProgress, updateActiveDoc } =
   await import('../progress/store');
 const { default: HomeView } = await import('./HomeView.vue');
-const { resetMissionPraise } = await import('../components/MissionCard.vue');
+const { default: MissionCard, resetMissionPraise } = await import('../components/MissionCard.vue');
 const { resetStreakAnnounced } = await import('../components/StreakBadge.vue');
+const { resetGoalCheered } = await import('../components/GoalRing.vue');
 
 const DAY = '2026-11-19';
 const total = (s: Subject) =>
@@ -59,6 +61,7 @@ beforeEach(() => {
   audio.mock!.speaker.stop.mockClear();
   resetMissionPraise();
   resetStreakAnnounced();
+  resetGoalCheered();
 });
 
 afterEach(async () => {
@@ -151,6 +154,35 @@ describe('HomeView', () => {
     ]);
   });
 
+  it('vòng Hạt Sáng (engagement 1.5): Chồi có số + tuần, Mầm có số; vừa đạt mục tiêu thì lời chúc đọc cùng lượt', async () => {
+    await start();
+    await createProfile({ ageGroup: 'choi', avatar: 'dog' });
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      activeDays: ['2026-11-16', '2026-11-17'],
+      byDevice: { a: { ...emptyCounters(), xp: { [DAY]: 30 } } },
+    }));
+    mount(HomeView).unmount();
+    expect(audio.mock!.said).toEqual([[{ lang: 'vi', text: phrases.streakTicketSaved }]]);
+    // Chơi thêm (vd. về từ một màn) rồi trang chủ hiện lại: vừa đạt nên Tomo chúc
+    await updateActiveDoc((doc) => ({ ...doc, byDevice: { a: { ...emptyCounters(), xp: { [DAY]: 44 } } } }));
+    const w = mount(HomeView);
+    expect(w.get('[data-testid="goal-today"]').text()).toBe('44');
+    expect(w.get('[data-testid="goal-week"]').text()).toBe('Tuần: 44');
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.goalReached }]);
+    w.unmount();
+    settings.ageGroup = 'mam';
+    const little = mount(HomeView);
+    expect(little.get('[data-testid="goal-today"]').text()).toBe('44');
+    expect(little.find('[data-testid="goal-week"]').exists()).toBe(false);
+    little.unmount();
+    // Hạt ở trang chủ thường (khi góc chữ cái chưa có): chỉ vòng, không số
+    settings.ageGroup = 'hat';
+    const hat = mount(HomeView);
+    expect(hat.get('[data-testid="goal-ring"]').attributes('aria-label')).toBe('Vòng Hạt Sáng đã đầy');
+    expect(hat.find('[data-testid="goal-today"]').exists()).toBe(false);
+  });
+
   it('Mầm có trang chủ riêng (UI-7, UI-9): Tomo + nút Chơi lớn, ba đảo chỉ hình và sao, không tiêu đề hiện, không chuỗi ngày', async () => {
     await start();
     await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: 'Bin' });
@@ -179,6 +211,9 @@ describe('HomeView', () => {
     await w.get('[data-testid="mission-play"]').trigger('click');
     await flushPromises();
     expect(w.emitted('playLevel')).toHaveLength(1);
+    // Thẻ nhiệm vụ lớn chuyển tiếp lượt ôn như trang chủ thường
+    w.findComponent(MissionCard).vm.$emit('playReview', ['en-a'], DAY);
+    expect(w.emitted('playReview')).toEqual([[['en-a'], DAY]]);
   });
 
   it('Mầm: đảo, Đổi hồ sơ, Cài đặt đọc tên rồi mới chuyển; bấm hai lần chỉ chuyển một lần', async () => {

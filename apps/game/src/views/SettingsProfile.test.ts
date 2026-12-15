@@ -269,3 +269,33 @@ describe('SettingsView — hai lớp (UI-8) và chuỗi ngày của Mầm (UI-9)
     expect(w.find('[data-testid="settings-streak"]').exists()).toBe(false);
   });
 });
+
+describe('SettingsView — mục tiêu ngày (engagement EN-Q4)', () => {
+  afterEach(() => {
+    delete settings.dailyGoal;
+  });
+
+  it('Chồi / Cây tự chọn mục tiêu ở lớp bé; mặc định sáng nút 40', async () => {
+    await createProfile({ ageGroup: 'cay', avatar: 'owl', nickname: '' });
+    settings.ageGroup = 'cay';
+    const w = mount(SettingsView);
+    expect(w.get('[data-testid="goal-40"]').attributes('aria-pressed')).toBe('true');
+    await w.get('[data-testid="goal-100"]').trigger('click');
+    expect(settings.dailyGoal).toBe(100);
+    expect(w.get('[data-testid="goal-100"]').attributes('aria-pressed')).toBe('true');
+    expect(w.get('[data-testid="goal-40"]').attributes('aria-pressed')).toBe('false');
+    // Chọn lại 40 (mặc định) thì bỏ trường, Góc phụ huynh hiện "Mặc định"
+    await w.get('[data-testid="goal-40"]').trigger('click');
+    expect(settings).not.toHaveProperty('dailyGoal');
+    expect(w.get('[data-testid="goal-40"]').attributes('aria-pressed')).toBe('true');
+  });
+
+  it('Hạt / Mầm không thấy ô chọn (bố mẹ đổi trong Góc phụ huynh)', async () => {
+    await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: '' });
+    for (const age of ['mam', 'hat'] as const) {
+      settings.ageGroup = age;
+      const w = mount(SettingsView);
+      expect(w.find('[data-testid="settings-goal"]').exists(), age).toBe(false);
+    }
+  });
+});

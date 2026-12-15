@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { emptyProgress } from './migrate';
+import { mergeProgress } from './merge';
 import { emptyCounters, recordLevel, type RecordContext } from './record';
-import type { Mission, ProgressDoc } from './types';
+import { XP_DAY_MAX, XP_TOTAL_MAX, type Mission, type ProgressDoc } from './types';
 import {
   DEFAULT_DAILY_GOAL,
   XP,
@@ -9,7 +10,6 @@ import {
   dayXp,
   goalOf,
   goalView,
-  missionBonus,
   missionComplete,
   mondayOf,
   totalXp,
@@ -50,14 +50,16 @@ describe('xpForRun (EN-Q2)', () => {
     expect(xpForRun(play('en-r1-l1', Number.NaN), true)).toBe(12);
   });
 
-  it('ôn chỉ phần 1; Luyện gõ, tốc độ 5; Chơi tự do 2; Thử thách tuần 15; không mã thì 0', () => {
-    expect(xpForRun(play('review-2026-12-01-0-1'), false)).toBe(XP.review);
-    expect(xpForRun(play('review-2026-12-01-0-2'), false)).toBe(0);
-    expect(xpForRun(play('review-2026-12-01'), false)).toBe(XP.review);
+  it('ôn chỉ phần 1 lần đầu; Luyện gõ, tốc độ 5; Chơi tự do 2; Thử thách tuần 15 lần đầu; không mã thì 0', () => {
+    expect(xpForRun(play('review-2026-12-01-0-1'), true)).toBe(XP.review);
+    expect(xpForRun(play('review-2026-12-01-0-1'), false)).toBe(0);
+    expect(xpForRun(play('review-2026-12-01-0-2'), true)).toBe(0);
+    expect(xpForRun(play('review-2026-12-01'), true)).toBe(XP.review);
     expect(xpForRun(play('typing-l3', 3), true)).toBe(XP.typing);
     expect(xpForRun(play('typing-speed'), false)).toBe(XP.typing);
     expect(xpForRun(play('en-match-free'), false)).toBe(XP.free);
-    expect(xpForRun(play('theme-2026-11-30'), false)).toBe(XP.theme);
+    expect(xpForRun(play('theme-2026-11-30'), true)).toBe(XP.theme);
+    expect(xpForRun(play('theme-2026-11-30'), false)).toBe(0);
     expect(xpForRun(play(undefined), true)).toBe(0);
   });
 });
@@ -68,14 +70,6 @@ describe('nhiệm vụ', () => {
     expect(missionComplete(mission(['a', 'b'], ['level:a']))).toBe(false);
     expect(missionComplete(mission([], []))).toBe(false);
     expect(missionComplete(undefined)).toBe(false);
-  });
-
-  it('missionBonus: chỉ nhiệm vụ vừa chuyển sang xong mới được thưởng', () => {
-    const before = { '2026-12-01': mission(['a'], []), '2026-11-30': mission(['b'], ['level:b']) };
-    const after = { '2026-12-01': mission(['a'], ['level:a']), '2026-11-30': mission(['b'], ['level:b']) };
-    expect(missionBonus(before, after)).toBe(XP.mission);
-    expect(missionBonus(after, after)).toBe(0);
-    expect(missionBonus({}, { '2026-12-02': mission(['c'], ['level:c']) })).toBe(XP.mission);
   });
 });
 
@@ -91,6 +85,16 @@ describe('addXp, dayXp, weekXp, totalXp', () => {
     expect(addXp(c2, '2026-12-01', -3)).toBe(c2);
   });
 
+  it('chặn ở trần ngày / trần tổng để lúc đọc lại ngày đó không bị bỏ', () => {
+    const c = addXp(
+      { ...emptyCounters(), xp: { '2026-12-01': XP_DAY_MAX - 5 }, xpTotal: XP_TOTAL_MAX - 5 },
+      '2026-12-01',
+      16,
+    );
+    expect(c.xp).toEqual({ '2026-12-01': XP_DAY_MAX });
+    expect(c.xpTotal).toBe(XP_TOTAL_MAX);
+  });
+
   it('cộng mọi máy theo ngày, theo tuần từ thứ Hai, tổng', () => {
     const doc = {
       byDevice: {
@@ -103,6 +107,15 @@ describe('addXp, dayXp, weekXp, totalXp', () => {
     expect(dayXp(doc, '2026-12-01')).toBe(0);
     expect(weekXp(doc, '2026-11-30')).toBe(19);
     expect(totalXp(doc)).toBe(200);
+    // Nhiệm vụ của ngày xong hết: thêm thưởng một lần vào ngày đó (và tuần), không vào tổng các lượt chơi
+    const withMission = {
+      ...doc,
+      missions: { '2026-11-30': mission(['a'], ['level:a']), '2026-12-01': mission(['b']) },
+    };
+    expect(dayXp(withMission, '2026-11-30')).toBe(14 + XP.mission);
+    expect(dayXp(withMission, '2026-12-01')).toBe(0);
+    expect(weekXp(withMission, '2026-11-30')).toBe(19 + XP.mission);
+    expect(totalXp(withMission)).toBe(200);
   });
 
   it('mondayOf: thứ Hai của tuần, kể cả ngày trước mốc', () => {
@@ -155,11 +168,26 @@ describe('recordLevel cộng Hạt Sáng (engagement design §3)', () => {
     expect(doc.byDevice['dev-a']!.xpTotal).toBeUndefined();
   });
 
-  it('xong việc cuối của nhiệm vụ hôm nay thì thưởng thêm một lần', () => {
+  it('xong việc cuối của nhiệm vụ hôm nay thì thưởng một lần, kể cả hai máy cùng làm xong khi mất mạng (Yêu cầu 1.1)', () => {
     const start = { ...base(), missions: { '2026-12-01': mission(['en-r1-l1', 'en-r1-l2'], ['level:en-r1-l1']) } };
     const done = recordLevel(start, play('en-r1-l2', 1), ctx(at(1)));
-    expect(done.byDevice['dev-a']!.xp).toEqual({ '2026-12-01': 12 + XP.mission });
+    expect(done.byDevice['dev-a']!.xp).toEqual({ '2026-12-01': 12 });
+    expect(dayXp(done, '2026-12-01')).toBe(12 + XP.mission);
     const again = recordLevel(done, play('en-r1-l2', 1), ctx(at(1, 11)));
-    expect(again.byDevice['dev-a']!.xp).toEqual({ '2026-12-01': 12 + XP.mission + 6 });
+    expect(dayXp(again, '2026-12-01')).toBe(12 + 6 + XP.mission);
+    const other = recordLevel(start, play('en-r1-l2', 1), ctx(at(1), 'dev-b'));
+    expect(dayXp(mergeProgress(done, other), '2026-12-01')).toBe(12 + 12 + XP.mission);
+  });
+
+  it('"Chơi lại" phần 1 của lượt ôn (cùng mã) và Thử thách tuần chơi lại không cộng thêm', () => {
+    const review = recordLevel(base(), play('review-2026-12-01-0-1'), ctx(at(1)));
+    expect(review.byDevice['dev-a']!.xp).toEqual({ '2026-12-01': XP.review });
+    const replay = recordLevel(review, play('review-2026-12-01-0-1'), ctx(at(1, 11)));
+    expect(replay.byDevice['dev-a']!.xp).toEqual({ '2026-12-01': XP.review });
+    const legacy = recordLevel(replay, play('review-2026-12-01'), ctx(at(1, 12)));
+    expect(legacy.byDevice['dev-a']!.xp).toEqual({ '2026-12-01': 2 * XP.review });
+    const theme = recordLevel(base(), play('theme-2026-11-30', 3), ctx(at(1)));
+    const themeAgain = recordLevel(theme, play('theme-2026-11-30', 3), ctx(at(1, 11)));
+    expect(themeAgain.byDevice['dev-a']!.xp).toEqual({ '2026-12-01': XP.theme });
   });
 });

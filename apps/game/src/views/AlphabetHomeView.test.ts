@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { alphabet, letterById, letterSegments, phrases, showDraftRegions } from '@study/content';
+import { alphabet, emptyCounters, letterById, letterSegments, phrases, showDraftRegions } from '@study/content';
 import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
 import { memoryDb, memoryStorage } from '../test/progress';
@@ -17,6 +17,8 @@ vi.mock('../audio', async () => {
 const { createProfile, disposeProgress, flushProgress, initProgress, updateActiveDoc } =
   await import('../progress/store');
 const { default: AlphabetHomeView } = await import('./AlphabetHomeView.vue');
+const { resetGoalCheered } = await import('../components/GoalRing.vue');
+const { setClock } = await import('../progress/clock');
 
 const vi_ = (text: string) => ({ lang: 'vi', text });
 
@@ -42,15 +44,33 @@ beforeEach(() => {
   audio.mock!.said.length = 0;
   audio.mock!.speaker.stop.mockClear();
   showDraftRegions(true);
+  resetGoalCheered();
 });
 afterEach(async () => {
   showDraftRegions(false);
+  setClock(null);
   await flushProgress();
   disposeProgress();
   useDatabase(null);
 });
 
 describe('AlphabetHomeView (góc chữ cái, AB-Q1 (a))', () => {
+  it('vòng Hạt Sáng chỉ có vòng, không số (EN-Q5); vừa đạt mục tiêu thì Tomo chúc khi về', async () => {
+    setClock(() => new Date(2026, 10, 19, 9, 0));
+    settings.ageGroup = 'hat';
+    await start();
+    mount(AlphabetHomeView).unmount();
+    expect(audio.mock!.said).toEqual([]);
+    await updateActiveDoc((doc) => ({ ...doc, byDevice: { a: { ...emptyCounters(), xp: { '2026-11-19': 40 } } } }));
+    const w = mount(AlphabetHomeView);
+    expect(w.get('[data-testid="goal-ring"]').attributes('aria-label')).toBe('Vòng Hạt Sáng đã đầy');
+    expect(w.find('[data-testid="goal-today"]').exists()).toBe(false);
+    expect(audio.mock!.said).toEqual([[vi_(phrases.goalReached)]]);
+    w.unmount();
+    mount(AlphabetHomeView);
+    expect(audio.mock!.said).toHaveLength(1);
+  });
+
   it('tiêu đề, hồ sơ, 26 chữ (chưa sáng); Tomo chào; "Chơi" đọc tên rồi mở màn chữ cái đầu', async () => {
     await start();
     const w = mount(AlphabetHomeView);

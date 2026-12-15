@@ -1,5 +1,13 @@
 import { reactive } from 'vue';
-import { AGE_GROUPS, SETTINGS_V4_KEYS, type AgeGroup, type SpeechLang } from '@study/content';
+import {
+  AGE_GROUPS,
+  DAILY_GOALS,
+  SETTINGS_V4_KEYS,
+  SETTINGS_V6_KEYS,
+  type AgeGroup,
+  type DailyGoal,
+  type SpeechLang,
+} from '@study/content';
 import { DEFAULT_ENGLISH_ACCENT, isEnglishAccent, type EnglishAccent } from './audio/accent';
 
 export interface Settings {
@@ -25,6 +33,10 @@ export interface Settings {
   playExtra?: PlayExtra;
   /** Phụ huynh cho Mầm đã xong chặng QWERTY dùng bàn phím QWERTY (design §2.6). Thiếu = bật. */
   littleQwerty?: boolean;
+  /** Mục tiêu Hạt Sáng mỗi ngày (engagement EN-Q4). Thiếu = `DEFAULT_DAILY_GOAL`. */
+  dailyGoal?: DailyGoal;
+  /** Đèn Năng Lượng của hồ sơ Cây (EN-Q8): phụ huynh tắt được. Thiếu = bật. */
+  energyOn?: boolean;
 }
 
 export type PlayExtra = 10 | 15 | 20;
@@ -40,10 +52,11 @@ export const PLAY_LIMIT_CHOICES: Record<AgeGroup, readonly number[]> = {
 export const PLAY_EXTRA_CHOICES: readonly PlayExtra[] = [10, 15, 20];
 
 /**
- * Các trường tuỳ chọn (`SETTINGS_V4_KEYS`): thiếu nghĩa là mặc định, nên khi nạp cài đặt hồ sơ khác phải xoá chứ không giữ
- * của hồ sơ trước. Thêm trường tuỳ chọn mới thì thêm vào `SETTINGS_V4_KEYS` để app cũ không xoá được nó qua đồng bộ.
+ * Các trường tuỳ chọn (`SETTINGS_V4_KEYS`, `SETTINGS_V6_KEYS`): thiếu nghĩa là mặc định, nên khi nạp cài đặt hồ sơ khác phải
+ * xoá chứ không giữ của hồ sơ trước. Thêm trường tuỳ chọn mới thì thêm vào danh sách của gói mới để app cũ không xoá được nó
+ * qua đồng bộ.
  */
-const OPTIONAL_KEYS = SETTINGS_V4_KEYS satisfies readonly (keyof Settings)[];
+const OPTIONAL_KEYS = [...SETTINGS_V4_KEYS, ...SETTINGS_V6_KEYS] satisfies readonly (keyof Settings)[];
 
 export const DEFAULT_RATE: Record<AgeGroup, number> = { hat: 0.8, mam: 0.8, choi: 1, cay: 1 };
 
@@ -64,8 +77,8 @@ export function defaultSettings(): Settings {
 /**
  * Đọc cài đặt từ dữ liệu đã lưu (gói tiến độ hoặc khoá `localStorage` cũ): trường thiếu / sai kiểu lấy mặc định, tốc độ
  * giới hạn 0,75–1,5, bỏ trường lạ; cài đặt cũ chưa có `englishAccent` thì lấy giọng Anh (UK), chưa có `soundEffects` thì bật. Thứ tự khoá cố định để so
- * sánh bằng JSON được. Trường tuỳ chọn của gói 4 (`playLimit`, `playExtra`, `littleQwerty`) chỉ có mặt khi hợp lệ với nhóm
- * tuổi; thiếu hoặc sai thì bỏ (= mặc định).
+ * sánh bằng JSON được. Trường tuỳ chọn của gói 4 (`playLimit`, `playExtra`, `littleQwerty`) và gói 6 (`dailyGoal`, `energyOn`)
+ * chỉ có mặt khi hợp lệ (giới hạn giờ theo nhóm tuổi); thiếu hoặc sai thì bỏ (= mặc định).
  */
 export function parseSettings(raw: unknown): Settings {
   const base = defaultSettings();
@@ -93,6 +106,8 @@ export function parseSettings(raw: unknown): Settings {
     out.playLimit = limit;
   if (PLAY_EXTRA_CHOICES.includes(value.playExtra as PlayExtra)) out.playExtra = value.playExtra as PlayExtra;
   if (typeof value.littleQwerty === 'boolean') out.littleQwerty = value.littleQwerty;
+  if (DAILY_GOALS.includes(value.dailyGoal as DailyGoal)) out.dailyGoal = value.dailyGoal as DailyGoal;
+  if (typeof value.energyOn === 'boolean') out.energyOn = value.energyOn;
   return out;
 }
 
