@@ -619,7 +619,7 @@
     {
       "id": "it-slide",
       "term": "slide",
-      "emoji": "🖌️",
+      "emoji": "📽️",
       "meaningVi": "trang chiếu",
       "topic": "software",
       "itLevel": "kids",
@@ -731,7 +731,7 @@
       "meaningVi": "tính riêng tư",
       "topic": "safety",
       "itLevel": "kids",
-      "explainVi": "Riêng tư là chuyện của em, em được giữ kín, không ai được xem nếu em không cho."
+      "explainVi": "Riêng tư là những điều của riêng em, như ảnh hay tin nhắn. Em chỉ chia sẻ với bố mẹ hoặc người em tin."
     },
     {
       "id": "it-condition",
