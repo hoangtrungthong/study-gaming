@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { SRS_CREDIT, credits, playableDeck, subjects, visibleCredits } from '@study/content';
+import { SRS_CREDIT, credits, decorFile, playableDeck, subjects, visibleCredits } from '@study/content';
 import {
   LEVEL_NEXT,
   fillProfileForm,
@@ -111,6 +111,36 @@ test('Mất mạng: Mầm chơi một bài Luyện Gõ, tải lại vẫn còn s
   await page.getByTestId('open-typing').click();
   await expect(page.getByTestId('typing-lesson-typing-l1')).toHaveAttribute('data-state', 'done');
   await expect(page.getByTestId('typing-lesson-typing-l2')).toHaveAttribute('data-state', 'open');
+});
+
+test('Mất mạng: Nhà của Tomo mở được, hình mọi món đồ của vùng đang chơi có sẵn (phase-2 việc 19.5)', async ({
+  page,
+  context,
+}, info) => {
+  await goOffline(page, context);
+  await createProfileOffline(page);
+  await page.getByTestId('open-house').click();
+  await expect(page.getByRole('heading', { name: 'Nhà của Tomo', level: 1 })).toBeVisible();
+  // Hình đồ là SVG Twemoji trong precache: thiếu file thì EmojiIcon hiện emoji của máy (span), không phải <img>
+  for (const slot of decorFile.slots) {
+    await page.getByTestId(`house-slot-${slot.id}`).click();
+    const items = page.getByTestId('house-tray').locator('[data-testid^="house-item-"]');
+    const count = await items.count();
+    expect(count).toBeGreaterThan(0);
+    // Đếm món có hình đã tải xong: hình lỗi bị thay bằng span nên chỉ đếm <img> còn lại là không đủ
+    await expect
+      .poll(() =>
+        items.evaluateAll(
+          (els) =>
+            els.filter((e) => {
+              const img = e.querySelector<HTMLImageElement>('img.emoji-svg');
+              return !!img && img.complete && img.naturalWidth > 0;
+            }).length,
+        ),
+      )
+      .toBe(count);
+  }
+  await shot(page, info, 'house-offline');
 });
 
 test('Mất mạng: màn Nguồn dữ liệu vẫn đọc được, tìm được người viết câu Tatoeba đang dùng (CS-Q17)', async ({

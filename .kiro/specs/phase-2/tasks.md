@@ -218,7 +218,10 @@ merge, hoặc rebase theo chúng.
         (`docs/dod/tomo-house-view_2026-12-14.md`)
   - [ ] 19.3 Nhân đôi: `ads/rewards.ts` cộng `decor.bonus`; người đã mua nhận ngay. Test `rewards.test.ts`; sau ui-redesign việc 8
   - [ ] 19.4 Hình hoạ sĩ thay emoji (**chờ chủ sản phẩm**: thuê hoạ sĩ, UI-2), ghi nguồn trong màn Nguồn dữ liệu
-  - [ ] 19.5 E2E `house.spec.ts`: xong vùng nhận đồ, bày, tải lại còn; `offline.spec.ts`
+  - [x] 19.5 E2E `house.spec.ts`: xong vùng nhận đồ, bày, tải lại còn; `offline.spec.ts`. Xong 2026-12-15: ghi sẵn 5 màn
+        thường của `en-r1` (`editSavedDocs`), chơi màn 1 → "Nhận đồ mới" → màn nhận đồ → "Bày ngay" → bày, tải lại còn, "Cất
+        đi"; "Để sau" về đảo; đồ khoá + lời Tomo; nút trang chủ ẩn với Hạt, có với Mầm / Chồi / Cây; mất mạng: Nhà mở được, hình
+        mọi món đồ của vùng đang chơi trong precache (`docs/dod/house-e2e_2026-12-15.md`)
   - [ ] 19.6 Tài liệu + DoD: `docs/ads.md` (nhân đôi), `docs/feature-checklist.md`; `docs/dod/phase-2-house_<ngày>.md`
 
 ## P2-F — Bản iOS (song song khi có tài khoản Apple và Android đã lên Google Play; chờ Q-5 trước khi nộp)
