@@ -26,7 +26,8 @@ test.beforeEach(async ({ page }) => {
 /** Hồ sơ Mầm mới, rồi ghi vào máy như đã có sao bài 17 của Luyện gõ (chơi đủ 17 bài trong E2E quá lâu). */
 async function mamWithQwertyDone(page: Page): Promise<void> {
   await startNewProfile(page, { age: 'mam' });
-  await waitSaved(page, (docs) => docs.length === 1);
+  // Chờ cả cờ đã bỏ qua cảnh mở đầu (lưu gom sau): sửa file trước khi cờ này xuống máy thì mở lại app sẽ hiện lại cảnh mở đầu
+  await waitSaved(page, (docs) => docs.length === 1 && docs[0]!.introSeen === true);
   await editSavedDocs(page, (doc) => {
     (doc.levels as Record<string, unknown>)[QWERTY_STAGE_LESSON] = {
       bestStars: 3,

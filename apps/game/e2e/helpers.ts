@@ -345,6 +345,8 @@ export interface SavedDoc {
   settings: { englishAccent?: string; soundEffects?: boolean; littleQwerty?: boolean; playLimit?: number | null };
   /** Lịch ôn (review-srs, learning-loop gói 5): itemId → khoảng ngày, ngày đến hạn. */
   srs: Record<string, { ivl: number; due: string }>;
+  /** `false` khi hồ sơ chưa xem / bỏ qua cảnh mở đầu. */
+  introSeen?: boolean;
 }
 
 /** Tổng số lượt ôn đã bắt đầu của một gói (mọi máy). */
