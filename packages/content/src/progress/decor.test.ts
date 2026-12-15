@@ -9,7 +9,7 @@ const T1 = '2026-11-02T00:00:00.000Z';
 const T2 = '2026-11-03T00:00:00.000Z';
 
 const doc = (over: Partial<ProgressDoc> = {}): ProgressDoc => ({
-  schema: 5,
+  schema: 6,
   profileId: 'p1',
   createdAt: T0,
   profile: { ageGroup: 'mam', avatar: 'fox', updatedAt: T0, updatedBy: 'dev-a' },

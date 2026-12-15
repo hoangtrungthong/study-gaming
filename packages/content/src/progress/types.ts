@@ -12,8 +12,10 @@ export type Iso = string;
  * (phase-2 design §3.2, X-2).
  * Gói 5 khai báo một lần mọi trường của learning-loop: thẻ ôn `ivl` / `ease` thay `step`, ba loại việc mới, `claims`
  * (learning-loop design §3.1, LL-Q4).
+ * Gói 6 khai báo một lần mọi trường của engagement: Hạt Sáng theo máy (`xp`, `xpTotal`), lần thử vượt vùng (`skipTries`,
+ * `skips`), Đèn Năng Lượng (`energy`), cài đặt `dailyGoal` / `energyOn` (engagement design §2, EN-Q27).
  */
-export const PROGRESS_SCHEMA = 5;
+export const PROGRESS_SCHEMA = 6;
 /**
  * Mã một phần của lượt ôn: `review-<DayKey>-<lượt>-<phần>` (review-srs design §4.3); mã cũ `review-<DayKey>` của MVP vẫn
  * đọc được. Không ghi sao màn.
@@ -65,6 +67,19 @@ export interface DeviceCountersV1 {
   adHints: number;
 }
 
+/**
+ * Bộ đếm gói 6 của một máy (engagement design §2): mỗi máy chỉ tăng phần của mình, nên gộp bằng max / hợp theo máy. Mọi trường
+ * tuỳ chọn: thiếu = chưa có.
+ */
+export interface DeviceCountersV6 {
+  /** Hạt Sáng theo ngày, giữ 30 ngày như `minutes`. */
+  xp?: Record<DayKey, number>;
+  /** Tổng Hạt Sáng máy này từng ghi. Chỉ tăng. */
+  xpTotal?: number;
+  /** Mã vùng đã thử vượt theo ngày (EN-Q22), tăng dần, không trùng; giữ 14 ngày. */
+  skipTries?: Record<DayKey, string[]>;
+}
+
 /** Bộ đếm lượt ôn của một máy (review-srs design §3.1). */
 export interface ReviewCounters {
   /** Tổng số lượt ôn máy này đã bắt đầu (xong phần 1). Chỉ tăng. Dùng để xoay trò (SR-Q5). */
@@ -74,7 +89,7 @@ export interface ReviewCounters {
 }
 
 /** Bộ đếm theo từng máy: mỗi máy chỉ tăng phần của mình, nên gộp bằng max theo máy, cộng khi hiển thị. */
-export interface DeviceCounters extends DeviceCountersV1 {
+export interface DeviceCounters extends DeviceCountersV1, DeviceCountersV6 {
   review: ReviewCounters;
 }
 
@@ -161,6 +176,9 @@ export interface ProgressDocV3<S extends object = Record<string, unknown>> exten
  */
 export const SETTINGS_V4_KEYS = ['playLimit', 'playExtra', 'littleQwerty'] as const;
 export const SETTINGS_V4_SCHEMA = 4;
+/** Trường cài đặt có từ gói 6 (engagement design §2): mục tiêu ngày, công tắc Đèn Năng Lượng. Giữ như `SETTINGS_V4_KEYS`. */
+export const SETTINGS_V6_KEYS = ['dailyGoal', 'energyOn'] as const;
+export const SETTINGS_V6_SCHEMA = 6;
 
 /** Trần từ / phút của kỷ lục (phase-2 P2-4): lớn hơn là số hỏng, bỏ khi đọc và khi gộp. */
 export const TYPING_MAX_WPM = 200;
@@ -230,6 +248,36 @@ export interface ProgressDocV5<S extends object = Record<string, unknown>> exten
   claims?: Record<string, RewardClaim>;
 }
 
+/** Trần Hạt Sáng một ngày của một máy khi đọc gói (engagement design §2.2): lớn hơn là số hỏng / giả, bỏ ngày đó. */
+export const XP_DAY_MAX = 2000;
+/** Trần tổng Hạt Sáng của một máy khi đọc gói. */
+export const XP_TOTAL_MAX = 10_000_000;
+/** Số câu của một bài kiểm tra vượt vùng (EN-Q19). */
+export const SKIP_QUESTIONS = 12;
+/** Số Đèn Năng Lượng đầy (EN-Q9). */
+export const ENERGY_MAX = 5;
+
+/** Một lần vượt vùng đạt (engagement design §5). */
+export interface SkipResult {
+  at: Iso;
+  /** Số câu đúng, 0…`SKIP_QUESTIONS`. */
+  score: number;
+}
+
+/** Đèn Năng Lượng (engagement design §6): còn `lamps` đèn lúc `at`; đèn hồi tính từ `at`. Gộp theo bản sửa sau cùng. */
+export interface EnergyState extends EditStamp {
+  lamps: number;
+  at: Iso;
+}
+
+/** Gói bản 6 (engagement design §2): mọi trường mới tuỳ chọn, nên gói 5 lên 6 không thêm gì. */
+export interface ProgressDocV6<S extends object = Record<string, unknown>> extends Omit<ProgressDocV5<S>, 'schema'> {
+  schema: 6;
+  /** regionId → lần vượt đạt. Gộp: hợp, cùng vùng giữ lần sớm hơn. */
+  skips?: Record<string, SkipResult>;
+  energy?: EnergyState;
+}
+
 /**
  * Gói tiến độ của một hồ sơ, cũng là đơn vị đồng bộ với máy chủ (mvp-progress design §3.1). Tên dùng trong code; tăng
  * `PROGRESS_SCHEMA` sau này thì chỉ đổi alias này.
@@ -238,10 +286,10 @@ export interface ProgressDocV5<S extends object = Record<string, unknown>> exten
  * máy chủ nên không được import từ `apps`, vì vậy kiểu cài đặt là tham số: game dùng `ProgressDoc<Settings>`, máy chủ và
  * `migrateProgress` dùng mặc định `Record<string, unknown>` (chỉ cần dấu `updatedAt` / `updatedBy` để gộp).
  */
-export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV5<S>;
+export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV6<S>;
 
 /**
- * Phiên bản ghi ra của một gói: 5 cho mọi hồ sơ, kể cả Hạt (phase-2 P2-Q28 (a), learning-loop LL-Q4). Giữ tham số để chỗ gọi không đổi khi
+ * Phiên bản ghi ra của một gói: 6 cho mọi hồ sơ, kể cả Hạt (phase-2 P2-Q28 (a), learning-loop LL-Q4, engagement EN-Q27). Giữ tham số để chỗ gọi không đổi khi
  * sau này phiên bản lại phụ thuộc vào nội dung gói.
  */
 export function schemaOf(_doc?: { profile: { ageGroup: AgeGroup } }): typeof PROGRESS_SCHEMA {

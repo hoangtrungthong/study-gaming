@@ -17,7 +17,7 @@ const fresh = () =>
 describe('emptyProgress', () => {
   it('tạo gói trống với dấu sửa là máy tạo, lúc tạo', () => {
     expect(fresh()).toEqual({
-      schema: 5,
+      schema: 6,
       profileId: 'p1',
       createdAt: '2026-11-19T03:00:00.000Z',
       profile: { ageGroup: 'mam', avatar: 'fox', updatedAt: '2026-11-19T03:00:00.000Z', updatedBy: 'dev-a' },
@@ -34,7 +34,7 @@ describe('emptyProgress', () => {
 });
 
 describe('emptyProgress — hồ sơ Hạt', () => {
-  it('mọi hồ sơ, kể cả Hạt, mang schema 5 (phase-2 P2-Q28 (a), learning-loop LL-Q4)', () => {
+  it('mọi hồ sơ, kể cả Hạt, mang schema 6 (phase-2 P2-Q28 (a), learning-loop LL-Q4, engagement EN-Q27)', () => {
     const hat = emptyProgress({
       profileId: 'p2',
       deviceId: 'dev-a',
@@ -43,10 +43,10 @@ describe('emptyProgress — hồ sơ Hạt', () => {
       avatar: 'fox',
       settings: {},
     });
-    expect(hat).toMatchObject({ schema: 5, profile: { ageGroup: 'hat' } });
-    expect(schemaOf(hat)).toBe(5);
-    expect(schemaOf(fresh())).toBe(5);
-    expect(schemaOf()).toBe(5);
+    expect(hat).toMatchObject({ schema: 6, profile: { ageGroup: 'hat' } });
+    expect(schemaOf(hat)).toBe(6);
+    expect(schemaOf(fresh())).toBe(6);
+    expect(schemaOf()).toBe(6);
   });
 });
 
@@ -119,10 +119,10 @@ describe('migrateProgress', () => {
     expect(migrateProgress(raw)).toBe('invalid');
   });
 
-  it('gói 2 / 3 / 4 (Hạt hoặc nhóm khác) lên 5 không thêm trường nào (phase-2 design §3.2, learning-loop §3.1)', () => {
-    expect(PROGRESS_SCHEMA).toBe(5);
+  it('gói 2 / 3 / 4 / 5 (Hạt hoặc nhóm khác) lên 6 không thêm trường nào (phase-2 design §3.2, learning-loop §3.1, engagement §2)', () => {
+    expect(PROGRESS_SCHEMA).toBe(6);
     const hat = { ...fresh(), profile: { ...fresh().profile, ageGroup: 'hat' as const } };
-    for (const schema of [2, 3, 4]) {
+    for (const schema of [2, 3, 4, 5]) {
       expect(migrateProgress(JSON.parse(JSON.stringify({ ...hat, schema })))).toEqual(hat);
       const up = migrateProgress(JSON.parse(JSON.stringify({ ...fresh(), schema })));
       expect(up).toEqual(fresh());
@@ -131,8 +131,8 @@ describe('migrateProgress', () => {
   });
 
   it('schema mới hơn bản app hiểu là newer, kể cả khi thiếu trường', () => {
-    expect(migrateProgress({ schema: 6 })).toBe('newer');
-    expect(migrateProgress({ ...fresh(), schema: 6 })).toBe('newer');
+    expect(migrateProgress({ schema: 7 })).toBe('newer');
+    expect(migrateProgress({ ...fresh(), schema: 7 })).toBe('newer');
     expect(migrateProgress({ ...fresh(), schema: 99 })).toBe('newer');
   });
 
@@ -190,7 +190,7 @@ describe('migrateProgress', () => {
     });
   });
 
-  it('nâng thẳng 1 → 5 tạo thẻ gói 5; đọc lại gói đã nâng không đổi', () => {
+  it('nâng thẳng 1 → 6 tạo thẻ gói 5; đọc lại gói đã nâng không đổi', () => {
     const v1: Record<string, unknown> = {
       ...fresh(),
       schema: 1,
@@ -206,7 +206,7 @@ describe('migrateProgress', () => {
     };
     delete v1.srs;
     const direct = migrateProgress(JSON.parse(JSON.stringify(v1))) as ProgressDoc;
-    expect(direct.schema).toBe(5);
+    expect(direct.schema).toBe(6);
     expect(direct.srs['en-cat']).toMatchObject({ ivl: 1, ease: 250, due: '2026-11-11' });
     expect(migrateProgress(JSON.parse(JSON.stringify(direct)))).toEqual(direct);
   });
@@ -229,7 +229,7 @@ describe('migrateProgress', () => {
       profile: { ageGroup: 'cay' },
     });
     expect(doc).toEqual({
-      schema: 5,
+      schema: 6,
       profileId: 'p1',
       createdAt: '2026-11-01T00:00:00Z',
       profile: { ageGroup: 'cay', avatar: '', updatedAt: MISSING_STAMP_AT, updatedBy: '' },
@@ -391,7 +391,7 @@ describe('migrateProgress — nâng gói 1 lên 2 (SR-Q12)', () => {
 
   it('tạo thẻ từ bộ đếm cộng qua máy: đã sai → 1 ngày, chưa sai → 3 ngày (qua fromV4); bỏ id câu / kana', () => {
     const doc = migrateProgress(JSON.parse(JSON.stringify(v1()))) as ProgressDoc;
-    expect(doc.schema).toBe(5);
+    expect(doc.schema).toBe(6);
     const stamp = { lapses: 0, updatedAt: MISSING_STAMP_AT, updatedBy: '' };
     expect(doc.srs).toEqual({
       'en-apple': { due: '2026-11-11', ivl: 1, ease: 250, ...stamp },
@@ -467,7 +467,7 @@ describe('migrateProgress — gói 5 (learning-loop design §3.3)', () => {
         'en-e': v4card(4, 9),
       }),
     );
-    expect(doc.schema).toBe(5);
+    expect(doc.schema).toBe(6);
     expect(doc.srs).toEqual({
       'en-a': v5card(1, 250, 0),
       'en-b': v5card(3, 230, 1),
@@ -589,7 +589,78 @@ describe('migrateProgress — gói 5 (learning-loop design §3.3)', () => {
     expect(Object.getPrototypeOf(doc.claims)).toBe(Object.prototype);
   });
 
-  it('gói 6 là newer (máy chủ / app bản này không ghi đè)', () => {
-    expect(migrateProgress(raw(6, {}, { claims: { x: 1 } }))).toBe('newer');
+  it('gói 7 là newer (máy chủ / app bản này không ghi đè)', () => {
+    expect(migrateProgress(raw(7, {}, { claims: { x: 1 } }))).toBe('newer');
+  });
+});
+
+describe('migrateProgress — gói 6 (engagement design §2.2)', () => {
+  const v6 = (more: Record<string, unknown>) =>
+    JSON.parse(JSON.stringify({ ...fresh(), schema: 6, ...more })) as unknown;
+  const counters = (more: Record<string, unknown>) => ({
+    plays: {},
+    items: {},
+    minutes: {},
+    hintsUsed: 0,
+    adHints: 0,
+    review: { runs: 0, cards: {} },
+    ...more,
+  });
+
+  it('đọc Hạt Sáng theo ngày, tổng, vùng thử vượt; bỏ số / khoá hỏng', () => {
+    const doc = migrateProgress(
+      v6({
+        byDevice: {
+          a: counters({
+            xp: { '2026-11-19': 30, '2026-11-18': 2001, '2026-11-17': -1, '2026-11-16': 1.5, sai: 3 },
+            xpTotal: 500,
+            skipTries: { '2026-11-19': ['en-r3', 'en-r2', 'en-r3', '', 7], '2026-11-18': [], x: ['en-r1'] },
+          }),
+          b: counters({ xp: { sai: 1 }, xpTotal: 10_000_001, skipTries: 'x' }),
+        },
+      }),
+    ) as ProgressDoc;
+    expect(doc.byDevice.a).toMatchObject({ xp: { '2026-11-19': 30 }, xpTotal: 500 });
+    expect(doc.byDevice.a!.skipTries).toEqual({ '2026-11-19': ['en-r2', 'en-r3'] });
+    expect(doc.byDevice.b).not.toHaveProperty('xp');
+    expect(doc.byDevice.b).not.toHaveProperty('xpTotal');
+    expect(doc.byDevice.b).not.toHaveProperty('skipTries');
+  });
+
+  it('đọc lần vượt vùng, Đèn Năng Lượng; bỏ phần hỏng, đèn kẹp 0…5', () => {
+    const long = 'x'.repeat(65);
+    const doc = migrateProgress(
+      v6({
+        skips: {
+          'en-r2': { at: '2026-11-19T00:00:00Z', score: 11 },
+          'en-r3': { at: '2026-11-19T00:00:00Z', score: 13 },
+          'en-r4': { at: 'hôm qua', score: 10 },
+          'en-r5': 'x',
+          [long]: { at: '2026-11-19T00:00:00Z', score: 10 },
+        },
+        energy: { lamps: 9.7, at: '2026-11-19T01:00:00Z', updatedAt: '2026-11-19T01:00:00Z', updatedBy: 'a' },
+      }),
+    ) as ProgressDoc;
+    expect(doc.skips).toEqual({ 'en-r2': { at: '2026-11-19T00:00:00Z', score: 11 } });
+    expect(doc.energy).toEqual({
+      lamps: 5,
+      at: '2026-11-19T01:00:00Z',
+      updatedAt: '2026-11-19T01:00:00Z',
+      updatedBy: 'a',
+    });
+    const low = migrateProgress(v6({ energy: { lamps: -2, at: '2026-11-19T01:00:00Z' } })) as ProgressDoc;
+    expect(low.energy).toMatchObject({ lamps: 0, updatedAt: MISSING_STAMP_AT });
+  });
+
+  it('trường gói 6 hỏng hoặc rỗng thì coi như thiếu (gói giữ hình dạng)', () => {
+    for (const more of [
+      { skips: { a: 1 } },
+      { skips: [] },
+      { energy: { lamps: 'x', at: '2026-11-19T01:00:00Z' } },
+      { energy: { lamps: 3 } },
+      { energy: 3 },
+    ]) {
+      expect(migrateProgress(v6(more))).toEqual(fresh());
+    }
   });
 });

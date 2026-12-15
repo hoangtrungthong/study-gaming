@@ -89,7 +89,7 @@ describe('kho tiến độ cho đồng bộ tài khoản', () => {
     expect((await receiveSyncedDocs([])).newer).toBe(false);
   });
 
-  it('nhận gói Hạt (schema 3 của bản trước): thêm hồ sơ Hạt; gộp vào hồ sơ Mầm theo hồ sơ sửa sau; ghi ra gói 5', async () => {
+  it('nhận gói Hạt (schema 3 của bản trước): thêm hồ sơ Hạt; gộp vào hồ sơ Mầm theo hồ sơ sửa sau; ghi ra gói 6', async () => {
     await open();
     const mine = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
     const hat = (profileId: string, at: string) => {
@@ -102,7 +102,7 @@ describe('kho tiến độ cho đồng bộ tài khoản', () => {
       [mine, 'hat', false],
       ['from-other', 'hat', false],
     ]);
-    expect(docsForSync().map((d) => d.schema)).toEqual([5, 5]);
+    expect(docsForSync().map((d) => d.schema)).toEqual([6, 6]);
   });
 
   it('máy đã đủ hồ sơ thì không thêm hồ sơ từ máy chủ', async () => {
