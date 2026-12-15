@@ -2,7 +2,7 @@ import { FREE_PLAY_SUFFIX } from '../regions.js';
 import type { AgeGroup } from '../types.js';
 import { addDays, diffDays } from './day.js';
 import { parseReviewId } from './review.js';
-import { missionComplete } from './rewards.js';
+import { dayClaimKey, missionComplete, type TaskCheck } from './rewards.js';
 import {
   REVIEW_PREFIX,
   TYPING_SPEED_ID,
@@ -57,17 +57,23 @@ export function addXp(counters: DeviceCounters, today: DayKey, amount: number): 
   return { ...counters, xp, xpTotal: Math.min(XP_TOTAL_MAX, (counters.xpTotal ?? 0) + amount) };
 }
 
-/** Phần Hạt Sáng tính từ gói: các máy ghi điểm lượt chơi, nhiệm vụ ngày cho biết thưởng nhiệm vụ. */
-type XpDoc = Pick<ProgressDoc<object>, 'byDevice'> & { missions?: Record<DayKey, Mission> };
+/** Phần Hạt Sáng tính từ gói: các máy ghi điểm lượt chơi, nhiệm vụ ngày và rương đã nhận cho biết thưởng nhiệm vụ. */
+type XpDoc = Pick<ProgressDoc<object>, 'byDevice' | 'claims'> & { missions?: Record<DayKey, Mission> };
 
 /**
  * Hạt Sáng của hồ sơ trong ngày `day`: cộng mọi máy (mỗi máy chỉ ghi phần của mình), thêm `XP.mission` khi nhiệm vụ của ngày
- * đã xong hết (`missionComplete` của learning-loop: việc có đích đã gỡ khỏi nội dung tính là xong). Thưởng nhiệm vụ suy ra từ nhiệm vụ đã gộp chứ không ghi vào bộ đếm máy, nên hai máy cùng làm xong một nhiệm vụ
- * khi mất mạng cũng chỉ được thưởng một lần (Yêu cầu 1.1).
+ * đã xong hết — rương của ngày đã nhận, hoặc `missionComplete` với cùng `exists` như thẻ nhiệm vụ (app truyền
+ * `missionTaskOpens`, LL-Q19; mặc định nội dung đóng gói cho nơi không có app như máy chủ, test).
+ *
+ * Thưởng nhiệm vụ suy ra từ gói đã gộp chứ không ghi vào bộ đếm máy, nên hai máy cùng làm xong một nhiệm vụ khi mất mạng
+ * cũng chỉ được một lần (Yêu cầu 1.1). `exists` của mỗi bản app có thể khác nhau (bản cũ chưa có trò của việc Chơi tự do),
+ * nên tính riêng mỗi máy có thể lệch; khoá rương `day:<ngày>` đã gộp giữ thưởng đã hiện không mất khi bản app khác thấy việc
+ * đó chưa xong (Hạt không có rương nên chỉ tính theo nhiệm vụ).
  */
-export function dayXp(doc: XpDoc, day: DayKey): number {
+export function dayXp(doc: XpDoc, day: DayKey, exists?: TaskCheck): number {
   const played = Object.values(doc.byDevice).reduce((sum, c) => sum + (c.xp?.[day] ?? 0), 0);
-  return played + (missionComplete(doc.missions?.[day]) ? XP.mission : 0);
+  const paid = doc.claims?.[dayClaimKey(day)] !== undefined || missionComplete(doc.missions?.[day], exists);
+  return played + (paid ? XP.mission : 0);
 }
 
 /** Một thứ Hai cố định để tìm thứ Hai của tuần (như khoá `week:` của learning-loop LL-Q13). */
@@ -79,10 +85,10 @@ export function mondayOf(day: DayKey): DayKey {
   return addDays(day, -offset);
 }
 
-/** Hạt Sáng 7 ngày bắt đầu từ `monday`. */
-export function weekXp(doc: XpDoc, monday: DayKey): number {
+/** Hạt Sáng 7 ngày bắt đầu từ `monday` (`exists` như `dayXp`). */
+export function weekXp(doc: XpDoc, monday: DayKey, exists?: TaskCheck): number {
   let sum = 0;
-  for (let i = 0; i < 7; i++) sum += dayXp(doc, addDays(monday, i));
+  for (let i = 0; i < 7; i++) sum += dayXp(doc, addDays(monday, i), exists);
   return sum;
 }
 

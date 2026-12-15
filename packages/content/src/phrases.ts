@@ -98,8 +98,7 @@ export const phrases = {
   blockLeft: 'rẽ trái',
   blockRight: 'rẽ phải',
   blockRepeat: 'lặp lại',
-  // Nhiệm vụ đa dạng (learning-loop §4.5, §9): câu nháp, chờ chủ sản phẩm nghe duyệt (việc 10). Câu tặng quà của rương
-  // ngày thêm ở việc 7 (khi đã có rương), chưa nói trước ở đây.
+  // Nhiệm vụ đa dạng, rương ngày (learning-loop §4.5, §5.4, §9): câu nháp, chờ chủ sản phẩm nghe duyệt (việc 10).
   missionIntro: 'Đây là nhiệm vụ hôm nay: làm các việc trong danh sách, có cả một lượt ôn tập.',
   missionStars: 'Lấy đủ ba sao ở màn này.',
   missionFree: 'Chơi tự do một lượt trò này nhé.',
@@ -109,6 +108,11 @@ export const phrases = {
   missionPlay: 'Bấm nút Chơi để làm việc tiếp theo nhé.',
   missionAllDone: 'Tuyệt vời! Bạn đã xong hết nhiệm vụ hôm nay. Tomo tự hào về bạn lắm!',
   missionDoneToday: 'Nhiệm vụ hôm nay đã xong rồi. Mai mình chơi tiếp nhé!',
+  // Rương ngày: lời tặng quà thay lời khen xong nhiệm vụ (đọc một lần), sau đó là số + `chestHints`
+  chestOpen: 'Bạn đã xong nhiệm vụ hôm nay! Tomo tặng bạn',
+  chestHints: 'Đèn Pin.',
+  chestTitle: 'Quà nhiệm vụ hôm nay',
+  chestThanks: 'Cảm ơn Tomo',
   reviewButton: 'Ôn tập',
   reviewIntro: 'Mình cùng ôn lại những từ sắp quên nhé!',
   reviewCount: 'Số từ cần ôn là',

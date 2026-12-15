@@ -1,7 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { Capacitor } from '@capacitor/core';
-import { emptyCounters, hintCount, recordLevel } from '@study/content';
+import {
+  XP,
+  dayKey,
+  dayXp,
+  emptyCounters,
+  hintCount,
+  missionComplete,
+  recordLevel,
+  regions,
+  type GameKind,
+  type Mission,
+} from '@study/content';
 import { SAVE_DELAY_MS, useDatabase, type Db } from '../db';
 import { migrate } from '../db/schema';
 import { openSqlJs } from '../db/sqljs';
@@ -33,6 +44,7 @@ import {
   SAVE_TIMEOUT_MS,
   activeDoc,
   addAdHintsToActive,
+  claimActiveRewards,
   createProfile,
   deleteProfile,
   forgetDeletedProfiles,
@@ -1351,5 +1363,72 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     expect((await device.read(readCorruptRows)).map((r) => [r.profile_id, r.raw])).toEqual([
       [DEVICE_STATE_BACKUP_ID, '{hỏng'],
     ]);
+  });
+});
+
+describe('rương ngày (learning-loop việc 6.3)', () => {
+  const DAY = dayKey(NOW);
+  const [l1, l2] = regions.en[0]!.levels.map((l) => l.id);
+  const task = (levelId: string) => ({ id: `level:${levelId}`, kind: 'level' as const, levelId });
+  const mission = (done: string[]): Mission => ({ createdAt: NOW.toISOString(), tasks: [task(l1!), task(l2!)], done });
+  const setMission = (m: Mission) => updateActiveDoc((d) => ({ ...d, missions: { [DAY]: m } }));
+
+  it('việc cuối xong: rương vào gói trong cùng lần lưu kết quả, kho +1', async () => {
+    const { db } = await start();
+    const id = await createProfile({ ageGroup: 'choi', avatar: 'cat' });
+    await setMission(mission([`level:${l1}`]));
+    await recordLevelResult(level(l1!));
+    expect(activeDoc.value!.claims).toBeUndefined();
+    const before = hintsLeft.value;
+    await recordLevelResult(level(l2!));
+    // `recordLevelResult` chỉ chờ lần lưu của chính nó: gói trên máy đã có rương
+    expect((await storedDoc(db, id)).claims).toEqual({ [`day:${DAY}`]: { at: NOW.toISOString(), hints: 1 } });
+    expect(hintsLeft.value).toBe(before + 1);
+    await recordLevelResult(level(l2!));
+    expect(hintsLeft.value).toBe(before + 1);
+  });
+
+  it('Hạt không nhận rương', async () => {
+    await start();
+    await createProfile({ ageGroup: 'hat', avatar: 'cat' });
+    await setMission(mission([`level:${l1}`]));
+    await recordLevelResult(level(l2!));
+    expect(activeDoc.value!.missions[DAY]!.done).toHaveLength(2);
+    expect(activeDoc.value!.claims).toBeUndefined();
+  });
+
+  it('claimActiveRewards: nhận rương khi nhiệm vụ đủ (vd. nhờ gộp); không có gì mới thì không đổi gói', async () => {
+    claimActiveRewards();
+    await start();
+    claimActiveRewards();
+    await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    await setMission(mission([`level:${l1}`]));
+    const open = activeDoc.value;
+    claimActiveRewards();
+    expect(activeDoc.value).toBe(open);
+    await setMission(mission([`level:${l1}`, `level:${l2}`]));
+    claimActiveRewards();
+    expect(Object.keys(activeDoc.value!.claims!)).toEqual([`day:${DAY}`]);
+    const claimed = activeDoc.value;
+    claimActiveRewards();
+    expect(activeDoc.value).toBe(claimed);
+  });
+
+  it('việc không mở được ở bản app này tính là xong, cùng kiểm với thẻ nhiệm vụ (LL-Q19); thưởng Hạt Sáng giữ theo rương', async () => {
+    await start();
+    await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    // Trò Chơi tự do của bản app mới hơn: nội dung coi là còn, bản này không mở được
+    const free = { id: 'free:en-future', kind: 'free' as const, subject: 'en' as const, game: 'future' as GameKind };
+    const typing = { id: 'typing:typing-l1', kind: 'typing' as const, levelId: 'typing-l1' };
+    const set = (tasks: Mission['tasks']) =>
+      updateActiveDoc((d) => ({ ...d, missions: { [DAY]: { createdAt: '', tasks, done: [`level:${l1}`] } } }));
+    await set([task(l1!), typing]);
+    claimActiveRewards();
+    expect(activeDoc.value!.claims).toBeUndefined();
+    await set([task(l1!), free]);
+    expect(missionComplete(activeDoc.value!.missions[DAY])).toBe(false);
+    claimActiveRewards();
+    expect(Object.keys(activeDoc.value!.claims!)).toEqual([`day:${DAY}`]);
+    expect(dayXp(activeDoc.value!, DAY)).toBe(XP.mission);
   });
 });

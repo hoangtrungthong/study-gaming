@@ -2,6 +2,8 @@ import { reactive, ref, shallowRef, watch } from 'vue';
 import {
   START_HINTS,
   addAdHints,
+  claimRewards,
+  dayKey,
   grantBonusDecor,
   hintCount,
   mergeProgress,
@@ -27,6 +29,7 @@ import { copyAccountTables } from '../account/state';
 import { assignSettings, defaultSettings, parseSettings, settings, type Settings } from '../settings';
 import { ageAnswers } from './ageAnswer';
 import { now } from './clock';
+import { taskOpensFor } from './missionTask';
 import {
   DEFAULT_AVATAR,
   DEVICE_STATE_BACKUP_ID,
@@ -878,6 +881,27 @@ function within(promise: Promise<unknown>, ms: number): Promise<void> {
 }
 
 /**
+ * Nhận rương ngày đủ điều kiện của gói `d` (learning-loop design §5.2): cùng kiểm "việc mở được" với thẻ nhiệm vụ của hồ sơ
+ * đó (`taskOpensFor`, LL-Q19). Không có gì mới thì trả đúng `d`.
+ */
+function withRewards(d: GameDoc, at: Date): GameDoc {
+  const { ageGroup } = d.profile;
+  return claimRewards(d, { today: dayKey(at), now: at, ageGroup, exists: taskOpensFor(d, ageGroup) });
+}
+
+/**
+ * Nhận rương của hồ sơ đang chơi khi thẻ nhiệm vụ hiện (design §5.2): bắt trường hợp nhiệm vụ đủ nhờ gộp (mỗi máy làm một
+ * nửa) hoặc việc vừa thành "Đã đổi bài". Không có rương mới thì không lưu.
+ */
+export function claimActiveRewards(): void {
+  const doc = activeDoc.value;
+  if (!doc) return;
+  const at = now();
+  if (withRewards(doc, at) === doc) return;
+  void changeDoc(doc.profileId, (d) => withRewards(d, at), 'now');
+}
+
+/**
  * Ghi kết quả một màn xong hẳn (design §6); trả về khi đã lưu xuống máy (IndexedDB đã chốt), trước khi hiện bảng kết quả
  * (Yêu cầu 5.3; chờ tối đa `RESULT_SAVE_WAIT_MS`). Lần đầu có màn xong trong phiên thì xin lưu bền (design §3.5 bước 5).
  * Chưa có hồ sơ thì bỏ qua.
@@ -889,7 +913,8 @@ export async function recordLevelResult(input: LevelRecordInput): Promise<void> 
   const at = now();
   const saved = changeDoc(
     doc.profileId,
-    (d, view) => recordLevel(d, input, { deviceId: view.device.deviceId, now: at, ageGroup: d.profile.ageGroup }),
+    (d, view) =>
+      withRewards(recordLevel(d, input, { deviceId: view.device.deviceId, now: at, ageGroup: d.profile.ageGroup }), at),
     'now',
   );
   if (!s.persistAsked) {
@@ -1087,14 +1112,16 @@ export async function receiveSyncedDocs(docs: readonly unknown[]): Promise<{ new
     if (doc === 'newer') newer = true;
     else if (doc !== 'invalid') parsed.push(toGameDoc(doc));
   }
+  const at = now();
   await apply((view) => {
     for (const doc of parsed) {
       const id = doc.profileId;
       if (Object.hasOwn(view.device.deleted, id) || s.readOnly.has(id)) continue;
       const have = view.docs.get(id);
-      if (have) view.docs.set(id, mergeProgress(have, doc));
+      // Gộp xong mới đủ nhiệm vụ (mỗi máy một nửa) thì nhận rương ngay trong lần lưu này (learning-loop design §5.2)
+      if (have) view.docs.set(id, withRewards(mergeProgress(have, doc), at));
       else if (view.device.profileIds.length < MAX_PROFILES) {
-        view.docs.set(id, doc);
+        view.docs.set(id, withRewards(doc, at));
         view.device = { ...view.device, profileIds: [...view.device.profileIds, id] };
       }
     }

@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { regions } from '../regions';
-import { missionComplete, taskExists, taskGone } from './rewards';
-import type { Mission, MissionTask } from './types';
+import { hintCount } from './hints';
+import { mergeProgress } from './merge';
+import { emptyProgress } from './migrate';
+import { recordLevel } from './record';
+import {
+  CLAIM_DAYS,
+  DAY_CHEST_HINTS,
+  claimRewards,
+  dayClaimKey,
+  missionComplete,
+  taskExists,
+  taskGone,
+} from './rewards';
+import { CLAIM_HINTS_MAX, type Mission, type MissionTask, type ProgressDoc } from './types';
+import { AGE_GROUPS } from '../ages';
 
 const l1 = regions.en[0]!.levels[0]!.id;
 const level: MissionTask = { id: `level:${l1}`, kind: 'level', levelId: l1 };
@@ -40,5 +53,92 @@ describe('missionComplete', () => {
 
   it('nhiệm vụ không có task nào thì chưa xong', () => {
     expect(missionComplete(mission([]))).toBe(false);
+  });
+});
+
+const DAY = '2026-12-15';
+const l2 = regions.en[0]!.levels[1]!.id;
+const base = (missions: Record<string, Mission> = {}): ProgressDoc => ({
+  ...emptyProgress({
+    profileId: 'p1',
+    deviceId: 'dev-a',
+    now: new Date(2026, 11, 1, 9),
+    ageGroup: 'mam',
+    avatar: 'fox',
+    settings: {},
+  }),
+  missions,
+});
+const at = (hour: number) => new Date(2026, 11, 15, hour);
+const claim = (doc: ProgressDoc, hour = 10, ageGroup: 'hat' | 'mam' | 'choi' | 'cay' = 'mam') =>
+  claimRewards(doc, { today: DAY, now: at(hour), ageGroup });
+const twoLevels = (done: string[] = []) => mission([level, { id: `level:${l2}`, kind: 'level', levelId: l2 }], done);
+
+describe('rương ngày (design §5.1, §5.2)', () => {
+  it('bảng thưởng: Hạt 0, nhóm khác 1; không vượt trần đọc gói', () => {
+    expect(DAY_CHEST_HINTS).toEqual({ hat: 0, mam: 1, choi: 1, cay: 1 });
+    for (const age of AGE_GROUPS) expect(DAY_CHEST_HINTS[age]).toBeLessThanOrEqual(CLAIM_HINTS_MAX);
+    expect(dayClaimKey(DAY)).toBe('day:2026-12-15');
+  });
+
+  it('nhiệm vụ xong hết thì nhận một rương; còn việc thì không, trả đúng gói cũ', () => {
+    const open = base({ [DAY]: twoLevels([level.id]) });
+    expect(claim(open)).toBe(open);
+    const done = base({ [DAY]: twoLevels([level.id, `level:${l2}`]) });
+    expect(claim(done).claims).toEqual({ [`day:${DAY}`]: { at: at(10).toISOString(), hints: 1 } });
+    expect(done.claims).toBeUndefined();
+  });
+
+  it('việc cuối xong bằng recordLevel rồi nhận ngay (cùng lần ghi)', () => {
+    const start = base({ [DAY]: twoLevels([level.id]) });
+    const doc = recordLevel(
+      start,
+      { levelId: l2, stars: 2, firstTry: [], wrong: [] },
+      {
+        deviceId: 'dev-a',
+        now: at(10),
+        ageGroup: 'mam',
+      },
+    );
+    expect(Object.keys(claim(doc).claims ?? {})).toEqual([`day:${DAY}`]);
+  });
+
+  it('Hạt không có rương (LL-Q15)', () => {
+    const done = base({ [DAY]: twoLevels([level.id, `level:${l2}`]) });
+    expect(claim(done, 10, 'hat')).toBe(done);
+  });
+
+  it('ngày tương lai (đồng hồ từng chỉnh tới) không nhận; 14 ngày gần nhất nhận bù, cũ hơn (gộp từ máy khác) thì không', () => {
+    const done = () => twoLevels([level.id, `level:${l2}`]);
+    const doc = claim(base({ '2026-12-16': done(), '2026-12-14': done(), '2026-12-02': done(), '2026-12-01': done() }));
+    expect(CLAIM_DAYS).toBe(14);
+    expect(Object.keys(doc.claims ?? {}).sort()).toEqual(['day:2026-12-02', 'day:2026-12-14']);
+  });
+
+  it('nhận một lần: gọi lại không đổi gói, giữ lần nhận đầu', () => {
+    const first = claim(base({ [DAY]: twoLevels([level.id, `level:${l2}`]) }), 10);
+    expect(claim(first, 12)).toBe(first);
+  });
+
+  it('dùng `exists` của app: việc không mở được ở bản này tính là xong (LL-Q19)', () => {
+    const doc = base({ [DAY]: twoLevels([level.id]) });
+    const opens = (t: MissionTask) => t.id !== `level:${l2}`;
+    expect(claimRewards(doc, { today: DAY, now: at(10), ageGroup: 'cay', exists: opens }).claims).toHaveProperty(
+      `day:${DAY}`,
+    );
+  });
+
+  it('hai máy cùng nhận khi chưa đồng bộ → gộp còn một rương (lần sớm hơn), kho chỉ +1', () => {
+    const done = base({ [DAY]: twoLevels([level.id, `level:${l2}`]) });
+    const a = claim(done, 10);
+    const b = claim(done, 11);
+    const ab = mergeProgress(a, b);
+    expect(ab).toEqual(mergeProgress(b, a));
+    expect(ab.claims).toEqual({ [`day:${DAY}`]: { at: at(10).toISOString(), hints: 1 } });
+    expect(hintCount(ab)).toBe(hintCount(done) + 1);
+    // Mỗi máy làm một nửa: gộp xong mới đủ, nhận sau khi gộp
+    const half = (id: string) => base({ [DAY]: twoLevels([id]) });
+    const synced = mergeProgress(half(level.id), half(`level:${l2}`));
+    expect(hintCount(claim(synced))).toBe(hintCount(synced) + 1);
   });
 });

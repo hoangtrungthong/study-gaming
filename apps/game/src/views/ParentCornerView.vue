@@ -23,6 +23,7 @@ import { avatarOf } from '../components/avatars';
 import UiCard from '../components/UiCard.vue';
 import { entitlement } from '../billing/entitlement';
 import { now } from '../progress/clock';
+import { missionTaskOpens } from '../progress/map';
 import { EXTRA_MINUTES, PLAY_LIMIT_MINUTES, playMinutesToday } from '../progress/playTime';
 import { activeDoc, progress } from '../progress/store';
 import { PLAY_EXTRA_CHOICES, PLAY_LIMIT_CHOICES, settings, type PlayExtra } from '../settings';
@@ -90,7 +91,7 @@ const goalValue = computed({
     else settings.dailyGoal = Number(value) as DailyGoal;
   },
 });
-const xpToday = computed(() => (activeDoc.value ? dayXp(activeDoc.value, today.value) : 0));
+const xpToday = computed(() => (activeDoc.value ? dayXp(activeDoc.value, today.value, missionTaskOpens) : 0));
 const energyOn = computed({
   get: () => settings.energyOn !== false,
   set: (on: boolean) => {

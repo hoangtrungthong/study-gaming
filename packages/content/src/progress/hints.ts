@@ -11,11 +11,13 @@ export interface HintContext {
 }
 
 /**
- * Kho Đèn Pin = 3 + số ngày được quà + Σ quảng cáo − Σ đã dùng (Yêu cầu 12). Hai máy cùng dùng lượt cuối khi chưa đồng
- * bộ thì tổng đã dùng có thể vượt, nên chặn ở 0.
+ * Kho Đèn Pin = 3 + số ngày được quà + Σ rương + Σ quảng cáo − Σ đã dùng (Yêu cầu 12, learning-loop design §5.3). Rương
+ * gộp theo khoá nên hai máy cùng nhận một rương chỉ cộng một lần. Hai máy cùng dùng lượt cuối khi chưa đồng bộ thì tổng
+ * đã dùng có thể vượt, nên chặn ở 0. Không trần trên (LL-Q17).
  */
 export function hintCount(doc: ProgressDoc<object>): number {
   let total = START_HINTS + doc.hintGiftDays.length;
+  for (const claim of Object.values(doc.claims ?? {})) total += claim.hints;
   for (const counters of Object.values(doc.byDevice)) total += counters.adHints - counters.hintsUsed;
   return Math.max(0, total);
 }

@@ -1,7 +1,8 @@
 # Tài liệu thiết kế — Vòng lặp học (learning-loop)
 
 > Viết ngày 2026-12-14 theo LL-Q1…LL-Q18, chủ sản phẩm đã chốt cả 18 câu theo đề xuất ngày 2026-12-14 (`requirements.md`,
-> mục "Điểm chốt 2026-12-14"). Mục 12 ghi câu nào quyết định phần nào. Mọi `file:dòng` theo main `aa1d169`.
+> mục "Điểm chốt 2026-12-14"); LL-Q19, LL-Q20 chốt ngày 2026-12-15 (§4.4, §5.2). Mục 12 ghi câu nào quyết định phần nào. Mọi
+> `file:dòng` theo main `aa1d169`.
 
 ## 1. Tổng quan các lớp
 
@@ -225,8 +226,12 @@ lần đầu) — đúng ý, không cần chặn.
 (`exists(task)` sai: `findLevel` không thấy màn; `typingLesson` không thấy bài; `free` không cần kiểm vì màn mở không mất).
 App truyền `exists` chặt hơn (`missionTaskOpens`, `apps/game/src/progress/map.ts`, thêm 2026-12-14 sau review việc 4–5):
 "Chơi tự do" cần trò có ở bản app này, hợp đảo, không phải trò góc, có nội dung với màn đã mở; "Luyện gõ" không dành cho Hạt
-— để nhiệm vụ đồng bộ từ bản app khác hoặc hồ sơ đổi nhóm tuổi giữa ngày không giữ nút Chơi ở việc bấm không ra gì. Rương
-(việc 6) dùng cùng hàm này.
+— để nhiệm vụ đồng bộ từ bản app khác hoặc hồ sơ đổi nhóm tuổi giữa ngày không giữ nút Chơi ở việc bấm không ra gì.
+**LL-Q19 (chốt 2026-12-15):** thẻ nhiệm vụ, rương ngày (§5.2) và thưởng nhiệm vụ Hạt Sáng (`dayXp` / `weekXp` nhận `exists`,
+engagement design §3) dùng cùng hàm này. Hàm thuần nằm ở `apps/game/src/progress/missionTask.ts` (`taskOpensFor(doc,
+ageGroup)`, để `store.ts` kiểm đúng gói đang ghi mà không vòng import); `missionTaskOpens` của `map.ts` là bản cho hồ sơ đang
+chơi. **LL-Q20 (chốt 2026-12-15):** việc màn bị Đèn Năng Lượng chặn (Cây hết đèn) không phải "không mở được": vẫn chưa xong,
+"Chơi" mở việc khác trước (`MissionCard.vue` `blockedNow`), rương chờ tới khi làm thật.
 `exists` mặc định dùng nội dung đóng gói; test truyền hàm giả. Nhờ vậy màn bị gỡ khỏi bản đồ (`App.vue:400-402` không mở được)
 không khoá rương mãi. Thẻ nhiệm vụ hiện việc đó mờ, nhãn "Đã đổi bài" và không tính vào "còn lại".
 
@@ -247,18 +252,25 @@ không khoá rương mãi. Thẻ nhiệm vụ hiện việc đó mờ, nhãn "Đ
 ```ts
 /** Đèn Pin của rương ngày / tuần theo nhóm (LL-Q8, LL-Q12). Hạt không có rương (LL-Q15). */
 export const DAY_CHEST_HINTS: Record<AgeGroup, number> = { hat: 0, mam: 1, choi: 1, cay: 1 };
-export const WEEK_CHEST_HINTS: Record<AgeGroup, number> = { hat: 0, mam: 3, choi: 3, cay: 3 };
-export const CLAIM_HINTS_MAX = 10; // trần khi đọc gói (§3.3)
+export const WEEK_CHEST_HINTS: Record<AgeGroup, number> = { hat: 0, mam: 3, choi: 3, cay: 3 }; // việc 8
 export const dayClaimKey = (day: DayKey) => `day:${day}`;
-export const weekClaimKey = (monday: DayKey) => `week:${monday}`;
+export const weekClaimKey = (monday: DayKey) => `week:${monday}`; // việc 8
 ```
+
+`CLAIM_HINTS_MAX = 10` (trần khi đọc gói, §3.3) nằm ở `types.ts` cạnh `RewardClaim` (việc 1); test kiểm mọi số của bảng ≤ trần.
 
 Thưởng **tất định**: không quay số, không xác suất (Yêu cầu 5.3).
 
 ### 5.2. `claimRewards` (`progress/rewards.ts`)
 
 ```ts
-export interface ClaimContext { today: DayKey; now: Date; ageGroup: AgeGroup }
+export interface ClaimContext {
+  today: DayKey;
+  now: Date;
+  ageGroup: AgeGroup;
+  /** Việc mở được không (LL-Q19): app truyền `taskOpensFor(doc, ageGroup)`; thiếu thì `taskExists` của nội dung. */
+  exists?: TaskCheck;
+}
 /** Nhận mọi rương đủ điều kiện mà chưa nhận. Không sửa `doc`; không có gì mới thì trả đúng `doc`. */
 export function claimRewards<S extends object>(doc: ProgressDoc<S>, ctx: ClaimContext): ProgressDoc<S>;
 ```
@@ -273,6 +285,16 @@ export function claimRewards<S extends object>(doc: ProgressDoc<S>, ctx: ClaimCo
      vừa xong thì rương vào kho cùng lần ghi kết quả (LL-Q9 (a)).
    - Sau `receiveSyncedDocs` (`store.ts:1024`) và khi `MissionCard` gắn (`MissionCard.vue:162-168`, cùng chỗ tạo nhiệm vụ): bắt
      trường hợp hai máy mỗi máy làm một nửa nhiệm vụ, gộp lại mới đủ.
+   - **Bản đã làm (2026-12-15):** `withRewards(d, at)` trong `store.ts` gọi `claimRewards` với nhóm tuổi của chính gói đó và
+     `exists = taskOpensFor(d, ageGroup)`; `receiveSyncedDocs` nhận cho mọi hồ sơ vừa gộp / vừa thêm (trong cùng lần lưu);
+     `claimActiveRewards()` (thẻ gắn) chỉ lưu khi có rương mới. Ngày nhận bù giới hạn `CLAIM_DAYS = 14` ngày gần nhất (tính
+     cả hôm nay, khớp số ngày `recordLevel` giữ nhiệm vụ), vì gộp gói của máy khác có thể mang lại nhiệm vụ cũ hơn (review
+     việc 6, 2026-12-15).
+
+Thưởng nhiệm vụ Hạt Sáng (`dayXp`, engagement design §3) tính cùng điều kiện: `claims['day:<ngày>']` có, hoặc
+`missionComplete(mission, exists)`. Vì thưởng suy từ gói (không cộng vào bộ đếm máy) nên gộp không trả hai lần; vì rương đã nhận
+cũng tính, thưởng đã hiện không mất khi một bản app khác (`exists` khác, LL-Q19) thấy nhiệm vụ đó chưa xong. Hạt không có rương
+nên chỉ theo nhiệm vụ (có thể lệch giữa hai bản app — chấp nhận).
 
 Hai máy cùng nhận một rương khi chưa đồng bộ → cùng khoá → gộp còn một (§3.2), kho chỉ cộng một lần.
 
@@ -291,6 +313,11 @@ Hai máy cùng nhận một rương khi chưa đồng bộ → cùng khoá → g
   Mầm). Không nút quảng cáo, không liên kết mua (LL-Q10 (a)). `prefers-reduced-motion`: bỏ hiệu ứng mở nắp.
 - Đóng → ghi đã xem. Lời khen "xong nhiệm vụ" hiện có (`MissionCard.vue:148-159`) gộp vào lời rương (không đọc hai lần).
 - Mầm `big`: dấu 🎉 (`MissionCard.vue:175-177`) đổi thành 🎁 đã mở; chạm thì Tomo đọc lại phần quà hôm nay.
+- **Bản đã làm (2026-12-15):** `components/ChestReveal.vue` là hộp thoại (`role="dialog"`, `aria-modal`, Esc đóng, tiêu điểm vào
+  nút) ở cuối `HomeView` (sau `MissionCard` để rương nhận lúc thẻ gắn đã có). Danh sách đã xem `{ <hồ sơ>: [khoá] }` ở
+  `components/chest.ts`, chỉ giữ khoá của hôm nay. Lời tặng quà đi trong lượt đọc chung của trang chủ (`opening()`); rương tới khi
+  trang chủ đang mở (sau đồng bộ) thì đọc ngay. Mầm: nút ≥ 80 px, đọc "Cảm ơn Tomo" rồi mới đóng (Yêu cầu 11.2). Hạt có thẻ
+  nhiệm vụ thường vẫn nghe lời khen cũ (không rương).
 
 ## 6. Nhiệm vụ tuần — theo LL-Q11 (a), LL-Q12 (a), LL-Q13 (a), LL-Q14 (a), LL-Q16 (a)
 
@@ -375,8 +402,10 @@ Số đọc bằng `numberSegments` như hiện nay (`MissionCard.vue:126`).
 
 - Mọi phần tính trên máy từ gói; không hình / âm thanh mới ngoài emoji đã đóng gói và file âm thanh câu mới (precache như
   câu hiện có).
-- Chơi offline nhiều ngày ở hai máy rồi đồng bộ: `missions` gộp (`done` hợp), `claimRewards` chạy lại sau khi nhận gói, rương
-  trùng khoá chỉ còn một (§3.2, §5.2).
+- Chơi offline nhiều ngày ở hai máy rồi đồng bộ: `missions` gộp (`done` hợp), `claimRewards` chạy lại sau khi nhận gói và khi
+  thẻ nhiệm vụ gắn; hai máy cùng nhận một rương thì cùng khoá `day:<ngày>`, gộp giữ bản ghi nhận sớm hơn, kho Đèn Pin và thưởng
+  Hạt Sáng chỉ cộng một lần (§3.2, §5.2). Ngày còn trong `missions` (14 ngày) mà chưa nhận thì nhận bù (ngày đó, không phải
+  hôm nay, nên màn mở rương không hiện).
 
 ## 11. Test
 
@@ -412,3 +441,5 @@ tuần chỉ ở Góc phụ huynh, phát hành từng phần) đã bỏ khỏi t
 | LL-Q15 | (a) | §5.2 bước 1, §7 |
 | LL-Q16 | (a) | §6.4 `WeekStrip` |
 | LL-Q18 | (a) | §3.4: merge dần, cửa hàng phát hành một bản |
+| LL-Q19 (2026-12-15) | (a) | §4.4, §5.2: `taskOpensFor` / `missionTaskOpens` cho thẻ, rương, `dayXp` |
+| LL-Q20 (2026-12-15) | (a) | §4.4: việc bị Đèn Năng Lượng chặn vẫn chưa xong, rương chờ |

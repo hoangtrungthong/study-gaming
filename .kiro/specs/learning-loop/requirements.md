@@ -2,6 +2,8 @@
 
 > Viết ngày 2026-12-14. Chưa code. **Cập nhật 2026-12-14:** chủ sản phẩm chốt LL-Q1…LL-Q18 theo đề xuất; cả 18 câu đã chuyển
 > sang "Quyết định đã thống nhất" (mục "Điểm chốt 2026-12-14"). Không còn câu chờ chốt (`tasks.md` việc 0 xong).
+> **Cập nhật 2026-12-15:** chủ sản phẩm chốt thêm LL-Q19, LL-Q20 (hai câu mở ra khi làm việc 4–5, PR #103), mục "Điểm chốt
+> 2026-12-15".
 
 ## Giới thiệu
 
@@ -169,6 +171,37 @@ Chủ sản phẩm chốt cả 18 câu theo phương án đề xuất, ngày 202
 | LL-Q16 | Hiển thị tiến độ tuần | (a) Chồi / Cây dải 7 ô; Mầm hộp quà nhỏ, Tomo đọc |
 | LL-Q17 | Trần kho Đèn Pin | (a) không trần |
 | LL-Q18 | Thứ tự làm, phát hành | (a) gói 5 → ôn → nhiệm vụ → rương → tuần; cửa hàng phát hành một bản khi đủ ba phần |
+
+### Điểm chốt 2026-12-15 (LL-Q19, LL-Q20)
+
+Hai câu mở ra khi làm việc 4–5 (DoD `docs/dod/learning-loop-missions_2026-12-14.md`, mục "Còn lại" 5 và 6), chủ sản phẩm chốt
+ngày 2026-12-15 khi giao việc 6–7.
+
+| Mã | Câu hỏi | Chốt |
+|---|---|---|
+| LL-Q19 | "Việc này mở được không" dùng hàm nào | Hàm của bản app (`missionTaskOpens`) ở mọi chỗ: thẻ nhiệm vụ, rương ngày, thưởng nhiệm vụ Hạt Sáng (`dayXp`). Nơi không có app (máy chủ, test nội dung) giữ `taskExists` của nội dung làm mặc định |
+| LL-Q20 | Cây hết Đèn Năng Lượng giữa nhiệm vụ | "Chơi" mở việc không bị chặn trước (Chơi tự do, Luyện gõ, ôn); việc màn bị chặn vẫn là chưa xong, rương chỉ mở khi mọi việc thật sự xong |
+
+**LL-Q19. Kiểm "việc mở được".** Trước 2026-12-15 thẻ nhiệm vụ dùng `missionTaskOpens` của app
+(`apps/game/src/progress/map.ts`: thêm trò có ở bản này, hợp đảo, có nội dung; Hạt không gõ), còn thưởng `dayXp`
+(`packages/content/src/progress/xp.ts`) dùng `taskExists` của nội dung: việc Chơi tự do của trò bản này chưa có hiện "xong" trên
+thẻ mà chưa có thưởng.
+
+- (a) **Một hàm của app cho cả ba** (thẻ, rương, Hạt Sáng); nội dung giữ `taskExists` làm mặc định.
+- (b) Một hàm của nội dung cho cả ba (bỏ phần kiểm theo bản app; thẻ có thể giữ nút Chơi ở việc bấm không ra gì).
+- **Đã chốt (2026-12-15):** (a). Hệ quả chấp nhận: thưởng nhiệm vụ tính trên từng máy, hai bản app khác nhau có thể lệch nhẹ.
+  Cách giữ gộp an toàn (design §5.2): thưởng vẫn suy từ gói, không ghi vào bộ đếm, nên không trả hai lần; rương đã nhận
+  (`claims['day:<ngày>']`, gộp giữ lần sớm) cũng tính là đã thưởng, nên thưởng đã hiện không mất khi bản app khác thấy việc
+  đó chưa xong.
+- Việc: 6.1, 6.3, 7.
+
+**LL-Q20. Cây hết Đèn Năng Lượng** (engagement EN-Q10 (a): màn mới tạm khoá, ôn / Chơi tự do / Luyện gõ vẫn chơi).
+
+- (a) **Chơi việc không bị chặn trước**; việc màn / Ba sao bị chặn vẫn chưa xong (đèn hồi trong ngày, ôn nạp đầy), chỉ còn việc
+  bị chặn thì "Chơi" về việc màn và App đọc lời nhắc hết đèn (`MissionCard.vue` `blockedNow`, bản của PR #103).
+- (b) Tính việc màn bị chặn là xong như "Đã đổi bài" (dễ hơn nhưng nhiệm vụ / rương / thưởng không cần chơi màn).
+- **Đã chốt (2026-12-15):** (a). Rương ngày không mở tới khi mọi việc thật sự xong.
+- Việc: 5 (đã làm), 6.
 
 #### Ôn tập thích ứng
 
@@ -368,7 +401,7 @@ Chủ sản phẩm chốt cả 18 câu theo phương án đề xuất, ngày 202
 
 ## Chờ chốt
 
-Không còn câu nào: LL-Q1…LL-Q18 đã chốt ngày 2026-12-14 (mục "Điểm chốt 2026-12-14" ở trên).
+Không còn câu nào: LL-Q1…LL-Q18 đã chốt ngày 2026-12-14, LL-Q19…LL-Q20 ngày 2026-12-15 (các mục "Điểm chốt" ở trên).
 
 ## Thuật ngữ
 
@@ -429,7 +462,7 @@ lâu.
 
 **User story:** Là trẻ, tôi muốn được quà khi làm xong nhiệm vụ hôm nay.
 
-1. Phần thưởng theo LL-Q8, cách nhận theo LL-Q9, kho Đèn Pin theo LL-Q17.
+1. Phần thưởng theo LL-Q8, cách nhận theo LL-Q9, kho Đèn Pin theo LL-Q17; "nhiệm vụ xong" theo LL-Q19, LL-Q20.
 2. Một ngày tối đa một rương; nhận một lần dù chơi trên mấy máy.
 3. Phần thưởng tất định, không ngẫu nhiên, không mua được.
 4. Tomo đọc phần quà; có hiệu ứng nhẹ, tôn trọng "giảm chuyển động".

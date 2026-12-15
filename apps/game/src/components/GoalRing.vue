@@ -27,6 +27,7 @@ import {
 } from '@study/content';
 import { speaker } from '../audio';
 import { now } from '../progress/clock';
+import { missionTaskOpens } from '../progress/map';
 import { activeDoc } from '../progress/store';
 import { settings } from '../settings';
 
@@ -40,8 +41,9 @@ const CIRCLE = 2 * Math.PI * RADIUS;
 
 const view = computed(() => goalView(settings.ageGroup));
 const goal = computed(() => goalOf(settings));
-const xp = computed(() => (activeDoc.value ? dayXp(activeDoc.value, today) : 0));
-const week = computed(() => (activeDoc.value ? weekXp(activeDoc.value, mondayOf(today)) : 0));
+// Thưởng nhiệm vụ dùng cùng kiểm "việc mở được" với thẻ nhiệm vụ và rương (LL-Q19)
+const xp = computed(() => (activeDoc.value ? dayXp(activeDoc.value, today, missionTaskOpens) : 0));
+const week = computed(() => (activeDoc.value ? weekXp(activeDoc.value, mondayOf(today), missionTaskOpens) : 0));
 const reached = computed(() => xp.value >= goal.value);
 const fill = computed(() => Math.min(1, xp.value / goal.value));
 const dash = computed(() => `${(fill.value * CIRCLE).toFixed(2)} ${CIRCLE.toFixed(2)}`);

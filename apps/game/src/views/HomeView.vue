@@ -16,6 +16,7 @@ import {
 } from '@study/content';
 import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
+import ChestReveal from '../components/ChestReveal.vue';
 import EnergyLamps from '../components/EnergyLamps.vue';
 import GoalRing from '../components/GoalRing.vue';
 import MissionCard from '../components/MissionCard.vue';
@@ -76,6 +77,7 @@ const stars = computed(() => {
 const streak = ref<InstanceType<typeof StreakBadge> | null>(null);
 const mission = ref<InstanceType<typeof MissionCard> | null>(null);
 const goal = ref<InstanceType<typeof GoalRing> | null>(null);
+const chest = ref<InstanceType<typeof ChestReveal> | null>(null);
 
 /** Mầm bấm nút rời trang chủ: đọc tên nút (Yêu cầu 11.2) rồi mới chuyển, chờ tối đa chừng này để giọng hỏng không giữ bé. */
 const LITTLE_LABEL_MAX_MS = 1500;
@@ -106,12 +108,14 @@ const openTyping = () => readThen(gameNamesVi.typing, () => emit('typing'));
 // Nhà của Tomo (phase-2 design §7.2): Mầm trở lên, Hạt không có Nhà (P2-Q24)
 const openHouse = () => readThen(phrases.houseName, () => emit('house'));
 
-// Lời báo chuỗi, lời chúc đạt mục tiêu và lời của thẻ nhiệm vụ đọc một lượt để câu sau không cắt câu trước.
+// Lời báo chuỗi, lời chúc đạt mục tiêu, lời của thẻ nhiệm vụ và lời tặng quà của rương (thay lời khen xong nhiệm vụ,
+// learning-loop design §5.4) đọc một lượt để câu sau không cắt câu trước.
 onMounted(() => {
   const segments = [
     ...(streak.value?.opening() ?? []),
     ...(goal.value?.opening() ?? []),
     ...(mission.value?.opening() ?? []),
+    ...(chest.value?.opening() ?? []),
   ];
   if (segments.length > 0) void speaker.say(segments);
 });
@@ -253,6 +257,9 @@ onBeforeUnmount(() => {
       @play-free="(s: Subject, game: GameKind) => $emit('playFree', s, game)"
       @play-typing="(id: string) => $emit('playTyping', id)"
     />
+
+    <!-- Rương ngày chưa mở trên máy này (learning-loop design §5.4): sau thẻ nhiệm vụ để rương nhận lúc thẻ gắn đã có -->
+    <ChestReveal v-if="activeDoc" ref="chest" />
   </main>
 </template>
 

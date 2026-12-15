@@ -43,7 +43,7 @@ Rương ngày / tuần (việc 6–9) không thuộc phần này, chỉ có `mis
    - Màn đã vượt (EN-Q20, không sao) đứng sau màn mở như engagement chốt; không thành việc "Ba sao" (chỉ màn `done` thiếu sao).
      Ca engagement "màn đã vượt" trong `mission.test.ts` sửa theo 2 màn (Hạt vẫn thấy cả 3 màn).
    - `playFreeIn` giữ `freshFreePlay` (ưu tiên từ lâu chưa gặp); mã lượt vẫn `<đảo>-<trò>-free` nên việc "Chơi tự do" khớp.
-   - **Đề xuất (EN-Q10):** Cây hết Đèn Năng Lượng — việc màn / Ba sao bị chặn vẫn là chưa xong (đèn hồi trong ngày), "Chơi"
+   - **Đã chốt 2026-12-15 (LL-Q20, EN-Q10):** Cây hết Đèn Năng Lượng — việc màn / Ba sao bị chặn vẫn là chưa xong (đèn hồi trong ngày), "Chơi"
      mở việc không bị chặn trước (Chơi tự do, Luyện gõ, ôn — ôn nạp đầy đèn); chỉ còn việc bị chặn thì "Chơi" về việc màn và
      App đọc lời nhắc hết đèn (`MissionCard.vue` `blockedNow`). Ba sao nhắm màn đã xong nên thường không bị chặn.
    - `decor.test.ts` lấy `schema: 6` của main.
@@ -99,9 +99,9 @@ Rương ngày / tuần (việc 6–9) không thuộc phần này, chỉ có `mis
 3. Low để lại ở mục Review.
 4. Lệch nhỏ với design: `taskExists` dùng `findPlayableLevel` thay `findLevel` (màn vùng trở lại `draft` cũng không mở được ở
    `playLevel`); đã ghi ở `tasks.md` 4.3.
-5. **Câu hỏi chủ sản phẩm (đề xuất, EN-Q10 × nhiệm vụ):** Cây hết đèn thì "Chơi" của nhiệm vụ mở việc không bị chặn trước,
+5. **Đã chốt 2026-12-15 (LL-Q20, EN-Q10 × nhiệm vụ):** Cây hết đèn thì "Chơi" của nhiệm vụ mở việc không bị chặn trước,
    việc màn bị chặn vẫn chờ đèn (không tính xong). Phương án khác: tính việc màn bị chặn là xong như "Đã đổi bài" (dễ hơn
    nhưng làm nhiệm vụ / thưởng Hạt Sáng không cần chơi màn).
-6. **Lệch nhỏ (Low):** thưởng nhiệm vụ của `dayXp` dùng `taskExists` của nội dung, thẻ nhiệm vụ dùng `missionTaskOpens` của
+6. **Đã chốt 2026-12-15 (LL-Q19), sửa ở việc 6:** thưởng nhiệm vụ của `dayXp` dùng `taskExists` của nội dung, thẻ nhiệm vụ dùng `missionTaskOpens` của
    app: việc Chơi tự do của trò bản này chưa có (nhiệm vụ đồng bộ từ bản app mới hơn) hiện "xong" trên thẻ nhưng chưa có thưởng
    Hạt Sáng ở máy này. Rương (việc 6) nên chốt dùng hàm nào cho cả hai.
