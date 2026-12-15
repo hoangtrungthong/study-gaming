@@ -74,6 +74,13 @@ export function reviewStatus(subject: Subject): ReviewStatus {
   return { due: dueCards(doc(), subject, today).length, left: dailyLeft(doc(), today, settings.ageGroup) };
 }
 
+/** Trạng thái nút "Ôn": `open` có thẻ đến hạn và còn trần ngày; `none` chưa có thẻ đến hạn; `full` hôm nay đã ôn đủ (SR-Q3). */
+export type ReviewState = 'open' | 'none' | 'full';
+export function reviewState(status: ReviewStatus): ReviewState {
+  if (status.due === 0) return 'none';
+  return status.left === 0 ? 'full' : 'open';
+}
+
 /** Tổng số thẻ đến hạn hôm nay ở mọi đảo (lời khen khi ôn hết, SR-Q8). */
 export function dueToday(): number {
   const today = dayKey(now());

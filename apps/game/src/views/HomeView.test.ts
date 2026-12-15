@@ -72,6 +72,32 @@ afterEach(async () => {
   useDatabase(null);
 });
 
+describe('HomeView: Đèn Năng Lượng (engagement Yêu cầu 4)', () => {
+  it('Cây có đèn cạnh vòng Hạt Sáng; hết đèn thì có lời nhắc ôn; Chồi không có', async () => {
+    await start();
+    await createProfile({ ageGroup: 'cay', avatar: 'fox', nickname: 'An' });
+    settings.ageGroup = 'cay';
+    const w = mount(HomeView);
+    expect(w.get('.tools [data-testid="energy-lamps"]').attributes('data-lamps')).toBe('5');
+    expect(w.find('[data-testid="home-energy-empty"]').exists()).toBe(false);
+    const at = new Date(2026, 10, 19, 9, 0).toISOString();
+    await updateActiveDoc((doc) => ({ ...doc, energy: { lamps: 0, at, updatedAt: at, updatedBy: 'd' } }));
+    expect(w.get('[data-testid="home-energy-empty"]').text()).toContain(phrases.energyEmpty);
+    // Bố mẹ tắt đèn: không còn đèn, không còn lời nhắc
+    settings.energyOn = false;
+    await flushPromises();
+    expect(w.find('[data-testid="home-energy-empty"]').exists()).toBe(false);
+    expect(w.find('[data-testid="energy-lamps"]').exists()).toBe(false);
+    delete settings.energyOn;
+    w.unmount();
+    settings.ageGroup = 'choi';
+    const choi = mount(HomeView);
+    expect(choi.find('[data-testid="energy-lamps"]').exists()).toBe(false);
+    expect(choi.find('[data-testid="home-energy-empty"]').exists()).toBe(false);
+    choi.unmount();
+  });
+});
+
 describe('HomeView', () => {
   it('chưa có hồ sơ: liệt kê 3 đảo với 0 sao, mở đảo, mở cài đặt, Tomo chào; không có chip, nhiệm vụ, chuỗi', async () => {
     const w = mount(HomeView);

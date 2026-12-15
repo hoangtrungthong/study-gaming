@@ -62,6 +62,7 @@ const { setupPwa, updateReady } = await import('./pwa');
 const { resetMissionPraise } = await import('./components/MissionCard.vue');
 const { resetStreakAnnounced } = await import('./components/StreakBadge.vue');
 const { account } = await import('./account/session');
+const { playingLamps } = await import('./progress/energy');
 
 interface AppVm {
   lastResult: { levelId?: string; stars: number; wrong: string[]; usedHint: boolean } | null;
@@ -70,6 +71,7 @@ interface AppVm {
   mode: 'level' | 'free' | 'review' | 'skip';
   countsForAds: boolean;
   playingDraft: boolean;
+  energyNote: { kind: 'lost'; lost: number; left: number } | { kind: 'refilled' } | null;
 }
 
 const wrappers: VueWrapper[] = [];
@@ -699,6 +701,85 @@ describe('App — chơi màn và ghi tiến độ', () => {
     audio.mock!.speaker.speaking.value = false;
     await flushPromises();
     expect(audio.mock!.said.some((s) => s[0]!.text === phrases.reviewAllDone)).toBe(false);
+  });
+});
+
+describe('App — Đèn Năng Lượng (engagement Yêu cầu 4)', () => {
+  it('Cây: từ sai trừ đèn khi xong màn; hết đèn thì không mời "Màn tiếp", màn mới tạm khoá, màn đã xong chơi lại được; ôn phần 1 nạp đầy', async () => {
+    await profile('cay');
+    settings.ageGroup = 'cay';
+    const at = new Date().toISOString();
+    await updateActiveDoc((doc) => ({ ...doc, energy: { lamps: 2, at, updatedAt: at, updatedBy: 'd' } }));
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    await settle();
+    expect(playingLamps.value).toBe(true);
+    await finish(w, result('match', { wrong: ['en-cat'] }));
+    // Chưa xong màn (còn Viết Lại Từ): chưa trừ
+    expect(activeDoc.value!.energy!.lamps).toBe(2);
+    vm.nextStep!.go();
+    await settle();
+    await finish(w, result('write', { wrong: ['en-dog'] }));
+    expect(activeDoc.value!.energy!.lamps).toBe(0);
+    expect(vm.energyNote).toEqual({ kind: 'lost', lost: 2, left: 0 });
+    expect(vm.nextStep).toBeNull();
+
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+    audio.mock!.said.length = 0;
+    w.getComponent(IslandView).vm.$emit('play', 'en-r1-l2');
+    await settle();
+    expect(w.find('.game-view').exists()).toBe(false);
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([phrases.energyEmpty]);
+    w.getComponent(IslandView).vm.$emit('play', 'en-r1-l1');
+    await settle();
+    expect(vm.gameLevel.id).toBe('en-r1-l1');
+    expect(vm.energyNote).toBeNull();
+    // Chơi lại màn đã xong khi hết đèn: không trừ thêm, không báo; màn sau đã xong thì vẫn mời "Màn tiếp"
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      levels: { ...doc.levels, 'en-r1-l2': { bestStars: 1, firstDoneAt: 'x' } },
+    }));
+    await finish(w, result('match', { wrong: ['en-cat'] }));
+    vm.nextStep!.go();
+    await settle();
+    await finish(w, result('write'));
+    expect(vm.energyNote).toBeNull();
+    expect(vm.nextStep?.label).toBe('Màn tiếp');
+    gameView(w).vm.$emit('exit');
+    await flushPromises();
+
+    const ids = ['en-apple', 'en-cat'];
+    const card = { due: dayKey(new Date()), ivl: 3, ease: 250, lapses: 0, updatedAt: 'x', updatedBy: 'y' };
+    await updateActiveDoc((doc) => ({ ...doc, srs: Object.fromEntries(ids.map((id) => [id, card])) }));
+    w.getComponent(IslandView).vm.$emit('review');
+    await settle();
+    expect(vm.mode).toBe('review');
+    expect(playingLamps.value).toBe(false);
+    await finish(w, result(vm.gameLevel.game, { firstTry: ids }));
+    expect(activeDoc.value!.energy!.lamps).toBe(5);
+    expect(vm.energyNote).toEqual({ kind: 'refilled' });
+    // "Chơi lại" trong trò (không qua start): lời báo của lượt trước bỏ ngay khi trò xong
+    gameView(w).vm.$emit('finish', result(vm.gameLevel.game));
+    expect(vm.energyNote).toBeNull();
+  });
+
+  it('Chồi: không có đèn, không trừ, không báo', async () => {
+    await profile('choi');
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    await settle();
+    expect(playingLamps.value).toBe(false);
+    await finish(w, result('match', { wrong: ['en-cat'] }));
+    vm.nextStep!.go();
+    await settle();
+    await finish(w, result('write', { wrong: ['en-dog'] }));
+    expect(activeDoc.value!.energy).toBeUndefined();
+    expect(vm.energyNote).toBeNull();
   });
 });
 
@@ -1570,6 +1651,10 @@ describe('App — góc chữ cái của Hạt (spec alphabet, design §8)', () =
     w.getComponent(AlphabetHomeView).vm.$emit('playLevel', 'en-r1-l1');
     await settle();
     expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
+    // Đổi hồ sơ từ góc chữ cái: mở danh sách hồ sơ
+    w.getComponent(AlphabetHomeView).vm.$emit('switchProfile');
+    await settle();
+    expect(w.findComponent(ProfilePickerView).exists()).toBe(true);
   });
 
   it('Cài đặt của Hạt mở thẳng lớp bé (UI-8, thay AB-Q13 (a)); phần bố mẹ qua cổng, Back đóng cổng; đổi sang Mầm thì về trang chủ thường', async () => {

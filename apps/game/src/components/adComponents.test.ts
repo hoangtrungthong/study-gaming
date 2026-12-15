@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick, ref } from 'vue';
 import { phrases } from '@study/content';
 import type { AdDecision } from '../ads/types';
+import type { EnergyNote } from '../progress/energy';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
@@ -20,7 +21,7 @@ const { treatmentFor } = await import('../ads/rules');
 const { default: RewardOffer } = await import('./RewardOffer.vue');
 const { default: AdBanner } = await import('./AdBanner.vue');
 const { default: ResultPanel } = await import('./ResultPanel.vue');
-const { nextStepKey, resultCountsForAdsKey } = await import('./nextStep');
+const { nextStepKey, resultCountsForAdsKey, resultEnergyKey } = await import('./nextStep');
 
 const said = () => audio.mock!.said.map((s) => s[0]!.text);
 
@@ -296,6 +297,34 @@ describe('ResultPanel — lời mời +3 Đèn Pin (CK-1)', () => {
     expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
     expect(said().at(-1)).toBe(phrases.adRewardHint);
     expect(currentAdScreen()).toBe('result');
+  });
+
+  it('lời báo Đèn Năng Lượng (Cây): hiện khi lượt đã ghi, Tomo đọc sau lời kết quả, trước lời mời Đèn Pin, chỉ một lần', async () => {
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    hintsLeft.value = 1;
+    const note = ref<EnergyNote | null>(null);
+    audio.mock!.speaker.speaking.value = true;
+    const w = mount(ResultPanel, {
+      props: { stars: 1, message: 'x' },
+      global: { provide: { [resultEnergyKey as symbol]: note } },
+    });
+    await flushPromises();
+    expect(w.find('[data-testid="result-energy"]').exists()).toBe(false);
+    note.value = { kind: 'lost', lost: 2, left: 3 };
+    await flushPromises();
+    expect(w.get('[data-testid="result-energy"]').text()).toBe(
+      '🔋 Bạn mất 2 Đèn Năng Lượng. Bạn còn 3 Đèn Năng Lượng.',
+    );
+    // Đang đọc kết quả: chưa đọc lời báo đèn, chưa mời
+    expect(said()).toEqual([]);
+    expect(offer).not.toHaveBeenCalled();
+    audio.mock!.speaker.speaking.value = false;
+    await flushPromises();
+    expect(said()).toEqual([phrases.energyLost, phrases.adOfferHint]);
+    audio.mock!.speaker.speaking.value = true;
+    audio.mock!.speaker.speaking.value = false;
+    await flushPromises();
+    expect(said().filter((t) => t === phrases.energyLost)).toHaveLength(1);
   });
 
   it('còn ≥ 2 Đèn Pin thì không mời; "Thôi" thì ẩn lời mời, kết quả vẫn còn', async () => {

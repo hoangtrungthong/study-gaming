@@ -21,3 +21,12 @@ export const resultCountsForAdsKey: InjectionKey<Readonly<Ref<boolean>>> = Symbo
 
 /** Bảng kết quả này có hiện sao không: bảng các phần của bài Thử vượt thì không (engagement chốt 2026-12-15). Không cung cấp = có. */
 export const resultShowStarsKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('resultShowStars');
+
+/**
+ * Lời báo Đèn Năng Lượng của lượt vừa xong (engagement Yêu cầu 4): "mất n đèn, còn x/5" hoặc "đã nạp đầy". Có sau khi lượt được
+ * ghi (bảng kết quả đã hiện), nên bảng đọc giá trị này theo dõi được. Không cung cấp = không có.
+ */
+/** Đèn đổi sau một lượt: mất đèn (màn có từ sai) hoặc nạp đầy (xong phần 1 của lượt ôn khi chưa đầy). */
+export type EnergyNote = { kind: 'lost'; lost: number; left: number } | { kind: 'refilled' };
+
+export const resultEnergyKey: InjectionKey<Readonly<Ref<EnergyNote | null>>> = Symbol('resultEnergy');

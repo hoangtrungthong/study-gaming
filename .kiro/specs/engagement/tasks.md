@@ -36,9 +36,9 @@ test sạch, không cảnh báo. Không thêm thư viện. Xong mỗi phần ch�
 
 ## Phần 4 — Đèn Năng Lượng (nhánh `feat/engage-energy`)
 
-- [ ] 4.1 `energy.ts` (`lampsNow`, `spendLamps`, `refillLamps`), gọi từ `recordLevel`
-- [ ] 4.2 Đèn trên màn chơi (Cây), chặn mở màn mới khi hết đèn, lời nhắc ôn; công tắc ở Góc phụ huynh
-- [ ] 4.3 E2E Cây hết đèn → ôn → nạp đầy; DoD
+- [x] 4.1 `energy.ts` (`lampsNow`, `spendLamps`, `refillLamps`), gọi từ `recordLevel`
+- [x] 4.2 Đèn trên màn chơi (Cây), chặn mở màn mới khi hết đèn, lời nhắc ôn; công tắc ở Góc phụ huynh
+- [x] 4.3 E2E Cây hết đèn → ôn → nạp đầy; DoD
 
 ## Phần 5 — Bảng tuần gia đình + chính mình (nhánh `feat/engage-board`)
 

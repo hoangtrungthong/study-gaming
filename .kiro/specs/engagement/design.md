@@ -135,9 +135,12 @@ export function spendLamps(doc, wrongCount, ctx): ProgressDoc;              // c
 export function refillLamps(doc, ctx): ProgressDoc;                         // xong phần 1 lượt ôn
 ```
 
-- `recordLevel` của màn thật / màn trùm gọi `spendLamps` với số câu sai (`input.wrong.length`) khi `energyActive`.
+- `recordLevel` của màn thật / màn trùm gọi `spendLamps` với số từ sai (không trùng) khi `energyActive`, lúc xong màn (chốt
+  2026-12-15: không ngắt màn giữa chừng, không xuống dưới 0); bảng kết quả báo "mất n đèn, còn x/5" hoặc "đã nạp đầy".
 - Mở màn mới khi `lampsNow = 0`: `HomeView` / bản đồ hiện lời nhắc "Đèn hết rồi, ôn một lượt để nạp đầy nhé" kèm nút Ôn; màn đã
-  mở vẫn hiện nhưng chạm thì hiện lời nhắc. Ôn tập, Chơi tự do, Luyện gõ, Nhà, kiểm tra vượt vùng không bị chặn.
+  mở vẫn hiện nhưng chạm thì hiện lời nhắc. Chỉ chặn màn chưa xong (mở, đã vượt, màn trùm chưa thắng; chốt 2026-12-15), màn
+  đã xong chơi lại được. Ôn tập, Chơi tự do, Luyện gõ, Nhà, kiểm tra vượt vùng không bị chặn. Nút Ôn của lời nhắc ở bản đồ
+  đảo (lượt ôn theo đảo); trang chủ chỉ có lời nhắc.
 - Không có chỗ mua / quảng cáo nào gắn với đèn (EN-Q11).
 
 ## 7. Bảng tuần (`WeekBoardView.vue`)

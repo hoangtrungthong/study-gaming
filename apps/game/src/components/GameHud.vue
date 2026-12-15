@@ -2,6 +2,8 @@
 import { isLittle } from '@study/content';
 import { computed } from 'vue';
 import { settings } from '../settings';
+import { playingLamps } from '../progress/energy';
+import EnergyLamps from './EnergyLamps.vue';
 
 /**
  * Thanh trên cùng dùng chung cho 9 trò (audit 2026-12-10 việc 8): [← Đảo] [tên trò + thanh tiến độ] [Đèn Pin], và hàng
@@ -54,6 +56,8 @@ const percent = computed(() => {
       <slot name="stats" />
     </div>
     <div class="side">
+      <!-- Đèn Năng Lượng của Cây khi chơi màn có tính đèn; đèn chỉ trừ lúc xong màn nên không đổi giữa lượt -->
+      <EnergyLamps v-if="playingLamps" compact />
       <slot name="hint" />
     </div>
   </header>
@@ -122,6 +126,8 @@ h2 {
 }
 .side {
   display: flex;
+  align-items: center;
+  gap: 6px;
   justify-content: flex-end;
 }
 .replay-row {
