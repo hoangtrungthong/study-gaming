@@ -3,19 +3,8 @@ import { emptyProgress } from './migrate';
 import { mergeProgress } from './merge';
 import { emptyCounters, recordLevel, type RecordContext } from './record';
 import { XP_DAY_MAX, XP_TOTAL_MAX, type Mission, type ProgressDoc } from './types';
-import {
-  DEFAULT_DAILY_GOAL,
-  XP,
-  addXp,
-  dayXp,
-  goalOf,
-  goalView,
-  missionComplete,
-  mondayOf,
-  totalXp,
-  weekXp,
-  xpForRun,
-} from './xp';
+import { DEFAULT_DAILY_GOAL, XP, addXp, dayXp, goalOf, goalView, mondayOf, totalXp, weekXp, xpForRun } from './xp';
+import { missionComplete } from './rewards';
 
 const base = (): ProgressDoc =>
   emptyProgress({
@@ -66,8 +55,10 @@ describe('xpForRun (EN-Q2)', () => {
 
 describe('nhiệm vụ', () => {
   it('missionComplete: mọi việc có trong done; nhiệm vụ rỗng / thiếu thì chưa xong', () => {
-    expect(missionComplete(mission(['a', 'b'], ['level:a', 'level:b']))).toBe(true);
-    expect(missionComplete(mission(['a', 'b'], ['level:a']))).toBe(false);
+    expect(missionComplete(mission(['en-r1-l1', 'en-r1-l2'], ['level:en-r1-l1', 'level:en-r1-l2']))).toBe(true);
+    expect(missionComplete(mission(['en-r1-l1', 'en-r1-l2'], ['level:en-r1-l1']))).toBe(false);
+    // Việc có màn đã gỡ khỏi nội dung tính là xong (learning-loop §4.4): thưởng nhiệm vụ không bị khoá mãi
+    expect(missionComplete(mission(['en-r1-l1', 'x-old'], ['level:en-r1-l1']))).toBe(true);
     expect(missionComplete(mission([], []))).toBe(false);
     expect(missionComplete(undefined)).toBe(false);
   });
@@ -110,7 +101,7 @@ describe('addXp, dayXp, weekXp, totalXp', () => {
     // Nhiệm vụ của ngày xong hết: thêm thưởng một lần vào ngày đó (và tuần), không vào tổng các lượt chơi
     const withMission = {
       ...doc,
-      missions: { '2026-11-30': mission(['a'], ['level:a']), '2026-12-01': mission(['b']) },
+      missions: { '2026-11-30': mission(['en-r1-l1'], ['level:en-r1-l1']), '2026-12-01': mission(['en-r1-l2']) },
     };
     expect(dayXp(withMission, '2026-11-30')).toBe(14 + XP.mission);
     expect(dayXp(withMission, '2026-12-01')).toBe(0);
@@ -177,6 +168,32 @@ describe('recordLevel cộng Hạt Sáng (engagement design §3)', () => {
     expect(dayXp(again, '2026-12-01')).toBe(12 + 6 + XP.mission);
     const other = recordLevel(start, play('en-r1-l2', 1), ctx(at(1), 'dev-b'));
     expect(dayXp(mergeProgress(done, other), '2026-12-01')).toBe(12 + 12 + XP.mission);
+  });
+
+  it('nhiệm vụ có việc đổi món (Ba sao / Chơi tự do / Luyện gõ): thưởng một lần khi việc cuối xong, hai máy gộp vẫn một', () => {
+    const variety: Mission = {
+      createdAt: '2026-12-01T00:00:00.000Z',
+      tasks: [
+        { id: 'stars:en-r1-l1', kind: 'stars', levelId: 'en-r1-l1' },
+        { id: 'free:en-match', kind: 'free', subject: 'en', game: 'match' },
+        { id: 'typing:typing-l1', kind: 'typing', levelId: 'typing-l1' },
+      ],
+      done: [],
+    };
+    const start = { ...base(), missions: { '2026-12-01': variety } };
+    const bonus = (d: ProgressDoc) =>
+      dayXp(d, '2026-12-01') - Object.values(d.byDevice).reduce((s, c) => s + (c.xp?.['2026-12-01'] ?? 0), 0);
+    let doc = recordLevel(start, play('en-r1-l1', 2), ctx(at(1)));
+    doc = recordLevel(doc, play('en-match-free'), ctx(at(1)));
+    doc = recordLevel(doc, play('typing-l1', 3), ctx(at(1)));
+    // Ba sao chưa xong (2 sao): chưa thưởng
+    expect(bonus(doc)).toBe(0);
+    doc = recordLevel(doc, play('en-r1-l1', 3), ctx(at(1, 11)));
+    expect(bonus(doc)).toBe(XP.mission);
+    doc = recordLevel(doc, play('en-match-free'), ctx(at(1, 12)));
+    expect(bonus(doc)).toBe(XP.mission);
+    const other = recordLevel(doc, play('typing-l1', 3), ctx(at(1, 13), 'dev-b'));
+    expect(bonus(mergeProgress(doc, other))).toBe(XP.mission);
   });
 
   it('"Chơi lại" phần 1 của lượt ôn (cùng mã) và Thử thách tuần chơi lại không cộng thêm', () => {

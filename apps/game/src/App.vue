@@ -514,13 +514,21 @@ function playTypingSpeed() {
 }
 
 /**
- * Chơi tự do một trò với từ của các màn đã mở (CC-22), ưu tiên từ lâu chưa gặp (engagement Yêu cầu 2.2); trò khoá (CC-24)
- * thì đảo không phát sự kiện này.
+ * Chơi tự do một trò của đảo `s` với từ của các màn đã mở (CC-22): từ bản đồ đảo, hoặc việc "Chơi tự do" của nhiệm vụ hôm
+ * nay (learning-loop design §4.5, đảo ghi trong việc), ưu tiên từ lâu chưa gặp (engagement Yêu cầu 2.2). Trò khoá
+ * (CC-24), trò bản này chưa có (nhiệm vụ từ bản app mới hơn) hoặc Hạt ở góc chữ cái (AB-2) thì không mở.
  */
-function playFree(kind: GameKind) {
-  const content = freePlayContent(subject.value, kind, openLevelIds(islandStates(subject.value)));
+function playFreeIn(s: Subject, kind: GameKind) {
+  if (hatCorner.value || !games.some((g) => g.kind === kind)) return;
+  const content = freePlayContent(s, kind, openLevelIds(islandStates(s)));
   const doc = activeDoc.value;
-  if (content) start(subject.value, doc ? freshFreePlay(content, doc, Math.random) : content, 'free');
+  // `freshFreePlay` giữ mã lượt `<đảo>-<trò>-free`, nên việc "Chơi tự do" của nhiệm vụ vẫn khớp
+  if (content) start(s, doc ? freshFreePlay(content, doc, Math.random) : content, 'free');
+}
+
+/** Chơi tự do ở đảo đang xem; trò khoá thì đảo không phát sự kiện này. */
+function playFree(kind: GameKind) {
+  playFreeIn(subject.value, kind);
 }
 
 /** Thử thách tuần (engagement Yêu cầu 2.3): lượt như Chơi tự do (không "Màn tiếp"), mã `theme-<thứ Hai>` thưởng một lần. */
@@ -1087,6 +1095,8 @@ onBeforeUnmount(() => {
       @switch-profile="openPicker(true)"
       @play-level="playLevel"
       @play-review="playReview"
+      @play-free="playFreeIn"
+      @play-typing="playTyping"
       @typing="openTyping"
       @house="openHouse()"
       @theme="playTheme"

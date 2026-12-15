@@ -25,6 +25,7 @@ export * from './progress/migrate.js';
 export * from './progress/unlock.js';
 export * from './progress/alphabet.js';
 export * from './progress/mission.js';
+export * from './progress/rewards.js';
 export * from './orderCode.js';
 export * from './vietqr.js';
 export * from './progress/srs.js';

@@ -65,12 +65,12 @@ afterEach(async () => {
 });
 
 describe('MissionCard', () => {
-  it('lần đầu trong ngày tạo nhiệm vụ (3 màn + 1 ôn tập) và lưu vào gói; "Chơi" mở việc kế tiếp', async () => {
+  it('lần đầu trong ngày tạo nhiệm vụ (2 màn + 1 đổi món + 1 ôn tập) và lưu vào gói; "Chơi" mở việc kế tiếp', async () => {
     await start();
     const w = mount(MissionCard);
     await flushProgress();
     const mission = activeDoc.value!.missions[DAY]!;
-    expect(mission.tasks.map((t) => t.kind)).toEqual(['level', 'level', 'level', 'review']);
+    expect(mission.tasks.map((t) => t.kind)).toEqual(['level', 'level', 'free', 'review']);
     expect(mission.tasks[0]).toMatchObject({ levelId: enL1.id });
     expect(w.findAll('.task')).toHaveLength(4);
     // Thẻ gọn: chỉ hiện "đã xong / tổng", bấm tiêu đề mới mở danh sách
@@ -148,31 +148,128 @@ describe('MissionCard', () => {
     expect(lastSaid()).toEqual([phrases.missionIntro, phrases.missionLeft, '1', phrases.missionPlay]);
   });
 
-  it('màn không còn trong nội dung vẫn hiện bằng mã màn', async () => {
+  it('việc đã đổi bài (màn bị gỡ): mờ, "Đã đổi bài", tính là xong, "Chơi" bỏ qua; Tomo báo một câu', async () => {
     await start();
-    await setMission({ createdAt: '', tasks: [{ id: 'level:x-old', kind: 'level', levelId: 'x-old' }], done: [] });
+    const gone = { id: 'level:x-old', kind: 'level' as const, levelId: 'x-old' };
+    const level = { id: `level:${enL1.id}`, kind: 'level' as const, levelId: enL1.id };
+    await setMission({ createdAt: '', tasks: [gone, level], done: [] });
     const w = mount(MissionCard);
-    expect(w.text()).toContain('x-old');
-  });
-
-  it('việc của gói 5: "Ba sao" mở màn như việc màn; "Chơi tự do" / "Luyện gõ" hiện bằng mã, chưa mở (learning-loop việc 1)', async () => {
-    await start();
-    const stars = { id: `stars:${enL1.id}`, kind: 'stars' as const, levelId: enL1.id };
-    const free = { id: 'free:en-match', kind: 'free' as const, subject: 'en' as const, game: 'match' as const };
-    const typing = { id: 'typing:typing-l1', kind: 'typing' as const, levelId: 'typing-l1' };
-    await setMission({ createdAt: '', tasks: [stars, free, typing], done: [] });
-    const w = mount(MissionCard);
-    expect(w.get(`[data-testid="mission-task-${stars.id}"]`).text()).toContain(`${regions.en[0]!.titleVi} · Màn 1`);
-    expect(w.get(`[data-testid="mission-task-${free.id}"]`).text()).toContain(free.id);
-    expect(w.get(`[data-testid="mission-task-${typing.id}"]`).text()).toContain('typing-l1');
+    const row = w.get(`[data-testid="mission-task-${gone.id}"]`);
+    expect(row.classes()).toEqual(expect.arrayContaining(['done', 'gone']));
+    expect(row.text()).toContain('Đã đổi bài');
+    expect(row.text()).toContain('Tính là xong');
+    expect(w.get('[data-testid="mission-progress"]').text()).toBe('1/2');
     await w.get('[data-testid="mission-play"]').trigger('click');
     expect(w.emitted('playLevel')).toEqual([[enL1.id]]);
-    for (const id of [stars.id, free.id]) {
-      await markDone(id);
-      await w.get('[data-testid="mission-play"]').trigger('click');
-    }
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([
+      phrases.missionIntro,
+      phrases.taskGone,
+      phrases.missionLeft,
+      '1',
+      phrases.missionPlay,
+    ]);
+    // Việc còn lại xong: cả nhiệm vụ xong, Tomo khen
+    await markDone(level.id);
+    expect(w.get('[data-testid="mission-finished"]').text()).toContain('Đã xong hôm nay');
+    expect(texts(w)).toEqual([phrases.missionAllDone]);
+    // Đã ghi xong trước khi màn bị gỡ: vẫn mờ "Đã đổi bài" (không còn tên màn), Tomo không nhắc lại
+    await setMission({ createdAt: '', tasks: [gone, level], done: [gone.id] });
+    expect(w.get(`[data-testid="mission-task-${gone.id}"]`).classes()).toContain('gone');
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).not.toContain(phrases.taskGone);
+  });
+
+  it('việc đổi món: nhãn Ba sao / Chơi tự do / Luyện gõ, "Chơi" phát đúng sự kiện, Tomo đọc việc kế tiếp', async () => {
+    await start();
+    const stars = { id: `stars:${enL1.id}`, kind: 'stars' as const, levelId: enL1.id };
+    const free = { id: 'free:ja-match', kind: 'free' as const, subject: 'ja' as const, game: 'match' as const };
+    const newer = { id: 'free:en-future', kind: 'free' as const, subject: 'en' as const, game: 'future' as 'match' };
+    const typing = { id: 'typing:typing-l3', kind: 'typing' as const, levelId: 'typing-l3' };
+    await setMission({ createdAt: '', tasks: [stars, free, typing, newer], done: [] });
+    const w = mount(MissionCard);
+    const row = (id: string) => w.get(`[data-testid="mission-task-${id}"]`).text();
+    expect(row(stars.id)).toContain(`⭐⭐⭐Ba sao · ${regions.en[0]!.titleVi} · Màn 1`);
+    expect(row(free.id)).toContain(`${phrases.buttonFreePlay} · Ghép Đôi`);
+    expect(row(typing.id)).toContain('⌨️Luyện gõ · Bài 3');
+    // Trò của bản app mới hơn (nhiệm vụ đồng bộ từ máy khác): không mở được, tính là xong, "Chơi" bỏ qua
+    expect(row(newer.id)).toContain('Đã đổi bài');
+    const lastSaid = () => audio.mock!.said.at(-1)!.map((s) => s.text);
+
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(lastSaid()).toContain(phrases.missionStars);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playLevel')).toEqual([[enL1.id]]);
+    await markDone(stars.id);
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(lastSaid()).toContain(phrases.missionFree);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playFree')).toEqual([['ja', 'match']]);
+    await markDone(free.id);
+    await w.get('[data-testid="mission-read"]').trigger('click');
+    expect(lastSaid()).toContain(phrases.missionTyping);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playTyping')).toEqual([['typing-l3']]);
     expect(w.emitted('playLevel')).toHaveLength(1);
     expect(w.emitted('playReview')).toBeUndefined();
+  });
+
+  it('việc không mở được ở bản này / hồ sơ này tính là xong: trò không hợp đảo, Luyện gõ khi đã đổi sang Hạt', async () => {
+    await start();
+    const kana = { id: 'free:en-kana', kind: 'free' as const, subject: 'en' as const, game: 'kana' as const };
+    const typing = { id: 'typing:typing-l1', kind: 'typing' as const, levelId: 'typing-l1' };
+    await setMission({ createdAt: '', tasks: [kana, typing], done: [] });
+    const w = mount(MissionCard);
+    expect(w.get(`[data-testid="mission-task-${kana.id}"]`).classes()).toContain('gone');
+    expect(w.get(`[data-testid="mission-task-${typing.id}"]`).classes()).not.toContain('gone');
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playTyping')).toEqual([['typing-l1']]);
+    settings.ageGroup = 'hat';
+    await w.vm.$nextTick();
+    expect(w.get(`[data-testid="mission-task-${typing.id}"]`).classes()).toContain('gone');
+    expect(w.get('[data-testid="mission-finished"]').text()).toContain('Đã xong hôm nay');
+  });
+
+  it('Cây hết Đèn Năng Lượng: "Chơi" mở việc không bị chặn trước (ôn / đổi món), hết thì về việc màn (đề xuất)', async () => {
+    await start('cay');
+    settings.ageGroup = 'cay';
+    const level = { id: `level:${enL1.id}`, kind: 'level' as const, levelId: enL1.id };
+    const free = { id: 'free:en-match', kind: 'free' as const, subject: 'en' as const, game: 'match' as const };
+    const review = { id: `review:${DAY}`, kind: 'review' as const, itemIds: ['en-apple'] };
+    await setMission({ createdAt: '', tasks: [level, free, review], done: [] });
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      energy: { lamps: 0, at: new Date(2026, 10, 19, 9, 0).toISOString(), updatedAt: 'x', updatedBy: 'd' },
+    }));
+    const w = mount(MissionCard);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playFree')).toEqual([['en', 'match']]);
+    expect(w.emitted('playLevel')).toBeUndefined();
+    // Việc màn bị chặn vẫn là chưa xong
+    expect(w.get('[data-testid="mission-progress"]').text()).toBe('0/3');
+    await markDone(free.id);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playReview')).toHaveLength(1);
+    await markDone(review.id);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    expect(w.emitted('playLevel')).toEqual([[enL1.id]]);
+  });
+
+  it('big (Mầm): nút lớn mở đúng việc đổi món kế tiếp', async () => {
+    await start('mam');
+    settings.ageGroup = 'mam';
+    settings.autoRead = false;
+    const free = { id: 'free:en-match', kind: 'free' as const, subject: 'en' as const, game: 'match' as const };
+    const typing = { id: 'typing:typing-l1', kind: 'typing' as const, levelId: 'typing-l1' };
+    await setMission({ createdAt: '', tasks: [free, typing], done: [] });
+    const w = mount(MissionCard, { props: { big: true } });
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('playFree')).toEqual([['en', 'match']]);
+    await markDone(free.id);
+    await w.get('[data-testid="mission-play"]').trigger('click');
+    await flushPromises();
+    expect(w.emitted('playTyping')).toEqual([['typing-l1']]);
   });
 
   it('xong hết: hiện "Đã xong hôm nay", Tomo khen một lần trong lần mở app, nút nghe đọc "đã xong"', async () => {

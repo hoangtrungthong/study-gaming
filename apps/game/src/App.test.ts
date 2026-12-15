@@ -1619,6 +1619,70 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
   });
 });
 
+describe('App — việc đổi món của nhiệm vụ (learning-loop design §4.5)', () => {
+  const day = () => dayKey(new Date());
+  async function withMission() {
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      missions: {
+        [day()]: {
+          createdAt: '',
+          tasks: [
+            { id: 'free:ja-match', kind: 'free', subject: 'ja', game: 'match' },
+            { id: 'typing:typing-l1', kind: 'typing', levelId: 'typing-l1' },
+          ],
+          done: [],
+        },
+      },
+    }));
+  }
+
+  it('"Chơi tự do" mở trò ở đảo ghi trong việc (không phải đảo đang xem), xong lượt thì xong việc', async () => {
+    await profile();
+    await withMission();
+    const w = mountApp();
+    const vm = vmOf(w);
+    w.getComponent(HomeView).vm.$emit('playFree', 'ja', 'match');
+    await settle();
+    expect(vm.mode).toBe('free');
+    expect(vm.gameLevel.id).toBe('ja-match-free');
+    expect(progress.lastSubject).toBe('ja');
+    await finish(w, result('match'));
+    expect(activeDoc.value!.missions[day()]!.done).toEqual(['free:ja-match']);
+    expect(Object.keys(activeDoc.value!.levels)).toEqual([]);
+  });
+
+  it('"Luyện gõ" mở bài của việc như góc Luyện Gõ, xong bài thì xong việc', async () => {
+    await profile('cay');
+    await withMission();
+    const w = mountApp();
+    const vm = vmOf(w);
+    w.getComponent(HomeView).vm.$emit('playTyping', 'typing-l1');
+    await settle();
+    expect(vm.gameLevel).toEqual({ id: 'typing-l1', game: 'typing' });
+    await finish(w, result('typing'));
+    expect(activeDoc.value!.missions[day()]!.done).toEqual(['typing:typing-l1']);
+  });
+
+  it('trò bản này chưa có thì không mở; Hạt ở góc chữ cái không mở được việc ngoài chữ cái', async () => {
+    showDraftRegions(true);
+    await profile('mam');
+    const w = mountApp();
+    const home = w.getComponent(HomeView);
+    home.vm.$emit('playFree', 'en', 'not-a-game' as GameKind);
+    await settle();
+    expect(w.find('.game-view').exists()).toBe(false);
+    // Đổi sang Hạt (góc chữ cái bật): việc của nhiệm vụ cũ không mở trò ngoài chữ cái
+    settings.ageGroup = 'hat';
+    home.vm.$emit('playFree', 'en', 'match');
+    home.vm.$emit('playTyping', 'typing-l1');
+    home.vm.$emit('playLevel', 'en-r1-l1');
+    await settle();
+    expect(w.find('.game-view').exists()).toBe(false);
+    expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
+  });
+});
+
 describe('App — góc chữ cái của Hạt (spec alphabet, design §8)', () => {
   it('Hạt có màn chữ cái: vào góc chữ cái, không thấy trang chủ / đảo; Back thoát app; quảng cáo nền là trang chủ', async () => {
     showDraftRegions(true);

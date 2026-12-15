@@ -58,7 +58,7 @@ describe('câu đọc của các trò mới', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('câu của lượt ôn (review-srs) được tạo sẵn âm thanh; lời nhiệm vụ không còn gắn với Mưa Chữ', () => {
+  it('câu của lượt ôn (review-srs) và việc đổi món (learning-loop) được tạo sẵn âm thanh; lời nhiệm vụ không còn gắn với Mưa Chữ', () => {
     const keys = collectSpeech([decks.en]).map(speechKey);
     for (const text of [
       phrases.reviewButton,
@@ -68,6 +68,10 @@ describe('câu đọc của các trò mới', () => {
       phrases.reviewNone,
       phrases.reviewDailyDone,
       phrases.reviewAllDone,
+      phrases.missionStars,
+      phrases.missionFree,
+      phrases.missionTyping,
+      phrases.taskGone,
     ]) {
       expect(keys).toContain(`vi|${text}`);
     }
