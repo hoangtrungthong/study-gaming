@@ -72,16 +72,14 @@ export function dailyLeft<S extends object>(doc: ProgressDoc<S>, today: DayKey, 
 }
 
 /**
- * Thẻ đến hạn của đảo `subject`: quá hạn lâu nhất trước, rồi bậc thấp, rồi id. Id không còn trong bộ từ (mục học bị xoá) bị
+ * Thẻ đến hạn của đảo `subject`: quá hạn lâu nhất trước, rồi khoảng ngày ngắn hơn (learning-loop Yêu cầu 1.6), rồi id. Id không còn trong bộ từ (mục học bị xoá) bị
  * bỏ qua nhưng thẻ vẫn giữ trong gói (Yêu cầu 1.5).
  */
 export function dueCards<S extends object>(doc: ProgressDoc<S>, subject: Subject, today: DayKey): string[] {
   const inDeck = new Set(decks[subject].items.map((i) => i.id));
   return Object.entries(doc.srs)
     .filter(([id, card]) => inDeck.has(id) && isDue(card, today))
-    .sort(([a, x], [b, y]) =>
-      x.due < y.due ? -1 : x.due > y.due ? 1 : x.step - y.step || (a < b ? -1 : a > b ? 1 : 0),
-    )
+    .sort(([a, x], [b, y]) => (x.due < y.due ? -1 : x.due > y.due ? 1 : x.ivl - y.ivl || (a < b ? -1 : a > b ? 1 : 0)))
     .map(([id]) => id);
 }
 

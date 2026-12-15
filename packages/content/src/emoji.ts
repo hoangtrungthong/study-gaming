@@ -1,7 +1,8 @@
 import { decks, subjects } from './decks.js';
 import { kanjiPartsFile } from './kanjiParts.js';
+import { decorFile } from './progress/decor.js';
 import { alphabets, regions, sentenceDecks } from './regions.js';
-import type { AlphabetFile, Deck, KanjiPartsFile, Level, Region, SentenceDeck, Subject } from './types.js';
+import type { AlphabetFile, Deck, DecorFile, KanjiPartsFile, Level, Region, SentenceDeck, Subject } from './types.js';
 
 /**
  * Bộ emoji đóng gói (ui-redesign UI-4, UI-15): Twemoji của jdecked, ghim theo commit của bản phát hành để tải lại ra đúng
@@ -38,9 +39,18 @@ export interface EmojiSources {
   alphabets: Partial<Record<Subject, AlphabetFile>>;
   /** Bảng ghép Ghép Bộ Kanji (phase-2 J3). */
   kanjiParts?: KanjiPartsFile;
+  /** Đồ trang trí Nhà của Tomo (phase-2 design §7.1). */
+  decor?: DecorFile;
 }
 
-const defaultSources: EmojiSources = { decks, regions, sentenceDecks, alphabets, kanjiParts: kanjiPartsFile };
+const defaultSources: EmojiSources = {
+  decks,
+  regions,
+  sentenceDecks,
+  alphabets,
+  kanjiParts: kanjiPartsFile,
+  decor: decorFile,
+};
 
 function idsOf(list: readonly Region[], pick: (level: Level) => readonly string[] | undefined): Set<string> {
   return new Set(list.flatMap((r) => r.levels.flatMap((l) => pick(l) ?? [])));
@@ -77,6 +87,11 @@ export function playerEmoji(src: EmojiSources = defaultSources): string[] {
   // Bảng ghép kanji chỉ tính khi đã duyệt: còn `draft` thì người chơi không thấy, duyệt xong thì test báo thiếu file
   if ((src.kanjiParts?.status ?? 'reviewed') === 'reviewed')
     for (const k of src.kanjiParts?.kanji ?? []) out.add(k.emoji);
+  // Đồ trang trí: Nhà của Tomo chỉ hiện đồ của vùng người chơi thấy (vùng `draft` duyệt xong thì test báo thiếu file)
+  const shownRegions = new Set(
+    subjects.flatMap((s) => src.regions[s].filter((r) => r.status !== 'draft').map((r) => r.id)),
+  );
+  for (const item of src.decor?.items ?? []) if (shownRegions.has(item.regionId)) out.add(item.emoji);
   return [...out].sort();
 }
 

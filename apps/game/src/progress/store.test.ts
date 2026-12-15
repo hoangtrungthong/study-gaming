@@ -38,11 +38,13 @@ import {
   forgetDeletedProfiles,
   disposeProgress,
   flushProgress,
+  grantActiveBonusDecor,
   grantPlayExtra,
   hintsLeft,
   initProgress,
   initProgressWithin,
   markSafariSaveShown,
+  placeActiveDecor,
   playExtraToday,
   progress,
   recordLevelResult,
@@ -416,13 +418,13 @@ describe('hồ sơ', () => {
     const stored = await storedDoc(db, id);
     expect(stored.profile).toMatchObject({ ageGroup: 'mam', avatar: 'dog' });
     expect(stored.settings.ageGroup).toBe('mam');
-    // Đổi sang Hạt hay nhóm khác gói vẫn là bản 4 (phase-2 P2-Q28 (a))
+    // Đổi sang Hạt hay nhóm khác gói vẫn là bản 5 (phase-2 P2-Q28 (a), learning-loop LL-Q4)
     await updateProfile(id, { ageGroup: 'hat' });
     await flushProgress();
-    expect((await storedDoc(db, id)).schema).toBe(4);
+    expect((await storedDoc(db, id)).schema).toBe(5);
     await updateProfile(id, { ageGroup: 'mam' });
     await flushProgress();
-    expect((await storedDoc(db, id)).schema).toBe(4);
+    expect((await storedDoc(db, id)).schema).toBe(5);
     expect(stored.levels['ja-1']?.bestStars).toBe(3);
     await expect(updateProfile('không-có', { avatar: 'x' })).rejects.toThrow('không có hồ sơ');
   });
@@ -482,17 +484,17 @@ describe('cài đặt theo hồ sơ (CC-4)', () => {
     stored = await storedDoc(db, id);
     expect(stored.profile).toMatchObject({ ageGroup: 'mam', updatedAt: '2026-11-19T09:00:00.000Z' });
     expect(stored.settings).toMatchObject({ ageGroup: 'mam', rate: 0.8 });
-    expect(stored.schema).toBe(4);
+    expect(stored.schema).toBe(5);
 
-    // Đổi sang Hạt rồi đổi lại, gói vẫn là bản 4 (phase-2 P2-Q28 (a))
+    // Đổi sang Hạt rồi đổi lại, gói vẫn là bản 5 (phase-2 P2-Q28 (a), learning-loop LL-Q4)
     settings.ageGroup = 'hat';
     await nextTick();
     await flushProgress();
-    expect(await storedDoc(db, id)).toMatchObject({ schema: 4, profile: { ageGroup: 'hat' } });
+    expect(await storedDoc(db, id)).toMatchObject({ schema: 5, profile: { ageGroup: 'hat' } });
     settings.ageGroup = 'mam';
     await nextTick();
     await flushProgress();
-    expect((await storedDoc(db, id)).schema).toBe(4);
+    expect((await storedDoc(db, id)).schema).toBe(5);
   });
 
   it('kéo thanh tốc độ đọc (nhiều lần sửa liên tục) chỉ lưu file một lần, sau SAVE_DELAY_MS (design §3.4)', async () => {
@@ -688,6 +690,43 @@ describe('Luyện gõ: kỷ lục tốc độ và đồng hồ (phase-2 design �
   });
 });
 
+describe('Nhà của Tomo (phase-2 design §7)', () => {
+  const r1 = Object.fromEntries(
+    [1, 2, 3, 4, 5, 6].map((n) => [`en-r1-l${n}`, { bestStars: 3 as const, firstDoneAt: NOW.toISOString() }]),
+  );
+
+  it('bày / cất đồ đã có, dấu sửa của máy; đồ thưởng lưu ngay; mở lại vẫn còn; chưa có hồ sơ thì thôi', async () => {
+    const { db } = await start();
+    placeActiveDecor('wall-left', 'en-r1-region');
+    grantActiveBonusDecor(['en-r1-bonus']);
+    expect(activeDoc.value).toBeNull();
+    const id = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    await updateActiveDoc((doc) => ({ ...doc, levels: r1 }));
+    // Đồ chưa có thì không bày
+    placeActiveDecor('table', 'en-r1-bonus');
+    expect(activeDoc.value!.decor?.room.table).toBeUndefined();
+    grantActiveBonusDecor([]);
+    grantActiveBonusDecor(['en-r1-bonus', 'en-r1-region']);
+    expect(activeDoc.value!.decor!.bonus).toEqual({ 'en-r1-bonus': NOW.toISOString() });
+    placeActiveDecor('wall-left', 'en-r1-region');
+    placeActiveDecor('table', 'en-r1-bonus');
+    const deviceId = activeDoc.value!.decor!.room.updatedBy;
+    expect(deviceId).not.toBe('');
+    expect(activeDoc.value!.decor!.room).toEqual({
+      'wall-left': 'en-r1-region',
+      table: 'en-r1-bonus',
+      updatedAt: NOW.toISOString(),
+      updatedBy: deviceId,
+    });
+    placeActiveDecor('table', null);
+    await reopen(db);
+    expect((await storedDoc(db, id)).decor).toEqual({
+      bonus: { 'en-r1-bonus': NOW.toISOString() },
+      room: { 'wall-left': 'en-r1-region', updatedAt: NOW.toISOString(), updatedBy: deviceId },
+    });
+  });
+});
+
 describe('Đèn Pin (Yêu cầu 12)', () => {
   it('dùng thì trừ kho của hồ sơ và lưu; mở lại vẫn đúng; hết thì false; quảng cáo cộng 3 và lưu ngay', async () => {
     const { db } = await start();
@@ -820,7 +859,7 @@ describe('lưu lỗi (Yêu cầu 8.3)', () => {
 describe('hồ sơ của bản game mới hơn (Yêu cầu 9.5)', () => {
   it('chỉ đọc: chơi được trong phiên nhưng không bao giờ ghi đè dòng của nó', async () => {
     const db = await memoryDb();
-    const newer = { ...newProfileDoc({ profileId: 'p1', ...ctx, ageGroup: 'mam', avatar: 'cat' }), schema: 5 };
+    const newer = { ...newProfileDoc({ profileId: 'p1', ...ctx, ageGroup: 'mam', avatar: 'cat' }), schema: 6 };
     const raw = JSON.stringify(newer);
     await db.run('INSERT INTO progress (profile_id, doc, updated_at) VALUES (?, ?, ?)', ['p1', raw, 'x']);
     await start({ db });
@@ -1088,7 +1127,7 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     await setLastSubject('it');
     await flushProgress();
 
-    const newer = { ...newProfileDoc({ profileId: a, ...ctx, ageGroup: 'cay', avatar: 'cat' }), schema: 5 };
+    const newer = { ...newProfileDoc({ profileId: a, ...ctx, ageGroup: 'cay', avatar: 'cat' }), schema: 6 };
     await other.db.run('INSERT INTO progress (profile_id, doc, updated_at) VALUES (?, ?, ?)', [
       a,
       JSON.stringify(newer),
@@ -1239,7 +1278,7 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     await flushProgress();
     const newerDevice = JSON.stringify({ ...emptyDeviceState('d-new'), schema: 2, profileIds: [id], lạ: 1 });
     const newerDoc = (n: number) =>
-      JSON.stringify({ ...newProfileDoc({ profileId: 'p-new', ...ctx, ageGroup: 'mam', avatar: 'x' }), schema: 5, n });
+      JSON.stringify({ ...newProfileDoc({ profileId: 'p-new', ...ctx, ageGroup: 'mam', avatar: 'x' }), schema: 6, n });
     await device.write(async (db) => {
       await saveRawDeviceState(db, newerDevice);
       await saveRawProgress(db, 'p-new', newerDoc(1), NOW);

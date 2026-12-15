@@ -114,6 +114,7 @@ export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
  * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `binary` = Đèn Nhị Phân (I2, phase-2
  * P2-B): số sinh trong luật, không cần nội dung. `boss` = màn trùm (phase-2 design §5): chỉ là màn 7 của vùng, luôn đi cùng
  * `kind: 'boss'`, không có ở Chơi tự do (`gamesFor`). `sort` = Dọn Kho Của Byte (phase-2 I5, chia thẻ theo `LearnItem.topic`).
+ * P2-B): số sinh trong luật, không cần nội dung. `library` = Thư Viện Bay (phase-2 E1).
  */
 export type GameKind =
   | 'match'
@@ -138,7 +139,8 @@ export type GameKind =
   | 'dialog'
   | 'sort'
   | 'story'
-  | 'bakery';
+  | 'bakery'
+  | 'library';
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -486,4 +488,37 @@ export interface BakeryFile {
   menu: string[];
   /** Id `LearnItem` số đếm đồ vật theo thứ tự: phần tử thứ i là số i + 1 (ひとつ, ふたつ…). */
   counters: string[];
+}
+
+/**
+ * Nguồn của một đồ trang trí (phase-2 P2-Q25, D-1): `region` xong vùng, `boss` thắng màn trùm, `bonus` thưởng nhân đôi
+ * (quảng cáo có thưởng, người đã mua, Mầm nhận luôn).
+ */
+export const DECOR_SOURCES = ['region', 'boss', 'bonus'] as const;
+export type DecorSource = (typeof DECOR_SOURCES)[number];
+
+/** Một ô cố định trong phòng của Tomo (P2-Q26). `id` là `SlotId` lưu trong `decor.room` của gói tiến độ. */
+export interface DecorSlot {
+  id: string;
+  nameVi: string;
+}
+
+/** Một đồ trang trí (phase-2 design §7.1). Mã `<vùng>-<nguồn>`, không đổi sau khi phát hành (lưu trong gói tiến độ). */
+export interface DecorItem {
+  id: string;
+  regionId: string;
+  source: DecorSource;
+  /** Hình tạm (Twemoji đóng gói, P2-Q27) tới khi có `art`. */
+  emoji: string;
+  nameVi: string;
+  /** Ô bày được đồ này. */
+  slot: string;
+  /** Hình của hoạ sĩ (đường trong `public/`), thêm ở việc 19.4. */
+  art?: string;
+}
+
+/** `data/decor.json`: các ô của phòng và đồ của từng vùng. */
+export interface DecorFile {
+  slots: DecorSlot[];
+  items: DecorItem[];
 }

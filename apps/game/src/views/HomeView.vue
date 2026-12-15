@@ -27,6 +27,7 @@ const emit = defineEmits<{
   playLevel: [levelId: string];
   playReview: [itemIds: string[], day: string];
   typing: [];
+  house: [];
 }>();
 
 const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡' };
@@ -91,6 +92,8 @@ const switchProfile = () => readThen(phrases.buttonSwitchProfile, () => emit('sw
 const openSettings = () => readThen(phrases.buttonSettings, () => emit('settings'));
 // Góc Luyện Gõ (phase-2 design §2.1): Mầm trở lên, Hạt không gõ (AB-2)
 const openTyping = () => readThen(gameNamesVi.typing, () => emit('typing'));
+// Nhà của Tomo (phase-2 design §7.2): Mầm trở lên, Hạt không có Nhà (P2-Q24)
+const openHouse = () => readThen(phrases.houseName, () => emit('house'));
 
 // Lời báo chuỗi và lời của thẻ nhiệm vụ đọc một lượt để câu sau không cắt câu trước.
 onMounted(() => {
@@ -201,16 +204,15 @@ onBeforeUnmount(() => {
       </button>
     </nav>
 
-    <!-- Góc Luyện Gõ (phase-2 design §2.1): ẩn với Hạt (AB-2) -->
-    <button
-      v-if="settings.ageGroup !== 'hat'"
-      type="button"
-      class="typing-entry"
-      data-testid="open-typing"
-      @click="openTyping"
-    >
-      <span aria-hidden="true">⌨️</span> {{ gameNamesVi.typing }}
-    </button>
+    <!-- Góc Luyện Gõ (phase-2 design §2.1), Nhà của Tomo (§7.2): ẩn với Hạt (AB-2, P2-Q24) -->
+    <div v-if="settings.ageGroup !== 'hat'" class="entries">
+      <button type="button" class="entry" data-testid="open-typing" @click="openTyping">
+        <span aria-hidden="true">⌨️</span> {{ gameNamesVi.typing }}
+      </button>
+      <button type="button" class="entry" data-testid="open-house" @click="openHouse">
+        <span aria-hidden="true">🏠</span> {{ phrases.houseName }}
+      </button>
+    </div>
 
     <!-- Đảo là hành động chính nên đứng trước; nhiệm vụ hôm nay gọn một thẻ bên dưới (audit việc 9) -->
     <MissionCard
@@ -388,9 +390,13 @@ h1 {
   font-size: var(--text-xl);
   font-weight: 700;
 }
-/* Lối vào góc Luyện Gõ: nút phụ dưới ba đảo */
-.typing-entry {
-  justify-self: start;
+/* Lối vào góc Luyện Gõ, Nhà của Tomo: nút phụ dưới ba đảo */
+.entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.entry {
   display: flex;
   align-items: center;
   gap: var(--space-2);

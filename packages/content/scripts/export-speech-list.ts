@@ -10,6 +10,7 @@ import {
   bakerySpeech,
   collectSpeech,
   decks,
+  decorFile,
   dialogueFiles,
   kanjiSpeech,
   mazes,
@@ -52,6 +53,8 @@ const segments = collectSpeech(
     bugs: bugFile.status === 'draft' ? [] : bugFile.snippets,
     // Ghép Bộ Kanji: gom cả bảng ghép còn `draft`, như chữ cái (phase-2 J3)
     kanji: kanjiSpeech(),
+    // Nhà của Tomo: tên ô, tên đồ (gom cả đồ của vùng còn `draft`, như chữ cái)
+    decor: decorFile,
   },
 );
 writeFileSync(out, `${JSON.stringify({ segments }, null, 2)}\n`, 'utf8');

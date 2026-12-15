@@ -167,6 +167,25 @@ của gói 4 (`playLimit`, `playExtra`, `littleQwerty`) thì máy chủ lấy th
 cửa hàng thì chỉ gửi duyệt sau khi `deploy-prod.sh` của bản mới đã chạy. Hạ bản máy chủ sau khi đã có gói mới: máy chủ cũ
 giữ nguyên dòng mang gói mới hơn nó, không ghi đè (`sync.service.ts`), hồ sơ đó ngừng đồng bộ tới khi lên lại bản mới.
 
+**Gói 5 (spec `learning-loop`, design §3.4):** như gói 4, máy chủ không đổi code, chỉ cần bản `@study/content` gói 5, và phải
+lên **trước** khi app cửa hàng có gói 5 (LL-Q18: app cửa hàng chỉ phát hành gói 5 một lần, khi đủ ôn thích ứng, nhiệm vụ đa dạng
++ rương, nhiệm vụ tuần). Sau `deploy-prod.sh`, mọi hồ sơ trả về là gói 5, nên app cửa hàng bản cũ (gói 4) báo "Cập nhật game
+để đồng bộ" cho mọi hồ sơ tới khi cập nhật; nó vẫn gửi gói 4 lên và máy chủ vẫn gộp: thẻ ôn gói 4 được đổi sang thẻ gói 5
+(`fromV4`: khoảng theo bậc 1 / 3 / 7 / 14 / 30 ngày, hệ số dễ suy từ số lần quên), rương đã nhận (`claims`) của dòng đang lưu
+giữ nguyên (gói 4 không có trường này). Mất mát chấp nhận được: thẻ app cũ vừa ôn thắng theo dấu sửa và mang hệ số dễ suy từ
+số lần quên, nên phần hệ số dễ thẻ đó đã học trên app mới bị mất; lần ôn sau tự chỉnh lại. Kiểm sau khi lên: `pnpm test:api`
+có ca gói 5, gói 4 của app cũ gộp vào dòng gói 5, gói 6 giữ nguyên (`apps/server/test/sync.e2e.test.ts`, chạy ở CI trước khi
+merge); trên máy chủ thật thì kiểm `/api/health` và một lần đồng bộ của tài khoản thử trả `schema: 5`.
+
+- **Khoảng app cũ không nhận gộp dài hơn gói 4:** `deploy-prod.sh` kéo `main`, nên lần deploy đầu tiên (vì bất kỳ lý do gì)
+  sau khi PR gói 5 vào `main` là máy chủ đã lên gói 5, trong khi app cửa hàng gói 5 chỉ gửi duyệt khi đủ ba phần (LL-Q18).
+  Không mất dữ liệu (máy chủ vẫn gộp gói 4 gửi lên), nhưng app cũ không thấy tiến độ từ máy khác suốt khoảng đó. Chủ sản phẩm
+  chọn: không deploy `main` lên máy chủ thật giữa lúc merge phần A và lúc có bản app gói 5 để gửi duyệt (sửa gấp thì deploy từ
+  nhánh / tag trước gói 5), hoặc chấp nhận khoảng dài đó.
+- **Sau khi gói 5 đã lên thì chỉ sửa tiến, không hạ bản:** máy chủ cũ bỏ mọi gói 5 gửi lên, và bản web cũ (build cùng máy chủ)
+  đọc gói 5 trong máy là "bản mới hơn", chỉ đọc (`repo.ts` `readNewer`): trẻ chơi được nhưng tiến độ trong khoảng hạ bản không
+  được lưu, tải lại là mất.
+
 ## 7. Sao lưu, khôi phục và giám sát
 
 **Sao lưu (CC-23, `docker/backup/backup.sh`):** mỗi 24 giờ `pg_dump -Fc` → kiểm `pg_restore --list` đọc được → mã hoá bằng `age`

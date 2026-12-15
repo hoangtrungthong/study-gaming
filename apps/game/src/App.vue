@@ -4,6 +4,7 @@ import {
   alphabet,
   alphabetHost,
   dayKey,
+  decorFile,
   findLevel,
   isAlphabetGame,
   isLittle,
@@ -14,14 +15,17 @@ import {
   freePlayContent,
   levelAfter,
   openLevelIds,
+  ownedDecor,
   partLevel,
   phrases,
+  regionBonusDue,
   reviewSubject,
   TYPING_SPEED_ID,
   learnedTypingKeys,
   typingLessonAfter,
   typingStates,
   viSegment,
+  type DecorItem,
   type GameKind,
   type Level,
   type ReviewPlan,
@@ -43,6 +47,8 @@ import ParentCornerView from './views/ParentCornerView.vue';
 import ProfileFormView from './views/ProfileFormView.vue';
 import IntroView from './views/IntroView.vue';
 import IslandEndView from './views/IslandEndView.vue';
+import TomoHouseView from './views/TomoHouseView.vue';
+import DecorRewardView from './views/DecorRewardView.vue';
 import ParentGate from './components/ParentGate.vue';
 import SafariSavePrompt, { shouldShowSafariPrompt } from './components/SafariSavePrompt.vue';
 import GameHoldDialog from './components/GameHoldDialog.vue';
@@ -55,7 +61,7 @@ import { gameInfo, games, typingSpeedView } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
 import { nextStepKey, resultCountsForAdsKey, type NextStep } from './components/nextStep';
 import { readLabel } from './components/readLabel';
-import { activeDoc, progress, recordLevelResult, setLastSubject } from './progress/store';
+import { activeDoc, grantActiveBonusDecor, progress, recordLevelResult, setLastSubject } from './progress/store';
 import { dueToday, islandStates, reviewPlan } from './progress/map';
 import { now } from './progress/clock';
 import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
@@ -147,12 +153,13 @@ watch(
   },
   { immediate: true, flush: 'sync' },
 );
-// Hạt không gõ (AB-2): hồ sơ thành Hạt khi đang ở góc Luyện Gõ (đổi qua đồng bộ / thẻ khác) thì về trang chủ (Hạt có góc chữ
-// cái thì watcher trên đưa tiếp vào góc chữ cái).
+// Hạt không gõ (AB-2), không có Nhà của Tomo (P2-Q24): hồ sơ thành Hạt khi đang ở góc Luyện Gõ / Nhà / màn nhận đồ (đổi qua
+// đồng bộ / thẻ khác) thì về trang chủ (Hạt có góc chữ cái thì watcher trên đưa tiếp vào góc chữ cái).
+const NOT_FOR_HAT: readonly Screen[] = ['typing', 'house', 'decorReward'];
 watch(
   [screen, () => settings.ageGroup],
   ([s, age]) => {
-    if (age === 'hat' && s === 'typing') screen.value = 'home';
+    if (age === 'hat' && NOT_FOR_HAT.includes(s)) screen.value = 'home';
   },
   { flush: 'sync' },
 );
@@ -220,6 +227,12 @@ const view = computed(() =>
 /** Kết quả của lượt đã xong hẳn (đã ghi tiến độ). */
 const lastResult = ref<LevelResult | null>(null);
 const mainResult = ref<LevelResult | null>(null);
+/** Nhà của Tomo (phase-2 design §7): đồ mới của lượt vừa xong, chờ màn nhận đồ (rời bảng kết quả thì mở màn đó). */
+const decorPending = shallowRef<DecorItem[]>([]);
+/** Đồ đang hiện ở màn nhận đồ. */
+const decorShown = shallowRef<DecorItem[]>([]);
+/** Ô chọn sẵn khi mở Nhà từ nút "Bày ngay". */
+const houseSlot = ref<string | undefined>(undefined);
 // Viết Lại Từ hỏi từ mới bé vừa gặp trong lượt chơi chính; lượt đó không gặp từ mới nào thì hỏi các từ mới của màn.
 const writeLevel = computed<Level>(() => {
   const all = level.value.newWords ?? [];
@@ -270,6 +283,8 @@ const nextStep = computed<NextStep | null>(() => {
     const next = r.plan.parts[r.part + 1]!;
     return { label: `Tiếp: ${gameInfo(next.game).nameVi}`, go: () => void goNextPart(r.plan, r.part + 1, r.dueBefore) };
   }
+  // Lượt vừa cho đồ mới (xong vùng / thắng màn trùm lần đầu): bước tiếp là màn nhận đồ (phase-2 design §7.2)
+  if (decorPending.value.length > 0 && lastResult.value) return { label: 'Nhận đồ mới', go: openDecorReward };
   const id = nextLevel.value;
   const play = level.value.game === 'typing' ? playTyping : playLevel;
   return id ? { label: 'Màn tiếp', go: () => play(id), interstitial: true } : null;
@@ -391,6 +406,7 @@ function start(s: Subject, next: Level, kind: PlayMode) {
   mainResult.value = null;
   // Lượt mới: kết quả cũ không còn là của lượt đang chơi (về đảo giữa chừng thì màn chưa tính xong).
   lastResult.value = null;
+  decorPending.value = [];
   round.value++;
   screen.value = 'game';
 }
@@ -499,11 +515,14 @@ async function complete(result: LevelResult) {
   const id = level.value.id;
   const playing = round.value;
   const final: LevelResult = { ...result, levelId: id };
+  const before = activeDoc.value ? new Set(ownedDecor(activeDoc.value)) : null;
   await recordLevelResult(final);
   levelDone();
+  const fresh = freshDecor(before);
   // Bé đã sang lượt khác trong lúc ghi (kể cả vào lại đúng màn đó): không gắn kết quả cũ vào lượt mới.
   if (round.value !== playing || screen.value !== 'game') return;
   lastResult.value = final;
+  decorPending.value = [...decorPending.value, ...fresh.filter((i) => !decorPending.value.includes(i))];
   if (mode.value === 'review') praiseReviewDone();
   if (shouldShowSafariPrompt(activeDoc.value, progress.safariSaveShown)) safariPending = true;
 }
@@ -536,12 +555,83 @@ function gameExitScreen(): 'typing' | 'island' {
 function exitGame() {
   const to = gameExitScreen();
   focusLevelId.value = mode.value === 'level' && to === 'island' ? level.value.id : undefined;
-  // Rời bài Luyện gõ (nút quay lại, bảng kết quả, Back của Android) thì về góc Luyện Gõ, không về đảo
+  // Rời bài Luyện gõ (nút quay lại, bảng kết quả, Back của Android) thì về góc Luyện Gõ, không về đảo. Lượt vừa cho đồ mới
+  // thì qua màn nhận đồ trước (phase-2 design §7.2), "Để sau" mới về đảo.
+  if (decorPending.value.length > 0 && to === 'island') {
+    // Hộp nhắc Safari (nếu đến hạn) chờ tới khi rời màn nhận đồ, không che màn đó
+    openDecorReward();
+    return;
+  }
   screen.value = to;
+  showSafariIfDue();
+}
+
+/** Hộp nhắc Safari đang chờ (đủ điều kiện ở bảng kết quả): hiện khi đã về đảo. */
+function showSafariIfDue() {
   if (safariPending) {
     safariPending = false;
     safariPrompt.value = true;
   }
+}
+
+// ---- Nhà của Tomo (phase-2 design §7) --------------------------------------------------------------------------------
+
+/**
+ * Đồ vừa có nhờ lượt này: so `ownedDecor` trước / sau khi ghi (không dùng `regionState`, vốn tính cả màn trùm; 19.1). Hạt
+ * không có Nhà (P2-Q24). Mầm không có quảng cáo nên nhận luôn đồ thưởng của vùng vừa xong (D-1), ghi ngay vào gói.
+ */
+function freshDecor(before: Set<string> | null): DecorItem[] {
+  const doc = activeDoc.value;
+  if (!before || !doc || settings.ageGroup === 'hat') return [];
+  const fresh = ownedDecor(doc).filter((id) => !before.has(id));
+  if (settings.ageGroup === 'mam') {
+    const done = decorFile.items.filter((i) => i.source === 'region' && fresh.includes(i.id)).map((i) => i.regionId);
+    const bonus = regionBonusDue(doc, done);
+    grantActiveBonusDecor(bonus);
+    fresh.push(...bonus);
+  }
+  return decorFile.items.filter((i) => fresh.includes(i.id));
+}
+
+/** Mở màn nhận đồ với đồ đang chờ; "Để sau" / Back về đảo, cuộn tới màn vừa chơi. */
+function openDecorReward() {
+  focusLevelId.value = mode.value === 'level' ? level.value.id : undefined;
+  decorShown.value = decorPending.value;
+  decorPending.value = [];
+  screen.value = 'decorReward';
+}
+
+/** "Để sau" / Back của màn nhận đồ: về đảo, cuộn tới màn vừa chơi; hộp nhắc Safari đang chờ thì hiện lúc này. */
+function leaveDecorReward() {
+  screen.value = 'island';
+  showSafariIfDue();
+}
+
+/** Lời mời màn trùm ở màn nhận đồ (§5.3): vùng vừa xong có màn trùm chơi được mà chưa thắng. */
+const decorBoss = computed(() => {
+  for (const item of decorShown.value) {
+    if (item.source !== 'region') continue;
+    const id = `${item.regionId}-l7`;
+    const found = findPlayableLevel(id);
+    if (found && games.some((g) => g.kind === found.level.game) && activeDoc.value?.levels[id] === undefined) return id;
+  }
+  return null;
+});
+
+/**
+ * **Đề xuất, chờ chủ sản phẩm quyết** (`docs/game-design.md` 12.2, P2-D1 (a)): Mầm đã xong vùng trước khi có Nhà nhận bù đồ
+ * thưởng khi mở Nhà. Chỉ thêm đồ, nhưng đã đồng bộ thì không thu lại được (`decor.bonus` gộp bằng hợp): chủ sản phẩm không
+ * đồng ý thì đặt `false` trước khi phát hành.
+ */
+const RETRO_LITTLE_BONUS = true;
+
+/** Mở Nhà của Tomo (trang chủ, "Bày ngay"); Hạt không có Nhà (P2-Q24). */
+function openHouse(slot?: string) {
+  if (settings.ageGroup === 'hat') return;
+  if (RETRO_LITTLE_BONUS && settings.ageGroup === 'mam' && activeDoc.value)
+    grantActiveBonusDecor(regionBonusDue(activeDoc.value));
+  houseSlot.value = slot;
+  screen.value = 'house';
 }
 
 defineExpose({ lastResult, nextStep, gameLevel, mode, countsForAds, openIslandEnd });
@@ -568,6 +658,10 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   parent: 'parent',
   // Cảnh kết đảo như cảnh mở đầu
   islandEnd: 'home',
+  // Nhà của Tomo: không quảng cáo (đề xuất, như trang chủ: bộ luật không cho vị trí nào ở 'home')
+  house: 'home',
+  // Màn nhận đồ: chỗ mời nhân đôi đồ (`doubleDecor`, việc 19.3); bản thân màn không có banner
+  decorReward: 'region-reward',
 };
 watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
 
@@ -682,7 +776,9 @@ function onBack(): boolean {
     screen.value === 'buy' ||
     screen.value === 'parent' ||
     // Cảnh kết đảo luôn có nút Bỏ qua
-    screen.value === 'islandEnd';
+    screen.value === 'islandEnd' ||
+    // Màn nhận đồ luôn có nút "Để sau"
+    screen.value === 'decorReward';
   const next = backAction({
     screen: screen.value,
     dialogOpen: lock.value !== null || safariPrompt.value || settingsGate.value || screenDialog() !== null,
@@ -711,6 +807,7 @@ function onBack(): boolean {
       else if (screen.value === 'buy') closeBuy();
       else if (screen.value === 'parent') screen.value = 'settings';
       else if (screen.value === 'islandEnd') openIsland(islandEndOf.value);
+      else if (screen.value === 'decorReward') leaveDecorReward();
       else onIntroDone();
       break;
   }
@@ -842,6 +939,7 @@ onBeforeUnmount(() => {
       @play-level="playLevel"
       @play-review="playReview"
       @typing="openTyping"
+      @house="openHouse()"
     />
     <AlphabetHomeView
       v-else-if="screen === 'abc'"
@@ -854,6 +952,20 @@ onBeforeUnmount(() => {
       @play="playTyping"
       @speed="playTypingSpeed"
       @back="screen = 'home'"
+    />
+    <TomoHouseView
+      v-else-if="screen === 'house'"
+      :key="houseSlot ?? ''"
+      :focus-slot="houseSlot"
+      @back="screen = 'home'"
+    />
+    <DecorRewardView
+      v-else-if="screen === 'decorReward'"
+      :items="decorShown"
+      :boss-level-id="decorBoss"
+      @place="openHouse"
+      @boss="playLevel"
+      @done="leaveDecorReward"
     />
     <IslandView
       v-else-if="screen === 'island'"

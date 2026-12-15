@@ -211,7 +211,7 @@ describe('recordLevel — lịch ôn (review-srs)', () => {
       play('en-r1-1', 3, { firstTry: ['en-apple', 'en-cat'], wrong: ['en-dog'], hinted: ['en-fish'] }),
       ctx(at(19)),
     );
-    const day1 = { step: 0, due: '2026-11-20', lapses: 0, ...stamp(at(19)) };
+    const day1 = { due: '2026-11-20', ivl: 1, ease: 250, lapses: 0, ...stamp(at(19)) };
     expect(doc.srs).toEqual({ 'en-apple': day1, 'en-cat': day1, 'en-dog': day1, 'en-fish': day1 });
 
     // Chơi tự do hôm sau: đến hạn → đúng lên bậc 1 (3 ngày), sai về bậc 0 và thêm lần quên, Đèn Pin giữ bậc
@@ -220,9 +220,9 @@ describe('recordLevel — lịch ôn (review-srs)', () => {
       play('en-match-free', 2, { firstTry: ['en-apple'], wrong: ['en-cat'], hinted: ['en-dog'] }),
       ctx(at(20)),
     );
-    expect(doc.srs['en-apple']).toEqual({ step: 1, due: '2026-11-23', lapses: 0, ...stamp(at(20)) });
-    expect(doc.srs['en-cat']).toEqual({ step: 0, due: '2026-11-21', lapses: 1, ...stamp(at(20)) });
-    expect(doc.srs['en-dog']).toEqual({ step: 0, due: '2026-11-21', lapses: 0, ...stamp(at(20)) });
+    expect(doc.srs['en-apple']).toEqual({ due: '2026-11-23', ivl: 3, ease: 250, lapses: 0, ...stamp(at(20)) });
+    expect(doc.srs['en-cat']).toEqual({ due: '2026-11-21', ivl: 1, ease: 250, lapses: 1, ...stamp(at(20)) });
+    expect(doc.srs['en-dog']).toEqual({ due: '2026-11-21', ivl: 1, ease: 250, lapses: 0, ...stamp(at(20)) });
     expect(doc.srs['en-fish']).toEqual(day1);
 
     // Đúng khi chưa đến hạn: lịch không đổi (chỉ bộ đếm tăng)

@@ -17,7 +17,11 @@ export type AppScreen =
   /** Góc phụ huynh (phase-2 design §8.1): mở từ lớp sau cổng của Cài đặt, luôn có nút quay lại Cài đặt. */
   | 'parent'
   /** Cảnh kết đảo "Bóng Quên làm bạn" (phase-2 P2-Q20, design §5.4): Back như nút Bỏ qua (về đảo). */
-  | 'islandEnd';
+  | 'islandEnd'
+  /** Nhà của Tomo (phase-2 design §7.2): mở từ trang chủ (không phải Hạt), Back về trang chủ. */
+  | 'house'
+  /** Màn nhận đồ cuối vùng (phase-2 design §7.2): Back như nút "Để sau" (về đảo). */
+  | 'decorReward';
 
 export interface BackState {
   screen: AppScreen;
@@ -51,6 +55,8 @@ export function backAction(state: BackState): BackAction {
     case 'settings':
     // Góc Luyện Gõ mở từ trang chủ (phase-2 design §2.1)
     case 'typing':
+    // Nhà của Tomo mở từ trang chủ hoặc từ màn nhận đồ (phase-2 design §7.2)
+    case 'house':
       return { action: 'go', to: 'home' };
     // Góc chữ cái của Hạt là trang chủ của hồ sơ đó (mvp-android CC-21)
     case 'home':

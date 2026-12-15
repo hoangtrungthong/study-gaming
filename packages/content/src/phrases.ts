@@ -32,6 +32,10 @@ export const phrases = {
   bossEmpty: 'Vùng này chưa có trò nào cho màn trùm.',
   sortIntro: 'Giúp Byte dọn kho nhé. Đưa mỗi thẻ vào đúng giỏ.',
   sortWrong: 'Thẻ này không thuộc giỏ đó. Thử giỏ khác nhé.',
+  // Thư Viện Bay (phase-2 E1): sau `libraryFind` Tomo đọc tên nhóm (`TOPICS`)
+  libraryIntro: 'Sách đang bay qua thư viện. Chạm vào sách cùng nhóm Tomo đọc nhé.',
+  libraryFind: 'Tìm sách về nhóm',
+  libraryWrong: 'Sách này thuộc nhóm khác rồi.',
   listenIntro: 'Nghe thật kỹ, rồi chọn đáp án đúng.',
   memoryIntro: 'Lật hai thẻ giống nghĩa nhau để ghép cặp.',
   writeIntro: 'Nghe từ, rồi gõ lại thật đúng nhé.',
@@ -162,6 +166,20 @@ export const phrases = {
   islandEndTomoYes: 'Được chứ! Từ nay tụi mình là bạn nhé.',
   islandEndCloudReview: 'Vậy mình sẽ làm mưa bằng những từ sắp quên, để các bạn ôn lại nhé!',
   islandEndThanks: 'Cảm ơn bạn đã cùng Tomo làm đảo có màu trở lại!',
+  // Nhà của Tomo (phase-2 design §7.2). Lời bản nháp, chờ chủ sản phẩm duyệt. "Xong vùng" / "Thắng màn trùm của vùng" /
+  // "Quà thêm của vùng" đọc nối với tên vùng (đã có âm thanh) rồi tới câu đuôi.
+  houseName: 'Nhà của Tomo',
+  houseHello: 'Đây là nhà của Tomo! Chạm vào một chỗ trong phòng để bày đồ nhé.',
+  houseSlotEmpty: 'Chỗ này chưa có đồ. Chơi xong một vùng để nhận đồ mới nhé.',
+  houseLockedRegion: 'Xong vùng',
+  houseLockedBoss: 'Thắng màn trùm của vùng',
+  houseLockedBonus: 'Quà thêm của vùng',
+  houseLockedTail: 'để nhận món này nhé.',
+  housePutAway: 'Cất đi',
+  decorRewardNew: 'Bạn nhận được đồ mới cho nhà của Tomo!',
+  decorRewardPlace: 'Bày ngay',
+  decorRewardLater: 'Để sau',
+  decorRewardBoss: 'Bóng Quên đang chờ ở cuối vùng. Bạn thử màn trùm nhé?',
   gateAsk: 'Nhờ bố mẹ giúp nhé.',
   gateWrong: 'Chưa đúng. Bố mẹ thử phép tính khác nhé.',
   // Nút vào phần của bố mẹ trong Cài đặt (ui-redesign UI-8): chạm nhẹ thì Tomo đọc câu này, giữ 2 giây mới mở cổng.

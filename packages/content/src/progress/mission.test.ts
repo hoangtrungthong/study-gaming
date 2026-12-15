@@ -134,7 +134,7 @@ describe('makeMission', () => {
   });
 
   it('ôn tập lấy thẻ đến hạn của đảo gần nhất trước (SR-Q2), cắt theo số từ của nhóm tuổi', () => {
-    const card = (due: string, step = 0) => ({ step, due, lapses: 0, updatedAt: 'x', updatedBy: 'a' });
+    const card = (due: string) => ({ due, ivl: 1, ease: 250, lapses: 0, updatedAt: 'x', updatedBy: 'a' });
     const words = ['en-apple', 'en-cat', 'en-dog', 'en-fish', 'en-bird', 'en-sun'];
     const doc: ProgressDoc = {
       ...withItems(base('mam'), { a: { 'en-red': { seen: 5, wrong: 5, lastDay: today } } }),

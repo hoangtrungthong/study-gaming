@@ -1,0 +1,394 @@
+{
+  "slots": [
+    {
+      "id": "ceiling",
+      "nameVi": "Trần nhà"
+    },
+    {
+      "id": "wall-left",
+      "nameVi": "Tường trái"
+    },
+    {
+      "id": "window",
+      "nameVi": "Cửa sổ"
+    },
+    {
+      "id": "wall-right",
+      "nameVi": "Tường phải"
+    },
+    {
+      "id": "shelf",
+      "nameVi": "Kệ"
+    },
+    {
+      "id": "table",
+      "nameVi": "Bàn"
+    },
+    {
+      "id": "floor",
+      "nameVi": "Sàn nhà"
+    }
+  ],
+  "items": [
+    {
+      "id": "en-r1-region",
+      "regionId": "en-r1",
+      "source": "region",
+      "emoji": "⚓",
+      "nameVi": "Mỏ neo",
+      "slot": "wall-left"
+    },
+    {
+      "id": "en-r1-boss",
+      "regionId": "en-r1",
+      "source": "boss",
+      "emoji": "⛵",
+      "nameVi": "Thuyền buồm",
+      "slot": "shelf"
+    },
+    {
+      "id": "en-r1-bonus",
+      "regionId": "en-r1",
+      "source": "bonus",
+      "emoji": "🐚",
+      "nameVi": "Vỏ sò",
+      "slot": "table"
+    },
+    {
+      "id": "en-r2-region",
+      "regionId": "en-r2",
+      "source": "region",
+      "emoji": "🌻",
+      "nameVi": "Hoa hướng dương",
+      "slot": "window"
+    },
+    {
+      "id": "en-r2-boss",
+      "regionId": "en-r2",
+      "source": "boss",
+      "emoji": "🪴",
+      "nameVi": "Chậu cây",
+      "slot": "floor"
+    },
+    {
+      "id": "en-r2-bonus",
+      "regionId": "en-r2",
+      "source": "bonus",
+      "emoji": "🦋",
+      "nameVi": "Bướm giấy",
+      "slot": "ceiling"
+    },
+    {
+      "id": "en-r3-region",
+      "regionId": "en-r3",
+      "source": "region",
+      "emoji": "🖼️",
+      "nameVi": "Tranh gia đình",
+      "slot": "wall-right"
+    },
+    {
+      "id": "en-r3-boss",
+      "regionId": "en-r3",
+      "source": "boss",
+      "emoji": "🛋️",
+      "nameVi": "Ghế sô-pha",
+      "slot": "floor"
+    },
+    {
+      "id": "en-r3-bonus",
+      "regionId": "en-r3",
+      "source": "bonus",
+      "emoji": "🧸",
+      "nameVi": "Gấu bông",
+      "slot": "shelf"
+    },
+    {
+      "id": "en-r4-region",
+      "regionId": "en-r4",
+      "source": "region",
+      "emoji": "🚲",
+      "nameVi": "Xe đạp",
+      "slot": "floor"
+    },
+    {
+      "id": "en-r4-boss",
+      "regionId": "en-r4",
+      "source": "boss",
+      "emoji": "📮",
+      "nameVi": "Hòm thư",
+      "slot": "wall-left"
+    },
+    {
+      "id": "en-r4-bonus",
+      "regionId": "en-r4",
+      "source": "bonus",
+      "emoji": "🎈",
+      "nameVi": "Bóng bay",
+      "slot": "ceiling"
+    },
+    {
+      "id": "en-r5-region",
+      "regionId": "en-r5",
+      "source": "region",
+      "emoji": "🪁",
+      "nameVi": "Con diều",
+      "slot": "wall-right"
+    },
+    {
+      "id": "en-r5-boss",
+      "regionId": "en-r5",
+      "source": "boss",
+      "emoji": "🏆",
+      "nameVi": "Cúp vàng",
+      "slot": "shelf"
+    },
+    {
+      "id": "en-r5-bonus",
+      "regionId": "en-r5",
+      "source": "bonus",
+      "emoji": "🎁",
+      "nameVi": "Hộp quà",
+      "slot": "table"
+    },
+    {
+      "id": "ja-r1-region",
+      "regionId": "ja-r1",
+      "source": "region",
+      "emoji": "⛩️",
+      "nameVi": "Cổng torii nhỏ",
+      "slot": "shelf"
+    },
+    {
+      "id": "ja-r1-boss",
+      "regionId": "ja-r1",
+      "source": "boss",
+      "emoji": "🎎",
+      "nameVi": "Búp bê Nhật",
+      "slot": "table"
+    },
+    {
+      "id": "ja-r1-bonus",
+      "regionId": "ja-r1",
+      "source": "bonus",
+      "emoji": "🎐",
+      "nameVi": "Chuông gió",
+      "slot": "window"
+    },
+    {
+      "id": "ja-r2-region",
+      "regionId": "ja-r2",
+      "source": "region",
+      "emoji": "🏮",
+      "nameVi": "Đèn lồng đỏ",
+      "slot": "ceiling"
+    },
+    {
+      "id": "ja-r2-boss",
+      "regionId": "ja-r2",
+      "source": "boss",
+      "emoji": "🎏",
+      "nameVi": "Cờ cá chép",
+      "slot": "window"
+    },
+    {
+      "id": "ja-r2-bonus",
+      "regionId": "ja-r2",
+      "source": "bonus",
+      "emoji": "🪭",
+      "nameVi": "Quạt giấy",
+      "slot": "wall-left"
+    },
+    {
+      "id": "ja-r3-region",
+      "regionId": "ja-r3",
+      "source": "region",
+      "emoji": "🍵",
+      "nameVi": "Chén trà",
+      "slot": "table"
+    },
+    {
+      "id": "ja-r3-boss",
+      "regionId": "ja-r3",
+      "source": "boss",
+      "emoji": "🪑",
+      "nameVi": "Ghế gỗ",
+      "slot": "floor"
+    },
+    {
+      "id": "ja-r3-bonus",
+      "regionId": "ja-r3",
+      "source": "bonus",
+      "emoji": "🧶",
+      "nameVi": "Cuộn len",
+      "slot": "shelf"
+    },
+    {
+      "id": "ja-r4-region",
+      "regionId": "ja-r4",
+      "source": "region",
+      "emoji": "🫖",
+      "nameVi": "Ấm trà",
+      "slot": "table"
+    },
+    {
+      "id": "ja-r4-boss",
+      "regionId": "ja-r4",
+      "source": "boss",
+      "emoji": "🍱",
+      "nameVi": "Hộp cơm",
+      "slot": "shelf"
+    },
+    {
+      "id": "ja-r4-bonus",
+      "regionId": "ja-r4",
+      "source": "bonus",
+      "emoji": "🍡",
+      "nameVi": "Bánh dango",
+      "slot": "table"
+    },
+    {
+      "id": "ja-r5-region",
+      "regionId": "ja-r5",
+      "source": "region",
+      "emoji": "🌈",
+      "nameVi": "Cầu vồng",
+      "slot": "window"
+    },
+    {
+      "id": "ja-r5-boss",
+      "regionId": "ja-r5",
+      "source": "boss",
+      "emoji": "🖍️",
+      "nameVi": "Bút sáp màu",
+      "slot": "table"
+    },
+    {
+      "id": "ja-r5-bonus",
+      "regionId": "ja-r5",
+      "source": "bonus",
+      "emoji": "🎨",
+      "nameVi": "Bảng màu",
+      "slot": "wall-right"
+    },
+    {
+      "id": "it-r1-region",
+      "regionId": "it-r1",
+      "source": "region",
+      "emoji": "🔧",
+      "nameVi": "Cờ lê",
+      "slot": "wall-left"
+    },
+    {
+      "id": "it-r1-boss",
+      "regionId": "it-r1",
+      "source": "boss",
+      "emoji": "🤖",
+      "nameVi": "Rô-bốt",
+      "slot": "floor"
+    },
+    {
+      "id": "it-r1-bonus",
+      "regionId": "it-r1",
+      "source": "bonus",
+      "emoji": "⚙️",
+      "nameVi": "Bánh răng",
+      "slot": "wall-right"
+    },
+    {
+      "id": "it-r2-region",
+      "regionId": "it-r2",
+      "source": "region",
+      "emoji": "🧩",
+      "nameVi": "Mảnh ghép",
+      "slot": "table"
+    },
+    {
+      "id": "it-r2-boss",
+      "regionId": "it-r2",
+      "source": "boss",
+      "emoji": "🗺️",
+      "nameVi": "Bản đồ",
+      "slot": "wall-left"
+    },
+    {
+      "id": "it-r2-bonus",
+      "regionId": "it-r2",
+      "source": "bonus",
+      "emoji": "🧭",
+      "nameVi": "La bàn",
+      "slot": "shelf"
+    },
+    {
+      "id": "it-r3-region",
+      "regionId": "it-r3",
+      "source": "region",
+      "emoji": "🖥️",
+      "nameVi": "Máy tính",
+      "slot": "table"
+    },
+    {
+      "id": "it-r3-boss",
+      "regionId": "it-r3",
+      "source": "boss",
+      "emoji": "💡",
+      "nameVi": "Bóng đèn",
+      "slot": "ceiling"
+    },
+    {
+      "id": "it-r3-bonus",
+      "regionId": "it-r3",
+      "source": "bonus",
+      "emoji": "🖱️",
+      "nameVi": "Chuột máy tính",
+      "slot": "table"
+    },
+    {
+      "id": "it-r4-region",
+      "regionId": "it-r4",
+      "source": "region",
+      "emoji": "📚",
+      "nameVi": "Chồng sách",
+      "slot": "shelf"
+    },
+    {
+      "id": "it-r4-boss",
+      "regionId": "it-r4",
+      "source": "boss",
+      "emoji": "📡",
+      "nameVi": "Ăng-ten",
+      "slot": "window"
+    },
+    {
+      "id": "it-r4-bonus",
+      "regionId": "it-r4",
+      "source": "bonus",
+      "emoji": "🌍",
+      "nameVi": "Quả địa cầu",
+      "slot": "table"
+    },
+    {
+      "id": "it-r5-region",
+      "regionId": "it-r5",
+      "source": "region",
+      "emoji": "📽️",
+      "nameVi": "Máy chiếu",
+      "slot": "ceiling"
+    },
+    {
+      "id": "it-r5-boss",
+      "regionId": "it-r5",
+      "source": "boss",
+      "emoji": "🎬",
+      "nameVi": "Bảng quay phim",
+      "slot": "wall-right"
+    },
+    {
+      "id": "it-r5-bonus",
+      "regionId": "it-r5",
+      "source": "bonus",
+      "emoji": "🍿",
+      "nameVi": "Bỏng ngô",
+      "slot": "table"
+    }
+  ]
+}

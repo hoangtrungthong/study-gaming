@@ -80,6 +80,8 @@ function reviewView(itemIds: string[]): TaskView {
 
 function taskView(task: MissionTask): TaskView {
   if (task.kind === 'review') return reviewView(task.itemIds);
+  // Việc "Chơi tự do" của gói 5: nhãn riêng ở learning-loop việc 5 (design §4.5); tới đó hiện bằng mã việc như màn đã gỡ
+  if (task.kind === 'free') return { icon: '⭐', label: task.id };
   const found = findLevel(task.levelId);
   if (!found) return { icon: '⭐', label: task.levelId };
   const game = games.find((g) => g.kind === found.level.game);
@@ -98,8 +100,9 @@ let alive = true;
 function start(): void {
   const task = next.value;
   if (!task) return;
-  if (task.kind === 'level') emit('playLevel', task.levelId);
-  else emit('playReview', task.itemIds, today);
+  if (task.kind === 'review') emit('playReview', task.itemIds, today);
+  else if (task.kind === 'level' || task.kind === 'stars') emit('playLevel', task.levelId);
+  // `free` / `typing` (gói 5) chưa mở được ở bản này: nối ở learning-loop việc 5.2; bản này chưa tạo hai loại đó
 }
 
 async function play(): Promise<void> {

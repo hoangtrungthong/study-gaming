@@ -1,6 +1,6 @@
 import { dialogueSegments } from './dialogue.js';
 import { phrases, transferPhrases } from './phrases.js';
-import { gameAllowed, tierNameVi } from './regions.js';
+import { gameAllowed, libraryTopics, tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
 import { TOPICS } from './types.js';
 import type {
@@ -8,6 +8,7 @@ import type {
   AssemblyBoard,
   BugSnippet,
   Deck,
+  DecorFile,
   Dialogue,
   GameKind,
   KanaStrokes,
@@ -164,6 +165,7 @@ export const gameNamesVi: Record<GameKind, string> = {
   sort: 'Dọn Kho Của Byte',
   story: 'Truyện Nghe Chọn Nhánh',
   bakery: 'Tiệm Bánh Ông Haru',
+  library: 'Thư Viện Bay',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */
@@ -239,6 +241,8 @@ export interface ExtraSpeech {
   stories?: Story[];
   /** Tiệm Bánh (phase-2 J2): lời Ông Haru và câu khách món × số đếm (`bakerySpeech`). */
   bakery?: SpeechSegment[];
+  /** Nhà của Tomo (phase-2 design §7.2): tên ô và tên đồ Tomo đọc khi chạm (gom cả đồ của vùng còn `draft` để nghe duyệt). */
+  decor?: DecorFile;
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -269,6 +273,10 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
     if (gameAllowed('sort', deck.subject)) {
       for (const item of deck.items) if (item.topic) add(viSegment(TOPICS[item.topic]));
     }
+    // Thư Viện Bay: Tomo đọc tên nhóm cần tìm sau `phrases.libraryFind` (phase-2 E1), chỉ nhóm dùng được ở trò
+    if (gameAllowed('library', deck.subject)) {
+      for (const topic of libraryTopics(deck.items)) add(viSegment(TOPICS[topic]));
+    }
     for (const item of deck.items) cardSegments(deck, item).forEach(add);
   }
   // Đèn Pin của Viết Lại Từ đọc riêng chữ cái vừa hiện.
@@ -296,6 +304,8 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   }
   for (const story of extra.stories ?? []) storySpeech(story).forEach(add);
   (extra.bakery ?? []).forEach(add);
+  for (const slot of extra.decor?.slots ?? []) add(viSegment(slot.nameVi));
+  for (const item of extra.decor?.items ?? []) add(viSegment(item.nameVi));
   return [...seen.values()];
 }
 
