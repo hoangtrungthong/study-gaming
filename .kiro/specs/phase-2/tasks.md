@@ -83,8 +83,10 @@ merge, hoặc rebase theo chúng.
 ## P2-C — Vùng mới (nhánh `content/regions-batch-1`, song song ngay)
 
 - [ ] 10. Lô 3 vùng mỗi đảo (P2-Q21, P2-Q22) — **[dev]** + **chờ chủ sản phẩm**
-  - [ ] 10.1 Rà nội dung `en-r3…r5`, `ja-r3…r5`, `it-r3…r5` (AI soạn phần thiếu theo `docs/content-authoring.md` mục 10);
-        `pnpm --filter @study/content test`, `pnpm content-check` không lỗi mới. Làm ngay được; nên xong Q-31 trước khi duyệt
+  - [x] 10.1 Rà nội dung `en-r3…r5`, `ja-r3…r5`, `it-r3…r5` (AI soạn phần thiếu theo `docs/content-authoring.md` mục 10);
+        `pnpm --filter @study/content test`, `pnpm content-check` không lỗi mới. Làm ngay được; nên xong Q-31 trước khi duyệt.
+        Xong 2026-12-15 (nhánh `content/regions-r3-r5-review`): 5 chỗ sửa, câu hỏi cho chủ sản phẩm ở
+        `docs/content-review/regions-r3-r5_2026-12-15.md`, `docs/dod/regions-r3-r5-review_2026-12-15.md`
   - [x] 10.2 `review-sheet --regions` và lệnh `content-sources release` (C-1). Test `reviewSheet.test.ts`, `cli.test.ts` với file
         mẫu. Không đồng ý C-1 thì làm tay như hiện nay. Xong 2026-12-12 (`src/release.ts`, nhánh `feat/review-sheet-regions`,
         `docs/dod/review-sheet-regions_2026-12-12.md`)
