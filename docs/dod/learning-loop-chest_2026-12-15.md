@@ -1,7 +1,7 @@
 # Vòng lặp học — rương ngày (learning-loop việc 6–7)
 
 Ngày 2026-12-15. Feature. Spec `learning-loop` (`tasks.md` Phần D, design §5.1–§5.4, LL-Q8, LL-Q9, LL-Q10, LL-Q15, LL-Q17; chốt
-thêm LL-Q19, LL-Q20 ngày 2026-12-15). Nhánh `feat/loop-chest`, chồng trên PR #103 (`63714e5`, việc 4–5); thay đổi chưa commit.
+thêm LL-Q19, LL-Q20 ngày 2026-12-15). Nhánh `feat/loop-chest`, rebase lên nhánh của PR #103 (`597879f`, việc 4–5); PR vào `main`, cần merge #103 trước.
 
 ## Đã làm
 
@@ -51,7 +51,7 @@ thêm LL-Q19, LL-Q20 ngày 2026-12-15). Nhánh `feat/loop-chest`, chồng trên 
 | # | Mục | Kết quả | Bằng chứng / thiếu gì |
 |---|---|---|---|
 | 1 | Đúng yêu cầu | Đạt | 6.1–6.3, 7.1–7.2 có code + test: `rewards.test.ts` (đủ / thiếu, Hạt, tương lai, 14 ngày, một lần, hai máy, `exists`), `hints.test.ts`, `xp.test.ts`, `store.test.ts`, `storeSync.test.ts`, `ChestReveal.test.ts`, `MissionCard.test.ts`, `HomeView.test.ts`; 7.3 ảnh chụp (mục 10) |
-| 2 | Test xanh | Đạt | `verify.sh ll6`: content 980 passed; game 151 files / 1564 passed; content-sources 183 passed + 1 đỏ đã biết của môi trường (bzip2 `decompress.test.ts`, không liên quan) |
+| 2 | Test xanh | Đạt | `verify.sh ll6` (sau rebase lên `597879f`): content 988 passed; game 151 files / 1567 passed; content-sources 183 passed + 1 đỏ đã biết của môi trường (bzip2 `decompress.test.ts`, không liên quan) |
 | 2a | Độ phủ 100% file bị đổi | Đạt | `coverage-changed.mjs origin/main`: "Đạt: mọi file bị đổi phủ 100%" |
 | 2b | Lint, typecheck | Đạt | `pnpm lint` sạch; `pnpm -r typecheck` Done cả 5 gói; `format:check` sạch |
 | 3 | Chơi không cần mạng | Đạt | Tính trên máy từ gói; không hình / âm thanh / phông mới (🎁 🎀 🔦 là ký tự emoji như thẻ nhiệm vụ đang dùng); luật thuần, không gọi mạng. E2E mất mạng của rương để việc 11.2 |
@@ -66,7 +66,7 @@ thêm LL-Q19, LL-Q20 ngày 2026-12-15). Nhánh `feat/loop-chest`, chồng trên 
 | 12 | Self review | Đạt | Tự sửa 4 chỗ: tách `taskOpensFor` để tránh vòng import store ↔ map; lời tặng quà đọc hai lần (`watch` + `opening`) → `firstAnnounce`; test để lại component đang gắn (`enableAutoUnmount`); ảnh chụp lúc hộp thoại còn mờ dần → chờ `opacity 1` |
 | 13 | Review + phản biện | Đạt | 1 vòng, reviewer đúng sai / test: 0 Critical, 0 High, 2 Medium, 5 Low (xem bảng). Không có Critical / High nên không cần phản biện |
 | 14 | Bảo mật | Đạt | Reviewer bảo mật riêng: 0 Critical, 0 High, 2 Low (gói giả làm phình kho — đã có trước với `adHints`; chỉnh đồng hồ tới — như `hintGiftDays`) |
-| 15 | CI xanh | Chưa đạt | Chờ CI (chưa push; điều phối viên commit / mở PR) |
+| 15 | CI xanh | Chưa đạt | Chờ CI của PR |
 
 ## Review
 
