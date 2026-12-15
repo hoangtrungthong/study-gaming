@@ -124,6 +124,8 @@ export const phrases = {
   goalUnit: 'Hạt Sáng.',
   goalKeepGoing: 'Chơi thêm một màn để vòng sáng đầy hơn nhé!',
   goalReached: 'Tuyệt quá! Bạn đã đủ Hạt Sáng của hôm nay rồi. Tomo vui lắm!',
+  wordOfDayTitle: 'Từ của ngày hôm nay là',
+  themeWeekDone: 'Bạn đã xong thử thách tuần này rồi. Thứ Hai sẽ có chủ đề mới nhé!',
   playRemind: 'Bạn đã chơi ba mươi phút rồi. Nghỉ mắt một chút nhé, rồi chơi tiếp cũng được.',
   playRest: 'Hôm nay bạn chơi đủ rồi, mình nghỉ ngơi nhé! Muốn chơi thêm thì nhờ bố mẹ giúp.',
   safariSave: 'Để không mất sao và chuỗi ngày, nhờ bố mẹ thêm trò chơi vào màn hình chính nhé.',

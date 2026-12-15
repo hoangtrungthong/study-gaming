@@ -10,6 +10,7 @@ import {
   subjects,
   tiersOf,
   viSegment,
+  type Level,
   type Subject,
 } from '@study/content';
 import { speaker } from '../audio';
@@ -17,6 +18,8 @@ import { avatarOf } from '../components/avatars';
 import GoalRing from '../components/GoalRing.vue';
 import MissionCard from '../components/MissionCard.vue';
 import StreakBadge from '../components/StreakBadge.vue';
+import ThemeWeekCard from '../components/ThemeWeekCard.vue';
+import WordOfDay from '../components/WordOfDay.vue';
 import { readLabel } from '../components/readLabel';
 import { activeDoc, progress } from '../progress/store';
 import { settings } from '../settings';
@@ -29,6 +32,7 @@ const emit = defineEmits<{
   playReview: [itemIds: string[], day: string];
   typing: [];
   house: [];
+  theme: [subject: Subject, level: Level];
 }>();
 
 const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡' };
@@ -222,6 +226,12 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
+    <!-- Từ của ngày, Thử thách tuần (engagement Yêu cầu 2.1, 2.3): Chồi / Cây -->
+    <div v-if="activeDoc && (settings.ageGroup === 'choi' || settings.ageGroup === 'cay')" class="fresh">
+      <WordOfDay />
+      <ThemeWeekCard @play="(s: Subject, l: Level) => $emit('theme', s, l)" />
+    </div>
+
     <!-- Đảo là hành động chính nên đứng trước; nhiệm vụ hôm nay gọn một thẻ bên dưới (audit việc 9) -->
     <MissionCard
       v-if="activeDoc && !little"
@@ -399,6 +409,11 @@ h1 {
   font-weight: 700;
 }
 /* Lối vào góc Luyện Gõ, Nhà của Tomo: nút phụ dưới ba đảo */
+.fresh {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
 .entries {
   display: flex;
   flex-wrap: wrap;

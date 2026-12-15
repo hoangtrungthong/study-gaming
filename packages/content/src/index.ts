@@ -40,3 +40,6 @@ export * from './bakery.js';
 export * from './progress/islandEnd.js';
 export * from './progress/decor.js';
 export * from './progress/xp.js';
+export * from './progress/wordOfDay.js';
+export * from './progress/freshWords.js';
+export * from './progress/themeWeek.js';
