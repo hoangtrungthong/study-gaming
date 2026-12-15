@@ -131,7 +131,7 @@ export class GooglePlayService {
     const [have] = await tx
       .select()
       .from(storePurchases)
-      .where(eq(storePurchases.purchaseToken, input.purchaseToken))
+      .where(and(eq(storePurchases.store, 'google_play'), eq(storePurchases.purchaseToken, input.purchaseToken)))
       .for('update');
     if (!have) {
       const [row] = await tx
@@ -226,7 +226,13 @@ export class GooglePlayService {
       const rows = await tx
         .select()
         .from(storePurchases)
-        .where(and(inArray(storePurchases.purchaseToken, tokens), ne(storePurchases.state, 'voided')))
+        .where(
+          and(
+            eq(storePurchases.store, 'google_play'),
+            inArray(storePurchases.purchaseToken, tokens),
+            ne(storePurchases.state, 'voided'),
+          ),
+        )
         .for('update');
       for (const row of rows) {
         const item = items.find((i) => i.purchaseToken === row.purchaseToken)!;

@@ -1,6 +1,9 @@
 import { eq } from 'drizzle-orm';
 import { users } from '../src/db/schema.js';
 import type { GooglePlayClient, ProductPurchase, VoidedPurchase } from '../src/billing/google-play.client.js';
+import { createAppStoreClient, type AppleTransaction, type AppStoreClient } from '../src/billing/app-store.client.js';
+import type { AppStoreConfig } from '../src/billing/config.js';
+import { AppleSigner } from './apple-signing.js';
 import { CONSENT, ORIGIN, SEPAY_TEST_KEY, TEST_BANK, signInGoogle, type TestApp } from './app.js';
 
 let nextId = 1000;
@@ -91,5 +94,81 @@ export class FakeGooglePlay implements GooglePlayClient {
     const index = page ? Number(page) : 0;
     const items = this.voided[index] ?? [];
     return { items, nextPageToken: index + 1 < this.voided.length ? String(index + 1) : null };
+  }
+}
+
+/** Cấu hình App Store của test (khớp biến `APP_STORE_*` trong `APPLE_ENV` của `billing-apple.e2e.test.ts`). */
+export const APPLE_TEST: Omit<AppStoreConfig, 'hmacKey'> = {
+  bundleId: 'com.trungthong.tomo',
+  productId: 'no_ads',
+  appAppleId: 1234567890,
+  environments: ['Production', 'Sandbox'],
+};
+
+/**
+ * App Store giả (phase-2 §9.4): ký giao dịch / thông báo bằng chuỗi chứng chỉ giả; kiểm bằng client thật
+ * (`SignedDataVerifier` của Apple) chỉ tin chứng chỉ gốc giả đó, tắt OCSP.
+ */
+export class FakeAppStore implements AppStoreClient {
+  readonly signer = new AppleSigner();
+  private readonly real: AppStoreClient;
+  private nextId = 2000000000000001;
+
+  constructor(config: Omit<AppStoreConfig, 'hmacKey'> = APPLE_TEST) {
+    this.real = createAppStoreClient({ ...config, hmacKey: 'x'.repeat(32) }, [this.signer.rootDer], false);
+  }
+
+  transaction(signed: string) {
+    return this.real.transaction(signed);
+  }
+
+  notification(signedPayload: string) {
+    return this.real.notification(signedPayload);
+  }
+
+  /** Giao dịch mua một lần `no_ads` (môi trường Production), ghi đè trường bằng `fields`. */
+  transactionPayload(fields: Partial<AppleTransaction> = {}): AppleTransaction {
+    const id = String(this.nextId++);
+    return {
+      transactionId: id,
+      originalTransactionId: id,
+      bundleId: APPLE_TEST.bundleId,
+      productId: APPLE_TEST.productId,
+      purchaseDate: Date.parse('2026-11-20T02:00:00Z'),
+      originalPurchaseDate: Date.parse('2026-11-20T02:00:00Z'),
+      quantity: 1,
+      type: 'Non-Consumable',
+      inAppOwnershipType: 'PURCHASED',
+      signedDate: Date.parse('2026-11-20T02:00:01Z'),
+      environment: 'Production',
+      transactionReason: 'PURCHASE',
+      storefront: 'VNM',
+      storefrontId: '143471',
+      ...fields,
+    };
+  }
+
+  signTransaction(payload: AppleTransaction): string {
+    return this.signer.sign(payload);
+  }
+
+  /** Thông báo máy chủ V2 (`data.signedTransactionInfo` ký lồng bên trong). */
+  signNotification(
+    notificationType: string,
+    transaction: AppleTransaction | null,
+    extra: { environment?: string; bundleId?: string; uuid?: string } = {},
+  ): string {
+    return this.signer.sign({
+      notificationType,
+      notificationUUID: extra.uuid ?? `00000000-0000-4000-8000-${String(this.nextId++).slice(-12)}`,
+      version: '2.0',
+      signedDate: Date.parse('2026-11-21T00:00:00Z'),
+      data: {
+        appAppleId: APPLE_TEST.appAppleId,
+        bundleId: extra.bundleId ?? APPLE_TEST.bundleId,
+        environment: extra.environment ?? transaction?.environment ?? 'Production',
+        ...(transaction ? { signedTransactionInfo: this.signTransaction(transaction) } : {}),
+      },
+    });
   }
 }

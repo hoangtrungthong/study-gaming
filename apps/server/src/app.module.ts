@@ -11,6 +11,7 @@ import { AccountService } from './account/account.service.js';
 import { AuditService } from './audit/audit.service.js';
 import { BillingModule } from './billing/billing.module.js';
 import type { GooglePlayClient } from './billing/google-play.client.js';
+import type { AppStoreClient } from './billing/app-store.client.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { createAppleVerifier, type AppleKeysLoader } from './auth/apple.verifier.js';
@@ -50,6 +51,8 @@ export interface AppOptions {
   googlePlay?: GooglePlayClient;
   /** Khoá công khai Apple giả (test đăng nhập Apple ký token bằng khoá tự sinh). */
   appleKeys?: AppleKeysLoader;
+  /** Client App Store giả (test mua hàng iOS). */
+  appStore?: AppStoreClient;
   /** Module thêm (test: route thử `/api/admin/ping`). */
   imports?: NonNullable<DynamicModule['imports']>;
 }
@@ -107,7 +110,7 @@ export class AppModule {
         ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 300 }] }),
         ScheduleModule.forRoot(),
         // Gói bỏ quảng cáo (mvp-purchases); cung cấp `ACCOUNT_DELETION_HOOKS` cho `AccountService`
-        BillingModule.forRoot(env, { googlePlay: options.googlePlay }),
+        BillingModule.forRoot(env, { googlePlay: options.googlePlay, appStore: options.appStore }),
         ...(options.imports ?? []),
       ],
       controllers: [HealthController, AuthController, AccountController, SyncController],

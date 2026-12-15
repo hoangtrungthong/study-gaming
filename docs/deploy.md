@@ -276,6 +276,29 @@ mã đơn nằm ở trang quản trị → "Giao dịch chưa khớp" để gán
 6. Thử trên máy thật (việc thủ công 12.4): track **kiểm thử nội bộ**, thêm tài khoản Gmail vào **Kiểm thử giấy phép**, mua /
    thanh toán chờ / Khôi phục / hoàn tiền trong Play Console rồi chờ lệnh định kỳ (hoặc khởi động lại máy chủ sau 4:30).
 
+**App Store (phase-2 việc 20.5, design §9.4).** Phần máy chủ đã có; phần app iOS còn chờ (việc 20.5 phần app, 20.6).
+
+1. App Store Connect → app → **Mua trong ứng dụng**: tạo sản phẩm **Non-Consumable** mã `no_ads` (trùng
+   `APP_STORE_PRODUCT_ID`), giá 79.000đ (hoặc mức gần nhất); **không** bật Family Sharing (đề xuất, `game-design.md` 12.2 số 12).
+   Đăng ký **App Store Small Business Program** để Apple thu 15%.
+2. App Store Connect → app → **Thông tin app** → **App Store Server Notifications**: URL bản thật và bản Sandbox đều là
+   `https://<tên-miền>/api/billing/apple/notifications`, phiên bản **Version 2**. Nút "Request a Test Notification" gửi loại `TEST`:
+   bảng `webhook_events` có một dòng `provider = 'app_store'`, `result = 'ignored'`.
+3. Biến trên máy chủ (chỉ tên; giá trị không phải bí mật trừ khoá HMAC dùng chung với Google Play):
+   - `APP_STORE_BUNDLE_ID`: mã app (`com.trungthong.tomo`, P2-Q39);
+   - `APP_STORE_PRODUCT_ID`: mã sản phẩm (`no_ads`);
+   - `APP_STORE_APP_ID`: Apple ID (dãy số) của app, ở App Store Connect → Thông tin app; bắt buộc khi nhận `Production`;
+   - `APP_STORE_ENVIRONMENTS`: mặc định `Production,Sandbox` (Apple duyệt app bằng giao dịch sandbox, đề xuất); `Sandbox` khi
+     chạy máy chủ thử;
+   - `PURCHASE_ACCOUNT_HMAC_KEY`: dùng chung với Google Play (`appAccountToken` của StoreKit suy từ `purchaseAccountId`).
+   Thiếu `APP_STORE_BUNDLE_ID` / `APP_STORE_PRODUCT_ID` / khoá HMAC thì phần App Store tắt (`POST /billing/apple/verify` trả 503,
+   thông báo trả 404).
+4. Máy chủ kiểm chữ ký bằng chứng chỉ gốc Apple Root CA - G3 đóng sẵn trong image (`apps/server/certs/apple/`, README ghi nguồn
+   và dấu vân tay) và hỏi OCSP của Apple (`ocsp.apple.com`): máy ảo phải ra được Internet qua cổng 80. OCSP lỗi mạng thì trả 503
+   (app thử lại, Apple gửi lại thông báo).
+5. Hoàn / thu hồi: thông báo `REFUND`, `REVOKE` thu hồi nguồn `app_store` ngay (không cần lệnh định kỳ như Google). Gỡ migration:
+   `apps/server/migrations/down/0003_app_store.sql` (chỉ khi chưa có dòng App Store).
+
 **Quản trị (CC-18, CC-19).** Trang quản trị là `https://<tên-miền>/admin/` (app `apps/admin`, build vào image web). Cấp quyền:
 người đó đăng nhập game bằng Google một lần, thêm email vào `ADMIN_EMAILS`, rồi
 `docker compose -f docker-compose.prod.yml --env-file .env.prod exec server node dist/cli.js admin:grant <email>`. Bỏ quyền:

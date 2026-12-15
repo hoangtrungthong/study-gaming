@@ -3,6 +3,8 @@ import { ACCOUNT_DELETION_HOOKS } from '../common/tokens.js';
 import type { Env } from '../config/env.js';
 import { AdminBillingController } from './admin.controller.js';
 import { AdminBillingService } from './admin-billing.service.js';
+import { createAppStoreClient, type AppStoreClient } from './app-store.client.js';
+import { AppStoreService } from './app-store.service.js';
 import { SepayDriver } from './bank-feed.js';
 import { BillingController, EntitlementController } from './billing.controller.js';
 import { BillingDeletionHook, BillingMaintenanceService } from './billing-maintenance.service.js';
@@ -12,12 +14,14 @@ import { createGooglePlayClient, type GooglePlayClient } from './google-play.cli
 import { GooglePlayService } from './google-play.service.js';
 import { OrderService } from './order.service.js';
 import { PaymentRecorder } from './payment-recorder.js';
-import { BANK_FEED_DRIVERS, BILLING_CONFIG, GOOGLE_PLAY_CLIENT } from './tokens.js';
+import { APP_STORE_CLIENT, BANK_FEED_DRIVERS, BILLING_CONFIG, GOOGLE_PLAY_CLIENT } from './tokens.js';
 import { WebhookService } from './webhook.service.js';
 
 export interface BillingOptions {
   /** Thay client Google Play (test). */
   googlePlay?: GooglePlayClient;
+  /** Thay client App Store (test: `FakeAppStore` với chứng chỉ gốc giả). */
+  appStore?: AppStoreClient;
 }
 
 /** Module gói bỏ quảng cáo (spec mvp-purchases). Dùng `DB`, `Clock`, `AuditService`, guard của `AppModule` (toàn cục). */
@@ -36,6 +40,11 @@ export class BillingModule {
           inject: [BILLING_CONFIG],
         },
         {
+          provide: APP_STORE_CLIENT,
+          useFactory: (c: BillingConfig) => options.appStore ?? (c.appStore ? createAppStoreClient(c.appStore) : null),
+          inject: [BILLING_CONFIG],
+        },
+        {
           provide: BANK_FEED_DRIVERS,
           useFactory: (c: BillingConfig) => [new SepayDriver(c)],
           inject: [BILLING_CONFIG],
@@ -46,6 +55,7 @@ export class BillingModule {
         PaymentRecorder,
         WebhookService,
         GooglePlayService,
+        AppStoreService,
         AdminBillingService,
         BillingMaintenanceService,
       ],

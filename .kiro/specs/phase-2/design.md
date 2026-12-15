@@ -512,6 +512,28 @@ dùng `noop` như Android tới khi có provider. Đường lùi: build `ADS_ENA
   Test bằng `FakeAppStore` truyền qua `startApp(env, { appStore })` như `FakeGooglePlay`.
 - `pnpm store:check` chạy cả bản iOS (không có chữ chuyển khoản, CC-17).
 
+**Đã làm phần máy chủ (2026-12-15, việc 20.5).** Phần app (`apps/game/src/billing/appStore.ts`, thử plugin trên máy Mac) còn chờ.
+
+- Thư viện `@apple/app-store-server-library` 3.1.0 (chủ sản phẩm đồng ý 2026-12-15, X-1). Lớp mỏng
+  `billing/app-store.client.ts` quanh `SignedDataVerifier` (bật OCSP); chứng chỉ gốc Apple Root CA - G3 đóng trong repo
+  (`apps/server/certs/apple/`, README ghi nguồn và dấu vân tay). Luồng ở `billing/app-store.service.ts`, theo Google Play.
+- `POST /billing/apple/verify` `{ signedTransaction }` (= `jwsRepresentation` của StoreKit 2; plugin
+  `capacitor-plugin-cdv-purchase` 13.20 dùng StoreKit 2 và chuyển `applicationUsername` dạng UUID thành `appAccountToken`, đã
+  đọc mã nguồn plugin) → `{ status: 'granted' | 'owned_by_other', noAds, maskedEmail? }` như Google. Lỗi: 400
+  `invalid_transaction` / `wrong_product` / `not_purchased` (lý do kiểm chữ ký chỉ ghi log), 429, 503 `app_store_unavailable`
+  (OCSP lỗi mạng, lỗi lạ của thư viện).
+- `POST /billing/apple/notifications` `{ signedPayload }` (thân tới 64 KB): `REFUND`, `REVOKE` → giao dịch `voided`, thu hồi
+  nguồn `app_store` (lý do `apple_refund:<revocationReason>`); loại khác chỉ ghi `webhook_events`. Chữ ký sai 400, OCSP lỗi
+  mạng 503 (Apple gửi lại), App Store tắt 404; 60 lần / phút / IP. Thông báo hoàn tiền chạy song song với lần xác minh đầu vẫn
+  thu hồi (đọc lại dòng vừa tạo).
+- F-1: `appAccountToken` = UUID phiên bản 8 từ 32 ký tự hex đầu của `purchaseAccountId` (HMAC cùng khoá
+  `PURCHASE_ACCOUNT_HMAC_KEY`), máy chủ trả sẵn ở `GET /me/entitlements` (`appAccountToken`, `null` khi App Store tắt).
+- Migration `0003_app_store`: check `store_purchases.store in ('google_play', 'app_store')`, khoá chống trùng đổi thành
+  `(store, purchase_token)` (`purchase_token` = `originalTransactionId`), cột `environment`, check nguồn quyền thêm `'app_store'`.
+  Truy vấn Google Play và báo cáo doanh thu Google lọc `store = 'google_play'`.
+- Điểm làm theo đề xuất, chờ chủ sản phẩm: `game-design.md` mục 12.2 số 12 (P2-F1: sandbox trên máy chủ thật, loại thông báo,
+  chia sẻ gia đình, doanh thu App Store, chữ "Google Play" trên iOS).
+
 ## 10. Không cần mạng
 
 - Bài Luyện gõ, trò mới, màn trùm, Nhà của Tomo, Góc phụ huynh: code + JSON trong `dist`, đã precache (`vite.config.ts:113`).
