@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { credits, playableDeck, subjects, visibleCredits } from '@study/content';
+import { SRS_CREDIT, credits, playableDeck, subjects, visibleCredits } from '@study/content';
 import {
   LEVEL_NEXT,
   fillProfileForm,
@@ -127,6 +127,8 @@ test('Mất mạng: màn Nguồn dữ liệu vẫn đọc được, tìm đượ
     subjects.flatMap((s) => playableDeck(s).items),
   );
   for (const s of shown.sources) await expect(page.getByTestId(`credit-${s.name}`)).toContainText(s.title);
+  // Ghi chú bản quyền SM-2 của lịch ôn (learning-loop LL-Q1, SR-Q1)
+  await expect(page.getByTestId(`credit-${SRS_CREDIT.name}`)).toContainText('SuperMemo World');
   const first = shown.tatoeba[0];
   if (first) {
     await page.getByTestId('credits-search').fill(first.author);
@@ -196,7 +198,10 @@ test('Mất mạng: thẻ ôn đến hạn hôm sau ôn được, tải lại v�
   await page.getByTestId('island-review').click();
   await playListen(page, 'en');
   await expect(page.getByTestId('result').getByTestId('result-next')).toHaveText('Tiếp: Mưa Chữ');
-  await waitSaved(page, ([doc]) => Object.values(doc?.srs ?? {}).every((c) => c.due === '2026-03-06'));
+  // Lịch thích ứng (learning-loop §2.1): đúng đúng hạn thẻ 1 ngày → 2 ngày
+  await waitSaved(page, ([doc]) =>
+    Object.values(doc?.srs ?? {}).every((c) => c.ivl === 2 && c.ease === 255 && c.due === '2026-03-05'),
+  );
 
   await page.reload();
   await expect(homeHeading(page)).toBeVisible();

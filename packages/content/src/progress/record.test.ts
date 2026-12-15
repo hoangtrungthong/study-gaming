@@ -204,8 +204,8 @@ describe('recordLevel', () => {
 describe('recordLevel — lịch ôn (review-srs)', () => {
   const stamp = (now: Date, deviceId = 'dev-a') => ({ updatedAt: now.toISOString(), updatedBy: deviceId });
 
-  it('mọi lượt cập nhật thẻ: gặp đầu tạo bậc 0; sai về bậc 0; Đèn Pin giữ bậc; đúng khi đến hạn lên bậc', () => {
-    // Màn thật: gặp lần đầu, kể cả sai hay nhờ Đèn Pin, đều là bậc 0 đến hạn ngày mai
+  it('mọi lượt cập nhật thẻ theo lịch thích ứng (learning-loop §2.1): màn thật, Chơi tự do', () => {
+    // Màn thật: gặp lần đầu, kể cả sai hay nhờ Đèn Pin, đều là thẻ 1 ngày, ease 250, đến hạn ngày mai
     let doc = recordLevel(
       base(),
       play('en-r1-1', 3, { firstTry: ['en-apple', 'en-cat'], wrong: ['en-dog'], hinted: ['en-fish'] }),
@@ -214,14 +214,15 @@ describe('recordLevel — lịch ôn (review-srs)', () => {
     const day1 = { due: '2026-11-20', ivl: 1, ease: 250, lapses: 0, ...stamp(at(19)) };
     expect(doc.srs).toEqual({ 'en-apple': day1, 'en-cat': day1, 'en-dog': day1, 'en-fish': day1 });
 
-    // Chơi tự do hôm sau: đến hạn → đúng lên bậc 1 (3 ngày), sai về bậc 0 và thêm lần quên, Đèn Pin giữ bậc
+    // Chơi tự do hôm sau: đến hạn → đúng: floor(1 × 250 / 100) = 2 ngày, ease 255; sai: 1 ngày, ease 230, thêm lần quên;
+    // Đèn Pin: giữ khoảng và ease, ngày mai
     doc = recordLevel(
       doc,
       play('en-match-free', 2, { firstTry: ['en-apple'], wrong: ['en-cat'], hinted: ['en-dog'] }),
       ctx(at(20)),
     );
-    expect(doc.srs['en-apple']).toEqual({ due: '2026-11-23', ivl: 3, ease: 250, lapses: 0, ...stamp(at(20)) });
-    expect(doc.srs['en-cat']).toEqual({ due: '2026-11-21', ivl: 1, ease: 250, lapses: 1, ...stamp(at(20)) });
+    expect(doc.srs['en-apple']).toEqual({ due: '2026-11-22', ivl: 2, ease: 255, lapses: 0, ...stamp(at(20)) });
+    expect(doc.srs['en-cat']).toEqual({ due: '2026-11-21', ivl: 1, ease: 230, lapses: 1, ...stamp(at(20)) });
     expect(doc.srs['en-dog']).toEqual({ due: '2026-11-21', ivl: 1, ease: 250, lapses: 0, ...stamp(at(20)) });
     expect(doc.srs['en-fish']).toEqual(day1);
 
@@ -230,6 +231,32 @@ describe('recordLevel — lịch ôn (review-srs)', () => {
     doc = recordLevel(doc, play('en-r1-1', 3, { firstTry: ['en-apple'] }), ctx(at(21)));
     expect(doc.srs['en-apple']).toBe(before);
     expect(doc.byDevice['dev-a']!.items['en-apple']!.seen).toBe(3);
+
+    // Màn thật ôn trễ 2 ngày: base = 2 + floor(2 / 2) = 3, floor(3 × 255 / 100) = 7 ngày, ease 260
+    doc = recordLevel(doc, play('en-r1-1', 3, { firstTry: ['en-apple'] }), ctx(at(24)));
+    expect(doc.srs['en-apple']).toEqual({ due: '2026-12-01', ivl: 7, ease: 260, lapses: 0, ...stamp(at(24)) });
+  });
+
+  it('lượt ôn: phần 1 đúng làm thẻ thưa ra; phần 2 cùng ngày đúng thì không đổi, sai thì về 1 ngày và ease −20', () => {
+    const due = {
+      due: '2026-11-20',
+      ivl: 5,
+      ease: 260,
+      lapses: 1,
+      updatedAt: at(15).toISOString(),
+      updatedBy: 'dev-b',
+    };
+    let doc: ProgressDoc = { ...base(), srs: { 'en-cat': due, 'en-dog': due } };
+    doc = recordLevel(doc, play('review-2026-11-20-0-1', 3, { firstTry: ['en-cat', 'en-dog'] }), ctx(at(20)));
+    const part1 = { due: '2026-12-03', ivl: 13, ease: 265, lapses: 1, ...stamp(at(20)) };
+    expect(doc.srs).toEqual({ 'en-cat': part1, 'en-dog': part1 });
+    doc = recordLevel(
+      doc,
+      play('review-2026-11-20-0-2', 3, { firstTry: ['en-cat'], wrong: ['en-dog'] }),
+      ctx(at(20, 11)),
+    );
+    expect(doc.srs['en-cat']).toEqual(part1);
+    expect(doc.srs['en-dog']).toEqual({ due: '2026-11-21', ivl: 1, ease: 245, lapses: 2, ...stamp(at(20, 11)) });
   });
 
   it('id câu, chữ kana, mê cung không có thẻ; bộ đếm từng id vẫn ghi', () => {
