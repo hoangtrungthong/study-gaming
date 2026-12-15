@@ -17,7 +17,7 @@ import { speaker } from '../audio';
 import EmojiIcon from '../components/EmojiIcon.vue';
 import UiButton from '../components/UiButton.vue';
 import { readLabel } from '../components/readLabel';
-import { activeDoc, placeActiveDecor } from '../progress/store';
+import { activeDoc, placeActiveDecor, progress } from '../progress/store';
 import { settings } from '../settings';
 
 /**
@@ -25,6 +25,8 @@ import { settings } from '../settings';
  * để bày (chạm lại "Cất đi" để cất). Đồ chưa có hiện mờ có khoá, chạm thì Tomo nói cách nhận. Hình tạm là Twemoji (P2-Q27).
  * Mầm (UI-7): chỉ hình và giọng, không chữ tên đồ; nghe tên nút "Quay lại" rồi mới rời. Hạt không có Nhà (P2-Q24, App chặn).
  * `focusSlot`: ô chọn sẵn khi mở từ nút "Bày ngay" của màn nhận đồ.
+ * Đồ chưa có vẫn chạm được (Tomo nói cách nhận) nên không mang `aria-disabled`: trạng thái nằm trong tên ("…, chưa có"),
+ * như trò khoá ở Chơi tự do (`IslandView`).
  */
 const props = defineProps<{ focusSlot?: string }>();
 const emit = defineEmits<{ back: [] }>();
@@ -44,6 +46,13 @@ const AREA: Record<string, string> = {
 };
 
 const little = computed(() => settings.ageGroup === 'mam');
+/**
+ * Kho tiến độ chưa nạp xong: chưa biết đồ nào đã có, đồ nào đang bày. Phòng chỉ hiện khung, không đọc "trống", không cho chạm,
+ * để ô đang có đồ không bị báo nhầm là trống. Không mở được kho (`storeOff`) thì không chờ: phòng trống thật, không lưu.
+ * Bản chạy thật dựng app sau `initProgressWithin` (`bootstrap.ts`) nên thường không gặp; đây là chốt chặn phòng khi màn
+ * được dựng trước lúc kho xong.
+ */
+const loading = computed(() => !progress.ready && !progress.storeOff);
 const doc = computed(() => activeDoc.value);
 const owned = computed(() => new Set(doc.value ? ownedDecor(doc.value) : []));
 const placed = computed<Record<string, DecorItem>>(() => (doc.value ? placedDecor(doc.value) : {}));
@@ -139,26 +148,43 @@ onBeforeUnmount(() => {
       <button class="tomo" type="button" aria-label="Tomo chào bạn" @click="hello">🤖</button>
     </header>
 
-    <section class="room" aria-label="Phòng của Tomo" data-testid="house-room">
-      <button
-        v-for="slot in decorFile.slots"
-        :key="slot.id"
-        type="button"
-        class="slot"
-        :class="{ chosen: chosen?.id === slot.id, filled: placed[slot.id] }"
-        :style="{ gridArea: AREA[slot.id] }"
-        :aria-label="slotLabel(slot)"
-        :aria-pressed="chosen?.id === slot.id ? 'true' : 'false'"
-        :data-testid="`house-slot-${slot.id}`"
-        @click="chooseSlot(slot)"
-      >
-        <span v-if="placed[slot.id]" class="art"><EmojiIcon :char="placed[slot.id]!.emoji" /></span>
-        <span v-else class="art empty" aria-hidden="true">＋</span>
-        <span v-if="!little" class="slot-name" aria-hidden="true">{{ slot.nameVi }}</span>
-      </button>
+    <section
+      class="room"
+      aria-label="Phòng của Tomo"
+      :aria-busy="loading ? 'true' : undefined"
+      data-testid="house-room"
+    >
+      <template v-if="loading">
+        <p class="sr-only" data-testid="house-loading">Đang mở phòng…</p>
+        <div
+          v-for="slot in decorFile.slots"
+          :key="slot.id"
+          class="slot loading"
+          :style="{ gridArea: AREA[slot.id] }"
+          aria-hidden="true"
+        />
+      </template>
+      <template v-else>
+        <button
+          v-for="slot in decorFile.slots"
+          :key="slot.id"
+          type="button"
+          class="slot"
+          :class="{ chosen: chosen?.id === slot.id, filled: placed[slot.id] }"
+          :style="{ gridArea: AREA[slot.id] }"
+          :aria-label="slotLabel(slot)"
+          :aria-pressed="chosen?.id === slot.id ? 'true' : 'false'"
+          :data-testid="`house-slot-${slot.id}`"
+          @click="chooseSlot(slot)"
+        >
+          <span v-if="placed[slot.id]" class="art"><EmojiIcon :char="placed[slot.id]!.emoji" /></span>
+          <span v-else class="art empty" aria-hidden="true">＋</span>
+          <span v-if="!little" class="slot-name" aria-hidden="true">{{ slot.nameVi }}</span>
+        </button>
+      </template>
     </section>
 
-    <section v-if="chosen" class="tray" :aria-label="`Đồ cho ${chosen.nameVi}`" data-testid="house-tray">
+    <section v-if="chosen && !loading" class="tray" :aria-label="`Đồ cho ${chosen.nameVi}`" data-testid="house-tray">
       <h2>{{ chosen.nameVi }}</h2>
       <ul class="items">
         <li v-for="item in trayItems" :key="item.id">
@@ -166,7 +192,6 @@ onBeforeUnmount(() => {
             type="button"
             class="item"
             :class="{ locked: !owned.has(item.id), placed: placed[chosen.id]?.id === item.id }"
-            :aria-disabled="owned.has(item.id) ? undefined : 'true'"
             :aria-label="owned.has(item.id) ? item.nameVi : `${item.nameVi}, chưa có`"
             :data-testid="`house-item-${item.id}`"
             :data-state="owned.has(item.id) ? 'owned' : 'locked'"
@@ -248,6 +273,12 @@ h1 {
   font: inherit;
   cursor: pointer;
 }
+/* Khung ô lúc kho chưa nạp: không viền đứt (viền đứt là dấu ô trống), không chữ, không chạm */
+.slot.loading {
+  border-style: solid;
+  background: var(--sea-50);
+  cursor: default;
+}
 .slot.filled {
   border-style: solid;
 }
@@ -317,7 +348,6 @@ h1 {
   opacity: 0.35;
 }
 .item.locked {
-  cursor: default;
   border-style: dashed;
 }
 .lock {
