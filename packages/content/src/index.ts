@@ -43,3 +43,4 @@ export * from './progress/xp.js';
 export * from './progress/wordOfDay.js';
 export * from './progress/freshWords.js';
 export * from './progress/themeWeek.js';
+export * from './progress/skipTest.js';

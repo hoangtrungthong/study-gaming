@@ -116,6 +116,13 @@ export function recordSkip(doc, regionId, score, ctx): ProgressDoc;
 - Bản đồ: nút "Thử vượt" ở đầu vùng kế tiếp đang khoá, chỉ Chồi / Cây, ẩn khi `!canTrySkip`.
 - Màn `SkipTestView.vue` dùng lại các trò từ vựng ở chế độ "một câu" (không Đèn Pin, không Đèn Năng Lượng), cuối lượt hiện điểm
   và kết quả.
+- **Chốt 2026-12-15 (khi làm phần 3), thay các ý trên ở chỗ khác nhau:** (1) vùng đã vượt tính như đã xong khi xét cổng, nên
+  vượt B thì vùng C ngay sau mở luôn; (2) 12 câu là 3 phần × 4 từ: Ghép Đôi, Nghe Chọn, Đúng Sai (`SKIP_GAMES`), chạy như các
+  phần của lượt ôn với `hintsOff`, điểm = từ đúng ngay lần đầu và không sai, "Chơi lại" một phần không đổi điểm; màn kết quả là
+  `SkipResultView.vue`; (3) "Chơi tiếp" tới màn mở chưa xong trước, hết thì tới màn `skipped` đầu tiên.
+- **Chốt sau review 2026-12-15:** (4) lần thử của hôm nay ghi lúc bắt đầu bài (`startSkip`), thoát giữa bài vẫn mất lượt;
+  (5) mỗi phần đúng 4 câu (Nghe Chọn, Đúng Sai nhận `rounds` cố định); (6) bảng kết quả từng phần không có sao; (7) nút chỉ nhắm
+  vùng khoá trong tầng đã mở; (8) nhiệm vụ ngày chọn màn `skipped` như màn mở, sau các màn mở.
 
 ## 6. Đèn Năng Lượng (`progress/energy.ts`)
 

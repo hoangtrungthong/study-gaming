@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
-import { nextStepKey } from './nextStep';
+import { nextStepKey, resultShowStarsKey } from './nextStep';
 import { decks } from '@study/content';
 import { settings, defaultSettings } from '../settings';
 
@@ -158,6 +158,19 @@ describe('ResultPanel', () => {
     gone.unmount();
     vi.advanceTimersByTime(1000);
     expect(sfx.playSfx.mock.calls).toEqual([['star'], ['star']]);
+    vi.useRealTimers();
+  });
+
+  it('bảng các phần của bài Thử vượt (resultShowStars = false): không hàng sao, không tiếng sao', () => {
+    vi.useFakeTimers();
+    sfx.playSfx.mockClear();
+    const w = mount(ResultPanel, {
+      props: { stars: 3, message: 'Giỏi' },
+      global: { provide: { [resultShowStarsKey as symbol]: ref(false) } },
+    });
+    vi.advanceTimersByTime(1000);
+    expect(w.find('.stars').exists()).toBe(false);
+    expect(sfx.playSfx).not.toHaveBeenCalled();
     vi.useRealTimers();
   });
 

@@ -18,13 +18,21 @@ export const hints = hintsLeft;
  */
 export const hintLimit = ref<number | null>(null);
 
-/** Số Đèn Pin nút hiện: kho chung, nhưng không quá số còn được dùng trong trận. */
-export const hintsShown = computed(() =>
-  hintLimit.value === null ? hints.value : Math.min(hints.value, hintLimit.value),
-);
+/** Bài Thử vượt (engagement EN-Q22 (a)): không dùng Đèn Pin. `App` bật khi vào bài, tắt khi rời. */
+export const hintsOff = ref(false);
+
+/** Số Đèn Pin nút hiện: kho chung, nhưng không quá số còn được dùng trong trận; bài không dùng Đèn Pin thì 0. */
+export const hintsShown = computed(() => {
+  if (hintsOff.value) return 0;
+  return hintLimit.value === null ? hints.value : Math.min(hints.value, hintLimit.value);
+});
 
 /** Dùng một Đèn Pin. Hết (kho chung, hoặc hết lượt của trận) thì Tomo báo và trả `false`. */
 export function useHint(): boolean {
+  if (hintsOff.value) {
+    void speaker.say([viSegment(phrases.skipNoHints)]);
+    return false;
+  }
   if (hintLimit.value !== null && hintLimit.value <= 0) {
     void speaker.say([viSegment(phrases.bossNoHints)]);
     return false;

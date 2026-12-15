@@ -21,7 +21,9 @@ export type AppScreen =
   /** Nhà của Tomo (phase-2 design §7.2): mở từ trang chủ (không phải Hạt), Back về trang chủ. */
   | 'house'
   /** Màn nhận đồ cuối vùng (phase-2 design §7.2): Back như nút "Để sau" (về đảo). */
-  | 'decorReward';
+  | 'decorReward'
+  /** Kết quả bài Thử vượt (engagement design §5): Back như nút "Bản đồ" (về đảo). */
+  | 'skipResult';
 
 export interface BackState {
   screen: AppScreen;

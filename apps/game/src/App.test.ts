@@ -56,6 +56,8 @@ const { default: CreditsView } = await import('./views/CreditsView.vue');
 const { default: ParentCornerView } = await import('./views/ParentCornerView.vue');
 const { default: ProfileFormView } = await import('./views/ProfileFormView.vue');
 const { default: ProfilePickerView } = await import('./views/ProfilePickerView.vue');
+const { default: SkipResultView } = await import('./views/SkipResultView.vue');
+const { hintsOff } = await import('./games/hints');
 const { setupPwa, updateReady } = await import('./pwa');
 const { resetMissionPraise } = await import('./components/MissionCard.vue');
 const { resetStreakAnnounced } = await import('./components/StreakBadge.vue');
@@ -65,7 +67,7 @@ interface AppVm {
   lastResult: { levelId?: string; stars: number; wrong: string[]; usedHint: boolean } | null;
   nextStep: NextStep | null;
   gameLevel: { id: string; game: GameKind; newWords?: string[]; items?: string[] };
-  mode: 'level' | 'free' | 'review';
+  mode: 'level' | 'free' | 'review' | 'skip';
   countsForAds: boolean;
   playingDraft: boolean;
 }
@@ -416,6 +418,100 @@ describe('App — chơi màn và ghi tiến độ', () => {
     await finish(w, result('match', { firstTry: ['en-apple'] }));
     expect(activeDoc.value!.levels['theme-2026-01-05']).toBeDefined();
     expect(vm.nextStep).toBeNull();
+  });
+
+  it('Thử vượt (engagement Yêu cầu 3): 3 phần không Đèn Pin, không quảng cáo; ghi một lần; đạt thì vùng mở; Back về đảo', async () => {
+    await profile('choi');
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    // Vùng lạ: không mở bài
+    w.getComponent(IslandView).vm.$emit('skip', 'no-such-region');
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+
+    w.getComponent(IslandView).vm.$emit('skip', 'en-r2');
+    await settle();
+    expect(vm.mode).toBe('skip');
+    expect(vm.countsForAds).toBe(false);
+    expect(hintsOff.value).toBe(true);
+    const asked: string[] = [];
+    for (const [i, game] of (['match', 'listen', 'truefalse'] as const).entries()) {
+      expect(vm.gameLevel).toMatchObject({ id: `skip-en-r2-${i + 1}`, game });
+      // 4 câu mỗi phần: Nghe Chọn, Đúng Sai nhận số câu cố định; Ghép Đôi 4 từ là 4 cặp
+      if (game !== 'match') expect(w.text()).toContain('1/4');
+      const items = vm.gameLevel.items!;
+      expect(items).toHaveLength(4);
+      asked.push(...items);
+      await finish(w, result(game, { firstTry: items }));
+      // "Chơi lại" một phần rồi làm sai: điểm vẫn theo lần đầu
+      await finish(w, result(game, { wrong: items }));
+      if (i < 2) {
+        expect(vm.nextStep!.label).toContain('Tiếp: ');
+        vm.nextStep!.go();
+        await settle();
+      }
+    }
+    expect(new Set(asked).size).toBe(12);
+    const doc = activeDoc.value!;
+    expect(doc.skips!['en-r2']!.score).toBe(12);
+    expect(Object.keys(doc.levels)).toEqual([]);
+    expect(doc.byDevice[progress.deviceId]!.xp).toBeUndefined();
+    expect(doc.srs[asked[0]!]!.ivl).toBe(7);
+    expect(vm.nextStep!.label).toBe(phrases.skipSeeResult);
+    vm.nextStep!.go();
+    await settle();
+    const shown = w.getComponent(SkipResultView);
+    expect(shown.get('[data-testid="skip-score"]').text()).toBe('12');
+    expect(shown.get('[data-testid="skip-verdict"]').text()).toBe(phrases.skipPassed);
+    expect(hintsOff.value).toBe(false);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    expect(w.get('[data-testid="level-en-r2-l1"]').classes()).toContain('level-skipped');
+  });
+
+  it('Thử vượt: lượt hôm nay tính từ lúc bắt đầu, rời giữa bài thì về đảo và hết nút (chốt 2026-12-15)', async () => {
+    await profile('cay');
+    const w = mountApp();
+    await w.get('[data-testid="island-en"]').trigger('click');
+    w.getComponent(IslandView).vm.$emit('skip', 'en-r2');
+    await settle();
+    expect(activeDoc.value!.byDevice[progress.deviceId]!.skipTries).toEqual({ [dayKey(new Date())]: ['en-r2'] });
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(w.findComponent(SkipResultView).exists()).toBe(false);
+    expect(w.find('[data-testid="skip-en-r2"]').exists()).toBe(false);
+    expect(hintsOff.value).toBe(false);
+    // Sự kiện cũ tới sau khi đã hết lượt hôm nay: không mở bài
+    w.getComponent(IslandView).vm.$emit('skip', 'en-r2');
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('Thử vượt trượt: rời bảng cuối vẫn xem kết quả; "Bản đồ" về đảo, hôm nay hết nút', async () => {
+    await profile('cay');
+    const w = mountApp();
+    const vm = vmOf(w);
+    await w.get('[data-testid="island-en"]').trigger('click');
+    w.getComponent(IslandView).vm.$emit('skip', 'en-r2');
+    await settle();
+    await finish(w, result('match', { firstTry: vm.gameLevel.items }));
+    for (const game of ['listen', 'truefalse'] as const) {
+      vm.nextStep!.go();
+      await settle();
+      await finish(w, result(game, { wrong: vm.gameLevel.items }));
+    }
+    expect(activeDoc.value!.skips).toBeUndefined();
+    gameView(w).vm.$emit('exit');
+    await settle();
+    const shown = w.getComponent(SkipResultView);
+    expect(shown.get('[data-testid="skip-score"]').text()).toBe('4');
+    expect(shown.get('[data-testid="skip-verdict"]').text()).toBe(`${phrases.skipFailed} ${phrases.skipTomorrow}`);
+    await shown.get('[data-testid="skip-done"]').trigger('click');
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    expect(w.find('[data-testid="skip-en-r2"]').exists()).toBe(false);
   });
 
   it('Chơi tự do: nội dung các màn đã mở, mã `-free`, không ghi sao màn nhưng tính ngày học', async () => {

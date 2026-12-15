@@ -28,7 +28,7 @@ import AdBanner from '../components/AdBanner.vue';
 import { readLabel } from '../components/readLabel';
 import ReviewButton, { type ReviewState } from '../components/ReviewButton.vue';
 import { gameInfo, gamesFor, type GameInfo } from '../games/registry';
-import { islandAbc, islandHere, islandStates, reviewPlan } from '../progress/map';
+import { islandAbc, islandHere, islandSkip, islandStates, reviewPlan } from '../progress/map';
 import { DraftBadge } from '../preview/draftPreview';
 import { settings } from '../settings';
 import { prefersReducedMotion } from '../theme/motion';
@@ -39,16 +39,26 @@ const props = defineProps<{
   /** Màn cần cuộn tới (màn vừa chơi); thiếu thì cuộn tới màn "chơi tiếp". */
   focusLevelId?: string;
 }>();
-const emit = defineEmits<{ back: []; play: [levelId: string]; freePlay: [game: GameKind]; review: [] }>();
+const emit = defineEmits<{
+  back: [];
+  play: [levelId: string];
+  freePlay: [game: GameKind];
+  review: [];
+  skip: [regionId: string];
+}>();
 
 /** Mầm chạm màn đang mở: đọc tên + trạng thái rồi mới mở trò; giọng hỏng không được giữ trẻ chờ mãi. */
 const MAM_READ_MAX_MS = 4000;
 /** Mầm bấm nút chuyển màn: đọc tên nút (Yêu cầu 11.2) rồi mới chuyển, chờ tối đa chừng này. */
 const LITTLE_LABEL_MAX_MS = 1500;
+/** Nút "Thử vượt": Tomo đọc luật của bài rồi mới mở phần 1 (trò mở ra sẽ cắt lời), chờ tối đa chừng này. */
+const SKIP_INTRO_MAX_MS = 8000;
 
 const subject = computed(() => props.deck.subject);
 const states = computed(() => islandStates(subject.value));
 const regionById = computed(() => new Map<string, Region>(regions[subject.value].map((r) => [r.id, r])));
+/** Vùng có nút "Thử vượt" (Chồi / Cây, vùng khoá đầu tiên, hôm nay chưa thử; engagement Yêu cầu 3.1). */
+const skipRegionId = computed(() => islandSkip(subject.value, states.value)?.id ?? null);
 const little = computed(() => isLittle(settings.ageGroup));
 /** Nhóm màn chữ cái "ABC" ở đầu `en-r1`, chỉ Mầm thấy (alphabet AB-Q9 (a)); nhóm khác rỗng. */
 const abc = computed(() => islandAbc(subject.value));
@@ -87,20 +97,25 @@ const stateText: Record<UnlockState, string> = {
   locked: phrases.mapLocked,
   open: phrases.mapOpen,
   done: phrases.mapDone,
+  skipped: phrases.mapSkipped,
 };
 
 function levelLabel(level: LevelStateInfo, n: number): string {
   if (level.state === 'done') return `${phrases.mapLevel} ${n}, ${level.bestStars ?? 0} ${phrases.mapStarsOf3}`;
   // Chứa chữ "Bạn ở đây" hiện trên nút (WCAG 2.5.3)
-  if (level.levelId === here.value) return `${phrases.mapLevel} ${n}, ${phrases.mapHere}, ${phrases.mapNext}`;
+  if (level.levelId === here.value) {
+    const skipped = level.state === 'skipped' ? `, ${phrases.mapSkipped}` : '';
+    return `${phrases.mapLevel} ${n}${skipped}, ${phrases.mapHere}, ${phrases.mapNext}`;
+  }
   return `${phrases.mapLevel} ${n}, ${stateText[level.state]}`;
 }
 
 function levelSpeech(level: LevelStateInfo, n: number): SpeechSegment[] {
   const name = [viSegment(phrases.mapLevel), ...numberSegments(n)];
   if (level.state === 'done') return [...name, ...numberSegments(level.bestStars ?? 0), viSegment(phrases.mapStarsOf3)];
-  const state = level.levelId === here.value ? phrases.mapNext : stateText[level.state];
-  return [...name, viSegment(state)];
+  if (level.levelId !== here.value) return [...name, viSegment(stateText[level.state])];
+  const skipped = level.state === 'skipped' ? [viSegment(phrases.mapSkipped)] : [];
+  return [...name, ...skipped, viSegment(phrases.mapNext)];
 }
 
 const gameOf = (level: LevelStateInfo): GameInfo => gameInfo(levelById.value.get(level.levelId)!.game);
@@ -132,6 +147,16 @@ function tapLevel(region: RegionStateInfo, level: LevelStateInfo, n: number): vo
     return;
   }
   void readThen(levelSpeech(level, n), MAM_READ_MAX_MS, () => emit('play', level.levelId));
+}
+
+/** Chạm "Thử vượt": Tomo đọc luật của bài (12 câu, không Đèn Pin, đúng 10 câu là mở cả vùng) rồi mở phần 1. */
+async function tapSkip(regionId: string): Promise<void> {
+  if (starting) return;
+  starting = true;
+  const heard = await readLabel(() => say([viSegment(phrases.skipIntro)]), SKIP_INTRO_MAX_MS);
+  // Đã mở bài thì giữ khoá: bấm lại trước khi rời bản đồ không mở bài lần hai
+  if (alive && heard) emit('skip', regionId);
+  else starting = false;
 }
 
 function back(): void {
@@ -371,6 +396,15 @@ onBeforeUnmount(() => {
             >
               🔊
             </button>
+            <button
+              v-if="seg.region.regionId === skipRegionId"
+              type="button"
+              class="skip-try"
+              :data-testid="`skip-${seg.region.regionId}`"
+              @click="tapSkip(seg.region.regionId)"
+            >
+              <span aria-hidden="true">🚀</span> {{ phrases.skipButton }}
+            </button>
           </header>
           <div class="path">
             <!-- Một hàng một điểm, nên khung SVG 100 × số điểm kéo giãn khớp đúng tâm các nút; nét không giãn theo. -->
@@ -407,6 +441,9 @@ onBeforeUnmount(() => {
                     <span class="here-tag" aria-hidden="true">{{ phrases.mapHere }}</span>
                     <span class="here-tomo" :class="{ flip: stop.offset < 0 }" aria-hidden="true">🤖</span>
                   </template>
+                  <span v-else-if="stop.level.state === 'skipped'" class="skip-tag" aria-hidden="true">{{
+                    phrases.mapSkipped
+                  }}</span>
                 </button>
               </li>
             </ol>
@@ -572,6 +609,22 @@ onBeforeUnmount(() => {
   grid-row: 2;
   color: var(--ink-soft);
 }
+/* Nút "Thử vượt" ở biển vùng khoá đầu tiên (Chồi / Cây): hàng riêng dưới tên vùng, nổi trên nền nét đứt. */
+.skip-try {
+  grid-row: 3;
+  grid-column: 1 / span 2;
+  justify-self: start;
+  margin-top: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: 800;
+  border: 2px solid var(--star-edge);
+  border-radius: var(--radius-round);
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: var(--e1) var(--star-edge);
+}
 .listen {
   grid-row: 1 / span 2;
   grid-column: 2;
@@ -648,6 +701,22 @@ onBeforeUnmount(() => {
   border-color: var(--success);
   background: var(--leaf-soft);
   box-shadow: var(--e2) var(--success);
+}
+/* Màn của vùng đã vượt (EN-Q20 (a)): mở để chơi, chưa có sao; viền đứt màu chính để khác màn đã xong. */
+.level-skipped {
+  border-style: dashed;
+  border-color: var(--primary);
+}
+.skip-tag {
+  position: absolute;
+  bottom: -18px;
+  white-space: nowrap;
+  font-size: calc(var(--text-sm) * var(--type-scale));
+  font-weight: 800;
+  background: var(--paper);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-round);
+  padding: 0 var(--space-2);
 }
 /* Màn chưa tới: nhạt hơn nhưng không xám cả bản đồ (audit F-05), không dùng filter cho máy yếu. */
 .level-locked {

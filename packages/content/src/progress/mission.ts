@@ -54,7 +54,7 @@ function reviewItems<S extends object>(doc: ProgressDoc<S>, subject: Subject, co
 
 /**
  * Nhiệm vụ hôm nay (CC-13, design §4.4). Đã có `missions[today]` thì trả lại nguyên (không đổi trong ngày). Không thì tạo:
- * 3 task màn, duyệt đảo `lastSubject` trước rồi các đảo còn lại theo `subjects`, lấy màn mở chưa xong, thiếu thì màn đã xong
+ * 3 task màn, duyệt đảo `lastSubject` trước rồi các đảo còn lại theo `subjects`, lấy màn mở chưa xong (rồi màn đã vượt), thiếu thì màn đã xong
  * chưa đủ 3 sao, thiếu nữa thì màn đã xong sao thấp nhất; không lặp màn. Thêm 1 task ôn tập: thẻ đến hạn của đảo
  * `lastSubject` (SR-Q2); không có thẻ đến hạn thì từ hay sai (`reviewItems`) để nhiệm vụ luôn có 4 việc. Trò của lượt ôn
  * tính lúc bấm Chơi (`planReview`), nên nhiệm vụ tạo ở máy này vẫn chơi được ở máy kia.
@@ -72,7 +72,8 @@ export function makeMission<S extends object>(
   const order = [lastSubject, ...subjects.filter((s) => s !== lastSubject)];
   const listOf = (s: Subject) => opts.regions?.[s] ?? allRegions[s];
   const all: LevelStateInfo[] = order.flatMap((s) => Object.values(levelStates(doc, s, listOf(s)).levels));
-  const open = all.filter((l) => l.state === 'open');
+  // Màn đã vượt như màn mở, sau các màn mở (cùng thứ tự với "Chơi tiếp"; engagement chốt 2026-12-15)
+  const open = [...all.filter((l) => l.state === 'open'), ...all.filter((l) => l.state === 'skipped')];
   const notFull = all.filter((l) => l.state === 'done' && l.bestStars! < 3);
   // `sort` ổn định: cùng số sao thì giữ thứ tự đảo / bản đồ.
   const lowest = all.filter((l) => l.state === 'done').sort((a, b) => a.bestStars! - b.bestStars!);

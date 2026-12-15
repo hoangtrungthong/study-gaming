@@ -9,7 +9,7 @@ import { useAdScreen } from '../ads/activity';
 import { INTERSTITIAL_MAX_MS, adService } from '../ads/adService';
 import AdBanner from './AdBanner.vue';
 import UiButton from './UiButton.vue';
-import { nextStepKey, resultCountsForAdsKey } from './nextStep';
+import { nextStepKey, resultCountsForAdsKey, resultShowStarsKey } from './nextStep';
 
 const props = defineProps<{
   /** Thiếu: lượt không có sao (Thử thách tốc độ của Luyện gõ, phase-2 design §2.5), không hiện hàng sao. */
@@ -23,6 +23,8 @@ const emit = defineEmits<{ again: []; exit: [] }>();
 // Bảng giữa hai phần của lượt ôn là "đang chơi" (kịch bản 10.5, SR-Q10): không quảng cáo, không đếm. App cung cấp giá trị
 // này (màn trò tự gắn bảng kết quả nên không truyền prop được); đọc một lần khi hiện bảng.
 const countsForAds = inject(resultCountsForAdsKey, ref(true)).value;
+// Bảng giữa các phần của bài Thử vượt không có sao (điểm thật là số câu trên 12, engagement chốt 2026-12-15).
+const stars = inject(resultShowStarsKey, ref(true)).value ? props.stars : undefined;
 
 // Quảng cáo (spec mvp-ads): màn tổng kết đếm cho luật 1 lần mỗi 3 màn; toàn màn hình (app) chỉ hiện khi bấm "Màn tiếp"
 // (ui-redesign UI-12, UI-14; mvp-ads CC-16): "Chơi lại" (bé muốn ở lại tập) và "Về đảo" (thoát) không bao giờ có. Không cắt
@@ -102,9 +104,8 @@ const next = inject(nextStepKey, ref(null));
 const STAR_STEP_MS = 180;
 const sfxTimers: ReturnType<typeof setTimeout>[] = [];
 function starSounds(): void {
-  for (let n = 0; n < Math.min(props.stars ?? 0, 3); n++)
-    sfxTimers.push(setTimeout(() => playSfx('star'), n * STAR_STEP_MS));
-  if (props.stars === 3) sfxTimers.push(setTimeout(() => playSfx('complete'), 3 * STAR_STEP_MS + 80));
+  for (let n = 0; n < Math.min(stars ?? 0, 3); n++) sfxTimers.push(setTimeout(() => playSfx('star'), n * STAR_STEP_MS));
+  if (stars === 3) sfxTimers.push(setTimeout(() => playSfx('complete'), 3 * STAR_STEP_MS + 80));
 }
 onBeforeUnmount(() => sfxTimers.forEach(clearTimeout));
 onMounted(() => {

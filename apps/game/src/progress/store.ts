@@ -8,12 +8,15 @@ import {
   migrateProgress,
   placeDecor,
   recordLevel,
+  recordSkip,
   recordTypingBest,
+  startSkip,
   schemaOf,
   useHintIn,
   type AgeGroup,
   type DayKey,
   type LevelRecordInput,
+  type SkipAnswers,
   type SlotId,
   type Subject,
   type TypingBest,
@@ -893,6 +896,34 @@ export async function recordLevelResult(input: LevelRecordInput): Promise<void> 
     s.persistAsked = true;
     s.persist().catch(() => {});
   }
+  await within(saved, RESULT_SAVE_WAIT_MS);
+}
+
+/** Ghi lần thử vượt `regionId` hôm nay lúc bắt đầu bài (lưu ngay, không chờ). Chưa có hồ sơ thì bỏ qua. */
+export function markSkipTry(regionId: string): void {
+  const doc = activeDoc.value;
+  if (!doc) return;
+  const at = now();
+  void changeDoc(
+    doc.profileId,
+    (d, view) => startSkip(d, regionId, { deviceId: view.device.deviceId, now: at }),
+    'now',
+  );
+}
+
+/**
+ * Ghi một bài Thử vượt xong (engagement design §5): lần thử hôm nay, lần đạt, lịch ôn của các từ đã hỏi. Trả về khi đã lưu
+ * xuống máy (chờ tối đa `RESULT_SAVE_WAIT_MS`), trước khi hiện kết quả. Chưa có hồ sơ thì bỏ qua.
+ */
+export async function recordSkipResult(regionId: string, answers: SkipAnswers): Promise<void> {
+  const doc = activeDoc.value;
+  if (!doc) return;
+  const at = now();
+  const saved = changeDoc(
+    doc.profileId,
+    (d, view) => recordSkip(d, regionId, answers, { deviceId: view.device.deviceId, now: at }),
+    'now',
+  );
   await within(saved, RESULT_SAVE_WAIT_MS);
 }
 

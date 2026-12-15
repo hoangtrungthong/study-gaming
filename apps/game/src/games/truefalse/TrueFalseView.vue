@@ -29,7 +29,8 @@ import { swipeSide, useSwipe } from './swipe';
 import { TrueFalseGame } from './TrueFalseGame';
 
 // `wave`: đợt của màn trùm (ít câu hơn, Bóng Quên che hình: chỉ chữ, B-2).
-const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
+// `rounds`: số câu cố định thay cho số của nhóm tuổi (bài Thử vượt: mỗi phần 4 câu, engagement design §5).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions; rounds?: number }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 const config = computed(() => TRUEFALSE_CONFIG[settings.ageGroup]);
@@ -50,7 +51,7 @@ const showEmoji = computed(() => mode.value !== 'text' || !showText.value);
 function newGame() {
   const pool = levelItems(props.deck.subject, props.level);
   // Màn mà mọi từ cùng nghĩa / cùng hình thì không ghép được câu sai: lấy nghĩa sai từ cả đảo.
-  const rounds = props.wave?.rounds ?? TRUEFALSE_CONFIG[settings.ageGroup].rounds;
+  const rounds = props.wave?.rounds ?? props.rounds ?? TRUEFALSE_CONFIG[settings.ageGroup].rounds;
   return new TrueFalseGame(pool, rounds, Math.random, props.deck.items);
 }
 

@@ -21,6 +21,9 @@ import {
   phrases,
   regionBonusDue,
   reviewSubject,
+  SKIP_PART_WORDS,
+  skipPlan,
+  skipScore,
   TYPING_SPEED_ID,
   learnedTypingKeys,
   typingLessonAfter,
@@ -30,6 +33,7 @@ import {
   type GameKind,
   type Level,
   type ReviewPlan,
+  type SkipAnswers,
   type Subject,
 } from '@study/content';
 import { loadManifest, speaker } from './audio';
@@ -50,6 +54,7 @@ import IntroView from './views/IntroView.vue';
 import IslandEndView from './views/IslandEndView.vue';
 import TomoHouseView from './views/TomoHouseView.vue';
 import DecorRewardView from './views/DecorRewardView.vue';
+import SkipResultView from './views/SkipResultView.vue';
 import ParentGate from './components/ParentGate.vue';
 import SafariSavePrompt, { shouldShowSafariPrompt } from './components/SafariSavePrompt.vue';
 import GameHoldDialog from './components/GameHoldDialog.vue';
@@ -60,10 +65,19 @@ import { onAppVisibility, setBackHandler, watchDocumentVisibility } from './life
 import { backAction, type AppScreen } from './native/backButton';
 import { gameInfo, games, typingSpeedView } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
-import { nextStepKey, resultCountsForAdsKey, type NextStep } from './components/nextStep';
+import { hintsOff } from './games/hints';
+import { nextStepKey, resultCountsForAdsKey, resultShowStarsKey, type NextStep } from './components/nextStep';
 import { readLabel } from './components/readLabel';
-import { activeDoc, grantActiveBonusDecor, progress, recordLevelResult, setLastSubject } from './progress/store';
-import { dueToday, islandStates, reviewPlan } from './progress/map';
+import {
+  activeDoc,
+  grantActiveBonusDecor,
+  progress,
+  recordLevelResult,
+  markSkipTry,
+  recordSkipResult,
+  setLastSubject,
+} from './progress/store';
+import { dueToday, islandSkip, islandStates, reviewPlan } from './progress/map';
 import { now } from './progress/clock';
 import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
 import AccountView from './views/AccountView.vue';
@@ -121,8 +135,11 @@ watch(syncNotice, (text) => {
 });
 
 type Screen = AppScreen;
-/** Lượt chơi: màn thật trên bản đồ, Chơi tự do (CC-22) hoặc một phần của lượt ôn (review-srs). */
-type PlayMode = 'level' | 'free' | 'review';
+/**
+ * Lượt chơi: màn thật trên bản đồ, Chơi tự do (CC-22), một phần của lượt ôn (review-srs) hoặc một phần của bài Thử vượt
+ * (engagement design §5).
+ */
+type PlayMode = 'level' | 'free' | 'review' | 'skip';
 
 /** Chờ tối đa chừng này cho lời Tomo trước phần 2 của lượt ôn, để giọng hỏng không giữ bé. */
 const NEXT_PART_MAX_MS = 4000;
@@ -259,7 +276,30 @@ const review = shallowRef<{ plan: ReviewPlan; part: number; dueBefore: number } 
 const reviewMidPart = computed(
   () => mode.value === 'review' && review.value !== null && review.value.part + 1 < review.value.plan.parts.length,
 );
-const countsForAds = computed(() => !reviewMidPart.value);
+/**
+ * Bài Thử vượt đang làm (engagement design §5, chốt 2026-12-15: 3 phần × 4 từ): vùng, các phần, phần đang chơi (đếm từ 0),
+ * kết quả đầu tiên của từng phần ("Chơi lại" một phần không đổi điểm), đã ghi vào gói chưa.
+ */
+const skipRun = shallowRef<{
+  regionId: string;
+  parts: Level[];
+  part: number;
+  results: (LevelResult | undefined)[];
+  recorded: boolean;
+} | null>(null);
+/**
+ * Bài Thử vượt hỏi đúng 4 câu mỗi phần (12 câu cả bài, như Tomo nói): Nghe Chọn, Đúng Sai nhận số câu cố định thay cho số
+ * của nhóm tuổi; Ghép Đôi với 4 từ vốn là 4 cặp.
+ */
+const skipRounds = computed(() =>
+  mode.value === 'skip' && (game.value === 'listen' || game.value === 'truefalse') ? SKIP_PART_WORDS : undefined,
+);
+/** Điểm bài Thử vượt vừa xong (màn kết quả). */
+const skipScoreShown = ref(0);
+// Bài Thử vượt không có quảng cáo, kể cả bảng cuối (trẻ đang làm bài kiểm tra)
+const countsForAds = computed(() => !reviewMidPart.value && mode.value !== 'skip');
+const showStars = computed(() => mode.value !== 'skip');
+provide(resultShowStarsKey, showStars);
 provide(resultCountsForAdsKey, countsForAds);
 
 /** Màn sau trên bản đồ khi lượt vừa xong là màn thật và màn sau đã mở (Yêu cầu 5.2). */
@@ -279,6 +319,13 @@ const nextLevel = computed(() => {
 // Bé thấy sao trước rồi mới đi tiếp (CK-6): bảng kết quả hiện nút "Tiếp: Viết Lại Từ" hoặc "Màn tiếp".
 const nextStep = computed<NextStep | null>(() => {
   if (mainResult.value && !writing.value) return { label: 'Tiếp: Viết Lại Từ', go: () => (writing.value = true) };
+  const sk = skipRun.value;
+  if (mode.value === 'skip' && lastResult.value && sk) {
+    const next = sk.parts[sk.part + 1];
+    return next
+      ? { label: `Tiếp: ${gameInfo(next.game).nameVi}`, go: () => playSkipPart(sk.part + 1) }
+      : { label: phrases.skipSeeResult, go: openSkipResult };
+  }
   const r = review.value;
   if (reviewMidPart.value && lastResult.value && r) {
     const next = r.plan.parts[r.part + 1]!;
@@ -475,6 +522,54 @@ async function goNextPart(plan: ReviewPlan, part: number, dueBefore: number) {
   if (heard && screen.value === 'game') playPart(plan, part, dueBefore);
 }
 
+/**
+ * Bắt đầu bài Thử vượt của vùng `regionId` ở đảo đang xem (nút trên bản đồ, chỉ hiện khi được thử): 3 phần × 4 từ, không
+ * Đèn Pin (EN-Q22 (a)), không sao, không Hạt Sáng; ghi một lần khi xong phần cuối.
+ */
+function playSkip(regionId: string) {
+  // Kiểm lại lúc mở (nút trên bản đồ có thể đã cũ sau lời giới thiệu): đúng vùng được thử hôm nay, đúng nhóm tuổi
+  const region = islandSkip(subject.value);
+  const doc = activeDoc.value;
+  if (region?.id !== regionId || !doc) return;
+  const parts = skipPlan(region, subject.value, doc.profileId, dayKey(now()));
+  skipRun.value = { regionId, parts, part: 0, results: [], recorded: false };
+  // Lượt của hôm nay tính từ lúc bắt đầu (chốt 2026-12-15): thoát giữa bài không được làm lại cùng đề
+  markSkipTry(regionId);
+  playSkipPart(0);
+}
+
+function playSkipPart(part: number) {
+  const run = skipRun.value!;
+  skipRun.value = { ...run, part };
+  hintsOff.value = true;
+  start(subject.value, run.parts[part]!, 'skip');
+}
+
+/** Xong một phần của bài Thử vượt: giữ kết quả đầu tiên của phần; xong phần cuối thì ghi bài (một lần) rồi mới hiện bảng. */
+async function finishSkipPart(result: LevelResult) {
+  const run = skipRun.value!;
+  const playing = round.value;
+  const results = [...run.results];
+  results[run.part] ??= result;
+  skipRun.value = { ...run, results };
+  if (run.part + 1 === run.parts.length && !run.recorded) {
+    const answers: SkipAnswers = {
+      asked: run.parts.flatMap((l) => l.items ?? []),
+      firstTry: results.flatMap((r) => r?.firstTry ?? []),
+      wrong: results.flatMap((r) => [...(r?.wrong ?? []), ...(r?.hinted ?? [])]),
+    };
+    skipRun.value = { ...skipRun.value, recorded: true };
+    skipScoreShown.value = skipScore(answers);
+    await recordSkipResult(run.regionId, answers);
+  }
+  if (round.value !== playing || screen.value !== 'game') return;
+  lastResult.value = result;
+}
+
+function openSkipResult() {
+  screen.value = 'skipResult';
+}
+
 /** Bắt đầu một lượt ôn; không có thẻ để ôn thì Tomo báo (SR-Q2). */
 function beginReview(plan: ReviewPlan) {
   if (plan.parts.length === 0) {
@@ -539,6 +634,10 @@ async function complete(result: LevelResult) {
 }
 
 function onFinish(result: LevelResult) {
+  if (mode.value === 'skip') {
+    void finishSkipPart(result);
+    return;
+  }
   if (writing.value && mainResult.value) {
     // Sao của màn là sao trò chính; Viết Lại Từ không trừ sao, chỉ ghi thêm từ còn sai. Dùng Đèn Pin thì tối đa 2 sao.
     const usedHint = mainResult.value.usedHint || result.usedHint;
@@ -564,6 +663,11 @@ function gameExitScreen(): 'typing' | 'island' {
 }
 
 function exitGame() {
+  // Rời sau khi xong phần cuối của bài Thử vượt (đã ghi hoặc đang lưu): vẫn xem kết quả trước khi về đảo
+  if (mode.value === 'skip' && skipRun.value?.recorded) {
+    openSkipResult();
+    return;
+  }
   const to = gameExitScreen();
   focusLevelId.value = mode.value === 'level' && to === 'island' ? level.value.id : undefined;
   // Rời bài Luyện gõ (nút quay lại, bảng kết quả, Back của Android) thì về góc Luyện Gõ, không về đảo. Lượt vừa cho đồ mới
@@ -673,8 +777,14 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   house: 'home',
   // Màn nhận đồ: chỗ mời nhân đôi đồ (`doubleDecor`, việc 19.3); bản thân màn không có banner
   decorReward: 'region-reward',
+  // Kết quả bài Thử vượt: không quảng cáo (bộ luật không cho vị trí nào ở 'home')
+  skipResult: 'home',
 };
 watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
+// Đèn Pin chỉ tắt trong lúc làm bài Thử vượt: rời màn trò (về đảo, xem kết quả, mở Cài đặt…) là bật lại
+watch(screen, (s) => {
+  if (s !== 'game') hintsOff.value = false;
+});
 
 // Thời gian chơi (CC-18) chỉ đếm khi đang ở màn trò.
 watch(
@@ -789,7 +899,9 @@ function onBack(): boolean {
     // Cảnh kết đảo luôn có nút Bỏ qua
     screen.value === 'islandEnd' ||
     // Màn nhận đồ luôn có nút "Để sau"
-    screen.value === 'decorReward';
+    screen.value === 'decorReward' ||
+    // Kết quả bài Thử vượt luôn có nút "Bản đồ"
+    screen.value === 'skipResult';
   const next = backAction({
     screen: screen.value,
     dialogOpen: lock.value !== null || safariPrompt.value || settingsGate.value || screenDialog() !== null,
@@ -819,6 +931,7 @@ function onBack(): boolean {
       else if (screen.value === 'parent') screen.value = 'settings';
       else if (screen.value === 'islandEnd') openIsland(islandEndOf.value);
       else if (screen.value === 'decorReward') leaveDecorReward();
+      else if (screen.value === 'skipResult') screen.value = 'island';
       else onIntroDone();
       break;
   }
@@ -988,7 +1101,9 @@ onBeforeUnmount(() => {
       @play="playLevel"
       @free-play="playFree"
       @review="playIslandReview"
+      @skip="playSkip"
     />
+    <SkipResultView v-else-if="screen === 'skipResult'" :score="skipScoreShown" @done="screen = 'island'" />
     <component
       :is="view"
       v-else-if="screen === 'game'"
@@ -996,6 +1111,7 @@ onBeforeUnmount(() => {
       class="game-view"
       :deck="deck"
       :level="gameLevel"
+      :rounds="skipRounds"
       @finish="onFinish"
       @exit="exitGame"
     />

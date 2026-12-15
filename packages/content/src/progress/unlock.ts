@@ -3,8 +3,11 @@ import { regions as allRegions, draftRegionsShown, isDraftRegion, regionsOf, tie
 import type { Level, Region, Subject } from '../types.js';
 import type { LevelProgress, ProgressDoc } from './types.js';
 
-/** Trạng thái một màn / vùng / tầng trên bản đồ. */
-export type UnlockState = 'locked' | 'open' | 'done';
+/**
+ * Trạng thái một màn / vùng / tầng trên bản đồ. `skipped` chỉ có ở màn: màn thường của vùng đã vượt (engagement EN-Q20 (a)),
+ * mở để chơi, chưa có sao.
+ */
+export type UnlockState = 'locked' | 'open' | 'done' | 'skipped';
 
 export interface LevelStateInfo {
   levelId: string;
@@ -39,13 +42,15 @@ export interface IslandStates {
   levels: Record<string, LevelStateInfo>;
   regions: Record<string, RegionStateInfo>;
   /**
-   * Màn mở đầu tiên chưa xong theo thứ tự bản đồ (nút "chơi tiếp", "Màn tiếp"), bỏ qua màn trùm (phase-2 B-3); hết thì
-   * `null`.
+   * Màn mở đầu tiên chưa xong theo thứ tự bản đồ (nút "chơi tiếp", "Màn tiếp"), bỏ qua màn trùm (phase-2 B-3); không còn thì
+   * màn đã vượt (`skipped`) đầu tiên; hết cả hai thì `null`.
    */
   nextLevelId: string | null;
 }
 
 type Done = ProgressDoc['levels'];
+/** Màn đã qua khi xét cổng: màn đã xong và màn thường của vùng đã vượt (chủ sản phẩm chốt 2026-12-15: vượt B mở luôn C). */
+type Cleared = Readonly<Record<string, unknown>>;
 
 /**
  * Màn trùm (phase-2 design §5, P2-Q18 (a)): màn thứ 7 `kind: 'boss'` cuối vùng, không bắt buộc. Không tính vào "vùng xong",
@@ -53,17 +58,25 @@ type Done = ProgressDoc['levels'];
  */
 export const isBossLevel = (level: Pick<Level, 'kind'>): boolean => level.kind === 'boss';
 
-function regionState(region: Region, tier: string, reached: boolean, done: Done): RegionStateInfo {
+function regionState(region: Region, tier: string, reached: boolean, done: Done, skipped: boolean): RegionStateInfo {
   // Xem trước bản nháp (`showDraftRegions`): mọi màn của vùng `draft` mở sẵn để chủ sản phẩm duyệt màn bất kỳ.
   const preview = draftRegionsShown() && isDraftRegion(region);
   // Vùng có màn đã xong luôn hiện mở: nội dung chèn vùng mới phía trước không được khoá lại tiến độ cũ (Yêu cầu 4.2).
-  const open = preview || reached || region.levels.some((l) => done[l.id]);
+  const open = preview || reached || skipped || region.levels.some((l) => done[l.id]);
   let prevDone = false;
   const levels = region.levels.map((level, i): LevelStateInfo => {
     const progress = done[level.id];
     const base = { levelId: level.id, regionId: region.id, tier };
-    const state: UnlockState = progress ? 'done' : preview || (i === 0 ? open : prevDone) ? 'open' : 'locked';
-    prevDone = progress !== undefined;
+    // Vùng đã vượt: màn thường chưa chơi là `skipped`; màn trùm giữ luật cũ, mở vì màn trước nó đã vượt (design §5).
+    const jumped = skipped && !isBossLevel(level) && !progress;
+    const state: UnlockState = progress
+      ? 'done'
+      : jumped
+        ? 'skipped'
+        : preview || (i === 0 ? open : prevDone)
+          ? 'open'
+          : 'locked';
+    prevDone = progress !== undefined || jumped;
     const info: LevelStateInfo = progress ? { ...base, state, bestStars: progress.bestStars } : { ...base, state };
     return isBossLevel(level) ? { ...info, boss: true } : info;
   });
@@ -84,7 +97,7 @@ export const releasedLevelIds: readonly string[] = releasedData.levelIds;
 function gatePassed(
   before: readonly Level[],
   first: Level | undefined,
-  done: Done,
+  done: Cleared,
   order: ReadonlyMap<string, number>,
 ): boolean {
   const at = (id: string) => order.get(id) ?? Infinity;
@@ -114,6 +127,10 @@ export function tierStates<S extends object>(
 ): TierStateInfo[] {
   const done = doc.levels;
   const order = new Map(released.map((id, i) => [id, i]));
+  // Vùng đã vượt (engagement design §5): vùng `draft` không vượt được, nên chỉ tính vùng đã duyệt.
+  const skipped = (r: Region) => !isDraftRegion(r) && doc.skips !== undefined && Object.hasOwn(doc.skips, r.id);
+  const cleared: Record<string, unknown> = { ...done };
+  for (const r of list.filter(skipped)) for (const l of r.levels) if (!isBossLevel(l)) cleared[l.id] ??= true;
   // Màn của tầng có vùng gần nhất phía trước (tầng đầu luôn tới được); tầng rỗng cho đi qua, không chặn tầng sau.
   let prevTier: Level[] | null = null;
   return tiersOf(subject).map((tier): TierStateInfo => {
@@ -123,16 +140,16 @@ export function tierStates<S extends object>(
     // Cổng chỉ tính vùng đã duyệt: vùng `draft` (chỉ thấy ở bản xem trước) không khoá / mở vùng, tầng khác, nên bản xem
     // trước khoá / mở vùng đã duyệt đúng như bản phát hành. Bản thường không có vùng `draft` ở đây: `real` là `visible`.
     const real = visible.filter((r) => !isDraftRegion(r));
-    const reached = prevTier === null || gatePassed(prevTier, real[0]?.levels[0], done, order);
+    const reached = prevTier === null || gatePassed(prevTier, real[0]?.levels[0], cleared, order);
     if (visible.length === 0) return { tier, state: reached ? 'open' : 'locked', regions: [] };
-    const tierOpen = reached || real.some((r) => r.levels.some((l) => done[l.id]));
+    const tierOpen = reached || real.some((r) => skipped(r) || r.levels.some((l) => done[l.id]));
     const regions = visible.map((region, k) => {
       const before = visible
         .slice(0, k)
         .filter((r) => !isDraftRegion(r))
         .flatMap((r) => r.levels);
-      const open = before.length === 0 ? tierOpen : gatePassed(before, region.levels[0], done, order);
-      return regionState(region, tier, open, done);
+      const open = before.length === 0 ? tierOpen : gatePassed(before, region.levels[0], cleared, order);
+      return regionState(region, tier, open, done, skipped(region));
     });
     if (real.length > 0) prevTier = real.flatMap((r) => r.levels);
     const state: UnlockState = regions.every((r) => r.state === 'done') ? 'done' : tierOpen ? 'open' : 'locked';
@@ -151,14 +168,17 @@ export function levelStates<S extends object>(
   const regions: Record<string, RegionStateInfo> = {};
   const levels: Record<string, LevelStateInfo> = {};
   let next: string | null = null;
+  let jumped: string | null = null;
   for (const region of tiers.flatMap((t) => t.regions)) {
     regions[region.regionId] = region;
     for (const level of region.levels) {
       levels[level.levelId] = level;
       if (next === null && level.state === 'open' && !level.boss) next = level.levelId;
+      if (jumped === null && level.state === 'skipped') jumped = level.levelId;
     }
   }
-  return { subject, tiers, levels, regions, nextLevelId: next };
+  // Hết màn mở chưa xong thì tới màn đã vượt đầu tiên (chủ sản phẩm chốt 2026-12-15), để còn nhận đồ, rương của vùng đó.
+  return { subject, tiers, levels, regions, nextLevelId: next ?? jumped };
 }
 
 /** Màn mở đầu tiên chưa xong của đảo, bỏ qua màn trùm (B-3); hết màn thì `null`. */
