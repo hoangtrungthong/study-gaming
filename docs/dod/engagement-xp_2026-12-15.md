@@ -23,7 +23,7 @@ review (báo cáo này đi cùng).
 | # | Mục | Kết quả | Bằng chứng / thiếu gì |
 |---|---|---|---|
 | 1 | Đúng yêu cầu | Đạt | Yêu cầu 1.1–1.5 có code + test: `xp.test.ts` (điểm, chơi lại, nhiệm vụ hai máy, trần), `migrate.test.ts` / `merge.test.ts` (gói 6), `GoalRing.test.ts` (theo tuổi, lời chúc), `SettingsProfile.test.ts`, `ParentCornerView.test.ts`, `e2e/goal.spec.ts`. Lỗi `mergeRecord`: test đỏ trước bản sửa (1 failed), xanh sau |
-| 2 | Test xanh | Chưa đạt | Chạy từng phần: `packages/content` `src/progress` 540 passed; `apps/game` các file đổi + `src/progress` 189 passed. Bộ đầy đủ OOM trên máy này, chờ CI |
+| 2 | Test xanh | Đạt | Chạy từng phần trên máy: `packages/content` `src/progress` 540 passed; `apps/game` các file đổi + `src/progress` 189 passed. Bộ đầy đủ xanh trên CI (job "Lint, kiểu, unit + API test + độ phủ, build") |
 | 2a | Độ phủ 100% file bị đổi | Đạt (cục bộ) | v8: `xp.ts`, `record.ts`, `merge.ts`, `migrate.ts`, `GoalRing.vue`, `HomeView.vue`, `AlphabetHomeView.vue`, `SettingsView.vue`, `ParentCornerView.vue`, `settings.ts` 100% dòng. `coverage:changed` chờ CI |
 | 2b | Lint, typecheck | Đạt | eslint các file đổi sạch; `tsc --noEmit` của `packages/content`, `apps/server` sạch; `vue-tsc --noEmit` của `apps/game` sạch |
 | 3 | Chơi không cần mạng | Đạt | Không có file tĩnh mới; điểm tính và lưu trên máy, đồng bộ sau. Gộp hai máy mất mạng có test (`xp.test.ts`) |
@@ -38,7 +38,7 @@ review (báo cáo này đi cùng).
 | 12 | Self review | Đạt | Đọc lại diff; 1 chỗ tự sửa (thiếu test Mầm chuyển tiếp lượt ôn ở `HomeView`) |
 | 13 | Review + phản biện | Đạt | 1 vòng, không có Critical / High nên không cần phản biện; Medium / Low đã sửa trừ mục "Còn lại" |
 | 14 | Bảo mật | Đạt | Reviewer riêng: 0 Critical / High; `mergeRecord` (Low) đã sửa |
-| 15 | CI xanh | Chưa đạt | Chờ push lên PR #95 |
+| 15 | CI xanh | Đạt | PR #95 run sau `21392c2`: mọi job pass (lint/unit/độ phủ/build, E2E máy tính + điện thoại + offline, E2E tài khoản, image, APK) |
 
 ## Review
 
