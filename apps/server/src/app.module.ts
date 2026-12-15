@@ -13,6 +13,7 @@ import { BillingModule } from './billing/billing.module.js';
 import type { GooglePlayClient } from './billing/google-play.client.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
+import { createAppleVerifier, type AppleKeysLoader } from './auth/apple.verifier.js';
 import { createGoogleVerifier } from './auth/google.verifier.js';
 import { AdminGuard, AppThrottlerGuard, AuthGuard, OptionalAuthGuard } from './auth/guards.js';
 import { createMailDriver, type MailDriver } from './auth/mail/mail.driver.js';
@@ -21,7 +22,7 @@ import { SessionService } from './auth/session.service.js';
 import { Clock } from './common/clock.js';
 import { OriginGuard } from './common/origin.guard.js';
 import { REDACT_PATHS } from './common/redact.js';
-import { DB, ENV, GOOGLE_VERIFIER, MAIL_DRIVER } from './common/tokens.js';
+import { APPLE_VERIFIER, DB, ENV, GOOGLE_VERIFIER, MAIL_DRIVER } from './common/tokens.js';
 import { openDb, type DbHandle } from './db/db.js';
 import { HealthController } from './health/health.controller.js';
 import { MaintenanceService } from './maintenance/maintenance.service.js';
@@ -47,6 +48,8 @@ export interface AppOptions {
   mail?: MailDriver;
   /** Client Google Play giả (test mua hàng). */
   googlePlay?: GooglePlayClient;
+  /** Khoá công khai Apple giả (test đăng nhập Apple ký token bằng khoá tự sinh). */
+  appleKeys?: AppleKeysLoader;
   /** Module thêm (test: route thử `/api/admin/ping`). */
   imports?: NonNullable<DynamicModule['imports']>;
 }
@@ -73,6 +76,11 @@ export class AppModule {
       { provide: DB, useFactory: (handle: DbHandle) => handle.db, inject: [DB_HANDLE] },
       { provide: MAIL_DRIVER, useFactory: () => options.mail ?? createMailDriver(env) },
       { provide: GOOGLE_VERIFIER, useFactory: () => createGoogleVerifier(env) },
+      {
+        provide: APPLE_VERIFIER,
+        useFactory: (clock: Clock) => createAppleVerifier(env, clock, options.appleKeys),
+        inject: [Clock],
+      },
     ];
     return {
       module: AppModule,

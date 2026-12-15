@@ -694,3 +694,11 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     (nền `home`; màn nhận đồ là chỗ `region-reward` chỉ để mời nhân đôi ở việc 19.3); (e) Nhà chỉ hiện đồ của vùng đã duyệt
     (đồ vùng `draft` không hiện bóng mờ); (f) nút "Nhận đồ mới" thay "Màn tiếp" ở bảng kết quả khi lượt cho đồ mới, "Để sau"
     về đảo (không đi tiếp màn sau); (g) Nhà mở từ "Bày ngay" thì Back / "Quay lại" về trang chủ (không về đảo).
+12. **P2-F1 Đăng nhập với Apple, phần máy chủ (phase-2 việc 20.4, design §9.3):** đã làm theo đề xuất dưới đây, chờ chủ sản
+    phẩm xác nhận: (a) `aud` hợp lệ chỉ là bundle ID app iOS (`APPLE_CLIENT_IDS`, P2-Q39); chưa có "Đăng nhập với Apple" trên
+    web (cần Services ID + trang chuyển hướng); (b) **không kiểm `nonce`** (như Google); muốn chống dùng lại token bị lộ thì
+    thêm mã `nonce` do máy chủ cấp, cần thêm một endpoint và làm cùng phần app; (c) email ẩn `@privaterelay.appleid.com` dùng
+    như email thường: thành tài khoản riêng, không gắn được với tài khoản Google / email thật của người đó; muốn gửi mã OTP tới
+    địa chỉ này thì phải khai tên miền gửi với Apple (`docs/deploy.md` mục 8); (d) cùng email thật với tài khoản Google / email
+    thì tự gắn vào tài khoản đó, theo CC-10 (Apple đã xác minh email); (e) token không có email (người dùng không chia sẻ email)
+    thì từ chối 401, kể cả khi `sub` đã gắn từ trước; (f) chỉ người chơi đăng nhập bằng Apple, trang quản trị vẫn chỉ Google.

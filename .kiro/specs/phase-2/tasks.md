@@ -229,6 +229,10 @@ merge, hoặc rebase theo chúng.
   - [ ] 20.4 "Đăng nhập với Apple": `account/appleNative.ts`, `POST /auth/apple` kiểm token bằng `node:crypto`, migration
         `auth_identities.provider` + `'apple'`. Test unit + `auth-apple.e2e.test.ts` (token sai / hết hạn, log không lộ token).
         Phần máy chủ **[dev]**, phần app **[mac]**
+    - [x] Phần máy chủ (2026-12-15): `auth/apple.verifier.ts`, `POST /auth/apple`, migration `0002_apple_sign_in`, biến
+          `APPLE_CLIENT_IDS`; test `apple.verifier.test.ts` + `auth-apple.e2e.test.ts`; điểm đề xuất F-2…F-5 (design §12);
+          `docs/dod/apple-signin-server_2026-12-15.md`
+    - [ ] Phần app `account/appleNative.ts` (nút chỉ trên iOS, gửi `client: 'android'` như mọi bản app gốc). **[mac]** chờ máy Mac
   - [ ] 20.5 Mua qua App Store: `billing/appStore.ts`, `POST /billing/apple/verify`, `POST /billing/apple/notifications`,
         migration `store_purchases.store` / `entitlement_grants.source` + `'app_store'`, `FakeAppStore`. Test
         `billing-apple.e2e.test.ts` (xác minh, chống trùng, hoàn tiền thu hồi); `pnpm store:check` bản iOS. Sau X-1, F-1.
