@@ -1,0 +1,52 @@
+# Kế hoạch triển khai — engagement
+
+Thứ tự theo EN-Q28 (a). Mỗi việc một nhánh từ `main` mới nhất và một PR nhỏ. Mỗi việc kèm test; file code bị đổi đạt 100% dòng
+(`pnpm -r test:coverage` rồi `pnpm coverage:changed`). E2E chạy khổ điện thoại và máy tính. Lint, format, typecheck, build,
+test sạch, không cảnh báo. Không thêm thư viện. Xong mỗi phần chạy skill `dod-report`.
+
+- [x] 0. Hỏi chủ sản phẩm EN-Q1…EN-Q29. **Xong 2026-12-15:** chốt cả 29 câu theo đề xuất (a) (`requirements.md` "Điểm chốt").
+
+## Phần 1 — Gói 6 + Hạt Sáng + mục tiêu ngày (nhánh `feat/engage-xp`)
+
+- [ ] 1.1 `progress/types.ts`: `PROGRESS_SCHEMA = 6`, `DeviceCounters.xp? / xpTotal? / skipTries?`, `ProgressDocV6` (`skips?`,
+      `energy?`), `EnergyState`, `SETTINGS_V6_KEYS`, alias `ProgressDoc` (design §2)
+- [ ] 1.2 `progress/migrate.ts`: đọc 1…6, đọc trường mới có kiểm số (§2.2); `merge.ts`: luật gộp §2.1, `keepNewSettings` hai mốc
+- [ ] 1.3 `progress/xp.ts` (§3); `recordLevel` cộng điểm, cộng điểm nhiệm vụ ngày một lần; `recordTypingBest` / bài Luyện gõ cộng điểm
+- [ ] 1.4 `settings.ts` thêm `dailyGoal`, `energyOn`; chọn mục tiêu ở Góc phụ huynh, Cài đặt (Chồi / Cây)
+- [ ] 1.5 `GoalRing.vue` ở trang chủ theo nhóm tuổi; lời chúc mừng đạt mục tiêu; câu đọc `goal*`
+- [ ] 1.6 E2E đạt mục tiêu ngày; DoD
+
+## Phần 2 — Làm mới trên từ đã có (nhánh `feat/engage-fresh`)
+
+- [ ] 2.1 `wordOfDay.ts` + thẻ "Từ của ngày" ở trang chủ
+- [ ] 2.2 Chơi tự do ưu tiên từ lâu chưa gặp
+- [ ] 2.3 `themeWeek.ts`, khoá `theme:` ở `claims`, nút và lượt Thử thách tuần, cộng `XP.theme`
+- [ ] 2.4 Kiểu `examples2`, hiện ở thẻ kiến thức khi đã thuộc, câu đọc; **chờ chủ sản phẩm** duyệt câu thứ hai do AI soạn
+- [ ] 2.5 E2E, DoD
+
+## Phần 3 — Kiểm tra vượt vùng (nhánh `feat/engage-skip`)
+
+- [ ] 3.1 `skipTest.ts` (`canTrySkip`, `skipPlan`, `recordSkip`), lịch ôn của từ hỏi
+- [ ] 3.2 `unlock.ts`: vùng đã vượt mở màn, trạng thái `'skipped'`; màn trùm, thưởng cuối vùng giữ luật cũ
+- [ ] 3.3 Nút "Thử vượt" trên bản đồ (Chồi / Cây), `SkipTestView.vue`, câu đọc `skip*`
+- [ ] 3.4 E2E đạt / trượt / thử lại ngày mai; DoD
+
+## Phần 4 — Đèn Năng Lượng (nhánh `feat/engage-energy`)
+
+- [ ] 4.1 `energy.ts` (`lampsNow`, `spendLamps`, `refillLamps`), gọi từ `recordLevel`
+- [ ] 4.2 Đèn trên màn chơi (Cây), chặn mở màn mới khi hết đèn, lời nhắc ôn; công tắc ở Góc phụ huynh
+- [ ] 4.3 E2E Cây hết đèn → ôn → nạp đầy; DoD
+
+## Phần 5 — Bảng tuần gia đình + chính mình (nhánh `feat/engage-board`)
+
+- [ ] 5.1 `WeekBoardView.vue`, lối vào từ trang chủ; câu đọc
+- [ ] 5.2 E2E hai hồ sơ; DoD
+
+## Phần 6 — Gói nội dung tải về (sau phần 1–5)
+
+- [ ] 6.1 Viết design §8 chi tiết, hỏi chủ sản phẩm các điểm chưa chốt (nơi đặt máy chủ phát gói, khoá ký)
+- [ ] 6.2 Làm theo design §8
+
+## Phần 7 — Bảng bạn bè / công khai, giải đấu (chờ ý kiến pháp lý, EN-Q13 (a))
+
+- [ ] 7.1 Chủ sản phẩm có ý kiến pháp lý về dữ liệu trẻ em; viết thiết kế riêng
