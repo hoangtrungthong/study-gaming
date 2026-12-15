@@ -104,7 +104,6 @@ onBeforeUnmount(() => {
           <span class="avatar" aria-hidden="true">{{ profile.emoji }}</span>
           <span class="nickname">{{ profile.name }}</span>
         </button>
-        <GoalRing v-if="activeDoc" ref="goal" />
         <button
           class="settings"
           type="button"
@@ -116,6 +115,9 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </header>
+
+    <!-- Vòng Hạt Sáng hàng riêng: hàng công cụ ở khổ 390 px không đủ chỗ thêm vòng (engagement Yêu cầu 1.4) -->
+    <GoalRing v-if="activeDoc" ref="goal" class="goal-row" />
 
     <button
       type="button"
@@ -173,6 +175,9 @@ h1 {
   border: none;
   background: var(--sun-soft);
   cursor: pointer;
+}
+.goal-row {
+  justify-self: center;
 }
 .tools {
   display: flex;
