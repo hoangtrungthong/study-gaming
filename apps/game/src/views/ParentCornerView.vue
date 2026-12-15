@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import {
+  DAILY_GOALS,
+  DEFAULT_DAILY_GOAL,
   REPORT_WEEK_DAYS,
   TYPING_LESSONS,
   addDays,
   dayKey,
+  dayXp,
   decks,
   isLittle,
   parentReport,
   phrases,
   subjects,
   termSegment,
+  type DailyGoal,
   type LearnItem,
   type Subject,
 } from '@study/content';
@@ -75,6 +79,23 @@ const limitValue = computed({
   set: (value: string) => {
     if (value === 'default') delete settings.playLimit;
     else settings.playLimit = value === 'off' ? null : Number(value);
+  },
+});
+
+// Mục tiêu ngày (engagement EN-Q4) và Đèn Năng Lượng của Cây (EN-Q8): ghi thẳng vào cài đặt của hồ sơ như giới hạn giờ.
+const goalValue = computed({
+  get: () => (settings.dailyGoal === undefined ? 'default' : `${settings.dailyGoal}`),
+  set: (value: string) => {
+    if (value === 'default') delete settings.dailyGoal;
+    else settings.dailyGoal = Number(value) as DailyGoal;
+  },
+});
+const xpToday = computed(() => (activeDoc.value ? dayXp(activeDoc.value, today.value) : 0));
+const energyOn = computed({
+  get: () => settings.energyOn !== false,
+  set: (on: boolean) => {
+    if (on) delete settings.energyOn;
+    else settings.energyOn = false;
   },
 });
 
@@ -197,6 +218,25 @@ const extraValue = computed({
           <option value="default">Mặc định ({{ EXTRA_MINUTES[settings.ageGroup] }} phút)</option>
           <option v-for="m in PLAY_EXTRA_CHOICES" :key="m" :value="`${m}`">{{ m }} phút</option>
         </select>
+      </label>
+    </UiCard>
+
+    <UiCard data-testid="parent-goal">
+      <h3>🎯 Mục tiêu ngày</h3>
+      <p class="soft">
+        Mỗi màn, mỗi lượt ôn cho bé Hạt Sáng ✨. Hôm nay bé có <b data-testid="parent-xp-today">{{ xpToday }}</b> Hạt
+        Sáng.
+      </p>
+      <label class="row">
+        Mỗi ngày
+        <select v-model="goalValue" data-testid="parent-goal-select">
+          <option value="default">Mặc định ({{ DEFAULT_DAILY_GOAL }} Hạt Sáng)</option>
+          <option v-for="g in DAILY_GOALS" :key="g" :value="`${g}`">{{ g }} Hạt Sáng</option>
+        </select>
+      </label>
+      <label v-if="settings.ageGroup === 'cay'" class="row">
+        <input v-model="energyOn" type="checkbox" data-testid="parent-energy" />
+        Đèn Năng Lượng (sai nhiều thì nghỉ, ôn để nạp lại)
       </label>
     </UiCard>
 

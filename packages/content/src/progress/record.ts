@@ -4,6 +4,7 @@ import type { AgeGroup } from '../types.js';
 import { dayKey, diffDays } from './day.js';
 import { parseReviewId, reviewRuns } from './review.js';
 import { applyOutcome, isLearnItemId, outcomesOf } from './srs.js';
+import { addXp, xpForRun } from './xp.js';
 import {
   REVIEW_PREFIX,
   TYPING_SPEED_ID,
@@ -125,8 +126,8 @@ function countReview(
 
 /**
  * Ghi một lượt chơi xong (mvp-progress design §4.1): sao tốt nhất, ngày học, số lần chơi, kết quả từng từ, quà Đèn Pin của nhóm Mầm,
- * task nhiệm vụ đã xong, thẻ ôn và bộ đếm lượt ôn (review-srs design §4.4); cắt nhiệm vụ cũ hơn 14 ngày, phút chơi và số
- * thẻ ôn theo ngày cũ hơn 30 ngày. Không sửa `doc`, trả gói mới.
+ * task nhiệm vụ đã xong, thẻ ôn và bộ đếm lượt ôn (review-srs design §4.4), Hạt Sáng của lượt và của nhiệm vụ vừa xong hết
+ * (engagement design §3); cắt nhiệm vụ cũ hơn 14 ngày, phút chơi, số thẻ ôn và Hạt Sáng theo ngày cũ hơn 30 ngày. Không sửa `doc`, trả gói mới.
  */
 export function recordLevel<S extends object>(
   doc: ProgressDoc<S>,
@@ -138,6 +139,7 @@ export function recordLevel<S extends object>(
   const counters = doc.byDevice[ctx.deviceId] ?? emptyCounters();
   const plays = { ...counters.plays };
 
+  const firstTime = isStarLevel(input.levelId) && levels[input.levelId] === undefined;
   if (isStarLevel(input.levelId)) {
     const id = input.levelId;
     const old = levels[id];
@@ -157,19 +159,25 @@ export function recordLevel<S extends object>(
     };
   }
   const { srs, seen } = updateCards(doc.srs, input, ctx, today);
-  byDevice[ctx.deviceId] = {
+  const missions = markMissions(doc.missions, input.levelId, today);
+  const mine: DeviceCounters = {
     ...counters,
     plays,
     items: countItems(counters, input, today),
     minutes: keepRecent(counters.minutes, today, MINUTES_KEEP_DAYS),
     review: countReview(counters.review, parseReviewId(input.levelId), reviewRuns(doc), seen, today),
   };
+  if (mine.xp) mine.xp = keepRecent(mine.xp, today, MINUTES_KEEP_DAYS);
+  // Hạt Sáng (engagement design §3): lượt ôn chỉ có điểm khi phần 1 được đếm lần đầu ("Chơi lại" ghi lại cùng mã). Thưởng
+  // nhiệm vụ tính trong `dayXp` từ nhiệm vụ đã gộp.
+  const fresh = input.levelId?.startsWith(REVIEW_PREFIX) ? mine.review.runs > counters.review.runs : firstTime;
+  byDevice[ctx.deviceId] = addXp(mine, today, xpForRun(input, fresh));
 
   return {
     ...doc,
     levels,
     activeDays: addSorted(doc.activeDays, today),
-    missions: keepRecent(markMissions(doc.missions, input.levelId, today), today, MISSION_KEEP_DAYS),
+    missions: keepRecent(missions, today, MISSION_KEEP_DAYS),
     // Hạt tạm nhận quà như Mầm khi còn chơi trò thường (chủ sản phẩm chốt 2026-12-10; bỏ khi có góc chữ cái, AB-Q5)
     hintGiftDays: isLittle(ctx.ageGroup) ? addSorted(doc.hintGiftDays, today) : [...doc.hintGiftDays],
     byDevice,

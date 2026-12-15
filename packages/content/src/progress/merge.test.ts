@@ -7,7 +7,7 @@ import type { DeviceCounters, Mission, ProgressDoc } from './types';
 const T0 = '2026-11-01T00:00:00.000Z';
 
 const doc = (over: Partial<ProgressDoc> = {}): ProgressDoc => ({
-  schema: 5,
+  schema: 6,
   profileId: 'p1',
   createdAt: T0,
   profile: { ageGroup: 'choi', avatar: 'fox', updatedAt: T0, updatedBy: 'dev-a' },
@@ -157,15 +157,15 @@ describe('mergeProgress — từng trường', () => {
     });
   });
 
-  it('gộp luôn ra gói 5, kể cả hồ sơ Hạt (phase-2 P2-Q28 (a))', () => {
+  it('gộp luôn ra gói 6, kể cả hồ sơ Hạt (phase-2 P2-Q28 (a), engagement EN-Q27)', () => {
     const hat = doc({
       profile: { ageGroup: 'hat', avatar: 'fox', updatedAt: '2026-11-02T00:00:00Z', updatedBy: 'dev-a' },
     });
     const mamLater = doc({
       profile: { ageGroup: 'mam', avatar: 'fox', updatedAt: '2026-11-03T00:00:00Z', updatedBy: 'dev-b' },
     });
-    expect(mergeProgress(hat, doc())).toMatchObject({ schema: 5, profile: { ageGroup: 'hat' } });
-    expect(mergeProgress(hat, mamLater)).toMatchObject({ schema: 5, profile: { ageGroup: 'mam' } });
+    expect(mergeProgress(hat, doc())).toMatchObject({ schema: 6, profile: { ageGroup: 'hat' } });
+    expect(mergeProgress(hat, mamLater)).toMatchObject({ schema: 6, profile: { ageGroup: 'mam' } });
   });
 
   it('claims: khác khoá thì hợp; cùng khoá (hai máy cùng nhận một rương) giữ lần nhận sớm, chỉ còn một (learning-loop §3.2)', () => {
@@ -233,7 +233,7 @@ describe('mergeProgress — từng trường', () => {
     const old = doc({
       settings: { rate: 0.8, playExtra: 20, updatedAt: '2026-11-05T00:00:00Z', updatedBy: 'dev-old' },
     });
-    const kept = keepNewSettings(old, stored);
+    const kept = keepNewSettings(old, stored, 3);
     expect(kept.settings).toEqual({
       rate: 0.8,
       playLimit: 10,
@@ -245,7 +245,7 @@ describe('mergeProgress — từng trường', () => {
     // App cũ sửa sau vẫn thắng phần nó biết (tốc độ đọc), giới hạn giờ ở lại
     expect(mergeProgress(stored, kept).settings).toEqual(kept.settings);
     // Gói đang lưu chưa có trường mới: không thêm gì
-    expect(keepNewSettings(old, doc()).settings).toEqual({
+    expect(keepNewSettings(old, doc(), 3).settings).toEqual({
       rate: 0.8,
       updatedAt: '2026-11-05T00:00:00Z',
       updatedBy: 'dev-old',
@@ -347,8 +347,13 @@ const samples: Record<string, ProgressDoc> = {
         items: { w: { seen: 3, wrong: 1, lastDay: '2026-11-03' } },
         hintsUsed: 1,
         review: { runs: 2, cards: { '2026-11-03': 8 } },
+        xp: { '2026-11-03': 20 },
+        xpTotal: 40,
+        skipTries: { '2026-11-03': ['en-r2'] },
       }),
     },
+    skips: { 'en-r2': { at: '2026-11-03T05:00:00Z', score: 10 } },
+    energy: { lamps: 2, at: '2026-11-03T05:00:00Z', updatedAt: '2026-11-03T05:00:00Z', updatedBy: 'dev-a' },
     srs: { w: card(0, '2026-11-04', '2026-11-03T00:00:00Z', 'dev-a', 1), v: card(1, '2026-11-06', T0, 'dev-a') },
     claims: { 'day:2026-11-03': claim('2026-11-03T05:00:00Z'), 'week:2026-11-02': claim('2026-11-04T00:00:00Z', 3) },
     typingBest: { wpm: 30, accuracy: 0.9, at: '2026-11-03T00:00:00Z' },
@@ -369,13 +374,28 @@ const samples: Record<string, ProgressDoc> = {
     introSeen: true,
     hintGiftDays: ['2026-11-03'],
     byDevice: {
-      'dev-a': counters({ plays: { x: 1 }, items: { w: { seen: 2, wrong: 2, lastDay: '2026-11-02' } }, adHints: 3 }),
+      'dev-a': counters({
+        plays: { x: 1 },
+        items: { w: { seen: 2, wrong: 2, lastDay: '2026-11-02' } },
+        adHints: 3,
+        xp: { '2026-11-03': 12, '2026-11-02': 5 },
+        xpTotal: 17,
+        skipTries: { '2026-11-03': ['en-r3'] },
+      }),
       'dev-b': counters({
         minutes: { '2026-11-04': 9 },
         hintsUsed: 2,
         review: { runs: 1, cards: { '2026-11-04': 5 } },
+        xp: { '2026-11-04': 7 },
+        xpTotal: 7,
       }),
     },
+    // Cùng vùng với mayA nhưng vượt sớm hơn; thêm vùng khác. Đèn sửa sau mayA nên thắng
+    skips: {
+      'en-r2': { at: '2026-11-03T10:00:00+07:00', score: 12 },
+      'en-r3': { at: '2026-11-04T00:00:00Z', score: 11 },
+    },
+    energy: { lamps: 5, at: '2026-11-04T00:00:00Z', updatedAt: '2026-11-04T00:00:00Z', updatedBy: 'dev-b' },
     srs: { w: card(1, '2026-11-07', '2026-11-04T00:00:00Z', 'dev-b'), u: card(0, '2026-11-05', T0, 'dev-b') },
     // Cùng rương ngày với mayA nhưng nhận sớm hơn (khác múi giờ); thêm rương ngày khác
     claims: {
@@ -438,6 +458,72 @@ const pairs = names.flatMap((a) => names.map((b) => [a, b] as const));
 const triples = pairs.flatMap(([a, b]) => names.map((c) => [a, b, c] as const));
 const s = (name: string) => samples[name]!;
 
+describe('mergeProgress — gói 6 (engagement design §2.1)', () => {
+  it('Hạt Sáng max theo ngày của từng máy; vùng thử hợp theo ngày; vượt vùng giữ lần sớm; đèn bản sửa sau cùng', () => {
+    const merged = mergeProgress(s('mayA'), s('mayB'));
+    expect(merged.byDevice['dev-a']).toMatchObject({
+      xp: { '2026-11-03': 20, '2026-11-02': 5 },
+      xpTotal: 40,
+      skipTries: { '2026-11-03': ['en-r2', 'en-r3'] },
+    });
+    expect(merged.byDevice['dev-b']).toMatchObject({ xp: { '2026-11-04': 7 }, xpTotal: 7 });
+    expect(merged.byDevice['dev-b']).not.toHaveProperty('skipTries');
+    expect(merged.skips).toEqual({
+      'en-r2': { at: '2026-11-03T10:00:00+07:00', score: 12 },
+      'en-r3': { at: '2026-11-04T00:00:00Z', score: 11 },
+    });
+    expect(merged.energy).toMatchObject({ lamps: 5, updatedBy: 'dev-b' });
+  });
+
+  it('cùng lúc vượt cùng vùng: so nội dung để thứ tự gộp không đổi kết quả', () => {
+    const a = doc({ skips: { r: { at: T0, score: 10 } } });
+    const b = doc({ skips: { r: { at: T0, score: 12 } } });
+    expect(mergeProgress(a, b).skips).toEqual(mergeProgress(b, a).skips);
+  });
+
+  it('khoá trùng tên thuộc tính kế thừa (constructor, toString) vẫn gộp đúng, thứ tự không đổi kết quả', () => {
+    const a = doc({ skips: { r1: { at: T0, score: 10 } } });
+    const b = doc({ skips: { constructor: { at: T0, score: 11 }, toString: { at: T0, score: 12 } } });
+    const ab = mergeProgress(a, b).skips;
+    expect(Object.keys(ab!).sort()).toEqual(['constructor', 'r1', 'toString']);
+    expect(ab!.constructor).toEqual({ at: T0, score: 11 });
+    expect(mergeProgress(b, a).skips).toEqual(ab);
+  });
+
+  it('gói không có trường gói 6 thì kết quả cũng không có', () => {
+    const merged = mergeProgress(doc(), doc({ byDevice: { d: counters({}) } }));
+    expect(merged).not.toHaveProperty('skips');
+    expect(merged).not.toHaveProperty('energy');
+    expect(merged.byDevice.d).toEqual(counters({}));
+  });
+
+  it('keepNewSettings: gói 5 giữ mục tiêu ngày / công tắc đèn theo gói đang lưu; gói 6 không giữ gì; gói 3 giữ cả hai đời', () => {
+    const stored = doc({
+      settings: { rate: 1, playLimit: 10, dailyGoal: 60, energyOn: false, updatedAt: T0, updatedBy: 'dev-a' },
+    });
+    const old = doc({
+      settings: { rate: 0.8, playLimit: 20, updatedAt: '2026-11-05T00:00:00Z', updatedBy: 'dev-old' },
+    });
+    expect(keepNewSettings(old, stored, 5).settings).toEqual({
+      rate: 0.8,
+      playLimit: 20,
+      dailyGoal: 60,
+      energyOn: false,
+      updatedAt: '2026-11-05T00:00:00Z',
+      updatedBy: 'dev-old',
+    });
+    expect(keepNewSettings(old, stored, 6).settings).toEqual(old.settings);
+    expect(keepNewSettings(old, stored, 3).settings).toEqual({
+      rate: 0.8,
+      playLimit: 10,
+      dailyGoal: 60,
+      energyOn: false,
+      updatedAt: '2026-11-05T00:00:00Z',
+      updatedBy: 'dev-old',
+    });
+  });
+});
+
 describe('recordTypingBest (phase-2 design §2.5)', () => {
   const best = (wpm: number, accuracy: number, at = T0) => ({ wpm, accuracy, at });
 
@@ -497,6 +583,13 @@ describe('mergeProgress — tính chất', () => {
       );
       // Gói 5: không mất rương nào, mỗi khoá một rương
       expect(Object.keys(merged.claims ?? {})).toEqual(expect.arrayContaining(Object.keys(source.claims ?? {})));
+      // Gói 6: Hạt Sáng theo máy không giảm, không mất vùng đã vượt
+      for (const [device, c] of Object.entries(source.byDevice)) {
+        for (const [day, xp] of Object.entries(c.xp ?? {}))
+          expect(merged.byDevice[device]!.xp![day]).toBeGreaterThanOrEqual(xp);
+        expect(merged.byDevice[device]!.xpTotal ?? 0).toBeGreaterThanOrEqual(c.xpTotal ?? 0);
+      }
+      expect(Object.keys(merged.skips ?? {})).toEqual(expect.arrayContaining(Object.keys(source.skips ?? {})));
     }
   });
 

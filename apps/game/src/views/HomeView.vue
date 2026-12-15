@@ -14,6 +14,7 @@ import {
 } from '@study/content';
 import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
+import GoalRing from '../components/GoalRing.vue';
 import MissionCard from '../components/MissionCard.vue';
 import StreakBadge from '../components/StreakBadge.vue';
 import { readLabel } from '../components/readLabel';
@@ -65,6 +66,7 @@ const stars = computed(() => {
 
 const streak = ref<InstanceType<typeof StreakBadge> | null>(null);
 const mission = ref<InstanceType<typeof MissionCard> | null>(null);
+const goal = ref<InstanceType<typeof GoalRing> | null>(null);
 
 /** Mầm bấm nút rời trang chủ: đọc tên nút (Yêu cầu 11.2) rồi mới chuyển, chờ tối đa chừng này để giọng hỏng không giữ bé. */
 const LITTLE_LABEL_MAX_MS = 1500;
@@ -95,9 +97,13 @@ const openTyping = () => readThen(gameNamesVi.typing, () => emit('typing'));
 // Nhà của Tomo (phase-2 design §7.2): Mầm trở lên, Hạt không có Nhà (P2-Q24)
 const openHouse = () => readThen(phrases.houseName, () => emit('house'));
 
-// Lời báo chuỗi và lời của thẻ nhiệm vụ đọc một lượt để câu sau không cắt câu trước.
+// Lời báo chuỗi, lời chúc đạt mục tiêu và lời của thẻ nhiệm vụ đọc một lượt để câu sau không cắt câu trước.
 onMounted(() => {
-  const segments = [...(streak.value?.opening() ?? []), ...(mission.value?.opening() ?? [])];
+  const segments = [
+    ...(streak.value?.opening() ?? []),
+    ...(goal.value?.opening() ?? []),
+    ...(mission.value?.opening() ?? []),
+  ];
   if (segments.length > 0) void speaker.say(segments);
 });
 onBeforeUnmount(() => {
@@ -121,6 +127,7 @@ onBeforeUnmount(() => {
         >
           <span class="avatar" aria-hidden="true">{{ profile.emoji }}</span>
         </button>
+        <GoalRing v-if="activeDoc" ref="goal" />
         <button
           class="settings"
           type="button"
@@ -170,6 +177,7 @@ onBeforeUnmount(() => {
           <span class="nickname">{{ profile.name }}</span>
         </button>
         <StreakBadge v-if="activeDoc" ref="streak" />
+        <GoalRing v-if="activeDoc" ref="goal" />
         <button
           class="settings"
           type="button"

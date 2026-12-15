@@ -6,11 +6,17 @@ import { addDays, diffDays, isDayKey } from './day.js';
 import { EASE_MAX, EASE_MIN, IVL_MAX, LEGACY_INTERVALS, easeFromLapses, fromV4, isLearnItemId } from './srs.js';
 import {
   CLAIM_HINTS_MAX,
+  ENERGY_MAX,
   PROGRESS_SCHEMA,
+  SKIP_QUESTIONS,
+  XP_DAY_MAX,
+  XP_TOTAL_MAX,
   schemaOf,
   type DeviceCounters,
   type DeviceCountersV1,
+  type DeviceCountersV6,
   type EditStamp,
+  type EnergyState,
   type ItemCounter,
   type LevelProgress,
   type Mission,
@@ -21,6 +27,7 @@ import {
   type ReviewCounters,
   type RewardClaim,
   type SrsCard,
+  type SkipResult,
   type SrsCardV4,
   type TypingBest,
   validTypingBest,
@@ -113,10 +120,36 @@ function readReview(value: unknown): ReviewCounters {
   return isObj(value) ? { runs: count(value.runs), cards: byDay(value.cards) } : { runs: 0, cards: {} };
 }
 
+/** Số nguyên 0…`max`; khác (âm, lẻ, quá trần) thì `undefined`. */
+const bounded = (value: unknown, max: number) =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= max ? value : undefined;
+/** Mã vùng: chuỗi ngắn không rỗng. */
+const isRegionId = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= 64;
+
+/**
+ * Bộ đếm gói 6 (engagement design §2.2): ngày Hạt Sáng ngoài 0…`XP_DAY_MAX` bị bỏ, tổng ngoài 0…`XP_TOTAL_MAX` bị bỏ, mã vùng
+ * thử vượt hỏng bị bỏ. Trường không còn gì đọc được thì coi như thiếu (gói giữ hình dạng).
+ */
+function readCountersV6(value: Obj): DeviceCountersV6 {
+  const out: DeviceCountersV6 = {};
+  const xp = entries(value.xp, (inner, day) => (isDayKey(day) ? bounded(inner, XP_DAY_MAX) : undefined));
+  if (Object.keys(xp).length > 0) out.xp = xp;
+  const total = bounded(value.xpTotal, XP_TOTAL_MAX);
+  if (total !== undefined) out.xpTotal = total;
+  const tries = entries(value.skipTries, (inner, day) => {
+    if (!isDayKey(day)) return undefined;
+    const ids = [...new Set(strings(inner).filter(isRegionId))].sort();
+    return ids.length > 0 ? ids : undefined;
+  });
+  if (Object.keys(tries).length > 0) out.skipTries = tries;
+  return out;
+}
+
 /** Gói bản 1 không có `review`: lấy bộ đếm trống. */
 function readCounters(value: unknown): DeviceCounters | undefined {
   if (!isObj(value)) return undefined;
-  return { ...readCountersV1(value), review: readReview(value.review) };
+  return { ...readCountersV1(value), review: readReview(value.review), ...readCountersV6(value) };
 }
 
 /** Bậc hợp lệ của thang cũ (số nguyên 0…4); khác thì `undefined`. */
@@ -178,7 +211,7 @@ function cardsFromCounters(byDevice: Record<string, DeviceCountersV1>): Record<s
 /** Thẻ ôn của gói `schema` bất kỳ đã đọc được, theo gói 5. */
 function readCards(raw: Obj, schema: number, byDevice: Record<string, DeviceCounters>): Record<string, SrsCard> {
   if (schema === 1) return cardsFromCounters(byDevice);
-  if (schema === PROGRESS_SCHEMA) return entries(raw.srs, readCard);
+  if (schema >= 5) return entries(raw.srs, readCard);
   return entries(raw.srs, (inner) => {
     const card = readCardV4(inner);
     return card && fromV4(card);
@@ -239,6 +272,26 @@ function readDecor(value: unknown): DecorState | undefined {
   };
 }
 
+/** Lần vượt vùng đạt (gói 6): `score` số nguyên 0…`SKIP_QUESTIONS`, `at` ISO; hỏng thì bỏ vùng đó. */
+function readSkip(value: unknown, key: string): SkipResult | undefined {
+  if (!isRegionId(key) || !isObj(value) || !isIso(value.at)) return undefined;
+  const score = bounded(value.score, SKIP_QUESTIONS);
+  return score === undefined ? undefined : { at: value.at, score };
+}
+
+function readSkips(value: unknown): Record<string, SkipResult> | undefined {
+  const skips = entries(value, readSkip);
+  return Object.keys(skips).length > 0 ? skips : undefined;
+}
+
+/** Đèn Năng Lượng (gói 6): số đèn kẹp 0…`ENERGY_MAX` (làm tròn xuống), `at` phải là ISO; hỏng thì coi như đầy (thiếu). */
+function readEnergy(value: unknown): EnergyState | undefined {
+  if (!isObj(value) || !isIso(value.at)) return undefined;
+  const lamps = int(value.lamps);
+  if (lamps === undefined) return undefined;
+  return { lamps: clamp(lamps, 0, ENERGY_MAX), at: value.at, ...stamp(value) };
+}
+
 function readProfile(value: unknown): ProgressProfile | undefined {
   if (!isObj(value) || !AGE_GROUPS.includes(value.ageGroup as AgeGroup)) return undefined;
   return {
@@ -249,7 +302,7 @@ function readProfile(value: unknown): ProgressProfile | undefined {
 }
 
 /**
- * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (mvp-progress design §5.3). Đọc gói bản 1…5;
+ * Đọc gói tiến độ đã lưu hoặc nhận từ máy chủ, nâng lên phiên bản hiện tại (mvp-progress design §5.3). Đọc gói bản 1…6;
  * gói 1 có thêm lịch ôn tạo từ bộ đếm từng từ (review-srs design §3.4); gói 2 / 3 lên 4 không thêm trường (phase-2 design
  * §3.2); thẻ ôn gói 1…4 đổi sang thẻ gói 5 (`fromV4`, learning-loop design §3.3).
  * - `'newer'`: gói của bản app mới hơn: không được ghi đè, ngừng đồng bộ hồ sơ đó (Yêu cầu 9.5).
@@ -269,6 +322,8 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
   const typingBest = readTypingBest(raw.typingBest);
   const decor = readDecor(raw.decor);
   const claims = readClaims(raw.claims);
+  const skips = readSkips(raw.skips);
+  const energy = readEnergy(raw.energy);
   return {
     schema: schemaOf({ profile }),
     profileId: raw.profileId,
@@ -282,10 +337,12 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
     hintGiftDays: days(raw.hintGiftDays),
     byDevice,
     srs: readCards(raw, raw.schema, byDevice),
-    // Trường gói 4, 5 chỉ có mặt khi có giá trị: gói chưa dùng tới giữ nguyên hình dạng (so JSON ở máy chủ)
+    // Trường gói 4…6 chỉ có mặt khi có giá trị: gói chưa dùng tới giữ nguyên hình dạng (so JSON ở máy chủ)
     ...(typingBest && { typingBest }),
     ...(decor && { decor }),
     ...(claims && { claims }),
+    ...(skips && { skips }),
+    ...(energy && { energy }),
   };
 }
 

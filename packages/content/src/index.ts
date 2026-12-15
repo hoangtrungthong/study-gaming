@@ -39,3 +39,4 @@ export * from './stories.js';
 export * from './bakery.js';
 export * from './progress/islandEnd.js';
 export * from './progress/decor.js';
+export * from './progress/xp.js';

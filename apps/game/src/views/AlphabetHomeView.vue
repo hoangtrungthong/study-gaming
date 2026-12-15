@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   alphabet,
   alphabetStates,
@@ -11,6 +11,7 @@ import {
 } from '@study/content';
 import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
+import GoalRing from '../components/GoalRing.vue';
 import { readLabel } from '../components/readLabel';
 import { activeDoc, progress } from '../progress/store';
 
@@ -70,6 +71,14 @@ function tapLetter(l: AlphabetLetter) {
   void speaker.say(letterSegments(l));
 }
 
+const goal = ref<InstanceType<typeof GoalRing> | null>(null);
+
+// Vừa đạt mục tiêu ngày thì Tomo chúc mừng khi về góc chữ cái (engagement Yêu cầu 1.5).
+onMounted(() => {
+  const segments = goal.value?.opening() ?? [];
+  if (segments.length > 0) void speaker.say(segments);
+});
+
 onBeforeUnmount(() => {
   alive = false;
   speaker.stop();
@@ -106,6 +115,9 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </header>
+
+    <!-- Vòng Hạt Sáng hàng riêng: hàng công cụ ở khổ 390 px không đủ chỗ thêm vòng (engagement Yêu cầu 1.4) -->
+    <GoalRing v-if="activeDoc" ref="goal" class="goal-row" />
 
     <button
       type="button"
@@ -163,6 +175,9 @@ h1 {
   border: none;
   background: var(--sun-soft);
   cursor: pointer;
+}
+.goal-row {
+  justify-self: center;
 }
 .tools {
   display: flex;

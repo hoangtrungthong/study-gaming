@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { phrases, type SrsCard } from '@study/content';
+import { emptyCounters, phrases, type SrsCard } from '@study/content';
 import { useDatabase } from '../db';
 import { setClock } from '../progress/clock';
 import {
@@ -61,7 +61,52 @@ afterEach(async () => {
   Object.assign(settings, defaultSettings());
   delete settings.playLimit;
   delete settings.playExtra;
+  delete settings.dailyGoal;
+  delete settings.energyOn;
   setClock(null);
+});
+
+describe('ParentCornerView — mục tiêu ngày, Đèn Năng Lượng (engagement EN-Q4, EN-Q8)', () => {
+  it('chọn mục tiêu ghi vào cài đặt, mặc định thì bỏ trường; hiện Hạt Sáng hôm nay', async () => {
+    await createProfile({ ageGroup: 'choi', avatar: 'cat' });
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      byDevice: { x: { ...emptyCounters(), xp: { '2026-12-12': 23 } } },
+    }));
+    const w = mount(ParentCornerView);
+    expect(w.get('[data-testid="parent-xp-today"]').text()).toBe('23');
+    const goal = w.get('[data-testid="parent-goal-select"]');
+    expect(goal.findAll('option').map((o) => o.text())).toEqual([
+      'Mặc định (40 Hạt Sáng)',
+      '20 Hạt Sáng',
+      '40 Hạt Sáng',
+      '60 Hạt Sáng',
+      '100 Hạt Sáng',
+    ]);
+    expect((goal.element as HTMLSelectElement).value).toBe('default');
+    await goal.setValue('60');
+    expect(settings.dailyGoal).toBe(60);
+    await goal.setValue('default');
+    expect(settings).not.toHaveProperty('dailyGoal');
+    // Chỉ Cây có công tắc đèn
+    expect(w.find('[data-testid="parent-energy"]').exists()).toBe(false);
+  });
+
+  it('Cây: công tắc đèn bật mặc định; tắt thì ghi false, bật lại thì bỏ trường', async () => {
+    await createProfile({ ageGroup: 'cay', avatar: 'owl' });
+    const w = mount(ParentCornerView);
+    const box = w.get('[data-testid="parent-energy"]');
+    expect((box.element as HTMLInputElement).checked).toBe(true);
+    await box.setValue(false);
+    expect(settings.energyOn).toBe(false);
+    await box.setValue(true);
+    expect(settings).not.toHaveProperty('energyOn');
+  });
+
+  it('chưa có hồ sơ: Hạt Sáng hôm nay là 0', () => {
+    const w = mount(ParentCornerView);
+    expect(w.get('[data-testid="parent-xp-today"]').text()).toBe('0');
+  });
 });
 
 describe('ParentCornerView (phase-2 design §8)', () => {

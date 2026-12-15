@@ -3,6 +3,7 @@ import {
   type DecorState,
   type DeviceCounters,
   type EditStamp,
+  type EnergyState,
   type Iso,
   type ItemCounter,
   type LevelProgress,
@@ -10,8 +11,12 @@ import {
   type ProgressDoc,
   type ReviewCounters,
   type RewardClaim,
+  type SkipResult,
   type TypingBest,
   SETTINGS_V4_KEYS,
+  SETTINGS_V4_SCHEMA,
+  SETTINGS_V6_KEYS,
+  SETTINGS_V6_SCHEMA,
   validTypingBest,
 } from './types.js';
 
@@ -51,7 +56,8 @@ const union = (a: readonly string[], b: readonly string[]) => [...new Set([...a,
 function mergeRecord<T>(a: Record<string, T>, b: Record<string, T>, both: (x: T, y: T) => T): Record<string, T> {
   const out: Record<string, T> = { ...a };
   for (const [key, value] of Object.entries(b)) {
-    const mine = out[key];
+    // Chỉ khoá của chính bản ghi: khoá trùng tên thuộc tính kế thừa (`constructor`, `toString`) không được đọc nhầm.
+    const mine = Object.hasOwn(out, key) ? out[key] : undefined;
     out[key] = mine === undefined ? value : both(mine, value);
   }
   return out;
@@ -75,14 +81,26 @@ const mergeReview = (a: ReviewCounters, b: ReviewCounters): ReviewCounters => ({
   cards: mergeRecord(a.cards, b.cards, max),
 });
 
-const mergeCounters = (a: DeviceCounters, b: DeviceCounters): DeviceCounters => ({
-  plays: mergeRecord(a.plays, b.plays, max),
-  items: mergeRecord(a.items, b.items, mergeItem),
-  minutes: mergeRecord(a.minutes, b.minutes, max),
-  hintsUsed: max(a.hintsUsed, b.hintsUsed),
-  adHints: max(a.adHints, b.adHints),
-  review: mergeReview(a.review, b.review),
-});
+const mergeDays = (a: Record<string, string[]>, b: Record<string, string[]>) => mergeRecord(a, b, union);
+
+/** Bộ đếm theo máy; trường gói 6 chỉ có mặt khi một bên có (gói giữ hình dạng, engagement design §2.1). */
+function mergeCounters(a: DeviceCounters, b: DeviceCounters): DeviceCounters {
+  const out: DeviceCounters = {
+    plays: mergeRecord(a.plays, b.plays, max),
+    items: mergeRecord(a.items, b.items, mergeItem),
+    minutes: mergeRecord(a.minutes, b.minutes, max),
+    hintsUsed: max(a.hintsUsed, b.hintsUsed),
+    adHints: max(a.adHints, b.adHints),
+    review: mergeReview(a.review, b.review),
+  };
+  const xp = mergeOptional(a.xp, b.xp, (x, y) => mergeRecord(x, y, max));
+  const xpTotal = mergeOptional(a.xpTotal, b.xpTotal, max);
+  const skipTries = mergeOptional(a.skipTries, b.skipTries, mergeDays);
+  if (xp) out.xp = xp;
+  if (xpTotal !== undefined) out.xpTotal = xpTotal;
+  if (skipTries) out.skipTries = skipTries;
+  return out;
+}
 
 /**
  * `tasks` của nhiệm vụ tạo sớm hơn. `done` là hợp của cả hai và **không** lọc theo `tasks` đã chọn: lọc làm mất tính kết
@@ -125,6 +143,12 @@ const firstClaim = (a: RewardClaim, b: RewardClaim): RewardClaim =>
 
 const mergeClaims = (a: Record<string, RewardClaim>, b: Record<string, RewardClaim>) => mergeRecord(a, b, firstClaim);
 
+/** Cùng một vùng vượt ở hai máy: giữ lần đạt sớm hơn; cùng lúc thì so nội dung (thứ tự toàn phần, engagement design §2.1). */
+const firstSkip = (a: SkipResult, b: SkipResult): SkipResult =>
+  (compareIso(a.at, b.at) || compareText(canonical(a), canonical(b))) <= 0 ? a : b;
+
+const mergeSkips = (a: Record<string, SkipResult>, b: Record<string, SkipResult>) => mergeRecord(a, b, firstSkip);
+
 /** Kỷ lục ngoài khoảng (lỗi hoặc gói giả) coi như không có, để không ở lại mãi khi gộp lấy số cao hơn (phase-2 P2-4). */
 const typingBestOf = (doc: ProgressDoc<object>) =>
   doc.typingBest && validTypingBest(doc.typingBest) ? doc.typingBest : undefined;
@@ -138,15 +162,28 @@ export function recordTypingBest<S extends object>(doc: ProgressDoc<S>, result: 
   return best === undefined || best === doc.typingBest ? doc : { ...doc, typingBest: best };
 }
 
+/** Trường cài đặt mà app gửi gói `schema` không biết: app đó bỏ chúng khi đọc. */
+export function unknownSettingKeys(schema: number): readonly string[] {
+  return [
+    ...(schema < SETTINGS_V4_SCHEMA ? SETTINGS_V4_KEYS : []),
+    ...(schema < SETTINGS_V6_SCHEMA ? SETTINGS_V6_KEYS : []),
+  ];
+}
+
 /**
- * Gói gửi lên từ app trước gói 4: trường cài đặt của gói 4 (`SETTINGS_V4_KEYS`) lấy theo gói đang lưu, vì app cũ bỏ các
- * trường đó khi đọc; nếu không, một lần sửa cài đặt trên app cũ (sửa sau cùng, thắng cả khối) xoá giới hạn giờ phụ huynh
- * đặt ở máy mới (phase-2 P2-4). Gọi trước `mergeProgress(stored, …)`; dấu sửa của khối giữ nguyên.
+ * Gói gửi lên từ app cũ hơn (`uploadSchema` là `schema` gốc của gói gửi lên): trường cài đặt mà app đó không biết
+ * (`unknownSettingKeys`: gói 4 thì `SETTINGS_V4_KEYS`, gói 6 thì `SETTINGS_V6_KEYS`) lấy theo gói đang lưu, vì app cũ bỏ các
+ * trường đó khi đọc; nếu không, một lần sửa cài đặt trên app cũ (sửa sau cùng, thắng cả khối) xoá giới hạn giờ / mục tiêu ngày
+ * phụ huynh đặt ở máy mới (phase-2 P2-4). Gọi trước `mergeProgress(stored, …)`; dấu sửa của khối giữ nguyên.
  */
-export function keepNewSettings<S extends object>(upload: ProgressDoc<S>, stored: ProgressDoc<S>): ProgressDoc<S> {
+export function keepNewSettings<S extends object>(
+  upload: ProgressDoc<S>,
+  stored: ProgressDoc<S>,
+  uploadSchema: number,
+): ProgressDoc<S> {
   const settings: Record<string, unknown> = { ...upload.settings };
   const kept = stored.settings as Record<string, unknown>;
-  for (const key of SETTINGS_V4_KEYS) {
+  for (const key of unknownSettingKeys(uploadSchema)) {
     if (Object.hasOwn(kept, key)) settings[key] = kept[key];
     else delete settings[key];
   }
@@ -155,7 +192,8 @@ export function keepNewSettings<S extends object>(upload: ProgressDoc<S>, stored
 
 /**
  * Gộp hai gói của cùng một hồ sơ theo từng trường (mvp-progress design §5.2, CC-20; thẻ ôn theo bản sửa sau cùng, bộ đếm
- * lượt ôn theo max: review-srs design §3.3; `typingBest`, `decor`: phase-2 design §3.2; `claims`: learning-loop design §3.2). Giao hoán, kết hợp, gộp lại chính nó không đổi
+ * lượt ôn theo max: review-srs design §3.3; `typingBest`, `decor`: phase-2 design §3.2; `claims`: learning-loop design §3.2;
+ * `xp`, `skipTries`, `skips`, `energy`: engagement design §2.1). Giao hoán, kết hợp, gộp lại chính nó không đổi
  * (với gói đã chuẩn hoá: danh sách tăng dần, không trùng), nên máy và máy chủ gộp theo thứ tự nào cũng ra một kết quả.
  * Không cắt dữ liệu cũ ở đây (cắt khi ghi, `recordLevel`).
  */
@@ -179,8 +217,12 @@ export function mergeProgress<S extends object>(a: ProgressDoc<S>, b: ProgressDo
   const typingBest = mergeOptional(typingBestOf(a), typingBestOf(b), mergeTypingBest);
   const decor = mergeOptional(a.decor, b.decor, mergeDecor);
   const claims = mergeOptional(a.claims, b.claims, mergeClaims);
+  const skips = mergeOptional(a.skips, b.skips, mergeSkips);
+  const energy = mergeOptional<EnergyState>(a.energy, b.energy, latest);
   if (typingBest) merged.typingBest = typingBest;
   if (decor) merged.decor = decor;
   if (claims) merged.claims = claims;
+  if (skips) merged.skips = skips;
+  if (energy) merged.energy = energy;
   return merged;
 }
