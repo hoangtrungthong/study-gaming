@@ -183,7 +183,10 @@ merge, hoặc rebase theo chúng.
   - [x] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test — luật `progress/islandEnd.ts`
         (`ISLAND_END_REGION` vùng 5, `islandEndDue(levelId, gói trước khi ghi)`, "đã xem" = `levels[<vùng 5>-l7]`, không đổi gói),
         màn `islandEnd` của `App.vue` (`openIslandEnd`), 7 câu `phrases.islandEnd*` (bản nháp, kịch bản 12.2 P2-E1).
-        **Còn:** 15.3 gọi `openIslandEnd(islandEndDue(...))` khi rời bảng kết quả màn trùm
+        Nối vào kết quả màn trùm (2026-12-15): `complete` của `App.vue` tính `islandEndDue` trên gói trước khi ghi; rời màn trò
+        bằng "Về đảo", "Màn tiếp" hay Back thì mở cảnh ("Màn tiếp" không vào màn sau), "Chơi lại" giữ cảnh chờ, hộp nhắc
+        Safari hiện sau cảnh. Test `App.test.ts`; chưa có E2E vì dữ liệu thật chưa có `-l7` (15.4, 15.6);
+        `docs/dod/island-end-wire_2026-12-15.md`
   - [ ] 15.6 E2E `boss.spec.ts`: thắng, thua chơi lại, hồ sơ có tiến độ cũ không bị khoá; `offline.spec.ts`
 - [ ] 17. Tài liệu + DoD nhóm P2-B: design §13, `docs/feature-checklist.md` (dòng G6–G8, E1, E3, J2, J3, I2–I6, màn trùm),
       `docs/content-authoring.md`; `docs/dod/phase-2-games_<ngày>.md`

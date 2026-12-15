@@ -686,7 +686,13 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     Bóng Quên, đọc bằng giọng tiếng Việt của Tomo, chỉ phụ đề ghi tên người nói; có muốn giọng riêng cho Bóng Quên không;
     (c) vùng cuối là hằng `ISLAND_END_REGION` = vùng 5 mỗi đảo (`en-r5`, `ja-r5`, `it-r5`, theo P2-Q21); nếu IT `kids` duyệt
     cả tầng 6 vùng (P2-Q22) thì cảnh của IT dời sang `it-r6-l7` không; (d) cảnh chỉ phát một lần lúc thắng lần đầu; có muốn nút
-    xem lại (ví dụ trong Cài đặt như phim mở đầu) không; (e) khung hình tạm bằng emoji, chờ hình Bóng Quên của hoạ sĩ.
+    xem lại (ví dụ trong Cài đặt như phim mở đầu) không; (e) khung hình tạm bằng emoji, chờ hình Bóng Quên của hoạ sĩ;
+    (f) lúc phát (nối 2026-12-15, `App.vue`): cảnh mở khi bé rời màn trò sau lần thắng đầu, bằng mọi đường; **đề xuất** đang làm:
+    bấm "Màn tiếp" thì xem cảnh rồi về đảo (không vào màn sau), "Chơi lại" giữ cảnh tới lúc rời trò. Lựa chọn khác: xong cảnh
+    thì vào luôn màn sau; hoặc phát cảnh ngay sau bảng kết quả, trước khi bé chọn nút. Lần thắng đầu màn trùm vùng cuối cũng cho
+    đồ màn trùm (`<vùng 5>-boss`, Nhà của Tomo): **đề xuất** đang làm là cảnh trước, đồ sau ("Nhận đồ mới" hay "Về đảo" đều vào
+    cảnh, xong cảnh mới tới màn nhận đồ, "Để sau" về đảo, "Bày ngay" mở Nhà). Lựa chọn khác: nhận đồ trước, cảnh phát khi rời màn
+    nhận đồ / Nhà.
 11. **P2-D1 Nhà của Tomo, màn (phase-2 việc 19.2, design §7.2):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
     (a) Mầm đã xong vùng **trước** khi có Nhà: đề xuất nhận bù đồ thưởng khi mở Nhà (đang làm như vậy, `openHouse` trong
     `apps/game/src/App.vue`; chỉ thêm đồ, không bớt); (b) danh sách 7 ô, 45 đồ / emoji / tên / ô của từng đồ (bản nháp từ

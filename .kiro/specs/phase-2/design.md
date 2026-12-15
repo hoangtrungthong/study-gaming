@@ -374,6 +374,15 @@ Level.story?: string; Level.dialogues?: string[]; Level.board?: string; Level.sn
 `views/IslandEndView.vue` (lớp phủ như `IntroView`, có nút Bỏ qua): phát sau lần đầu thắng màn trùm của vùng cuối trong phạm vi giai
 đoạn 2 của đảo (vùng 5). Lưu "đã xem" bằng chính `levels[<vùng 5>-l7]` (không cần trường mới). Câu thoại vào `phrases.ts`.
 
+Nơi phát (`App.vue`): `complete` tính `islandEndDue(levelId, gói trước khi ghi)` (trước khi chờ ghi, vì bảng kết quả màn trùm
+hiện ngay). Cảnh phát khi rời màn trò, bằng mọi đường: "Về đảo" của bảng kết quả, nút Back, đóng màn Tài khoản / màn mua mở
+từ màn trò, "Màn tiếp" (**đề xuất**: cảnh thay cho màn sau, không quảng cáo toàn màn hình trước cảnh, xong cảnh về đảo; chờ
+chốt ở kịch bản 12.2 P2-E1 (f)). "Chơi lại" giữ cảnh chờ tới lúc rời trò (thắng lại thì không còn là lần đầu). Hộp nhắc
+Safari đang chờ hiện sau cảnh. Lượt đó cũng cho đồ màn trùm (§7) thì cảnh trước, màn nhận đồ sau (**đề xuất**, P2-E1 (f)):
+"Nhận đồ mới" và "Về đảo" đều mở cảnh (`openDecorReward` gọi `playPendingIslandEnd`), xong cảnh (`closeIslandEnd`) mới sang màn
+nhận đồ. Thua không ghi gì nên lần thắng sau vẫn là lần đầu. Không mở được kho tiến độ (không có gói)
+thì không phát.
+
 ## 6. P2-C — Vùng mới (P2-Q21…P2-Q23)
 
 - Vùng: `en-r3…r5`, `ja-r3…r5`, `it-r3…r5` (đã có trong `data/regions/<môn>/*.json`, `status: draft`; IT `kids` có 6 vùng thì

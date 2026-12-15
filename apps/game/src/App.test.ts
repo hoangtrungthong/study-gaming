@@ -3,6 +3,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import {
   dayKey,
   decks,
+  decorFile,
   findLevel,
   phrases,
   regions,
@@ -61,7 +62,10 @@ const { hintsOff } = await import('./games/hints');
 const { setupPwa, updateReady } = await import('./pwa');
 const { resetMissionPraise } = await import('./components/MissionCard.vue');
 const { resetStreakAnnounced } = await import('./components/StreakBadge.vue');
-const { account } = await import('./account/session');
+const { account, openAccount } = await import('./account/session');
+const { openAdFreeOffer } = await import('./billing/offer');
+const { default: AccountView } = await import('./views/AccountView.vue');
+const { default: BuyAdFree } = await import('./billing/BuyAdFree.vue');
 const { playingLamps } = await import('./progress/energy');
 
 interface AppVm {
@@ -1616,6 +1620,255 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
     wrappers.splice(wrappers.indexOf(w), 1);
     w.unmount();
     expect(handleBack()).toBe(false);
+  });
+});
+
+describe('App — cảnh kết đảo sau màn trùm (phase-2 P2-Q20, việc 15.5)', () => {
+  const SAFARI =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1';
+  let kept: typeof regions.en;
+  let keptDecor: typeof decorFile.items;
+
+  // Dữ liệu thật chưa có màn `-l7` (việc 15.4): thêm màn trùm cho `en-r1` (vùng thường) và `en-r5` (vùng cuối); bật xem trước
+  // để `en-r3…r6` (còn `draft`) chơi được.
+  beforeEach(() => {
+    kept = regions.en;
+    keptDecor = decorFile.items;
+    regions.en = kept.map((r) =>
+      r.id === 'en-r1' || r.id === 'en-r5'
+        ? { ...r, levels: [...r.levels, { id: `${r.id}-l7`, game: 'boss', kind: 'boss' }] }
+        : r,
+    );
+    showDraftRegions(true);
+  });
+  afterEach(() => {
+    regions.en = kept;
+    decorFile.items = keptDecor;
+  });
+
+  /** Bỏ đồ thưởng màn trùm (`source: 'boss'`) khỏi dữ liệu đồ: thắng màn trùm không cho đồ, bảng kết quả có "Màn tiếp". */
+  const noBossDecor = () => (decorFile.items = keptDecor.filter((i) => i.source !== 'boss'));
+
+  /** Hồ sơ Chồi đã xong 6 màn thường của `en-r1…r5` (cộng `extra`). */
+  async function doneToR5(extra: Record<string, LevelProgress['bestStars']> = {}) {
+    const done: Record<string, LevelProgress['bestStars']> = {};
+    for (let r = 1; r <= 5; r++) for (let l = 1; l <= 6; l++) done[`en-r${r}-l${l}`] = 3;
+    await profile('choi', { ...done, ...extra });
+  }
+
+  /** Vào màn `levelId` (từ trang chủ hoặc bản đồ đảo) và thắng (trận trùm phát `finish` một lần ở cuối trận). */
+  async function win(w: VueWrapper, levelId: string) {
+    const island = w.findComponent(IslandView);
+    if (island.exists()) island.vm.$emit('play', levelId);
+    else w.getComponent(HomeView).vm.$emit('playLevel', levelId);
+    await settle();
+    expect(vmOf(w).gameLevel.id).toBe(levelId);
+    await finish(w, result(findLevel(levelId)!.level.game, { stars: 2 }));
+  }
+
+  const sceneShown = (w: VueWrapper) => w.find('[data-testid="island-end"]').exists();
+  const decorShown = (w: VueWrapper) =>
+    w.findComponent(DecorRewardView).exists()
+      ? (w.getComponent(DecorRewardView).props('items') as { id: string }[]).map((i) => i.id)
+      : null;
+
+  /** Bấm xong cảnh; lượt có đồ mới thì sang màn nhận đồ, "Để sau" về đảo. */
+  async function sceneDone(w: VueWrapper) {
+    await w.get('[data-testid="island-end-done"]').trigger('click');
+    await settle();
+    if (w.findComponent(DecorRewardView).exists()) {
+      w.getComponent(DecorRewardView).vm.$emit('done');
+      await settle();
+    }
+  }
+
+  it('thắng lần đầu màn trùm vùng cuối, rời bằng "Về đảo": cảnh, rồi màn nhận đồ trùm, "Để sau" về đảo rồi mới nhắc Safari', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(SAFARI);
+    await doneToR5();
+    const w = mountApp();
+    await win(w, 'en-r5-l7');
+    // Bảng kết quả vẫn hiện như mọi màn; gói đã ghi màn trùm (= "đã xem" cho lần sau)
+    expect(sceneShown(w)).toBe(false);
+    expect(vmOf(w).lastResult?.levelId).toBe('en-r5-l7');
+    expect(activeDoc.value!.levels['en-r5-l7']!.bestStars).toBe(2);
+    expect(vmOf(w).nextStep?.label).toBe('Nhận đồ mới');
+
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+    // Hộp nhắc Safari không che cảnh
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+    await w.get('[data-testid="island-end-done"]').trigger('click');
+    await settle();
+    // Xong cảnh: nhận đồ của màn trùm (đề xuất: cảnh trước, đồ sau)
+    expect(decorShown(w)).toEqual(['en-r5-boss']);
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(false);
+    w.getComponent(DecorRewardView).vm.$emit('done');
+    await settle();
+    expect(w.getComponent(IslandView).props('deck')).toMatchObject({ subject: 'en' });
+    expect(w.getComponent(IslandView).props('focusLevelId')).toBe('en-r5-l7');
+    expect(w.find('[data-testid="safari-prompt"]').exists()).toBe(true);
+    ua.mockRestore();
+  });
+
+  it('"Nhận đồ mới" ở bảng kết quả: cảnh trước, xong cảnh mới tới màn nhận đồ; "Bày ngay" mở Nhà, không phát lại', async () => {
+    await doneToR5();
+    const w = mountApp();
+    await win(w, 'en-r5-l7');
+    vmOf(w).nextStep!.go();
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+    expect(decorShown(w)).toBeNull();
+    await w.get('[data-testid="island-end-done"]').trigger('click');
+    await settle();
+    expect(decorShown(w)).toEqual(['en-r5-boss']);
+    w.getComponent(DecorRewardView).vm.$emit('place');
+    await settle();
+    expect(w.findComponent(TomoHouseView).exists()).toBe(true);
+    expect(sceneShown(w)).toBe(false);
+  });
+
+  it('"Màn tiếp" ở bảng kết quả (lượt không cho đồ): phát cảnh thay cho màn sau, không quảng cáo; xong thì về đảo', async () => {
+    noBossDecor();
+    await doneToR5();
+    const w = mountApp();
+    await win(w, 'en-r5-l7');
+    expect(vmOf(w).nextStep?.label).toBe('Màn tiếp');
+    // Không chen quảng cáo toàn màn hình trước cảnh (chỉ trước màn sau thật, UI-12)
+    expect(vmOf(w).nextStep?.interstitial).toBe(false);
+    vmOf(w).nextStep!.go();
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+    expect(w.find('.game-view').exists()).toBe(false);
+    await w.get('[data-testid="island-end-done"]').trigger('click');
+    await settle();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    // Cảnh đã phát: thắng lại màn trùm thì "Màn tiếp" đi đúng màn sau (bỏ qua trùm, vùng sau)
+    await win(w, 'en-r5-l7');
+    expect(vmOf(w).nextStep?.interstitial).toBe(true);
+    vmOf(w).nextStep!.go();
+    await settle();
+    expect(sceneShown(w)).toBe(false);
+    expect(vmOf(w).gameLevel.id).toBe('en-r6-l1');
+  });
+
+  it('nút Back của Android ở bảng kết quả: phát cảnh; Back ở cảnh như Bỏ qua', async () => {
+    noBossDecor();
+    await doneToR5();
+    const w = mountApp();
+    await win(w, 'en-r5-l7');
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(sceneShown(w)).toBe(false);
+    expect(w.getComponent(IslandView).props('deck')).toMatchObject({ subject: 'en' });
+    // Về đảo sau cảnh vẫn cuộn / focus tới màn trùm vừa chơi
+    expect(w.getComponent(IslandView).props('focusLevelId')).toBe('en-r5-l7');
+  });
+
+  it('rời bảng kết quả ngay lúc đang ghi kết quả: vẫn phát cảnh (xét trên gói trước khi ghi)', async () => {
+    await doneToR5();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r5-l7');
+    await settle();
+    gameView(w).vm.$emit('finish', result('boss'));
+    gameView(w).vm.$emit('exit');
+    await flushProgress();
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+    expect(activeDoc.value!.levels['en-r5-l7']).toBeDefined();
+  });
+
+  it('rời màn trò qua màn Tài khoản (dải báo đồng bộ) hay màn mua: đóng màn đó thì phát cảnh', async () => {
+    await doneToR5();
+    const w = mountApp();
+    await win(w, 'en-r5-l7');
+    openAccount({ reason: 'settings' });
+    await settle();
+    w.getComponent(AccountView).vm.$emit('done');
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+
+    // Màn mua mở từ một bảng kết quả khác (không có cảnh chờ): đóng thì về đảo như cũ
+    await sceneDone(w);
+    await win(w, 'en-r5-l6');
+    openAdFreeOffer();
+    await settle();
+    w.getComponent(BuyAdFree).vm.$emit('back');
+    await settle();
+    expect(sceneShown(w)).toBe(false);
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('màn mua mở từ bảng kết quả màn trùm vừa thắng lần đầu: đóng thì phát cảnh', async () => {
+    await doneToR5();
+    const w = mountApp();
+    await win(w, 'en-r5-l7');
+    openAdFreeOffer();
+    await settle();
+    w.getComponent(BuyAdFree).vm.$emit('back');
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+  });
+
+  it('"Chơi lại" rồi thắng lần nữa: cảnh của lần thắng đầu vẫn chờ, phát một lần khi rời trò', async () => {
+    await doneToR5();
+    const w = mountApp();
+    await win(w, 'en-r5-l7');
+    // Trận trùm tự chơi lại trong màn trò (App không mở lượt mới); lần thắng sau gói đã có màn này
+    await finish(w, result('boss', { stars: 3 }));
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(sceneShown(w)).toBe(true);
+    await sceneDone(w);
+    // Không phát lại ở lượt sau
+    await win(w, 'en-r5-l7');
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(sceneShown(w)).toBe(false);
+    expect(w.getComponent(IslandView).props('focusLevelId')).toBe('en-r5-l7');
+  });
+
+  it('không phát: đã thắng màn trùm vùng cuối trước đó, màn trùm vùng khác, màn thường', async () => {
+    await doneToR5({ 'en-r5-l7': 3 });
+    const w = mountApp();
+    const leave = async () => {
+      gameView(w).vm.$emit('exit');
+      await settle();
+      expect(sceneShown(w)).toBe(false);
+    };
+    // Đã xem (gói có `en-r5-l7`, vd. gộp từ máy khác)
+    await win(w, 'en-r5-l7');
+    await leave();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+    // Thắng lần đầu màn trùm của vùng không phải vùng cuối: chỉ có màn nhận đồ trùm như thường
+    await win(w, 'en-r1-l7');
+    await leave();
+    expect(decorShown(w)).toEqual(['en-r1-boss']);
+    w.getComponent(DecorRewardView).vm.$emit('done');
+    await settle();
+    // Màn thường của vùng cuối
+    await win(w, 'en-r5-l6');
+    await leave();
+    expect(w.findComponent(IslandView).exists()).toBe(true);
+  });
+
+  it('thua màn trùm vùng cuối (không phát `finish`, không ghi): về đảo như thường, chưa tính đã xem', async () => {
+    await doneToR5();
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r5-l7');
+    await settle();
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(sceneShown(w)).toBe(false);
+    expect(activeDoc.value!.levels['en-r5-l7']).toBeUndefined();
+    // Lần sau thắng thì vẫn là lần đầu
+    await win(w, 'en-r5-l7');
+    gameView(w).vm.$emit('exit');
+    await settle();
+    expect(sceneShown(w)).toBe(true);
   });
 });
 
