@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { credits, playableDeck, subjects, visibleCredits, type CreditsFile } from '@study/content';
+import { SRS_CREDIT, credits, playableDeck, subjects, visibleCredits, type CreditsFile } from '@study/content';
 import CreditsView from './CreditsView.vue';
 import { SFX_CREDIT } from '../audio/sfx';
 
@@ -56,6 +56,16 @@ describe('CreditsView', () => {
     expect(cards.at(-1)!.attributes('data-testid')).toBe(`credit-${SFX_CREDIT.name}`);
     expect(cards.at(-1)!.text()).toContain('Kenney');
     expect(w.get(`[data-testid="license-${SFX_CREDIT.name}"]`).text()).toBe('CC0 1.0');
+  });
+
+  it('mặc định ghi chú bản quyền SM-2 của lịch ôn (learning-loop LL-Q1, SR-Q1) ngay trước âm thanh hiệu ứng', () => {
+    const w = mount(CreditsView);
+    const cards = w.findAll('[data-testid^="credit-"]');
+    expect(cards.at(-2)!.attributes('data-testid')).toBe('credit-supermemo-sm2');
+    const sm2 = w.get('[data-testid="credit-supermemo-sm2"]');
+    expect(sm2.text()).toContain('Thuật toán SM-2');
+    expect(sm2.text()).toContain('Algorithm SM-2, (C) Copyright SuperMemo World, 1991');
+    expect(sm2.get('[data-testid="license-supermemo-sm2"]').attributes('href')).toBe(SRS_CREDIT.licenseUrl);
   });
 
   it('ghi công từng câu Tatoeba (số câu, ngôn ngữ, người viết, giấy phép), ô tìm lọc danh sách', async () => {

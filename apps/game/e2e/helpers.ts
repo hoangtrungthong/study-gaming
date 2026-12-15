@@ -350,8 +350,8 @@ export interface SavedDoc {
   energy?: { lamps: number; at: string };
   missions: Record<string, { done: string[] }>;
   settings: { englishAccent?: string; soundEffects?: boolean; littleQwerty?: boolean; playLimit?: number | null };
-  /** Lịch ôn (review-srs, learning-loop gói 5): itemId → khoảng ngày, ngày đến hạn. */
-  srs: Record<string, { ivl: number; due: string }>;
+  /** Lịch ôn (review-srs, learning-loop gói 5): itemId → khoảng ngày, hệ số dễ, số lần quên, ngày đến hạn. */
+  srs: Record<string, { ivl: number; ease: number; lapses: number; due: string }>;
   /** `false` khi hồ sơ chưa xem / bỏ qua cảnh mở đầu. */
   introSeen?: boolean;
 }
