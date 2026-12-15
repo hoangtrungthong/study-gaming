@@ -472,7 +472,7 @@ describe('App — chơi màn và ghi tiến độ', () => {
     expect(counters().items[ids[0]!]!.seen).toBe(1);
     expect(counters().review).toEqual({ runs: 1, cards: { [day]: 2 } });
     expect(activeDoc.value!.missions[day]!.done).toContain(`review:${day}`);
-    expect(activeDoc.value!.srs[ids[0]!]).toMatchObject({ step: 0 });
+    expect(activeDoc.value!.srs[ids[0]!]).toMatchObject({ ivl: 1 });
     expect(vm.nextStep?.label).toBe('Tiếp: Mưa Chữ');
     expect(vm.nextStep?.interstitial).toBeUndefined();
 
@@ -522,7 +522,7 @@ describe('App — chơi màn và ghi tiến độ', () => {
     await profile('mam');
     const day = dayKey(new Date());
     const ids = ['en-apple', 'en-cat'];
-    const card = { step: 1, due: day, lapses: 0, updatedAt: 'x', updatedBy: 'y' };
+    const card = { due: day, ivl: 3, ease: 250, lapses: 0, updatedAt: 'x', updatedBy: 'y' };
     await updateActiveDoc((doc) => ({ ...doc, srs: Object.fromEntries(ids.map((id) => [id, card])) }));
     const w = mountApp();
     const vm = vmOf(w);
@@ -534,7 +534,7 @@ describe('App — chơi màn và ghi tiến độ', () => {
     audio.mock!.speaker.speaking.value = true;
     await finish(w, result('listen', { firstTry: ids }));
     expect(vm.nextStep).toBeNull();
-    expect(activeDoc.value!.srs['en-apple']).toMatchObject({ step: 2 });
+    expect(activeDoc.value!.srs['en-apple']).toMatchObject({ ivl: 7 });
     // Chờ lời kết quả của trò đọc xong mới khen
     expect(audio.mock!.said.some((s) => s[0]!.text === phrases.reviewAllDone)).toBe(false);
     audio.mock!.speaker.speaking.value = false;
@@ -557,7 +557,7 @@ describe('App — chơi màn và ghi tiến độ', () => {
   it('lượt ôn chưa làm hết thẻ đến hạn, hoặc rời màn trước khi kịp khen: không khen', async () => {
     await profile();
     const day = dayKey(new Date());
-    const card = { step: 0, due: day, lapses: 0, updatedAt: 'x', updatedBy: 'y' };
+    const card = { due: day, ivl: 1, ease: 250, lapses: 0, updatedAt: 'x', updatedBy: 'y' };
     await updateActiveDoc((doc) => ({ ...doc, srs: { 'en-apple': card, 'ja-mizu': card } }));
     const w = mountApp();
     const vm = vmOf(w);

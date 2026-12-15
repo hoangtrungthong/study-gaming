@@ -30,7 +30,7 @@ describe('parentReport (design §8.2)', () => {
     const doc: ProgressDoc = {
       ...base(),
       activeDays: ['2026-11-01', '2026-11-02', '2026-11-30', today, '2026-12-05'],
-      srs: { 'en-cat': { step: 0, due: today, lapses: 1, updatedAt: 'x', updatedBy: 'a' } },
+      srs: { 'en-cat': { due: today, ivl: 1, ease: 230, lapses: 1, updatedAt: 'x', updatedBy: 'a' } },
       byDevice: {
         a: {
           ...emptyCounters(),

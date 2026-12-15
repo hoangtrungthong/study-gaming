@@ -29,7 +29,14 @@ const base = (ageGroup: AgeGroup = 'choi'): ProgressDoc =>
     avatar: 'fox',
     settings: {},
   });
-const card = (due: string, step = 0): SrsCard => ({ step, due, lapses: 0, updatedAt: 'x', updatedBy: 'dev-a' });
+const card = (due: string, ivl = 1): SrsCard => ({
+  due,
+  ivl,
+  ease: 250,
+  lapses: 0,
+  updatedAt: 'x',
+  updatedBy: 'dev-a',
+});
 const withCards = (doc: ProgressDoc, srs: Record<string, SrsCard>): ProgressDoc => ({ ...doc, srs });
 const withReview = (
   doc: ProgressDoc,
@@ -62,13 +69,14 @@ describe('mã lượt ôn', () => {
 });
 
 describe('dueCards', () => {
-  it('chỉ thẻ đến hạn của đảo đó: quá hạn lâu nhất trước, rồi bậc thấp, rồi id; bỏ id không còn trong bộ từ', () => {
+  it('chỉ thẻ đến hạn của đảo đó: quá hạn lâu nhất trước, rồi khoảng ngắn hơn, rồi id; bỏ id không còn trong bộ từ', () => {
     const doc = withCards(base(), {
-      'en-dog': card('2026-11-30', 2),
-      'en-cat': card('2026-11-30', 1),
-      'en-apple': card('2026-11-30', 1),
-      'en-fish': card('2026-11-20', 3),
-      'en-sun': card('2026-11-25', 0),
+      // Cùng hạn: khoảng 13 đứng trước 30 (so số, không so chuỗi "13" > "3")
+      'en-dog': card('2026-11-30', 30),
+      'en-cat': card('2026-11-30', 13),
+      'en-apple': card('2026-11-30', 13),
+      'en-fish': card('2026-11-20', 7),
+      'en-sun': card('2026-11-25', 1),
       'en-bird': card('2026-12-02'),
       'en-da-xoa': card('2026-11-01'),
       'ja-mizu': card('2026-11-01'),

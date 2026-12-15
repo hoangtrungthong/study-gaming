@@ -5,9 +5,10 @@ import { HARDEST_MAX, srsSummary } from './summary';
 import type { ProgressDoc, SrsCard } from './types';
 
 const today = '2026-12-01';
-const card = (step: number, due: string, lapses = 0): SrsCard => ({
-  step,
+const card = (ivl: number, due: string, lapses = 0): SrsCard => ({
   due,
+  ivl,
+  ease: 250,
   lapses,
   updatedAt: 'x',
   updatedBy: 'a',
@@ -27,14 +28,22 @@ describe('srsSummary', () => {
     const doc: ProgressDoc = {
       ...base(),
       srs: {
-        'en-apple': card(4, '2026-12-20'),
-        'en-cat': card(0, today),
-        'en-dog': card(2, '2026-11-28'),
-        'en-fish': card(4, today),
-        'en-da-xoa': card(0, '2026-11-01', 9),
+        'en-apple': card(30, '2026-12-20'),
+        'en-cat': card(1, today),
+        'en-dog': card(7, '2026-11-28'),
+        'en-fish': card(60, today),
+        'en-da-xoa': card(1, '2026-11-01', 9),
       },
     };
     expect(srsSummary(doc, today)).toEqual({ learning: 2, mastered: 2, dueToday: 2, overdue: 1, hardest: [] });
+  });
+
+  it('"đã thuộc" khi khoảng ≥ 30 ngày (LL-Q2): 29 đang học, 30 và 60 đã thuộc', () => {
+    const doc: ProgressDoc = {
+      ...base(),
+      srs: { 'en-apple': card(29, today), 'en-cat': card(30, today), 'en-dog': card(60, today) },
+    };
+    expect(srsSummary(doc, today)).toMatchObject({ learning: 1, mastered: 2 });
   });
 
   it('từ hay sai: số lần quên giảm, rồi tỉ lệ sai cộng qua máy, rồi id; chỉ từ đã quên hoặc sai', () => {

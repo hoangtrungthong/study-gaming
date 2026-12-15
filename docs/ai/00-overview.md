@@ -67,8 +67,10 @@ của nhiệm vụ hoặc điểm "Ôn" trên đường đi của bản đồ (`
 Tiến độ: luật thuần ở `packages/content/src/progress/` (`recordLevel`, `computeStreak`, `levelStates` (mở khoá `unlock.ts`;
 màn trùm `kind: 'boss'` qua `isBossLevel`: mở khi màn trước xong, không tính "vùng xong", không là cổng, `nextLevelId` /
 `levelAfter` bỏ qua, `LevelStateInfo.boss`; phase-2 §5.3, B-3), `makeMission`,
-`mergeProgress`, `migrateProgress` (gói `schema: 4` cho mọi hồ sơ, đọc gói 1…4; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
-máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), Nhà của Tomo `decor.ts` (`ownedDecor` suy đồ từ `levels` + `decor.bonus`, `placeDecor`, `placedDecor`, `grantBonusDecor`, `regionDecor`, `regionBonusDue` (đồ thưởng còn thiếu của vùng đã xong, D-1); phase-2 §7.1, việc 19.1, 19.2), kho Đèn Pin
+`mergeProgress`, `migrateProgress` (gói `schema: 5` cho mọi hồ sơ, đọc gói 1…5; trường giai đoạn 2 `typingBest`, `decor` và cài đặt `playLimit` / `playExtra` / `littleQwerty` (`SETTINGS_V4_KEYS`), phase-2 design §3; gói app cũ (< 4) gửi lên thì
+máy chủ giữ các trường cài đặt đó theo dòng đang lưu bằng `keepNewSettings`, P2-4; gói 5 của learning-loop design §3: thẻ ôn `ivl` / `ease`
+(số nguyên) thay `step`, thẻ gói 1…4 đổi bằng `fromV4` trong `srs.ts`, việc nhiệm vụ `stars` / `free` / `typing`, rương đã nhận `claims`
+gộp giữ lần nhận sớm), lịch ôn `srs.ts` / `review.ts` / `summary.ts`, báo cáo Góc phụ huynh `report.ts` (`parentReport`, phase-2 §8.2), Nhà của Tomo `decor.ts` (`ownedDecor` suy đồ từ `levels` + `decor.bonus`, `placeDecor`, `placedDecor`, `grantBonusDecor`, `regionDecor`, `regionBonusDue` (đồ thưởng còn thiếu của vùng đã xong, D-1); phase-2 §7.1, việc 19.1, 19.2), kho Đèn Pin
 `hintCount`); lớp Vue ở `src/progress/` (`store.ts` hồ sơ + hành động,
 `repo.ts` đọc / ghi SQLite, `playTime.ts` thời gian chơi, giới hạn theo `settings.playLimit` / `playExtra` của hồ sơ); SQLite ở `src/db/` (sql.js, file lưu IndexedDB).
 

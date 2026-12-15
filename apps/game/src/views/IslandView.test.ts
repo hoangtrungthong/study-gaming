@@ -642,7 +642,7 @@ describe('IslandView: Mầm nghe tên nút (Yêu cầu 11.2)', () => {
 
 describe('IslandView: nút "Ôn" (SR-Q2, SR-Q3)', () => {
   const TODAY = '2026-11-19';
-  const card = (due: string) => ({ step: 0, due, lapses: 0, updatedAt: 'x', updatedBy: 'y' });
+  const card = (due: string) => ({ due, ivl: 1, ease: 250, lapses: 0, updatedAt: 'x', updatedBy: 'y' });
   /** Hồ sơ có thẻ ôn (`itemId → ngày đến hạn`) và số thẻ đã ôn hôm nay. */
   function withCards(cards: Record<string, string>, reviewedToday = 0): GameDoc {
     const doc = docWith({});

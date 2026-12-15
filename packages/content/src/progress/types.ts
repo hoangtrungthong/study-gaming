@@ -1,4 +1,4 @@
-import type { AgeGroup } from '../types.js';
+import type { AgeGroup, GameKind, Subject } from '../types.js';
 
 /** 'YYYY-MM-DD' theo lịch giờ máy, không theo UTC (CC-15). */
 export type DayKey = string;
@@ -10,8 +10,10 @@ export type Iso = string;
  * Gói 3 có cùng trường với gói 2, chỉ hồ sơ Hạt mang số 3 để máy cũ thấy `'newer'` thay vì bỏ hồ sơ (alphabet AB-Q12).
  * Gói 4 khai báo một lần mọi trường của giai đoạn 2 (`typingBest`, `decor`, cài đặt mới), mọi hồ sơ đều mang số 4
  * (phase-2 design §3.2, X-2).
+ * Gói 5 khai báo một lần mọi trường của learning-loop: thẻ ôn `ivl` / `ease` thay `step`, ba loại việc mới, `claims`
+ * (learning-loop design §3.1, LL-Q4).
  */
-export const PROGRESS_SCHEMA = 4;
+export const PROGRESS_SCHEMA = 5;
 /**
  * Mã một phần của lượt ôn: `review-<DayKey>-<lượt>-<phần>` (review-srs design §4.3); mã cũ `review-<DayKey>` của MVP vẫn
  * đọc được. Không ghi sao màn.
@@ -57,7 +59,7 @@ export interface DeviceCountersV1 {
   items: Record<string, ItemCounter>;
   /** Phút chơi theo ngày (CC-18), giữ 30 ngày. */
   minutes: Record<DayKey, number>;
-  /** Chỉ tăng; kho = 3 + |hintGiftDays| + Σ adHints − Σ hintsUsed (Yêu cầu 12). */
+  /** Chỉ tăng; kho = 3 + |hintGiftDays| + Σ claims[*].hints + Σ adHints − Σ hintsUsed (Yêu cầu 12, learning-loop §5.3). */
   hintsUsed: number;
   /** Đèn Pin nhận từ quảng cáo có thưởng. */
   adHints: number;
@@ -76,19 +78,41 @@ export interface DeviceCounters extends DeviceCountersV1 {
   review: ReviewCounters;
 }
 
-/** Thẻ ôn của một mục học (review-srs design §3.1). Chỉ có `LearnItem` (SR-Q6). */
+/**
+ * Thẻ ôn của một mục học (learning-loop design §2, §3.1). Chỉ có `LearnItem` (SR-Q6). Mọi số là số nguyên, để thẻ ghi ở
+ * mọi máy và máy chủ giống hệt nhau.
+ */
 export interface SrsCard extends EditStamp {
-  /** Chỉ số trong `SRS_INTERVALS`. */
-  step: number;
   due: DayKey;
-  /** Số lần quên (về bậc 0). Dùng cho số liệu phụ huynh. */
+  /** Khoảng ngày hiện tại, 1…`IVL_MAX`. */
+  ivl: number;
+  /** Hệ số dễ, phần trăm `EASE_MIN`…`EASE_MAX`. */
+  ease: number;
+  /** Số lần quên (về 1 ngày). Dùng cho số liệu phụ huynh. */
   lapses: number;
   /** Loại thẻ; thiếu = 'item'. Câu, kana (SR-Q6) thêm sau bằng giá trị mới, không tăng schema: bản này giữ nguyên giá trị lạ. */
   kind?: string;
 }
 
+/** Thẻ ôn của gói 2…4 (review-srs design §3.1); chỉ còn dùng làm đầu vào `migrateProgress`. */
+export interface SrsCardV4 extends EditStamp {
+  /** Chỉ số trong `LEGACY_INTERVALS`. */
+  step: number;
+  due: DayKey;
+  lapses: number;
+  kind?: string;
+}
+
+/**
+ * Một việc của nhiệm vụ. `stars` / `free` / `typing` có từ gói 5 (learning-loop design §4.1); mã chỉ phụ thuộc nội dung
+ * việc, nên hai máy tạo cùng việc ra cùng mã.
+ */
 export type MissionTask =
-  { id: string; kind: 'level'; levelId: string } | { id: string; kind: 'review'; itemIds: string[] };
+  | { id: string; kind: 'level'; levelId: string }
+  | { id: string; kind: 'review'; itemIds: string[] }
+  | { id: string; kind: 'stars'; levelId: string }
+  | { id: string; kind: 'free'; subject: Subject; game: GameKind }
+  | { id: string; kind: 'typing'; levelId: string };
 
 export interface Mission {
   createdAt: Iso;
@@ -123,7 +147,7 @@ export interface ProgressDocV2<S extends object = Record<string, unknown>> exten
   schema: 2;
   byDevice: Record<string, DeviceCounters>;
   /** itemId → thẻ ôn. */
-  srs: Record<string, SrsCard>;
+  srs: Record<string, SrsCardV4>;
 }
 
 /** Gói bản 3: cùng trường với bản 2; `schema` là 3 khi hồ sơ là Hạt, còn lại 2 (alphabet design §3.2). */
@@ -174,6 +198,38 @@ export interface ProgressDocV4<S extends object = Record<string, unknown>> exten
   decor?: DecorState;
 }
 
+/** Trần Đèn Pin của một rương khi đọc gói (learning-loop design §3.3): lớn hơn là gói hỏng / giả, bỏ rương đó. */
+export const CLAIM_HINTS_MAX = 10;
+
+/**
+ * Một rương đã nhận (learning-loop design §5.1). Số thưởng ghi lúc nhận: đổi bảng thưởng sau này không đổi kho cũ.
+ */
+export interface RewardClaim {
+  at: Iso;
+  /** Số nguyên 0…`CLAIM_HINTS_MAX`. */
+  hints: number;
+  /** Đồ trang trí của rương tuần (LL-Q12), thêm khi có dữ liệu đồ (phase-2 việc 19.1). */
+  decor?: string[];
+}
+
+/**
+ * Gói bản 5 (learning-loop design §3.1): thẻ ôn `ivl` / `ease`, việc nhiệm vụ mới, `claims`. Gói 2…4 lên 5 thì thẻ đổi theo
+ * `fromV4` (§3.3).
+ */
+export interface ProgressDocV5<S extends object = Record<string, unknown>> extends Omit<
+  ProgressDocV4<S>,
+  'schema' | 'srs'
+> {
+  schema: 5;
+  /** itemId → thẻ ôn. */
+  srs: Record<string, SrsCard>;
+  /**
+   * `day:<DayKey>` | `week:<DayKey thứ Hai>` → rương đã nhận. Thiếu = chưa nhận rương nào. Gộp: hợp, cùng khoá giữ lần nhận
+   * sớm hơn (§3.2).
+   */
+  claims?: Record<string, RewardClaim>;
+}
+
 /**
  * Gói tiến độ của một hồ sơ, cũng là đơn vị đồng bộ với máy chủ (mvp-progress design §3.1). Tên dùng trong code; tăng
  * `PROGRESS_SCHEMA` sau này thì chỉ đổi alias này.
@@ -182,10 +238,10 @@ export interface ProgressDocV4<S extends object = Record<string, unknown>> exten
  * máy chủ nên không được import từ `apps`, vì vậy kiểu cài đặt là tham số: game dùng `ProgressDoc<Settings>`, máy chủ và
  * `migrateProgress` dùng mặc định `Record<string, unknown>` (chỉ cần dấu `updatedAt` / `updatedBy` để gộp).
  */
-export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV4<S>;
+export type ProgressDoc<S extends object = Record<string, unknown>> = ProgressDocV5<S>;
 
 /**
- * Phiên bản ghi ra của một gói: 4 cho mọi hồ sơ, kể cả Hạt (phase-2 P2-Q28 (a)). Giữ tham số để chỗ gọi không đổi khi
+ * Phiên bản ghi ra của một gói: 5 cho mọi hồ sơ, kể cả Hạt (phase-2 P2-Q28 (a), learning-loop LL-Q4). Giữ tham số để chỗ gọi không đổi khi
  * sau này phiên bản lại phụ thuộc vào nội dung gói.
  */
 export function schemaOf(_doc?: { profile: { ageGroup: AgeGroup } }): typeof PROGRESS_SCHEMA {

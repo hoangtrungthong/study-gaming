@@ -29,7 +29,14 @@ const { default: ParentCornerView } = await import('./ParentCornerView.vue');
 const { setStoreOwned, resetEntitlement } = await import('../billing/entitlement');
 
 const TODAY = new Date(2026, 11, 12, 9, 0);
-const card = (lapses: number): SrsCard => ({ step: 0, due: '2026-12-12', lapses, updatedAt: 'x', updatedBy: 'a' });
+const card = (lapses: number): SrsCard => ({
+  due: '2026-12-12',
+  ivl: 1,
+  ease: 250,
+  lapses,
+  updatedAt: 'x',
+  updatedBy: 'a',
+});
 
 beforeEach(async () => {
   setClock(() => TODAY);
