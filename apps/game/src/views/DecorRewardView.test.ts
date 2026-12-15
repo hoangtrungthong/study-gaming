@@ -1,0 +1,74 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { gameNamesVi, phrases, regionDecor } from '@study/content';
+import { defaultSettings, settings } from '../settings';
+
+const audio = vi.hoisted(() => ({
+  mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
+}));
+vi.mock('../audio', async () => {
+  const { createAudioMock } = await import('../test/audioMock');
+  audio.mock = createAudioMock();
+  return audio.mock;
+});
+
+const { default: DecorRewardView } = await import('./DecorRewardView.vue');
+
+const [region, , bonus] = regionDecor('en-r1');
+const vi_ = (text: string) => ({ lang: 'vi', text });
+
+beforeEach(() => {
+  Object.assign(settings, defaultSettings());
+  audio.mock!.said.length = 0;
+  audio.mock!.speaker.stop.mockClear();
+});
+
+afterEach(() => vi.useRealTimers());
+
+describe('DecorRewardView (phase-2 design §7.2)', () => {
+  it('đọc lời nhận đồ và tên đồ; hình có tên; "Bày ngay" mở ô của đồ đầu; "Để sau"; không có màn trùm thì không mời', async () => {
+    const w = mount(DecorRewardView, { props: { items: [region!, bonus!], bossLevelId: null } });
+    expect(audio.mock!.said[0]).toEqual([vi_(phrases.decorRewardNew), vi_('Mỏ neo'), vi_('Vỏ sò')]);
+    expect(w.get('[data-testid="decor-reward-en-r1-region"] img').attributes('alt')).toBe('Mỏ neo');
+    expect(w.get('[data-testid="decor-reward-en-r1-bonus"]').text()).toContain('Vỏ sò');
+    expect(w.find('[data-testid="decor-reward-boss"]').exists()).toBe(false);
+    await w.get('[data-testid="decor-reward-place"]').trigger('click');
+    await w.get('[data-testid="decor-reward-later"]').trigger('click');
+    expect(w.emitted('place')).toEqual([['wall-left']]);
+    expect(w.emitted('done')).toHaveLength(1);
+    w.unmount();
+    expect(audio.mock!.speaker.stop).toHaveBeenCalled();
+  });
+
+  it('vùng có màn trùm chưa thắng: Tomo mời, nút Màn Trùm phát mã màn', async () => {
+    const w = mount(DecorRewardView, { props: { items: [region!], bossLevelId: 'en-r1-l7' } });
+    expect(audio.mock!.said[0]).toEqual([vi_(phrases.decorRewardNew), vi_('Mỏ neo'), vi_(phrases.decorRewardBoss)]);
+    expect(w.get('[data-testid="decor-reward-boss"]').text()).toContain(gameNamesVi.boss);
+    await w.get('[data-testid="decor-reward-boss"]').trigger('click');
+    expect(w.emitted('boss')).toEqual([['en-r1-l7']]);
+    w.unmount();
+  });
+
+  it('Mầm nghe tên nút rồi mới đi; bấm lại trong lúc đọc thì bỏ qua; rời màn khi đang đọc thì thôi', async () => {
+    settings.ageGroup = 'mam';
+    const w = mount(DecorRewardView, { props: { items: [region!], bossLevelId: 'en-r1-l7' } });
+    expect(w.find('.name').exists()).toBe(false);
+    await w.get('[data-testid="decor-reward-place"]').trigger('click');
+    await flushPromises();
+    expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.decorRewardPlace)]);
+    await w.get('[data-testid="decor-reward-boss"]').trigger('click');
+    await flushPromises();
+    expect(audio.mock!.said.at(-1)).toEqual([vi_(gameNamesVi.boss)]);
+    expect(w.emitted('place')).toEqual([['wall-left']]);
+    expect(w.emitted('boss')).toEqual([['en-r1-l7']]);
+
+    vi.useFakeTimers();
+    audio.mock!.speaker.say.mockImplementationOnce(() => new Promise<void>(() => {}));
+    await w.get('[data-testid="decor-reward-later"]').trigger('click');
+    await w.get('[data-testid="decor-reward-later"]').trigger('click');
+    expect(audio.mock!.said.at(-1)).toEqual([vi_(gameNamesVi.boss)]);
+    w.unmount();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(w.emitted('done')).toBeUndefined();
+  });
+});

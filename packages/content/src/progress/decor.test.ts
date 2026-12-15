@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DecorFile, DecorItem, Level, Region } from '../types';
-import { grantBonusDecor, ownedDecor, placeDecor, placedDecor, regionDecor } from './decor';
+import { grantBonusDecor, ownedDecor, placeDecor, placedDecor, regionBonusDue, regionDecor } from './decor';
 import { mergeProgress } from './merge';
 import type { LevelProgress, ProgressDoc } from './types';
 
@@ -256,5 +256,22 @@ describe('grantBonusDecor (P2-Q25, D-1)', () => {
     );
     const granted = grantBonusDecor(doc(), 'en-r1-bonus', T2, file);
     expect(mergeProgress(granted, placed).decor).toEqual({ bonus: { 'en-r1-bonus': T2 }, room: placed.decor!.room });
+  });
+});
+
+describe('regionBonusDue (D-1)', () => {
+  const r1r2 = levelsDone(...range('en-r1', 1, 6), 'en-r2-l1', 'en-r2-l2');
+
+  it('đồ thưởng còn thiếu của vùng đã có đồ vùng; đã nhận thì thôi; lọc theo vùng vừa xong', () => {
+    expect(regionBonusDue(doc(), undefined, file, regionList)).toEqual([]);
+    expect(regionBonusDue(doc({ levels: r1r2 }), undefined, file, regionList)).toEqual(['en-r1-bonus', 'en-r2-bonus']);
+    expect(regionBonusDue(doc({ levels: r1r2 }), ['en-r2'], file, regionList)).toEqual(['en-r2-bonus']);
+    const granted = doc({ levels: r1r2, decor: { bonus: { 'en-r1-bonus': T1 }, room: edit(T0) } });
+    expect(regionBonusDue(granted, undefined, file, regionList)).toEqual(['en-r2-bonus']);
+  });
+
+  it('chỉ thắng màn trùm (chưa xong vùng) thì chưa có đồ thưởng; mặc định đọc file thật', () => {
+    expect(regionBonusDue(doc({ levels: levelsDone('en-r2-l7') }), undefined, file, regionList)).toEqual([]);
+    expect(regionBonusDue(doc())).toEqual([]);
   });
 });

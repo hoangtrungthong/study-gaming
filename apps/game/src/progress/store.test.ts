@@ -38,11 +38,13 @@ import {
   forgetDeletedProfiles,
   disposeProgress,
   flushProgress,
+  grantActiveBonusDecor,
   grantPlayExtra,
   hintsLeft,
   initProgress,
   initProgressWithin,
   markSafariSaveShown,
+  placeActiveDecor,
   playExtraToday,
   progress,
   recordLevelResult,
@@ -685,6 +687,43 @@ describe('Luyện gõ: kỷ lục tốc độ và đồng hồ (phase-2 design �
     await deleteProfile(a);
     expect((await readDeviceState(db))!.typingClock).toEqual({});
     expect(progress.activeProfileId).toBe(b);
+  });
+});
+
+describe('Nhà của Tomo (phase-2 design §7)', () => {
+  const r1 = Object.fromEntries(
+    [1, 2, 3, 4, 5, 6].map((n) => [`en-r1-l${n}`, { bestStars: 3 as const, firstDoneAt: NOW.toISOString() }]),
+  );
+
+  it('bày / cất đồ đã có, dấu sửa của máy; đồ thưởng lưu ngay; mở lại vẫn còn; chưa có hồ sơ thì thôi', async () => {
+    const { db } = await start();
+    placeActiveDecor('wall-left', 'en-r1-region');
+    grantActiveBonusDecor(['en-r1-bonus']);
+    expect(activeDoc.value).toBeNull();
+    const id = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    await updateActiveDoc((doc) => ({ ...doc, levels: r1 }));
+    // Đồ chưa có thì không bày
+    placeActiveDecor('table', 'en-r1-bonus');
+    expect(activeDoc.value!.decor?.room.table).toBeUndefined();
+    grantActiveBonusDecor([]);
+    grantActiveBonusDecor(['en-r1-bonus', 'en-r1-region']);
+    expect(activeDoc.value!.decor!.bonus).toEqual({ 'en-r1-bonus': NOW.toISOString() });
+    placeActiveDecor('wall-left', 'en-r1-region');
+    placeActiveDecor('table', 'en-r1-bonus');
+    const deviceId = activeDoc.value!.decor!.room.updatedBy;
+    expect(deviceId).not.toBe('');
+    expect(activeDoc.value!.decor!.room).toEqual({
+      'wall-left': 'en-r1-region',
+      table: 'en-r1-bonus',
+      updatedAt: NOW.toISOString(),
+      updatedBy: deviceId,
+    });
+    placeActiveDecor('table', null);
+    await reopen(db);
+    expect((await storedDoc(db, id)).decor).toEqual({
+      bonus: { 'en-r1-bonus': NOW.toISOString() },
+      room: { 'wall-left': 'en-r1-region', updatedAt: NOW.toISOString(), updatedBy: deviceId },
+    });
   });
 });
 

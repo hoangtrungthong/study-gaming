@@ -166,6 +166,20 @@ export const phrases = {
   islandEndTomoYes: 'Được chứ! Từ nay tụi mình là bạn nhé.',
   islandEndCloudReview: 'Vậy mình sẽ làm mưa bằng những từ sắp quên, để các bạn ôn lại nhé!',
   islandEndThanks: 'Cảm ơn bạn đã cùng Tomo làm đảo có màu trở lại!',
+  // Nhà của Tomo (phase-2 design §7.2). Lời bản nháp, chờ chủ sản phẩm duyệt. "Xong vùng" / "Thắng màn trùm của vùng" /
+  // "Quà thêm của vùng" đọc nối với tên vùng (đã có âm thanh) rồi tới câu đuôi.
+  houseName: 'Nhà của Tomo',
+  houseHello: 'Đây là nhà của Tomo! Chạm vào một chỗ trong phòng để bày đồ nhé.',
+  houseSlotEmpty: 'Chỗ này chưa có đồ. Chơi xong một vùng để nhận đồ mới nhé.',
+  houseLockedRegion: 'Xong vùng',
+  houseLockedBoss: 'Thắng màn trùm của vùng',
+  houseLockedBonus: 'Quà thêm của vùng',
+  houseLockedTail: 'để nhận món này nhé.',
+  housePutAway: 'Cất đi',
+  decorRewardNew: 'Bạn nhận được đồ mới cho nhà của Tomo!',
+  decorRewardPlace: 'Bày ngay',
+  decorRewardLater: 'Để sau',
+  decorRewardBoss: 'Bóng Quên đang chờ ở cuối vùng. Bạn thử màn trùm nhé?',
   gateAsk: 'Nhờ bố mẹ giúp nhé.',
   gateWrong: 'Chưa đúng. Bố mẹ thử phép tính khác nhé.',
   // Nút vào phần của bố mẹ trong Cài đặt (ui-redesign UI-8): chạm nhẹ thì Tomo đọc câu này, giữ 2 giây mới mở cổng.

@@ -127,3 +127,24 @@ export function grantBonusDecor<S extends object>(
     decor: { bonus: { ...doc.decor?.bonus, [itemId]: at }, room: roomOf(doc) },
   };
 }
+
+/**
+ * Đồ thưởng còn thiếu của các vùng hồ sơ đã có đồ `region` (D-1: Mầm không có quảng cáo nên nhận đồ thưởng luôn khi xong
+ * vùng). Chỉ là danh sách, không ghi gì: nơi gọi tự `grantBonusDecor`. `regionIds` có thì chỉ xét các vùng đó (vùng vừa
+ * xong trong lượt chơi).
+ */
+export function regionBonusDue<S extends object>(
+  doc: ProgressDoc<S>,
+  regionIds?: readonly string[],
+  file: DecorFile = decorFile,
+  regionList: readonly Region[] = everyRegion,
+): string[] {
+  const owned = new Set(ownedDecor(doc, file, regionList));
+  const doneRegions = new Set(
+    file.items.filter((i) => i.source === 'region' && owned.has(i.id)).map((i) => i.regionId),
+  );
+  return file.items
+    .filter((i) => i.source === 'bonus' && !owned.has(i.id) && doneRegions.has(i.regionId))
+    .filter((i) => regionIds === undefined || regionIds.includes(i.regionId))
+    .map((i) => i.id);
+}

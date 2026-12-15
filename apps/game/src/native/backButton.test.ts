@@ -44,6 +44,12 @@ describe('backAction (CC-11)', () => {
     expect(backAction(state('typing', { dialogOpen: true }))).toEqual({ action: 'close-dialog' });
   });
 
+  it('Nhà của Tomo về trang chủ; màn nhận đồ như nút "Để sau" của màn (phase-2 design §7.2)', () => {
+    expect(backAction(state('house'))).toEqual({ action: 'go', to: 'home' });
+    expect(backAction(state('house', { dialogOpen: true }))).toEqual({ action: 'close-dialog' });
+    expect(backAction(state('decorReward', { hasScreenBack: true }))).toEqual({ action: 'screen-back' });
+  });
+
   it('trang chủ (và góc chữ cái của Hạt) thoát app, không hỏi', () => {
     expect(backAction(state('home'))).toEqual({ action: 'exit-app' });
     expect(backAction(state('abc'))).toEqual({ action: 'exit-app' });

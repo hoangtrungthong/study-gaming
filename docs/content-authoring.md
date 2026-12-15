@@ -547,8 +547,9 @@ Spec `.kiro/specs/phase-2/` (design §7.1, P2-Q24…P2-Q27, D-1). File `packages
   emoji không trùng giữa các đồ. `slot` là ô bày được đồ đó. `nameVi`: tên ngắn, Tomo sẽ đọc.
 - Vùng có đồ phải đủ ba nguồn; ô nào cũng phải có ít nhất một đồ. Hiện có 45 đồ cho 15 vùng `*-r1…r5` (bản nháp chờ chủ
   sản phẩm duyệt). Thêm vùng sau thì thêm ba đồ của vùng đó.
-- Đồ chưa vào `playerEmoji` (chưa có màn hiện đồ): việc 19.2 thêm emoji của đồ vào `playerEmoji` rồi chạy `pnpm twemoji`
-  (mục 4a), và đưa `nameVi` vào `pnpm speech-list`.
+- Emoji của đồ thuộc vùng đã duyệt nằm trong `playerEmoji` (Nhà chỉ hiện đồ của vùng người chơi thấy): duyệt thêm vùng thì
+  test `emoji.test.ts` báo thiếu SVG, chạy `pnpm twemoji` (mục 4a). Tên ô và tên đồ (cả vùng còn `draft`, để nghe duyệt) nằm
+  trong `pnpm speech-list`.
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 
