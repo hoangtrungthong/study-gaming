@@ -13,6 +13,8 @@ vi.mock('../audio', async () => {
 });
 
 const { default: DecorRewardView } = await import('./DecorRewardView.vue');
+const { adService } = await import('../ads/adService');
+const { currentAdScreen, resetAdActivity } = await import('../ads/activity');
 
 const [region, , bonus] = regionDecor('en-r1');
 const vi_ = (text: string) => ({ lang: 'vi', text });
@@ -23,7 +25,12 @@ beforeEach(() => {
   audio.mock!.speaker.stop.mockClear();
 });
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  audio.mock!.speaker.speaking.value = false;
+  resetAdActivity();
+});
 
 describe('DecorRewardView (phase-2 design §7.2)', () => {
   it('đọc lời nhận đồ và tên đồ; hình có tên; "Bày ngay" mở ô của đồ đầu; "Để sau"; không có màn trùm thì không mời', async () => {
@@ -70,5 +77,58 @@ describe('DecorRewardView (phase-2 design §7.2)', () => {
     w.unmount();
     await vi.advanceTimersByTimeAsync(1500);
     expect(w.emitted('done')).toBeUndefined();
+  });
+
+  describe('lời mời nhân đôi (việc 19.3)', () => {
+    const mountOffer = () =>
+      mount(DecorRewardView, { props: { items: [region!], bossLevelId: null, bonusOffer: [bonus!] } });
+
+    it('đọc xong lời nhận đồ mới mời (doubleDecor, màn region-reward, mã vùng); nhận được thì báo đồ và đọc', async () => {
+      const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+      let finish!: (r: 'granted') => void;
+      const show = vi.spyOn(adService, 'showRewarded').mockReturnValue(new Promise((r) => (finish = r)));
+      audio.mock!.speaker.speaking.value = true;
+      const w = mountOffer();
+      await flushPromises();
+      expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+      audio.mock!.speaker.speaking.value = false;
+      await flushPromises();
+      expect(offer).toHaveBeenCalledWith('doubleDecor', 'region-reward', 'en-r1');
+      expect(currentAdScreen()).toBe('region-reward');
+      expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.adOfferDecor)]);
+      await w.get('[data-testid="reward-watch"]').trigger('click');
+      // Đồ đã ghi trong lúc xem: `App.vue` thôi mời trước khi lời mời báo `granted`; màn vẫn báo đúng đồ đã mời
+      await w.setProps({ bonusOffer: [] });
+      finish('granted');
+      await flushPromises();
+      expect(show).toHaveBeenCalledWith('doubleDecor', 'region-reward', 'en-r1');
+      expect(w.emitted('doubled')).toEqual([[[bonus]]]);
+      expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.adRewardDecor), vi_('Vỏ sò')]);
+      expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    });
+
+    it('người đã mua thấy "Nhận ngay"; "Thôi" thì ẩn, các nút vẫn còn', async () => {
+      vi.spyOn(adService, 'rewardOffer').mockReturnValue('free');
+      const w = mountOffer();
+      await flushPromises();
+      expect(w.get('[data-testid="reward-free"]').text()).toContain('+1 🎁');
+      expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.adOfferDecorFree)]);
+      await w.get('[data-testid="reward-decline"]').trigger('click');
+      expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+      expect(w.emitted('doubled')).toBeUndefined();
+      expect(w.find('[data-testid="decor-reward-place"]').exists()).toBe(true);
+    });
+
+    it('không có đồ thưởng để mời, hoặc bộ luật không cho (mặc định: tắt quảng cáo) thì không có lời mời', async () => {
+      const offer = vi.spyOn(adService, 'rewardOffer');
+      const none = mount(DecorRewardView, { props: { items: [region!], bossLevelId: null } });
+      await flushPromises();
+      expect(offer).not.toHaveBeenCalled();
+      none.unmount();
+      const w = mountOffer();
+      await flushPromises();
+      expect(offer).toHaveReturnedWith('none');
+      expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+    });
   });
 });

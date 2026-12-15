@@ -216,7 +216,12 @@ merge, hoặc rebase theo chúng.
         `region-reward`, chỗ đặt lời mời 19.3), `placeActiveDecor` / `grantActiveBonusDecor`, `regionBonusDue`, 13 SVG Twemoji,
         14 câu `phrases.house*` / `decorReward*` (bản nháp). Đề xuất chờ chốt: Mầm nhận bù đồ thưởng khi mở Nhà
         (`docs/dod/tomo-house-view_2026-12-14.md`)
-  - [ ] 19.3 Nhân đôi: `ads/rewards.ts` cộng `decor.bonus`; người đã mua nhận ngay. Test `rewards.test.ts`; sau ui-redesign việc 8
+  - [x] 19.3 Nhân đôi: `ads/rewards.ts` cộng `decor.bonus`; người đã mua nhận ngay. Test `rewards.test.ts`; sau ui-redesign việc 8
+        Xong 2026-12-15: `rewards.grant(kind, id, target)` nhánh `doubleDecor` (mã vùng = `matchId` của lời mời, thiếu thì lỗi)
+        → `grantActiveRegionBonus`; `RewardOffer` thêm `doubleDecor` (3 câu bản nháp); `DecorRewardView` mời sau khi đọc xong
+        (prop `bonusOffer`, sự kiện `doubled`), `App.vue` `decorBonusOffer` (vùng vừa xong, không mời trẻ nhỏ). Đề xuất chờ
+        chốt P2-D2 (game-design 12.2): chỉ mời một lần ngay sau khi xong vùng, không trần riêng, bản không có quảng cáo có
+        thưởng thì Chồi / Cây không có đồ thưởng (`docs/dod/tomo-house-double_2026-12-15.md`)
   - [ ] 19.4 Hình hoạ sĩ thay emoji (**chờ chủ sản phẩm**: thuê hoạ sĩ, UI-2), ghi nguồn trong màn Nguồn dữ liệu
   - [ ] 19.5 E2E `house.spec.ts`: xong vùng nhận đồ, bày, tải lại còn; `offline.spec.ts`
   - [ ] 19.6 Tài liệu + DoD: `docs/ads.md` (nhân đôi), `docs/feature-checklist.md`; `docs/dod/phase-2-house_<ngày>.md`

@@ -423,6 +423,9 @@ interface DecorState {
 - Chỗ `doubleDecor` / `region-reward` đã có (`ads/rules.ts:28`). `createRewards` (`ads/rewards.ts:19`) thêm nhánh cộng
   `decor.bonus[<đồ bonus của vùng>]`. Người đã mua nhận ngay (CC-15). Luật tuổi theo `decide()`: Hạt / Mầm không quảng cáo.
 - Đồ `bonus` của trẻ không có quảng cáo (Mầm): xem mục 12, điểm D-1.
+- Đã làm (việc 19.3, 2026-12-15): `createRewards` nhận mã vùng qua `matchId` của lời mời (`target` của `grant`), lời mời ở
+  `DecorRewardView` chỉ khi vùng vừa xong còn thiếu đồ thưởng. Điểm thiết kế chưa nói (lời, mời lại, trần riêng, bản không có
+  quảng cáo có thưởng) làm theo đề xuất, chờ chốt ở `docs/game-design.md` 12.2, mục P2-D2.
 
 ## 8. P2-E — Góc phụ huynh (P2-Q29…P2-Q33)
 

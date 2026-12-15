@@ -49,7 +49,8 @@ export interface AdServiceDeps {
   storage: Pick<Storage, 'getItem' | 'setItem'> | null;
   now: () => Date;
   online: () => boolean;
-  grant: (kind: RewardKind, grantId: string) => Promise<boolean>;
+  /** `target`: `matchId` của lời mời (mã vùng của đồ thưởng khi nhân đôi đồ, phase-2 việc 19.3). */
+  grant: (kind: RewardKind, grantId: string, target?: string) => Promise<boolean>;
   newId: () => string;
 }
 
@@ -261,7 +262,7 @@ export function createAdService(deps: AdServiceDeps) {
   async function grantReward(kind: RewardKind, grantId: string, matchId?: string): Promise<RewardedResult> {
     let added: boolean;
     try {
-      added = await deps.grant(kind, grantId);
+      added = await deps.grant(kind, grantId, matchId);
     } catch (e) {
       console.warn('[ads] Không cộng được phần thưởng.', e instanceof Error ? e.message : '');
       return 'grant-failed';
