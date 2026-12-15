@@ -38,7 +38,7 @@ export const users = pgTable(
   (t) => [unique('users_email_key').on(t.email), check('users_role_check', sql`${t.role} in ('user', 'admin')`)],
 );
 
-/** Cách đăng nhập gắn với tài khoản: Google (`sub`) hoặc email đã chuẩn hoá. */
+/** Cách đăng nhập gắn với tài khoản: Google / Apple (`sub`) hoặc email đã chuẩn hoá. */
 export const authIdentities = pgTable(
   'auth_identities',
   {
@@ -54,7 +54,7 @@ export const authIdentities = pgTable(
   (t) => [
     unique('auth_identities_provider_subject_key').on(t.provider, t.subject),
     index('auth_identities_user_id_idx').on(t.userId),
-    check('auth_identities_provider_check', sql`${t.provider} in ('google', 'email')`),
+    check('auth_identities_provider_check', sql`${t.provider} in ('google', 'apple', 'email')`),
   ],
 );
 
