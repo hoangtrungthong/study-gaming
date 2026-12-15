@@ -105,7 +105,7 @@ merge, hoặc rebase theo chúng.
       `LEVEL_CONTENT` + `levelHasContent` (`validate.ts`); `LEVEL_REVIEW_ROWS`, `REVIEW_KINDS`, `REVIEW_TABLES`
       (`reviewSheet.ts`). Test ở `shared.test.ts` (chỗ có test `gamesFor`), `regions.test.ts`, `validate-mvp.test.ts`,
       `reviewSheet.test.ts`. Chưa khai báo trước `GameKind` của trò P2-B: mỗi trò tự thêm ở PR của nó (việc 12, 14)
-- [ ] 12. Trò không cần nội dung mới (P2-Q12), làm lần lượt hoặc song song từng PR — **[dev]**
+- [x] 12. Trò không cần nội dung mới (P2-Q12), làm lần lượt hoặc song song từng PR — **[dev]**
   - [x] 12.1 I2 Đèn Nhị Phân `binary`. Test luật (số trong khoảng theo tuổi, Đèn Pin), màn. Xong 2026-12-12 (nhánh
         `feat/game-binary`, `apps/game/src/games/binary/`, `docs/dod/game-binary_2026-12-12.md`); vào từ Chơi tự do đảo IT, chưa
         có màn vùng
@@ -113,6 +113,8 @@ merge, hoặc rebase theo chúng.
         Xong 2026-12-12 (`docs/dod/game-truefalse_2026-12-12.md`): chơi được ở Chơi tự do (trò từ vựng, `ITEM_GAMES`); chưa
         vào màn vùng (việc 11 / P2-Q23)
   - [x] 12.3 G8 Điền Chỗ Trống `blank` (en, ja). Test luật (khối đúng có trong lựa chọn, nhiễu không trùng)
+        Xong 2026-12-12 (PR #63, `docs/dod/game-blank_2026-12-12.md`): chọn khối bằng chạm; chưa có màn vùng nên chưa hiện ở
+        Chơi tự do (B-4), chưa có E2E
 - [ ] 13. Nhóm chủ đề `topic` (P2-Q13) — **[dev]** + **chờ chủ sản phẩm**: `LearnItem.topic`, `TOPICS`, kiểm mã trong
       `validate.ts`; AI gắn cho từ của vùng đã duyệt và lô P2-C; cột trong bảng duyệt; chủ sản phẩm duyệt. Test validate
       Phần dev xong 2026-12-13 (`docs/dod/topic-groups_2026-12-13.md`): 23 mã `TOPICS`, 278 từ vùng 1–5 đã gắn (AI nháp),
@@ -187,6 +189,13 @@ merge, hoặc rebase theo chúng.
   - [ ] 15.6 E2E `boss.spec.ts`: thắng, thua chơi lại, hồ sơ có tiến độ cũ không bị khoá; `offline.spec.ts`
 - [ ] 17. Tài liệu + DoD nhóm P2-B: design §13, `docs/feature-checklist.md` (dòng G6–G8, E1, E3, J2, J3, I2–I6, màn trùm),
       `docs/content-authoring.md`; `docs/dod/phase-2-games_<ngày>.md`
+  - Ghi chú việc 17 (2026-12-15, nhánh `docs/phase2-games-dod`): phần tài liệu đã làm. Design §4.5 (trò mới), §5.5 (màn trùm):
+    đã làm, lệch so với thiết kế; §13 phần P2-B. `docs/feature-checklist.md` dòng G6–G8, E1, E3, J2, J3, I2–I6, màn trùm, cảnh
+    kết đảo, nhóm chủ đề (mỗi dòng trỏ tới báo cáo DoD). `docs/content-authoring.md` mục 6, 10. `docs/ai/` đã khớp code, không
+    sửa. Báo cáo nhóm `docs/dod/phase-2-games_2026-12-15.md`. Đánh dấu việc 12 (12.1–12.3 đã xong). Chưa đánh dấu việc 17 vì nhóm
+    chưa đạt DoD: 13 và 14.1–14.7 còn chờ chủ sản phẩm duyệt nội dung; 14.8 chưa chạy lên dữ liệu thật; 15.4 (dữ liệu `-l7`)
+    và 15.6 (E2E màn trùm) chờ chủ sản phẩm; phần nối của 15.5 đang ở PR #102; chưa trò mới nào có màn vùng. Xong các việc đó
+    thì sửa các dòng trên và báo cáo nhóm rồi đánh dấu
 
 ## P2-E — Góc phụ huynh (sau P2-B; cần ui-redesign việc 6; phần tài khoản chờ Q-5)
 
