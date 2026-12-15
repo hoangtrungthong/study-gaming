@@ -33,6 +33,7 @@ const { default: HomeView } = await import('./HomeView.vue');
 const { default: MissionCard, resetMissionPraise } = await import('../components/MissionCard.vue');
 const { resetStreakAnnounced } = await import('../components/StreakBadge.vue');
 const { resetGoalCheered } = await import('../components/GoalRing.vue');
+const { default: ThemeWeekCard } = await import('../components/ThemeWeekCard.vue');
 
 const DAY = '2026-11-19';
 const total = (s: Subject) =>
@@ -169,12 +170,19 @@ describe('HomeView', () => {
     const w = mount(HomeView);
     expect(w.get('[data-testid="goal-today"]').text()).toBe('44');
     expect(w.get('[data-testid="goal-week"]').text()).toBe('Tuần: 44');
+    // Từ của ngày (engagement 2.1): Chồi / Cây
+    expect(w.find('[data-testid="word-of-day"]').exists()).toBe(true);
+    // Thử thách tuần (2.3): chưa đủ từ đã gặp thì chưa hiện; thẻ phát lượt thì trang chủ chuyển tiếp
+    expect(w.find('[data-testid="theme-week"]').exists()).toBe(false);
+    w.findComponent(ThemeWeekCard).vm.$emit('play', 'en', { id: 'theme-2026-11-16', game: 'match', items: [] });
+    expect(w.emitted('theme')).toEqual([['en', { id: 'theme-2026-11-16', game: 'match', items: [] }]]);
     expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.goalReached }]);
     w.unmount();
     settings.ageGroup = 'mam';
     const little = mount(HomeView);
     expect(little.get('[data-testid="goal-today"]').text()).toBe('44');
     expect(little.find('[data-testid="goal-week"]').exists()).toBe(false);
+    expect(little.find('[data-testid="word-of-day"]').exists()).toBe(false);
     little.unmount();
     // Hạt ở trang chủ thường (khi góc chữ cái chưa có): chỉ vòng, không số
     settings.ageGroup = 'hat';

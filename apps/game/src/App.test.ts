@@ -404,6 +404,20 @@ describe('App — chơi màn và ghi tiến độ', () => {
     expect(vm.lastResult).toBeNull();
   });
 
+  it('Thử thách tuần (engagement 2.3): trang chủ phát lượt `theme-<thứ Hai>` chơi như Chơi tự do, ghi một lần', async () => {
+    await profile();
+    const w = mountApp();
+    const vm = vmOf(w);
+    const level = { id: 'theme-2026-01-05', game: 'match' as const, items: ['en-apple', 'en-cat', 'en-dog', 'en-red'] };
+    w.getComponent(HomeView).vm.$emit('theme', 'en', level);
+    await settle();
+    expect(vm.mode).toBe('free');
+    expect(vm.gameLevel.id).toBe('theme-2026-01-05');
+    await finish(w, result('match', { firstTry: ['en-apple'] }));
+    expect(activeDoc.value!.levels['theme-2026-01-05']).toBeDefined();
+    expect(vm.nextStep).toBeNull();
+  });
+
   it('Chơi tự do: nội dung các màn đã mở, mã `-free`, không ghi sao màn nhưng tính ngày học', async () => {
     await profile();
     const w = mountApp();

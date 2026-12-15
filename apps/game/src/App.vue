@@ -13,6 +13,7 @@ import {
   isDraftRegion,
   playableDeck,
   freePlayContent,
+  freshFreePlay,
   levelAfter,
   openLevelIds,
   ownedDecor,
@@ -445,10 +446,20 @@ function playTypingSpeed() {
   start(subject.value, { id: TYPING_SPEED_ID, game: 'typing' }, 'free');
 }
 
-/** Chơi tự do một trò với từ của các màn đã mở (CC-22); trò khoá (CC-24) thì đảo không phát sự kiện này. */
+/**
+ * Chơi tự do một trò với từ của các màn đã mở (CC-22), ưu tiên từ lâu chưa gặp (engagement Yêu cầu 2.2); trò khoá (CC-24)
+ * thì đảo không phát sự kiện này.
+ */
 function playFree(kind: GameKind) {
   const content = freePlayContent(subject.value, kind, openLevelIds(islandStates(subject.value)));
-  if (content) start(subject.value, content, 'free');
+  const doc = activeDoc.value;
+  if (content) start(subject.value, doc ? freshFreePlay(content, doc, Math.random) : content, 'free');
+}
+
+/** Thử thách tuần (engagement Yêu cầu 2.3): lượt như Chơi tự do (không "Màn tiếp"), mã `theme-<thứ Hai>` thưởng một lần. */
+function playTheme(s: Subject, next: Level) {
+  subject.value = s;
+  start(s, next, 'free');
 }
 
 /** Chơi phần `part` (đếm từ 0) của lượt ôn, mã `review-<ngày>-<lượt>-<phần>` (design §4.3). */
@@ -940,6 +951,7 @@ onBeforeUnmount(() => {
       @play-review="playReview"
       @typing="openTyping"
       @house="openHouse()"
+      @theme="playTheme"
     />
     <AlphabetHomeView
       v-else-if="screen === 'abc'"
