@@ -321,3 +321,54 @@ describe('màn trùm (phase-2 design §5.3, B-3)', () => {
     }
   });
 });
+
+describe('vùng đã vượt (engagement design §5, chốt 2026-12-15)', () => {
+  const skip = (doc: ProgressDoc, ...ids: string[]): ProgressDoc => ({
+    ...doc,
+    skips: Object.fromEntries(ids.map((id) => [id, { at: '2026-12-15T00:00:00.000Z', score: 11 }])),
+  });
+  const three = [...map, region('r3', 3, ['c1', 'c2'])];
+  const bossy: Region[] = [
+    region('r1', 1, ['a1']),
+    { ...region('r2', 2, ['b1', 'b2']), levels: [lv('b1'), lv('b2'), { id: 'r2-boss', game: 'match', kind: 'boss' }] },
+  ];
+
+  it('màn thường của vùng vượt là skipped, vùng sau mở luôn; vùng vượt chưa done', () => {
+    const s = states(skip(base(), 'r2'), three);
+    expect(s.levels.b1!.state).toBe('skipped');
+    expect(s.levels.b2!.state).toBe('skipped');
+    expect(s.regions.r2!.state).toBe('open');
+    expect(s.levels.c1!.state).toBe('open');
+    expect(s.levels.c2!.state).toBe('locked');
+    // Màn mở chưa xong đứng trước màn đã vượt
+    expect(s.nextLevelId).toBe('a1');
+  });
+
+  it('màn đã chơi trong vùng vượt vẫn là done với sao', () => {
+    const s = states(skip(withDone(base(), { b1: 2 }), 'r2'), three);
+    expect(s.levels.b1).toMatchObject({ state: 'done', bestStars: 2 });
+    expect(s.levels.b2!.state).toBe('skipped');
+  });
+
+  it('hết màn mở thì "Chơi tiếp" tới màn đã vượt đầu tiên', () => {
+    const doc = skip(withDone(base(), { a1: 3, a2: 3, a3: 3, c1: 3, c2: 3 }), 'r2');
+    expect(states(doc, three).nextLevelId).toBe('b1');
+  });
+
+  it('màn trùm của vùng vượt mở (màn trước nó đã vượt), không thành skipped', () => {
+    const s = states(skip(base(), 'r2'), bossy);
+    expect(s.levels['r2-boss']).toMatchObject({ state: 'open', boss: true });
+    expect(openLevelIds(s)).toEqual(['a1', 'b1', 'b2', 'r2-boss']);
+  });
+
+  it('vượt vùng đầu tầng sau mở tầng đó; vùng draft không vượt được', () => {
+    TIERS.en = ['A1', 'A2'];
+    const list = [region('r1', 1, ['a1']), region('r2', 2, ['b1'], { tier: 'A2' })];
+    const t = tierStates(skip(base(), 'r2'), 'en', list);
+    expect(t[1]!.state).toBe('open');
+    expect(t[1]!.regions[0]!.levels[0]!.state).toBe('skipped');
+    showDraftRegions(true);
+    const draft = [region('r1', 1, ['a1']), region('r2', 2, ['b1'], { status: 'draft' })];
+    expect(stateOf(skip(base(), 'r2'), draft).b1).toBe('open');
+  });
+});

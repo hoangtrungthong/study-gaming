@@ -720,6 +720,90 @@ describe('IslandView: nút "Ôn" (SR-Q2, SR-Q3)', () => {
   });
 });
 
+describe('IslandView: Thử vượt (engagement Yêu cầu 3)', () => {
+  const r2 = regions.en[1]!;
+  const skipped = (): GameDoc => ({ ...docWith({}), skips: { [r2.id]: { at: '2026-11-19T00:00:00Z', score: 11 } } });
+
+  beforeEach(() => setClock(() => new Date(2026, 10, 19, 9)));
+  afterEach(() => setClock(null));
+
+  it('Chồi: nút ở vùng khoá đầu tiên; chạm thì Tomo đọc luật rồi mới mở bài', async () => {
+    activeDoc.value = docWith({});
+    settings.ageGroup = 'choi';
+    const w = mountMap();
+    const button = w.get(`[data-testid="skip-${r2.id}"]`);
+    expect(button.text()).toContain(phrases.skipButton);
+    expect(w.find(`[data-testid="skip-${regions.en[0]!.id}"]`).exists()).toBe(false);
+    void button.trigger('click');
+    void button.trigger('click');
+    await flushPromises();
+    expect(said()).toHaveLength(1);
+    expect(lastText()).toEqual([phrases.skipIntro]);
+    // Đã mở bài: bấm lại trước khi rời bản đồ không mở lần hai
+    await button.trigger('click');
+    await flushPromises();
+    expect(w.emitted('skip')).toEqual([[r2.id]]);
+  });
+
+  it('Mầm, Hạt, chưa có hồ sơ, hôm nay đã thử: không có nút', () => {
+    for (const age of ['mam', 'hat'] as const) {
+      activeDoc.value = docWith({});
+      settings.ageGroup = age;
+      expect(mountMap().find(`[data-testid="skip-${r2.id}"]`).exists()).toBe(false);
+    }
+    settings.ageGroup = 'cay';
+    activeDoc.value = null;
+    expect(mountMap().find(`[data-testid="skip-${r2.id}"]`).exists()).toBe(false);
+    const doc = docWith({});
+    const counters = { plays: {}, items: {}, minutes: {}, hintsUsed: 0, adHints: 0, review: { runs: 0, cards: {} } };
+    activeDoc.value = { ...doc, byDevice: { d1: { ...counters, skipTries: { '2026-11-19': [r2.id] } } } };
+    expect(mountMap().find(`[data-testid="skip-${r2.id}"]`).exists()).toBe(false);
+  });
+
+  it('rời bản đồ khi Tomo đang đọc luật: không mở bài', async () => {
+    activeDoc.value = docWith({});
+    settings.ageGroup = 'cay';
+    const w = mountMap();
+    await flushPromises();
+    void w.get(`[data-testid="skip-${r2.id}"]`).trigger('click');
+    w.unmount();
+    await flushPromises();
+    expect(w.emitted('skip')).toBeUndefined();
+  });
+
+  it('vùng đã vượt: màn hiện "đã vượt", nhãn và lời đọc có trạng thái, chạm thì chơi; vùng đó hết nút', async () => {
+    activeDoc.value = skipped();
+    settings.ageGroup = 'choi';
+    const w = mountMap();
+    expect(w.find(`[data-testid="skip-${r2.id}"]`).exists()).toBe(false);
+    const level = w.get(`[data-testid="level-${r2.levels[1]!.id}"]`);
+    expect(level.classes()).toContain('level-skipped');
+    expect(level.text()).toContain(phrases.mapSkipped);
+    expect(level.attributes('aria-label')).toBe(`${phrases.mapLevel} 2, ${phrases.mapSkipped}`);
+    await level.trigger('click');
+    expect(w.emitted('play')).toEqual([[r2.levels[1]!.id]]);
+  });
+
+  it('hết màn mở: "Bạn ở đây" là màn đã vượt đầu tiên, nhãn vẫn nói "đã vượt"', () => {
+    activeDoc.value = { ...skipped(), levels: docWith(r1Done).levels };
+    settings.ageGroup = 'choi';
+    const level = mountMap().get(`[data-testid="level-${r2.levels[0]!.id}"]`);
+    expect(level.classes()).toContain('next');
+    expect(level.attributes('aria-label')).toBe(
+      `${phrases.mapLevel} 1, ${phrases.mapSkipped}, ${phrases.mapHere}, ${phrases.mapNext}`,
+    );
+  });
+
+  it('Mầm chạm màn đã vượt là "Bạn ở đây": Tomo đọc cả "đã vượt"', async () => {
+    activeDoc.value = { ...skipped(), levels: docWith(r1Done).levels };
+    settings.ageGroup = 'mam';
+    const w = mountMap();
+    await w.get(`[data-testid="level-${r2.levels[0]!.id}"]`).trigger('click');
+    await flushPromises();
+    expect(said()[0]!.map((s) => s.text)).toEqual([phrases.mapLevel, '1', phrases.mapSkipped, phrases.mapNext]);
+  });
+});
+
 describe('tên trò trong registry khớp danh sách đọc tạo sẵn', () => {
   it('nameVi của mọi trò bằng gameNamesVi (collectSpeech)', () => {
     for (const g of games) expect(g.nameVi).toBe(gameNamesVi[g.kind]);

@@ -340,7 +340,12 @@ export interface SavedDoc {
   profileId: string;
   levels: Record<string, { bestStars: number }>;
   activeDays: string[];
-  byDevice: Record<string, { hintsUsed: number; review: { runs: number }; xp?: Record<string, number> }>;
+  byDevice: Record<
+    string,
+    { hintsUsed: number; review: { runs: number }; xp?: Record<string, number>; skipTries?: Record<string, string[]> }
+  >;
+  /** Vùng đã vượt (engagement gói 6). */
+  skips?: Record<string, { at: string; score: number }>;
   missions: Record<string, { done: string[] }>;
   settings: { englishAccent?: string; soundEffects?: boolean; littleQwerty?: boolean; playLimit?: number | null };
   /** Lịch ôn (review-srs, learning-loop gói 5): itemId → khoảng ngày, ngày đến hạn. */

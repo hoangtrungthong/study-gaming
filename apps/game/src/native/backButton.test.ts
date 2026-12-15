@@ -50,6 +50,10 @@ describe('backAction (CC-11)', () => {
     expect(backAction(state('decorReward', { hasScreenBack: true }))).toEqual({ action: 'screen-back' });
   });
 
+  it('kết quả bài Thử vượt như nút "Bản đồ" của màn (engagement design §5)', () => {
+    expect(backAction(state('skipResult', { hasScreenBack: true }))).toEqual({ action: 'screen-back' });
+  });
+
   it('trang chủ (và góc chữ cái của Hạt) thoát app, không hỏi', () => {
     expect(backAction(state('home'))).toEqual({ action: 'exit-app' });
     expect(backAction(state('abc'))).toEqual({ action: 'exit-app' });

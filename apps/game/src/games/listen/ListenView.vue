@@ -27,7 +27,8 @@ import type { WaveOptions } from '../wave';
 import { ListenGame } from './ListenGame';
 
 // `wave`: đợt của màn trùm (ít lượt hơn, Bóng Quên che hình: chỉ chữ, B-2).
-const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions }>();
+// `rounds`: số câu cố định thay cho số của nhóm tuổi (bài Thử vượt: mỗi phần 4 câu, engagement design §5).
+const props = defineProps<{ deck: Deck; level: Level; wave?: WaveOptions; rounds?: number }>();
 const emit = defineEmits<{ exit: []; finish: [result: LevelResult] }>();
 
 const config = computed(() => LISTEN_CONFIG[settings.ageGroup]);
@@ -51,7 +52,7 @@ const showEmoji = computed(() => mode.value !== 'text' || !showText.value);
 function newGame() {
   const pool = levelItems(props.deck.subject, props.level);
   const { options } = LISTEN_CONFIG[settings.ageGroup];
-  const rounds = props.wave?.rounds ?? LISTEN_CONFIG[settings.ageGroup].rounds;
+  const rounds = props.wave?.rounds ?? props.rounds ?? LISTEN_CONFIG[settings.ageGroup].rounds;
   // Màn ít từ (không đủ emoji khác nhau) thì lấy thêm lựa chọn nhiễu từ cả đảo.
   const distinct = new Set(pool.map((i) => i.emoji)).size;
   return new ListenGame(pool, { options, rounds }, Math.random, distinct >= options ? pool : props.deck.items);

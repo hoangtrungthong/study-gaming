@@ -67,6 +67,21 @@ describe('makeMission', () => {
     expect(reviewTaskId(today)).toBe('review:2026-11-19');
   });
 
+  it('màn đã vượt như màn mở, sau các màn mở (engagement chốt 2026-12-15)', () => {
+    const regions: MissionOptions['regions'] = {
+      en: [
+        region('en', 'en-r1', [lv('a1'), lv('a2')]),
+        { ...region('en', 'en-r2', [lv('b1'), lv('b2')]), order: 2 },
+        { ...region('en', 'en-r3', [lv('c1')]), order: 3 },
+      ],
+      ja: [],
+      it: [],
+    };
+    const doc = { ...withDone(base(), { a1: 3 }), skips: { 'en-r2': { at: 'x', score: 10 } } };
+    // Vượt r2 mở luôn r3: màn mở a2, c1 trước, rồi màn đã vượt b1
+    expect(levelIds(makeMission(doc, today, 'en', opts({ regions })))).toEqual(['a2', 'c1', 'b1']);
+  });
+
   it('thiếu màn mở chưa xong thì lấy màn chưa đủ 3 sao, rồi màn sao thấp nhất, không lặp', () => {
     const doc = withDone(base(), { e1: 3, e2: 2, j1: 3 });
     expect(levelIds(makeMission(doc, today, 'en', opts({ regions: small })))).toEqual(['e2', 'e1', 'j1']);

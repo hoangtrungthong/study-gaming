@@ -18,3 +18,6 @@ export const nextStepKey: InjectionKey<Ref<NextStep | null>> = Symbol('nextStep'
  * mời xem quảng cáo, không có quảng cáo khi rời bảng; chỉ bảng cuối lượt tính là một màn. Không cung cấp = có tính.
  */
 export const resultCountsForAdsKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('resultCountsForAds');
+
+/** Bảng kết quả này có hiện sao không: bảng các phần của bài Thử vượt thì không (engagement chốt 2026-12-15). Không cung cấp = có. */
+export const resultShowStarsKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('resultShowStars');

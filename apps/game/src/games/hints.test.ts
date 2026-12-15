@@ -12,7 +12,7 @@ vi.mock('../audio', async () => {
   return audio.mock;
 });
 
-const { hintLimit, hints, hintsShown, useHint, START_HINTS } = await import('./hints');
+const { hintLimit, hints, hintsOff, hintsShown, useHint, START_HINTS } = await import('./hints');
 const store = await import('../progress/store');
 
 async function open() {
@@ -92,5 +92,21 @@ describe('Đèn Pin của màn trùm: tối đa 3 lần mỗi trận, trừ kho 
     await open();
     hints.value = 9;
     expect(hintsShown.value).toBe(9);
+  });
+});
+
+describe('Bài Thử vượt: không dùng Đèn Pin (engagement EN-Q22 (a))', () => {
+  afterEach(() => {
+    hintsOff.value = false;
+  });
+
+  it('nút hiện 0, bấm thì Tomo nói bài này không dùng Đèn Pin, kho không bị trừ', async () => {
+    await open();
+    hints.value = 5;
+    hintsOff.value = true;
+    expect(hintsShown.value).toBe(0);
+    expect(useHint()).toBe(false);
+    expect(hints.value).toBe(5);
+    expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.skipNoHints }]);
   });
 });

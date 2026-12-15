@@ -1,4 +1,5 @@
 import {
+  canTrySkip,
   dailyLeft,
   dayKey,
   dueCards,
@@ -7,10 +8,14 @@ import {
   levelStates,
   mapAlphabetStates,
   planReview,
+  regions,
+  skipAllowed,
+  skipTarget,
   subjects,
   type IslandStates,
   type LevelStateInfo,
   type ReviewOptions,
+  type Region,
   type ReviewPlan,
   type Subject,
 } from '@study/content';
@@ -73,4 +78,15 @@ export function reviewStatus(subject: Subject): ReviewStatus {
 export function dueToday(): number {
   const today = dayKey(now());
   return subjects.reduce((sum, s) => sum + dueCards(doc(), s, today).length, 0);
+}
+
+/**
+ * Vùng có nút "Thử vượt" trên bản đồ đảo (engagement Yêu cầu 3.1): chỉ Chồi / Cây có hồ sơ, vùng khoá đầu tiên đủ từ
+ * (`skipTarget`), chưa vượt và hôm nay chưa thử (mọi máy, EN-Q22 (a)). Không có thì `null`.
+ */
+export function islandSkip(subject: Subject, states: IslandStates = islandStates(subject)): Region | null {
+  const current = activeDoc.value;
+  if (!current || !skipAllowed(settings.ageGroup)) return null;
+  const target = skipTarget(states, regions[subject]);
+  return target && canTrySkip(current, target.id, dayKey(now())) ? target : null;
 }
