@@ -25,10 +25,20 @@ import {
 } from '@study/content';
 import { speaker } from '../audio';
 import AdBanner from '../components/AdBanner.vue';
+import EnergyLamps from '../components/EnergyLamps.vue';
 import { readLabel } from '../components/readLabel';
 import ReviewButton, { type ReviewState } from '../components/ReviewButton.vue';
 import { gameInfo, gamesFor, type GameInfo } from '../games/registry';
-import { islandAbc, islandHere, islandSkip, islandStates, reviewPlan } from '../progress/map';
+import { energyBlocks, energyOn, lampsEmpty } from '../progress/energy';
+import {
+  islandAbc,
+  islandHere,
+  islandSkip,
+  islandStates,
+  reviewPlan,
+  reviewState,
+  reviewStatus,
+} from '../progress/map';
 import { DraftBadge } from '../preview/draftPreview';
 import { settings } from '../settings';
 import { prefersReducedMotion } from '../theme/motion';
@@ -146,6 +156,13 @@ function tapLevel(region: RegionStateInfo, level: LevelStateInfo, n: number): vo
     void say(little.value ? [...levelSpeech(level, n), hint] : [hint]);
     return;
   }
+  // Cây hết Đèn Năng Lượng: màn chưa xong vẫn hiện nhưng chạm thì Tomo đọc lời nhắc ôn để nạp đầy (engagement design §6).
+  // Lời nhắc đã hiện ở đầu bản đồ nên không chép lại vào dòng "Tomo nói".
+  if (energyBlocks(level.levelId)) {
+    tomoText.value = '';
+    void speaker.say([viSegment(phrases.energyEmpty)]);
+    return;
+  }
   void readThen(levelSpeech(level, n), MAM_READ_MAX_MS, () => emit('play', level.levelId));
 }
 
@@ -236,6 +253,12 @@ function tapReview(state: ReviewState, due: number): void {
   void readThen(invite, MAM_READ_MAX_MS, () => emit('review'));
 }
 
+/** Nút "Ôn" của lời nhắc hết đèn: như điểm "Ôn" trên đường (khoá thì Tomo nói lý do). */
+function reviewFromReminder(): void {
+  const s = reviewStatus(subject.value);
+  tapReview(reviewState(s), s.due);
+}
+
 // "Bạn ở đây" (UI-6): màn chơi tiếp. Cuộn đi xa thì hiện nút nổi để quay về, mũi tên chỉ hướng của điểm đó.
 const root = ref<HTMLElement | null>(null);
 const hereShown = ref(true);
@@ -324,6 +347,14 @@ onBeforeUnmount(() => {
       >
         <span aria-hidden="true">{{ freeOpen ? '🗺️' : '🎈' }}</span>
         {{ freeOpen ? phrases.buttonSeeMap : phrases.buttonFreePlay }}
+      </button>
+      <EnergyLamps v-if="energyOn" />
+    </div>
+
+    <div v-if="lampsEmpty" class="energy-empty" data-testid="energy-empty">
+      <p><span aria-hidden="true">🔋</span> {{ phrases.energyEmpty }}</p>
+      <button type="button" class="energy-review" data-testid="energy-review" @click="reviewFromReminder">
+        <span aria-hidden="true">🔁</span> {{ phrases.reviewButton }}
       </button>
     </div>
 
@@ -515,6 +546,28 @@ onBeforeUnmount(() => {
   margin: 0;
   min-height: 1.5em;
   color: var(--ink-soft);
+}
+.energy-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--sun-soft);
+}
+.energy-empty p {
+  margin: 0;
+}
+.energy-review {
+  min-height: var(--touch);
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  border: 2px solid var(--sea);
+  border-radius: var(--radius-round);
+  background: var(--paper);
+  cursor: pointer;
 }
 .free {
   display: grid;

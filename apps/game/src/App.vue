@@ -5,12 +5,14 @@ import {
   alphabetHost,
   dayKey,
   decorFile,
+  energyLevel,
   findLevel,
   isAlphabetGame,
   isLittle,
   nextAlphabetLevel,
   findPlayableLevel,
   isDraftRegion,
+  lampsNow,
   playableDeck,
   freePlayContent,
   freshFreePlay,
@@ -66,7 +68,13 @@ import { backAction, type AppScreen } from './native/backButton';
 import { gameInfo, games, typingSpeedView } from './games/registry';
 import { capForHint, type LevelResult } from './games/result';
 import { hintsOff } from './games/hints';
-import { nextStepKey, resultCountsForAdsKey, resultShowStarsKey, type NextStep } from './components/nextStep';
+import {
+  nextStepKey,
+  resultCountsForAdsKey,
+  resultEnergyKey,
+  resultShowStarsKey,
+  type NextStep,
+} from './components/nextStep';
 import { readLabel } from './components/readLabel';
 import {
   activeDoc,
@@ -79,6 +87,7 @@ import {
 } from './progress/store';
 import { dueToday, islandSkip, islandStates, reviewPlan } from './progress/map';
 import { now } from './progress/clock';
+import { energyBlocks, energyChange, energyOn, playingLamps, type EnergyNote } from './progress/energy';
 import { grantExtraTime, onPlayLimit, playLocked, startPlayTime, stopPlayTime } from './progress/playTime';
 import AccountView from './views/AccountView.vue';
 import { account, accountRequest, initAccount, levelDone, openAccount, stopAccount } from './account/session';
@@ -301,6 +310,9 @@ const countsForAds = computed(() => !reviewMidPart.value && mode.value !== 'skip
 const showStars = computed(() => mode.value !== 'skip');
 provide(resultShowStarsKey, showStars);
 provide(resultCountsForAdsKey, countsForAds);
+/** Đèn Năng Lượng đổi sau lượt vừa xong (Cây): bảng kết quả báo "mất n đèn" / "đã nạp đầy" (engagement Yêu cầu 4). */
+const energyNote = ref<EnergyNote | null>(null);
+provide(resultEnergyKey, energyNote);
 
 /** Màn sau trên bản đồ khi lượt vừa xong là màn thật và màn sau đã mở (Yêu cầu 5.2). */
 const nextLevel = computed(() => {
@@ -335,7 +347,8 @@ const nextStep = computed<NextStep | null>(() => {
   if (decorPending.value.length > 0 && lastResult.value) return { label: 'Nhận đồ mới', go: openDecorReward };
   const id = nextLevel.value;
   const play = level.value.game === 'typing' ? playTyping : playLevel;
-  return id ? { label: 'Màn tiếp', go: () => play(id), interstitial: true } : null;
+  // Hết Đèn Năng Lượng mà màn sau chưa xong: không mời "Màn tiếp" (bảng kết quả đã báo hết đèn)
+  return id && !energyBlocks(id) ? { label: 'Màn tiếp', go: () => play(id), interstitial: true } : null;
 });
 provide(nextStepKey, nextStep);
 
@@ -455,6 +468,8 @@ function start(s: Subject, next: Level, kind: PlayMode) {
   // Lượt mới: kết quả cũ không còn là của lượt đang chơi (về đảo giữa chừng thì màn chưa tính xong).
   lastResult.value = null;
   decorPending.value = [];
+  energyNote.value = null;
+  playingLamps.value = kind === 'level' && energyOn.value && energyLevel(next.id);
   round.value++;
   screen.value = 'game';
 }
@@ -466,6 +481,11 @@ function playLevel(levelId: string) {
   if (!found || !games.some((g) => g.kind === found.level.game)) return;
   // Hạt chỉ chơi màn chữ cái (AB-2): mã màn khác (lối tắt, nhiệm vụ cũ) thì ở lại góc chữ cái
   if (hatCorner.value && !isAlphabetGame(found.level.game)) return;
+  // Cây hết Đèn Năng Lượng: màn chưa xong tạm khoá, Tomo nhắc ôn để nạp đầy (nhiệm vụ hôm nay, "Màn tiếp", màn trùm)
+  if (energyBlocks(levelId)) {
+    void speaker.say([viSegment(phrases.energyEmpty)]);
+    return;
+  }
   start(found.region.subject, found.level, 'level');
 }
 
@@ -622,18 +642,23 @@ async function complete(result: LevelResult) {
   const playing = round.value;
   const final: LevelResult = { ...result, levelId: id };
   const before = activeDoc.value ? new Set(ownedDecor(activeDoc.value)) : null;
+  const lampsBefore = lampsNow(activeDoc.value?.energy, now());
   await recordLevelResult(final);
+  const lampsAfter = lampsNow(activeDoc.value?.energy, now());
   levelDone();
   const fresh = freshDecor(before);
   // Bé đã sang lượt khác trong lúc ghi (kể cả vào lại đúng màn đó): không gắn kết quả cũ vào lượt mới.
   if (round.value !== playing || screen.value !== 'game') return;
   lastResult.value = final;
+  energyNote.value = energyOn.value ? energyChange(id, lampsBefore, lampsAfter) : null;
   decorPending.value = [...decorPending.value, ...fresh.filter((i) => !decorPending.value.includes(i))];
   if (mode.value === 'review') praiseReviewDone();
   if (shouldShowSafariPrompt(activeDoc.value, progress.safariSaveShown)) safariPending = true;
 }
 
 function onFinish(result: LevelResult) {
+  // "Chơi lại" trên bảng kết quả chơi lại trong trò (không qua `start`): bỏ lời báo đèn của lượt trước
+  energyNote.value = null;
   if (mode.value === 'skip') {
     void finishSkipPart(result);
     return;

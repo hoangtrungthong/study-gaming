@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 import { nextStepKey, resultShowStarsKey } from './nextStep';
+import { playingLamps } from '../progress/energy';
 import { decks } from '@study/content';
 import { settings, defaultSettings } from '../settings';
 
@@ -247,6 +248,16 @@ describe('GameHud', () => {
     await w.get('.back').trigger('click');
     expect(w.emitted('replay')).toHaveLength(1);
     expect(w.emitted('exit')).toHaveLength(1);
+  });
+
+  it('đang chơi màn có tính Đèn Năng Lượng (Cây): đèn ở cạnh Đèn Pin; lượt khác thì không', async () => {
+    const w = mount(GameHud, { props: { title: 'Nghe Chọn' } });
+    expect(w.find('[data-testid="energy-lamps"]').exists()).toBe(false);
+    playingLamps.value = true;
+    await w.vm.$nextTick();
+    expect(w.find('.side [data-testid="energy-lamps"]').classes()).toContain('compact');
+    playingLamps.value = false;
+    w.unmount();
   });
 
   it('chữ riêng cạnh thanh, thanh không quá 0–100 %, không có tiến độ / Nghe lại thì không hiện', async () => {

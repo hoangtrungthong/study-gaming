@@ -5,6 +5,7 @@ import { dayKey, diffDays } from './day.js';
 import { parseReviewId, reviewRuns } from './review.js';
 import { applyOutcome, isLearnItemId, outcomesOf } from './srs.js';
 import { addXp, xpForRun } from './xp.js';
+import { energyActive, energyLevel, refillLamps, spendLamps } from './energy.js';
 import {
   REVIEW_PREFIX,
   TYPING_SPEED_ID,
@@ -127,7 +128,7 @@ function countReview(
 /**
  * Ghi một lượt chơi xong (mvp-progress design §4.1): sao tốt nhất, ngày học, số lần chơi, kết quả từng từ, quà Đèn Pin của nhóm Mầm,
  * task nhiệm vụ đã xong, thẻ ôn và bộ đếm lượt ôn (review-srs design §4.4), Hạt Sáng của lượt và của nhiệm vụ vừa xong hết
- * (engagement design §3); cắt nhiệm vụ cũ hơn 14 ngày, phút chơi, số thẻ ôn và Hạt Sáng theo ngày cũ hơn 30 ngày. Không sửa `doc`, trả gói mới.
+ * (engagement design §3), Đèn Năng Lượng của Cây (§6: màn vùng trừ mỗi từ sai một đèn, phần 1 lượt ôn nạp đầy); cắt nhiệm vụ cũ hơn 14 ngày, phút chơi, số thẻ ôn và Hạt Sáng theo ngày cũ hơn 30 ngày. Không sửa `doc`, trả gói mới.
  */
 export function recordLevel<S extends object>(
   doc: ProgressDoc<S>,
@@ -173,7 +174,7 @@ export function recordLevel<S extends object>(
   const fresh = input.levelId?.startsWith(REVIEW_PREFIX) ? mine.review.runs > counters.review.runs : firstTime;
   byDevice[ctx.deviceId] = addXp(mine, today, xpForRun(input, fresh));
 
-  return {
+  const out: ProgressDoc<S> = {
     ...doc,
     levels,
     activeDays: addSorted(doc.activeDays, today),
@@ -183,4 +184,8 @@ export function recordLevel<S extends object>(
     byDevice,
     srs,
   };
+  // Đèn Năng Lượng (engagement design §6) của Cây: màn thật / màn trùm trừ mỗi từ sai một đèn; xong phần 1 lượt ôn nạp đầy
+  if (!energyActive(ctx.ageGroup, doc.settings)) return out;
+  if (energyLevel(input.levelId)) return spendLamps(out, new Set(input.wrong).size, ctx);
+  return parseReviewId(input.levelId)?.part === 1 ? refillLamps(out, ctx) : out;
 }

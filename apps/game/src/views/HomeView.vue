@@ -15,12 +15,14 @@ import {
 } from '@study/content';
 import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
+import EnergyLamps from '../components/EnergyLamps.vue';
 import GoalRing from '../components/GoalRing.vue';
 import MissionCard from '../components/MissionCard.vue';
 import StreakBadge from '../components/StreakBadge.vue';
 import ThemeWeekCard from '../components/ThemeWeekCard.vue';
 import WordOfDay from '../components/WordOfDay.vue';
 import { readLabel } from '../components/readLabel';
+import { energyOn, lampsEmpty } from '../progress/energy';
 import { activeDoc, progress } from '../progress/store';
 import { settings } from '../settings';
 
@@ -182,6 +184,7 @@ onBeforeUnmount(() => {
         </button>
         <StreakBadge v-if="activeDoc" ref="streak" />
         <GoalRing v-if="activeDoc" ref="goal" />
+        <EnergyLamps v-if="energyOn" />
         <button
           class="settings"
           type="button"
@@ -193,6 +196,10 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </header>
+    <!-- Cây hết Đèn Năng Lượng: nhắc ôn để nạp đầy (engagement design §6); nút Ôn ở bản đồ đảo -->
+    <p v-if="lampsEmpty" class="energy-empty" data-testid="home-energy-empty">
+      <span aria-hidden="true">🔋</span> {{ phrases.energyEmpty }}
+    </p>
 
     <nav class="islands" aria-label="Các hòn đảo">
       <button
@@ -249,6 +256,12 @@ onBeforeUnmount(() => {
   padding: 16px 16px 32px;
   display: grid;
   gap: 18px;
+}
+.energy-empty {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--sun-soft);
 }
 .hero {
   display: grid;

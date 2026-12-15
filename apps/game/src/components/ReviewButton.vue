@@ -1,19 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { phrases, type Subject } from '@study/content';
-import { reviewStatus } from '../progress/map';
+import { reviewState, reviewStatus, type ReviewState } from '../progress/map';
 
-/** `open`: có thẻ đến hạn và còn trần ngày; `none`: chưa có thẻ đến hạn; `full`: hôm nay đã ôn đủ (SR-Q3). */
-export type ReviewState = 'open' | 'none' | 'full';
+export type { ReviewState };
 
 const props = defineProps<{ subject: Subject }>();
 const emit = defineEmits<{ tap: [state: ReviewState, due: number] }>();
 
 const status = computed(() => reviewStatus(props.subject));
-const state = computed<ReviewState>(() => {
-  if (status.value.due === 0) return 'none';
-  return status.value.left === 0 ? 'full' : 'open';
-});
+const state = computed<ReviewState>(() => reviewState(status.value));
 // Khoá không chỉ báo bằng màu: có 🔒, chữ và nhãn đọc màn hình riêng.
 const aria = computed(() => {
   if (state.value === 'none') return `${phrases.reviewButton}, chưa có từ cần ôn`;

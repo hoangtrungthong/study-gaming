@@ -346,6 +346,8 @@ export interface SavedDoc {
   >;
   /** Vùng đã vượt (engagement gói 6). */
   skips?: Record<string, { at: string; score: number }>;
+  /** Đèn Năng Lượng của Cây (engagement gói 6). */
+  energy?: { lamps: number; at: string };
   missions: Record<string, { done: string[] }>;
   settings: { englishAccent?: string; soundEffects?: boolean; littleQwerty?: boolean; playLimit?: number | null };
   /** Lịch ôn (review-srs, learning-loop gói 5): itemId → khoảng ngày, ngày đến hạn. */

@@ -4,12 +4,13 @@ import { phrases, viSegment } from '@study/content';
 import { speaker } from '../audio';
 import { playSfx } from '../audio/sfx';
 import { hintsLeft } from '../progress/store';
+import { energyNoteSpeech, energyNoteText } from '../progress/energy';
 import RewardOffer from './RewardOffer.vue';
 import { useAdScreen } from '../ads/activity';
 import { INTERSTITIAL_MAX_MS, adService } from '../ads/adService';
 import AdBanner from './AdBanner.vue';
 import UiButton from './UiButton.vue';
-import { nextStepKey, resultCountsForAdsKey, resultShowStarsKey } from './nextStep';
+import { nextStepKey, resultCountsForAdsKey, resultEnergyKey, resultShowStarsKey } from './nextStep';
 
 const props = defineProps<{
   /** Thiếu: lượt không có sao (Thử thách tốc độ của Luyện gõ, phase-2 design §2.5), không hiện hàng sao. */
@@ -64,8 +65,17 @@ function leave(go: () => void, interstitial = false): void {
 const HINT_OFFER_MAX = 1;
 const hintOffer = ref<'wait' | 'show' | 'done'>(countsForAds && hintsLeft.value <= HINT_OFFER_MAX ? 'wait' : 'done');
 const settled = ref(false);
+// Lời báo Đèn Năng Lượng (Cây): có khi lượt đã ghi xong; chờ lời đọc kết quả xong rồi Tomo đọc, trước lời mời Đèn Pin.
+const energy = inject(resultEnergyKey, ref(null));
+const energySaid = ref(false);
 watchEffect(() => {
-  if (hintOffer.value === 'wait' && settled.value && !speaker.speaking.value) hintOffer.value = 'show';
+  if (!energy.value || energySaid.value || !settled.value || speaker.speaking.value) return;
+  energySaid.value = true;
+  void speaker.say(energyNoteSpeech(energy.value));
+});
+watchEffect(() => {
+  const energyDone = energy.value === null || energySaid.value;
+  if (hintOffer.value === 'wait' && energyDone && settled.value && !speaker.speaking.value) hintOffer.value = 'show';
 });
 function hintGranted(): void {
   hintOffer.value = 'done';
@@ -139,6 +149,9 @@ onMounted(() => {
         <span v-for="n in 3" :key="n" class="star" :class="{ on: n <= stars }" aria-hidden="true">★</span>
       </p>
       <p class="msg">{{ message }}</p>
+      <p v-if="energy" class="energy" data-testid="result-energy">
+        <span aria-hidden="true">🔋</span> {{ energyNoteText(energy) }}
+      </p>
       <slot />
       <RewardOffer
         v-if="hintOffer === 'show'"
@@ -252,6 +265,10 @@ onMounted(() => {
 .msg {
   margin: 0;
   font-size: 1.1rem;
+}
+.energy {
+  margin: 0;
+  color: var(--ink-soft);
 }
 .actions {
   display: flex;

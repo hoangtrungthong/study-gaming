@@ -804,6 +804,86 @@ describe('IslandView: Thử vượt (engagement Yêu cầu 3)', () => {
   });
 });
 
+describe('IslandView: Đèn Năng Lượng (engagement Yêu cầu 4)', () => {
+  const NOW = new Date(2026, 10, 19, 9);
+  const TODAY = '2026-11-19';
+  /** Hồ sơ Cây có `lamps` đèn lúc này, các màn đã xong `done`, thẻ ôn `cards` (mã từ → ngày đến hạn). */
+  function cay(
+    lamps: number,
+    done: Record<string, LevelProgress['bestStars']> = {},
+    cards: Record<string, string> = {},
+  ) {
+    const doc = docWith(done);
+    const srs = Object.fromEntries(
+      Object.entries(cards).map(([id, due]) => [
+        id,
+        { due, ivl: 1, ease: 250, lapses: 0, updatedAt: 'x', updatedBy: 'y' },
+      ]),
+    );
+    const energy = { lamps, at: NOW.toISOString(), updatedAt: 'x', updatedBy: 'd1' };
+    settings.ageGroup = 'cay';
+    activeDoc.value = { ...doc, energy, srs };
+  }
+
+  beforeEach(() => setClock(() => NOW));
+  afterEach(() => {
+    setClock(null);
+    delete settings.energyOn;
+  });
+
+  it('Cây có đèn ở hàng công cụ, không có lời nhắc khi còn đèn; Chồi và Cây đã tắt đèn thì không có đèn', () => {
+    cay(3);
+    const w = mountMap();
+    expect(w.get('.tools [data-testid="energy-lamps"]').attributes('data-lamps')).toBe('3');
+    expect(w.find('[data-testid="energy-empty"]').exists()).toBe(false);
+    settings.energyOn = false;
+    expect(mountMap().find('[data-testid="energy-lamps"]').exists()).toBe(false);
+    delete settings.energyOn;
+    settings.ageGroup = 'choi';
+    expect(mountMap().find('[data-testid="energy-lamps"]').exists()).toBe(false);
+  });
+
+  it('hết đèn: lời nhắc ôn; màn chưa xong chạm thì Tomo nhắc, màn đã xong vẫn chơi lại', async () => {
+    cay(0, { 'en-r1-l1': 3 });
+    const w = mountMap();
+    expect(w.get('[data-testid="energy-empty"]').text()).toContain(phrases.energyEmpty);
+    await w.get('[data-testid="level-en-r1-l2"]').trigger('click');
+    expect(lastText()).toEqual([phrases.energyEmpty]);
+    expect(w.get('[data-testid="tomo-says"]').text()).toBe('');
+    expect(w.emitted('play')).toBeUndefined();
+    await w.get('[data-testid="level-en-r1-l1"]').trigger('click');
+    expect(w.emitted('play')).toEqual([['en-r1-l1']]);
+  });
+
+  it('nút Ôn của lời nhắc: có từ đến hạn thì vào lượt ôn, không có thì Tomo nói lý do', async () => {
+    cay(0, {}, { 'en-apple': TODAY });
+    const w = mountMap();
+    await w.get('[data-testid="energy-review"]').trigger('click');
+    expect(w.emitted('review')).toHaveLength(1);
+    cay(0, {}, { 'en-apple': '2026-11-25' });
+    const none = mountMap();
+    await none.get('[data-testid="energy-review"]').trigger('click');
+    expect(lastText()).toEqual([phrases.reviewNone]);
+    expect(none.emitted('review')).toBeUndefined();
+  });
+
+  it('nút Ôn của lời nhắc khi hôm nay đã ôn đủ: Tomo báo đã đủ', async () => {
+    cay(0, {}, { 'en-apple': TODAY });
+    const counters = {
+      plays: {},
+      items: {},
+      minutes: {},
+      hintsUsed: 0,
+      adHints: 0,
+      review: { runs: 0, cards: { [TODAY]: 99 } },
+    };
+    activeDoc.value = { ...activeDoc.value!, byDevice: { d1: counters } };
+    const w = mountMap();
+    await w.get('[data-testid="energy-review"]').trigger('click');
+    expect(lastText()).toEqual([phrases.reviewDailyDone]);
+  });
+});
+
 describe('tên trò trong registry khớp danh sách đọc tạo sẵn', () => {
   it('nameVi của mọi trò bằng gameNamesVi (collectSpeech)', () => {
     for (const g of games) expect(g.nameVi).toBe(gameNamesVi[g.kind]);
