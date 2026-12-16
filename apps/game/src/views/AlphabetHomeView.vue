@@ -21,7 +21,7 @@ import { activeDoc, progress } from '../progress/store';
  * chuyển (trẻ nhỏ, như trang chủ). Xong hết màn: "Chơi" chơi lại một màn đã xong ngẫu nhiên (AB-Q6 (a)).
  */
 const props = withDefaults(defineProps<{ rng?: () => number }>(), { rng: () => Math.random() });
-const emit = defineEmits<{ playLevel: [levelId: string]; settings: []; switchProfile: [] }>();
+const emit = defineEmits<{ playLevel: [levelId: string]; settings: []; switchProfile: []; weekBoard: [] }>();
 
 /** Chờ tối đa chừng này cho lời đọc tên nút, để giọng hỏng không giữ bé. */
 const LABEL_MAX_MS = 1500;
@@ -117,7 +117,19 @@ onBeforeUnmount(() => {
     </header>
 
     <!-- Vòng Hạt Sáng hàng riêng: hàng công cụ ở khổ 390 px không đủ chỗ thêm vòng (engagement Yêu cầu 1.4) -->
-    <GoalRing v-if="activeDoc" ref="goal" class="goal-row" />
+    <div v-if="activeDoc" class="goal-row">
+      <GoalRing ref="goal" />
+      <!-- Bảng tuần (engagement design §7, chốt 2026-12-15): Hạt cũng có, chỉ thấy thanh -->
+      <button
+        type="button"
+        class="board"
+        data-testid="open-week-board"
+        :aria-label="phrases.weekBoardName"
+        @click="readThen(phrases.weekBoardName, () => emit('weekBoard'))"
+      >
+        <span aria-hidden="true">📊</span>
+      </button>
+    </div>
 
     <button
       type="button"
@@ -178,6 +190,18 @@ h1 {
 }
 .goal-row {
   justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.board {
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
+  border: 2px solid var(--edge);
+  background: var(--paper);
+  font-size: 2rem;
+  cursor: pointer;
 }
 .tools {
   display: flex;

@@ -125,6 +125,17 @@ describe('AlphabetHomeView (góc chữ cái, AB-Q1 (a))', () => {
     expect(audio.mock!.speaker.stop).toHaveBeenCalled();
   });
 
+  it('nút Bảng tuần (engagement design §7, chốt 2026-12-15): đọc tên rồi mới mở', async () => {
+    await start();
+    const w = mount(AlphabetHomeView);
+    const board = w.get('[data-testid="open-week-board"]');
+    expect(board.attributes('aria-label')).toBe(phrases.weekBoardName);
+    await board.trigger('click');
+    await flushPromises();
+    expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.weekBoardName)]);
+    expect(w.emitted('weekBoard')).toHaveLength(1);
+  });
+
   it('chưa có màn chữ cái (file chưa duyệt, không xem trước) hoặc chưa có hồ sơ: nút "Chơi" khoá', async () => {
     await start();
     showDraftRegions(false);

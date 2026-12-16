@@ -16,6 +16,7 @@ import {
   initProgress,
   onProfileDeleted,
   persistAccount,
+  profileDoc,
   progress,
   receiveSyncedDocs,
   selectProfile,
@@ -54,6 +55,23 @@ describe('kho tiến độ cho đồng bộ tài khoản', () => {
     expect(accountDb()).toBeNull();
     expect(docsForSync()).toEqual([]);
     expect(await persistAccount(async () => {})).toBe(false);
+  });
+
+  it('gói của một hồ sơ cho Bảng tuần (engagement design §7): chưa mở kho / không có hồ sơ thì null; gói đồng bộ về cũng đọc được', async () => {
+    expect(profileDoc('x')).toBeNull();
+    await open();
+    const a = await createProfile({ ageGroup: 'choi', avatar: 'cat', nickname: 'Bin' });
+    expect(profileDoc(a)?.profileId).toBe(a);
+    const doc = profileDoc(a)!;
+    // Kiểm lúc typecheck, không chạy: gói trả ra là chỉ đọc
+    const mutate = () => {
+      // @ts-expect-error profileId chỉ đọc
+      doc.profileId = 'x';
+    };
+    expect(mutate).toBeTypeOf('function');
+    expect(profileDoc('srv-1')).toBeNull();
+    await receiveSyncedDocs([serverDoc('srv-1')]);
+    expect(profileDoc('srv-1')?.profileId).toBe('srv-1');
   });
 
   it('gói gửi lên là mọi hồ sơ trên máy; ghi tài khoản cùng một lần lưu', async () => {

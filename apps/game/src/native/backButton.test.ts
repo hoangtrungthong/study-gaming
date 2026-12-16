@@ -54,6 +54,10 @@ describe('backAction (CC-11)', () => {
     expect(backAction(state('skipResult', { hasScreenBack: true }))).toEqual({ action: 'screen-back' });
   });
 
+  it('Bảng tuần về trang chủ (engagement design §7; Hạt: App đưa tiếp vào góc chữ cái)', () => {
+    expect(backAction(state('weekBoard'))).toEqual({ action: 'go', to: 'home' });
+  });
+
   it('trang chủ (và góc chữ cái của Hạt) thoát app, không hỏi', () => {
     expect(backAction(state('home'))).toEqual({ action: 'exit-app' });
     expect(backAction(state('abc'))).toEqual({ action: 'exit-app' });

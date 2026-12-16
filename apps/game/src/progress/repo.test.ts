@@ -132,6 +132,11 @@ describe('trạng thái máy', () => {
     );
   });
 
+  it('biệt danh đọc từ bộ nhớ máy cũng được gọt như lúc nhập (bỏ khoảng trắng hai đầu, tối đa 12 ký tự)', () => {
+    const state = parseDeviceState({ deviceId: 'd', nicknames: { a: '  Bông  ', b: 'Một Hai Ba Bốn Năm' } });
+    expect(state!.nicknames).toEqual({ a: 'Bông', b: 'Một Hai Ba B' });
+  });
+
   it('bản lưu trước CC-26 (chưa có playExtra, dấu xoá) đọc ra trống', () => {
     const old = { schema: 1, deviceId: 'd', profileIds: [], activeProfileId: null, nicknames: {}, lastSubject: {} };
     expect(parseDeviceState(old)).toMatchObject({ playExtra: {}, typingClock: {}, deleted: {} });

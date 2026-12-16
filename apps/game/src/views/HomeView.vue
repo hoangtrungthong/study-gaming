@@ -35,6 +35,7 @@ const emit = defineEmits<{
   typing: [];
   house: [];
   theme: [subject: Subject, level: Level];
+  weekBoard: [];
 }>();
 
 const islandIcon: Record<Subject, string> = { en: '🔤', ja: '🌸', it: '💡' };
@@ -102,6 +103,8 @@ const openSettings = () => readThen(phrases.buttonSettings, () => emit('settings
 const openTyping = () => readThen(gameNamesVi.typing, () => emit('typing'));
 // Nhà của Tomo (phase-2 design §7.2): Mầm trở lên, Hạt không có Nhà (P2-Q24)
 const openHouse = () => readThen(phrases.houseName, () => emit('house'));
+// Bảng tuần (engagement design §7): mọi nhóm tuổi có hồ sơ
+const openWeekBoard = () => readThen(phrases.weekBoardName, () => emit('weekBoard'));
 
 // Lời báo chuỗi, lời chúc đạt mục tiêu và lời của thẻ nhiệm vụ đọc một lượt để câu sau không cắt câu trước.
 onMounted(() => {
@@ -223,13 +226,19 @@ onBeforeUnmount(() => {
       </button>
     </nav>
 
-    <!-- Góc Luyện Gõ (phase-2 design §2.1), Nhà của Tomo (§7.2): ẩn với Hạt (AB-2, P2-Q24) -->
-    <div v-if="settings.ageGroup !== 'hat'" class="entries">
-      <button type="button" class="entry" data-testid="open-typing" @click="openTyping">
-        <span aria-hidden="true">⌨️</span> {{ gameNamesVi.typing }}
-      </button>
-      <button type="button" class="entry" data-testid="open-house" @click="openHouse">
-        <span aria-hidden="true">🏠</span> {{ phrases.houseName }}
+    <!-- Góc Luyện Gõ (phase-2 design §2.1), Nhà của Tomo (§7.2): ẩn với Hạt (AB-2, P2-Q24); Bảng tuần (engagement §7): khi
+      có hồ sơ, mọi nhóm tuổi -->
+    <div v-if="settings.ageGroup !== 'hat' || activeDoc" class="entries">
+      <template v-if="settings.ageGroup !== 'hat'">
+        <button type="button" class="entry" data-testid="open-typing" @click="openTyping">
+          <span aria-hidden="true">⌨️</span> {{ gameNamesVi.typing }}
+        </button>
+        <button type="button" class="entry" data-testid="open-house" @click="openHouse">
+          <span aria-hidden="true">🏠</span> {{ phrases.houseName }}
+        </button>
+      </template>
+      <button v-if="activeDoc" type="button" class="entry" data-testid="open-week-board" @click="openWeekBoard">
+        <span aria-hidden="true">📊</span> {{ phrases.weekBoardName }}
       </button>
     </div>
 

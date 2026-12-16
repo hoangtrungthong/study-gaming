@@ -57,6 +57,7 @@ const { default: ParentCornerView } = await import('./views/ParentCornerView.vue
 const { default: ProfileFormView } = await import('./views/ProfileFormView.vue');
 const { default: ProfilePickerView } = await import('./views/ProfilePickerView.vue');
 const { default: SkipResultView } = await import('./views/SkipResultView.vue');
+const { default: WeekBoardView } = await import('./views/WeekBoardView.vue');
 const { hintsOff } = await import('./games/hints');
 const { setupPwa, updateReady } = await import('./pwa');
 const { resetMissionPraise } = await import('./components/MissionCard.vue');
@@ -1890,6 +1891,37 @@ describe('App — góc Luyện Gõ (phase-2 design §2.1)', () => {
     await settle();
     expect(w.findComponent(TypingHomeView).exists()).toBe(false);
     expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+});
+
+describe('App — Bảng tuần (engagement design §7)', () => {
+  it('trang chủ → Bảng tuần (không quảng cáo); Back và nút quay lại về trang chủ', async () => {
+    await profile('choi');
+    const w = mountApp();
+    w.getComponent(HomeView).vm.$emit('weekBoard');
+    await settle();
+    expect(w.findComponent(WeekBoardView).exists()).toBe(true);
+    expect(adActivity.base).toBe('home');
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+    w.getComponent(HomeView).vm.$emit('weekBoard');
+    await settle();
+    w.getComponent(WeekBoardView).vm.$emit('back');
+    await settle();
+    expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('Hạt: góc chữ cái → Bảng tuần; Back về góc chữ cái', async () => {
+    showDraftRegions(true);
+    await profile('hat');
+    const w = mountApp();
+    w.getComponent(AlphabetHomeView).vm.$emit('weekBoard');
+    await settle();
+    expect(w.findComponent(WeekBoardView).exists()).toBe(true);
+    expect(handleBack()).toBe(true);
+    await settle();
+    expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
   });
 });
 

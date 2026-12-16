@@ -42,8 +42,8 @@ test sạch, không cảnh báo. Không thêm thư viện. Xong mỗi phần ch�
 
 ## Phần 5 — Bảng tuần gia đình + chính mình (nhánh `feat/engage-board`)
 
-- [ ] 5.1 `WeekBoardView.vue`, lối vào từ trang chủ; câu đọc
-- [ ] 5.2 E2E hai hồ sơ; DoD
+- [x] 5.1 `WeekBoardView.vue`, lối vào từ trang chủ; câu đọc
+- [x] 5.2 E2E hai hồ sơ; DoD
 
 ## Phần 6 — Gói nội dung tải về (sau phần 1–5)
 

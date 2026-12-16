@@ -57,6 +57,7 @@ import IslandEndView from './views/IslandEndView.vue';
 import TomoHouseView from './views/TomoHouseView.vue';
 import DecorRewardView from './views/DecorRewardView.vue';
 import SkipResultView from './views/SkipResultView.vue';
+import WeekBoardView from './views/WeekBoardView.vue';
 import ParentGate from './components/ParentGate.vue';
 import SafariSavePrompt, { shouldShowSafariPrompt } from './components/SafariSavePrompt.vue';
 import GameHoldDialog from './components/GameHoldDialog.vue';
@@ -804,6 +805,8 @@ const AD_SCREEN: Record<Screen, AdScreen> = {
   decorReward: 'region-reward',
   // Kết quả bài Thử vượt: không quảng cáo (bộ luật không cho vị trí nào ở 'home')
   skipResult: 'home',
+  // Bảng tuần: không quảng cáo (như trang chủ)
+  weekBoard: 'home',
 };
 watch(screen, (s) => (adActivity.base = AD_SCREEN[s]), { immediate: true });
 // Đèn Pin chỉ tắt trong lúc làm bài Thử vượt: rời màn trò (về đảo, xem kết quả, mở Cài đặt…) là bật lại
@@ -1090,13 +1093,16 @@ onBeforeUnmount(() => {
       @typing="openTyping"
       @house="openHouse()"
       @theme="playTheme"
+      @week-board="screen = 'weekBoard'"
     />
     <AlphabetHomeView
       v-else-if="screen === 'abc'"
       @settings="openSettings"
       @switch-profile="openPicker(true)"
       @play-level="playLevel"
+      @week-board="screen = 'weekBoard'"
     />
+    <WeekBoardView v-else-if="screen === 'weekBoard'" @back="screen = 'home'" />
     <TypingHomeView
       v-else-if="screen === 'typing'"
       @play="playTyping"

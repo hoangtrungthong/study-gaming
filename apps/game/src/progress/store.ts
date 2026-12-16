@@ -1074,6 +1074,16 @@ export function docsForSync(): GameDoc[] {
 }
 
 /**
+ * Gói của một hồ sơ trên máy, cho Bảng tuần (engagement design §7). Chỉ đọc, kể cả các phần bên trong: đây là gói của phiên,
+ * đổi chỉ qua các hành động ở trên (kiểu `Readonly` chặn gán trường cấp một; `DeepReadonly` làm mảng thành `readonly` nên không
+ * đưa được vào các hàm luật của `@study/content`). Không phản ứng: người gọi đọc lại khi `progress.profiles` đổi (mỗi lần dựng
+ * lại trạng thái, kể cả khi nhận gói đồng bộ).
+ */
+export function profileDoc(profileId: string): Readonly<GameDoc> | null {
+  return session?.view.docs.get(profileId) ?? null;
+}
+
+/**
  * Nhận gói đã gộp từ máy chủ (Yêu cầu 8.2): hồ sơ đã có thì gộp bằng `mergeProgress`, hồ sơ mới (từ máy khác) thì thêm vào
  * máy nếu còn chỗ (`MAX_PROFILES`), không đổi hồ sơ đang chơi. Hồ sơ đã xoá trên máy này, gói chỉ đọc thì bỏ qua. Trả
  * `newer` khi có gói của bản game mới hơn (cần cập nhật game).

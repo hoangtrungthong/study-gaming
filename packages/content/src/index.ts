@@ -45,3 +45,4 @@ export * from './progress/freshWords.js';
 export * from './progress/themeWeek.js';
 export * from './progress/skipTest.js';
 export * from './progress/energy.js';
+export * from './progress/weekBoard.js';
