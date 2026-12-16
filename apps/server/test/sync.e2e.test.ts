@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { shiftOwnStamps } from '@study/content';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { auditLogs, progressDocs } from '../src/db/schema.js';
 import { ORIGIN, PROFILE_A, PROFILE_B, progressDoc, signInGoogle, startApp, type TestApp } from './app.js';
@@ -24,7 +25,12 @@ describe('POST /api/sync/progress', () => {
   it('lưu gói, trả mọi hồ sơ của tài khoản; gửi lại cùng yêu cầu cho cùng kết quả', async () => {
     const doc = progressDoc(PROFILE_A, 'dev-1', 2);
     const first = await sync([doc]).expect(200);
-    expect(first.body).toEqual({ schema: 1, docs: [doc], deletedProfileIds: [] });
+    expect(first.body).toEqual({
+      schema: 1,
+      docs: [doc],
+      deletedProfileIds: [],
+      serverNow: t.clock.now().toISOString(),
+    });
     const again = await sync([doc]).expect(200);
     expect(again.body).toEqual(first.body);
     const [row] = await t.db.select().from(progressDocs);
@@ -385,6 +391,105 @@ describe('POST /api/sync/progress', () => {
     const res = await sync([v1]).expect(200);
     expect(res.body.docs[0]).toMatchObject({ schema: 6, srs: { 'en-cat': { ivl: 1, ease: 250, due: '2026-11-19' } } });
     expect(res.body.docs[0].byDevice['dev-1'].review).toEqual({ runs: 0, cards: {} });
+  });
+
+  it('dấu sửa ở tương lai (máy chạy giờ trước) kẹp về giờ máy chủ: bản sửa thật sau đó vẫn thắng (chốt 2026-12-15)', async () => {
+    const base = progressDoc(PROFILE_A, 'dev-ahead');
+    const ahead = { updatedAt: '2027-06-01T00:00:00.000Z', updatedBy: 'dev-ahead' };
+    const fast = {
+      ...base,
+      settings: { rate: 0.5, ...ahead },
+      energy: { lamps: 1, at: ahead.updatedAt, ...ahead },
+    };
+    const first = await sync([fast], bearer, 'dev-ahead').expect(200);
+    const serverNow = t.clock.now().toISOString();
+    expect(first.body.docs[0].settings).toEqual({ rate: 0.5, updatedAt: serverNow, updatedBy: 'dev-ahead' });
+    expect(first.body.docs[0].energy).toEqual({
+      lamps: 1,
+      at: ahead.updatedAt,
+      updatedAt: serverNow,
+      updatedBy: 'dev-ahead',
+    });
+    const [row] = await t.db.select().from(progressDocs);
+    expect((row!.doc as typeof fast).settings.updatedAt).toBe(serverNow);
+
+    t.clock.advance(60 * 60_000);
+    const real = { updatedAt: t.clock.now().toISOString(), updatedBy: 'dev-2' };
+    const later = { ...base, settings: { rate: 1.2, ...real }, energy: { lamps: 4, at: real.updatedAt, ...real } };
+    const res = await sync([later], bearer, 'dev-2').expect(200);
+    expect(res.body.docs[0].settings).toEqual({ rate: 1.2, ...real });
+    expect(res.body.docs[0].energy).toMatchObject({ lamps: 4, updatedBy: 'dev-2' });
+
+    // Máy chạy giờ trước đã dời gói của mình theo độ lệch với serverNow lần 1 (cách (a)), gửi lại gói không đổi một giờ sau: bản của dev-2 giữ
+    expect(first.body.serverNow).toBe(serverNow);
+    t.clock.advance(60 * 60_000);
+    // Máy gửi lần 1 lúc giờ máy = `ahead.updatedAt`: độ lệch = giờ máy lúc gửi − serverNow
+    const offset = Date.parse(ahead.updatedAt) - Date.parse(first.body.serverNow);
+    const mine = shiftOwnStamps(fast, 'dev-ahead', {}, offset);
+    const again = await sync([mine], bearer, 'dev-ahead').expect(200);
+    expect(again.body.docs[0].settings).toEqual({ rate: 1.2, ...real });
+    expect(again.body.docs[0].energy).toMatchObject({ lamps: 4, updatedBy: 'dev-2' });
+  });
+
+  it('dòng đang lưu mang dấu tương lai (trước bản sửa) coi như cũ hơn mọi bản gửi lên (chốt 2026-12-16)', async () => {
+    await sync([progressDoc(PROFILE_A, 'dev-1')]).expect(200);
+    const [row] = await t.db.select().from(progressDocs);
+    const old = row!.doc as ReturnType<typeof progressDoc>;
+    const ahead = { updatedAt: '2027-06-01T00:00:00.000Z', updatedBy: 'dev-ahead' };
+    await t.db
+      .update(progressDocs)
+      .set({ doc: { ...old, settings: { rate: 0.5, ...ahead } } })
+      .where(eq(progressDocs.profileId, PROFILE_A));
+    // Lấy về: dấu tương lai thành sớm nhất, không phải "bây giờ"
+    const pulled = await sync([]).expect(200);
+    expect(pulled.body.docs[0].settings).toEqual({
+      rate: 0.5,
+      updatedAt: '1970-01-01T00:00:00.000Z',
+      updatedBy: 'dev-ahead',
+    });
+    // Bản sửa thật cũ hơn giờ máy chủ vẫn thắng
+    const edit = { updatedAt: new Date(t.clock.now().getTime() - 60 * 60_000).toISOString(), updatedBy: 'dev-2' };
+    const res = await sync([{ ...old, settings: { rate: 1.2, ...edit } }], bearer, 'dev-2').expect(200);
+    expect(res.body.docs[0].settings).toEqual({ rate: 1.2, ...edit });
+  });
+
+  it('gói sau gộp quá trần byte → 413 doc_too_large, dòng đang lưu không đổi', async () => {
+    const levels = (prefix: string) =>
+      Object.fromEntries(
+        Array.from({ length: 40 }, (_, i) => [
+          `${prefix}-l${i}`,
+          { bestStars: 3, firstDoneAt: '2026-11-19T01:05:00.000Z' },
+        ]),
+      );
+    const a = { ...progressDoc(PROFILE_A, 'dev-1'), levels: levels('en-r1') };
+    const b = { ...progressDoc(PROFILE_A, 'dev-2'), levels: levels('en-r2') };
+    const limit = Math.max(Buffer.byteLength(JSON.stringify(a)), Buffer.byteLength(JSON.stringify(b))) + 100;
+    await t.close();
+    t = await startApp({ SYNC_MAX_DOC_BYTES: String(limit) });
+    bearer = `Bearer ${(await signInGoogle(t, 'merged@example.com', 'android')).token}`;
+    await sync([a]).expect(200);
+    expect((await sync([b], bearer, 'dev-2').expect(413)).body.code).toBe('doc_too_large');
+    const [row] = await t.db.select().from(progressDocs);
+    expect(Object.keys((row!.doc as typeof a).levels)).toHaveLength(40);
+  });
+
+  it('gói sau gộp quá số thẻ ôn → 413 doc_too_large', async () => {
+    await t.close();
+    t = await startApp({ SYNC_MAX_SRS_CARDS: '2' });
+    bearer = `Bearer ${(await signInGoogle(t, 'merged-cards@example.com', 'android')).token}`;
+    const card = {
+      due: '2026-11-20',
+      ivl: 1,
+      ease: 250,
+      lapses: 0,
+      updatedAt: '2026-11-19T02:00:00.000Z',
+      updatedBy: 'd',
+    };
+    await sync([{ ...progressDoc(PROFILE_A, 'dev-1'), srs: { a: card, b: card } }]).expect(200);
+    const more = { ...progressDoc(PROFILE_A, 'dev-2'), srs: { c: card } };
+    expect((await sync([more], bearer, 'dev-2').expect(413)).body.code).toBe('doc_too_large');
+    const [row] = await t.db.select().from(progressDocs);
+    expect(Object.keys((row!.doc as typeof more).srs).sort()).toEqual(['a', 'b']);
   });
 
   it('quá số thẻ ôn mỗi gói (SYNC_MAX_SRS_CARDS) → 413 doc_too_large, không lưu gì', async () => {

@@ -16,6 +16,7 @@ import {
   playableDeck,
   freePlayContent,
   freshFreePlay,
+  islandEndDue,
   levelAfter,
   openLevelIds,
   ownedDecor,
@@ -110,6 +111,8 @@ watch(buyRequest, (request) => {
 function closeBuy() {
   buyGatePassed.value = false;
   screen.value = buyFrom;
+  // Mở từ bảng kết quả màn trùm vừa thắng lần đầu: rời màn trò qua đây cũng phát cảnh kết đảo
+  playPendingIslandEnd();
 }
 
 // Màn Tài khoản mở từ bất kỳ đâu (`openAccount`, Yêu cầu 12.7); xong thì quay lại màn đã gọi.
@@ -124,7 +127,11 @@ watch(accountRequest, (request) => {
 function closeAccount() {
   // Vừa xoá dữ liệu trên máy / hồ sơ đang chơi (CC-13, CC-15): như xoá hồ sơ ở Cài đặt (tạo hoặc chọn hồ sơ).
   if (progress.ready && progress.activeProfileId === null) onProfileDeleted();
-  else screen.value = accountFrom === 'game' ? gameExitScreen() : accountFrom;
+  else {
+    screen.value = accountFrom === 'game' ? gameExitScreen() : accountFrom;
+    // Mở từ bảng kết quả màn trùm vừa thắng lần đầu (dải báo đồng bộ): rời màn trò qua đây cũng phát cảnh kết đảo
+    playPendingIslandEnd();
+  }
 }
 
 /** Hộp nhắc Safari: "Đăng nhập để giữ tiến độ" (mvp-progress CC-6). */
@@ -349,7 +356,13 @@ const nextStep = computed<NextStep | null>(() => {
   const id = nextLevel.value;
   const play = level.value.game === 'typing' ? playTyping : playLevel;
   // Hết Đèn Năng Lượng mà màn sau chưa xong: không mời "Màn tiếp" (bảng kết quả đã báo hết đèn)
-  return id && !energyBlocks(id) ? { label: 'Màn tiếp', go: () => play(id), interstitial: true } : null;
+  if (!id || energyBlocks(id)) return null;
+  // Vừa thắng lần đầu màn trùm vùng cuối: cảnh kết đảo trước, xong thì về đảo (không vào màn sau)
+  const go = () => {
+    if (!playPendingIslandEnd()) play(id);
+  };
+  // Quảng cáo toàn màn hình chỉ trước màn sau thật; cảnh kết đảo thì không chen quảng cáo trước cảnh
+  return { label: 'Màn tiếp', go, interstitial: islandEndPending.value === null };
 });
 provide(nextStepKey, nextStep);
 
@@ -433,12 +446,44 @@ function rememberSubject(s: Subject) {
 const islandEndOf = ref<Subject>('en');
 
 /**
- * Cảnh kết đảo "Bóng Quên làm bạn" (phase-2 P2-Q20, design §5.4). Nơi gọi (việc 15.3, kết quả màn trùm): lấy
- * `islandEndDue(levelId, gói trước khi ghi)`, khác `null` thì gọi hàm này khi rời bảng kết quả. Xong / Bỏ qua thì về đảo đó.
+ * Đảo có cảnh kết đảo chờ phát: lượt vừa xong là lần thắng đầu màn trùm của vùng cuối (`islandEndDue`, tính ở `complete`
+ * trước khi ghi). Phát khi bé rời màn trò, dù rời bằng nút nào (`exitGame`, "Màn tiếp"); "Chơi lại" ở bảng kết quả của màn
+ * trùm vẫn giữ cảnh chờ, vì lần thắng sau không còn là lần đầu nên cảnh sẽ mất nếu bỏ ở đây.
+ */
+const islandEndPending = ref<Subject | null>(null);
+
+/**
+ * Cảnh kết đảo "Bóng Quên làm bạn" (phase-2 P2-Q20, design §5.4): mở khi rời màn trùm vừa thắng lần đầu
+ * (`islandEndPending`). Xong / Bỏ qua thì về đảo đó (`closeIslandEnd`).
  */
 function openIslandEnd(s: Subject) {
   islandEndOf.value = s;
   screen.value = 'islandEnd';
+}
+
+/** Có cảnh kết đảo chờ thì mở (thay cho màn định sang) và trả `true`; không thì `false`. */
+function playPendingIslandEnd(): boolean {
+  const s = islandEndPending.value;
+  if (s === null) return false;
+  islandEndPending.value = null;
+  // Xong cảnh về đảo thì focus nút màn trùm vừa chơi, như về đảo thẳng từ bảng kết quả
+  focusLevelId.value = level.value.id;
+  openIslandEnd(s);
+  return true;
+}
+
+/**
+ * Xong / Bỏ qua cảnh kết đảo: lượt vừa cho đồ mới (đồ màn trùm `source: 'boss'`) thì sang màn nhận đồ; không thì về đảo đó
+ * (giữ `focusLevelId` của màn trùm vừa chơi), rồi mới hiện hộp nhắc Safari đang chờ (không che cảnh, không cắt lời thoại).
+ */
+function closeIslandEnd() {
+  rememberSubject(islandEndOf.value);
+  if (decorPending.value.length > 0) {
+    openDecorReward();
+    return;
+  }
+  screen.value = 'island';
+  showSafariIfDue();
 }
 
 function openIsland(s: Subject) {
@@ -466,6 +511,7 @@ function start(s: Subject, next: Level, kind: PlayMode) {
   mode.value = kind;
   writing.value = false;
   mainResult.value = null;
+  islandEndPending.value = null;
   // Lượt mới: kết quả cũ không còn là của lượt đang chơi (về đảo giữa chừng thì màn chưa tính xong).
   lastResult.value = null;
   decorPending.value = [];
@@ -484,7 +530,7 @@ function playLevel(levelId: string) {
   if (hatCorner.value && !isAlphabetGame(found.level.game)) return;
   // Cây hết Đèn Năng Lượng: màn chưa xong tạm khoá, Tomo nhắc ôn để nạp đầy (nhiệm vụ hôm nay, "Màn tiếp", màn trùm)
   if (energyBlocks(levelId)) {
-    void speaker.say([viSegment(phrases.energyEmpty)]);
+    void speaker.say([viSegment(phrases.energyEmptyTap)]);
     return;
   }
   start(found.region.subject, found.level, 'level');
@@ -644,6 +690,9 @@ async function complete(result: LevelResult) {
   const final: LevelResult = { ...result, levelId: id };
   const before = activeDoc.value ? new Set(ownedDecor(activeDoc.value)) : null;
   const lampsBefore = lampsNow(activeDoc.value?.energy, now());
+  // Xét trên gói trước khi ghi (lần thắng đầu). Đặt trước khi chờ ghi: bảng kết quả màn trùm hiện ngay, bé có thể về đảo
+  // trong lúc đang ghi. Thắng lại sau "Chơi lại" thì không còn là lần đầu nhưng cảnh của lần trước vẫn chờ.
+  islandEndPending.value = islandEndDue(id, activeDoc.value) ?? islandEndPending.value;
   await recordLevelResult(final);
   const lampsAfter = lampsNow(activeDoc.value?.energy, now());
   levelDone();
@@ -704,7 +753,8 @@ function exitGame() {
     return;
   }
   screen.value = to;
-  showSafariIfDue();
+  // Cảnh kết đảo phát trước; hộp nhắc Safari chờ tới khi xong cảnh
+  if (!playPendingIslandEnd()) showSafariIfDue();
 }
 
 /** Hộp nhắc Safari đang chờ (đủ điều kiện ở bảng kết quả): hiện khi đã về đảo. */
@@ -736,6 +786,9 @@ function freshDecor(before: Set<string> | null): DecorItem[] {
 
 /** Mở màn nhận đồ với đồ đang chờ; "Để sau" / Back về đảo, cuộn tới màn vừa chơi. */
 function openDecorReward() {
+  // Lần thắng đầu màn trùm vùng cuối cũng cho đồ màn trùm: cảnh kết đảo trước, xong cảnh mới nhận đồ (đề xuất, kịch bản 12.2
+  // P2-E1 (f)). Đi qua đây cả "Nhận đồ mới" của bảng kết quả lẫn rời màn trò (`exitGame`).
+  if (playPendingIslandEnd()) return;
   focusLevelId.value = mode.value === 'level' ? level.value.id : undefined;
   decorShown.value = decorPending.value;
   decorPending.value = [];
@@ -957,7 +1010,7 @@ function onBack(): boolean {
       else if (screen.value === 'account') closeAccount();
       else if (screen.value === 'buy') closeBuy();
       else if (screen.value === 'parent') screen.value = 'settings';
-      else if (screen.value === 'islandEnd') openIsland(islandEndOf.value);
+      else if (screen.value === 'islandEnd') closeIslandEnd();
       else if (screen.value === 'decorReward') leaveDecorReward();
       else if (screen.value === 'skipResult') screen.value = 'island';
       else onIntroDone();
@@ -1082,7 +1135,7 @@ onBeforeUnmount(() => {
       @back="screen = 'home'"
     />
     <IntroView v-else-if="screen === 'intro'" @done="onIntroDone" />
-    <IslandEndView v-else-if="screen === 'islandEnd'" :subject="islandEndOf" @done="openIsland(islandEndOf)" />
+    <IslandEndView v-else-if="screen === 'islandEnd'" :subject="islandEndOf" @done="closeIslandEnd" />
     <HomeView
       v-else-if="screen === 'home'"
       @open="openIsland"

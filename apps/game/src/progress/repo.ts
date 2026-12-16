@@ -43,6 +43,16 @@ export interface DeviceStateV1 {
    * mốc này bị bỏ để hồ sơ nhận lại từ máy chủ không bị tab còn giữ dấu cũ xoá lần nữa.
    */
   forgotDeletedAt?: string;
+  /**
+   * Giờ máy chạy trước giờ máy chủ bao nhiêu ms, đo ở lần đồng bộ gần nhất có `serverNow` (engagement design §2.1). Gói gửi lên
+   * dời dấu sửa theo số này, kể cả khi phản hồi của lần trước bị mất. Thiếu = máy không chạy trước. Chỉ trên máy.
+   */
+  clockOffsetMs?: number;
+  /**
+   * Mốc "đã dời tới đâu" (giờ máy, ISO): mọi dấu sửa do máy này ghi không muộn hơn mốc này đã được dời theo độ lệch (hoặc ghi
+   * lúc đồng hồ đúng); dấu muộn hơn thì chưa. Để không dời một dấu hai lần. Thiếu = chưa dời lần nào. Chỉ trên máy.
+   */
+  clockShiftedTo?: string;
 }
 
 /**
@@ -163,6 +173,10 @@ export function parseDeviceState(raw: unknown): DeviceStateV1 | null {
     for (const [id, at] of Object.entries(raw.deleted)) if (typeof at === 'string') state.deleted[id] = at;
   }
   if (typeof raw.forgotDeletedAt === 'string') state.forgotDeletedAt = raw.forgotDeletedAt;
+  const offset = raw.clockOffsetMs;
+  if (typeof offset === 'number' && Number.isFinite(offset) && offset > 0) state.clockOffsetMs = offset;
+  const shiftedTo = raw.clockShiftedTo;
+  if (typeof shiftedTo === 'string' && Number.isFinite(Date.parse(shiftedTo))) state.clockShiftedTo = shiftedTo;
   return state;
 }
 
@@ -305,7 +319,7 @@ export type StoredProgress =
 
 /** Đọc phần hiểu được của gói bản mới hơn để vẫn chơi được trong phiên (không lưu). Không đọc được thì gói trống. */
 function readNewer(id: string, parsed: unknown, deviceId: string, now: Date): GameDoc {
-  const doc = migrateProgress({ ...(parsed as Obj), schema: PROGRESS_SCHEMA });
+  const doc = migrateProgress({ ...(parsed as Obj), schema: PROGRESS_SCHEMA }, now);
   if (typeof doc === 'object') return toGameDoc(doc);
   return newProfileDoc({ profileId: id, deviceId, now, ageGroup: 'choi', avatar: DEFAULT_AVATAR });
 }
@@ -315,7 +329,7 @@ export async function readProgressRows(db: Db, ctx: { deviceId: string; now: Dat
   const rows = await db.all<{ profile_id: string; doc: string }>('SELECT profile_id, doc FROM progress ORDER BY rowid');
   return rows.map(({ profile_id: id, doc: raw }) => {
     const parsed = parseJson(raw);
-    const result = migrateProgress(parsed);
+    const result = migrateProgress(parsed, ctx.now);
     if (result === 'newer') return { id, kind: 'newer', doc: readNewer(id, parsed, ctx.deviceId, ctx.now), raw };
     // Gói đọc được nhưng mang mã khác dòng của nó cũng coi là hỏng: không để hai dòng cùng một hồ sơ
     if (result === 'invalid' || result.profileId !== id) return { id, kind: 'invalid', raw };
@@ -363,7 +377,7 @@ export async function loadProfiles(db: Db, ctx: { deviceId: string; now: Date })
 export async function saveProgress(db: Db, doc: GameDoc, now: Date): Promise<boolean> {
   return db.transaction(async () => {
     const row = await db.get<{ doc: string }>('SELECT doc FROM progress WHERE profile_id = ?', [doc.profileId]);
-    if (row && migrateProgress(parseJson(row.doc)) === 'newer') return false;
+    if (row && migrateProgress(parseJson(row.doc), now) === 'newer') return false;
     const params = [JSON.stringify(doc), now.toISOString(), doc.profileId];
     if (row) await db.run('UPDATE progress SET doc = ?, updated_at = ? WHERE profile_id = ?', params);
     else await db.run('INSERT INTO progress (doc, updated_at, profile_id) VALUES (?, ?, ?)', params);

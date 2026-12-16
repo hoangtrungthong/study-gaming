@@ -2,13 +2,16 @@ import { AGE_GROUPS } from '../ages.js';
 import type { AgeGroup, GameKind, Subject } from '../types.js';
 import { totalCounters } from './counters.js';
 import { subjects } from '../decks.js';
-import { addDays, diffDays, isDayKey } from './day.js';
+import { regions } from '../regions.js';
+import { addDays, dayKey, diffDays, isDayKey } from './day.js';
 import { EASE_MAX, EASE_MIN, IVL_MAX, LEGACY_INTERVALS, easeFromLapses, fromV4, isLearnItemId } from './srs.js';
 import {
   CLAIM_HINTS_MAX,
   ENERGY_MAX,
   PROGRESS_SCHEMA,
   SKIP_QUESTIONS,
+  SKIP_TRIES_DAY_IDS_MAX,
+  SKIP_TRIES_ID_MAX_LEN,
   XP_DAY_MAX,
   XP_TOTAL_MAX,
   schemaOf,
@@ -16,6 +19,7 @@ import {
   type DeviceCountersV1,
   type DeviceCountersV6,
   type EditStamp,
+  type Iso,
   type EnergyState,
   type ItemCounter,
   type LevelProgress,
@@ -32,9 +36,15 @@ import {
   type TypingBest,
   validTypingBest,
 } from './types.js';
+import { SKIP_TRIES_KEEP_DAYS } from './skipTest.js';
 
 /** Dấu thời điểm của trường thiếu khi đọc gói: sớm nhất, nên khi gộp bản có thật luôn thắng. */
 export const MISSING_STAMP_AT = '1970-01-01T00:00:00.000Z';
+/**
+ * Dấu sửa muộn hơn "bây giờ + chừng này" là của máy chạy giờ trước: kẹp về bây giờ khi đọc gói, nếu không bản đó thắng mọi bản
+ * sửa thật sau nó cho tới ngày đó (chủ sản phẩm chốt 2026-12-15). Lệch ít hơn là giờ máy sai vài phút, giữ nguyên.
+ */
+export const FUTURE_STAMP_SLACK_MS = 5 * 60_000;
 
 type Obj = Record<string, unknown>;
 
@@ -64,11 +74,63 @@ function entries<T>(value: unknown, read: (inner: unknown, key: string) => T | u
   return out;
 }
 
-function stamp(value: Obj): EditStamp {
-  return {
-    updatedAt: isIso(value.updatedAt) ? value.updatedAt : MISSING_STAMP_AT,
-    updatedBy: typeof value.updatedBy === 'string' ? value.updatedBy : '',
+/** Đọc dấu sửa của một trường "bản sửa sau cùng thắng" (`latest` trong `merge.ts`). */
+type ReadStamp = (value: Obj) => EditStamp;
+
+/**
+ * Dấu sửa ở tương lai khi đọc gói: `'clamp'` (mặc định) kẹp về `now`; `'missing'` coi như sớm nhất (`MISSING_STAMP_AT`), để mọi
+ * bản khác thắng: máy chủ đọc dòng đang lưu từ trước bản sửa dấu tương lai (chủ sản phẩm chốt 2026-12-16).
+ */
+export type FutureStamps = 'clamp' | 'missing';
+
+/**
+ * Bộ đọc dấu sửa theo giờ `now`: dấu muộn hơn `now` + `FUTURE_STAMP_SLACK_MS` kẹp về `now` hoặc thành `MISSING_STAMP_AT`
+ * (`future`), `updatedBy` giữ nguyên. Mọi trường gộp theo bản sửa sau cùng (hồ sơ, cài đặt, thẻ ôn, phòng của Tomo, Đèn Năng
+ * Lượng) đọc dấu qua đây.
+ */
+function stamper(now: Date, future: FutureStamps): ReadStamp {
+  const limit = now.getTime() + FUTURE_STAMP_SLACK_MS;
+  const late = future === 'clamp' ? now.toISOString() : MISSING_STAMP_AT;
+  return (value) => {
+    const at = isIso(value.updatedAt) ? value.updatedAt : MISSING_STAMP_AT;
+    return {
+      updatedAt: Date.parse(at) > limit ? late : at,
+      updatedBy: typeof value.updatedBy === 'string' ? value.updatedBy : '',
+    };
   };
+}
+
+/** Khoảng dấu sửa cần dời: muộn hơn `after` (thiếu = mọi dấu) và không muộn hơn `upTo` (thiếu = không giới hạn). */
+export interface StampRange {
+  after?: Iso;
+  upTo?: Iso;
+}
+
+/**
+ * Dời các dấu sửa do chính máy `deviceId` ghi (trường "bản sửa sau cùng thắng": hồ sơ, cài đặt, thẻ ôn, phòng, đèn) nằm trong
+ * `range` lùi đi `offsetMs` (giờ máy chạy trước giờ máy chủ bao nhiêu). Dấu của máy khác giữ nguyên. Dời theo độ lệch thay vì
+ * kẹp về một mốc, nên thứ tự các bản sửa được giữ (chủ sản phẩm chốt 2026-12-15 cách (a), 2026-12-16 dời mọi dấu của máy mình
+ * chưa dời). `range` theo giờ máy, do chỗ gọi giữ mốc "đã dời tới đâu" để không dời hai lần. Không sửa `doc`.
+ */
+export function shiftOwnStamps<S extends object>(
+  doc: ProgressDoc<S>,
+  deviceId: string,
+  range: StampRange,
+  offsetMs: number,
+): ProgressDoc<S> {
+  const after = range.after === undefined ? -Infinity : Date.parse(range.after);
+  const upTo = range.upTo === undefined ? Infinity : Date.parse(range.upTo);
+  const fix = <T extends EditStamp>(value: T): T => {
+    const at = Date.parse(value.updatedAt);
+    return value.updatedBy === deviceId && at > after && at <= upTo
+      ? { ...value, updatedAt: new Date(at - offsetMs).toISOString() }
+      : value;
+  };
+  const srs = Object.fromEntries(Object.entries(doc.srs).map(([id, card]) => [id, fix(card)]));
+  const out: ProgressDoc<S> = { ...doc, profile: fix(doc.profile), settings: fix(doc.settings), srs };
+  if (doc.decor) out.decor = { ...doc.decor, room: fix(doc.decor.room) };
+  if (doc.energy) out.energy = fix(doc.energy);
+  return out;
 }
 
 function readLevel(value: unknown): LevelProgress | undefined {
@@ -126,30 +188,52 @@ const bounded = (value: unknown, max: number) =>
 /** Mã vùng: chuỗi ngắn không rỗng. */
 const isRegionId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 64;
+const isTriedRegionId = (value: unknown): value is string => isRegionId(value) && value.length <= SKIP_TRIES_ID_MAX_LEN;
+/** Mã mọi vùng có trong nội dung (kể cả vùng `draft`). */
+const KNOWN_REGION_IDS = new Set(Object.values(regions).flatMap((list) => list.map((region) => region.id)));
+/** Mã vùng có thật xếp trước mã lạ; cùng loại thì theo thứ tự tăng dần. */
+const knownFirst = (a: string, b: string) =>
+  Number(KNOWN_REGION_IDS.has(b)) - Number(KNOWN_REGION_IDS.has(a)) || (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * Lần thử vượt theo ngày (chủ sản phẩm chốt 2026-12-15): bỏ khoá ngày muộn hơn `latestDay` (ngày của máy đang đọc + 1, chừa
+ * lệch múi giờ: khoá ở tương lai do máy chạy giờ trước không được đẩy lần thử thật của hôm nay ra khỏi trần), rồi chỉ giữ
+ * `SKIP_TRIES_KEEP_DAYS` ngày gần nhất, mỗi ngày tối đa `SKIP_TRIES_DAY_IDS_MAX` mã vùng (mã vùng có trong nội dung giữ trước,
+ * mã lạ bị bỏ trước; kết quả tăng dần), mã dài hơn `SKIP_TRIES_ID_MAX_LEN` bị bỏ: gói giả không làm bộ đếm phình. Cắt khi đọc,
+ * không cắt khi gộp (gộp vẫn là hợp).
+ */
+function readSkipTries(value: unknown, latestDay: string): Record<string, string[]> {
+  const tries = entries(value, (inner, day) => {
+    if (!isDayKey(day) || day > latestDay) return undefined;
+    const ids = [...new Set(strings(inner).filter(isTriedRegionId))].sort(knownFirst);
+    ids.splice(SKIP_TRIES_DAY_IDS_MAX);
+    ids.sort();
+    return ids.length > 0 ? ids : undefined;
+  });
+  // Khoá ngày dạng YYYY-MM-DD, không trùng: so chuỗi là so ngày
+  const recent = Object.entries(tries).sort(([a], [b]) => (a < b ? -1 : 1));
+  return Object.fromEntries(recent.slice(-SKIP_TRIES_KEEP_DAYS));
+}
 
 /**
  * Bộ đếm gói 6 (engagement design §2.2): ngày Hạt Sáng ngoài 0…`XP_DAY_MAX` bị bỏ, tổng ngoài 0…`XP_TOTAL_MAX` bị bỏ, mã vùng
  * thử vượt hỏng bị bỏ. Trường không còn gì đọc được thì coi như thiếu (gói giữ hình dạng).
  */
-function readCountersV6(value: Obj): DeviceCountersV6 {
+function readCountersV6(value: Obj, latestDay: string): DeviceCountersV6 {
   const out: DeviceCountersV6 = {};
   const xp = entries(value.xp, (inner, day) => (isDayKey(day) ? bounded(inner, XP_DAY_MAX) : undefined));
   if (Object.keys(xp).length > 0) out.xp = xp;
   const total = bounded(value.xpTotal, XP_TOTAL_MAX);
   if (total !== undefined) out.xpTotal = total;
-  const tries = entries(value.skipTries, (inner, day) => {
-    if (!isDayKey(day)) return undefined;
-    const ids = [...new Set(strings(inner).filter(isRegionId))].sort();
-    return ids.length > 0 ? ids : undefined;
-  });
+  const tries = readSkipTries(value.skipTries, latestDay);
   if (Object.keys(tries).length > 0) out.skipTries = tries;
   return out;
 }
 
 /** Gói bản 1 không có `review`: lấy bộ đếm trống. */
-function readCounters(value: unknown): DeviceCounters | undefined {
+function readCounters(value: unknown, latestDay: string): DeviceCounters | undefined {
   if (!isObj(value)) return undefined;
-  return { ...readCountersV1(value), review: readReview(value.review), ...readCountersV6(value) };
+  return { ...readCountersV1(value), review: readReview(value.review), ...readCountersV6(value, latestDay) };
 }
 
 /** Bậc hợp lệ của thang cũ (số nguyên 0…4); khác thì `undefined`. */
@@ -160,7 +244,7 @@ function legacyStep(value: unknown): number | undefined {
 }
 
 /** Thẻ ôn của gói 2…4; thiếu `due` hợp lệ hoặc `step` ngoài 0..4 thì bỏ thẻ đó (luật đọc của gói 4). */
-function readCardV4(value: unknown): SrsCardV4 | undefined {
+function readCardV4(value: unknown, stamp: ReadStamp): SrsCardV4 | undefined {
   if (!isObj(value) || !isDayKey(value.due)) return undefined;
   const step = legacyStep(value.step);
   if (step === undefined) return undefined;
@@ -174,7 +258,7 @@ function readCardV4(value: unknown): SrsCardV4 | undefined {
  * thẻ: `ivl` không phải số thì suy từ `step` (gói 5 do bản lỗi ghi), không có thì 1; `ease` không phải số thì suy từ số
  * lần quên như `fromV4`; số ngoài khoảng thì kẹp, số lẻ thì làm tròn xuống, để thẻ luôn là số nguyên trong khoảng.
  */
-function readCard(value: unknown): SrsCard | undefined {
+function readCard(value: unknown, stamp: ReadStamp): SrsCard | undefined {
   if (!isObj(value) || !isDayKey(value.due)) return undefined;
   const lapses = count(value.lapses);
   const step = legacyStep(value.step);
@@ -209,11 +293,16 @@ function cardsFromCounters(byDevice: Record<string, DeviceCountersV1>): Record<s
 }
 
 /** Thẻ ôn của gói `schema` bất kỳ đã đọc được, theo gói 5. */
-function readCards(raw: Obj, schema: number, byDevice: Record<string, DeviceCounters>): Record<string, SrsCard> {
+function readCards(
+  raw: Obj,
+  schema: number,
+  byDevice: Record<string, DeviceCounters>,
+  stamp: ReadStamp,
+): Record<string, SrsCard> {
   if (schema === 1) return cardsFromCounters(byDevice);
-  if (schema >= 5) return entries(raw.srs, readCard);
+  if (schema >= 5) return entries(raw.srs, (inner) => readCard(inner, stamp));
   return entries(raw.srs, (inner) => {
-    const card = readCardV4(inner);
+    const card = readCardV4(inner, stamp);
     return card && fromV4(card);
   });
 }
@@ -260,7 +349,7 @@ function readTypingBest(value: unknown): TypingBest | undefined {
  * Nhà của Tomo (gói 4). Đồ thưởng lúc nhận hỏng thì bỏ đồ đó; ô bày đồ chỉ giữ giá trị chuỗi. Thiếu `room` thì phòng trống
  * mang dấu sửa sớm nhất, để khi gộp phòng có thật luôn thắng.
  */
-function readDecor(value: unknown): DecorState | undefined {
+function readDecor(value: unknown, stamp: ReadStamp): DecorState | undefined {
   if (!isObj(value)) return undefined;
   const room = isObj(value.room) ? value.room : {};
   const slots = entries(room, (inner, key) =>
@@ -284,15 +373,19 @@ function readSkips(value: unknown): Record<string, SkipResult> | undefined {
   return Object.keys(skips).length > 0 ? skips : undefined;
 }
 
-/** Đèn Năng Lượng (gói 6): số đèn kẹp 0…`ENERGY_MAX` (làm tròn xuống), `at` phải là ISO; hỏng thì coi như đầy (thiếu). */
-function readEnergy(value: unknown): EnergyState | undefined {
+/**
+ * Đèn Năng Lượng (gói 6): số đèn kẹp 0…`ENERGY_MAX` (làm tròn xuống), `at` phải là ISO; hỏng thì coi như đầy (thiếu). Chỉ dấu
+ * sửa bị kẹp (`stamper`); `at` giữ nguyên: `settle` (`energy.ts`) coi `at` xa hơn một ngày trong tương lai là đầy, gần hơn thì
+ * đèn chưa hồi tới mốc đó (như giờ máy lùi, design §6).
+ */
+function readEnergy(value: unknown, stamp: ReadStamp): EnergyState | undefined {
   if (!isObj(value) || !isIso(value.at)) return undefined;
   const lamps = int(value.lamps);
   if (lamps === undefined) return undefined;
   return { lamps: clamp(lamps, 0, ENERGY_MAX), at: value.at, ...stamp(value) };
 }
 
-function readProfile(value: unknown): ProgressProfile | undefined {
+function readProfile(value: unknown, stamp: ReadStamp): ProgressProfile | undefined {
   if (!isObj(value) || !AGE_GROUPS.includes(value.ageGroup as AgeGroup)) return undefined;
   return {
     ageGroup: value.ageGroup as AgeGroup,
@@ -309,21 +402,30 @@ function readProfile(value: unknown): ProgressProfile | undefined {
  * - `'invalid'`: không đọc được (thiếu `profileId`, `createdAt`, nhóm tuổi hợp lệ, hoặc `schema` lạ): giữ bản gốc ở chỗ
  *   dự phòng, không ghi đè (Yêu cầu 8.2).
  * Trường khác thiếu hoặc hỏng thì lấy giá trị trống, phần tử hỏng bị bỏ, danh sách được chuẩn hoá (tăng dần, không trùng).
+ * Dấu sửa ở tương lai xa hơn `FUTURE_STAMP_SLACK_MS` so với `now` (giờ của máy / máy chủ đang đọc) kẹp về `now` (`future`
+ * `'missing'`: thành sớm nhất); khoá ngày
+ * `skipTries` muộn hơn ngày của `now` + 1 bị bỏ.
  */
-export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid' {
+export function migrateProgress(
+  raw: unknown,
+  now: Date,
+  future: FutureStamps = 'clamp',
+): ProgressDoc | 'newer' | 'invalid' {
   if (!isObj(raw) || typeof raw.schema !== 'number' || !Number.isInteger(raw.schema)) return 'invalid';
   if (raw.schema > PROGRESS_SCHEMA) return 'newer';
   if (raw.schema < 1) return 'invalid';
-  const profile = readProfile(raw.profile);
+  const stamp = stamper(now, future);
+  const profile = readProfile(raw.profile, stamp);
   if (typeof raw.profileId !== 'string' || raw.profileId === '' || !isIso(raw.createdAt) || !profile) return 'invalid';
 
   const settings = isObj(raw.settings) ? raw.settings : {};
-  const byDevice = entries(raw.byDevice, readCounters);
+  const latestDay = addDays(dayKey(now), 1);
+  const byDevice = entries(raw.byDevice, (inner) => readCounters(inner, latestDay));
   const typingBest = readTypingBest(raw.typingBest);
-  const decor = readDecor(raw.decor);
+  const decor = readDecor(raw.decor, stamp);
   const claims = readClaims(raw.claims);
   const skips = readSkips(raw.skips);
-  const energy = readEnergy(raw.energy);
+  const energy = readEnergy(raw.energy, stamp);
   return {
     schema: schemaOf({ profile }),
     profileId: raw.profileId,
@@ -336,7 +438,7 @@ export function migrateProgress(raw: unknown): ProgressDoc | 'newer' | 'invalid'
     introSeen: raw.introSeen === true,
     hintGiftDays: days(raw.hintGiftDays),
     byDevice,
-    srs: readCards(raw, raw.schema, byDevice),
+    srs: readCards(raw, raw.schema, byDevice, stamp),
     // Trường gói 4…6 chỉ có mặt khi có giá trị: gói chưa dùng tới giữ nguyên hình dạng (so JSON ở máy chủ)
     ...(typingBest && { typingBest }),
     ...(decor && { decor }),

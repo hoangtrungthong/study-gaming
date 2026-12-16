@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compareIso, keepNewSettings, mergeProgress, recordTypingBest } from './merge';
+import { migrateProgress, shiftOwnStamps } from './migrate';
 import { emptyCounters } from './record';
 import { LEGACY_INTERVALS, easeFromLapses } from './srs';
 import type { DeviceCounters, Mission, ProgressDoc } from './types';
@@ -521,6 +522,67 @@ describe('mergeProgress — gói 6 (engagement design §2.1)', () => {
       updatedAt: '2026-11-05T00:00:00Z',
       updatedBy: 'dev-old',
     });
+  });
+});
+
+describe('mergeProgress — dấu sửa ở tương lai (chốt 2026-12-15)', () => {
+  const ahead = '2027-06-01T00:00:00.000Z';
+  const readAt = new Date('2026-11-02T00:00:00.000Z');
+  const later = '2026-11-02T01:00:00.000Z';
+  const edits = (updatedAt: string, updatedBy: string, lamps: number, rate: number) =>
+    doc({
+      profile: { ageGroup: 'choi', avatar: updatedBy, updatedAt, updatedBy },
+      settings: { rate, updatedAt, updatedBy },
+      srs: { 'en-dog': card(lamps % 5, '2026-11-03', updatedAt, updatedBy) },
+      decor: { bonus: {}, room: { shelf: updatedBy, updatedAt, updatedBy } },
+      energy: { lamps, at: updatedAt, updatedAt, updatedBy },
+    });
+  const read = (d: ProgressDoc) => migrateProgress(JSON.parse(JSON.stringify(d)), readAt) as ProgressDoc;
+
+  it('chưa kẹp thì bản của máy chạy giờ trước thắng cả bản sửa thật sau nó', () => {
+    const merged = mergeProgress(edits(ahead, 'dev-ahead', 1, 0.5), edits(later, 'dev-b', 4, 1.2));
+    expect(merged.energy!.updatedBy).toBe('dev-ahead');
+  });
+
+  it('đọc qua migrateProgress (kẹp về giờ đọc) rồi gộp: bản sửa thật sau đó thắng ở mọi trường', () => {
+    const fast = read(edits(ahead, 'dev-ahead', 1, 0.5));
+    const real = read(edits(later, 'dev-b', 4, 1.2));
+    for (const merged of [mergeProgress(fast, real), mergeProgress(real, fast)]) {
+      expect(merged.profile.updatedBy).toBe('dev-b');
+      expect(merged.settings).toMatchObject({ rate: 1.2, updatedBy: 'dev-b' });
+      expect(merged.srs['en-dog']!.updatedBy).toBe('dev-b');
+      expect(merged.decor!.room).toMatchObject({ shelf: 'dev-b' });
+      expect(merged.energy).toMatchObject({ lamps: 4, updatedBy: 'dev-b' });
+    }
+  });
+
+  it('máy chạy giờ trước dời gói của mình theo độ lệch: bản sửa lúc chờ phản hồi giữ; gửi lại gói không đổi thì bản của máy khác giữ', () => {
+    // Giờ máy = giờ thật + `offset`; lần 1 gửi lúc giờ máy = `ahead`, máy chủ đọc lúc `readAt`
+    const offset = Date.parse(ahead) - readAt.getTime();
+    const local = edits(ahead, 'dev-ahead', 1, 0.5);
+    const stored1 = read(local);
+    // Trong lúc chờ phản hồi, máy sửa tiếp (giờ máy muộn hơn lúc gửi)
+    const pending = new Date(Date.parse(ahead) + 60_000).toISOString();
+    const edited = { ...local, settings: { rate: 0.7, updatedAt: pending, updatedBy: 'dev-ahead' } };
+    const mine = mergeProgress(shiftOwnStamps(edited, 'dev-ahead', {}, offset), stored1);
+    expect(mine.settings).toMatchObject({ rate: 0.7 });
+    expect(mergeProgress(stored1, shiftOwnStamps(edited, 'dev-ahead', {}, offset)).settings).toEqual(mine.settings);
+    // Máy khác sửa sau đó; lần 2 tới máy chủ một giờ sau bản sửa của máy khác
+    const sync2 = new Date(Date.parse(later) + 60 * 60_000);
+    const upload = (d: ProgressDoc) => migrateProgress(JSON.parse(JSON.stringify(d)), sync2) as ProgressDoc;
+    const stored2 = mergeProgress(upload(mine), upload(edits(later, 'dev-b', 4, 1.2)));
+    const merged = mergeProgress(stored2, upload(mine));
+    expect(merged.settings).toMatchObject({ rate: 1.2, updatedBy: 'dev-b' });
+    expect(merged.energy).toMatchObject({ lamps: 4, updatedBy: 'dev-b' });
+    expect(merged.profile.updatedBy).toBe('dev-b');
+    // Không dời ở máy: mốc tương lai bị máy chủ kẹp về giờ lần 2 và lại thắng
+    expect(mergeProgress(stored2, upload(local)).settings).toMatchObject({ rate: 0.5, updatedBy: 'dev-ahead' });
+  });
+
+  it('bản đã kẹp vẫn thắng bản sửa cũ hơn giờ đọc', () => {
+    const fast = read(edits(ahead, 'dev-ahead', 1, 0.5));
+    const old = read(edits(T0, 'dev-b', 4, 1.2));
+    expect(mergeProgress(old, fast).energy).toMatchObject({ lamps: 1, updatedAt: readAt.toISOString() });
   });
 });
 

@@ -141,4 +141,10 @@
   lần chạy Voided Purchases lấy từ `audit_logs.after.ranAt` (đồng hồ máy chủ, test đổi được).
 - `capacitor-plugin-cdv-purchase`: `obfuscator = 'disabled'` + `applicationUsername` = `purchaseAccountId` của máy chủ (HMAC
   64 hex); `approved` → `POST /billing/google/verify` → `finish()` chỉ khi máy chủ trả thành công.
+- App Store (phase-2 §9.4): `@apple/app-store-server-library` (`SignedDataVerifier`, một bộ kiểm cho mỗi môi trường nhận,
+  thử lần lượt khi gặp `INVALID_ENVIRONMENT`) qua lớp `AppStoreClient`. Test không giả lời giải mã: `test/apple-signing.ts`
+  dựng chuỗi chứng chỉ giả (gốc → trung gian → lá, có OID đánh dấu của Apple) bằng `node:crypto` + bộ mã DER nhỏ, ký JWS ES256
+  có `x5c`; `FakeAppStore` là client thật chỉ tin gốc giả, tắt OCSP. Không có khoá riêng nào nằm trong repo.
+- `appAccountToken` (StoreKit 2 chỉ nhận UUID) = UUID phiên bản 8 từ `purchaseAccountId` (`appAccountTokenOf`), máy chủ trả ở
+  `GET /me/entitlements`; app đặt làm `applicationUsername` của `capacitor-plugin-cdv-purchase`.
 - Vitest đặt hằng `define` thành biến toàn cục: test đổi `globalThis.__STORE_BUILD__` rồi `vi.resetModules()` để thử hai nhánh.

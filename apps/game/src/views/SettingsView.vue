@@ -31,6 +31,7 @@ import { adService } from '../ads/adService';
 
 const syncLine = computed(() => {
   if (account.syncError === 'newer') return phrases.accountUpdateGame;
+  if (account.syncError === 'too_large') return phrases.accountTooLarge;
   if (!account.lastSyncAt) return 'Chưa đồng bộ';
   const at = new Date(account.lastSyncAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
   return `Đã đồng bộ lúc ${at}`;
