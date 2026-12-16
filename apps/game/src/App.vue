@@ -529,7 +529,7 @@ function playLevel(levelId: string) {
   if (hatCorner.value && !isAlphabetGame(found.level.game)) return;
   // Cây hết Đèn Năng Lượng: màn chưa xong tạm khoá, Tomo nhắc ôn để nạp đầy (nhiệm vụ hôm nay, "Màn tiếp", màn trùm)
   if (energyBlocks(levelId)) {
-    void speaker.say([viSegment(phrases.energyEmpty)]);
+    void speaker.say([viSegment(phrases.energyEmptyTap)]);
     return;
   }
   start(found.region.subject, found.level, 'level');
