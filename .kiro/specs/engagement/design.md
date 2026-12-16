@@ -138,7 +138,8 @@ export function refillLamps(doc, ctx): ProgressDoc;                         // x
 - `recordLevel` của màn thật / màn trùm gọi `spendLamps` với số từ sai (không trùng) khi `energyActive`, lúc xong màn (chốt
   2026-12-15: không ngắt màn giữa chừng, không xuống dưới 0); bảng kết quả báo "mất n đèn, còn x/5" hoặc "đã nạp đầy".
 - Mở màn mới khi `lampsNow = 0`: `HomeView` / bản đồ hiện lời nhắc "Đèn hết rồi, ôn một lượt để nạp đầy nhé" kèm nút Ôn; màn đã
-  mở vẫn hiện nhưng chạm thì hiện lời nhắc. Chỉ chặn màn chưa xong (mở, đã vượt, màn trùm chưa thắng; chốt 2026-12-15), màn
+  mở vẫn hiện nhưng chạm thì Tomo đọc câu ngắn `energyEmptyTap` (chốt 2026-12-15; lời nhắc đầy đủ `energyEmpty` vẫn ở
+  thẻ nhắc, bảng kết quả, nút đèn). Chỉ chặn màn chưa xong (mở, đã vượt, màn trùm chưa thắng; chốt 2026-12-15), màn
   đã xong chơi lại được. Ôn tập, Chơi tự do, Luyện gõ, Nhà, kiểm tra vượt vùng không bị chặn. Nút Ôn của lời nhắc ở bản đồ
   đảo (lượt ôn theo đảo); trang chủ chỉ có lời nhắc.
 - Không có chỗ mua / quảng cáo nào gắn với đèn (EN-Q11).
@@ -159,8 +160,8 @@ release` xuất gói, cách app gộp gói với dữ liệu đóng gói, quay l
 ## 9. Câu đọc mới (`phrases.ts`)
 
 `goalReached`, `goalRingLabel`, `wordOfDayTitle`, `themeWeekIntro`, `themeWeekDone`, `skipIntro`, `skipPassed`, `skipFailed`,
-`skipTomorrow`, `energyEmpty`, `energyRefilled`, `weekBoardTitle`, `weekBoardLast`. Chữ tiếng Việt, đọc bằng giọng Tomo, vào
-`pnpm speech-list`.
+`skipTomorrow`, `energyEmpty`, `energyEmptyTap`, `energyRefilled`, `weekBoardTitle`, `weekBoardLast`. Chữ tiếng Việt, đọc bằng
+giọng Tomo, vào `pnpm speech-list`.
 
 ## 10. Kiểm thử
 

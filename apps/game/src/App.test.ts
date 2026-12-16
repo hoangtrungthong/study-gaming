@@ -732,7 +732,7 @@ describe('App — Đèn Năng Lượng (engagement Yêu cầu 4)', () => {
     w.getComponent(IslandView).vm.$emit('play', 'en-r1-l2');
     await settle();
     expect(w.find('.game-view').exists()).toBe(false);
-    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([phrases.energyEmpty]);
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([phrases.energyEmptyTap]);
     w.getComponent(IslandView).vm.$emit('play', 'en-r1-l1');
     await settle();
     expect(vm.gameLevel.id).toBe('en-r1-l1');
@@ -764,6 +764,19 @@ describe('App — Đèn Năng Lượng (engagement Yêu cầu 4)', () => {
     // "Chơi lại" trong trò (không qua start): lời báo của lượt trước bỏ ngay khi trò xong
     gameView(w).vm.$emit('finish', result(vm.gameLevel.game));
     expect(vm.energyNote).toBeNull();
+  });
+
+  it('Cây hết đèn: nhiệm vụ hôm nay ở trang chủ mở màn chưa xong thì Tomo đọc câu ngắn, không vào màn', async () => {
+    await profile('cay');
+    settings.ageGroup = 'cay';
+    const at = new Date().toISOString();
+    await updateActiveDoc((doc) => ({ ...doc, energy: { lamps: 0, at, updatedAt: at, updatedBy: 'd' } }));
+    const w = mountApp();
+    audio.mock!.said.length = 0;
+    w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l1');
+    await settle();
+    expect(w.find('.game-view').exists()).toBe(false);
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([phrases.energyEmptyTap]);
   });
 
   it('Chồi: không có đèn, không trừ, không báo', async () => {
