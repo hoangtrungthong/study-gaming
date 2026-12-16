@@ -134,6 +134,9 @@ mục tiêu với Chồi / Cây (EN-Q4).
 - **Câu ví dụ thứ hai:** `LearnItem.examples2?: { text, reading?, textVi }` trong dữ liệu đảo, `status` theo file như các file khác
   (bản nháp AI soạn, chủ sản phẩm duyệt; chỉ hiện khi file / vùng đã duyệt). Thẻ kiến thức hiện câu thứ hai khi thẻ ôn
   `ivl ≥ MASTERED_IVL`. Câu đọc vào `pnpm speech-list`.
+  Hiện làm (**tạm**, chờ chủ sản phẩm chốt, việc 2.4): câu nằm ở file riêng `data/examples2/<môn>.json` (`status` theo file như
+  `dialogues/`), kiểu `Example2` / `Examples2File`, không thêm trường vào `LearnItem` của bộ từ (bộ từ không có `status`); tra
+  bằng `example2Of` / `masteredExample2` (`packages/content/src/examples2.ts`).
 
 ## 5. Kiểm tra vượt vùng (`progress/skipTest.ts`)
 

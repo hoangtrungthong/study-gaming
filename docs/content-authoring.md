@@ -5,7 +5,7 @@ Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (
 mạng (`networks/`, mục 8a), hình máy cho Phòng Lắp Máy (`assembly/`, mục 8b), nét kana (`kana-strokes.json`, mục 9), chữ cái và
 nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), đoạn code Săn Bọ (`bugs/it.json`, mục 9b), bảng ghép kanji
 (`kanji-parts/ja.json`, mục 9c), lời thoại Ai Nói Gì (`dialogues/`, mục 9d), thực đơn Tiệm Bánh (`bakery/`, mục 9e), đồ trang trí
-(`decor.json`, mục 9f). Kiểu dữ liệu: `packages/content/src/types.ts`.
+(`decor.json`, mục 9f), câu ví dụ thứ hai (`examples2/`, mục 9g). Kiểu dữ liệu: `packages/content/src/types.ts`.
 
 Các file nội dung của trò mới (phase-2 P2-B: truyện, bản đồ mạng, hình máy, đoạn code, bảng ghép kanji, lời thoại, thực đơn)
 đều có `status` như vùng (`draft` | `reviewed`, thiếu = `reviewed`) và **hiện đều là `draft`**. Chưa vùng nào có màn của các trò
@@ -564,6 +564,43 @@ Spec `.kiro/specs/phase-2/` (design §7.1, P2-Q24…P2-Q27, D-1). File `packages
 - Emoji của đồ thuộc vùng đã duyệt nằm trong `playerEmoji` (Nhà chỉ hiện đồ của vùng người chơi thấy): duyệt thêm vùng thì
   test `emoji.test.ts` báo thiếu SVG, chạy `pnpm twemoji` (mục 4a). Tên ô và tên đồ (cả vùng còn `draft`, để nghe duyệt) nằm
   trong `pnpm speech-list`.
+
+## 9g. Câu ví dụ thứ hai (thẻ kiến thức của từ đã thuộc)
+
+`packages/content/data/examples2/<môn>.json` (spec `engagement` Yêu cầu 2.4, việc 2.4). Thẻ kiến thức hiện và đọc câu thứ hai
+sau câu ví dụ thứ nhất khi từ **đã thuộc**: thẻ ôn của hồ sơ có `ivl ≥ MASTERED_IVL` (30 ngày). Hiện có `en.json` (40 câu) và
+`ja.json` (39 câu) cho từ của vùng 1–2, **bản nháp do AI soạn** (`status: "draft"`), chờ chủ sản phẩm duyệt. Đảo IT chưa có
+file (thẻ IT chưa có câu ví dụ thứ nhất).
+
+Câu nằm ở file riêng có `status` như lời thoại, không ở bộ từ (`en.json`…): bộ từ không có `status`, mà từ của vùng 1–2 đã
+phát hành. Đây là cách **tạm**, chờ chủ sản phẩm chốt (DoD `docs/dod/engage-examples2_2026-12-16.md`).
+
+```json
+{
+  "status": "draft",
+  "subject": "ja",
+  "examples": [
+    { "itemId": "ja-mizu", "text": "水を ください。", "reading": "みずを ください。", "textVi": "Cho tôi nước." }
+  ]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì người chơi không thấy câu thứ hai (trừ bản xem trước `VITE_SHOW_DRAFTS=1`). Duyệt xong thì sửa tay thành `reviewed` (lệnh `release` chỉ phát hành vùng, không đụng file này) |
+| `subject` | Môn của file, trùng tên file |
+| `itemId` | Mã thẻ trong bộ từ của môn. Mỗi thẻ một câu. Thẻ phải có câu ví dụ thứ nhất (`example`) |
+| `text` | Câu bằng ngôn ngữ đang học, tối đa 60 ký tự, **có từ đang học** (tiếng Nhật: chữ của từ hoặc cách đọc かな), khác câu thứ nhất |
+| `reading` | Chỉ tiếng Nhật, bắt buộc khi câu có kanji: cả câu bằng かな, giọng máy đọc theo đây |
+| `textVi` | Dịch tiếng Việt (dòng dịch: tắt tiếng Việt thì không đọc, không hiện) |
+
+Cách soạn: câu ngắn, câu đơn, hợp trẻ em (mục 3); chỉ dùng từ của vùng đó hoặc vùng trước và mẫu câu đã gặp (tiếng Nhật:
+`〜です`, `〜が すきです`, `〜を 〜ます`, `〜が います / あります`, `〜を ください`), cách chữ giữa các cụm như câu thứ nhất. Câu
+thứ hai nên cho thấy từ trong một tình huống khác câu thứ nhất (khác động từ hoặc khác mẫu câu).
+
+Kiểm: `validateExamples2File` (`packages/content/src/examples2.ts`, chạy trong `content.test.ts` và git hook). Âm thanh:
+`pnpm speech-list` gom câu (tiếng Nhật theo `reading`) và dòng dịch của mọi file, kể cả file còn `draft` (như lời thoại, để chủ
+sản phẩm nghe khi duyệt). Xem trước: `VITE_SHOW_DRAFTS=1 pnpm dev`, hồ sơ có thẻ ôn đã thuộc (mục 10, "Chơi thử vùng `draft`").
 
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 

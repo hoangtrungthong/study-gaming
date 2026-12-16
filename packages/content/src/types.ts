@@ -80,6 +80,34 @@ export interface LearnItem {
   topic?: Topic;
 }
 
+/**
+ * Câu ví dụ thứ hai của một thẻ (engagement EN-Q24, design §4): thẻ kiến thức hiện khi từ đã thuộc. Nằm ở file riêng
+ * `data/examples2/<môn>.json` (có `status` như file lời thoại), không ở bộ từ: bộ từ không có `status` mà câu do AI soạn phải
+ * chờ chủ sản phẩm duyệt (tạm, chờ chốt ở tasks.md 2.4).
+ */
+export interface Example2 {
+  /** Câu bằng ngôn ngữ đang học, tối đa `EXAMPLE2_TEXT_MAX` ký tự. */
+  text: string;
+  /** Tiếng Nhật: cả câu bằng かな, bắt buộc khi câu có kanji; giọng máy đọc theo đây. */
+  reading?: string;
+  textVi: string;
+}
+
+/** Một dòng của file câu ví dụ thứ hai: câu của thẻ `itemId`. */
+export interface Example2Entry extends Example2 {
+  itemId: string;
+}
+
+/**
+ * File câu ví dụ thứ hai của một môn (`data/examples2/<môn>.json`). Thiếu `status` = `reviewed`; `draft` thì người chơi không
+ * thấy (trừ bản xem trước `VITE_SHOW_DRAFTS=1`).
+ */
+export interface Examples2File {
+  status?: RegionStatus;
+  subject: Subject;
+  examples: Example2Entry[];
+}
+
 export interface Deck {
   subject: Subject;
   titleVi: string;

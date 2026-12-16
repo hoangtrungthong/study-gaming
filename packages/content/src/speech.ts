@@ -1,4 +1,5 @@
 import { dialogueSegments } from './dialogue.js';
+import { example2Segments } from './examples2.js';
 import { phrases, transferPhrases } from './phrases.js';
 import { gameAllowed, libraryTopics, tierNameVi } from './regions.js';
 import { FINGER_NAMES_VI } from './typing.js';
@@ -10,6 +11,7 @@ import type {
   Deck,
   DecorFile,
   Dialogue,
+  Example2,
   GameKind,
   KanaStrokes,
   LearnItem,
@@ -42,12 +44,16 @@ export function hanVietText(hanViet: string): string {
   return `${phrases.hanVietPrefix} ${hanViet.toLocaleLowerCase('vi')}`;
 }
 
-/** Thứ tự Tomo đọc một thẻ kiến thức: từ → nghĩa → Hán Việt → ví dụ → dịch ví dụ → giải thích. */
-export function cardSegments(deck: Deck, item: LearnItem): SpeechSegment[] {
+/**
+ * Thứ tự Tomo đọc một thẻ kiến thức: từ → nghĩa → Hán Việt → ví dụ → dịch ví dụ → câu thứ hai → dịch câu thứ hai → giải
+ * thích. `example2`: câu ví dụ thứ hai khi từ đã thuộc (`masteredExample2`, engagement Yêu cầu 2.4).
+ */
+export function cardSegments(deck: Deck, item: LearnItem, example2?: Example2): SpeechSegment[] {
   const out: SpeechSegment[] = [termSegment(deck, item), translationSegment(item.meaningVi)];
   if (item.hanViet) out.push(translationSegment(hanVietText(item.hanViet)));
   if (item.example) out.push({ lang: deck.termLang, text: item.example });
   if (item.exampleVi) out.push(translationSegment(item.exampleVi));
+  if (example2) out.push(...example2Segments(deck, example2));
   if (item.explainVi) out.push(translationSegment(item.explainVi));
   return out;
 }
@@ -237,6 +243,8 @@ export interface ExtraSpeech {
   assembly?: AssemblyBoard[];
   /** Lời thoại Ai Nói Gì (phase-2 G6) của từng đảo: lời nhân vật, câu đáp đúng, kèm dòng dịch. */
   dialogues?: { deck: Deck; dialogues: Dialogue[] }[];
+  /** Câu ví dụ thứ hai của từng đảo (engagement Yêu cầu 2.4): câu (tiếng Nhật theo かな) và dòng dịch. */
+  examples2?: { deck: Deck; examples: Example2[] }[];
   /** Truyện (phase-2 E3): tên truyện, từng đoạn, câu hỏi của Tomo, từng lựa chọn, mỗi câu kèm dòng dịch. */
   stories?: Story[];
   /** Tiệm Bánh (phase-2 J2): lời Ông Haru và câu khách món × số đếm (`bakerySpeech`). */
@@ -301,6 +309,9 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   (extra.kanji ?? []).forEach(add);
   for (const { deck, dialogues } of extra.dialogues ?? []) {
     for (const d of dialogues) dialogueSegments(deck, d).forEach(add);
+  }
+  for (const { deck, examples } of extra.examples2 ?? []) {
+    for (const ex of examples) example2Segments(deck, ex).forEach(add);
   }
   for (const story of extra.stories ?? []) storySpeech(story).forEach(add);
   (extra.bakery ?? []).forEach(add);

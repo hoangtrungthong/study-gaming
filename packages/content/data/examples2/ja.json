@@ -1,0 +1,209 @@
+{
+  "status": "draft",
+  "subject": "ja",
+  "examples": [
+    {
+      "itemId": "ja-neko",
+      "text": "ねこが すきです。",
+      "textVi": "Tôi thích mèo."
+    },
+    {
+      "itemId": "ja-inu",
+      "text": "いぬが います。",
+      "textVi": "Có một con chó."
+    },
+    {
+      "itemId": "ja-sakana",
+      "text": "さかなは おいしいです。",
+      "textVi": "Cá ngon."
+    },
+    {
+      "itemId": "ja-tori",
+      "text": "とりが います。",
+      "textVi": "Có một con chim."
+    },
+    {
+      "itemId": "ja-usagi",
+      "text": "うさぎが すきです。",
+      "textVi": "Tôi thích thỏ."
+    },
+    {
+      "itemId": "ja-ringo",
+      "text": "りんごは あかいです。",
+      "textVi": "Quả táo màu đỏ."
+    },
+    {
+      "itemId": "ja-ichigo",
+      "text": "いちごを たべます。",
+      "textVi": "Tôi ăn dâu tây."
+    },
+    {
+      "itemId": "ja-mikan",
+      "text": "みかんが すきです。",
+      "textVi": "Tôi thích quýt."
+    },
+    {
+      "itemId": "ja-mizu",
+      "text": "水を ください。",
+      "reading": "みずを ください。",
+      "textVi": "Cho tôi nước."
+    },
+    {
+      "itemId": "ja-yama",
+      "text": "山が すきです。",
+      "reading": "やまが すきです。",
+      "textVi": "Tôi thích núi."
+    },
+    {
+      "itemId": "ja-ki",
+      "text": "木が あります。",
+      "reading": "きが あります。",
+      "textVi": "Có một cái cây."
+    },
+    {
+      "itemId": "ja-hon",
+      "text": "本が すきです。",
+      "reading": "ほんが すきです。",
+      "textVi": "Tôi thích sách."
+    },
+    {
+      "itemId": "ja-sakura",
+      "text": "さくらを みます。",
+      "textVi": "Tôi ngắm hoa anh đào."
+    },
+    {
+      "itemId": "ja-sensei",
+      "text": "先生、こんにちは。",
+      "reading": "せんせい、こんにちは。",
+      "textVi": "Em chào cô ạ."
+    },
+    {
+      "itemId": "ja-taberu",
+      "text": "ねこが さかなを 食べます。",
+      "reading": "ねこが さかなを たべます。",
+      "textVi": "Con mèo ăn cá."
+    },
+    {
+      "itemId": "ja-arigatou",
+      "text": "先生、ありがとうございます。",
+      "reading": "せんせい、ありがとうございます。",
+      "textVi": "Em cảm ơn cô ạ."
+    },
+    {
+      "itemId": "ja-hitotsu",
+      "text": "りんごが ひとつ あります。",
+      "textVi": "Có một quả táo."
+    },
+    {
+      "itemId": "ja-futatsu",
+      "text": "みかんを ふたつ たべます。",
+      "textVi": "Tôi ăn hai quả quýt."
+    },
+    {
+      "itemId": "ja-tomodachi",
+      "text": "友達が います。",
+      "reading": "ともだちが います。",
+      "textVi": "Tôi có bạn."
+    },
+    {
+      "itemId": "ja-koohii",
+      "text": "コーヒーは にがいです。",
+      "textVi": "Cà phê đắng lắm."
+    },
+    {
+      "itemId": "ja-pan",
+      "text": "パンが すきです。",
+      "textVi": "Tôi thích bánh mì."
+    },
+    {
+      "itemId": "ja-keeki",
+      "text": "ケーキを たべます。",
+      "textVi": "Tôi ăn bánh kem."
+    },
+    {
+      "itemId": "ja-banana",
+      "text": "バナナを ください。",
+      "textVi": "Cho tôi chuối."
+    },
+    {
+      "itemId": "ja-tomato",
+      "text": "トマトを たべます。",
+      "textVi": "Tôi ăn cà chua."
+    },
+    {
+      "itemId": "ja-panda",
+      "text": "パンダが すきです。",
+      "textVi": "Tôi thích gấu trúc."
+    },
+    {
+      "itemId": "ja-raion",
+      "text": "ライオンが います。",
+      "textVi": "Có một con sư tử."
+    },
+    {
+      "itemId": "ja-booru",
+      "text": "ボールで あそびます。",
+      "textVi": "Tôi chơi bóng."
+    },
+    {
+      "itemId": "ja-piano",
+      "text": "ピアノが すきです。",
+      "textVi": "Tôi thích đàn piano."
+    },
+    {
+      "itemId": "ja-gitaa",
+      "text": "ギターが あります。",
+      "textVi": "Có một cây đàn ghi-ta."
+    },
+    {
+      "itemId": "ja-basu",
+      "text": "バスが きます。",
+      "textVi": "Xe buýt đang đến."
+    },
+    {
+      "itemId": "ja-takushii",
+      "text": "タクシーに のります。",
+      "textVi": "Tôi đi xe taxi."
+    },
+    {
+      "itemId": "ja-hoteru",
+      "text": "ホテルは おおきいです。",
+      "textVi": "Khách sạn rất to."
+    },
+    {
+      "itemId": "ja-pen",
+      "text": "ペンを ください。",
+      "textVi": "Cho tôi cây bút."
+    },
+    {
+      "itemId": "ja-nooto",
+      "text": "ノートが あります。",
+      "textVi": "Có một quyển vở."
+    },
+    {
+      "itemId": "ja-juusu",
+      "text": "ジュースを のみます。",
+      "textVi": "Tôi uống nước trái cây."
+    },
+    {
+      "itemId": "ja-miruku",
+      "text": "ミルクを ください。",
+      "textVi": "Cho tôi sữa."
+    },
+    {
+      "itemId": "ja-raamen",
+      "text": "ラーメンを たべます。",
+      "textVi": "Tôi ăn mì ramen."
+    },
+    {
+      "itemId": "ja-kamera",
+      "text": "カメラが あります。",
+      "textVi": "Có một cái máy ảnh."
+    },
+    {
+      "itemId": "ja-terebi",
+      "text": "テレビが すきです。",
+      "textVi": "Tôi thích xem ti vi."
+    }
+  ]
+}

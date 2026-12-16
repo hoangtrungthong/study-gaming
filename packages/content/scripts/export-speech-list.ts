@@ -12,6 +12,7 @@ import {
   decks,
   decorFile,
   dialogueFiles,
+  examples2Files,
   kanjiSpeech,
   mazes,
   regions,
@@ -46,6 +47,11 @@ const segments = collectSpeech(
     dialogues: subjects.flatMap((s) => {
       const file = dialogueFiles[s];
       return file ? [{ deck: decks[s], dialogues: file.dialogues }] : [];
+    }),
+    // Câu ví dụ thứ hai (engagement Yêu cầu 2.4): gom cả file còn `draft` như lời thoại, để chủ sản phẩm nghe khi duyệt
+    examples2: subjects.flatMap((s) => {
+      const file = examples2Files[s];
+      return file ? [{ deck: decks[s], examples: file.examples }] : [];
     }),
     // Gom cả file hình máy còn `draft`, như file chữ cái
     assembly: subjects.flatMap((s) => assemblies[s]?.boards ?? []),

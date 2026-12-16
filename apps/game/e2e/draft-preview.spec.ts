@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { MASTERED_IVL, examples2Files, regions } from '@study/content';
 import {
+  editSavedDocs,
   finishWithWrite,
+  homeHeading,
   muteSpeech,
   openIsland,
   playMatch,
@@ -55,4 +58,38 @@ test('vùng draft hiện theo thứ tự, có nhãn Bản nháp, chơi được;
   await page.getByTestId('result').getByRole('button', { name: 'Về đảo' }).click();
   await expect(page.getByTestId('draft-banner')).toHaveCount(0);
   await expect(page.getByTestId('level-en-r3-l3')).toHaveClass(/level-done/);
+});
+
+test('từ đã thuộc: thẻ kiến thức hiện câu ví dụ thứ hai còn draft (engagement Yêu cầu 2.4)', async ({ page }, info) => {
+  await startNewProfile(page);
+  await waitSaved(page, (docs) => docs.length === 1, PREVIEW_DB);
+  // Như hồ sơ đã thuộc mọi từ của màn en-r1-l1 (khoảng ôn ≥ MASTERED_IVL)
+  const ids = regions.en[0]!.levels[0]!.items!;
+  const card = {
+    due: '2099-01-01',
+    ivl: MASTERED_IVL,
+    ease: 250,
+    lapses: 0,
+    updatedAt: '2026-12-16T00:00:00.000Z',
+    updatedBy: 'e2e',
+  };
+  await editSavedDocs(
+    page,
+    (doc) => {
+      doc.srs = Object.fromEntries(ids.map((id) => [id, card]));
+    },
+    PREVIEW_DB,
+  );
+  await expect(homeHeading(page)).toBeVisible();
+  await openIsland(page, 'en');
+  await page.getByTestId('level-en-r1-l1').click();
+  await playMatch(page, {
+    afterFirst: async (id) => {
+      const ex = examples2Files.en!.examples.find((e) => e.itemId === id)!;
+      const box = page.getByTestId('knowledge-card').getByTestId('example2');
+      await expect(box).toContainText(ex.text);
+      await expect(box).toContainText(ex.textVi);
+      await shot(page, info, 'example2-card');
+    },
+  });
 });

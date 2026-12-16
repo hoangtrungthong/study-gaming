@@ -36,6 +36,7 @@ export * from './network.js';
 export * from './bugs.js';
 export * from './kanjiParts.js';
 export * from './dialogue.js';
+export * from './examples2.js';
 export * from './stories.js';
 export * from './bakery.js';
 export * from './progress/islandEnd.js';

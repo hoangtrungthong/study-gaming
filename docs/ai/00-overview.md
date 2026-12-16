@@ -174,6 +174,11 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
   (`src/validate.ts`).
 - Câu ví dụ Tatoeba đã chọn: `data/examples/{ja,en}.json`; ghi công nguồn + từng câu: `data/credits.json` (sinh bởi
   `pnpm content-sources examples`, đọc qua `src/credits.ts`).
+- Câu ví dụ thứ hai (engagement Yêu cầu 2.4): `data/examples2/{en,ja}.json` (`status: draft`, AI soạn cho từ vùng 1–2, chờ
+  chủ sản phẩm duyệt), nạp và kiểm ở `src/examples2.ts`: `examples2Files`, `example2Of` (rỗng khi file `draft` trừ bản xem
+  trước), `masteredExample2` (chỉ khi thẻ ôn `ivl ≥ MASTERED_IVL`), `example2Segments`, `validateExamples2File`.
+  `components/KnowledgeCard.vue` hiện và đọc câu thứ hai (`cardSegments(deck, item, example2)`) theo thẻ ôn của `activeDoc`;
+  `pnpm speech-list` gom cả file `draft`.
 - Nét kana: `data/kana-strokes.json` (sinh từ `vendor/kanjivg/` bằng `pnpm kana-strokes`), nạp lazy `loadKanaStrokes`
   (`src/kana.ts`) để trang chủ không phải tải.
 - Chữ cái (spec `alphabet`): `data/alphabet/en.json` (26 chữ + 52 màn `en-r1-abc*`, `status: draft`), nạp ở

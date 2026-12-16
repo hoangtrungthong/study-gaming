@@ -1,0 +1,206 @@
+{
+  "status": "draft",
+  "subject": "en",
+  "examples": [
+    {
+      "itemId": "en-apple",
+      "text": "I have a big apple.",
+      "textVi": "Tôi có một quả táo to."
+    },
+    {
+      "itemId": "en-cat",
+      "text": "My cat likes fish.",
+      "textVi": "Con mèo của tôi thích cá."
+    },
+    {
+      "itemId": "en-dog",
+      "text": "The dog is happy.",
+      "textVi": "Con chó đang vui."
+    },
+    {
+      "itemId": "en-fish",
+      "text": "The fish can swim.",
+      "textVi": "Con cá biết bơi."
+    },
+    {
+      "itemId": "en-bird",
+      "text": "I see a bird.",
+      "textVi": "Tôi nhìn thấy một con chim."
+    },
+    {
+      "itemId": "en-sun",
+      "text": "I like the sun.",
+      "textVi": "Tôi thích mặt trời."
+    },
+    {
+      "itemId": "en-hello",
+      "text": "Hello, my friend!",
+      "textVi": "Chào bạn nhé!"
+    },
+    {
+      "itemId": "en-friend",
+      "text": "My friend has a dog.",
+      "textVi": "Bạn của tôi có một con chó."
+    },
+    {
+      "itemId": "en-boat",
+      "text": "I see a big boat.",
+      "textVi": "Tôi nhìn thấy một con thuyền lớn."
+    },
+    {
+      "itemId": "en-sea",
+      "text": "Fish live in the sea.",
+      "textVi": "Cá sống ở biển."
+    },
+    {
+      "itemId": "en-crab",
+      "text": "The crab is red.",
+      "textVi": "Con cua màu đỏ."
+    },
+    {
+      "itemId": "en-duck",
+      "text": "The duck says quack.",
+      "textVi": "Con vịt kêu cạc cạc."
+    },
+    {
+      "itemId": "en-egg",
+      "text": "The bird has an egg.",
+      "textVi": "Con chim có một quả trứng."
+    },
+    {
+      "itemId": "en-one",
+      "text": "I see one boat.",
+      "textVi": "Tôi nhìn thấy một con thuyền."
+    },
+    {
+      "itemId": "en-two",
+      "text": "I have two eyes.",
+      "textVi": "Tôi có hai mắt."
+    },
+    {
+      "itemId": "en-three",
+      "text": "I see three ducks.",
+      "textVi": "Tôi nhìn thấy ba con vịt."
+    },
+    {
+      "itemId": "en-four",
+      "text": "I have four fish.",
+      "textVi": "Tôi có bốn con cá."
+    },
+    {
+      "itemId": "en-five",
+      "text": "I see five crabs.",
+      "textVi": "Tôi nhìn thấy năm con cua."
+    },
+    {
+      "itemId": "en-red",
+      "text": "I see a red flower.",
+      "textVi": "Tôi nhìn thấy một bông hoa màu đỏ."
+    },
+    {
+      "itemId": "en-blue",
+      "text": "I see a blue boat.",
+      "textVi": "Tôi nhìn thấy một con thuyền màu xanh dương."
+    },
+    {
+      "itemId": "en-green",
+      "text": "I see a green frog.",
+      "textVi": "Tôi nhìn thấy một con ếch màu xanh lá."
+    },
+    {
+      "itemId": "en-yellow",
+      "text": "I see a yellow duck.",
+      "textVi": "Tôi nhìn thấy một con vịt màu vàng."
+    },
+    {
+      "itemId": "en-pink",
+      "text": "I see a pink flower.",
+      "textVi": "Tôi nhìn thấy một bông hoa màu hồng."
+    },
+    {
+      "itemId": "en-purple",
+      "text": "I like purple.",
+      "textVi": "Tôi thích màu tím."
+    },
+    {
+      "itemId": "en-orange",
+      "text": "I have an orange fish.",
+      "textVi": "Tôi có một con cá màu cam."
+    },
+    {
+      "itemId": "en-black",
+      "text": "I have a black dog.",
+      "textVi": "Tôi có một con chó màu đen."
+    },
+    {
+      "itemId": "en-white",
+      "text": "I see a white egg.",
+      "textVi": "Tôi nhìn thấy một quả trứng màu trắng."
+    },
+    {
+      "itemId": "en-brown",
+      "text": "I see a brown bird.",
+      "textVi": "Tôi nhìn thấy một con chim màu nâu."
+    },
+    {
+      "itemId": "en-flower",
+      "text": "The bee is on the flower.",
+      "textVi": "Con ong đậu trên bông hoa."
+    },
+    {
+      "itemId": "en-tree",
+      "text": "The bird is in the tree.",
+      "textVi": "Con chim ở trên cây."
+    },
+    {
+      "itemId": "en-leaf",
+      "text": "The frog is on the leaf.",
+      "textVi": "Con ếch ở trên chiếc lá."
+    },
+    {
+      "itemId": "en-grass",
+      "text": "The rabbit eats grass.",
+      "textVi": "Con thỏ ăn cỏ."
+    },
+    {
+      "itemId": "en-butterfly",
+      "text": "The butterfly is yellow.",
+      "textVi": "Con bướm màu vàng."
+    },
+    {
+      "itemId": "en-bee",
+      "text": "The bee is yellow and black.",
+      "textVi": "Con ong có màu vàng và đen."
+    },
+    {
+      "itemId": "en-frog",
+      "text": "The frog can jump.",
+      "textVi": "Con ếch biết nhảy."
+    },
+    {
+      "itemId": "en-rabbit",
+      "text": "I have a white rabbit.",
+      "textVi": "Tôi có một con thỏ trắng."
+    },
+    {
+      "itemId": "en-snail",
+      "text": "The snail is on the leaf.",
+      "textVi": "Con ốc sên ở trên chiếc lá."
+    },
+    {
+      "itemId": "en-rainbow",
+      "text": "I like rainbows.",
+      "textVi": "Tôi thích cầu vồng."
+    },
+    {
+      "itemId": "en-cloud",
+      "text": "I see a big cloud.",
+      "textVi": "Tôi nhìn thấy một đám mây to."
+    },
+    {
+      "itemId": "en-rain",
+      "text": "The frog likes the rain.",
+      "textVi": "Con ếch thích mưa."
+    }
+  ]
+}

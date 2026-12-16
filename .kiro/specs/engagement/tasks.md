@@ -23,6 +23,10 @@ test sạch, không cảnh báo. Không thêm thư viện. Xong mỗi phần ch�
 - [x] 2.3 `themeWeek.ts`, nút và lượt Thử thách tuần, cộng `XP.theme`. Thưởng một lần dựa vào màn `theme-<thứ Hai>` đã có trong
       `levels` thay cho khoá `theme:` ở `claims` (kết quả như nhau, không đổi cách đọc gói 6)
 - [ ] 2.4 Kiểu `examples2`, hiện ở thẻ kiến thức khi đã thuộc, câu đọc; **chờ chủ sản phẩm** duyệt câu thứ hai do AI soạn
+      **Phần dev xong 2026-12-16** (nhánh `feat/engage-examples2`, DoD `docs/dod/engage-examples2_2026-12-16.md`): kiểu và kiểm
+      `examples2.ts`, file riêng `data/examples2/{en,ja}.json` (tạm, chờ chốt), 79 câu nháp cho từ vùng 1–2 (`draft`), thẻ kiến
+      thức hiện và đọc câu thứ hai khi `ivl ≥ MASTERED_IVL`, `speech-list` gom câu. Còn: chủ sản phẩm duyệt câu (đổi `status`
+      thành `reviewed`) và trả lời các câu hỏi ở DoD; xong thì đánh dấu việc này
 - [x] 2.5 E2E, DoD
 
 ## Phần 3 — Kiểm tra vượt vùng (nhánh `feat/engage-skip`)

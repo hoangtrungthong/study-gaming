@@ -6,6 +6,7 @@ import { bugFile, validateBugFile } from './bugs';
 import { phrases } from './phrases';
 import { kanjiPartsFile, validateKanjiLevels, validateKanjiParts } from './kanjiParts';
 import { dialogueFiles, validateDialogueFile, validateDialogueLevels } from './dialogue';
+import { examples2Files, validateExamples2File } from './examples2';
 import { regions } from './regions';
 import { storyFile, validateStoryFile, validateStoryLevels } from './stories';
 import { bakeryFile, validateBakeryFile, validateBakeryLevels } from './bakery';
@@ -136,5 +137,14 @@ describe('thực đơn Tiệm Bánh', () => {
   it('hợp lệ, vùng không dùng thực đơn còn draft', () => {
     expect(validateBakeryFile(bakeryFile, decks.ja)).toEqual([]);
     for (const s of subjects) expect(validateBakeryLevels(s, regions[s])).toEqual([]);
+  });
+});
+// Git hook chạy file này khi đổi `packages/content/data`: kiểm cả file câu ví dụ thứ hai (engagement Yêu cầu 2.4)
+describe('file câu ví dụ thứ hai', () => {
+  it('hợp lệ', () => {
+    for (const subject of subjects) {
+      const file = examples2Files[subject];
+      if (file) expect(validateExamples2File(file, decks[subject])).toEqual([]);
+    }
   });
 });
