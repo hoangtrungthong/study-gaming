@@ -4,12 +4,13 @@ import { phrases, viSegment } from '@study/content';
 import { speaker } from '../audio';
 import { useAdScreen } from '../ads/activity';
 import { adService } from '../ads/adService';
-import type { AdScreen } from '../ads/types';
+import type { AdScreen, RewardKind } from '../ads/types';
 import { readLabel } from './readLabel';
 
 // Lời mời thưởng (spec mvp-ads, Yêu cầu 4): người chơi tự chọn xem quảng cáo, hoặc "Nhận ngay" khi đã mua gói bỏ quảng cáo
-// (CC-15); luôn có "Thôi" ngang hàng, không bao giờ là bước bắt buộc. Lời mời được đọc thành tiếng.
-const props = defineProps<{ kind: 'revive' | 'hint'; screen: AdScreen; matchId?: string }>();
+// (CC-15); luôn có "Thôi" ngang hàng, không bao giờ là bước bắt buộc. Lời mời được đọc thành tiếng. `doubleDecor`: `matchId`
+// là mã vùng của đồ thưởng (phase-2 việc 19.3).
+const props = defineProps<{ kind: RewardKind; screen: AdScreen; matchId?: string }>();
 const emit = defineEmits<{ granted: []; declined: [] }>();
 
 /** Chờ đọc xong lời báo (chưa có quảng cáo / chưa cộng được quà) tối đa chừng này rồi mới cho chơi tiếp. */
@@ -18,6 +19,7 @@ const NOTICE_READ_MAX_MS = 4000;
 const TEXT = {
   revive: { watch: phrases.adOfferRevive, free: phrases.adOfferReviveFree, gift: '+1 🌼' },
   hint: { watch: phrases.adOfferHint, free: phrases.adOfferHintFree, gift: '+3 🔦' },
+  doubleDecor: { watch: phrases.adOfferDecor, free: phrases.adOfferDecorFree, gift: '+1 🎁' },
 } as const;
 
 useAdScreen(props.screen);

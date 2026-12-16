@@ -12,7 +12,7 @@
 | Kiểm tra vượt vùng | `progress/skipTest.ts`, `unlock.ts` | Nút "Thử vượt" trên bản đồ, màn `SkipTestView.vue` |
 | Đèn Năng Lượng | `progress/energy.ts` | Đèn trên đầu màn chơi (Cây), lời nhắc hết đèn |
 | Bảng tuần | `progress/xp.ts` (`weekXp`) | Màn `WeekBoardView.vue` |
-| Gói nội dung tải về | §7 (thiết kế sau) | — |
+| Gói nội dung tải về | `packs/` (§8, CP-Q1…CP-Q13 đã chốt) | `apps/game/src/packs/`, lời Tomo ở trang chủ, Góc phụ huynh (CP-Q6, CP-Q12) |
 
 ## 2. Gói 6 (EN-Q27)
 
@@ -188,18 +188,287 @@ export function refillLamps(doc, ctx): ProgressDoc;                         // x
   dòng: ảnh đại diện + biệt danh trên máy + `weekXp(thứ Hai này)`; dòng của hồ sơ đang chơi kèm "Tuần trước: N".
 - Không gọi máy chủ mới, không gửi thêm dữ liệu. Không có hạng, lên / xuống hạng (để phần công khai sau).
 
-## 8. Gói nội dung tải về (EN-Q25, EN-Q26) — thiết kế sau
+## 8. Gói nội dung tải về (EN-Q25, EN-Q26)
 
-Viết thành mục riêng của spec này trước khi làm việc tương ứng ở `tasks.md`: định dạng gói (vùng, câu, âm thanh), chữ ký số
-(khoá công khai đóng trong app), giới hạn kích thước, tải khi Wi-Fi, chỗ lưu (Cache Storage / file app), cách `content-sources
-release` xuất gói, cách app gộp gói với dữ liệu đóng gói, quay lui khi gói hỏng. Nhịp mỗi tháng; nội dung vẫn đi `draft` →
-`reviewed`.
+> Viết ngày 2026-12-16 (việc 6.1). **Cập nhật 2026-12-16:** chủ sản phẩm chốt CP-Q1…CP-Q13 (mục 8.10); thiết kế dưới đây đã
+> theo các câu trả lời. CP-Q4 và CP-Q5 **khác đề xuất** của người viết (gói mang âm thanh mọi giọng, mọi máy tải đủ; trần
+> 100 MB). CP-Q13 (giọng chỉ có trong gói, trên app) chốt (a) cùng ngày. Bản để trả
+> lời: `docs/requirements/engagement-content-packs-questions.md`. Trước khi code (việc 6.2) phải làm bước chính sách cửa hàng
+> (CP-Q11, việc 6.2a).
+
+### 8.1 Đã chốt
+
+| Điểm | Chốt | Nguồn |
+|---|---|---|
+| Có gói tải về, không cần cập nhật app | Bước 2 của làm mới nội dung | EN-Q23 (a) |
+| Gói gồm vùng, câu, âm thanh; có chữ ký số; app chỉ nhận gói ký đúng | Âm thanh của **mọi giọng đang có**; **mọi máy (web và app) tải đủ mọi giọng** của gói (chốt thêm 2026-12-16) | EN-Q25 (a), CP-Q4 |
+| Giới hạn kích thước | **100 MB** mỗi gói; đợt lớn hơn tách nhiều gói (8.5) | EN-Q25 (a), CP-Q5 |
+| Tải khi có Wi-Fi, chơi offline sau khi tải | Thêm `@capacitor/network`; tự tải khi biết là Wi-Fi, còn lại chờ bố mẹ bấm ở Góc phụ huynh | EN-Q25 (a), CP-Q6 |
+| Nội dung vẫn qua duyệt `draft` → `reviewed` | Gói chỉ chứa vùng đã qua `content-sources release` | EN-Q25 (a), CS-11 |
+| Mỗi tháng một đợt, AI soạn, chủ sản phẩm duyệt | Đợt đầu: vùng thường gom theo chủ đề trên bản đồ; danh sách từ ngoài bản đồ để spec sau | EN-Q26 (a), CP-Q10 |
+| Nơi phát | Máy ảo của dự án, cùng tên miền (`/packs/`); tệp gói chuyển sang R2 khi băng thông lớn | CP-Q1 |
+| Khoá ký | Khoá riêng trên máy của chủ sản phẩm + bản sao mã hoá `age` cất ngoài máy | CP-Q2 |
+| Đổi khoá | App mang 2 khoá công khai (đang dùng + dự phòng); chỉ đổi khi lộ / mất khoá | CP-Q3 |
+| Chỗ lưu trên máy | Cache Storage cho cả web và app | CP-Q7 |
+| Id đã phát | Chỉ thêm, không đổi / bỏ; thu hồi gói thì ẩn vùng, sao và lịch ôn giữ nguyên | CP-Q8, `released.test.ts` |
+| Tải gói | Không đăng nhập, không gửi định danh nào | CP-Q9, `AGENTS.md` mục 2.7 |
+| Chính sách cửa hàng | Trích nguyên văn chính sách Google Play / App Store vào spec trước khi code; chỗ không rõ hỏi người có chuyên môn pháp lý | CP-Q11 |
+| Báo nội dung mới | Tomo nói một câu ở trang chủ sau khi cài gói + Góc phụ huynh hiện nội dung mới đã cài | CP-Q12 |
+| Làm sau phần 1–5 | Việc 6.2 | EN-Q28 (a) |
+
+### 8.2 Hiện trạng đã rà (`main` 6bebc7f)
+
+- **Dữ liệu chữ import tĩnh:** `packages/content/src/regions.ts:1-7` (vùng theo tầng `data/regions/<môn>/<tầng>.json`, câu
+  `data/sentences/<môn>.json`), `src/decks.ts:1-10` (bộ từ `data/<môn>.json`). `regions`, `decks`, `sentenceDecks` là hằng cấp
+  module; các hàm luật (`progress/review.ts:79` `dueCards`, `mission.ts`, `skipTest.ts`, `srs.ts`, `themeWeek.ts`,
+  `wordOfDay.ts`) đọc thẳng `decks[subject]`.
+- **Vùng `draft` đã nằm sẵn trong app**, chỉ bị ẩn (`regionShown`, `regions.ts:96-99`): `en` 50, `ja` 32, `it` 4 vùng `draft`.
+  `content-sources release <môn> <vùng…>` (`tools/content-sources/src/release.ts`) đổi `status` sang `reviewed` và nối mã màn
+  vào cuối `data/released-level-ids.json`; kiểm thứ tự vùng và mọi `validate*` trước khi đổi. Nay nội dung mới tới người chơi
+  bằng bản app mới (Android) hoặc bản web mới (service worker hỏi cập nhật, `src/pwa.ts`).
+- **Tiến độ giữ id lạ:** `progress/migrate.ts` chỉ lọc theo môn, không lọc mã màn / mã từ theo dữ liệu đang có; `dueCards` bỏ qua
+  thẻ có id không còn trong bộ từ nhưng giữ thẻ trong gói (learning-loop Yêu cầu 1.5). Hai máy có / không có gói vẫn gộp tiến
+  độ không mất gì.
+- **Âm thanh:** `apps/game/src/audio/index.ts:13` tải một `audio/manifest.json` (`AudioManifest`: `voices`, `clips` giọng →
+  `lang|chữ` → đường file, `speaker.ts:19-23`); tên file là băm SHA-1 16 ký tự của nội dung (`tools/tts/generate.py:75`).
+  Bản web: service worker phục vụ `audio/` bằng `CacheFirst` + `rangeRequests` trong `tomo-audio-v1` (`vite.config.ts`),
+  `warmAudioCache` tải sẵn và **xoá file không có trong manifest** (`offlineCache.ts`). Bản app: manifest chỉ còn giọng
+  `bundled` (`audio/bundle.ts:19-29`), đọc từ asset; giọng khác đọc Cache Storage `tomo-audio-v1`, phát bằng `blob:`
+  (`clipSource.ts`). Không có service worker trong app.
+- **Giọng đang có:** `tools/tts/voices.json` bật 3 giọng (`vi-vieneu-1`, `en-kokoro-emma`, `ja-voicevox-3`), tắt 2
+  (`en-kokoro-heart`, `en-vieneu-1`).
+- **Precache web:** `globPatterns` gồm mọi `json` của bản build; tệp tải về sau không vào precache.
+- **Máy chủ:** NestJS `account`, `auth`, `billing`, `sync`, `health`… (`apps/server/src`); chưa có gì về nội dung. File tĩnh
+  phục vụ bằng Caddy cùng tên miền (game, `/admin/`, `ads-config.json` gắn từ `deploy/config/`, `docs/deploy.md` mục 1). Tên
+  miền (CC-21) và nhà cung cấp máy ảo (CC-22) vẫn chờ chủ sản phẩm. Sao lưu chép ra Cloudflare R2 (CC-23).
+- **App gọi máy chủ** bằng `${VITE_WEB_ORIGIN}/api` (`account/api.ts:23`).
+- **Mạng:** app chưa có plugin mạng (`apps/game/package.json`); chỉ biết có / mất mạng qua `navigator.onLine`. Web chỉ biết loại
+  mạng trên trình duyệt nhân Chromium (Network Information API, **cần kiểm tra** lại ở 6.2).
+- **iOS:** chưa có project (`apps/game` chỉ có `android/`); phase-2 P2-F làm sau.
+- **Cỡ (ước, đo lại khi có gói thật):** một vùng ≈ 2,3 KB JSON (`regions/en/A1.json` 120 KB / 52 vùng); âm thanh tầng đầu
+  ≈ 170–250 MB cho ≈ 13.000 đoạn (`content-sources/design.md`), tức ≈ 15 KB / đoạn AAC 48 kbps. Một đợt 5 vùng × 20 từ × khoảng
+  6 đoạn ≈ 600 đoạn ≈ **9 MB với một giọng mỗi ngôn ngữ** (hiện trạng 3 giọng bật). Nếu bật cả 2 giọng tiếng Anh đang tắt, phần
+  tiếng Anh (khoảng một nửa số đoạn của đảo tiếng Anh) nhân 3 → gói đảo tiếng Anh ≈ **18 MB / 5 vùng**. Trần 100 MB ≈ 25–50 vùng
+  mỗi gói tuỳ số giọng.
+
+### 8.3 Định dạng gói
+
+Một gói = một thư mục tĩnh dưới `/packs/` của tên miền game (CP-Q1), tên `<packId>` dạng `2027-01-en-1` (tháng + môn + số thứ
+tự trong đợt, 8.5):
+
+```text
+packs/
+  catalog.json                 danh mục gói đang phát + gói thu hồi, có chữ ký
+  catalog.json.sig
+  2027-01-en-1/
+    pack.json                  chỉ mục: thông tin gói + SHA-256 từng tệp, có chữ ký
+    pack.json.sig
+    content.json               vùng, từ, câu (cùng kiểu dữ liệu với packages/content)
+    audio/<giọng>/<băm>.m4a    âm thanh chữ mới, mọi giọng đang có (CP-Q4)
+```
+
+```ts
+interface PackIndex {
+  format: 1;                       // tăng khi đổi định dạng; app không biết số này thì bỏ gói
+  id: string;                      // '2027-01-en-1'
+  seq: number;                     // tăng dần trên mọi gói, chống phát lại gói cũ
+  keyId: string;                   // khoá đã ký (8.4)
+  createdAt: Iso;
+  subject: Subject;
+  requires: string[];              // gói phải có trước (từ dùng lại, phần trước của cùng đợt)
+  minContent: string;              // mã nội dung đóng gói tối thiểu (8.6): app cũ hơn thì không nhận
+  games: GameKind[];               // trò gói dùng; app thiếu trò nào thì không nhận
+  size: number;                    // tổng byte mọi tệp, ≤ 100 MB (CP-Q5)
+  /** Đường tệp → băm, cỡ, giọng (tệp âm thanh); máy tải đủ mọi tệp (CP-Q4). */
+  files: Record<string, { sha256: string; size: number; voice?: string }>;
+}
+
+interface PackContent {
+  regions: Region[];               // status luôn 'reviewed'; id nối tiếp `<môn>-r<số>`
+  items: LearnItem[];              // từ mới của bộ từ `<môn>`; không sửa từ đã có (CP-Q8)
+  sentences?: Sentence[];
+  levelIds: string[];              // mã màn phát hành, đúng thứ tự `release` đã nối
+  voices: VoiceInfo[];             // mọi giọng có tệp trong gói (ghi công VOICEVOX theo giọng)
+  clips: AudioManifest['clips'];   // giọng → `lang|chữ` → 'packs/<id>/audio/<giọng>/<băm>.m4a'
+}
+```
+
+- Chỉ dữ liệu (JSON, `.m4a`). Không có JS, HTML, SVG chạy được, hay tệp thực thi (CP-Q11).
+- Không có trò mới, tầng mới, phông, hình mới trong gói: những thứ đó cần code và đi theo bản app. Tầng của vùng trong gói phải có
+  trong `TIERS` của app. Danh sách từ ngoài bản đồ không thuộc định dạng này (CP-Q10, spec sau).
+
+### 8.4 Chữ ký số và khoá (CP-Q2, CP-Q3)
+
+- Ký `pack.json` và `catalog.json` (byte nguyên văn); `content.json` và âm thanh được bảo vệ qua SHA-256 ghi trong `pack.json`.
+- Thuật toán (đề xuất kỹ thuật): **ECDSA P-256 + SHA-256** qua WebCrypto (`crypto.subtle.verify`) trên app và web, không thêm
+  thư viện; ký bằng `node:crypto` trong `tools/content-sources`. Ed25519 chỉ có ở WebCrypto bản mới (**cần kiểm tra** WebView
+  Android API 24), nên không dùng.
+- App đóng sẵn **2 khoá công khai** `PACK_KEYS: Record<keyId, JWK>` trong `packages/content/src/packs/keys.ts`: khoá đang dùng và
+  khoá dự phòng (chưa từng dùng ký). `keyId` lạ hoặc chữ ký sai → bỏ gói, không báo người chơi, ghi một dòng log không có dữ liệu
+  cá nhân.
+- **Khoá riêng** (CP-Q2): chỉ trên máy của chủ sản phẩm, đường tệp đọc từ biến `PACK_SIGNING_KEY` khi chạy `pack-sign`; một bản
+  sao mã hoá bằng `age` cất ngoài máy (cách giữ bản sao ghi ở `docs/deploy.md`). Khoá riêng dự phòng tạo cùng lúc, cất riêng, chỉ
+  ở dạng mã hoá. Không vào git, không lên máy ảo (máy ảo chỉ chứa tệp đã ký).
+- **Đổi khoá** (CP-Q3), chỉ khi lộ hoặc mất khoá: ký gói mới bằng khoá dự phòng; `catalog.json` (ký bằng khoá dự phòng) ghi
+  `retiredKeys: [keyId cũ]` để app thôi tin khoá cũ; bản app kế tiếp bỏ khoá cũ, thêm một khoá dự phòng mới. Không đổi định kỳ.
+
+### 8.5 Xuất gói và tách gói (`tools/content-sources`)
+
+Đường duyệt giữ nguyên: `build-tiers` → AI soạn → `review-sheet` → chủ sản phẩm duyệt → `release <môn> <vùng…>` (đổi
+`status`, nối `released-level-ids.json`, commit như nay). Thêm:
+
+- `pnpm content-sources pack <môn> <vùng…> --id 2027-01-en`: chỉ nhận vùng đã `reviewed` và có mã màn trong
+  `released-level-ids.json`; chép vùng, từ mới (từ chưa có trong bản đóng gói tối thiểu `minContent`), câu, `levelIds` theo đúng
+  thứ tự trong file; lấy âm thanh từ `tools/tts` cho **mọi giọng `enabled`** trong `voices.json` (CP-Q4), thiếu đoạn nào thì lỗi;
+  chạy mọi `validate*` như `release`; ghi `dist-packs/<id>-<n>/` (không commit) + `pack.json` chưa ký.
+- **Luật tách khi quá 100 MB** (CP-Q5): lệnh tự chia lô theo **nhóm vùng liền nhau theo `order`**: thêm lần lượt từng vùng
+  (chữ + âm thanh mọi giọng của vùng đó) vào gói đang dựng, vùng kế tiếp làm gói vượt 100 MB thì mở gói mới `<id>-<n+1>`. Mỗi gói
+  tự đủ để chơi (đủ chữ và âm thanh mọi giọng cho vùng của nó); từ dùng chung chỉ nằm ở gói đầu tiên có nó, gói sau ghi gói trước
+  vào `requires`. Một vùng riêng lẻ đã vượt 100 MB (không xảy ra với ước ở 8.2) thì lệnh báo lỗi, không tách theo giọng.
+- **Giọng bật thêm sau khi gói đã phát:** lệnh `pack-voice <giọng> --id 2027-03-voice-en-heart` ra gói chỉ có âm thanh của giọng
+  đó cho mọi gói đã phát (cùng luật tách 100 MB, `requires` là các gói gốc).
+- `pnpm content-sources pack-sign <id>` và `catalog-sign`: ký bằng khoá riêng (8.4), ghi `.sig`. Chép lên máy ảo
+  (`deploy/packs/` gắn vào Caddy ở `/packs/`, như `deploy/config/`); bước ghi ở `docs/deploy.md`.
+- Mỗi gói đã phát được ghi vào `packages/content/data/packs.json` (id, seq, vùng, mã màn) để lần build app sau biết vùng nào đã
+  phát qua gói; test kiểm id gói không trùng, `seq` tăng, mã màn của gói là đoạn liên tục trong `released-level-ids.json`.
+
+### 8.6 App nhận và gộp gói
+
+**Kiểm và tải** (`apps/game/src/packs/`):
+
+1. Khi có mạng và mở trang chủ, tối đa một lần mỗi ngày: tải `/packs/catalog.json` + `.sig` (vài KB), kiểm chữ ký. Yêu cầu không
+   kèm cookie, mã máy hay mã hồ sơ (CP-Q9; `fetch` với `credentials: 'omit'`).
+2. Chọn gói chưa có, hợp lệ với app (`format`, `minContent`, `games`, `requires` đủ), `seq` mới hơn, không bị thu hồi. Máy còn chỗ
+   (`navigator.storage.estimate()`, giữ lại ít nhất gấp đôi phần sẽ tải).
+3. **Điều kiện mạng** (CP-Q6): app đọc loại mạng bằng `@capacitor/network` (`connectionType === 'wifi'`); web dùng
+   `navigator.connection.type` khi trình duyệt có. Biết là Wi-Fi → tự tải nền. Không phải Wi-Fi hoặc không biết (web không có API)
+   → không tải; Góc phụ huynh hiện "Có nội dung mới (≈ N MB)" và nút "Tải nội dung mới" (qua cổng phụ huynh như mọi nút ở đó).
+4. Tải `pack.json` + `.sig`, kiểm chữ ký; tải từng tệp vào bộ nhớ tạm, kiểm `size` và SHA-256. Mất mạng giữa chừng thì lần sau tải
+   tiếp tệp còn thiếu. **Mọi máy, web và app như nhau, tải đủ âm thanh mọi giọng của gói** (CP-Q4, chốt thêm 2026-12-16): lượng
+   tải và chỗ cần trên mỗi máy bằng `size` của gói (≤ 100 MB). Gói `pack-voice` (8.5) cũng được mọi máy tải.
+5. Kiểm nội dung trên máy bằng chính hàm của `packages/content` (`validateRegions`, `validateDeck`, `validateSentence`…), gộp
+   thử với dữ liệu hiện có; có lỗi thì bỏ gói.
+6. Đủ hết mới **chuyển một lần**: ghi gói vào danh sách gói đang dùng (`tomo.packs.v1`: id, seq, `installedAt`, vùng). Trước đó
+   gói không có tác dụng gì.
+
+**Chỗ lưu** (CP-Q7): Cache Storage cho cả web và app. Chỉ mục + `content.json` trong `tomo-packs-v1`; âm thanh trong
+`tomo-audio-v1` (đã có) với đường `packs/<id>/audio/…`; danh sách gói đang dùng lưu cạnh cài đặt (`localStorage`). Web gọi
+`navigator.storage.persist()` như CS-Q20. Cache Storage bị dọn thì lần kiểm sau tải lại; tiến độ không mất. WebView Android có
+dọn Cache Storage khi máy thiếu chỗ không: **cần thử** trên máy thật ở 6.2.
+
+**Gộp lúc khởi động** (trước khi dựng màn, như cách nạp tiến độ ở `bootstrap.ts`):
+
+- `packages/content` thêm `installPacks(list: PackContent[])` (hàm thuần + một chỗ giữ trạng thái như `showDraftRegions`): tạo
+  `regions`, `decks`, `sentenceDecks`, danh sách mã màn phát hành **hiệu lực** = dữ liệu đóng gói + gói. Các hàm đang đọc
+  thẳng `decks[subject]` / `regions[subject]` đổi sang đọc qua hàm lấy (`deckOf(subject)`, `regionsOfSubject(subject)`) để
+  thấy gói; test cũ giữ nguyên kết quả khi không có gói.
+- Luật gộp vùng: vùng của gói **thay** vùng cùng id đang `draft` trong app (nội dung đã duyệt thắng bản nháp cũ đóng trong app);
+  vùng cùng id đã `reviewed` trong app thì **giữ bản trong app**, bỏ bản của gói (app mới đã đóng gói vùng đó); vùng id mới thì
+  nối vào cuối tầng theo `order`. Từ: chỉ thêm id chưa có; id đã có thì giữ từ của app. Câu: như từ.
+- Mã màn phát hành hiệu lực: `released-level-ids.json` của app, rồi `levelIds` của từng gói theo `seq`, bỏ mã đã có. Luật mở
+  vùng / màn đọc danh sách này như nay.
+- Âm thanh: `clips` và `voices` của gói gộp vào `manifest`. Trên app, manifest đóng gói chỉ có giọng `bundled` (8.2), nên gói mang
+  thêm giọng app chưa có (vd. giọng tiếng Anh thứ hai khi được bật): giọng đó **chưa hiện** ở danh sách chọn giọng cho tới khi có
+  đủ âm thanh giọng đó (CC-9); âm thanh của gói vẫn tải và nằm sẵn trên máy (CP-Q13 (a)). Bản app: `resolveClipUrl` đọc
+  Cache Storage cho mọi đường bắt đầu bằng `packs/` (kể cả giọng `bundled`). Bản web: `warmAudioCache` nhận manifest đã gộp nên
+  không xoá âm thanh của gói. Ghi công giọng (màn Nguồn dữ liệu) gồm giọng của gói.
+- Gói mà mọi vùng đã `reviewed` trong dữ liệu đóng gói của app (sau khi cập nhật app) thì xoá tệp gói để lấy lại chỗ.
+
+**Tiến độ, lịch ôn** (CP-Q8): không đổi gói tiến độ (vẫn gói 6). Màn, từ của gói dùng id mới nên `levels`, `srs`,
+`byDevice[].items` ghi như mọi màn. Máy chưa có gói vẫn giữ và đồng bộ các id đó (8.2). Id đã phát không bao giờ đổi / bỏ; sửa
+chữ chỉ qua bản app hoặc gói thay thế giữ nguyên id. Gói bị thu hồi: vùng biến khỏi bản đồ, sao và thẻ ôn vẫn nằm trong tiến độ
+(thẻ không đến hạn vì `dueCards` bỏ id không có trong bộ từ), có lại khi gói trở lại.
+
+**Báo nội dung mới** (CP-Q12):
+
+- Lần mở trang chủ đầu tiên sau khi một gói được bật, Tomo nói một câu (`phrases.newContent`, ví dụ "Có vùng mới trên đảo …
+  rồi đấy!", chữ chờ chủ sản phẩm duyệt như mọi câu mới), đọc bằng giọng Tomo, vào `pnpm speech-list`. Mỗi gói nói một lần (nhớ
+  `announced` trong `tomo.packs.v1`). Nhóm tuổi: như mọi lời Tomo ở trang chủ.
+- Góc phụ huynh, thẻ Báo cáo (hoặc thẻ Cài đặt, chọn chỗ khi làm theo UI-1..16): danh sách "Nội dung mới đã cài" (ngày cài, đảo,
+  tên các vùng), nút "Tải nội dung mới" khi có gói chờ (bước 3). Không gửi gì ra ngoài.
+
+### 8.7 Quay lui khi gói hỏng
+
+| Tình huống | Xử lý |
+|---|---|
+| Chữ ký sai, SHA-256 sai, thiếu tệp, `validate*` báo lỗi | Bỏ gói lúc cài (bước 2–5), giữ nguyên các gói đang dùng; thử lại ở lần kiểm sau |
+| Tải dở, hết chỗ, mất mạng | Tệp tạm không có tác dụng; lần sau tải tiếp; hết chỗ thì dừng, không xoá gì của người chơi |
+| Gói đã cài làm app lỗi lúc khởi động | Đặt cờ `tomo.packs.booting = <seq>` trước khi gộp, xoá sau khi trang chủ hiện; lần mở sau còn cờ thì tắt gói `seq` mới nhất (và gói `requires` nó), mở lại bằng dữ liệu đóng gói + gói cũ hơn |
+| Nội dung sai phát hiện sau khi phát | Thêm id gói vào `catalog.revoked` (đã ký); app tắt gói ở lần kiểm sau, sao và lịch ôn giữ nguyên (CP-Q8); sửa thì phát gói thay thế (id mới, `seq` mới, cùng id vùng / màn / từ) |
+| Gói cần trò / tầng app chưa có | Không nhận (`games`, `minContent`); app mới thì nhận |
+| Lộ / mất khoá riêng | 8.4 "Đổi khoá" |
+
+### 8.8 Nơi phát (CP-Q1)
+
+- Thư mục `deploy/packs/` trên máy ảo, Caddy phục vụ ở `https://<tên-miền>/packs/` (cùng tên miền với game: web không cần CORS;
+  app gọi bằng URL tuyệt đối `VITE_PACKS_ORIGIN`, mặc định bằng `VITE_WEB_ORIGIN`). Thêm biến vào `.env.example`, `README`,
+  `docs/deploy.md`. App gọi từ `https://localhost` nên Caddy trả CORS cho origin của app (như `/api` của bản app).
+- Tên tệp theo id, không ghi đè: `Cache-Control: public, max-age=31536000, immutable` cho thư mục gói; `no-cache` cho
+  `catalog.json`.
+- Phụ thuộc CC-21 / CC-22 (tên miền, máy ảo chưa chọn): chưa có máy ảo thì chưa phát gói thật.
+- **Sau này**, khi băng thông máy ảo thành vấn đề: chép thư mục gói sang Cloudflare R2 + tên miền con, `catalog.json` vẫn ở máy ảo;
+  `pack.json` mang đường tệp tương đối với gốc gói ghi trong `catalog.json`, nên đổi nơi để tệp không phải ký lại `content.json`.
+  Khi đó mới xem giá R2.
+
+### 8.9 Kiểm thử (việc 6.2)
+
+- Hàm thuần `packages/content/src/packs/`: đọc chỉ mục (định dạng lạ, số hỏng), `installPacks` (gói thay vùng `draft`, không thay
+  vùng `reviewed`, `requires`, thứ tự `seq`, mã màn hiệu lực, gói bị thu hồi), 100% dòng; test có sẵn xanh khi không có gói.
+- Chữ ký: cặp khoá thử trong test (không phải khoá thật), chữ ký đúng / sai / `keyId` lạ / khoá đã thôi dùng / phát lại `seq` cũ.
+- `tools/content-sources`: `pack` chặn vùng `draft`, vùng chưa có mã phát hành, thiếu âm thanh một giọng; luật tách 100 MB (biên
+  đúng 100 MB, vùng đơn quá trần); `pack-voice`; `pack-sign` đọc khoá từ tệp.
+- Điều kiện mạng: Wi-Fi → tự tải; dữ liệu di động / không biết → chỉ tải khi bấm ở Góc phụ huynh.
+- E2E (điện thoại + máy tính) với máy phát giả trong Playwright: tải gói → vùng mới hiện, Tomo báo một lần, Góc phụ huynh liệt kê,
+  chơi offline có tiếng; gói ký sai bị bỏ; gói bị thu hồi biến mất mà sao / lịch ôn còn; tắt gói sau khởi động lỗi.
+- Bản app: thử tay trên máy thật (`@capacitor/network`, Cache Storage của WebView, phát `blob:`), ghi vào DoD.
+
+### 8.10 Câu hỏi cho chủ sản phẩm (6.1) — đã chốt 2026-12-16
+
+Giữ nguyên câu và lựa chọn làm hồ sơ; dòng **Chốt** là câu trả lời của chủ sản phẩm.
+
+- **CP-Q1 Nơi phát gói.** **Chốt (a).** (a) Máy ảo của dự án, Caddy phục vụ `/packs/` cùng tên miền; (b) Cloudflare R2 + tên miền
+  con; (c) GitHub Releases. Đề xuất cũ: (a), chuyển tệp gói sang (b) khi băng thông lớn — chủ sản phẩm giữ ý này.
+- **CP-Q2 Ai giữ khoá riêng.** **Chốt (a).** (a) Chỉ máy của chủ sản phẩm + bản sao mã hoá `age` cất ngoài máy; (b) bí mật GitHub
+  Actions; (c) KMS trên cloud.
+- **CP-Q3 Đổi khoá.** **Chốt (a).** (a) App mang 2 khoá công khai (đang dùng + dự phòng), chỉ đổi khi lộ / mất khoá; (b) một khoá;
+  (c) khoá gốc ký khoá con theo năm.
+- **CP-Q4 Âm thanh của giọng nào.** **Chốt (b), khác đề xuất (a).** (a) Chỉ giọng mặc định; (b) **mọi giọng đang có** (như nội
+  dung đóng gói); (c) gói âm thanh từng giọng tách riêng. **Chốt thêm 2026-12-16:** mọi máy (web và app) tải đủ mọi giọng của
+  gói, không chỉ giọng mặc định trên app (người viết từng ghi "app chỉ tải giọng `bundled`" — bỏ).
+- **CP-Q5 Trần cỡ một gói.** **Chốt 100 MB, khác đề xuất 50 MB.** (a) 20 MB; (b) 50 MB; (c) 100 MB. Đợt lớn hơn tách nhiều gói
+  theo nhóm vùng (8.5).
+- **CP-Q6 Wi-Fi và ai bấm tải.** **Chốt (a).** (a) Thêm `@capacitor/network`; tự tải khi biết là Wi-Fi, không thì chờ bố mẹ bấm ở
+  Góc phụ huynh; (b) không thêm thư viện, luôn chờ bố mẹ bấm; (c) tự tải trên mọi mạng.
+- **CP-Q7 Chỗ lưu.** **Chốt (a).** (a) Cache Storage cho web và app; (b) tệp trong bộ nhớ app + plugin; (c) JSON trong cơ sở dữ
+  liệu tiến độ.
+- **CP-Q8 Bỏ / sửa id đã phát.** **Chốt (a).** (a) Chỉ thêm; thu hồi thì ẩn vùng, sao và lịch ôn giữ; (b) như (a) nhưng thẻ ôn
+  ngừng và không tính báo cáo; (c) cho đổi id kèm bảng đổi.
+- **CP-Q9 Đăng nhập khi tải.** **Chốt (a).** (a) Không đăng nhập, không gửi định danh; (b) gửi mã máy ngẫu nhiên; (c) chỉ tài khoản
+  đã đăng nhập.
+- **CP-Q10 "Bộ từ theo chủ đề".** **Chốt (c).** (a) Vùng thường gom theo chủ đề; (b) danh sách từ ngoài bản đồ; (c) đợt đầu chỉ
+  (a), (b) làm spec sau.
+- **CP-Q11 Chính sách cửa hàng.** **Chốt (a) + hỏi pháp lý chỗ không rõ.** Trước khi code 6.2: đọc và trích nguyên văn chính sách
+  Google Play (Device and Network Abuse, Families) và App Store Review Guidelines (2.5.2, 4.7 cho iOS sau này) vào spec này; chỗ
+  không rõ hỏi người có chuyên môn pháp lý. Là bước chặn (việc 6.2a).
+- **CP-Q12 Báo nội dung mới.** **Chốt (b) + (c).** Tomo nói một câu ở trang chủ sau khi cài gói; Góc phụ huynh hiện nội dung mới
+  đã cài.
+
+Phát sinh khi ghi CP-Q4, chốt 2026-12-16:
+
+- **CP-Q13 Giọng chỉ có trong gói, trên app.** **Chốt (a).** Tra: app chỉ đóng gói giọng `bundled` mỗi ngôn ngữ (`audio/bundle.ts:19-29`);
+  hôm nay 3 giọng bật đều là giọng `bundled`, nên câu này chỉ có tác dụng khi bật thêm giọng (vd. `en-kokoro-heart`,
+  `en-vieneu-1`); tải giọng thêm cho nội dung đóng gói (CC-9) chưa làm. `findClip` (`speaker.ts`) đoạn nào giọng đã chọn không có
+  file thì lấy giọng khác cùng ngôn ngữ có file.
+  (a) Không hiện ở danh sách chọn giọng tới khi có đủ giọng đó (CC-9); âm thanh gói của giọng đó nằm sẵn trên máy, dùng ngay khi
+  có CC-9. (b) Hiện ngay; chữ của gói đọc giọng đó, chữ đóng gói đọc giọng mặc định (đổi giọng giữa các vùng). (c) Như (b), kèm
+  dòng "giọng này mới có ở nội dung mới".
+  Đề xuất cũ: (a) — chủ sản phẩm chọn đúng đề xuất.
 
 ## 9. Câu đọc mới (`phrases.ts`)
 
 `goalReached`, `goalRingLabel`, `wordOfDayTitle`, `themeWeekIntro`, `themeWeekDone`, `skipIntro`, `skipPassed`, `skipFailed`,
-`skipTomorrow`, `energyEmpty`, `energyEmptyTap`, `energyRefilled`, `weekBoardTitle`, `weekBoardLast`. Chữ tiếng Việt, đọc bằng
-giọng Tomo, vào `pnpm speech-list`.
+`skipTomorrow`, `energyEmpty`, `energyEmptyTap`, `energyRefilled`, `weekBoardTitle`, `weekBoardLast`; phần 6: `newContent` (§8.6). Chữ
+tiếng Việt, đọc bằng giọng Tomo, vào `pnpm speech-list`.
 
 ## 10. Kiểm thử
 

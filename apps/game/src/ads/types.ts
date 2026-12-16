@@ -74,7 +74,7 @@ export interface AdContext {
   /** Ngày hiện tại 'YYYY-MM-DD' giờ máy (trần thưởng theo ngày). */
   today: string;
   reward?: RewardKind;
-  /** Mã trận (hồi chậu hoa mỗi trận 1 lần). */
+  /** Mã trận (hồi chậu hoa mỗi trận 1 lần); với `doubleDecor` là mã vùng của đồ thưởng (phase-2 việc 19.3). */
   matchId?: string;
 }
 

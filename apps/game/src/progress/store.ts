@@ -15,6 +15,7 @@ import {
   recordSkip,
   recordTypingBest,
   startSkip,
+  regionDecor,
   schemaOf,
   useHintIn,
   type AgeGroup,
@@ -1082,11 +1083,24 @@ export function placeActiveDecor(slot: SlotId, itemId: string | null): void {
  * Ghi đồ thưởng `itemIds` cho hồ sơ đang chơi (D-1: Mầm nhận luôn khi xong vùng), lưu ngay. Đồ đã có giữ lúc nhận cũ. Chưa
  * có hồ sơ hoặc không có đồ nào thì thôi.
  */
-export function grantActiveBonusDecor(itemIds: readonly string[]): void {
+export async function grantActiveBonusDecor(itemIds: readonly string[]): Promise<void> {
   const doc = activeDoc.value;
   if (!doc || itemIds.length === 0) return;
   const at = now().toISOString();
-  void changeDoc(doc.profileId, (d) => itemIds.reduce((x, id) => grantBonusDecor(x, id, at), d), 'now');
+  await changeDoc(doc.profileId, (d) => itemIds.reduce((x, id) => grantBonusDecor(x, id, at), d), 'now');
+}
+
+/**
+ * Đồ thưởng nhân đôi của vùng `regionId` cho hồ sơ đang chơi (phase-2 việc 19.3: xem quảng cáo hoặc người đã mua nhận ngay),
+ * lưu ngay như `addAdHintsToActive`. Đồ đã có giữ lúc nhận cũ. Chưa có hồ sơ hoặc vùng không có đồ thưởng thì ném lỗi: lượt
+ * thưởng không bị tính khi không có gì được ghi.
+ */
+export function grantActiveRegionBonus(regionId: string): Promise<void> {
+  const ids = regionDecor(regionId)
+    .filter((i) => i.source === 'bonus')
+    .map((i) => i.id);
+  if (!activeDoc.value || ids.length === 0) return Promise.reject(new Error('Không ghi được đồ thưởng'));
+  return grantActiveBonusDecor(ids);
 }
 
 /** Phút chơi thêm (qua cổng phụ huynh) của hồ sơ đang chơi trong `day` (CC-26); chưa có hồ sơ thì 0. */
