@@ -245,6 +245,10 @@ merge, hoặc rebase theo chúng.
         migration `store_purchases.store` / `entitlement_grants.source` + `'app_store'`, `FakeAppStore`. Test
         `billing-apple.e2e.test.ts` (xác minh, chống trùng, hoàn tiền thu hồi); `pnpm store:check` bản iOS. Sau X-1, F-1.
         Phần máy chủ **[dev]**
+    - [x] Phần máy chủ (2026-12-15): `billing/app-store.client.ts`, `app-store.service.ts`, hai endpoint, migration
+          `0003_app_store`, `FakeAppStore`, `billing-apple.e2e.test.ts`, `pnpm store:check --ios` (design §9.4 "Đã làm")
+    - [ ] Phần app **[mac]**: `apps/game/src/billing/appStore.ts`, nút "Khôi phục giao dịch", thử plugin (`appAccountToken`)
+          trên máy Mac; `store:check --ios` trên thư mục `ios/App/App/public` sau `build:ios`
   - [ ] 20.6 Thử máy thật: TestFlight trên iPhone + iPad; chế độ máy bay từ lần mở đầu vẫn có tiếng (P2-Q38); mua sandbox,
         khôi phục giao dịch, hoàn tiền thử; đo dung lượng. **[máy thật]**
   - [ ] 20.7 Khai báo App Store: tuổi, quyền riêng tư (chờ Q-5), không Kids Category (P2-Q34); nộp duyệt. **chờ chủ sản phẩm**

@@ -8,6 +8,7 @@ import { SlidingWindow } from '../common/rate.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
 import { AuthGuard, CurrentUser, OptionalAuthGuard } from '../auth/guards.js';
 import type { AuthUser } from '../auth/session.service.js';
+import { AppStoreService } from './app-store.service.js';
 import { EntitlementService } from './entitlement.service.js';
 import { GooglePlayService } from './google-play.service.js';
 import { OrderService } from './order.service.js';
@@ -19,6 +20,10 @@ const purchase = z.object({
   purchaseToken: z.string().min(1).max(4096),
 });
 const claimBody = z.object({ purchases: z.array(purchase).min(1).max(5) });
+/** `jwsRepresentation` của StoreKit 2 (~4–5 KB: chuỗi ký kèm 3 chứng chỉ). */
+const appleTransaction = z.object({ signedTransaction: z.string().min(1).max(15_000) });
+/** Thân App Store Server Notifications V2 (giới hạn đọc 64 KB, `app.ts`). */
+const appleNotification = z.object({ signedPayload: z.string().min(1).max(60_000) });
 
 /**
  * Giới hạn xác minh / gộp Google Play (Yêu cầu 10.6, design §3.8): 30 lần / giờ / tài khoản; theo IP rộng hơn (`@Throttle`)
@@ -26,6 +31,8 @@ const claimBody = z.object({ purchases: z.array(purchase).min(1).max(5) });
  */
 export const GOOGLE_PER_HOUR = 30;
 export const GOOGLE_PER_HOUR_IP = 60;
+/** Thông báo App Store không cần đăng nhập: giới hạn theo IP chặt hơn mức chung 300 / phút (Apple gửi ít, có thử lại). */
+export const APPLE_NOTIFY_PER_MINUTE_IP = 60;
 
 function limit(window: SlidingWindow, key: string): void {
   const wait = window.take(key, Date.now());
@@ -40,11 +47,14 @@ function limit(window: SlidingWindow, key: string): void {
 @Controller('billing')
 export class BillingController {
   private readonly googleRate = new SlidingWindow(GOOGLE_PER_HOUR, HOUR);
+  /** App Store dùng cùng mức giới hạn với Google Play, đếm riêng. */
+  private readonly appleRate = new SlidingWindow(GOOGLE_PER_HOUR, HOUR);
 
   constructor(
     private readonly orders: OrderService,
     private readonly webhooks: WebhookService,
     private readonly google: GooglePlayService,
+    private readonly apple: AppStoreService,
   ) {}
 
   @Get('offer')
@@ -97,6 +107,31 @@ export class BillingController {
   claim(@CurrentUser() user: AuthUser, @Body(new ZodValidationPipe(claimBody)) body: z.infer<typeof claimBody>) {
     limit(this.googleRate, user.id);
     return this.google.claim(user, body.purchases);
+  }
+
+  /** Xác minh giao dịch App Store (phase-2 §9.4); app gọi `finish()` khi máy chủ trả thành công. */
+  @Post('apple/verify')
+  @HttpCode(200)
+  @UseGuards(OptionalAuthGuard)
+  @Throttle({ default: { limit: GOOGLE_PER_HOUR_IP, ttl: HOUR } })
+  appleVerify(
+    @CurrentUser() user: AuthUser | null,
+    @Body(new ZodValidationPipe(appleTransaction)) body: z.infer<typeof appleTransaction>,
+  ) {
+    if (user) limit(this.appleRate, user.id);
+    return this.apple.verify(user, body);
+  }
+
+  /** App Store Server Notifications V2: không cần đăng nhập, Apple ký thân (kiểm bằng chứng chỉ gốc của Apple). */
+  @Post('apple/notifications')
+  @Throttle({ default: { limit: APPLE_NOTIFY_PER_MINUTE_IP, ttl: 60_000 } })
+  async appleNotify(
+    @Body(new ZodValidationPipe(appleNotification)) body: z.infer<typeof appleNotification>,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const reply = await this.apple.notify(body.signedPayload);
+    res.status(reply.status);
+    return reply.body;
   }
 }
 

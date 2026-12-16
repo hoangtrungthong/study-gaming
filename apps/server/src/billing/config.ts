@@ -24,6 +24,21 @@ export interface GooglePlayConfig {
   hmacKey: string;
 }
 
+/** Môi trường App Store máy chủ nhận (giá trị `environment` trong giao dịch ký của Apple). */
+export type AppStoreEnvironment = 'Production' | 'Sandbox';
+const APP_STORE_ENVIRONMENTS: readonly string[] = ['Production', 'Sandbox'];
+
+export interface AppStoreConfig {
+  bundleId: string;
+  productId: string;
+  /** Apple ID (số) của app; bắt buộc khi nhận `Production` (thư viện của Apple kiểm trong thông báo). */
+  appAppleId: number | null;
+  /** Thứ tự thử khi kiểm chữ ký: giao dịch của môi trường khác bị từ chối (`INVALID_ENVIRONMENT`). */
+  environments: AppStoreEnvironment[];
+  /** Cùng khoá HMAC với Google Play: `appAccountToken` suy từ `purchaseAccountId` (F-1). */
+  hmacKey: string;
+}
+
 /** Cấu hình mua hàng đã kiểm (design §3.1). Phần nào `null` là phần đó tắt. */
 export interface BillingConfig {
   priceWeb: number;
@@ -39,6 +54,8 @@ export interface BillingConfig {
   googlePrice: number;
   /** Không có → `POST /billing/google/*` trả 503, không đọc Voided Purchases. */
   google: GooglePlayConfig | null;
+  /** Không có → `POST /billing/apple/*` trả 503 / 404 (phase-2 §9.4). */
+  appStore: AppStoreConfig | null;
 }
 
 /** Ngày giờ Việt Nam: `YYYY-MM-DD` (0 giờ), `YYYY-MM-DDTHH:mm[:ss]`, hoặc ISO có múi giờ. */
@@ -108,6 +125,29 @@ function googlePlay(env: Env, read: (path: string) => string): GooglePlayConfig 
   };
 }
 
+/**
+ * App Store (phase-2 §9.4). Mặc định nhận cả `Production` lẫn `Sandbox` (**đề xuất**: Apple duyệt app bằng giao dịch sandbox
+ * trên bản phát hành, máy chủ thật phải nhận); `APP_STORE_ENVIRONMENTS=Production` để chỉ nhận giao dịch thật.
+ */
+function appStore(env: Env): AppStoreConfig | null {
+  if (!env.APP_STORE_BUNDLE_ID || !env.APP_STORE_PRODUCT_ID || !env.PURCHASE_ACCOUNT_HMAC_KEY) return null;
+  const environments = env.APP_STORE_ENVIRONMENTS;
+  if (environments.length === 0 || environments.some((e) => !APP_STORE_ENVIRONMENTS.includes(e))) {
+    throw new ConfigError(['APP_STORE_ENVIRONMENTS']);
+  }
+  const appId = env.APP_STORE_APP_ID;
+  if (appId !== undefined && !/^\d{1,15}$/.test(appId)) throw new ConfigError(['APP_STORE_APP_ID']);
+  if (environments.includes('Production') && appId === undefined) throw new ConfigError(['APP_STORE_APP_ID']);
+  if (env.PURCHASE_ACCOUNT_HMAC_KEY.length < 32) throw new ConfigError(['PURCHASE_ACCOUNT_HMAC_KEY']);
+  return {
+    bundleId: env.APP_STORE_BUNDLE_ID,
+    productId: env.APP_STORE_PRODUCT_ID,
+    appAppleId: appId === undefined ? null : Number(appId),
+    environments: [...new Set(environments)] as AppStoreEnvironment[],
+    hmacKey: env.PURCHASE_ACCOUNT_HMAC_KEY,
+  };
+}
+
 /** Khoá webhook tối thiểu; khoá mẫu (chứa `change-me`) bị từ chối để không mở webhook bằng khoá ai cũng biết. */
 export const SEPAY_KEY_MIN = 24;
 
@@ -138,6 +178,7 @@ export function billingConfig(
     sepay: sepayConfig(env, bank),
     googlePrice: env.GOOGLE_PLAY_PRICE,
     google: googlePlay(env, read),
+    appStore: appStore(env),
   };
 }
 
@@ -147,5 +188,6 @@ export function disabledParts(config: BillingConfig): string[] {
     ...(config.bank ? [] : ['chuyển khoản (thiếu BANK_*)']),
     ...(config.sepay ? [] : ['webhook SePay (SEPAY_ENABLED, SEPAY_API_KEY)']),
     ...(config.google ? [] : ['Google Play (GOOGLE_PLAY_*, GOOGLE_SERVICE_ACCOUNT_*, PURCHASE_ACCOUNT_HMAC_KEY)']),
+    ...(config.appStore ? [] : ['App Store (APP_STORE_*, PURCHASE_ACCOUNT_HMAC_KEY)']),
   ];
 }
