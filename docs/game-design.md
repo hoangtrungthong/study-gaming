@@ -329,7 +329,7 @@ Thứ tự Tomo đọc thẻ trên:
 ## 9. Vòng lặp chơi và phần thưởng
 
 ```
-Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 phút)
+Mở app → Nhiệm vụ hôm nay (2 màn + 1 việc đổi món + 1 lượt ôn tập, ~10 phút)
       → Chơi màn → Nghe giải thích song ngữ → Viết Lại Từ → Sao + mảnh ký ức
       → Trang trí Nhà của Tomo / xem bộ sưu tập
       → Ngày mai: Bóng Quên làm mưa bằng những từ sắp quên
@@ -339,6 +339,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 |---|---|
 | **Sao** | 1–3 sao mỗi màn, chơi lại để lấy đủ sao |
 | **Chuỗi ngày** | Đếm ngày học liên tiếp; có "vé nghỉ" để không mất chuỗi khi bận |
+| **Nhiệm vụ hôm nay** | 4 việc mỗi ngày (learning-loop LL-Q6, LL-Q7): 2 màn, 1 việc đổi món xoay theo ngày, 1 lượt ôn. Việc đổi món: "Ba sao" (lấy đủ 3 sao ở một màn đã chơi, Chồi / Cây), "Chơi tự do" (một lượt một trò của đảo vừa chơi), "Luyện gõ" (bài gõ kế tiếp); mỗi việc xong bằng một lượt. Mầm không có "Ba sao"; Hạt không có việc đổi món (thêm một màn). Loại của ngày không có gì để làm thì sang loại sau, không loại nào thì thêm một màn. Màn đã bị gỡ khỏi bản đồ: việc hiện mờ "Đã đổi bài" và tính là xong |
 | **Ôn tập thông minh** | Từ đã gặp ở mọi lượt được hỏi lại theo lịch thích ứng (lặp lại ngắt quãng, biến thể SM-2 rút gọn, chỉ số nguyên; learning-loop LL-Q1…LL-Q3): mỗi thẻ có khoảng ngày và hệ số dễ; nhớ đúng khi đến hạn thì khoảng giãn ra (vd. 1 → 2 → 5 → 13 → 34 ngày, tối đa 60), từ hay quên giãn chậm hơn; sai thì về 1 ngày và hệ số dễ giảm; dùng Đèn Pin thì mai ôn lại. Từ có khoảng ≥ 30 ngày là "đã thuộc". Ghi chú bản quyền SM-2 ở màn Nguồn dữ liệu. Mỗi lượt ôn đổi trò: phần 1 nhận ra (Nghe Chọn, Ghép Đôi, Hứng Sao, Lật Thẻ Nhớ), Chồi / Cây thêm phần 2 gõ lại (Mưa Chữ, Viết Lại Từ). Có trần thẻ mỗi ngày (SR-Q1…SR-Q13, spec `review-srs`) |
 | **Kỷ lục Mưa Chữ** | Điểm cao nhất, số từ gõ đúng liên tiếp, tốc độ gõ |
 | **Nhà của Tomo** | Phòng riêng, trang trí bằng đồ nhận được từ các màn |

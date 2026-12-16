@@ -14,6 +14,7 @@ import {
   type LevelProgress,
   type LevelRecordInput,
   type Mission,
+  type MissionTask,
   type ProgressDoc,
   type ReviewCounters,
   type SrsCard,
@@ -67,8 +68,28 @@ function markMission(mission: Mission | undefined, matches: (task: Mission['task
   return { ...mission, done: [...new Set([...mission.done, ...ids])].sort() };
 }
 
-function markMissions(missions: Record<DayKey, Mission>, levelId: string | undefined, today: DayKey) {
+/**
+ * Task nhiệm vụ hôm nay xong nhờ lượt `levelId` (learning-loop design §4.3): `level` / `typing` khi đúng màn / bài, `stars`
+ * khi màn đó được 3 sao ở lượt này, `free` khi đúng lượt Chơi tự do `<đảo>-<trò>-free`. Một lượt có thể xong hai task (vd.
+ * `level:x` và `stars:x`).
+ */
+function taskDoneBy(task: MissionTask, levelId: string, stars: number): boolean {
+  switch (task.kind) {
+    case 'level':
+    case 'typing':
+      return task.levelId === levelId;
+    case 'stars':
+      return task.levelId === levelId && toStars(stars) === 3;
+    case 'free':
+      return levelId === `${task.subject}-${task.game}${FREE_PLAY_SUFFIX}`;
+    default:
+      return false;
+  }
+}
+
+function markMissions(missions: Record<DayKey, Mission>, input: LevelRecordInput, today: DayKey) {
   const out = { ...missions };
+  const levelId = input.levelId;
   if (levelId === undefined) return out;
   if (levelId.startsWith(REVIEW_PREFIX)) {
     // Lượt ôn mang ngày của nhiệm vụ trong mã, nên chơi qua nửa đêm vẫn đánh dấu đúng nhiệm vụ đã tạo ra nó. Task ôn xong
@@ -79,7 +100,7 @@ function markMissions(missions: Record<DayKey, Mission>, levelId: string | undef
     if (marked) out[review.day] = marked;
     return out;
   }
-  const marked = markMission(out[today], (task) => task.kind === 'level' && task.levelId === levelId);
+  const marked = markMission(out[today], (task) => taskDoneBy(task, levelId, input.stars));
   if (marked) out[today] = marked;
   return out;
 }
@@ -160,7 +181,7 @@ export function recordLevel<S extends object>(
     };
   }
   const { srs, seen } = updateCards(doc.srs, input, ctx, today);
-  const missions = markMissions(doc.missions, input.levelId, today);
+  const missions = markMissions(doc.missions, input, today);
   const mine: DeviceCounters = {
     ...counters,
     plays,

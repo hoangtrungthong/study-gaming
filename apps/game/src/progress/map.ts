@@ -4,21 +4,28 @@ import {
   dayKey,
   dueCards,
   emptyProgress,
+  freePlayContent,
+  gameAllowed,
+  isCornerGame,
   islandNext,
   levelStates,
   mapAlphabetStates,
+  openLevelIds,
   planReview,
   regions,
   skipAllowed,
   skipTarget,
   subjects,
+  taskExists,
   type IslandStates,
+  type MissionTask,
   type LevelStateInfo,
   type ReviewOptions,
   type Region,
   type ReviewPlan,
   type Subject,
 } from '@study/content';
+import { games } from '../games/registry';
 import { settings } from '../settings';
 import { now } from './clock';
 import { activeDoc } from './store';
@@ -96,4 +103,23 @@ export function islandSkip(subject: Subject, states: IslandStates = islandStates
   if (!current || !skipAllowed(settings.ageGroup)) return null;
   const target = skipTarget(states, regions[subject]);
   return target && canTrySkip(current, target.id, dayKey(now())) ? target : null;
+}
+
+/**
+ * Việc nhiệm vụ mở được ở bản app này cho hồ sơ đang chơi (learning-loop design §4.4): như `taskExists` của nội dung, thêm
+ * điều kiện của `App.vue` — "Chơi tự do" cần trò có ở bản này, hợp đảo, không phải trò góc và có nội dung với các màn đã mở
+ * (`playFreeIn`); "Luyện gõ" không dành cho Hạt (`playTyping`). Việc không mở được tính là xong ("Đã đổi bài"), để nút Chơi
+ * không đứng mãi ở một việc bấm không ra gì (nhiệm vụ đồng bộ từ bản app khác, hồ sơ đổi nhóm tuổi giữa ngày).
+ */
+export function missionTaskOpens(task: MissionTask): boolean {
+  if (!taskExists(task)) return false;
+  if (task.kind === 'typing') return settings.ageGroup !== 'hat';
+  if (task.kind !== 'free') return true;
+  const { subject, game } = task;
+  return (
+    games.some((g) => g.kind === game) &&
+    gameAllowed(game, subject) &&
+    !isCornerGame(game) &&
+    freePlayContent(subject, game, openLevelIds(islandStates(subject))) !== null
+  );
 }

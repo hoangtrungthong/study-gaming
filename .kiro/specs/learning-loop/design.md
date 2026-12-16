@@ -205,7 +205,9 @@ Mã chỉ phụ thuộc nội dung task, nên hai máy tạo cùng việc ra cù
      `day.ts:34-36`); thử lần lượt từng loại, lấy loại đầu tiên có ứng viên:
      - `stars`: màn đã xong chưa đủ 3 sao, không trùng màn đã chọn, theo thứ tự đảo / bản đồ (như `notFull`, `mission.ts:76`).
      - `free`: các trò của màn đã mở ở đảo `lastSubject`, bỏ `boss` và trò góc (`isCornerGame`, `regions.ts:162-163`), chỉ trò
-       `gameAllowed` và `freePlayContent(...) !== null`; chọn trò thứ `dayIndex % số trò`.
+       `gameAllowed` và `freePlayContent(...) !== null`; chọn trò thứ `⌊dayIndex / n⌋ % số trò` (n = số loại của nhóm;
+       sửa 2026-12-14 khi làm việc 4: `dayIndex % số trò` thẳng thì ngày đến lượt Chơi tự do luôn cùng số dư, có trò không
+       bao giờ được chọn).
      - `typing`: `nextTypingLesson(doc)` (`typing.ts:208-210`); `null` (xong hết) thì không có.
   3. Không loại nào có ứng viên → thêm một màn nữa theo luật cũ (nhiệm vụ vẫn 4 việc như hiện nay).
 - Task ôn giữ nguyên (`mission.ts:85-92`). Thứ tự hiển thị: 2 màn → việc đổi món → ôn.
@@ -221,6 +223,10 @@ lần đầu) — đúng ý, không cần chặn.
 
 `missionComplete(mission, exists)` (`rewards.ts`): mọi task có `id` trong `done`, **hoặc** đích không còn trong nội dung
 (`exists(task)` sai: `findLevel` không thấy màn; `typingLesson` không thấy bài; `free` không cần kiểm vì màn mở không mất).
+App truyền `exists` chặt hơn (`missionTaskOpens`, `apps/game/src/progress/map.ts`, thêm 2026-12-14 sau review việc 4–5):
+"Chơi tự do" cần trò có ở bản app này, hợp đảo, không phải trò góc, có nội dung với màn đã mở; "Luyện gõ" không dành cho Hạt
+— để nhiệm vụ đồng bộ từ bản app khác hoặc hồ sơ đổi nhóm tuổi giữa ngày không giữ nút Chơi ở việc bấm không ra gì. Rương
+(việc 6) dùng cùng hàm này.
 `exists` mặc định dùng nội dung đóng gói; test truyền hàm giả. Nhờ vậy màn bị gỡ khỏi bản đồ (`App.vue:400-402` không mở được)
 không khoá rương mãi. Thẻ nhiệm vụ hiện việc đó mờ, nhãn "Đã đổi bài" và không tính vào "còn lại".
 

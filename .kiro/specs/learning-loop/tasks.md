@@ -72,19 +72,26 @@ LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), không
 
 ## Phần C — Nhiệm vụ đa dạng (nhánh `feat/loop-missions`)
 
-- [ ] 4. Luật nhiệm vụ (design §4.1–§4.4) — **[dev]**, sau việc 1, LL-Q6, LL-Q7
-  - [ ] 4.1 `mission.ts`: `MISSION_LEVEL_TASKS = 2`, `pickVariety`, `dayIndex`, mã `stars:` / `free:` / `typing:`. Test
+- [x] 4. Luật nhiệm vụ (design §4.1–§4.4) — **[dev]**, sau việc 1, LL-Q6, LL-Q7. **Xong 2026-12-14** (nhánh
+      `feat/loop-missions`, DoD `docs/dod/learning-loop-missions_2026-12-14.md`)
+  - [x] 4.1 `mission.ts`: `MISSION_LEVEL_TASKS = 2`, `pickVariety`, `dayIndex`, mã `stars:` / `free:` / `typing:`. Test
         `mission.test.ts`: từng nhóm tuổi, xoay 7 ngày, không ứng viên → màn thứ ba, `free` bỏ boss / trò góc / trò không hợp
-        đảo, `typing` hết bài, tất định, nhiệm vụ đã có giữ nguyên
-  - [ ] 4.2 `record.ts` `markMissions` nhận `input`: `stars` (3 sao), `free` (`-free`), `typing`. Test: một lượt xong hai task,
+        đảo, `typing` hết bài, tất định, nhiệm vụ đã có giữ nguyên. **2026-12-14:** `VARIETY_KINDS` theo nhóm (Hạt rỗng → thêm
+        màn thứ ba); `dayIndex(today)` = số ngày từ thứ Hai 2026-01-05; trò Chơi tự do xoay theo `⌊dayIndex / số loại⌋` (sửa
+        design §4.2 sau review: chia thẳng thì có trò không bao giờ được chọn)
+  - [x] 4.2 `record.ts` `markMissions` nhận `input`: `stars` (3 sao), `free` (`-free`), `typing`. Test: một lượt xong hai task,
         2 sao không xong `stars`, lượt ôn giữ luật cũ
-  - [ ] 4.3 `rewards.ts` `missionComplete(mission, exists)` (design §4.4). Test màn bị gỡ tính xong
-- [ ] 5. Giao diện việc mới (design §4.5) — **[dev]**, sau việc 4
-  - [ ] 5.1 `MissionCard.vue`: nhãn, icon, sự kiện `playFree` / `playTyping`, việc "Đã đổi bài" mờ, Mầm nút lớn mở đúng việc.
-        Test `MissionCard.test.ts`
-  - [ ] 5.2 `HomeView.vue`, `App.vue` (`playFreeIn`, nối `playTyping`). Test `App.test.ts` mở đúng trò / bài; Hạt ở góc chữ cái
+  - [x] 4.3 `rewards.ts` `missionComplete(mission, exists)` (design §4.4). Test màn bị gỡ tính xong. **2026-12-14:**
+        `taskExists` dùng `findPlayableLevel` (như `playLevel` của app) thay `findLevel`; app truyền `missionTaskOpens`
+        (`apps/game/src/progress/map.ts`): thêm trò có ở bản này / hợp đảo / có nội dung cho `free`, Hạt không có `typing`
+- [x] 5. Giao diện việc mới (design §4.5) — **[dev]**, sau việc 4. **Xong 2026-12-14**
+  - [x] 5.1 `MissionCard.vue`: nhãn, icon, sự kiện `playFree` / `playTyping`, việc "Đã đổi bài" mờ, Mầm nút lớn mở đúng việc.
+        Test `MissionCard.test.ts`. **2026-12-14:** nhãn "⭐⭐⭐ Ba sao · <vùng> · Màn n" (chữ "Ba sao" cho trình đọc màn
+        hình), "Chơi tự do · <trò>", "⌨️ Luyện gõ · Bài n"; Tomo đọc câu của việc đổi món kế tiếp và `taskGone` (câu nháp, việc 10)
+  - [x] 5.2 `HomeView.vue`, `App.vue` (`playFreeIn`, nối `playTyping`). Test `App.test.ts` mở đúng trò / bài; Hạt ở góc chữ cái
         không mở được việc ngoài chữ cái (`App.vue:404`)
-  - [ ] 5.3 Xem ảnh chụp khổ điện thoại và máy tính (`apps/game/test-results/`)
+  - [x] 5.3 Xem ảnh chụp khổ điện thoại và máy tính (`apps/game/test-results/`). **2026-12-14:** E2E mới trong
+        `progress.spec.ts` (ngày Chơi tự do, ngày Luyện gõ), ảnh `home-mission-free`, `home-mission-typing` (kết quả ở DoD)
 
 ## Phần D — Rương ngày (nhánh `feat/loop-chest`)
 

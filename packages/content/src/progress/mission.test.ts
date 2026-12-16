@@ -1,13 +1,27 @@
 import { describe, expect, it } from 'vitest';
+import { TYPING_LESSONS } from '../typing';
 import type { Level, Region, Subject } from '../types';
 import { emptyCounters } from './record';
 import { emptyProgress } from './migrate';
-import { levelTaskId, makeMission, REVIEW_ITEM_COUNT, reviewTaskId, type MissionOptions } from './mission';
+import {
+  dayIndex,
+  freePlayId,
+  freeTaskId,
+  levelTaskId,
+  makeMission,
+  MISSION_LEVEL_TASKS,
+  REVIEW_ITEM_COUNT,
+  reviewTaskId,
+  starsTaskId,
+  typingTaskId,
+  VARIETY_KINDS,
+  type MissionOptions,
+} from './mission';
 import type { ItemCounter, Mission, ProgressDoc } from './types';
 
 const now = new Date(2026, 10, 19, 8);
 const today = '2026-11-19';
-const base = (ageGroup: 'mam' | 'choi' | 'cay' = 'choi'): ProgressDoc =>
+const base = (ageGroup: 'hat' | 'mam' | 'choi' | 'cay' = 'choi'): ProgressDoc =>
   emptyProgress({ profileId: 'p1', deviceId: 'dev-a', now, ageGroup, avatar: 'fox', settings: {} });
 const withDone = (doc: ProgressDoc, ids: Record<string, 1 | 2 | 3>): ProgressDoc => ({
   ...doc,
@@ -33,6 +47,7 @@ const small: MissionOptions['regions'] = {
 };
 const opts = (over: Partial<MissionOptions> = {}): MissionOptions => ({ now, ...over });
 const levelIds = (m: Mission) => m.tasks.flatMap((t) => (t.kind === 'level' ? [t.levelId] : []));
+const variety = (m: Mission) => m.tasks.find((t) => t.kind !== 'level' && t.kind !== 'review');
 const review = (m: Mission) => m.tasks.find((t) => t.kind === 'review') as { itemIds: string[]; id: string };
 
 describe('makeMission', () => {
@@ -42,14 +57,15 @@ describe('makeMission', () => {
     expect(makeMission(doc, today, 'en', opts())).toBe(mission);
   });
 
-  it('hồ sơ mới: 3 màn mở theo đảo chơi gần nhất trước, ôn tập bằng từ màn 1 của đảo đó', () => {
+  it('hồ sơ mới: 2 màn mở theo đảo chơi gần nhất trước, việc đổi món, ôn tập bằng từ màn 1 của đảo đó', () => {
     const m = makeMission(base(), today, 'ja', opts());
     expect(m.createdAt).toBe(now.toISOString());
     expect(m.done).toEqual([]);
+    // Ngày này bắt đầu ở "Ba sao" (chưa có màn nào xong nên bỏ), sang "Chơi tự do" với trò của màn 1 đảo vừa chơi
     expect(m.tasks).toEqual([
       { id: 'level:ja-r1-l1', kind: 'level', levelId: 'ja-r1-l1' },
       { id: 'level:en-r1-l1', kind: 'level', levelId: 'en-r1-l1' },
-      { id: 'level:it-r1-l1', kind: 'level', levelId: 'it-r1-l1' },
+      { id: 'free:ja-match', kind: 'free', subject: 'ja', game: 'match' },
       { id: 'review:2026-11-19', kind: 'review', itemIds: expect.any(Array) },
     ]);
     expect(review(m).itemIds).toEqual(['ja-neko', 'ja-inu', 'ja-sakana', 'ja-tori', 'ja-usagi', 'ja-ringo']);
@@ -62,9 +78,13 @@ describe('makeMission', () => {
     expect(makeMission(doc, today, 'en', opts())).toEqual(makeMission(doc, today, 'en', opts()));
   });
 
-  it('mã task ổn định theo màn và theo ngày', () => {
+  it('mã task ổn định theo màn, theo ngày, theo trò, theo bài', () => {
     expect(levelTaskId('en-r1-l1')).toBe('level:en-r1-l1');
     expect(reviewTaskId(today)).toBe('review:2026-11-19');
+    expect(starsTaskId('en-r1-l1')).toBe('stars:en-r1-l1');
+    expect(freeTaskId('en', 'match')).toBe('free:en-match');
+    expect(freePlayId('en', 'match')).toBe('en-match-free');
+    expect(typingTaskId('typing-l3')).toBe('typing:typing-l3');
   });
 
   it('màn đã vượt như màn mở, sau các màn mở (engagement chốt 2026-12-15)', () => {
@@ -78,15 +98,25 @@ describe('makeMission', () => {
       it: [],
     };
     const doc = { ...withDone(base(), { a1: 3 }), skips: { 'en-r2': { at: 'x', score: 10 } } };
-    // Vượt r2 mở luôn r3: màn mở a2, c1 trước, rồi màn đã vượt b1
-    expect(levelIds(makeMission(doc, today, 'en', opts({ regions })))).toEqual(['a2', 'c1', 'b1']);
+    // Vượt r2 mở luôn r3: màn mở a2, c1 trước, rồi màn đã vượt b1 (Hạt không có việc đổi món nên thấy đủ 3 màn)
+    expect(levelIds(makeMission(doc, today, 'en', opts({ regions, ageGroup: 'hat' })))).toEqual(['a2', 'c1', 'b1']);
+    expect(levelIds(makeMission(doc, today, 'en', opts({ regions })))).toEqual(['a2', 'c1']);
+    // Màn đã vượt không có sao (EN-Q20) nên không thành việc "Ba sao"; chỉ màn đã chơi chưa đủ sao
+    const twoStars = { ...doc, levels: { a1: { bestStars: 2 as const, firstDoneAt: 'x' } } };
+    expect(variety(makeMission(twoStars, today, 'en', opts({ regions })))).toEqual({
+      id: 'stars:a1',
+      kind: 'stars',
+      levelId: 'a1',
+    });
+    expect(variety(makeMission(doc, today, 'en', opts({ regions })))?.kind).toBe('free');
   });
 
   it('thiếu màn mở chưa xong thì lấy màn chưa đủ 3 sao, rồi màn sao thấp nhất, không lặp', () => {
+    expect(MISSION_LEVEL_TASKS).toBe(2);
     const doc = withDone(base(), { e1: 3, e2: 2, j1: 3 });
-    expect(levelIds(makeMission(doc, today, 'en', opts({ regions: small })))).toEqual(['e2', 'e1', 'j1']);
+    expect(levelIds(makeMission(doc, today, 'en', opts({ regions: small })))).toEqual(['e2', 'e1']);
     const full = withDone(base(), { e1: 3, e2: 3, j1: 1 });
-    expect(levelIds(makeMission(full, today, 'en', opts({ regions: small })))).toEqual(['j1', 'e1', 'e2']);
+    expect(levelIds(makeMission(full, today, 'en', opts({ regions: small })))).toEqual(['j1', 'e1']);
   });
 
   it('nội dung ít hơn 3 màn thì nhiệm vụ có ít task màn hơn', () => {
@@ -96,7 +126,10 @@ describe('makeMission', () => {
 
   it('màn mở chưa xong đứng trước màn chưa đủ sao, đảo gần nhất trước', () => {
     const doc = withDone(base(), { e1: 1 });
-    expect(levelIds(makeMission(doc, today, 'ja', opts({ regions: small })))).toEqual(['j1', 'e2', 'e1']);
+    const m = makeMission(doc, today, 'ja', opts({ regions: small }));
+    expect(levelIds(m)).toEqual(['j1', 'e2']);
+    // Màn chưa đủ sao còn lại thành việc "Ba sao"
+    expect(variety(m)).toEqual({ id: 'stars:e1', kind: 'stars', levelId: 'e1' });
   });
 
   it('ôn tập: xếp tỉ lệ sai giảm dần, rồi ngày gặp cũ trước, cộng bộ đếm mọi máy, chỉ từ của đảo', () => {
@@ -164,5 +197,118 @@ describe('makeMission', () => {
     // Không có thẻ đến hạn ở đảo đó: như cũ (từ hay sai)
     const notDue = { ...doc, srs: { 'en-apple': card('2026-11-20') } };
     expect(review(makeMission(notDue, today, 'en', opts())).itemIds).toEqual(['en-red']);
+  });
+});
+
+describe('việc đổi món (learning-loop design §4.2)', () => {
+  /** Ngày thứ `i` tính từ mốc thứ Hai 2026-01-05. */
+  const day = (i: number) => `2026-01-${String(5 + i).padStart(2, '0')}`;
+  const at = (d: string) => opts({ now: new Date(`${d}T08:00:00`) });
+  const four: MissionOptions['regions'] = {
+    en: [region('en', 'en-r1', [lv('e1'), lv('e2'), lv('e3'), lv('e4')])],
+    ja: [region('ja', 'ja-r1', [lv('j1', ['ja-mizu'])])],
+    it: [],
+  };
+  // e1 2 sao: e2 và j1 là màn mở, e1 là ứng viên Ba sao; Chơi tự do có Ghép Đôi; Luyện gõ bài 1
+  const doc = (ageGroup: 'hat' | 'mam' | 'choi' | 'cay' = 'choi') => withDone(base(ageGroup), { e1: 2 });
+  const allTyping = withDone(base(), Object.fromEntries(TYPING_LESSONS.map((l) => [l.id, 3 as const]))).levels;
+
+  it('dayIndex đếm từ thứ Hai 2026-01-05, ngày trước mốc âm', () => {
+    expect(dayIndex('2026-01-05')).toBe(0);
+    expect(dayIndex('2026-01-12')).toBe(7);
+    expect(dayIndex('2026-01-04')).toBe(-1);
+    expect(VARIETY_KINDS).toEqual({
+      hat: [],
+      mam: ['free', 'typing'],
+      choi: ['stars', 'free', 'typing'],
+      cay: ['stars', 'free', 'typing'],
+    });
+  });
+
+  it('Chồi / Cây xoay Ba sao → Chơi tự do → Luyện gõ theo ngày, 7 ngày liền', () => {
+    for (const group of ['choi', 'cay'] as const) {
+      const kinds = [0, 1, 2, 3, 4, 5, 6].map((i) =>
+        variety(makeMission(doc(group), day(i), 'en', { ...at(day(i)), regions: four })),
+      );
+      expect(kinds.map((t) => t?.kind)).toEqual(['stars', 'free', 'typing', 'stars', 'free', 'typing', 'stars']);
+      expect(kinds[0]).toEqual({ id: 'stars:e1', kind: 'stars', levelId: 'e1' });
+      expect(kinds[1]).toEqual({ id: 'free:en-match', kind: 'free', subject: 'en', game: 'match' });
+      expect(kinds[2]).toEqual({ id: 'typing:typing-l1', kind: 'typing', levelId: 'typing-l1' });
+    }
+    // Ngày trước mốc vẫn xoay đúng vòng (không chỉ số âm)
+    const before = makeMission(doc(), '2026-01-04', 'en', { ...at('2026-01-04'), regions: four });
+    expect(variety(before)?.kind).toBe('typing');
+  });
+
+  it('Mầm không có Ba sao: xoay Chơi tự do → Luyện gõ; mỗi nhóm có 2 màn + đổi món + ôn', () => {
+    const kinds = [0, 1, 2, 3, 4, 5, 6].map(
+      (i) => variety(makeMission(doc('mam'), day(i), 'en', { ...at(day(i)), regions: four }))?.kind,
+    );
+    expect(kinds).toEqual(['free', 'typing', 'free', 'typing', 'free', 'typing', 'free']);
+    for (const group of ['mam', 'choi', 'cay'] as const) {
+      const m = makeMission(doc(group), day(0), 'en', { ...at(day(0)), regions: four });
+      expect(m.tasks.map((t) => t.kind)).toEqual([
+        'level',
+        'level',
+        expect.not.stringMatching(/level|review/),
+        'review',
+      ]);
+      expect(levelIds(m)).toEqual(['e2', 'j1']);
+    }
+  });
+
+  it('Hạt không có việc đổi món: thêm một màn nữa theo luật cũ', () => {
+    const m = makeMission(doc('hat'), day(1), 'en', { ...at(day(1)), regions: four });
+    expect(m.tasks.map((t) => t.kind)).toEqual(['level', 'level', 'level', 'review']);
+    expect(levelIds(m)).toEqual(['e2', 'j1', 'e1']);
+  });
+
+  it('loại của ngày không có ứng viên thì thử loại sau; không loại nào có thì thêm màn thứ ba', () => {
+    const withFour = (d: ProgressDoc, i: number, subject: Subject = 'en') =>
+      makeMission(d, day(i), subject, { ...at(day(i)), regions: four });
+    // Ngày của Luyện gõ mà đã xong hết bài → sang Ba sao
+    const typed = { ...doc(), levels: { ...doc().levels, ...allTyping } };
+    expect(variety(withFour(typed, 2))).toEqual({ id: 'stars:e1', kind: 'stars', levelId: 'e1' });
+    // Ngày của Ba sao mà không có màn chưa đủ sao → Chơi tự do
+    expect(variety(withFour(base(), 0))?.kind).toBe('free');
+    // Đảo vừa chơi không có màn (Chơi tự do không có trò), không màn nào thiếu sao, đã gõ hết: màn thứ ba
+    const none = { ...base(), levels: { ...allTyping, e1: { bestStars: 3 as const, firstDoneAt: 'x' } } };
+    const m = withFour(none, 0, 'it');
+    expect(m.tasks.map((t) => t.kind)).toEqual(['level', 'level', 'level', 'review']);
+    expect(levelIds(m)).toEqual(['e2', 'j1', 'e1']);
+  });
+
+  it('Chơi tự do bỏ màn trùm, trò góc, trò không hợp đảo; chọn trò theo ngày', () => {
+    const mixed: MissionOptions['regions'] = {
+      en: [
+        region('en', 'en-r1', [
+          { id: 'k1', game: 'kana', kana: ['あ'] },
+          { id: 't1', game: 'trace', items: ['en-apple'] },
+          { id: 'g1', game: 'typing' },
+          { id: 'r1', game: 'rain', items: ['en-apple'] },
+          { id: 'm1', game: 'match', items: ['en-cat'] },
+          { id: 'b1', game: 'boss', kind: 'boss', items: ['en-cat'] },
+        ]),
+      ],
+      ja: [],
+      it: [],
+    };
+    const done = withDone(base(), { k1: 3, t1: 3, g1: 3, r1: 3, m1: 3, b1: 3 });
+    const free = (i: number) => variety(makeMission(done, day(i), 'en', { ...at(day(i)), regions: mixed }));
+    // Trò xoay theo vòng loại việc (⌊dayIndex / 3⌋ với Chồi): ngày 1 vòng 0 = Mưa Chữ, ngày 4 vòng 1 = Ghép Đôi, ngày 7
+    // vòng 2 = Mưa Chữ; ngày trước mốc (−2, vòng −1) vẫn ra trò hợp lệ
+    expect(free(1)).toEqual({ id: 'free:en-rain', kind: 'free', subject: 'en', game: 'rain' });
+    expect(free(4)).toEqual({ id: 'free:en-match', kind: 'free', subject: 'en', game: 'match' });
+    expect(free(7)?.id).toBe('free:en-rain');
+    const before = makeMission(done, '2026-01-03', 'en', { ...at('2026-01-03'), regions: mixed });
+    expect(variety(before)?.id).toBe('free:en-match');
+  });
+
+  it('tất định, và nhiệm vụ đã có giữ nguyên dù ngày khác loại', () => {
+    const d = doc();
+    const o = { ...at(day(0)), regions: four };
+    expect(makeMission(d, day(0), 'en', o)).toEqual(makeMission(d, day(0), 'en', o));
+    const kept = { ...d, missions: { [day(1)]: makeMission(d, day(0), 'en', o) } };
+    expect(makeMission(kept, day(1), 'en', o)).toBe(kept.missions[day(1)]);
   });
 });

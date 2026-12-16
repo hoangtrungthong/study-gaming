@@ -2,6 +2,7 @@ import { FREE_PLAY_SUFFIX } from '../regions.js';
 import type { AgeGroup } from '../types.js';
 import { addDays, diffDays } from './day.js';
 import { parseReviewId } from './review.js';
+import { missionComplete } from './rewards.js';
 import {
   REVIEW_PREFIX,
   TYPING_SPEED_ID,
@@ -46,10 +47,6 @@ export function xpForRun(input: Pick<LevelRecordInput, 'levelId' | 'stars'>, fir
   return firstTime ? full : Math.floor(full / 2);
 }
 
-/** Nhiệm vụ đã xong hết việc (mỗi việc có trong `done`). */
-export const missionComplete = (mission: Mission | undefined): boolean =>
-  mission !== undefined && mission.tasks.length > 0 && mission.tasks.every((task) => mission.done.includes(task.id));
-
 /**
  * Cộng `amount` Hạt Sáng vào ngày `today` của bộ đếm máy (gói 6), chặn ở trần `XP_DAY_MAX` / `XP_TOTAL_MAX` để lúc đọc lại
  * (`migrateProgress`) ngày đó không bị bỏ vì vượt trần. `amount` ≤ 0 thì trả nguyên bộ đếm.
@@ -65,7 +62,7 @@ type XpDoc = Pick<ProgressDoc<object>, 'byDevice'> & { missions?: Record<DayKey,
 
 /**
  * Hạt Sáng của hồ sơ trong ngày `day`: cộng mọi máy (mỗi máy chỉ ghi phần của mình), thêm `XP.mission` khi nhiệm vụ của ngày
- * đã xong hết. Thưởng nhiệm vụ suy ra từ nhiệm vụ đã gộp chứ không ghi vào bộ đếm máy, nên hai máy cùng làm xong một nhiệm vụ
+ * đã xong hết (`missionComplete` của learning-loop: việc có đích đã gỡ khỏi nội dung tính là xong). Thưởng nhiệm vụ suy ra từ nhiệm vụ đã gộp chứ không ghi vào bộ đếm máy, nên hai máy cùng làm xong một nhiệm vụ
  * khi mất mạng cũng chỉ được thưởng một lần (Yêu cầu 1.1).
  */
 export function dayXp(doc: XpDoc, day: DayKey): number {

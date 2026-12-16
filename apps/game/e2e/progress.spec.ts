@@ -125,7 +125,7 @@ test('Nhiệm vụ hôm nay: chơi xong một màn thì việc đó xong, chuỗ
   await startNewProfile(page);
   const mission = page.getByTestId('mission');
   await expect(mission).toBeVisible();
-  // 3 màn cần chơi + 1 lượt ôn tập (CC-13, review-srs); hồ sơ mới: màn 1 của đảo Anh đứng đầu.
+  // 2 màn cần chơi + 1 việc đổi món + 1 lượt ôn tập (CC-13, learning-loop LL-Q7); hồ sơ mới: màn 1 của đảo Anh đứng đầu.
   await expect(mission.locator('[data-testid^="mission-task-"]')).toHaveCount(4);
   const task = page.getByTestId(`mission-task-level:${LEVEL_1}`);
   await expect(task).not.toHaveClass(/done/);
@@ -142,6 +142,28 @@ test('Nhiệm vụ hôm nay: chơi xong một màn thì việc đó xong, chuỗ
   await expect(mission.locator('[data-testid^="mission-task-"].done')).toHaveCount(1);
   await expect(page.getByTestId('streak-current')).toHaveText('1');
   await shot(page, info, 'home-mission-streak');
+});
+
+test('Nhiệm vụ đa dạng (learning-loop §4): việc đổi món xoay theo ngày, Chơi tự do / Luyện gõ có nhãn riêng', async ({
+  page,
+}, info) => {
+  // 2026-03-03: ngày "Ba sao" (hồ sơ mới chưa có màn thiếu sao) → "Chơi tự do"; 2026-03-05: ngày "Luyện gõ"
+  await page.clock.setFixedTime(new Date('2026-03-03T12:00:00'));
+  await startNewProfile(page);
+  const mission = page.getByTestId('mission');
+  await page.getByTestId('mission-toggle').click();
+  await expect(mission.locator('[data-testid^="mission-task-"]')).toHaveCount(4);
+  await expect(page.getByTestId('mission-task-free:en-match')).toContainText('Chơi tự do · Ghép Đôi');
+  await shot(page, info, 'home-mission-free');
+
+  // Hồ sơ và nhiệm vụ đã xuống máy rồi mới tải lại (không thì mở lại thành tạo hồ sơ)
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-03'] !== undefined);
+  await page.clock.setFixedTime(new Date('2026-03-05T12:00:00'));
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await page.getByTestId('mission-toggle').click();
+  await expect(page.getByTestId('mission-task-typing:typing-l1')).toContainText('Luyện gõ · Bài 1');
+  await shot(page, info, 'home-mission-typing');
 });
 
 test('Chuỗi ngày: bỏ một ngày thì vé nghỉ giữ chuỗi và Tomo báo', async ({ page }) => {

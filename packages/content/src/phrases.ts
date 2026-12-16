@@ -98,7 +98,13 @@ export const phrases = {
   blockLeft: 'rẽ trái',
   blockRight: 'rẽ phải',
   blockRepeat: 'lặp lại',
-  missionIntro: 'Đây là nhiệm vụ hôm nay: chơi các màn trong danh sách và một lượt ôn tập.',
+  // Nhiệm vụ đa dạng (learning-loop §4.5, §9): câu nháp, chờ chủ sản phẩm nghe duyệt (việc 10). Câu tặng quà của rương
+  // ngày thêm ở việc 7 (khi đã có rương), chưa nói trước ở đây.
+  missionIntro: 'Đây là nhiệm vụ hôm nay: làm các việc trong danh sách, có cả một lượt ôn tập.',
+  missionStars: 'Lấy đủ ba sao ở màn này.',
+  missionFree: 'Chơi tự do một lượt trò này nhé.',
+  missionTyping: 'Học một bài gõ phím.',
+  taskGone: 'Màn này đã đổi, Tomo tính là xong cho bạn.',
   missionLeft: 'Số việc còn lại là',
   missionPlay: 'Bấm nút Chơi để làm việc tiếp theo nhé.',
   missionAllDone: 'Tuyệt vời! Bạn đã xong hết nhiệm vụ hôm nay. Tomo tự hào về bạn lắm!',
