@@ -21,6 +21,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('vùng draft hiện theo thứ tự, có nhãn Bản nháp, chơi được; tiến độ vào kho riêng', async ({ page }, info) => {
+  // Bản đồ xem trước có đủ vùng draft của mọi đảo (r3–r5) và cả lượt chơi một màn: trên máy CI chậm, khổ điện thoại
+  // vượt 30 giây mặc định (run main 2026-12-16 sau PR #109, #111), như các luồng dài ở house / alphabet.
+  test.setTimeout(60_000);
   await startNewProfile(page);
   await openIsland(page, 'en');
 
