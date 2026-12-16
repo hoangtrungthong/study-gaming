@@ -218,7 +218,11 @@ export const webhookEvents = pgTable(
   (t) => [index('webhook_events_received_idx').on(t.receivedAt)],
 );
 
-/** Giao dịch Google Play; khoá chống trùng là `purchase_token` (không dùng `orderId`). */
+/**
+ * Giao dịch cửa hàng. Google Play: `purchase_token` là token mua (không dùng `orderId`). App Store (phase-2 §9.4):
+ * `purchase_token` là `originalTransactionId`, `order_id_store` là `transactionId`, `obfuscated_account_id` là
+ * `appAccountToken`. Khoá chống trùng là `(store, purchase_token)`.
+ */
 export const storePurchases = pgTable(
   'store_purchases',
   {
@@ -235,12 +239,15 @@ export const storePurchases = pgTable(
     regionCode: varchar('region_code', { length: 4 }),
     voidedAt: at('voided_at'),
     voidedReason: smallint('voided_reason'),
+    /** Môi trường App Store (`Production` / `Sandbox`); `null` với Google Play. */
+    environment: varchar('environment', { length: 16 }),
     createdAt: at('created_at').notNull(),
   },
   (t) => [
-    unique('store_purchases_purchase_token_key').on(t.purchaseToken),
+    unique('store_purchases_store_purchase_token_key').on(t.store, t.purchaseToken),
     index('store_purchases_user_id_idx').on(t.userId),
     check('store_purchases_state_check', sql`${t.state} in ('purchased', 'pending', 'voided')`),
+    check('store_purchases_store_check', sql`${t.store} in ('google_play', 'app_store')`),
   ],
 );
 
@@ -263,7 +270,7 @@ export const entitlementGrants = pgTable(
     unique('entitlement_grants_order_id_key').on(t.orderId),
     unique('entitlement_grants_store_purchase_id_key').on(t.storePurchaseId),
     index('entitlement_grants_user_idx').on(t.userId, t.entitlement, t.status),
-    check('entitlement_grants_source_check', sql`${t.source} in ('web_transfer', 'google_play', 'admin')`),
+    check('entitlement_grants_source_check', sql`${t.source} in ('web_transfer', 'google_play', 'app_store', 'admin')`),
     check('entitlement_grants_status_check', sql`${t.status} in ('active', 'revoked')`),
   ],
 );

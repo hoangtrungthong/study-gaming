@@ -56,13 +56,23 @@ async function run(options: { keepalive?: boolean }): Promise<void> {
       // 204, hoặc yêu cầu hỏng không bao giờ được nhận (400 mã sai, 404): bỏ khỏi hàng chờ
       await persistAccount((d) => removeOutbox(d, profileId));
     }
+    // Giờ máy lúc gửi: so với `serverNow` để biết máy chạy trước bao nhiêu (engagement design §2.1)
+    const sentAt = now();
     const res = await apiFetch<SyncResponseV1>('/sync/progress', {
       method: 'POST',
       body: { schema: 1, deviceId: progress.deviceId, docs: docsForSync() },
       keepalive: options.keepalive,
     });
-    if (!res.ok || account.status !== 'signedIn') return;
-    const { newer } = await receiveSyncedDocs(res.data.docs);
+    if (account.status !== 'signedIn') return;
+    if (!res.ok) {
+      // Hồ sơ quá lớn (kể cả sau gộp): máy chủ không ghi gì; báo để người lớn biết đồng bộ đang dừng
+      if (res.kind === 'http' && res.status === 413) {
+        account.syncError = 'too_large';
+        await saveAccount();
+      }
+      return;
+    }
+    const { newer } = await receiveSyncedDocs(res.data.docs, { serverNow: res.data.serverNow, sentAt });
     const here = new Set(progress.profiles.map((p) => p.id));
     account.deletedElsewhere = (res.data.deletedProfileIds ?? []).filter((id) => here.has(id));
     account.lastSyncAt = now().toISOString();

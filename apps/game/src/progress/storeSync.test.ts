@@ -105,6 +105,39 @@ describe('kho tiến độ cho đồng bộ tài khoản', () => {
     expect(docsForSync().map((d) => d.schema)).toEqual([6, 6]);
   });
 
+  it('máy chạy giờ trước: dời gói của mình theo độ lệch với serverNow và lưu lại; bản sửa sau đó của máy khác giữ ở lần sau', async () => {
+    const fast = new Date('2027-06-01T00:00:00.000Z');
+    setClock(() => fast);
+    await open();
+    const mine = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    expect(docsForSync()[0]!.settings.updatedAt).toBe(fast.toISOString());
+    // Máy chủ cũ (không có serverNow): giữ cách cũ, không kẹp
+    await receiveSyncedDocs([]);
+    expect(docsForSync()[0]!.settings.updatedAt).toBe(fast.toISOString());
+    // Lần 1: máy chủ đã kẹp gói về giờ của nó và trả serverNow
+    const s1 = NOW.toISOString();
+    const stored = { ...docsForSync()[0]! };
+    const clamped = {
+      ...stored,
+      profile: { ...stored.profile, updatedAt: s1 },
+      settings: { ...stored.settings, updatedAt: s1 },
+    };
+    await receiveSyncedDocs([clamped], { serverNow: s1, sentAt: fast });
+    await flushProgress();
+    expect(docsForSync()[0]!.profile.updatedAt).toBe(s1);
+    expect(docsForSync()[0]!.settings.updatedAt).toBe(s1);
+    // Máy khác đổi ảnh đại diện một giờ sau; lần 2 gói của máy này (không đổi) không còn mốc tương lai để thắng
+    const later = new Date(NOW.getTime() + 60 * 60_000).toISOString();
+    const theirs = { ...clamped, profile: { ...clamped.profile, avatar: 'dog', updatedAt: later, updatedBy: 'dev-2' } };
+    const twoHours = 2 * 60 * 60_000;
+    await receiveSyncedDocs([theirs], {
+      serverNow: new Date(NOW.getTime() + twoHours).toISOString(),
+      sentAt: new Date(fast.getTime() + twoHours),
+    });
+    expect(docsForSync()[0]!.profile).toMatchObject({ avatar: 'dog', updatedBy: 'dev-2' });
+    expect(progress.profiles.find((p) => p.id === mine)!.avatar).toBe('dog');
+  });
+
   it('máy đã đủ hồ sơ thì không thêm hồ sơ từ máy chủ', async () => {
     await open();
     for (let i = 0; i < MAX_PROFILES; i++) await createProfile({ ageGroup: 'cay', avatar: 'cat' });

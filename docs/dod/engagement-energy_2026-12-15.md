@@ -86,6 +86,7 @@ chưa xong. Nhánh `feat/engage-energy` tách từ `main` sau khi merge PR #97, 
   - Lời báo đèn so số đèn trước / sau khi ghi. Nếu máy khác đồng bộ chen vào đúng lúc đó, lời báo có thể sai. Dữ liệu vẫn đúng.
   - Chỉnh giờ máy lùi rồi tiến lại có thể hồi đèn sớm. Đây là giới hạn của việc tính theo giờ máy.
   - Nhãn đọc màn hình của nút đèn ghép chữ "còn … trên …" trong component.
-- `energyEmpty` dài 3 câu, đọc lại mỗi lần chạm màn bị chặn. Có làm câu ngắn hơn cho lượt chạm không là việc của chủ sản phẩm.
+- ~~`energyEmpty` dài 3 câu, đọc lại mỗi lần chạm màn bị chặn.~~ Đã làm ở nhánh `fix/energy-tap-phrase`: lượt chạm đọc câu ngắn
+  `energyEmptyTap` (chủ sản phẩm chốt 2026-12-15), xem `docs/dod/energy-tap-phrase_2026-12-15.md`.
 - Chưa tạo giọng thu sẵn cho các câu `energy*` (`tools/tts`). Máy không có giọng tiếng Việt sẽ không đọc được, giống phần 3.
 - Màn trùm: nội dung hiện chưa có màn trùm thật, chưa có test riêng ngoài luật chung.

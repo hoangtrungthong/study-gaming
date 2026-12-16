@@ -7,16 +7,22 @@ import { Logger } from 'nestjs-pino';
 import type { Env } from './config/env.js';
 import { AllExceptionsFilter, toErrorBody } from './common/errors.js';
 
-/** Thân JSON tối đa: 2 MB cho đồng bộ, 16 KB các endpoint khác (Yêu cầu phi chức năng 5). */
+/**
+ * Thân JSON tối đa: 2 MB cho đồng bộ, 64 KB cho thông báo App Store (chuỗi ký lồng chuỗi ký, mỗi chuỗi kèm 3 chứng chỉ),
+ * 16 KB các endpoint khác (Yêu cầu phi chức năng 5).
+ */
 export const SYNC_BODY_LIMIT = '2mb';
+export const APPLE_NOTIFY_BODY_LIMIT = '64kb';
 export const BODY_LIMIT = '16kb';
 
 const isJson = (req: IncomingMessage) => /^application\/json\b/i.test(req.headers['content-type'] ?? '');
 const isSync = (req: IncomingMessage) => (req.url ?? '').startsWith('/api/sync/');
+const isAppleNotify = (req: IncomingMessage) => (req.url ?? '').split('?')[0] === '/api/billing/apple/notifications';
 
-/** Bộ đọc JSON cho đồng bộ (2 MB) và cho mọi route khác (16 KB): mỗi yêu cầu chỉ khớp một bộ. */
+/** Bộ đọc JSON cho đồng bộ (2 MB), thông báo App Store (64 KB) và mọi route khác (16 KB): mỗi yêu cầu chỉ khớp một bộ. */
 export const syncJson = (req: IncomingMessage) => isJson(req) && isSync(req);
-export const otherJson = (req: IncomingMessage) => isJson(req) && !isSync(req);
+export const appleNotifyJson = (req: IncomingMessage) => isJson(req) && isAppleNotify(req);
+export const otherJson = (req: IncomingMessage) => isJson(req) && !isSync(req) && !isAppleNotify(req);
 
 /** Lỗi từ middleware chạy trước route (JSON hỏng, thân quá lớn) cũng trả `{ code, message }`, không trả HTML / stack. */
 export function middlewareErrors(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
@@ -42,6 +48,7 @@ export function configureApp(app: NestExpressApplication, env: Env): void {
   app.use(helmet());
   app.use(cookieParser());
   app.useBodyParser('json', { limit: SYNC_BODY_LIMIT, type: syncJson });
+  app.useBodyParser('json', { limit: APPLE_NOTIFY_BODY_LIMIT, type: appleNotifyJson });
   app.useBodyParser('json', { limit: BODY_LIMIT, type: otherJson });
   app.use(middlewareErrors);
   app.useGlobalFilters(new AllExceptionsFilter());

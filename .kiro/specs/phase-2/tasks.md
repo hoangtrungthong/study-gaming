@@ -183,7 +183,10 @@ merge, hoặc rebase theo chúng.
   - [x] 15.5 Cảnh kết đảo `IslandEndView.vue` (P2-Q20), câu thoại + âm thanh. Test — luật `progress/islandEnd.ts`
         (`ISLAND_END_REGION` vùng 5, `islandEndDue(levelId, gói trước khi ghi)`, "đã xem" = `levels[<vùng 5>-l7]`, không đổi gói),
         màn `islandEnd` của `App.vue` (`openIslandEnd`), 7 câu `phrases.islandEnd*` (bản nháp, kịch bản 12.2 P2-E1).
-        **Còn:** 15.3 gọi `openIslandEnd(islandEndDue(...))` khi rời bảng kết quả màn trùm
+        Nối vào kết quả màn trùm (2026-12-15): `complete` của `App.vue` tính `islandEndDue` trên gói trước khi ghi; rời màn trò
+        bằng "Về đảo", "Màn tiếp" hay Back thì mở cảnh ("Màn tiếp" không vào màn sau), "Chơi lại" giữ cảnh chờ, hộp nhắc
+        Safari hiện sau cảnh. Test `App.test.ts`; chưa có E2E vì dữ liệu thật chưa có `-l7` (15.4, 15.6);
+        `docs/dod/island-end-wire_2026-12-15.md`
   - [ ] 15.6 E2E `boss.spec.ts`: thắng, thua chơi lại, hồ sơ có tiến độ cũ không bị khoá; `offline.spec.ts`
 - [ ] 17. Tài liệu + DoD nhóm P2-B: design §13, `docs/feature-checklist.md` (dòng G6–G8, E1, E3, J2, J3, I2–I6, màn trùm),
       `docs/content-authoring.md`; `docs/dod/phase-2-games_<ngày>.md`
@@ -223,7 +226,10 @@ merge, hoặc rebase theo chúng.
         chốt P2-D2 (game-design 12.2): chỉ mời một lần ngay sau khi xong vùng, không trần riêng, bản không có quảng cáo có
         thưởng thì Chồi / Cây không có đồ thưởng (`docs/dod/tomo-house-double_2026-12-15.md`)
   - [ ] 19.4 Hình hoạ sĩ thay emoji (**chờ chủ sản phẩm**: thuê hoạ sĩ, UI-2), ghi nguồn trong màn Nguồn dữ liệu
-  - [ ] 19.5 E2E `house.spec.ts`: xong vùng nhận đồ, bày, tải lại còn; `offline.spec.ts`
+  - [x] 19.5 E2E `house.spec.ts`: xong vùng nhận đồ, bày, tải lại còn; `offline.spec.ts`. Xong 2026-12-15: ghi sẵn 5 màn
+        thường của `en-r1` (`editSavedDocs`), chơi màn 1 → "Nhận đồ mới" → màn nhận đồ → "Bày ngay" → bày, tải lại còn, "Cất
+        đi"; "Để sau" về đảo; đồ khoá + lời Tomo; nút trang chủ ẩn với Hạt, có với Mầm / Chồi / Cây; mất mạng: Nhà mở được, hình
+        mọi món đồ của vùng đang chơi trong precache (`docs/dod/house-e2e_2026-12-15.md`)
   - [ ] 19.6 Tài liệu + DoD: `docs/ads.md` (nhân đôi), `docs/feature-checklist.md`; `docs/dod/phase-2-house_<ngày>.md`
 
 ## P2-F — Bản iOS (song song khi có tài khoản Apple và Android đã lên Google Play; chờ Q-5 trước khi nộp)
@@ -244,6 +250,10 @@ merge, hoặc rebase theo chúng.
         migration `store_purchases.store` / `entitlement_grants.source` + `'app_store'`, `FakeAppStore`. Test
         `billing-apple.e2e.test.ts` (xác minh, chống trùng, hoàn tiền thu hồi); `pnpm store:check` bản iOS. Sau X-1, F-1.
         Phần máy chủ **[dev]**
+    - [x] Phần máy chủ (2026-12-15): `billing/app-store.client.ts`, `app-store.service.ts`, hai endpoint, migration
+          `0003_app_store`, `FakeAppStore`, `billing-apple.e2e.test.ts`, `pnpm store:check --ios` (design §9.4 "Đã làm")
+    - [ ] Phần app **[mac]**: `apps/game/src/billing/appStore.ts`, nút "Khôi phục giao dịch", thử plugin (`appAccountToken`)
+          trên máy Mac; `store:check --ios` trên thư mục `ios/App/App/public` sau `build:ios`
   - [ ] 20.6 Thử máy thật: TestFlight trên iPhone + iPad; chế độ máy bay từ lần mở đầu vẫn có tiếng (P2-Q38); mua sandbox,
         khôi phục giao dịch, hoàn tiền thử; đo dung lượng. **[máy thật]**
   - [ ] 20.7 Khai báo App Store: tuổi, quyền riêng tư (chờ Q-5), không Kids Category (P2-Q34); nộp duyệt. **chờ chủ sản phẩm**

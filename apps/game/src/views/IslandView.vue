@@ -156,11 +156,11 @@ function tapLevel(region: RegionStateInfo, level: LevelStateInfo, n: number): vo
     void say(little.value ? [...levelSpeech(level, n), hint] : [hint]);
     return;
   }
-  // Cây hết Đèn Năng Lượng: màn chưa xong vẫn hiện nhưng chạm thì Tomo đọc lời nhắc ôn để nạp đầy (engagement design §6).
+  // Cây hết Đèn Năng Lượng: màn chưa xong vẫn hiện nhưng chạm thì Tomo đọc câu ngắn nhắc ôn để nạp đầy (engagement design §6).
   // Lời nhắc đã hiện ở đầu bản đồ nên không chép lại vào dòng "Tomo nói".
   if (energyBlocks(level.levelId)) {
     tomoText.value = '';
-    void speaker.say([viSegment(phrases.energyEmpty)]);
+    void speaker.say([viSegment(phrases.energyEmptyTap)]);
     return;
   }
   void readThen(levelSpeech(level, n), MAM_READ_MAX_MS, () => emit('play', level.levelId));

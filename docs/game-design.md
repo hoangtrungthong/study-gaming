@@ -686,7 +686,13 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     Bóng Quên, đọc bằng giọng tiếng Việt của Tomo, chỉ phụ đề ghi tên người nói; có muốn giọng riêng cho Bóng Quên không;
     (c) vùng cuối là hằng `ISLAND_END_REGION` = vùng 5 mỗi đảo (`en-r5`, `ja-r5`, `it-r5`, theo P2-Q21); nếu IT `kids` duyệt
     cả tầng 6 vùng (P2-Q22) thì cảnh của IT dời sang `it-r6-l7` không; (d) cảnh chỉ phát một lần lúc thắng lần đầu; có muốn nút
-    xem lại (ví dụ trong Cài đặt như phim mở đầu) không; (e) khung hình tạm bằng emoji, chờ hình Bóng Quên của hoạ sĩ.
+    xem lại (ví dụ trong Cài đặt như phim mở đầu) không; (e) khung hình tạm bằng emoji, chờ hình Bóng Quên của hoạ sĩ;
+    (f) lúc phát (nối 2026-12-15, `App.vue`): cảnh mở khi bé rời màn trò sau lần thắng đầu, bằng mọi đường; **đề xuất** đang làm:
+    bấm "Màn tiếp" thì xem cảnh rồi về đảo (không vào màn sau), "Chơi lại" giữ cảnh tới lúc rời trò. Lựa chọn khác: xong cảnh
+    thì vào luôn màn sau; hoặc phát cảnh ngay sau bảng kết quả, trước khi bé chọn nút. Lần thắng đầu màn trùm vùng cuối cũng cho
+    đồ màn trùm (`<vùng 5>-boss`, Nhà của Tomo): **đề xuất** đang làm là cảnh trước, đồ sau ("Nhận đồ mới" hay "Về đảo" đều vào
+    cảnh, xong cảnh mới tới màn nhận đồ, "Để sau" về đảo, "Bày ngay" mở Nhà). Lựa chọn khác: nhận đồ trước, cảnh phát khi rời màn
+    nhận đồ / Nhà.
 11. **P2-D1 Nhà của Tomo, màn (phase-2 việc 19.2, design §7.2):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
     (a) Mầm đã xong vùng **trước** khi có Nhà: đề xuất nhận bù đồ thưởng khi mở Nhà (đang làm như vậy, `openHouse` trong
     `apps/game/src/App.vue`; chỉ thêm đồ, không bớt); (b) danh sách 7 ô, 45 đồ / emoji / tên / ô của từng đồ (bản nháp từ
@@ -702,7 +708,26 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     địa chỉ này thì phải khai tên miền gửi với Apple (`docs/deploy.md` mục 8); (d) cùng email thật với tài khoản Google / email
     thì tự gắn vào tài khoản đó, theo CC-10 (Apple đã xác minh email); (e) token không có email (người dùng không chia sẻ email)
     thì từ chối 401, kể cả khi `sub` đã gắn từ trước; (f) chỉ người chơi đăng nhập bằng Apple, trang quản trị vẫn chỉ Google.
-13. **P2-D2 Nhân đôi đồ (phase-2 việc 19.3, design §7.3):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
+13. **P2-F2 Mua bỏ quảng cáo qua App Store, phần máy chủ (phase-2 việc 20.5, design §9.4):** đã làm theo **đề xuất** dưới đây,
+    chờ chủ sản phẩm xác nhận:
+    (a) **Sandbox trên máy chủ thật:** mặc định máy chủ nhận cả giao dịch `Production` lẫn `Sandbox`
+    (`APP_STORE_ENVIRONMENTS=Production,Sandbox`), vì người duyệt của Apple mua thử bằng sandbox trên bản phát hành; hệ quả là
+    người thử TestFlight cũng được bỏ quảng cáo thật trên tài khoản của họ. Cột `store_purchases.environment` ghi môi trường.
+    Chỉ nhận giao dịch thật: `APP_STORE_ENVIRONMENTS=Production` (có thể bị từ chối duyệt);
+    (b) **Loại thông báo:** chỉ `REFUND` và `REVOKE` thu hồi quyền. `REFUND_REVERSED` (Apple huỷ lệnh hoàn) **không** tự cấp lại,
+    quản trị cấp tay; `ONE_TIME_CHARGE`, `REFUND_DECLINED`, `CONSUMPTION_REQUEST`, `TEST` chỉ ghi nhật ký. Có muốn tự cấp lại khi
+    `REFUND_REVERSED` không?;
+    (c) **Chia sẻ trong gia đình:** đề xuất **không** bật Family Sharing cho sản phẩm trên App Store Connect. Nếu bật, giao dịch
+    `FAMILY_SHARED` vẫn bỏ quảng cáo cho máy đó nhưng không gắn vào tài khoản Tomo của người gọi (như mua bằng tài khoản khác);
+    (d) **Hạn gia hạn / thử lại thanh toán:** không áp dụng (mua một lần, không phải gói thuê bao);
+    (e) **Hoàn tiền ở một cửa hàng:** chỉ thu hồi nguồn của cửa hàng đó; tài khoản đã mua cả Google Play (hay chuyển khoản, cấp tay)
+    vẫn bỏ quảng cáo (Yêu cầu 1.5 của mvp-purchases, giữ như Google Play);
+    (f) **Doanh thu App Store** chưa có trong báo cáo doanh thu của trang quản trị (báo cáo chỉ đếm Google Play); có cần thêm cột
+    và biến giá `APP_STORE_PRICE` không?;
+    (g) **Màn hình iOS nói tới Google Play:** bản iOS dùng chung mã với Android; `pnpm store:check --ios` chỉ kiểm chữ chuyển
+    khoản. Apple có thể từ chối app nhắc tới nền tảng khác (guideline 2.3.10); có muốn thêm "Google Play" vào danh sách chữ bị
+    cấm của bản iOS (cần tách chữ theo nền tảng ở app) không?
+14. **P2-D2 Nhân đôi đồ (phase-2 việc 19.3, design §7.3):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
     (a) 3 câu Tomo `phrases.adOfferDecor` / `adOfferDecorFree` / `adRewardDecor` và nút "+1 🎁" là bản nháp; (b) **đề xuất:**
     chỉ mời ở màn nhận đồ ngay sau khi xong vùng (đồ `region` đang hiện), mỗi lần mở màn tối đa một lời mời; "Thôi" / rời màn
     thì không mời lại (màn nhận đồ của màn trùm, Nhà của Tomo không mời). Chồi / Cây đã từ chối thì không còn cách nhận đồ
