@@ -24,6 +24,12 @@ const google = {
   GOOGLE_PLAY_PRODUCT_ID: 'no_ads',
   PURCHASE_ACCOUNT_HMAC_KEY: 'k'.repeat(32),
 };
+const apple = {
+  APP_STORE_BUNDLE_ID: 'com.trungthong.tomo',
+  APP_STORE_PRODUCT_ID: 'no_ads',
+  APP_STORE_APP_ID: '1234567890',
+  PURCHASE_ACCOUNT_HMAC_KEY: 'k'.repeat(32),
+};
 const config = (extra: Record<string, string> = {}, read?: (p: string) => string) =>
   billingConfig(loadEnv({ ...base, ...extra }), read);
 
@@ -38,8 +44,8 @@ describe('cấu hình mua hàng (design §3.1)', () => {
       googlePrice: 79_000,
     });
     expect(c.orderTtlMs).toBe(24 * 3_600_000);
-    expect([c.bank, c.sepay, c.google]).toEqual([null, null, null]);
-    expect(disabledParts(c)).toHaveLength(3);
+    expect([c.bank, c.sepay, c.google, c.appStore]).toEqual([null, null, null, null]);
+    expect(disabledParts(c)).toHaveLength(4);
   });
 
   it('đủ biến: bật chuyển khoản, SePay, Google Play (JSON trong biến hoặc tệp)', () => {
@@ -50,6 +56,7 @@ describe('cấu hình mua hàng (design §3.1)', () => {
       SEPAY_IP_ALLOWLIST: '1.2.3.4',
       ...google,
       GOOGLE_SERVICE_ACCOUNT_JSON: '{"type":"service_account"}',
+      ...apple,
     });
     expect(c.bank).toEqual({ bin: '970422', accountNo: '0123456789', accountName: 'TOMO', shortName: '' });
     expect(c.sepay).toEqual({ apiKey: 'k'.repeat(24), ipAllowlist: ['1.2.3.4'] });
@@ -98,8 +105,28 @@ describe('cấu hình mua hàng (design §3.1)', () => {
     expect(fails({ ...bank, SEPAY_ENABLED: 'true', SEPAY_API_KEY: 'fake-sepay-api-key-change-me' })).toContain(
       'SEPAY_API_KEY',
     );
+    // App Store: môi trường lạ, Apple ID không phải số, nhận Production mà thiếu Apple ID, khoá HMAC ngắn
+    expect(fails({ ...apple, APP_STORE_ENVIRONMENTS: 'Production,Xcode' })).toContain('APP_STORE_ENVIRONMENTS');
+    expect(fails({ ...apple, APP_STORE_ENVIRONMENTS: ' , ' })).toContain('APP_STORE_ENVIRONMENTS');
+    expect(fails({ ...apple, APP_STORE_APP_ID: 'abc' })).toContain('APP_STORE_APP_ID');
+    expect(fails({ ...apple, APP_STORE_APP_ID: '' })).toContain('APP_STORE_APP_ID');
+    expect(fails({ ...apple, PURCHASE_ACCOUNT_HMAC_KEY: 'ngan' })).toContain('PURCHASE_ACCOUNT_HMAC_KEY');
     // Chỉ một mốc: không có giá ra mắt
     expect(config({ LAUNCH_PRICE_FROM: '2026-12-01' }).launch).toBeNull();
+  });
+
+  it('App Store: mặc định nhận Production + Sandbox (đề xuất); chỉ Sandbox thì không cần Apple ID; thiếu biến thì tắt', () => {
+    expect(config(apple).appStore).toEqual({
+      bundleId: 'com.trungthong.tomo',
+      productId: 'no_ads',
+      appAppleId: 1234567890,
+      environments: ['Production', 'Sandbox'],
+      hmacKey: 'k'.repeat(32),
+    });
+    const sandbox = config({ ...apple, APP_STORE_APP_ID: '', APP_STORE_ENVIRONMENTS: 'Sandbox,Sandbox' }).appStore;
+    expect(sandbox).toMatchObject({ appAppleId: null, environments: ['Sandbox'] });
+    expect(config({ ...apple, APP_STORE_PRODUCT_ID: '' }).appStore).toBeNull();
+    expect(disabledParts(config(apple))).not.toContain('App Store (APP_STORE_*, PURCHASE_ACCOUNT_HMAC_KEY)');
   });
 
   it('giờ Việt Nam: ngày, ngày giờ, ISO có múi giờ', () => {

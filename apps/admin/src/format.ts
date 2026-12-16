@@ -32,6 +32,7 @@ export const STATUS_NAMES: Record<string, string> = {
   voided: 'Đã hoàn / huỷ',
   web_transfer: 'Chuyển khoản',
   google_play: 'Google Play',
+  app_store: 'App Store',
   admin: 'Cấp tay',
 };
 

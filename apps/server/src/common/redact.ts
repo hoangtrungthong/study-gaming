@@ -14,4 +14,6 @@ export const REDACT_PATHS = [
   '*.docs',
   '*.content',
   '*.purchaseToken',
+  '*.signedTransaction',
+  '*.signedPayload',
 ];

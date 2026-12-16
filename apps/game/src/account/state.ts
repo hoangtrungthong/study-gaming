@@ -1,8 +1,11 @@
 import type { Db } from '../db';
 import { copyEntitlementRow } from '../billing/entitlementDb';
 
-/** Lỗi đồng bộ gần nhất cho giao diện: cần đăng nhập lại, hoặc máy chủ có gói mới hơn bản game này. */
-export type SyncError = 'reauth' | 'newer';
+/**
+ * Lỗi đồng bộ gần nhất cho giao diện: cần đăng nhập lại, máy chủ có gói mới hơn bản game này, hoặc một hồ sơ quá lớn để đồng bộ
+ * (413 `doc_too_large`, kể cả gói sau gộp).
+ */
+export type SyncError = 'reauth' | 'newer' | 'too_large';
 
 /** Dòng `account_state` (design §10.2). Email chỉ ở dạng đã che; mã phiên không bao giờ nằm ở đây (CC-29). */
 export interface AccountRow {
@@ -11,6 +14,8 @@ export interface AccountRow {
   lastSyncAt: string | null;
   syncError: SyncError | null;
 }
+
+const SYNC_ERRORS: readonly SyncError[] = ['reauth', 'newer', 'too_large'];
 
 export const EMPTY_ACCOUNT: AccountRow = { userId: null, emailMasked: null, lastSyncAt: null, syncError: null };
 
@@ -26,7 +31,7 @@ export async function readAccount(db: Db): Promise<AccountRow> {
     'SELECT user_id, email_masked, last_sync_at, sync_error FROM account_state WHERE id = 1',
   );
   if (!row) return { ...EMPTY_ACCOUNT };
-  const error = row.sync_error === 'reauth' || row.sync_error === 'newer' ? row.sync_error : null;
+  const error = SYNC_ERRORS.includes(row.sync_error as SyncError) ? (row.sync_error as SyncError) : null;
   return { userId: row.user_id, emailMasked: row.email_masked, lastSyncAt: row.last_sync_at, syncError: error };
 }
 

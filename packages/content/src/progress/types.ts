@@ -252,6 +252,10 @@ export interface ProgressDocV5<S extends object = Record<string, unknown>> exten
 export const XP_DAY_MAX = 2000;
 /** Trần tổng Hạt Sáng của một máy khi đọc gói. */
 export const XP_TOTAL_MAX = 10_000_000;
+/** Số mã vùng tối đa của một ngày trong `skipTries` khi đọc gói (chủ sản phẩm chốt 2026-12-15). */
+export const SKIP_TRIES_DAY_IDS_MAX = 20;
+/** Mã vùng dài hơn chừng này trong `skipTries` bị bỏ khi đọc gói. */
+export const SKIP_TRIES_ID_MAX_LEN = 32;
 /** Số câu của một bài kiểm tra vượt vùng (EN-Q19). */
 export const SKIP_QUESTIONS = 12;
 /** Số Đèn Năng Lượng đầy (EN-Q9). */
@@ -324,4 +328,9 @@ export interface SyncResponseV1 {
   docs: ProgressDoc[];
   /** Hồ sơ đã bị xoá ở máy khác: máy nhận hỏi người chơi, không tự xoá (mvp-accounts CC-13). */
   deletedProfileIds?: string[];
+  /**
+   * Giờ máy chủ lúc xử lý yêu cầu (engagement design §2.1). Máy chạy giờ trước tính độ lệch và dời dấu sửa của gói trên máy
+   * (`shiftOwnStamps`). Máy chủ cũ không gửi thì thiếu: máy giữ cách cũ.
+   */
+  serverNow?: Iso;
 }

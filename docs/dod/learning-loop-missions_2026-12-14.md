@@ -62,6 +62,7 @@ Rương ngày / tuần (việc 6–9) không thuộc phần này, chỉ có `mis
 |---|---|---|---|
 | 1 | Đúng yêu cầu | Đạt | Design §4.1–§4.5. Test: `mission.test.ts` (từng nhóm, xoay 7 ngày Chồi / Cây / Mầm, ngày trước mốc, Hạt thêm màn, không ứng viên → màn thứ ba, `free` bỏ trùm / trò góc / trò không hợp đảo, trò xoay theo vòng, `typing` hết bài, tất định, nhiệm vụ đã có giữ nguyên), `record.test.ts` (2 sao không xong `stars`, một lượt 3 sao xong hai việc, `-free`, bài gõ, lượt ôn giữ luật cũ), `rewards.test.ts`, `MissionCard.test.ts`, `App.test.ts` |
 | 2 | Test xanh | Đạt | `verify.sh ll4 ll4` (Docker) 2026-12-15 sau rebase: content `968 passed`; game `150 files, 1547 passed`; content-sources `183 passed, 1 failed` (`decompress.test.ts` bzip2, lỗi môi trường đã biết). Không thêm `skip` / `todo` |
+| 2a | Test sau merge main (2026-12-16) | Đạt | Merge `origin/main` (#100 #102 #107 #110 #112), sửa xung đột `App.test.ts` (giữ cả hai nhóm ca) + `docs/ai/00-overview.md`: content `55 files, 992 passed`; game chỉ chạy phần xung đột `src/App.test.ts src/progress` `7 files, 230 passed`; typecheck, lint sạch |
 | 2a | Độ phủ 100% file bị đổi | Đạt | `coverage-changed.mjs origin/main`: "Đạt: mọi file bị đổi phủ 100%" |
 | 2b | Lint, typecheck | Đạt | `pnpm lint` sạch, `pnpm format:check` sạch; `pnpm -r typecheck` 5 gói xanh (lần chạy sau rebase đỏ một chỗ ở `MissionCard.test.ts`: trạng thái đèn thiếu `updatedAt` / `updatedBy`, đã sửa, typecheck game chạy lại xanh) |
 | 3 | Chơi không cần mạng | Không đổi | Không thêm file tĩnh; luật chạy trên máy từ gói |

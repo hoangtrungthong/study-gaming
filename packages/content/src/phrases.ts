@@ -152,6 +152,8 @@ export const phrases = {
   energyExplain: 'Mỗi từ sai ở màn trên bản đồ làm tắt một đèn. Ôn một lượt là nạp đầy đèn.',
   energyEmpty:
     'Hết Đèn Năng Lượng rồi. Ôn một lượt để nạp đầy đèn, hoặc chờ một lúc đèn sẽ tự sáng lại nhé. Màn đã xong thì vẫn chơi lại được.',
+  /** Câu ngắn khi Cây chạm màn bị chặn vì hết đèn (chốt 2026-12-15); lời nhắc đầy đủ vẫn là `energyEmpty`. */
+  energyEmptyTap: 'Hết Đèn Năng Lượng rồi. Ôn một lượt để nạp đầy nhé!',
   energyRefilled: 'Đèn Năng Lượng đã nạp đầy rồi!',
   playRemind: 'Bạn đã chơi ba mươi phút rồi. Nghỉ mắt một chút nhé, rồi chơi tiếp cũng được.',
   playRest: 'Hôm nay bạn chơi đủ rồi, mình nghỉ ngơi nhé! Muốn chơi thêm thì nhờ bố mẹ giúp.',
@@ -230,6 +232,8 @@ export const phrases = {
   accountSaved: 'Đã lưu tiến độ vào tài khoản.',
   accountReauth: 'Đăng nhập lại để đồng bộ tiến độ nhé.',
   accountUpdateGame: 'Cập nhật game để đồng bộ tiến độ nhé.',
+  // Chỉ ở Góc phụ huynh và màn Tài khoản (chủ sản phẩm chốt 2026-12-16), trẻ không thấy
+  accountTooLarge: 'Dữ liệu quá lớn, chưa đồng bộ được.',
   accountSignedOut: 'Đã đăng xuất. Tiến độ vẫn còn trên máy này.',
   accountDeleted: 'Đã xoá tài khoản.',
   accountDeletedElsewhere: 'Hồ sơ này đã bị xoá ở máy khác. Bố mẹ chọn xoá hay giữ trên máy này nhé.',

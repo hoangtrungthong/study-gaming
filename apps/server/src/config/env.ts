@@ -82,6 +82,11 @@ const schema = z.object({
   GOOGLE_SERVICE_ACCOUNT_JSON: optional,
   GOOGLE_SERVICE_ACCOUNT_FILE: optional,
   PURCHASE_ACCOUNT_HMAC_KEY: optional,
+  // App Store (phase-2 §9.4): thiếu mã app / sản phẩm hoặc PURCHASE_ACCOUNT_HMAC_KEY thì phần App Store tắt.
+  APP_STORE_BUNDLE_ID: optional,
+  APP_STORE_PRODUCT_ID: optional,
+  APP_STORE_APP_ID: optional,
+  APP_STORE_ENVIRONMENTS: list('Production,Sandbox'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
