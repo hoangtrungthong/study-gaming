@@ -39,7 +39,7 @@ async function goToDay(page: Page, day: string): Promise<void> {
 
 const cardsOf = (doc: SavedDoc | undefined) => Object.values(doc?.srs ?? {});
 
-test('Chồi: thẻ đến hạn hôm sau; lượt ôn 2 phần khác trò; task ôn xong ở phần 1; lượt sau bắt đầu trò khác', async ({
+test('Chồi: thẻ đến hạn hôm sau; lượt ôn 2 phần khác trò; task ôn xong ở phần 1; đúng thì thưa ra, sai thì mai ôn lại', async ({
   page,
 }, info) => {
   await page.clock.setFixedTime(noon('2026-03-02'));
@@ -81,10 +81,11 @@ test('Chồi: thẻ đến hạn hôm sau; lượt ôn 2 phần khác trò; task
   await result.getByRole('button', { name: 'Về đảo' }).click();
   await page.getByRole('button', { name: '← Bản đồ' }).click();
   await expect(task).toHaveClass(/done/);
-  await waitSaved(page, ([doc]) => cardsOf(doc).every((c) => c.ivl === 3 && c.due === '2026-03-06'));
+  // Lịch thích ứng (learning-loop §2.1): đúng đúng hạn → floor(1 × 250 / 100) = 2 ngày, ease 255
+  await waitSaved(page, ([doc]) => cardsOf(doc).every((c) => c.ivl === 2 && c.ease === 255 && c.due === '2026-03-05'));
 
-  // 3 ngày sau: thẻ lại đến hạn; lượt thứ 2 bắt đầu bằng trò khác (Ghép Đôi), phần 2 là Viết Lại Từ
-  await goToDay(page, '2026-03-06');
+  // 2 ngày sau: thẻ lại đến hạn; lượt thứ 2 bắt đầu bằng trò khác (Ghép Đôi), phần 2 là Viết Lại Từ
+  await goToDay(page, '2026-03-05');
   await openIsland(page, 'en');
   await review.click();
   await expect(page.getByRole('heading', { name: 'Ghép Đôi' })).toBeVisible();
@@ -93,10 +94,35 @@ test('Chồi: thẻ đến hạn hôm sau; lượt ôn 2 phần khác trò; task
   await result.getByTestId('result-next').click();
   await expect(page.getByRole('heading', { name: 'Viết Lại Từ' })).toBeVisible();
   await shot(page, info, 'review-part2');
-  await playWrite(page, 'en');
+  // Gõ sai một từ ở lượt đầu của phần 2
+  await playWrite(page, 'en', 1);
   await expect(result).toBeVisible();
   await expect(result.getByTestId('result-next')).toHaveCount(0);
   await waitSaved(page, ([doc]) => doc !== undefined && reviewRunsOf(doc) === 2);
+
+  // Đúng ở phần 1 → thẻ thưa ra: floor(2 × 255 / 100) = 5 ngày; từ gõ sai → 1 ngày, đến hạn ngày mai, thêm một lần quên
+  await waitSaved(page, ([doc]) => cardsOf(doc).some((c) => c.lapses === 1));
+  const after = cardsOf((await savedDocs(page))[0]);
+  const wrong = after.filter((c) => c.lapses === 1);
+  expect(wrong.length).toBeGreaterThan(0);
+  // ease − 20 từ 260 (đã đúng ở phần 1) hoặc 255 (chưa ôn ở phần 1)
+  for (const c of wrong) {
+    expect(c).toMatchObject({ ivl: 1, due: '2026-03-06' });
+    expect([240, 235]).toContain(c.ease);
+  }
+  // Mọi thẻ còn lại: đã thưa ra đúng một lần (phần 2 cùng ngày không tính thêm vì chưa đến hạn), hoặc chưa ôn lượt này
+  const rest = after.filter((c) => c.lapses === 0);
+  const spaced = { ivl: 5, ease: 260, due: '2026-03-10' };
+  const untouched = { ivl: 2, ease: 255, due: '2026-03-05' };
+  for (const c of rest) expect([spaced, untouched]).toContainEqual({ ivl: c.ivl, ease: c.ease, due: c.due });
+  expect(rest.some((c) => c.ivl === spaced.ivl)).toBe(true);
+
+  // Hôm sau: chỉ thẻ đến hạn (từ gõ sai, cùng thẻ chưa ôn nếu có) hiện ở nút "Ôn"; thẻ đã thưa ra chưa đến hạn
+  const dueTomorrow = after.filter((c) => c.due <= '2026-03-06').length;
+  expect(dueTomorrow).toBeLessThan(after.length);
+  await goToDay(page, '2026-03-06');
+  await openIsland(page, 'en');
+  await expect(review).toHaveAccessibleName(`Ôn tập, ${dueTomorrow} từ đến hạn`);
 });
 
 test('Mầm: lượt ôn chỉ 1 phần (trò nhận ra), không có "Tiếp"', async ({ page }, info) => {

@@ -12,6 +12,7 @@ import { Clock } from '../src/common/clock.js';
 import { DB } from '../src/common/tokens.js';
 import type { Database } from '../src/db/db.js';
 import { MemoryMailDriver, type MailDriver } from '../src/auth/mail/mail.driver.js';
+import type { AppleKeysLoader } from '../src/auth/apple.verifier.js';
 import type { GooglePlayClient } from '../src/billing/google-play.client.js';
 import { PingModule } from './admin-ping.js';
 import { testDbUrl } from './db-url.js';
@@ -76,7 +77,7 @@ export interface TestApp {
 /** Dựng máy chủ đầy đủ (như `main.ts`) trên DB thử; xoá sạch dữ liệu trước. */
 export async function startApp(
   overrides: Record<string, string> = {},
-  options: { mail?: MailDriver; googlePlay?: GooglePlayClient } = {},
+  options: { mail?: MailDriver; googlePlay?: GooglePlayClient; appleKeys?: AppleKeysLoader } = {},
 ): Promise<TestApp> {
   const env = testEnv(overrides);
   const clock = new FakeClock();
@@ -85,7 +86,14 @@ export async function startApp(
   const logs: string[] = [];
   logSinks.add(logs);
   const app = await NestFactory.create<NestExpressApplication>(
-    AppModule.forRoot(env, { logStream, clock, mail, googlePlay: options.googlePlay, imports: [PingModule] }),
+    AppModule.forRoot(env, {
+      logStream,
+      clock,
+      mail,
+      googlePlay: options.googlePlay,
+      appleKeys: options.appleKeys,
+      imports: [PingModule],
+    }),
     {
       bodyParser: false,
       bufferLogs: true,

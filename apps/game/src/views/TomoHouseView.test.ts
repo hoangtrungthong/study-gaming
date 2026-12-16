@@ -15,8 +15,16 @@ vi.mock('../audio', async () => {
   return audio.mock;
 });
 
-const { activeDoc, createProfile, disposeProgress, flushProgress, initProgress, updateActiveDoc } =
-  await import('../progress/store');
+const {
+  activeDoc,
+  createProfile,
+  disposeProgress,
+  flushProgress,
+  initProgress,
+  placeActiveDecor,
+  progress,
+  updateActiveDoc,
+} = await import('../progress/store');
 const { default: TomoHouseView } = await import('./TomoHouseView.vue');
 
 const at = '2026-12-14T00:00:00.000Z';
@@ -60,6 +68,7 @@ afterEach(async () => {
 
 describe('TomoHouseView (phase-2 design §7.2)', () => {
   it('chưa có đồ: Tomo chào; đủ ô; chạm ô thì đọc tên ô và lời "chưa có đồ"; đồ chưa có mờ, chạm thì nói cách nhận', async () => {
+    await withProfile();
     const w = mount(TomoHouseView);
     expect(audio.mock!.said[0]).toEqual([vi_(phrases.houseHello)]);
     expect(w.findAll('.slot')).toHaveLength(decorFile.slots.length);
@@ -72,8 +81,11 @@ describe('TomoHouseView (phase-2 design §7.2)', () => {
     // Chỉ đồ của vùng người chơi thấy: vùng draft (en-r4) không hiện
     expect(w.find('[data-testid="house-item-en-r4-boss"]').exists()).toBe(false);
     expect(item(w, 'en-r1-region').attributes('data-state')).toBe('locked');
-    expect(item(w, 'en-r1-region').attributes('aria-disabled')).toBe('true');
+    // Đồ khoá vẫn chạm được (Tomo nói cách nhận): không `aria-disabled`, trạng thái nằm trong tên như trò khoá ở Chơi tự do
+    expect(item(w, 'en-r1-region').attributes('aria-disabled')).toBeUndefined();
     expect(item(w, 'en-r1-region').attributes('aria-label')).toBe('Mỏ neo, chưa có');
+    expect(item(w, 'en-r1-region').classes()).toContain('locked');
+    expect(item(w, 'en-r1-region').find('.lock').exists()).toBe(true);
     await item(w, 'en-r1-region').trigger('click');
     expect(audio.mock!.said.at(-1)).toEqual([
       vi_(phrases.houseLockedRegion),
@@ -123,6 +135,40 @@ describe('TomoHouseView (phase-2 design §7.2)', () => {
     await item(w, 'en-r1-bonus').trigger('click');
     expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.houseLockedBonus), vi_('Bến Cảng ABC')]);
     expect(activeDoc.value!.decor!.room.table).toBeUndefined();
+    w.unmount();
+  });
+
+  it('kho chưa nạp xong: phòng chỉ có khung (không "trống", không chạm, không dải đồ); nạp xong thì ô đang có đồ đọc đúng tên', async () => {
+    const w = mount(TomoHouseView, { props: { focusSlot: 'wall-left' } });
+    const room = w.get('[data-testid="house-room"]');
+    expect(room.attributes('aria-busy')).toBe('true');
+    expect(w.get('[data-testid="house-loading"]').text()).toBe('Đang mở phòng…');
+    expect(room.findAll('.slot.loading')).toHaveLength(decorFile.slots.length);
+    expect(room.findAll('.slot.loading').every((s) => s.attributes('aria-hidden') === 'true')).toBe(true);
+    expect(room.findAll('button')).toHaveLength(0);
+    expect(room.find('[aria-label]').exists()).toBe(false);
+    expect(room.text()).not.toContain('trống');
+    expect(room.text()).not.toContain('＋');
+    // Ô chọn sẵn từ "Bày ngay": chưa hiện dải đồ (chưa biết đồ nào đã có)
+    expect(w.find('[data-testid="house-tray"]').exists()).toBe(false);
+
+    await withProfile('en-r1');
+    placeActiveDecor('wall-left', 'en-r1-region');
+    await flushPromises();
+    expect(room.attributes('aria-busy')).toBeUndefined();
+    expect(w.find('[data-testid="house-loading"]').exists()).toBe(false);
+    expect(slot(w, 'wall-left').attributes('aria-label')).toBe('Tường trái: Mỏ neo');
+    expect(item(w, 'en-r1-region').attributes('data-state')).toBe('owned');
+    w.unmount();
+  });
+
+  it('không mở được kho (storeOff): không chờ mãi, phòng trống thật và chạm được', async () => {
+    progress.storeOff = true;
+    const w = mount(TomoHouseView);
+    expect(w.get('[data-testid="house-room"]').attributes('aria-busy')).toBeUndefined();
+    expect(slot(w, 'wall-left').attributes('aria-label')).toBe('Tường trái: trống');
+    await slot(w, 'wall-left').trigger('click');
+    expect(w.find('[data-testid="house-tray"]').exists()).toBe(true);
     w.unmount();
   });
 

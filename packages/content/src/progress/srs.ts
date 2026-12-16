@@ -1,10 +1,14 @@
 import { decks, subjects } from '../decks.js';
-import { addDays } from './day.js';
+import { addDays, diffDays } from './day.js';
 import type { DayKey, Iso, LevelRecordInput, SrsCard, SrsCardV4 } from './types.js';
 
 /**
  * Hệ số dễ, phần trăm nguyên (learning-loop LL-Q2, design §2.1): thẻ mới 250, sàn 130, trần 300; sai −20, đúng khi đến hạn
  * +5.
+ *
+ * Luật lịch ôn là biến thể rút gọn của SM-2 (chỉ đúng / sai / Đèn Pin, không chấm 0–5, chỉ số nguyên). Ghi chú bản quyền
+ * theo điều kiện dùng SM-2 của SuperMemo World (review-srs SR-Q1, learning-loop LL-Q1), cũng hiện ở màn Nguồn dữ liệu
+ * (`SRS_CREDIT`): Algorithm SM-2, (C) Copyright SuperMemo World, 1991. https://www.supermemo.com https://www.supermemo.eu
  */
 export const EASE_START = 250;
 export const EASE_MIN = 130;
@@ -15,19 +19,9 @@ export const EASE_RIGHT = 5;
 export const IVL_MAX = 60;
 /** Ngưỡng "đã thuộc" cho Góc phụ huynh: `ivl` ≥ 30 ngày (LL-Q2). */
 export const MASTERED_IVL = 30;
-/**
- * Thang cố định cũ (SR-Q1: 1, 3, 7, 14 + bậc 30 "đã thuộc"), bậc cuối lặp lại. Dùng để chuyển thẻ gói 2…4 (`fromV4`) và,
- * tới khi có luật thích ứng (learning-loop việc 2), để tính lần ôn tiếp theo.
- */
+/** Thang cố định cũ (SR-Q1: 1, 3, 7, 14 + bậc 30 "đã thuộc"), chỉ còn dùng để chuyển thẻ gói 2…4 (`fromV4`, design §3.3). */
 export const LEGACY_INTERVALS = [1, 3, 7, 14, 30] as const;
 const LEGACY_LAST_STEP = LEGACY_INTERVALS.length - 1;
-
-/** Bậc của thang cũ ứng với một khoảng: bậc lớn nhất có khoảng ≤ `ivl` (thẻ chuyển từ gói 4 khớp đúng một bậc). */
-function legacyStep(ivl: number): number {
-  let step = 0;
-  while (step < LEGACY_LAST_STEP && LEGACY_INTERVALS[step + 1]! <= ivl) step++;
-  return step;
-}
 
 /** Ease của thẻ chuyển từ gói 2…4 (LL-Q5 (a)): mỗi lần quên −20, tối đa 3 lần (250 / 230 / 210 / 190). */
 export function easeFromLapses(lapses: number): number {
@@ -73,11 +67,16 @@ export function isDue(card: Pick<SrsCard, 'due'>, today: DayKey): boolean {
 }
 
 /**
- * Trạng thái mới của một thẻ sau một lượt (review-srs design §2, SR-Q7). Thẻ chưa có là lần gặp đầu. `undefined` = không
- * đổi (đúng khi chưa đến hạn: chơi lại một màn nhiều lần không làm từ "thuộc" giả).
+ * Trạng thái mới của một thẻ sau một lượt (learning-loop design §2.1, LL-Q1…LL-Q3). Thẻ chưa có là lần gặp đầu.
+ * `undefined` = không đổi (đúng khi chưa đến hạn: chơi lại một màn nhiều lần không làm từ "thuộc" giả).
  *
- * Tạm thời vẫn theo thang cũ (learning-loop việc 1.2): đúng khi đến hạn thì `ivl` lên bậc kế của `LEGACY_INTERVALS`, sai về
- * 1 ngày; `ease` chưa dùng nên giữ nguyên (thẻ mới `EASE_START`). Luật thích ứng thay hàm này ở việc 2 (design §2.1).
+ * - Sai: `ivl` 1, `ease` −20 (sàn 130), đến hạn ngày mai, thêm một lần quên.
+ * - Đèn Pin: giữ `ivl`, `ease`; đến hạn ngày mai.
+ * - Đúng khi đến hạn: `late = min(số ngày trễ, ivl)`, `base = ivl + floor(late / 2)`,
+ *   `ivl' = min(60, max(ivl + 1, floor(base × ease / 100)))`, `ease' = min(300, ease + 5)`.
+ *
+ * Chỉ phép tính số nguyên nhỏ (`base × ease` ≤ 120 × 300) và `Math.floor` của phép chia hai số nguyên: kết quả giống hệt nhau
+ * trên V8 (Android, Node máy chủ) và JavaScriptCore (iOS), nên hai máy ghi cùng một thẻ. Không rải ngày (LL-Q3).
  */
 export function applyOutcome(card: SrsCard | undefined, outcome: Outcome, ctx: SrsContext): SrsCard | undefined {
   const stamp = { updatedAt: ctx.at, updatedBy: ctx.deviceId };
@@ -85,13 +84,25 @@ export function applyOutcome(card: SrsCard | undefined, outcome: Outcome, ctx: S
   if (!card) return { due: tomorrow, ivl: 1, ease: EASE_START, lapses: 0, ...stamp };
   // Giữ loại thẻ (kể cả loại của bản sau) để lần gộp không làm mất nó
   const keep = card.kind === undefined ? {} : { kind: card.kind };
-  const { ease, lapses } = card;
-  if (outcome === 'wrong') return { due: tomorrow, ivl: 1, ease, lapses: lapses + 1, ...keep, ...stamp };
-  if (outcome === 'hinted') return { due: tomorrow, ivl: card.ivl, ease, lapses, ...keep, ...stamp };
+  const { ivl, ease, lapses } = card;
+  if (outcome === 'wrong') {
+    return {
+      due: tomorrow,
+      ivl: 1,
+      ease: Math.max(EASE_MIN, ease - EASE_WRONG),
+      lapses: lapses + 1,
+      ...keep,
+      ...stamp,
+    };
+  }
+  if (outcome === 'hinted') return { due: tomorrow, ivl, ease, lapses, ...keep, ...stamp };
   if (!isDue(card, ctx.today)) return undefined;
-  // Thẻ của luật sau có thể dài hơn bậc cuối (tới IVL_MAX): đúng thì không rút ngắn khoảng
-  const ivl = Math.max(card.ivl, LEGACY_INTERVALS[Math.min(legacyStep(card.ivl) + 1, LEGACY_LAST_STEP)]!);
-  return { due: addDays(ctx.today, ivl), ivl, ease, lapses, ...keep, ...stamp };
+  // Trễ tính tối đa bằng `ivl`: đồng hồ máy bị chỉnh tới xa không đẩy thẻ ra trần ngay
+  const late = Math.min(diffDays(ctx.today, card.due), ivl);
+  const base = ivl + Math.floor(late / 2);
+  const next = Math.min(IVL_MAX, Math.max(ivl + 1, Math.floor((base * ease) / 100)));
+  const nextEase = Math.min(EASE_MAX, ease + EASE_RIGHT);
+  return { due: addDays(ctx.today, next), ivl: next, ease: nextEase, lapses, ...keep, ...stamp };
 }
 
 /** Một kết quả cho mỗi id của lượt (Yêu cầu 2.3): sai bất kỳ lần nào thắng Đèn Pin, Đèn Pin thắng đúng. */

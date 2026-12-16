@@ -4,8 +4,9 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { HOUR, MINUTE } from '../common/clock.js';
 import { ZodValidationPipe } from '../common/zod.pipe.js';
-import { GOOGLE_VERIFIER } from '../common/tokens.js';
+import { APPLE_VERIFIER, GOOGLE_VERIFIER } from '../common/tokens.js';
 import { AuthService, type SignedIn } from './auth.service.js';
+import type { AppleVerifier } from './apple.verifier.js';
 import type { GoogleVerifier } from './google.verifier.js';
 import {
   ADMIN_COOKIE,
@@ -24,6 +25,12 @@ const playerClient = z.enum(['web', 'android']);
 const googleBody = z.object({
   idToken: z.string().min(1).max(4096),
   client: z.enum(['web', 'android', 'admin']),
+  consent,
+});
+/** Chỉ người chơi (app iOS gửi `client: 'android'` như mọi bản app gốc, `session.ts`); quản trị vẫn đăng nhập bằng Google. */
+const appleBody = z.object({
+  identityToken: z.string().min(1).max(4096),
+  client: playerClient,
   consent,
 });
 const startBody = z.object({ email: z.string().max(320) });
@@ -45,7 +52,7 @@ function respond(res: Response, client: SessionClient, signedIn: SignedIn) {
 
 const publicPart = ({ id, email, providers, createdAt }: SignedIn['user']) => ({ id, email, providers, createdAt });
 
-/** Đăng nhập Google / email OTP, đăng xuất (design §8). */
+/** Đăng nhập Google / Apple / email OTP, đăng xuất (design §8; Apple: phase-2 design §9.3). */
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -53,6 +60,7 @@ export class AuthController {
     private readonly otp: OtpService,
     private readonly sessions: SessionService,
     @Inject(GOOGLE_VERIFIER) private readonly google: GoogleVerifier,
+    @Inject(APPLE_VERIFIER) private readonly apple: AppleVerifier,
   ) {}
 
   @Post('google')
@@ -65,6 +73,23 @@ export class AuthController {
     const identity = await this.google.verify(body.idToken);
     const signedIn = await this.auth.signIn(
       { provider: 'google', subject: identity.sub, email: identity.email },
+      body.client,
+      body.consent,
+    );
+    return respond(res, body.client, signedIn);
+  }
+
+  /** Như Google: cùng email thì gắn vào tài khoản đã có (CC-10); chỉ lưu `sub` và email, không lưu token. */
+  @Post('apple')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 30, ttl: 10 * MINUTE } })
+  async appleSignIn(
+    @Body(new ZodValidationPipe(appleBody)) body: z.infer<typeof appleBody>,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const identity = await this.apple.verify(body.identityToken);
+    const signedIn = await this.auth.signIn(
+      { provider: 'apple', subject: identity.sub, email: identity.email },
       body.client,
       body.consent,
     );
