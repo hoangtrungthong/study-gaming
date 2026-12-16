@@ -23,7 +23,7 @@ Ngày 2026-12-15. Feature. Spec `phase-2` design §7.3 (chỗ `doubleDecor` / `r
    - Khi nhận `doubled`, đồ được thêm vào màn.
 6. **Tài liệu.**
    - `docs/ads.md` mục 4: đoạn nhân đôi.
-   - `docs/game-design.md` 12.2: mục 12 P2-D2, chờ chốt.
+   - `docs/game-design.md` 12.2: mục 14 P2-D2, chờ chốt.
    - `docs/feature-checklist.md`, `docs/ai/00-overview.md`.
    - Spec: design §7.3 ghi phần đã làm; tasks 19.3 đã đánh `[x]`.
 
@@ -32,7 +32,7 @@ Ngày 2026-12-15. Feature. Spec `phase-2` design §7.3 (chỗ `doubleDecor` / `r
 | # | Mục | Kết quả | Bằng chứng / thiếu gì |
 |---|---|---|---|
 | 1 | Đúng yêu cầu | Đạt | `rewards.ts` cộng `decor.bonus` (`rewards.test.ts`); người đã mua nhận ngay (`adService.test.ts` ca nhân đôi; `DecorRewardView.test.ts` "Nhận ngay"); luồng thật RewardOffer → adService → rewards → gói → màn (`App.test.ts` "Chồi nhân đôi") |
-| 2 | Test xanh | Đạt | game 150 file / 1548 test, content 955 test xanh (sau khi rebase lên `origin/main` `6770db0`). content-sources 183/184: `decompress.test.ts` (bzip2) đỏ do môi trường, như mọi lần, file không bị đổi |
+| 2 | Test xanh | Đạt | game 150 file / 1548 test, content 955 test xanh (sau khi rebase lên `origin/main` `6770db0`). content-sources 183/184: `decompress.test.ts` (bzip2) đỏ do môi trường, như mọi lần, file không bị đổi. Sau khi merge `origin/main` `ac03061` (2026-12-16): 17 file / 362 test của `src/progress`, `App.test.ts`, `TomoHouseView`, `DecorRewardView`, `src/ads` xanh; typecheck, lint xanh |
 | 2a | Độ phủ 100% file bị đổi | Đạt | `node scripts/coverage-changed.mjs origin/main`: "Đạt: mọi file bị đổi phủ 100%." (gồm cả 19.2) |
 | 2b | Lint, typecheck | Đạt | `pnpm lint`, `pnpm -r typecheck` sạch; `pnpm format:check` sạch |
 | 3 | Chơi không cần mạng | Đạt | Không thêm file tĩnh. Khi mất mạng, lời mời xem quảng cáo bị ẩn (`decide` → `offline`); người đã mua vẫn nhận được (test `adService` ca nhân đôi). Không chạy E2E offline (19.5) |
