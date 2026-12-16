@@ -1,4 +1,4 @@
-import { numberSegments, phrases, viSegment, type DayKey, type SpeechSegment } from '@study/content';
+import { numberSegments, phrases, viSegment, type SpeechSegment, type WeekProgress } from '@study/content';
 import { safeLocalStorage } from '../ads/storage';
 
 /** Rương đã xem trên máy này (learning-loop design §5.4): hồ sơ → khoá rương đã mở. Không đồng bộ. */
@@ -12,7 +12,8 @@ function readSeen(storage: Storage | null): Seen {
     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
     const seen: Seen = {};
     for (const [id, keys] of Object.entries(raw)) {
-      if (Array.isArray(keys)) seen[id] = keys.filter((k): k is string => typeof k === 'string');
+      // `__proto__` từ chuỗi bị sửa tay sẽ đổi prototype của `seen` thay vì thêm một hồ sơ
+      if (Array.isArray(keys) && id !== '__proto__') seen[id] = keys.filter((k): k is string => typeof k === 'string');
     }
     return seen;
   } catch {
@@ -27,12 +28,17 @@ export function chestSeen(profileId: string, key: string, storage = safeLocalSto
 }
 
 /**
- * Ghi rương `key` đã mở. Chỉ giữ khoá của ngày `today` (rương cũ không bao giờ hiện lại), nên danh sách không lớn dần.
- * Bộ nhớ đầy / bị chặn thì bỏ qua: rương chỉ hiện lại lần mở sau.
+ * Ghi rương `key` đã mở. Chỉ giữ các khoá còn hiện được (`current`: rương hôm nay và rương tuần này, rương cũ không bao giờ
+ * hiện lại), nên danh sách không lớn dần. Bộ nhớ đầy / bị chặn thì bỏ qua: rương chỉ hiện lại lần mở sau.
  */
-export function markChestSeen(profileId: string, key: string, today: DayKey, storage = safeLocalStorage()): void {
+export function markChestSeen(
+  profileId: string,
+  key: string,
+  current: readonly string[],
+  storage = safeLocalStorage(),
+): void {
   const seen = readSeen(storage);
-  const keep = (seen[profileId] ?? []).filter((k) => k.endsWith(today) && k !== key);
+  const keep = (seen[profileId] ?? []).filter((k) => current.includes(k) && k !== key);
   seen[profileId] = [...keep, key];
   try {
     storage?.setItem(CHEST_SEEN_KEY, JSON.stringify(seen));
@@ -44,4 +50,24 @@ export function markChestSeen(profileId: string, key: string, today: DayKey, sto
 /** Lời Tomo tặng quà: "Bạn đã xong nhiệm vụ hôm nay! Tomo tặng bạn <n> Đèn Pin." (design §9). */
 export function chestSegments(hints: number): SpeechSegment[] {
   return [viSegment(phrases.chestOpen), ...numberSegments(hints), viSegment(phrases.chestHints)];
+}
+
+/** Lời rương tuần: "Cả tuần bạn chăm quá! Rương tuần có <n> Đèn Pin." (design §9). */
+export function weekChestSegments(hints: number): SpeechSegment[] {
+  return [viSegment(phrases.weekChestOpen), ...numberSegments(hints), viSegment(phrases.chestHints)];
+}
+
+/**
+ * Lời tiến độ tuần (design §6.4, §9): đã mở rương tuần thì khen; chưa thì "Tuần này bạn đã xong <n> ngày. Còn <m> ngày nữa là
+ * mở rương tuần." Không đếm ngược giờ, không câu "sắp hết tuần" (Yêu cầu 8.3).
+ */
+export function weekSegments(week: WeekProgress): SpeechSegment[] {
+  if (week.claimed) return [viSegment(phrases.weekDone)];
+  return [
+    viSegment(phrases.weekProgress),
+    ...numberSegments(week.done),
+    viSegment(phrases.weekProgressDays),
+    ...numberSegments(Math.max(0, week.goal - week.done)),
+    viSegment(phrases.weekProgressLeft),
+  ];
 }

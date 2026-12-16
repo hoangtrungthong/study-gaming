@@ -340,6 +340,7 @@ Mở app → Nhiệm vụ hôm nay (2 màn + 1 việc đổi món + 1 lượt ô
 | **Sao** | 1–3 sao mỗi màn, chơi lại để lấy đủ sao |
 | **Chuỗi ngày** | Đếm ngày học liên tiếp; có "vé nghỉ" để không mất chuỗi khi bận |
 | **Nhiệm vụ hôm nay** | 4 việc mỗi ngày (learning-loop LL-Q6, LL-Q7): 2 màn, 1 việc đổi món xoay theo ngày, 1 lượt ôn. Việc đổi món: "Ba sao" (lấy đủ 3 sao ở một màn đã chơi, Chồi / Cây), "Chơi tự do" (một lượt một trò của đảo vừa chơi), "Luyện gõ" (bài gõ kế tiếp); mỗi việc xong bằng một lượt. Mầm không có "Ba sao"; Hạt không có việc đổi món (thêm một màn). Loại của ngày không có gì để làm thì sang loại sau, không loại nào thì thêm một màn. Màn đã bị gỡ khỏi bản đồ: việc hiện mờ "Đã đổi bài" và tính là xong |
+| **Rương nhiệm vụ, nhiệm vụ tuần** | Xong hết nhiệm vụ hôm nay thì tự nhận rương ngày 1 Đèn Pin; trong tuần (thứ Hai → Chủ nhật) nhận rương ngày đủ Mầm 3 / Chồi 4 / Cây 4 ngày thì tự nhận rương tuần 3 Đèn Pin (learning-loop LL-Q8…LL-Q16). Phần thưởng cố định, không quay số, không quảng cáo; nhận một lần dù chơi trên mấy máy. Trang chủ mở rương chưa xem, Tomo đọc phần quà. Chồi / Cây thấy dải 7 ô của tuần dưới thẻ nhiệm vụ, Mầm thấy hộp quà nhỏ có chấm cạnh nút Chơi, chạm thì Tomo đọc. Không đếm ngược, bỏ ngày không mất gì. Hạt không có rương. Đồ trang trí "của tuần" chờ chốt (mục 12.2) |
 | **Ôn tập thông minh** | Từ đã gặp ở mọi lượt được hỏi lại theo lịch thích ứng (lặp lại ngắt quãng, biến thể SM-2 rút gọn, chỉ số nguyên; learning-loop LL-Q1…LL-Q3): mỗi thẻ có khoảng ngày và hệ số dễ; nhớ đúng khi đến hạn thì khoảng giãn ra (vd. 1 → 2 → 5 → 13 → 34 ngày, tối đa 60), từ hay quên giãn chậm hơn; sai thì về 1 ngày và hệ số dễ giảm; dùng Đèn Pin thì mai ôn lại. Từ có khoảng ≥ 30 ngày là "đã thuộc". Ghi chú bản quyền SM-2 ở màn Nguồn dữ liệu. Mỗi lượt ôn đổi trò: phần 1 nhận ra (Nghe Chọn, Ghép Đôi, Hứng Sao, Lật Thẻ Nhớ), Chồi / Cây thêm phần 2 gõ lại (Mưa Chữ, Viết Lại Từ). Có trần thẻ mỗi ngày (SR-Q1…SR-Q13, spec `review-srs`) |
 | **Kỷ lục Mưa Chữ** | Điểm cao nhất, số từ gõ đúng liên tiếp, tốc độ gõ |
 | **Nhà của Tomo** | Phòng riêng, trang trí bằng đồ nhận được từ các màn |
@@ -743,3 +744,9 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     mua (`canGrantWithoutAd` cần tầng 1 bật, `rules.ts:155`); quảng cáo có thưởng chỉ có trên Android (web chưa có ở MVP, iOS
     còn `noop`). Chồi / Cây ở các bản đó không bao giờ có đồ thưởng (15 / 45 đồ). Đề xuất để chủ sản phẩm chọn: giữ như vậy,
     hay khi không có quảng cáo có thưởng thì nhận luôn như Mầm.
+15. **LL-Q21 Đồ trang trí "của tuần" (learning-loop việc 9.2):** LL-Q12 (a) đã chốt rương tuần thêm 1 đồ "của tuần" theo thứ
+    tự cố định khi Nhà của Tomo có dữ liệu đồ. `data/decor.json` đã có (phase-2 việc 19.1) nhưng mọi đồ gắn với một vùng
+    (`region` / `boss` / `bonus`), chưa có đồ nào "của tuần". Đề xuất: thêm nguồn `week` và một danh sách riêng khoảng 12 đồ
+    (tên, emoji, ô do chủ sản phẩm duyệt), rương tuần thứ n nhận đồ thứ n chưa có, hết danh sách thì chỉ Đèn Pin. Cách khác:
+    lấy từ đồ `bonus` (trái LL-Q12), hoặc bỏ đồ tuần. Chi tiết ở `.kiro/specs/learning-loop/requirements.md`, "Chờ chốt".
+    Rương tuần đã chạy với 3 Đèn Pin.

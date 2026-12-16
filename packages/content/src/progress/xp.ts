@@ -1,6 +1,6 @@
 import { FREE_PLAY_SUFFIX } from '../regions.js';
 import type { AgeGroup } from '../types.js';
-import { addDays, diffDays } from './day.js';
+import { addDays } from './day.js';
 import { parseReviewId } from './review.js';
 import { dayClaimKey, missionComplete, type TaskCheck } from './rewards.js';
 import {
@@ -14,6 +14,7 @@ import {
   type Mission,
   type ProgressDoc,
 } from './types.js';
+import { weekStart } from './week.js';
 
 /** Hạt Sáng của từng loại lượt (engagement EN-Q2, design §3). */
 export const XP = { level: 10, perStar: 2, review: 10, typing: 5, mission: 10, free: 2, theme: 15 } as const;
@@ -76,14 +77,8 @@ export function dayXp(doc: XpDoc, day: DayKey, exists?: TaskCheck): number {
   return played + (paid ? XP.mission : 0);
 }
 
-/** Một thứ Hai cố định để tìm thứ Hai của tuần (như khoá `week:` của learning-loop LL-Q13). */
-const MONDAY = '2026-01-05';
-
-/** Thứ Hai của tuần chứa `day` (tuần bắt đầu thứ Hai). */
-export function mondayOf(day: DayKey): DayKey {
-  const offset = ((diffDays(day, MONDAY) % 7) + 7) % 7;
-  return addDays(day, -offset);
-}
+/** Thứ Hai của tuần chứa `day` (tuần bắt đầu thứ Hai): cùng tuần với khoá `week:` của rương tuần (learning-loop LL-Q13). */
+export const mondayOf: (day: DayKey) => DayKey = weekStart;
 
 /** Hạt Sáng 7 ngày bắt đầu từ `monday` (`exists` như `dayXp`). */
 export function weekXp(doc: XpDoc, monday: DayKey, exists?: TaskCheck): number {

@@ -237,6 +237,78 @@ test('Rương ngày, Mầm: rương hiện khi mở trang chủ, nút lớn; đ�
   await shot(page, info, 'home-mam-gift');
 });
 
+/** Thêm rương ngày đã nhận cho các ngày `days` (như máy này hoặc máy khác đã nhận). */
+const addDayClaims =
+  (...days: string[]) =>
+  (doc: Record<string, unknown>) => {
+    const claims = (doc.claims ?? {}) as Record<string, { at: string; hints: number }>;
+    for (const day of days) claims[`day:${day}`] = { at: `${day}T05:00:00.000Z`, hints: 1 };
+    doc.claims = claims;
+  };
+
+test('Nhiệm vụ tuần (learning-loop §6): Chồi thấy dải 7 ô; ngày thứ tư xong thì rương ngày rồi rương tuần', async ({
+  page,
+}, info) => {
+  // 2026-03-05 là thứ Năm, tuần bắt đầu thứ Hai 2026-03-02
+  await page.clock.setFixedTime(new Date('2026-03-05T12:00:00'));
+  await startNewProfile(page);
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-05'] !== undefined);
+  await editSavedDocs(page, addDayClaims('2026-03-02', '2026-03-03'));
+  await expect(homeHeading(page)).toBeVisible();
+  const strip = page.getByTestId('week-strip');
+  await expect(strip).toHaveAccessibleName('Tuần này đã xong 2 trên 4 ngày');
+  await expect(page.getByTestId('week-goal')).toHaveText('🎁 2/4');
+  await expect(page.locator('[data-testid^="week-day-"].got')).toHaveCount(2);
+  await expect(page.getByTestId('week-day-3')).toHaveClass(/today/);
+  await expectNoHorizontalScroll(page);
+  await shot(page, info, 'home-week-strip');
+
+  // Thứ Tư đã nhận, hôm nay xong mọi việc: thẻ nhiệm vụ nhận rương ngày và rương tuần (4/4) cùng lần
+  await editSavedDocs(page, (doc) => {
+    addDayClaims('2026-03-04')(doc);
+    finishMissionExcept('2026-03-05')(doc);
+  });
+  await waitSaved(page, ([doc]) => claimsOf(doc)?.['week:2026-03-02']?.hints === 3);
+  const chest = page.getByTestId('chest');
+  await expect(chest.getByRole('dialog', { name: phrases.chestTitle })).toBeVisible();
+  await page.getByTestId('chest-close').click();
+  await expect(chest.getByRole('dialog', { name: phrases.weekChestTitle })).toBeVisible();
+  await expect(page.getByTestId('chest-hints')).toHaveText('🔦 +3 Đèn Pin');
+  await expect(page.getByTestId('chest-close')).toBeFocused();
+  await expect(chest.getByRole('link')).toHaveCount(0);
+  await expect(chest.getByRole('dialog')).toHaveCSS('opacity', '1');
+  await shot(page, info, 'home-week-chest');
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveCount(0);
+  await expect(page.getByTestId('week-goal')).toHaveText('🎁 Đã mở');
+  await expect(page.locator('[data-testid^="week-day-"].got')).toHaveCount(4);
+  await shot(page, info, 'home-week-done');
+
+  // Tải lại: cả hai rương đã mở trên máy này thì không hiện lại; kho Đèn Pin 3 + 3 rương ngày cài sẵn + 1 + 3
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('week-goal')).toHaveText('🎁 Đã mở');
+  await expect(chest).toHaveCount(0);
+  await openIsland(page, 'en');
+  await page.getByTestId(`level-${LEVEL_1}`).click();
+  await expect(hintButton(page, 10)).toBeVisible();
+});
+
+test('Nhiệm vụ tuần, Mầm: hộp quà nhỏ có chấm cạnh nút Chơi lớn', async ({ page }, info) => {
+  await page.clock.setFixedTime(new Date('2026-03-04T12:00:00'));
+  await startNewProfile(page, { age: 'mam' });
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-04'] !== undefined);
+  await editSavedDocs(page, addDayClaims('2026-03-02'));
+  const box = page.getByTestId('week-strip');
+  await expect(box).toHaveAccessibleName('Tuần này đã xong 1 trên 3 ngày');
+  await expect(box.locator('.dot')).toHaveCount(3);
+  await expect(box.locator('.dot.got')).toHaveCount(1);
+  expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(80);
+  await expect(page.getByTestId('mission-play')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await shot(page, info, 'home-week-mam');
+});
+
 test('Chuỗi ngày: bỏ một ngày thì vé nghỉ giữ chuỗi và Tomo báo', async ({ page }) => {
   // Giờ cố định giữa ngày: không đổi ngày dù múi giờ máy chạy test là gì.
   await page.clock.setFixedTime(new Date('2026-03-02T12:00:00'));

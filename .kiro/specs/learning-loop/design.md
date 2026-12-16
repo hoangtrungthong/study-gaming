@@ -252,9 +252,9 @@ không khoá rương mãi. Thẻ nhiệm vụ hiện việc đó mờ, nhãn "Đ
 ```ts
 /** Đèn Pin của rương ngày / tuần theo nhóm (LL-Q8, LL-Q12). Hạt không có rương (LL-Q15). */
 export const DAY_CHEST_HINTS: Record<AgeGroup, number> = { hat: 0, mam: 1, choi: 1, cay: 1 };
-export const WEEK_CHEST_HINTS: Record<AgeGroup, number> = { hat: 0, mam: 3, choi: 3, cay: 3 }; // việc 8
+export const WEEK_CHEST_HINTS: Record<AgeGroup, number> = { hat: 0, mam: 3, choi: 3, cay: 3 };
 export const dayClaimKey = (day: DayKey) => `day:${day}`;
-export const weekClaimKey = (monday: DayKey) => `week:${monday}`; // việc 8
+export const weekClaimKey = (monday: DayKey) => `week:${monday}`;
 ```
 
 `CLAIM_HINTS_MAX = 10` (trần khi đọc gói, §3.3) nằm ở `types.ts` cạnh `RewardClaim` (việc 1); test kiểm mọi số của bảng ≤ trần.
@@ -278,8 +278,10 @@ export function claimRewards<S extends object>(doc: ProgressDoc<S>, ctx: ClaimCo
 1. Hạt → trả `doc` (LL-Q15 (a)).
 2. Rương ngày: với mỗi `d` trong `doc.missions` (giữ 14 ngày, `record.ts:21`), `d ≤ today` (bỏ ngày tương lai, LL-Q14 (a)),
    `missionComplete` đúng và chưa có `claims['day:d']` → thêm `{ at: now, hints: DAY_CHEST_HINTS[ageGroup] }`.
-3. Rương tuần: với mỗi tuần `w` có ngày trong 14 ngày gần nhất (`weekStart`, §6.1) — tức tuần này và tuần trước — nếu
-   `weekProgress(...).done ≥ goal` và chưa có `claims['week:w']` → thêm `{ at: now, hints: WEEK_CHEST_HINTS[ageGroup] }`.
+3. Rương tuần: với tuần này và tuần trước (`weekStart(today)` và 7 ngày trước đó, §6.1), sau bước 2 (ngày vừa nhận được
+   tính), nếu `weekProgress(...).done ≥ goal` và chưa có `claims['week:w']` → thêm `{ at: now, hints: WEEK_CHEST_HINTS[ageGroup] }`.
+   **Bản đã làm (2026-12-16):** đúng hai tuần đó (không xét tuần trước nữa dù 14 ngày gần nhất có thể chạm tới khi hôm nay là
+   thứ Hai): tuần trước nhận bù khi gộp gói của máy khác sau thứ Hai làm tuần đó đủ.
 4. Gọi ở hai chỗ, đều trong một lần lưu:
    - `recordLevelResult` (`apps/game/src/progress/store.ts:879-886`): `claimRewards(recordLevel(d, input, ctx), …)` — việc cuối
      vừa xong thì rương vào kho cùng lần ghi kết quả (LL-Q9 (a)).
@@ -313,6 +315,13 @@ Hai máy cùng nhận một rương khi chưa đồng bộ → cùng khoá → g
   Mầm). Không nút quảng cáo, không liên kết mua (LL-Q10 (a)). `prefers-reduced-motion`: bỏ hiệu ứng mở nắp.
 - Đóng → ghi đã xem. Lời khen "xong nhiệm vụ" hiện có (`MissionCard.vue:148-159`) gộp vào lời rương (không đọc hai lần).
 - Mầm `big`: dấu 🎉 (`MissionCard.vue:175-177`) đổi thành 🎁 đã mở; chạm thì Tomo đọc lại phần quà hôm nay.
+- **Rương tuần (2026-12-16):** `ChestReveal` xét hai khoá theo thứ tự `day:<hôm nay>` rồi `week:<thứ Hai tuần này>`, hiện
+  mỗi lần một rương chưa mở (ngày thứ đủ mục tiêu có cả hai: đóng rương ngày thì rương tuần hiện và Tomo đọc ngay, lời
+  `weekChestOpen` + số + `chestHints`, tiêu đề `weekChestTitle`, nền hộp quà `--leaf-soft`). Danh sách đã xem giữ khoá của
+  hôm nay và tuần này (`markChestSeen(hồ sơ, khoá, current)`), nên rương tuần đã mở không hiện lại trong tuần. Mầm: trong lúc
+  Tomo đọc quà của rương tuần vừa hiện (tối đa 6 giây) chạm "Cảm ơn Tomo" không đóng, để chạm đúp không bỏ qua quà chưa nghe.
+  Thẻ nhiệm vụ bỏ lời khen "xong nhiệm vụ" khi rương ngày **hoặc** rương tuần này chưa mở (không đọc hai lần). Rương tuần
+  trước nhận bù (§5.2 bước 3) chỉ vào kho, không hiện màn mở rương (đúng câu chữ "hôm nay / tuần này"; xem DoD tuần, câu hỏi).
 - **Bản đã làm (2026-12-15):** `components/ChestReveal.vue` là hộp thoại (`role="dialog"`, `aria-modal`, Esc đóng, tiêu điểm vào
   nút) ở cuối `HomeView` (sau `MissionCard` để rương nhận lúc thẻ gắn đã có). Danh sách đã xem `{ <hồ sơ>: [khoá] }` ở
   `components/chest.ts`, chỉ giữ khoá của hôm nay. Lời tặng quà đi trong lượt đọc chung của trang chủ (`opening()`); rương tới khi
@@ -338,8 +347,15 @@ giờ mùa hè; tuần qua năm (vd. 2026-12-28 → 2027-01-03) là một tuần
 ```ts
 export const WEEK_GOAL: Record<AgeGroup, number> = { hat: 0, mam: 3, choi: 4, cay: 4 }; // LL-Q11
 export interface WeekProgress { monday: DayKey; days: boolean[]; done: number; goal: number; claimed: boolean }
-export function weekProgress<S extends object>(doc: ProgressDoc<S>, today: DayKey, ageGroup: AgeGroup): WeekProgress;
+/** `monday` thiếu = tuần chứa `today`; `claimRewards` truyền thứ Hai của tuần trước để nhận bù. */
+export function weekProgress<S extends object>(
+  doc: Pick<ProgressDoc<S>, 'claims'>, today: DayKey, ageGroup: AgeGroup, monday?: DayKey,
+): WeekProgress;
 ```
+
+**Bản đã làm (2026-12-16):** `WEEK_GOAL`, `WeekProgress`, `weekProgress` nằm ở `progress/rewards.ts` cạnh `WEEK_CHEST_HINTS`,
+`weekClaimKey`, `claimRewards`; `progress/week.ts` chỉ có lịch (`weekStart`, `weekDays`) để không có vòng import. `mondayOf`
+(`xp.ts`) là `weekStart`; `migrate.ts` kiểm khoá `week:` bằng `weekStart(d) === d`.
 
 - `days[i]` = có `claims['day:<ngày i>']` và ngày đó ≤ `today` (LL-Q14 (a): rương của ngày "tương lai" do đồng hồ từng bị chỉnh
   tới không tính, như `streak.ts:29`).
@@ -351,7 +367,8 @@ export function weekProgress<S extends object>(doc: ProgressDoc<S>, today: DayKe
 - Ngày và tuần theo lịch giờ máy (CC-15). Hai máy ở hai múi giờ có thể cùng "hôm nay" khác nhau; mỗi máy nhận rương của ngày
   máy đó thấy, khoá gộp theo ngày nên không trùng.
 - Đồng hồ chỉnh tới rồi chỉnh lùi: rương của ngày tương lai vẫn nằm trong `claims` (gói không xoá), Đèn Pin đã cộng; tuần
-  không tính các ngày đó cho tới khi tới thật. Chấp nhận theo LL-Q14 (a); phần thưởng nhỏ, không có giờ tin cậy khi offline.
+  không tính các ngày đó cho tới khi tới thật. Rương tuần của tuần tương lai đã nhận khi đồng hồ chỉnh tới cũng ở lại: khi
+  tuần đó tới thật, dải hiện "🎁 Đã mở" ngay và không nhận thêm (cùng cách chấp nhận). Chấp nhận theo LL-Q14 (a); phần thưởng nhỏ, không có giờ tin cậy khi offline.
 
 ### 6.4. Giao diện (`WeekStrip.vue`)
 
@@ -359,6 +376,14 @@ export function weekProgress<S extends object>(doc: ProgressDoc<S>, today: DayKe
   nay viền; cuối dải "🎁 2/4". Đã nhận rương tuần: "🎁 Đã mở". `aria-label` "Tuần này đã xong 2 trên 4 ngày".
 - Mầm: hộp quà nhỏ cạnh nút "Chơi" lớn kèm 3 chấm; chạm thì Tomo đọc tiến độ tuần. Không chữ bắt buộc phải đọc.
 - Không đồng hồ đếm ngược, không câu "sắp hết tuần" (Yêu cầu 8.3).
+- **Bản đã làm (2026-12-16):** `components/WeekStrip.vue` là một nút (`aria-label` "Tuần này đã xong 2 trên 4 ngày"; đã nhận
+  rương tuần: "Tuần này đã xong n ngày, đã mở rương tuần"), chạm thì Tomo đọc `weekSegments` (`components/chest.ts`):
+  "Tuần này bạn đã xong n ngày. Còn m ngày nữa là mở rương tuần." hoặc `weekDone`. Số hiện không vượt mục tiêu (đủ mà rương
+  chưa lưu). Chồi / Cây: dải ngay dưới tiêu đề thẻ, hiện cả khi danh sách việc gập. Mầm: hộp quà cạnh nút "Chơi" lớn (cột
+  `auto` của `.mission-big`, cao ≥ 80 px), chấm theo `goal`, đã mở thì mọi chấm tô và nền `--leaf-soft`; Tomo đọc tiến độ
+  tuần sau lời nhiệm vụ khi tự đọc / bấm nghe (Yêu cầu 9.2). Hạt (`WEEK_GOAL` 0) không hiện gì.
+- **Đồ "của tuần" (LL-Q12, việc 9.2):** chưa làm. `data/decor.json` chỉ có đồ của vùng; danh sách đồ tuần chờ chủ sản phẩm
+  chọn (LL-Q21, `requirements.md` "Chờ chốt"). Rương tuần hiện chỉ có Đèn Pin; `RewardClaim.decor` đã đọc / gộp được.
 
 ## 7. Nhóm tuổi
 
@@ -394,6 +419,7 @@ Câu mới trong `phrases.ts` (đọc bằng `viSegment`, tạo âm thanh theo `
 | `weekChestOpen` | "Cả tuần bạn chăm quá! Rương tuần có" + số + "Đèn Pin." |
 | `weekProgress` | "Tuần này bạn đã xong" + số + "ngày. Còn" + số + "ngày nữa là mở rương tuần." |
 | `weekDone` | "Bạn đã mở rương tuần rồi. Giỏi lắm!" |
+| `weekChestTitle` (2026-12-16) | "Quà cả tuần" (tiêu đề màn mở rương tuần) |
 | `taskGone` | "Màn này đã đổi, Tomo tính là xong cho bạn." |
 
 Số đọc bằng `numberSegments` như hiện nay (`MissionCard.vue:126`).
@@ -443,3 +469,4 @@ tuần chỉ ở Góc phụ huynh, phát hành từng phần) đã bỏ khỏi t
 | LL-Q18 | (a) | §3.4: merge dần, cửa hàng phát hành một bản |
 | LL-Q19 (2026-12-15) | (a) | §4.4, §5.2: `taskOpensFor` / `missionTaskOpens` cho thẻ, rương, `dayXp` |
 | LL-Q20 (2026-12-15) | (a) | §4.4: việc bị Đèn Năng Lượng chặn vẫn chưa xong, rương chờ |
+| LL-Q21 (2026-12-16) | **chờ chốt** | §6.4: đồ "của tuần" (việc 9.2); rương tuần tạm chỉ Đèn Pin |
