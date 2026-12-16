@@ -142,7 +142,8 @@ export function parseDeviceState(raw: unknown): DeviceStateV1 | null {
   }
   if (typeof raw.activeProfileId === 'string') state.activeProfileId = raw.activeProfileId;
   if (isObj(raw.nicknames)) {
-    for (const [id, name] of Object.entries(raw.nicknames)) if (typeof name === 'string') state.nicknames[id] = name;
+    for (const [id, name] of Object.entries(raw.nicknames))
+      if (typeof name === 'string') state.nicknames[id] = cleanNickname(name);
   }
   state.hints.safariSaveShown = isObj(raw.hints) && raw.hints.safariSaveShown === true;
   if (isObj(raw.lastSubject)) {

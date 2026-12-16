@@ -187,6 +187,12 @@ export function refillLamps(doc, ctx): ProgressDoc;                         // x
 - Nguồn: các gói tiến độ đang có trên máy (hồ sơ trên máy; đã đăng nhập thì gồm mọi hồ sơ cùng tài khoản đã đồng bộ về). Mỗi
   dòng: ảnh đại diện + biệt danh trên máy + `weekXp(thứ Hai này)`; dòng của hồ sơ đang chơi kèm "Tuần trước: N".
 - Không gọi máy chủ mới, không gửi thêm dữ liệu. Không có hạng, lên / xuống hạng (để phần công khai sau).
+- Mọi nhóm tuổi (chốt 2026-12-15). Hạt: lối vào ở góc chữ cái, chỉ thấy thanh (dài theo dòng nhiều điểm nhất), không số;
+  chạm dòng thì Tomo đọc lời động viên. Mầm / Chồi / Cây: lối vào ở trang chủ, thấy số. Hạt còn dùng trang chủ thường (góc
+  chữ cái còn `draft`) cũng có nút ở trang chủ, làm đường dự phòng (chốt 2026-12-16). Dòng giữ thứ tự màn chọn hồ sơ, không
+  sắp theo điểm (chốt 2026-12-16).
+- Tên dòng: biệt danh trên máy; không có thì tên hình, trùng hình thì thêm số theo thứ tự dòng ("Mèo", "Mèo 2"), cả ở chữ hiện
+  và nhãn đọc màn hình (chốt 2026-12-16). Luật: `weekBoard`, `weekBoardNumbers` (`progress/weekBoard.ts`).
 
 ## 8. Gói nội dung tải về (EN-Q25, EN-Q26)
 
@@ -467,8 +473,9 @@ Phát sinh khi ghi CP-Q4, chốt 2026-12-16:
 ## 9. Câu đọc mới (`phrases.ts`)
 
 `goalReached`, `goalRingLabel`, `wordOfDayTitle`, `themeWeekIntro`, `themeWeekDone`, `skipIntro`, `skipPassed`, `skipFailed`,
-`skipTomorrow`, `energyEmpty`, `energyEmptyTap`, `energyRefilled`, `weekBoardTitle`, `weekBoardLast`; phần 6: `newContent` (§8.6). Chữ
-tiếng Việt, đọc bằng giọng Tomo, vào `pnpm speech-list`.
+`skipTomorrow`, `energyEmpty`, `energyEmptyTap`, `energyRefilled`, `weekBoardName`, `weekBoardTitle`, `weekBoardMine`,
+`weekBoardLast`, `weekBoardOther`, `weekBoardCheer`; phần 6: `newContent` (§8.6). Chữ tiếng Việt, đọc bằng giọng Tomo, vào
+`pnpm speech-list`.
 
 ## 10. Kiểm thử
 

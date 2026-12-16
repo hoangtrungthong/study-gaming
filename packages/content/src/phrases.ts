@@ -159,6 +159,12 @@ export const phrases = {
   /** Câu ngắn khi Cây chạm màn bị chặn vì hết đèn (chốt 2026-12-15); lời nhắc đầy đủ vẫn là `energyEmpty`. */
   energyEmptyTap: 'Hết Đèn Năng Lượng rồi. Ôn một lượt để nạp đầy nhé!',
   energyRefilled: 'Đèn Năng Lượng đã nạp đầy rồi!',
+  weekBoardName: 'Bảng tuần',
+  weekBoardTitle: 'Đây là Hạt Sáng tuần này của cả nhà.',
+  weekBoardMine: 'Tuần này bạn có',
+  weekBoardLast: 'Tuần trước bạn có',
+  weekBoardOther: 'Tuần này bạn ấy có',
+  weekBoardCheer: 'Thanh càng dài là càng nhiều Hạt Sáng. Chơi thêm một màn để thanh của bạn dài hơn nhé!',
   playRemind: 'Bạn đã chơi ba mươi phút rồi. Nghỉ mắt một chút nhé, rồi chơi tiếp cũng được.',
   playRest: 'Hôm nay bạn chơi đủ rồi, mình nghỉ ngơi nhé! Muốn chơi thêm thì nhờ bố mẹ giúp.',
   safariSave: 'Để không mất sao và chuỗi ngày, nhờ bố mẹ thêm trò chơi vào màn hình chính nhé.',

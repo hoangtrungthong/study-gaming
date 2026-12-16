@@ -23,7 +23,9 @@ export type AppScreen =
   /** Màn nhận đồ cuối vùng (phase-2 design §7.2): Back như nút "Để sau" (về đảo). */
   | 'decorReward'
   /** Kết quả bài Thử vượt (engagement design §5): Back như nút "Bản đồ" (về đảo). */
-  | 'skipResult';
+  | 'skipResult'
+  /** Bảng tuần (engagement design §7): mở từ trang chủ / góc chữ cái, Back về trang chủ (Hạt: góc chữ cái). */
+  | 'weekBoard';
 
 export interface BackState {
   screen: AppScreen;
@@ -59,6 +61,8 @@ export function backAction(state: BackState): BackAction {
     case 'typing':
     // Nhà của Tomo mở từ trang chủ hoặc từ màn nhận đồ (phase-2 design §7.2)
     case 'house':
+    // Bảng tuần mở từ trang chủ hoặc góc chữ cái (engagement design §7)
+    case 'weekBoard':
       return { action: 'go', to: 'home' };
     // Góc chữ cái của Hạt là trang chủ của hồ sơ đó (mvp-android CC-21)
     case 'home':

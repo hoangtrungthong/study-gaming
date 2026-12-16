@@ -365,6 +365,30 @@ describe('HomeView', () => {
     hat.unmount();
   });
 
+  it('nút Bảng tuần (engagement design §7): mọi nhóm tuổi có hồ sơ; Mầm / Hạt nghe tên rồi mới mở; chưa có hồ sơ thì không', async () => {
+    expect(mount(HomeView).find('[data-testid="open-week-board"]').exists()).toBe(false);
+    settings.ageGroup = 'hat';
+    expect(mount(HomeView).find('.entries').exists()).toBe(false);
+    settings.ageGroup = 'choi';
+    await start();
+    await createProfile({ ageGroup: 'choi', avatar: 'fox', nickname: 'An' });
+    const w = mount(HomeView);
+    expect(w.get('[data-testid="open-week-board"]').text()).toContain(phrases.weekBoardName);
+    await w.get('[data-testid="open-week-board"]').trigger('click');
+    expect(w.emitted('weekBoard')).toHaveLength(1);
+    w.unmount();
+
+    for (const age of ['mam', 'hat'] as const) {
+      settings.ageGroup = age;
+      const little = mount(HomeView);
+      await little.get('[data-testid="open-week-board"]').trigger('click');
+      await flushPromises();
+      expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.weekBoardName }]);
+      expect(little.emitted('weekBoard')).toHaveLength(1);
+      little.unmount();
+    }
+  });
+
   it('tổng sao đảo cộng màn chữ cái chỉ với Mầm (alphabet AB-Q9 (a)); file chữ cái còn draft thì không cộng', async () => {
     await start();
     await createProfile({ ageGroup: 'mam', avatar: 'fox', nickname: 'Bin' });
