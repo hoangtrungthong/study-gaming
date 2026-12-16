@@ -17,6 +17,7 @@
     "cli": "node dist/cli.js"
   },
   "dependencies": {
+    "@apple/app-store-server-library": "^3.1.0",
     "@googleapis/androidpublisher": "^42.3.1",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
@@ -49,6 +50,7 @@
     "vitest": "^5.1.0"
   },
   "files": [
+    "certs",
     "dist",
     "migrations"
   ]

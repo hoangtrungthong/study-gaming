@@ -53,10 +53,45 @@ cả hai danh sách khi gói gửi lên cũ hơn mốc tương ứng (như phase
 
 Hạt Sáng hiển thị = tổng theo máy (`Σ byDevice[d].xp[day]`), giống phút chơi.
 
+**Dấu sửa ở tương lai (chủ sản phẩm chốt 2026-12-15).** Máy chạy giờ trước ghi `updatedAt` ở tương lai; bản đó thắng mọi bản
+sửa thật sau nó cho tới ngày đó. Vì vậy `migrateProgress(raw, now)` (`now` bắt buộc) kẹp mọi dấu sửa muộn hơn `now` + 5 phút
+(`FUTURE_STAMP_SLACK_MS`) về `now`, giữ `updatedBy`. Áp cho mọi trường gộp theo bản sửa sau cùng: `profile`, `settings`, thẻ
+`srs` (cả thẻ gói 2…4), `decor.room`, `energy`. `mergeProgress` không đổi (vẫn giao hoán, kết hợp).
+
+- Máy chủ (`SyncService`) đọc `Clock` một lần cho cả yêu cầu: kẹp gói gửi lên, và trả giờ đó ở `SyncResponseV1.serverNow`
+  (trường tuỳ chọn, app cũ bỏ qua). Dòng đang lưu và gói trả về đọc bằng `migrateProgress(raw, now, 'missing')`: dấu tương lai
+  của dòng lưu từ trước bản sửa coi như sớm nhất (`MISSING_STAMP_AT`), nên mọi bản gửi lên thắng nó (chốt 2026-12-16).
+- Game kẹp gói đọc từ SQLite (`readProgressRows`, `readNewer`) theo giờ máy; gói nhận từ máy chủ kẹp theo `serverNow` khi đọc
+  được, không thì giờ máy.
+- Máy chạy trước giờ máy chủ (cách (a), chốt 2026-12-15 / 2026-12-16): `account/sync.ts` ghi giờ máy lúc gửi;
+  `receiveSyncedDocs` tính độ lệch = giờ máy lúc gửi − `serverNow` (`clockOffset`). `serverNow` thiếu, không phải giờ ISO, hoặc
+  lệch quá một năm (`CLOCK_OFFSET_MAX_MS`, cả hai chiều) thì coi như sai: không dời, giữ độ lệch cũ. Lệch không quá 5 phút thì
+  bỏ độ lệch. Lệch hơn thì:
+  - lưu độ lệch (`clockOffsetMs`) và mốc "đã dời tới đâu" (`clockShiftedTo`, giờ máy) trong trạng thái máy, bền qua lần mở app;
+  - dời mọi dấu sửa do chính máy này ghi (`updatedBy` = mã máy) mà chưa dời (muộn hơn mốc, không muộn hơn giờ nhận) đi đúng độ
+    lệch (`shiftOwnStamps`), kể cả bản sửa cũ hơn giờ máy chủ (chơi offline nhiều ngày); dấu của máy khác không dời. Rồi mốc
+    lên giờ nhận (mốc không lùi), nên nhận lại không dời thêm;
+  - đo theo lúc gửi và dời (không kẹp về một mốc) giữ thứ tự bản sửa: bản sửa lúc chờ phản hồi hoặc ở tab khác ra sau bản máy
+    chủ vừa lưu, không bị mất;
+  - `docsForSync` dời dấu của máy này muộn hơn mốc theo độ lệch đã lưu, nên phản hồi bị mất không làm gửi lại mốc tương lai.
+- Hai tab: khi gộp với file, bên có mốc cũ hơn dời phần dấu của máy này nằm giữa hai mốc rồi mới gộp; mốc mới hơn được giữ. Hành
+  động chưa lưu của tab chưa biết lần dời được dời trong khoảng (mốc − độ lệch, mốc] sau khi chạy lại.
+- Rủi ro còn lại: hành động chưa lưu lâu hơn độ lệch lúc tab kia dời thì không được dời; đồng hồ chỉnh lại rồi lại chạy trước
+  nhưng ít hơn lần trước (dấu mới vẫn trước mốc cũ) thì không được dời; lần dời đầu tiên (chưa có mốc) dời cả dấu ghi lúc đồng hồ
+  còn đúng; lần đồng bộ đầu tiên (chưa biết độ lệch) vẫn gửi mốc tương lai và máy chủ kẹp về giờ của nó.
+- Lỗi 413: máy đặt `account.syncError = 'too_large'` (lưu `account_state`), Góc phụ huynh và màn Tài khoản hiện
+  `phrases.accountTooLarge` ("Dữ liệu quá lớn, chưa đồng bộ được."); trẻ không thấy (không vào dải báo của `App.vue`).
+- `energy.at` không kẹp: `settle` coi `at` xa hơn một ngày trong tương lai là đầy, gần hơn thì đèn chưa hồi tới mốc đó (như giờ
+  máy lùi, §6).
+- Trần cỡ gói sau gộp: máy chủ kiểm byte (`SYNC_MAX_DOC_BYTES`) và số thẻ ôn (`SYNC_MAX_SRS_CARDS`) của gói đã gộp trước khi ghi,
+  quá thì 413 `doc_too_large`, cả lần đồng bộ không ghi gì (như gói gửi lên quá trần).
+
 ### 2.2 Đọc gói (`migrate.ts`)
 
 `readCounters` đọc `xp` (số nguyên 0…`XP_DAY_MAX` = 2.000 mỗi ngày, bỏ số lạ), `xpTotal` (0…10⁷), `skipTries` (khoá ngày hợp lệ,
-mã vùng dạng chuỗi ngắn). `readSkips` kiểm `score` 0…`SKIP_QUESTIONS`, `at` ISO. `readEnergy` kẹp `lamps` 0…`ENERGY_MAX`.
+mã vùng dạng chuỗi; chốt 2026-12-15: bỏ khoá ngày muộn hơn ngày của `now` + 1, rồi chỉ giữ 14 khoá ngày gần nhất
+`SKIP_TRIES_KEEP_DAYS`, mỗi ngày tối đa 20 mã `SKIP_TRIES_DAY_IDS_MAX` (mã vùng có trong nội dung `regions` giữ trước, mã lạ bị
+bỏ trước; kết quả tăng dần), bỏ mã dài hơn 32 ký tự `SKIP_TRIES_ID_MAX_LEN`; cắt khi đọc, gộp vẫn là hợp). `readSkips` kiểm `score` 0…`SKIP_QUESTIONS`, `at` ISO. `readEnergy` kẹp `lamps` 0…`ENERGY_MAX`.
 
 ## 3. Hạt Sáng (`progress/xp.ts`)
 
@@ -138,7 +173,8 @@ export function refillLamps(doc, ctx): ProgressDoc;                         // x
 - `recordLevel` của màn thật / màn trùm gọi `spendLamps` với số từ sai (không trùng) khi `energyActive`, lúc xong màn (chốt
   2026-12-15: không ngắt màn giữa chừng, không xuống dưới 0); bảng kết quả báo "mất n đèn, còn x/5" hoặc "đã nạp đầy".
 - Mở màn mới khi `lampsNow = 0`: `HomeView` / bản đồ hiện lời nhắc "Đèn hết rồi, ôn một lượt để nạp đầy nhé" kèm nút Ôn; màn đã
-  mở vẫn hiện nhưng chạm thì hiện lời nhắc. Chỉ chặn màn chưa xong (mở, đã vượt, màn trùm chưa thắng; chốt 2026-12-15), màn
+  mở vẫn hiện nhưng chạm thì Tomo đọc câu ngắn `energyEmptyTap` (chốt 2026-12-15; lời nhắc đầy đủ `energyEmpty` vẫn ở
+  thẻ nhắc, bảng kết quả, nút đèn). Chỉ chặn màn chưa xong (mở, đã vượt, màn trùm chưa thắng; chốt 2026-12-15), màn
   đã xong chơi lại được. Ôn tập, Chơi tự do, Luyện gõ, Nhà, kiểm tra vượt vùng không bị chặn. Nút Ôn của lời nhắc ở bản đồ
   đảo (lượt ôn theo đảo); trang chủ chỉ có lời nhắc.
 - Không có chỗ mua / quảng cáo nào gắn với đèn (EN-Q11).
@@ -428,8 +464,8 @@ Phát sinh khi ghi CP-Q4, chốt 2026-12-16:
 ## 9. Câu đọc mới (`phrases.ts`)
 
 `goalReached`, `goalRingLabel`, `wordOfDayTitle`, `themeWeekIntro`, `themeWeekDone`, `skipIntro`, `skipPassed`, `skipFailed`,
-`skipTomorrow`, `energyEmpty`, `energyRefilled`, `weekBoardTitle`, `weekBoardLast`; phần 6: `newContent` (§8.6). Chữ tiếng Việt, đọc bằng giọng Tomo, vào
-`pnpm speech-list`.
+`skipTomorrow`, `energyEmpty`, `energyEmptyTap`, `energyRefilled`, `weekBoardTitle`, `weekBoardLast`; phần 6: `newContent` (§8.6). Chữ
+tiếng Việt, đọc bằng giọng Tomo, vào `pnpm speech-list`.
 
 ## 10. Kiểm thử
 

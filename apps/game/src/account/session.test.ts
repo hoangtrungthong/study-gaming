@@ -434,11 +434,17 @@ describe('đồng bộ', () => {
     expect(account.deletedElsewhere).toEqual([]);
   });
 
-  it('lỗi đồng bộ / đăng xuất giữa chừng: không ghi gì', async () => {
+  it('quá lớn (413): báo lỗi too_large; lỗi khác / đăng xuất giữa chừng: không ghi kết quả', async () => {
     await signedInQuiet();
-    server({ 'POST /sync/progress': () => ({ status: 413, body: { code: 'too_large' } }) });
+    server({ 'POST /sync/progress': () => ({ status: 413, body: { code: 'doc_too_large' } }) });
     await syncNow();
     expect(account.lastSyncAt).toBeNull();
+    // Hồ sơ quá lớn: báo lỗi, lưu lại; lỗi khác (500) không đổi lỗi đã báo
+    expect(account.syncError).toBe('too_large');
+    expect((await readAccount(accountDb()!)).syncError).toBe('too_large');
+    server({ 'POST /sync/progress': () => ({ status: 500 }) });
+    await syncNow();
+    expect(account.syncError).toBe('too_large');
     server({
       'POST /sync/progress': () => {
         account.status = 'guest';

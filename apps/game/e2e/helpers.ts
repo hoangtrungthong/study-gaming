@@ -352,6 +352,8 @@ export interface SavedDoc {
   settings: { englishAccent?: string; soundEffects?: boolean; littleQwerty?: boolean; playLimit?: number | null };
   /** Lịch ôn (review-srs, learning-loop gói 5): itemId → khoảng ngày, hệ số dễ, số lần quên, ngày đến hạn. */
   srs: Record<string, { ivl: number; ease: number; lapses: number; due: string }>;
+  /** Nhà của Tomo (phase-2 §7): đồ thưởng đã nhận, đồ đang bày ở mỗi ô (gói cũ chưa có). */
+  decor?: { bonus: Record<string, string>; room: Record<string, string> };
   /** `false` khi hồ sơ chưa xem / bỏ qua cảnh mở đầu. */
   introSeen?: boolean;
 }

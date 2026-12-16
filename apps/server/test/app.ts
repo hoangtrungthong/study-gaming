@@ -14,6 +14,7 @@ import type { Database } from '../src/db/db.js';
 import { MemoryMailDriver, type MailDriver } from '../src/auth/mail/mail.driver.js';
 import type { AppleKeysLoader } from '../src/auth/apple.verifier.js';
 import type { GooglePlayClient } from '../src/billing/google-play.client.js';
+import type { AppStoreClient } from '../src/billing/app-store.client.js';
 import { PingModule } from './admin-ping.js';
 import { testDbUrl } from './db-url.js';
 
@@ -77,7 +78,12 @@ export interface TestApp {
 /** Dựng máy chủ đầy đủ (như `main.ts`) trên DB thử; xoá sạch dữ liệu trước. */
 export async function startApp(
   overrides: Record<string, string> = {},
-  options: { mail?: MailDriver; googlePlay?: GooglePlayClient; appleKeys?: AppleKeysLoader } = {},
+  options: {
+    mail?: MailDriver;
+    googlePlay?: GooglePlayClient;
+    appleKeys?: AppleKeysLoader;
+    appStore?: AppStoreClient;
+  } = {},
 ): Promise<TestApp> {
   const env = testEnv(overrides);
   const clock = new FakeClock();
@@ -92,6 +98,7 @@ export async function startApp(
       mail,
       googlePlay: options.googlePlay,
       appleKeys: options.appleKeys,
+      appStore: options.appStore,
       imports: [PingModule],
     }),
     {

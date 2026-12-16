@@ -342,6 +342,9 @@ describe('AccountView — đã đăng nhập', () => {
     fake.account.syncError = 'newer';
     await flushPromises();
     expect($(w, 'account-sync-status').text()).toBe(phrases.accountUpdateGame);
+    fake.account.syncError = 'too_large';
+    await flushPromises();
+    expect($(w, 'account-sync-status').text()).toBe(phrases.accountTooLarge);
     await $(w, 'account-sync-now').trigger('click');
     await flushPromises();
     expect(sync.syncNow).toHaveBeenCalled();
