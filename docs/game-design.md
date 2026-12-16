@@ -242,7 +242,7 @@ Thứ tự Tomo đọc thẻ trên:
 
 ## 7. Lộ trình nội dung
 
-> **Cập nhật 2026-12-02 (spec `content-sources` đợt 2):** vùng không còn cố định 8 vùng mỗi đảo như các bảng dưới. Từ vựng mỗi tầng lấy theo cấp từ nguồn mở (CEFR-J, danh sách JLPT của Waller, chương trình GDPT 2018 môn Tin học), `pnpm content-sources build-tiers` chia thành vùng theo nhóm chủ đề, AI soạn phần tiếng Việt và đặt tên vùng, chủ sản phẩm duyệt cả tầng (`docs/content-authoring.md` mục 10). Hai vùng đầu mỗi đảo giữ như bảng dưới; các bảng còn lại là chủ đề dự kiến ban đầu, dùng tham khảo khi đặt tên vùng và soạn ngữ pháp cho các tầng sau.
+> **Cập nhật 2026-12-02 (spec `content-sources` đợt 2):** vùng không còn cố định 8 vùng mỗi đảo như các bảng dưới. Từ vựng mỗi tầng lấy theo cấp từ nguồn mở (CEFR-J, danh sách JLPT của Waller, chương trình GDPT 2018 môn Tin học), `pnpm content-sources build-tiers` chia thành vùng theo nhóm chủ đề, AI soạn phần tiếng Việt và đặt tên vùng, chủ sản phẩm duyệt theo lô vài vùng mỗi đảo (phase-2 P2-Q22, trước đây duyệt cả tầng; `docs/content-authoring.md` mục 10). Hai vùng đầu mỗi đảo giữ như bảng dưới; các bảng còn lại là chủ đề dự kiến ban đầu, dùng tham khảo khi đặt tên vùng và soạn ngữ pháp cho các tầng sau.
 
 ### 7.1. Đảo Chữ Cái — tiếng Anh
 

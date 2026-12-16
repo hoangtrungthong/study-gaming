@@ -105,7 +105,7 @@ Thứ tự: 7 → 8 → 10 → 11 → 13 → 14; 12 làm song song sau 7. Việc
     viết cho trẻ nghe (`docs/content-authoring.md` mục 3)
   - [ ] 11.3 (đã chạy cho lô này: `docs/content-review/2026-12-03.md`, test `@study/content` xanh; lô 2026-12-09:
     `docs/content-review/2026-12-09.md`, chạy lại sau lượt en 2: 222 dòng) `pnpm content-check` + `pnpm --filter @study/content test` xanh → báo cáo `docs/content-review/<ngày>.md`
-  - [ ] 11.4 Chủ sản phẩm duyệt một lần (D-3) → sửa theo duyệt → vùng được duyệt đổi `status: 'reviewed'`, nối mã màn vào cuối
+  - [ ] 11.4 Chủ sản phẩm duyệt một lần (D-3; nay theo lô, phase-2 P2-Q22 / việc 10) → sửa theo duyệt → vùng được duyệt đổi `status: 'reviewed'`, nối mã màn vào cuối
     `released-level-ids.json`. Test: `released.test.ts`, `content.test.ts`, E2E bản đồ với dữ liệu thật.
 - [ ] 12. App — sau 7, song song với 8–11
   - [x] 12.1 `playLevel` (`apps/game/src/App.vue:195-199`) không mở màn thuộc vùng `draft`; unit test

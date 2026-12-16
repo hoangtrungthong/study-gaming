@@ -632,14 +632,14 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
 3. AI soạn phần còn lại (D-4): `emoji` (≤ Unicode 12), `meaningVi`, ví dụ khi không có câu Tatoeba, `explainVi` (chỉ chữ tiếng
    Việt, không chèn chữ かな vì giọng Việt đọc), `hanViet`, tên vùng, ≈ 10 câu Xếp Câu mỗi vùng, mê cung mới. Rồi
    `pnpm --filter @study/content test` và `pnpm content-check`.
-4. Chủ sản phẩm duyệt cả tầng một lần (D-3); vùng được duyệt đổi `status: 'reviewed'` và nối mã màn vào cuối
+4. Chủ sản phẩm duyệt theo lô vài vùng mỗi đảo (phase-2 P2-Q22, thay cách "duyệt cả tầng một lần" của D-3); vùng được duyệt đổi `status: 'reviewed'` và nối mã màn vào cuối
    `released-level-ids.json`. Bảng duyệt: `pnpm content-sources review-sheet [en|ja|it]` (`src/reviewSheet.ts`) ghi
    `docs/content-review/draft-<môn>.md` (đọc trên GitHub) và `.csv` (mở bằng Google Sheets / Excel): mỗi vùng draft liệt kê
    thẻ mới ở màn dạy nó lần đầu, câu Xếp Câu ở màn dùng lần đầu, kana, mê cung, trò của màn, kèm cột Duyệt / Ghi chú. Chạy lại
    sau mỗi lần sửa nội dung để bảng khớp dữ liệu. Bản Markdown có một bảng cho mỗi nhóm loại nội dung (`REVIEW_TABLES`:
    bảng thẻ; bảng câu / kana / mê cung), mỗi bảng có cột riêng; loại nội dung của trò mới (phase-2 P2-B) thêm bảng hoặc vào
    bảng có sẵn.
-   - **Duyệt theo lô** (phase-2 P2-Q22 đã chốt duyệt theo lô; câu "duyệt cả tầng" ở trên sửa ở việc 10.5):
+   - **Duyệt theo lô** (phase-2 P2-Q22):
      `pnpm content-sources review-sheet en --regions 3-5` chỉ ghi các vùng của lô vào `draft-<môn>.md` / `.csv` (ghi đè bảng
      cũ cùng tên: chép ghi chú đã gõ ra trước). Sau `--regions` là **một** đối số (`3`, `3-5`, `3,4`); đặt trước hay sau tên
      môn đều được; nhiều môn thì lọc cùng số vùng ở mỗi môn. Một môn không có hoặc không còn `draft` ở vùng nào của lô thì

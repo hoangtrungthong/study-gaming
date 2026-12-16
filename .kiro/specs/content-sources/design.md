@@ -147,7 +147,7 @@ khác màn cuối vùng trước (kể cả qua ranh giới tầng), tối đa m
 4. `pnpm content-check` → `docs/content-review/<ngày>.md` (đã có: nghĩa lệch, cách đọc lệch JMdict, Hán Việt lệch, từ không có
    trong nguồn, emoji > Unicode 12, câu dùng từ chưa dạy; đợt 2 thêm: vùng vi phạm "khác trò", câu Tatoeba sai tác giả /
    giấy phép).
-5. Chủ sản phẩm duyệt cả tầng một lần qua báo cáo → AI đổi `status` sang `reviewed` cho vùng được duyệt, nối mã màn của vùng đó
+5. Chủ sản phẩm duyệt cả tầng một lần qua báo cáo (nay duyệt theo lô: phase-2 P2-Q22, lệnh `content-sources release`) → AI đổi `status` sang `reviewed` cho vùng được duyệt, nối mã màn của vùng đó
    vào cuối `released-level-ids.json` (D-3).
 6. `pnpm speech-list` + `tools/tts` tạo âm thanh (giọng theo CS-Q21).
 

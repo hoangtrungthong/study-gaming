@@ -96,6 +96,8 @@ merge, hoặc rebase theo chúng.
         (`scripts/release-audio.mjs`); đo `app:size` (**[CI]**, phần đo trên máy thật theo play-asset-delivery việc 6)
   - [ ] 10.5 Tài liệu: `docs/content-authoring.md:316` (D-3 → duyệt theo lô), `docs/feature-checklist.md`; E2E `progress.spec.ts`
         hồ sơ có tiến độ `r2` thấy `r3` mở
+        Phần tài liệu xong 2026-12-16 (nhánh `docs/batch-review-wording`): `docs/content-authoring.md` mục 10 bước 4,
+        `docs/game-design.md` mục 4, spec `content-sources` ghi duyệt theo lô; `feature-checklist.md` đã đúng. Còn E2E, sau 10.3
 
 ## P2-B — Khuôn trò mới (sau P2-A việc 2.4; mỗi trò một nhánh `feat/game-<kind>`)
 
