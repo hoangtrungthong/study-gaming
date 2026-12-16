@@ -42,6 +42,7 @@ import {
   docsForSync,
   flushProgress,
   grantActiveBonusDecor,
+  grantActiveRegionBonus,
   grantPlayExtra,
   hintsLeft,
   initProgress,
@@ -743,6 +744,19 @@ describe('Nhà của Tomo (phase-2 design §7)', () => {
       bonus: { 'en-r1-bonus': NOW.toISOString() },
       room: { 'wall-left': 'en-r1-region', updatedAt: NOW.toISOString(), updatedBy: deviceId },
     });
+  });
+});
+
+describe('Nhà của Tomo — nhân đôi (phase-2 việc 19.3)', () => {
+  it('ghi đồ thưởng của vùng và lưu ngay; đã có thì giữ lúc nhận cũ; chưa có hồ sơ / vùng lạ thì báo lỗi', async () => {
+    const { db } = await start();
+    await expect(grantActiveRegionBonus('en-r1')).rejects.toThrow('Không ghi được');
+    const id = await createProfile({ ageGroup: 'choi', avatar: 'cat' });
+    await grantActiveRegionBonus('en-r1');
+    expect((await storedDoc(db, id)).decor!.bonus).toEqual({ 'en-r1-bonus': NOW.toISOString() });
+    await grantActiveRegionBonus('en-r1');
+    await expect(grantActiveRegionBonus('xx-r9')).rejects.toThrow('Không ghi được');
+    expect(activeDoc.value!.decor!.bonus).toEqual({ 'en-r1-bonus': NOW.toISOString() });
   });
 });
 

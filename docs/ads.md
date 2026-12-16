@@ -2,7 +2,7 @@
 
 > Spec: [.kiro/specs/mvp-ads/](../.kiro/specs/mvp-ads/). Kịch bản mục 10.5, quyết định Q-11, Q-12, Q-16, Q-22.
 > Viết ngày 2026-12-01. Cập nhật 2026-12-11: app Android dùng AdMob (`@capacitor-community/admob`, task 7.1–7.3, mục 7);
-> chưa thử trên máy thật (task 7.4). Web dùng AdSense.
+> chưa thử trên máy thật (task 7.4). Web dùng AdSense. Cập nhật 2026-12-15: nhân đôi đồ trang trí (mục 4).
 
 ## 1. Hai tầng công tắc
 
@@ -110,6 +110,15 @@ Phần thưởng: hồi 1 chậu hoa trong Mưa Chữ khi hết chậu hoa (mỗ
 hồ sơ (tối đa 3 lần/ngày), mời ở màn tổng kết khi kho còn ≤ 1, sau khi đọc xong kết quả (CK-1). Tạo hồ sơ chọn Cây phải qua
 cổng phụ huynh (CK-4). Tổng tối đa 10 lượt có thưởng mỗi ngày. Bộ đếm lưu ở
 `localStorage` khoá `tomo.ads.counters.v1`.
+
+**Nhân đôi đồ trang trí** (phase-2 việc 19.3, design §7.3, cập nhật 2026-12-15): màn nhận đồ cuối vùng
+(`views/DecorRewardView.vue`, màn quảng cáo `region-reward`) mời "+1 🎁" khi vừa xong một vùng mà đồ thưởng (`bonus`) của
+vùng đó chưa có. Lời mời hiện sau khi Tomo đọc xong lời nhận đồ, qua `RewardOffer kind="doubleDecor"` với `matchId` là mã
+vùng; xem đủ (hoặc người đã mua bấm "Nhận ngay") thì `ads/rewards.ts` ghi đồ thưởng vào `decor.bonus` của hồ sơ
+(`grantActiveRegionBonus` ở `progress/store.ts`), màn hiện thêm đồ và Tomo đọc lời báo. Ghi lỗi thì lượt không bị tính (như
+Đèn Pin). Không có trần riêng, tính vào trần chung 10 lượt/ngày. Mầm không được mời vì đã nhận luôn khi xong vùng (D-1);
+Hạt không có Nhà. Mỗi lần mở màn mời tối đa một lần, "Thôi" thì không mời lại (đề xuất chờ chốt,
+[game-design.md](game-design.md) 12.2 mục P2-D2).
 
 ## 5. Kiểm
 

@@ -329,7 +329,7 @@ Thứ tự Tomo đọc thẻ trên:
 ## 9. Vòng lặp chơi và phần thưởng
 
 ```
-Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 phút)
+Mở app → Nhiệm vụ hôm nay (2 màn + 1 việc đổi món + 1 lượt ôn tập, ~10 phút)
       → Chơi màn → Nghe giải thích song ngữ → Viết Lại Từ → Sao + mảnh ký ức
       → Trang trí Nhà của Tomo / xem bộ sưu tập
       → Ngày mai: Bóng Quên làm mưa bằng những từ sắp quên
@@ -339,6 +339,7 @@ Mở app → Nhiệm vụ hôm nay (3 màn + 1 trận Mưa Chữ ôn tập, ~10 
 |---|---|
 | **Sao** | 1–3 sao mỗi màn, chơi lại để lấy đủ sao |
 | **Chuỗi ngày** | Đếm ngày học liên tiếp; có "vé nghỉ" để không mất chuỗi khi bận |
+| **Nhiệm vụ hôm nay** | 4 việc mỗi ngày (learning-loop LL-Q6, LL-Q7): 2 màn, 1 việc đổi món xoay theo ngày, 1 lượt ôn. Việc đổi món: "Ba sao" (lấy đủ 3 sao ở một màn đã chơi, Chồi / Cây), "Chơi tự do" (một lượt một trò của đảo vừa chơi), "Luyện gõ" (bài gõ kế tiếp); mỗi việc xong bằng một lượt. Mầm không có "Ba sao"; Hạt không có việc đổi món (thêm một màn). Loại của ngày không có gì để làm thì sang loại sau, không loại nào thì thêm một màn. Màn đã bị gỡ khỏi bản đồ: việc hiện mờ "Đã đổi bài" và tính là xong |
 | **Ôn tập thông minh** | Từ đã gặp ở mọi lượt được hỏi lại theo lịch thích ứng (lặp lại ngắt quãng, biến thể SM-2 rút gọn, chỉ số nguyên; learning-loop LL-Q1…LL-Q3): mỗi thẻ có khoảng ngày và hệ số dễ; nhớ đúng khi đến hạn thì khoảng giãn ra (vd. 1 → 2 → 5 → 13 → 34 ngày, tối đa 60), từ hay quên giãn chậm hơn; sai thì về 1 ngày và hệ số dễ giảm; dùng Đèn Pin thì mai ôn lại. Từ có khoảng ≥ 30 ngày là "đã thuộc". Ghi chú bản quyền SM-2 ở màn Nguồn dữ liệu. Mỗi lượt ôn đổi trò: phần 1 nhận ra (Nghe Chọn, Ghép Đôi, Hứng Sao, Lật Thẻ Nhớ), Chồi / Cây thêm phần 2 gõ lại (Mưa Chữ, Viết Lại Từ). Có trần thẻ mỗi ngày (SR-Q1…SR-Q13, spec `review-srs`) |
 | **Kỷ lục Mưa Chữ** | Điểm cao nhất, số từ gõ đúng liên tiếp, tốc độ gõ |
 | **Nhà của Tomo** | Phòng riêng, trang trí bằng đồ nhận được từ các màn |
@@ -644,6 +645,7 @@ Không có dịch vụ OTP qua SMS nào miễn phí; vì vậy MVP chỉ dùng h
 | Luyện gõ (spec `phase-2` P2-Q1…P2-Q10, 2026-12-10; P2-4, 2026-12-11) | Góc "Luyện Gõ" riêng mở từ trang chủ, Mầm trở lên, Hạt không thấy (P2-Q1); QWERTY trên màn luôn hiện + phím thật theo vị trí (P2-Q2), cỡ bàn phím máy trên điện thoại, ngoại lệ UI-7 (P2-Q3); hàng cơ sở trước, mỗi bài 2 phím mới (P2-Q4); hình tay và màu ngón, không chấm ngón (P2-Q5); tên chữ tiếng Anh + lời Việt (P2-Q6); bài từ lấy từ `en.json` chỉ gồm phím đã học (P2-Q7); Mầm không đồng hồ, Cây đo từ / phút, sai không trừ (P2-Q8); Mầm xong chặng QWERTY thì dùng QWERTY trong Mưa Chữ và Viết Lại Từ (P2-Q9 (b), P2-Q10); kỷ lục `typingBest`: độ chính xác là phân số 0…1, từ / phút tối đa 200 (P2-4) |
 | Đề xuất kỹ thuật giai đoạn 2 (phase-2 design §12, 2026-12-11) | Chủ sản phẩm chốt cả 15 điểm X-1, X-2, A-1…A-5, B-1…B-4, C-1, D-1, E-1, F-1 theo đề xuất; X-1 vẫn hỏi lại trước khi thêm thư viện iOS |
 | Vòng lặp học (spec `learning-loop` LL-Q1…LL-Q18, 2026-12-14) | Chủ sản phẩm chốt cả 18 câu theo đề xuất. Ôn thích ứng theo từng từ: SM-2 rút gọn bằng số nguyên (khoảng `ivl`, hệ số dễ `ease` phần trăm), không thêm thư viện, thay thang 1 → 3 → 7 → 14 → 30 của SR-Q1 (LL-Q1); ease 250, sàn / trần 130 / 300, sai về 1 ngày và ease − 20, đúng hạn ease + 5, khoảng tối đa 60 ngày, "đã thuộc" khi khoảng ≥ 30 (LL-Q2); không rải ngày đến hạn (LL-Q3); gói tiến độ lên `schema: 5` một lần cho cả ba phần (LL-Q4); thẻ cũ giữ hạn, khoảng theo bậc cũ, ease = 250 − 20 × min(lỗi, 3) (LL-Q5). Nhiệm vụ hôm nay vẫn 4 việc: 2 màn + 1 việc đổi món (Ba sao, Chơi tự do, Luyện gõ, xoay theo ngày; Mầm không có Ba sao) + 1 ôn (LL-Q6, LL-Q7). Rương ngày 1 Đèn Pin, tự nhận khi xong việc cuối, tất định, không quảng cáo kể cả Cây, kho Đèn Pin không trần (LL-Q8, LL-Q9, LL-Q10, LL-Q17). Nhiệm vụ tuần: nhận rương ngày đủ Mầm 3 / Chồi 4 / Cây 4 ngày thì được 3 Đèn Pin (thêm 1 đồ "của tuần" khi Nhà của Tomo có dữ liệu đồ); tuần bắt đầu thứ Hai; đồng hồ máy bị chỉnh thì chấp nhận, ngày tương lai không tính (LL-Q11…LL-Q14). Hạt không có rương, tuần (LL-Q15); Chồi / Cây có dải 7 ô, Mầm hộp quà nhỏ Tomo đọc (LL-Q16); làm theo thứ tự gói 5 → ôn → nhiệm vụ → rương → tuần, cửa hàng phát hành một bản khi đủ ba phần (LL-Q18) |
+| Gói nội dung tải về (spec `engagement` CP-Q1…CP-Q13, 2026-12-16) | Phát từ máy ảo của dự án cùng tên miền (`/packs/`), chuyển tệp sang R2 khi băng thông lớn; khoá riêng ở máy chủ sản phẩm + bản sao mã hoá `age`, app mang 2 khoá công khai, chỉ đổi khi lộ / mất; âm thanh mọi giọng đang có, mọi máy (web và app) tải đủ; trần 100 MB mỗi gói, đợt lớn tách theo nhóm vùng; thêm `@capacitor/network`, tự tải khi biết là Wi-Fi, còn lại bố mẹ bấm ở Góc phụ huynh; Cache Storage cho web và app; id chỉ thêm, thu hồi giữ sao và lịch ôn; không đăng nhập, không gửi định danh; đợt đầu chỉ vùng thường theo chủ đề; trích nguyên văn chính sách cửa hàng trước khi code (hỏi pháp lý chỗ không rõ); Tomo báo một câu + Góc phụ huynh hiện nội dung mới; CP-Q13: trên app, giọng chỉ có trong gói chưa hiện ở danh sách chọn giọng tới khi có đủ âm thanh giọng đó (CC-9), âm thanh gói vẫn tải sẵn. Chi tiết: design §8 |
 
 ### 12.2. Còn chờ trả lời
 
@@ -727,3 +729,16 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     (g) **Màn hình iOS nói tới Google Play:** bản iOS dùng chung mã với Android; `pnpm store:check --ios` chỉ kiểm chữ chuyển
     khoản. Apple có thể từ chối app nhắc tới nền tảng khác (guideline 2.3.10); có muốn thêm "Google Play" vào danh sách chữ bị
     cấm của bản iOS (cần tách chữ theo nền tảng ở app) không?
+14. **P2-D2 Nhân đôi đồ (phase-2 việc 19.3, design §7.3):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
+    (a) 3 câu Tomo `phrases.adOfferDecor` / `adOfferDecorFree` / `adRewardDecor` và nút "+1 🎁" là bản nháp; (b) **đề xuất:**
+    chỉ mời ở màn nhận đồ ngay sau khi xong vùng (đồ `region` đang hiện), mỗi lần mở màn tối đa một lời mời; "Thôi" / rời màn
+    thì không mời lại (màn nhận đồ của màn trùm, Nhà của Tomo không mời). Chồi / Cây đã từ chối thì không còn cách nhận đồ
+    thưởng, Nhà vẫn hiện bóng mờ "Quà thêm của vùng …". Cách khác: mời lại ở màn nhận đồ trùm, hoặc nút mời trong Nhà (thêm
+    chỗ `region-reward` ở Nhà, trái với P2-D1 (d)); (c) **trần:** nhân đôi không có trần riêng, chỉ tính vào trần chung 10 lượt
+    có thưởng mỗi ngày (`DAILY_CAPS.total`, `apps/game/src/ads/rules.ts:19`); mỗi vùng chỉ có một đồ thưởng nên tự giới hạn;
+    (d) **Mầm** không thấy lời mời: đã nhận luôn theo D-1 (`freshDecor` trong `App.vue`), bộ luật cũng chặn trẻ nhỏ; người đã
+    mua gói bỏ quảng cáo (Chồi / Cây) thấy "Nhận ngay", nhận được cả khi mất mạng (CC-15); (e) **không có quảng cáo có
+    thưởng thì không có đồ thưởng:** bản build tắt quảng cáo (mặc định, `ADS_ENABLED` không đặt) không mời ai, kể cả người đã
+    mua (`canGrantWithoutAd` cần tầng 1 bật, `rules.ts:155`); quảng cáo có thưởng chỉ có trên Android (web chưa có ở MVP, iOS
+    còn `noop`). Chồi / Cây ở các bản đó không bao giờ có đồ thưởng (15 / 45 đồ). Đề xuất để chủ sản phẩm chọn: giữ như vậy,
+    hay khi không có quảng cáo có thưởng thì nhận luôn như Mầm.

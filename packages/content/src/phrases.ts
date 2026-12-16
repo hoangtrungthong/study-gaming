@@ -98,7 +98,13 @@ export const phrases = {
   blockLeft: 'rẽ trái',
   blockRight: 'rẽ phải',
   blockRepeat: 'lặp lại',
-  missionIntro: 'Đây là nhiệm vụ hôm nay: chơi các màn trong danh sách và một lượt ôn tập.',
+  // Nhiệm vụ đa dạng (learning-loop §4.5, §9): câu nháp, chờ chủ sản phẩm nghe duyệt (việc 10). Câu tặng quà của rương
+  // ngày thêm ở việc 7 (khi đã có rương), chưa nói trước ở đây.
+  missionIntro: 'Đây là nhiệm vụ hôm nay: làm các việc trong danh sách, có cả một lượt ôn tập.',
+  missionStars: 'Lấy đủ ba sao ở màn này.',
+  missionFree: 'Chơi tự do một lượt trò này nhé.',
+  missionTyping: 'Học một bài gõ phím.',
+  taskGone: 'Màn này đã đổi, Tomo tính là xong cho bạn.',
   missionLeft: 'Số việc còn lại là',
   missionPlay: 'Bấm nút Chơi để làm việc tiếp theo nhé.',
   missionAllDone: 'Tuyệt vời! Bạn đã xong hết nhiệm vụ hôm nay. Tomo tự hào về bạn lắm!',
@@ -252,6 +258,10 @@ export const phrases = {
   adGrantFailed: 'Ôi, Tomo chưa cộng được quà. Lần sau bạn xem lại nhé, lượt hôm nay vẫn còn.',
   adRewardRevive: 'Thêm một chậu hoa rồi. Chơi tiếp nào!',
   adRewardHint: 'Bạn có thêm ba Đèn Pin rồi!',
+  // Nhân đôi đồ ở màn nhận đồ cuối vùng (phase-2 việc 19.3); bản nháp, chờ duyệt lời (docs/game-design.md 12.2, P2-D2)
+  adOfferDecor: 'Bạn muốn xem quảng cáo để nhận thêm một món quà cho nhà của Tomo không?',
+  adOfferDecorFree: 'Bạn nhận thêm một món quà cho nhà của Tomo nhé?',
+  adRewardDecor: 'Nhà của Tomo có thêm một món quà rồi!',
   // Nút Back của Android giữa ván (CC-11) và quay lại sau khi app / tab bị ẩn giữa ván (mvp-android, design §5)
   quitAsk: 'Thoát ván này?',
   resumeAsk: 'Trò chơi đang dừng. Bấm Chơi tiếp khi bạn sẵn sàng nhé.',

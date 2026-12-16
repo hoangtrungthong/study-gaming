@@ -68,6 +68,8 @@ const { openAdFreeOffer } = await import('./billing/offer');
 const { default: AccountView } = await import('./views/AccountView.vue');
 const { default: BuyAdFree } = await import('./billing/BuyAdFree.vue');
 const { playingLamps } = await import('./progress/energy');
+const { adService } = await import('./ads/adService');
+const { rewards } = await import('./ads/rewards');
 
 interface AppVm {
   lastResult: { levelId?: string; stars: number; wrong: string[]; usedHint: boolean } | null;
@@ -1637,6 +1639,70 @@ describe('App — nút Back của Android (CC-11) và app bị ẩn giữa ván'
   });
 });
 
+describe('App — việc đổi món của nhiệm vụ (learning-loop design §4.5)', () => {
+  const day = () => dayKey(new Date());
+  async function withMission() {
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      missions: {
+        [day()]: {
+          createdAt: '',
+          tasks: [
+            { id: 'free:ja-match', kind: 'free', subject: 'ja', game: 'match' },
+            { id: 'typing:typing-l1', kind: 'typing', levelId: 'typing-l1' },
+          ],
+          done: [],
+        },
+      },
+    }));
+  }
+
+  it('"Chơi tự do" mở trò ở đảo ghi trong việc (không phải đảo đang xem), xong lượt thì xong việc', async () => {
+    await profile();
+    await withMission();
+    const w = mountApp();
+    const vm = vmOf(w);
+    w.getComponent(HomeView).vm.$emit('playFree', 'ja', 'match');
+    await settle();
+    expect(vm.mode).toBe('free');
+    expect(vm.gameLevel.id).toBe('ja-match-free');
+    expect(progress.lastSubject).toBe('ja');
+    await finish(w, result('match'));
+    expect(activeDoc.value!.missions[day()]!.done).toEqual(['free:ja-match']);
+    expect(Object.keys(activeDoc.value!.levels)).toEqual([]);
+  });
+
+  it('"Luyện gõ" mở bài của việc như góc Luyện Gõ, xong bài thì xong việc', async () => {
+    await profile('cay');
+    await withMission();
+    const w = mountApp();
+    const vm = vmOf(w);
+    w.getComponent(HomeView).vm.$emit('playTyping', 'typing-l1');
+    await settle();
+    expect(vm.gameLevel).toEqual({ id: 'typing-l1', game: 'typing' });
+    await finish(w, result('typing'));
+    expect(activeDoc.value!.missions[day()]!.done).toEqual(['typing:typing-l1']);
+  });
+
+  it('trò bản này chưa có thì không mở; Hạt ở góc chữ cái không mở được việc ngoài chữ cái', async () => {
+    showDraftRegions(true);
+    await profile('mam');
+    const w = mountApp();
+    const home = w.getComponent(HomeView);
+    home.vm.$emit('playFree', 'en', 'not-a-game' as GameKind);
+    await settle();
+    expect(w.find('.game-view').exists()).toBe(false);
+    // Đổi sang Hạt (góc chữ cái bật): việc của nhiệm vụ cũ không mở trò ngoài chữ cái
+    settings.ageGroup = 'hat';
+    home.vm.$emit('playFree', 'en', 'match');
+    home.vm.$emit('playTyping', 'typing-l1');
+    home.vm.$emit('playLevel', 'en-r1-l1');
+    await settle();
+    expect(w.find('.game-view').exists()).toBe(false);
+    expect(w.findComponent(AlphabetHomeView).exists()).toBe(true);
+  });
+});
+
 describe('App — cảnh kết đảo sau màn trùm (phase-2 P2-Q20, việc 15.5)', () => {
   const SAFARI =
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1';
@@ -2195,6 +2261,8 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
   const firstFive = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`en-r1-l${n}`, 3 as const]));
   const rewardIds = (w: VueWrapper) =>
     (w.getComponent(DecorRewardView).props('items') as { id: string }[]).map((i) => i.id);
+  const offerIds = (w: VueWrapper) =>
+    (w.getComponent(DecorRewardView).props('bonusOffer') as { id: string }[]).map((i) => i.id);
 
   /** Thêm màn trùm `en-r1-l7` vào dữ liệu trong lúc chạy `run` (như test màn trùm ở trên). */
   async function withBoss(run: () => Promise<void>) {
@@ -2243,6 +2311,7 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
     vm.nextStep!.go();
     await settle();
     expect(rewardIds(w)).toEqual(['en-r1-region']);
+    expect(offerIds(w)).toEqual(['en-r1-bonus']);
     expect(w.getComponent(DecorRewardView).props('bossLevelId')).toBeNull();
     expect(adActivity.base).toBe('region-reward');
     expect(handleBack()).toBe(true);
@@ -2258,6 +2327,36 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
     expect(w.findComponent(IslandView).exists()).toBe(true);
   });
 
+  it('Chồi nhân đôi (việc 19.3): xem quảng cáo → ghi đồ thưởng → đồ hiện thêm ở màn nhận đồ, đọc tên, hết lời mời', async () => {
+    await profile('choi', firstFive);
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    // Như quảng cáo thật: bộ cộng ghi đồ vào gói (bảng `App.vue` đổi ngay) rồi lời mời mới báo `granted`
+    const show = vi
+      .spyOn(adService, 'showRewarded')
+      .mockImplementation(async (kind, _screen, matchId) =>
+        (await rewards.grant(kind, crypto.randomUUID(), matchId)) ? 'granted' : 'unavailable',
+      );
+    try {
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l6');
+      await settle();
+      await finish(w, result('write'));
+      gameView(w).vm.$emit('exit');
+      await settle();
+      expect(offer).toHaveBeenCalledWith('doubleDecor', 'region-reward', 'en-r1');
+      await w.get('[data-testid="reward-watch"]').trigger('click');
+      await settle();
+      expect(show).toHaveBeenCalledWith('doubleDecor', 'region-reward', 'en-r1');
+      expect(Object.keys(activeDoc.value!.decor!.bonus)).toEqual(['en-r1-bonus']);
+      expect(rewardIds(w)).toEqual(['en-r1-region', 'en-r1-bonus']);
+      expect(offerIds(w)).toEqual([]);
+      expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+      expect(audio.mock!.said.at(-1)!.map((x) => x.text)).toEqual([phrases.adRewardDecor, 'Vỏ sò']);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it('Mầm xong vùng: nhận luôn đồ thưởng (D-1); rời bảng kết quả qua màn nhận đồ; "Bày ngay" mở Nhà ở ô của đồ', async () => {
     await profile('mam', firstFive);
     const w = mountApp();
@@ -2268,6 +2367,8 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
     gameView(w).vm.$emit('exit');
     await settle();
     expect(rewardIds(w)).toEqual(['en-r1-region', 'en-r1-bonus']);
+    // Đã nhận luôn: không mời nhân đôi (không nhận hai lần)
+    expect(offerIds(w)).toEqual([]);
     w.getComponent(DecorRewardView).vm.$emit('place', 'wall-left');
     await settle();
     expect(w.getComponent(TomoHouseView).props('focusSlot')).toBe('wall-left');
@@ -2317,6 +2418,8 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
       vm.nextStep!.go();
       await settle();
       expect(rewardIds(w)).toEqual(['en-r1-boss']);
+      // Đồ thưởng chỉ mời ngay sau khi xong vùng (đề xuất P2-D2 (b)), không mời lại ở màn nhận đồ trùm
+      expect(offerIds(w)).toEqual([]);
       expect(w.getComponent(DecorRewardView).props('bossLevelId')).toBeNull();
       w.getComponent(DecorRewardView).vm.$emit('done');
       await settle();

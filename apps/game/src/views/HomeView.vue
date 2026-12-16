@@ -11,6 +11,7 @@ import {
   tiersOf,
   viSegment,
   type Level,
+  type GameKind,
   type Subject,
 } from '@study/content';
 import { speaker } from '../audio';
@@ -32,6 +33,8 @@ const emit = defineEmits<{
   switchProfile: [];
   playLevel: [levelId: string];
   playReview: [itemIds: string[], day: string];
+  playFree: [subject: Subject, game: GameKind];
+  playTyping: [lessonId: string];
   typing: [];
   house: [];
   theme: [subject: Subject, level: Level];
@@ -162,6 +165,8 @@ onBeforeUnmount(() => {
           big
           @play-level="(id: string) => $emit('playLevel', id)"
           @play-review="(ids: string[], day: string) => $emit('playReview', ids, day)"
+          @play-free="(s: Subject, game: GameKind) => $emit('playFree', s, game)"
+          @play-typing="(id: string) => $emit('playTyping', id)"
         />
       </section>
     </template>
@@ -254,6 +259,8 @@ onBeforeUnmount(() => {
       ref="mission"
       @play-level="(id: string) => $emit('playLevel', id)"
       @play-review="(ids: string[], day: string) => $emit('playReview', ids, day)"
+      @play-free="(s: Subject, game: GameKind) => $emit('playFree', s, game)"
+      @play-typing="(id: string) => $emit('playTyping', id)"
     />
   </main>
 </template>

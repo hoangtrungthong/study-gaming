@@ -156,6 +156,50 @@ describe('recordLevel', () => {
     expect(next.missions['2026-11-19']!.done).toEqual(['level:a', 'level:b']);
   });
 
+  it('việc đổi món (learning-loop §4.3): Ba sao cần 3 sao, Chơi tự do theo mã -free, Luyện gõ theo bài', () => {
+    const doc: ProgressDoc = {
+      ...base(),
+      missions: {
+        '2026-11-19': {
+          createdAt: at(19, 7).toISOString(),
+          tasks: [
+            { id: 'level:a', kind: 'level', levelId: 'a' },
+            { id: 'stars:a', kind: 'stars', levelId: 'a' },
+            { id: 'free:en-match', kind: 'free', subject: 'en', game: 'match' },
+            { id: 'typing:typing-l2', kind: 'typing', levelId: 'typing-l2' },
+            { id: 'review:2026-11-19', kind: 'review', itemIds: ['x'] },
+          ],
+          done: [],
+        },
+      },
+    };
+    const done = (d: ProgressDoc) => d.missions['2026-11-19']!.done;
+    // 2 sao: xong việc màn, chưa xong Ba sao
+    let next = recordLevel(doc, play('a', 2), ctx(at(19)));
+    expect(done(next)).toEqual(['level:a']);
+    // Một lượt 3 sao xong cả hai việc của cùng màn
+    expect(done(recordLevel(doc, play('a', 3), ctx(at(19))))).toEqual(['level:a', 'stars:a']);
+    next = recordLevel(next, play('a', 3), ctx(at(19)));
+    expect(done(next)).toEqual(['level:a', 'stars:a']);
+    // Chơi tự do trò khác, đảo khác: không xong; đúng `en-match-free` thì xong (lượt không ghi sao)
+    next = recordLevel(next, play('ja-match-free'), ctx(at(19)));
+    next = recordLevel(next, play('en-rain-free'), ctx(at(19)));
+    expect(done(next)).toEqual(['level:a', 'stars:a']);
+    next = recordLevel(next, play('en-match-free', 1), ctx(at(19)));
+    expect(done(next)).toEqual(['free:en-match', 'level:a', 'stars:a']);
+    expect(next.levels['en-match-free']).toBeUndefined();
+    // Bài gõ khác không xong; đúng bài thì xong (1 sao cũng được)
+    next = recordLevel(next, play('typing-l1', 3), ctx(at(19)));
+    expect(done(next)).not.toContain('typing:typing-l2');
+    next = recordLevel(next, play('typing-l2', 1), ctx(at(19)));
+    expect(done(next)).toEqual(['free:en-match', 'level:a', 'stars:a', 'typing:typing-l2']);
+    // Lượt ôn giữ luật cũ: chỉ phần 1 đánh dấu task ôn
+    expect(done(recordLevel(next, play('review-2026-11-19-0-2', 3), ctx(at(19))))).not.toContain('review:2026-11-19');
+    expect(done(recordLevel(next, play('review-2026-11-19-0-1', 3), ctx(at(19))))).toContain('review:2026-11-19');
+    // Nhiệm vụ ngày khác không bị đánh dấu
+    expect(recordLevel(doc, play('a', 3), ctx(at(20))).missions['2026-11-19']!.done).toEqual([]);
+  });
+
   it('trận ôn tập đánh dấu task ôn tập của nhiệm vụ ngày ghi trong mã, kể cả khi xong sau nửa đêm', () => {
     const mission = {
       createdAt: at(19, 7).toISOString(),

@@ -13,21 +13,26 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   isLittle,
   dayKey,
-  findLevel,
+  findPlayableLevel,
   makeMission,
+  missionComplete,
+  TYPING_LESSONS,
   numberSegments,
   phrases,
   reviewSubject,
   subjects,
   viSegment,
+  type GameKind,
   type Mission,
   type MissionTask,
   type SpeechSegment,
+  type Subject,
 } from '@study/content';
 import { speaker } from '../audio';
 import { gameInfo, games } from '../games/registry';
 import { now } from '../progress/clock';
-import { reviewPlan } from '../progress/map';
+import { energyBlocks } from '../progress/energy';
+import { missionTaskOpens, reviewPlan } from '../progress/map';
 import { activeDoc, progress, updateActiveDoc } from '../progress/store';
 import { settings } from '../settings';
 import { readLabel } from './readLabel';
@@ -37,7 +42,12 @@ import { readLabel } from './readLabel';
  * xong hết thì nút thành dấu 🎉. Luật nhiệm vụ, lời đọc khi mở và lời khen giữ như thẻ thường.
  */
 withDefaults(defineProps<{ big?: boolean }>(), { big: false });
-const emit = defineEmits<{ playLevel: [levelId: string]; playReview: [itemIds: string[], day: string] }>();
+const emit = defineEmits<{
+  playLevel: [levelId: string];
+  playReview: [itemIds: string[], day: string];
+  playFree: [subject: Subject, game: GameKind];
+  playTyping: [lessonId: string];
+}>();
 
 const today = dayKey(now());
 /** Vừa khen xong: bật hiệu ứng nhẹ. */
@@ -52,12 +62,27 @@ function newMission(): Mission | null {
 // Chưa ghi xong thì hiện bản vừa tính; `makeMission` tất định nên hai bản giống nhau.
 const mission = computed(() => activeDoc.value?.missions[today] ?? newMission());
 const tasks = computed(() => mission.value?.tasks ?? []);
-const isDone = (task: MissionTask) => mission.value!.done.includes(task.id);
-const next = computed(() => tasks.value.find((t) => !isDone(t)) ?? null);
+/**
+ * Việc đã đổi bài (màn bị gỡ khỏi bản đồ, trò bản này chưa có…, learning-loop design §4.4): không mở được, tính là xong,
+ * hiện mờ "Đã đổi bài" kể cả khi đã làm xong trước lúc gỡ (không còn tên màn để hiện).
+ */
+const isGone = (task: MissionTask) => !missionTaskOpens(task);
+const isDone = (task: MissionTask) => mission.value!.done.includes(task.id) || isGone(task);
+/**
+ * Việc màn bị Đèn Năng Lượng chặn lúc này (Cây hết đèn, engagement EN-Q10 (a)): vẫn tính là chưa xong (đèn hồi trong ngày),
+ * nhưng "Chơi" mở việc không bị chặn trước — ôn tập nạp đầy đèn, Chơi tự do / Luyện gõ không tính đèn (**đề xuất**).
+ */
+const blockedNow = (task: MissionTask) =>
+  (task.kind === 'level' || task.kind === 'stars') && energyBlocks(task.levelId);
+/** Việc "Chơi" sẽ mở; mọi việc còn lại đều bị chặn thì vẫn là việc đầu, `playLevel` của App đọc lời nhắc hết đèn. */
+const next = computed(() => {
+  const open = tasks.value.filter((t) => !isDone(t));
+  return open.find((t) => !blockedNow(t)) ?? open[0] ?? null;
+});
 const left = computed(() => tasks.value.filter((t) => !isDone(t)).length);
 /** Thẻ gọn trên trang chủ (audit việc 9): chỉ hiện "đã xong / tổng", bấm tiêu đề mới mở danh sách việc. */
 const open = ref(false);
-const allDone = computed(() => tasks.value.length > 0 && next.value === null);
+const allDone = computed(() => mission.value !== null && missionComplete(mission.value, missionTaskOpens));
 
 interface TaskView {
   icon: string;
@@ -78,18 +103,32 @@ function reviewView(itemIds: string[]): TaskView {
   return { icon: game.icon, label: `${phrases.reviewButton} · ${game.nameVi} · ${part.itemIds.length} từ` };
 }
 
-function taskView(task: MissionTask): TaskView {
-  if (task.kind === 'review') return reviewView(task.itemIds);
-  // Việc "Chơi tự do" của gói 5: nhãn riêng ở learning-loop việc 5 (design §4.5); tới đó hiện bằng mã việc như màn đã gỡ
-  if (task.kind === 'free') return { icon: '⭐', label: task.id };
-  const found = findLevel(task.levelId);
-  if (!found) return { icon: '⭐', label: task.levelId };
+/** Màn của việc `level` / `stars` (đã qua `isGone` nên luôn tìm thấy). */
+function levelView(levelId: string, stars: boolean): TaskView {
+  const found = findPlayableLevel(levelId)!;
   const game = games.find((g) => g.kind === found.level.game);
   const index = found.region.levels.indexOf(found.level) + 1;
-  return {
-    icon: game?.icon ?? '⭐',
-    label: `${found.region.titleVi} · Màn ${index}${game ? ` · ${game.nameVi}` : ''}`,
-  };
+  const place = `${found.region.titleVi} · Màn ${index}`;
+  // "Ba sao": chữ "Ba sao" cho người dùng trình đọc màn hình, ba ngôi sao chỉ là hình (learning-loop design §4.5)
+  if (stars) return { icon: '⭐⭐⭐', label: `Ba sao · ${place}` };
+  return { icon: game?.icon ?? '⭐', label: `${place}${game ? ` · ${game.nameVi}` : ''}` };
+}
+
+function taskView(task: MissionTask): TaskView {
+  if (isGone(task)) return { icon: '⭐', label: 'Đã đổi bài' };
+  switch (task.kind) {
+    case 'review':
+      return reviewView(task.itemIds);
+    case 'free': {
+      // Đã qua `isGone`: trò có ở bản này
+      const game = gameInfo(task.game);
+      return { icon: game.icon, label: `${phrases.buttonFreePlay} · ${game.nameVi}` };
+    }
+    case 'typing':
+      return { icon: '⌨️', label: `Luyện gõ · Bài ${TYPING_LESSONS.findIndex((l) => l.id === task.levelId) + 1}` };
+    default:
+      return levelView(task.levelId, task.kind === 'stars');
+  }
 }
 
 /** Mầm bấm Chơi: đọc tên nút (Yêu cầu 11.2) rồi mới mở trò, chờ tối đa chừng này để giọng hỏng không giữ bé. */
@@ -101,8 +140,9 @@ function start(): void {
   const task = next.value;
   if (!task) return;
   if (task.kind === 'review') emit('playReview', task.itemIds, today);
-  else if (task.kind === 'level' || task.kind === 'stars') emit('playLevel', task.levelId);
-  // `free` / `typing` (gói 5) chưa mở được ở bản này: nối ở learning-loop việc 5.2; bản này chưa tạo hai loại đó
+  else if (task.kind === 'free') emit('playFree', task.subject, task.game);
+  else if (task.kind === 'typing') emit('playTyping', task.levelId);
+  else emit('playLevel', task.levelId);
 }
 
 async function play(): Promise<void> {
@@ -129,13 +169,28 @@ function reviewSegments(): SpeechSegment[] {
   return count > 0 ? [viSegment(phrases.reviewCount), ...numberSegments(count)] : [];
 }
 
+/** Lời của việc kế tiếp nếu là việc đổi món (learning-loop design §9): bé biết bấm Chơi sẽ làm gì. */
+const NEXT_PHRASE: Partial<Record<MissionTask['kind'], string>> = {
+  stars: phrases.missionStars,
+  free: phrases.missionFree,
+  typing: phrases.missionTyping,
+};
+
+function nextSegments(): SpeechSegment[] {
+  const text = next.value && NEXT_PHRASE[next.value.kind];
+  return text ? [viSegment(text)] : [];
+}
+
 function readSegments(): SpeechSegment[] {
   if (allDone.value) return [viSegment(phrases.missionDoneToday)];
   return [
     viSegment(phrases.missionIntro),
+    // Chỉ báo việc đổi bài chưa làm (việc đã làm xong trước lúc gỡ thì không nhắc lại)
+    ...(tasks.value.some((t) => isGone(t) && !mission.value!.done.includes(t.id)) ? [viSegment(phrases.taskGone)] : []),
     viSegment(phrases.missionLeft),
     ...numberSegments(left.value),
     ...reviewSegments(),
+    ...nextSegments(),
     viSegment(phrases.missionPlay),
   ];
 }
@@ -222,13 +277,13 @@ defineExpose({ opening });
         v-for="task in tasks"
         :key="task.id"
         class="task"
-        :class="{ done: isDone(task) }"
+        :class="{ done: isDone(task), gone: isGone(task) }"
         :data-testid="`mission-task-${task.id}`"
       >
         <span class="mark" aria-hidden="true">{{ isDone(task) ? '✅' : '⬜' }}</span>
         <span class="icon" aria-hidden="true">{{ taskView(task).icon }}</span>
         <span class="label">{{ taskView(task).label }}</span>
-        <span class="sr-only">{{ isDone(task) ? 'Đã xong' : 'Chưa xong' }}</span>
+        <span class="sr-only">{{ isGone(task) ? 'Tính là xong' : isDone(task) ? 'Đã xong' : 'Chưa xong' }}</span>
       </li>
     </ul>
   </section>
@@ -311,6 +366,11 @@ h2 {
 }
 .task.done .label {
   color: var(--ink-soft);
+}
+/* Việc đã đổi bài: mờ hơn việc đã làm xong, không tô nền "xong" */
+.task.gone {
+  background: var(--sea-50);
+  opacity: 0.55;
 }
 .play {
   flex: none;
