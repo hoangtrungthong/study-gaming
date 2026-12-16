@@ -18,6 +18,7 @@ vi.mock('../audio', async () => {
 const { activeDoc, createProfile, disposeProgress, flushProgress, initProgress, setLastSubject, updateActiveDoc } =
   await import('../progress/store');
 const { default: MissionCard, resetMissionPraise } = await import('./MissionCard.vue');
+const { markChestSeen } = await import('./chest');
 
 const DAY = '2026-11-19';
 const enL1 = regions.en[0]!.levels[0]!;
@@ -230,7 +231,7 @@ describe('MissionCard', () => {
     expect(w.get('[data-testid="mission-finished"]').text()).toContain('Đã xong hôm nay');
   });
 
-  it('Cây hết Đèn Năng Lượng: "Chơi" mở việc không bị chặn trước (ôn / đổi món), hết thì về việc màn (đề xuất)', async () => {
+  it('Cây hết Đèn Năng Lượng: "Chơi" mở việc không bị chặn trước (ôn / đổi món), hết thì về việc màn; chưa có rương (LL-Q20)', async () => {
     await start('cay');
     settings.ageGroup = 'cay';
     const level = { id: `level:${enL1.id}`, kind: 'level' as const, levelId: enL1.id };
@@ -253,6 +254,9 @@ describe('MissionCard', () => {
     await markDone(review.id);
     await w.get('[data-testid="mission-play"]').trigger('click');
     expect(w.emitted('playLevel')).toEqual([[enL1.id]]);
+    // Việc màn bị chặn chưa xong thật: thẻ gắn lại cũng không mở rương
+    mount(MissionCard);
+    expect(activeDoc.value!.claims).toBeUndefined();
   });
 
   it('big (Mầm): nút lớn mở đúng việc đổi món kế tiếp', async () => {
@@ -272,8 +276,9 @@ describe('MissionCard', () => {
     expect(w.emitted('playTyping')).toEqual([['typing-l1']]);
   });
 
-  it('xong hết: hiện "Đã xong hôm nay", Tomo khen một lần trong lần mở app, nút nghe đọc "đã xong"', async () => {
-    await start();
+  it('xong hết (Hạt, không rương): hiện "Đã xong hôm nay", Tomo khen một lần trong lần mở app, nút nghe đọc "đã xong"', async () => {
+    await start('hat');
+    settings.ageGroup = 'hat';
     await setMission({
       createdAt: '',
       tasks: [
@@ -293,6 +298,29 @@ describe('MissionCard', () => {
 
     await w.get('[data-testid="mission-read"]').trigger('click');
     expect(audio.mock!.said.at(-1)).toEqual([{ lang: 'vi', text: phrases.missionDoneToday }]);
+    expect(activeDoc.value!.claims).toBeUndefined();
+  });
+
+  it('xong hết (Chồi): gắn thẻ thì nhận rương ngày; lời khen gộp vào lời tặng quà của rương (không đọc hai lần)', async () => {
+    await start();
+    await setMission({
+      createdAt: '',
+      tasks: [{ id: `level:${enL1.id}`, kind: 'level', levelId: enL1.id }],
+      done: [`level:${enL1.id}`],
+    });
+    const w = mount(MissionCard);
+    expect(activeDoc.value!.claims).toEqual({
+      [`day:${DAY}`]: { at: new Date(2026, 10, 19, 9, 0).toISOString(), hints: 1 },
+    });
+    expect(w.get('[data-testid="mission-finished"]').text()).toContain('Đã xong hôm nay');
+    expect(texts(w)).toEqual([]);
+    await w.vm.$nextTick();
+    expect(w.get('[data-testid="mission"]').classes()).toContain('celebrate');
+    // Mở lại app (rương đã mở trên máy này): không còn lời tặng quà nên Tomo khen như cũ
+    resetMissionPraise();
+    markChestSeen(activeDoc.value!.profileId, `day:${DAY}`, DAY);
+    expect(texts(mount(MissionCard))).toEqual([phrases.missionAllDone]);
+    localStorage.clear();
   });
 
   it('nhóm Mầm: Tomo tự đọc nhiệm vụ khi mở; Chồi chỉ đọc khi bấm nghe', async () => {
@@ -380,6 +408,24 @@ describe('MissionCard', () => {
     await w.vm.$nextTick();
     expect(w.find('[data-testid="mission-play"]').exists()).toBe(false);
     expect(w.get('[data-testid="mission-finished"]').text()).toContain('Đã xong hôm nay');
+  });
+
+  it('big (Mầm, learning-loop 7.2): xong hết có rương thì hộp quà 🎁 thay 🎉, chạm thì Tomo đọc lại quà hôm nay', async () => {
+    await start('mam');
+    settings.ageGroup = 'mam';
+    settings.autoRead = false;
+    const level = { id: `level:${enL1.id}`, kind: 'level' as const, levelId: enL1.id };
+    await setMission({ createdAt: '', tasks: [level], done: [level.id] });
+    const w = mount(MissionCard, { props: { big: true } });
+    // Rương nhận lúc thẻ gắn: giao diện đổi ở lượt vẽ sau
+    await w.vm.$nextTick();
+    const done = w.get('[data-testid="mission-finished"]');
+    expect(done.element.tagName).toBe('BUTTON');
+    expect(done.text()).toBe('🎁');
+    expect(done.attributes('aria-label')).toBe(`Đã xong hôm nay. ${phrases.chestTitle}`);
+    expect(texts(w)).toEqual([]);
+    await done.trigger('click');
+    expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([phrases.chestOpen, '1', phrases.chestHints]);
   });
 
   it('chưa có hồ sơ thì không hiện gì', async () => {

@@ -81,3 +81,30 @@ describe('kho Đèn Pin', () => {
     expect(hintCount(mergeProgress(onA, onB))).toBe(2);
   });
 });
+
+describe('kho Đèn Pin cộng rương (learning-loop design §5.3)', () => {
+  const withClaims = (doc: ProgressDoc, claims: ProgressDoc['claims']): ProgressDoc => ({ ...doc, claims });
+  const chest = (hour: number) => ({ at: new Date(2026, 11, 15, hour).toISOString(), hints: 1 });
+
+  it('mỗi rương cộng số Đèn Pin ghi lúc nhận', () => {
+    expect(
+      hintCount(withClaims(base(), { 'day:2026-12-14': chest(9), 'day:2026-12-15': { ...chest(9), hints: 3 } })),
+    ).toBe(START_HINTS + 4);
+  });
+
+  it('hai máy cùng nhận một rương rồi gộp: chỉ cộng một lần; rương khác ngày cộng đủ', () => {
+    const one = withClaims(base(), { 'day:2026-12-15': chest(9) });
+    const two = withClaims(base(), { 'day:2026-12-15': chest(10), 'day:2026-12-14': chest(8) });
+    expect(hintCount(mergeProgress(one, two))).toBe(START_HINTS + 2);
+    expect(hintCount(mergeProgress(one, one))).toBe(START_HINTS + 1);
+  });
+
+  it('dùng nhiều hơn tổng (hai máy dùng lượt cuối) vẫn chặn ở 0', () => {
+    let doc = withClaims(base(), { 'day:2026-12-15': chest(9) });
+    doc = {
+      ...doc,
+      byDevice: { 'dev-a': { ...emptyCounters(), hintsUsed: 4 }, 'dev-b': { ...emptyCounters(), hintsUsed: 3 } },
+    };
+    expect(hintCount(doc)).toBe(0);
+  });
+});

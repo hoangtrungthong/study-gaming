@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { phrases } from '@study/content';
 import {
   LEVEL_NEXT,
+  editSavedDocs,
+  expectNoHorizontalScroll,
   fillProfileForm,
   finishWithWrite,
   hintsUsedOf,
@@ -164,6 +166,75 @@ test('Nhiệm vụ đa dạng (learning-loop §4): việc đổi món xoay theo 
   await page.getByTestId('mission-toggle').click();
   await expect(page.getByTestId('mission-task-typing:typing-l1')).toContainText('Luyện gõ · Bài 1');
   await shot(page, info, 'home-mission-typing');
+});
+
+/** Đánh dấu xong mọi việc của nhiệm vụ `day`, trừ `keep` (sửa gói đã lưu). */
+const finishMissionExcept =
+  (day: string, keep: string[] = []) =>
+  (doc: Record<string, unknown>) => {
+    const mission = (doc.missions as Record<string, { tasks: { id: string }[]; done: string[] }>)[day]!;
+    mission.done = mission.tasks.map((t) => t.id).filter((id) => !keep.includes(id));
+  };
+const claimsOf = (doc: unknown) => (doc as { claims?: Record<string, { hints: number }> }).claims;
+
+test('Rương ngày (learning-loop §5): xong việc cuối thì rương vào kho, trang chủ mở rương một lần', async ({
+  page,
+}, info) => {
+  await page.clock.setFixedTime(new Date('2026-03-03T12:00:00'));
+  await startNewProfile(page);
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-03'] !== undefined);
+  // Còn đúng một việc: màn 1 (các việc khác như đã chơi xong)
+  await editSavedDocs(page, finishMissionExcept('2026-03-03', [`level:${LEVEL_1}`]));
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('chest')).toHaveCount(0);
+  await openIsland(page, 'en');
+  await playLevel1(page);
+  // Rương vào gói cùng lần lưu kết quả, trước khi về trang chủ
+  await waitSaved(page, ([doc]) => claimsOf(doc)?.['day:2026-03-03']?.hints === 1);
+  await backHome(page);
+
+  const chest = page.getByTestId('chest');
+  await expect(chest.getByRole('dialog', { name: phrases.chestTitle })).toBeVisible();
+  await expect(page.getByTestId('chest-hints')).toHaveText('🔦 +1 Đèn Pin');
+  await expect(page.getByTestId('chest-close')).toBeFocused();
+  await expect(chest.getByRole('link')).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  // Chờ hiệu ứng hiện hộp thoại xong rồi mới chụp
+  await expect(chest.getByRole('dialog')).toHaveCSS('opacity', '1');
+  await shot(page, info, 'home-chest');
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveCount(0);
+  await expect(page.getByTestId('mission-finished')).toContainText('Đã xong hôm nay');
+
+  // Tải lại: đã mở trên máy này thì không hiện lại; kho Đèn Pin 3 + 1
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('mission')).toBeVisible();
+  await expect(chest).toHaveCount(0);
+  await openIsland(page, 'en');
+  await page.getByTestId(`level-${LEVEL_2}`).click();
+  await expect(hintButton(page, 4)).toBeVisible();
+});
+
+test('Rương ngày, Mầm: rương hiện khi mở trang chủ, nút lớn; đóng thì nút Chơi thành hộp quà 🎁', async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.setFixedTime(new Date('2026-03-03T12:00:00'));
+  await startNewProfile(page, { age: 'mam' });
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-03'] !== undefined);
+  // Mỗi máy một nửa rồi gộp cũng ra gói như vầy: mọi việc xong mà chưa có rương → thẻ nhiệm vụ nhận khi gắn
+  await editSavedDocs(page, finishMissionExcept('2026-03-03'));
+  const close = page.getByTestId('chest-close');
+  await expect(close).toBeVisible();
+  expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(80);
+  await shot(page, info, 'home-chest-mam');
+  await close.click();
+  await expect(page.getByTestId('chest')).toHaveCount(0);
+  const gift = page.getByTestId('mission-finished');
+  await expect(gift).toHaveText('🎁');
+  await expect(page.getByTestId('mission-play')).toHaveCount(0);
+  await shot(page, info, 'home-mam-gift');
 });
 
 test('Chuỗi ngày: bỏ một ngày thì vé nghỉ giữ chuỗi và Tomo báo', async ({ page }) => {

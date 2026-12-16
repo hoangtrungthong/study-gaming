@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import {
   alphabet,
   decks,
@@ -55,6 +55,8 @@ async function start() {
   });
 }
 
+enableAutoUnmount(afterEach);
+
 beforeEach(() => {
   setClock(() => new Date(2026, 10, 19, 9, 0));
   Object.assign(settings, defaultSettings());
@@ -63,6 +65,7 @@ beforeEach(() => {
   resetMissionPraise();
   resetStreakAnnounced();
   resetGoalCheered();
+  localStorage.clear();
 });
 
 afterEach(async () => {
@@ -161,7 +164,7 @@ describe('HomeView', () => {
     expect(audio.mock!.said).toEqual([]);
   });
 
-  it('khi mở: lời báo chuỗi và lời khen nhiệm vụ đọc một lượt; không biệt danh thì chip hiện tên hình', async () => {
+  it('khi mở: lời báo chuỗi và lời tặng quà của rương (thay lời khen nhiệm vụ) đọc một lượt; không biệt danh thì chip hiện tên hình', async () => {
     await start();
     await createProfile({ ageGroup: 'choi', avatar: 'dog' });
     await updateActiveDoc((doc) => ({
@@ -173,12 +176,19 @@ describe('HomeView', () => {
     }));
     const w = mount(HomeView);
     expect(w.get('[data-testid="switch-profile"]').text()).toContain(avatarOf('dog').label);
+    // Việc cuối xong (màn đã gỡ tính là xong): thẻ nhiệm vụ nhận rương lúc gắn, trang chủ mở rương (learning-loop §5.4)
+    await w.vm.$nextTick();
+    expect(w.get('[data-testid="chest-hints"]').text()).toBe('🔦 +1 Đèn Pin');
     expect(audio.mock!.said).toEqual([
       [
         { lang: 'vi', text: phrases.streakTicketSaved },
-        { lang: 'vi', text: phrases.missionAllDone },
+        { lang: 'vi', text: phrases.chestOpen },
+        { lang: 'vi', text: '1' },
+        { lang: 'vi', text: phrases.chestHints },
       ],
     ]);
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    expect(w.find('[data-testid="chest"]').exists()).toBe(false);
   });
 
   it('vòng Hạt Sáng (engagement 1.5): Chồi có số + tuần, Mầm có số; vừa đạt mục tiêu thì lời chúc đọc cùng lượt', async () => {

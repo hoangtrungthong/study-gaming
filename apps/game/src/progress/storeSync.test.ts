@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { emptyProgress } from '@study/content';
+import { dayKey, emptyProgress, hintCount, regions, type Mission } from '@study/content';
 import { addOutbox, readAccount, readOutbox, writeAccount } from '../account/state';
 import { fakeDevice, memoryDb } from '../test/progress';
 import { setClock } from './clock';
@@ -196,5 +196,47 @@ describe('bảng tài khoản giữa các tab', () => {
     expect(await device.read((db) => readAccount(db))).toMatchObject({ userId: 'u1' });
     expect(await device.read((db) => readOutbox(db))).toEqual(['p1']);
     expect(await readOutbox(accountDb()!)).toEqual(['p1']);
+  });
+});
+
+describe('rương ngày sau đồng bộ (learning-loop việc 6.3)', () => {
+  const DAY = dayKey(NOW);
+  const [l1, l2] = regions.en[0]!.levels.map((l) => l.id);
+  const task = (levelId: string) => ({ id: `level:${levelId}`, kind: 'level' as const, levelId });
+  const mission = (done: string[]): Mission => ({ createdAt: NOW.toISOString(), tasks: [task(l1!), task(l2!)], done });
+  const withMission = (doc: ReturnType<typeof serverDoc>, done: string[], claims?: object) => ({
+    ...doc,
+    missions: { [DAY]: mission(done) },
+    ...(claims && { claims }),
+  });
+
+  it('mỗi máy làm một nửa nhiệm vụ: gộp xong thì nhận một rương; hồ sơ mới từ máy khác cũng nhận', async () => {
+    await open();
+    const mine = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await receiveSyncedDocs([withMission(serverDoc(mine), [`level:${l1}`])]);
+    expect(activeDoc.value!.claims).toBeUndefined();
+    const before = hintCount(activeDoc.value!);
+    await receiveSyncedDocs([
+      withMission(serverDoc(mine), [`level:${l2}`]),
+      withMission(serverDoc('from-other'), [`level:${l1}`, `level:${l2}`]),
+    ]);
+    expect(activeDoc.value!.claims).toEqual({ [`day:${DAY}`]: { at: NOW.toISOString(), hints: 1 } });
+    expect(hintCount(activeDoc.value!)).toBe(before + 1);
+    const other = docsForSync().find((d) => d.profileId === 'from-other')!;
+    expect(Object.keys(other.claims!)).toEqual([`day:${DAY}`]);
+  });
+
+  it('hai máy cùng nhận rương khi chưa đồng bộ: gộp còn một (lần nhận sớm hơn), kho chỉ +1', async () => {
+    await open();
+    const mine = await createProfile({ ageGroup: 'choi', avatar: 'cat' });
+    const both = [`level:${l1}`, `level:${l2}`];
+    await receiveSyncedDocs([withMission(serverDoc(mine), both)]);
+    const mineClaim = activeDoc.value!.claims![`day:${DAY}`]!;
+    expect(mineClaim.at).toBe(NOW.toISOString());
+    const before = hintCount(activeDoc.value!);
+    const earlier = { at: '2026-11-20T07:00:00.000Z', hints: 1 };
+    await receiveSyncedDocs([withMission(serverDoc(mine), both, { [`day:${DAY}`]: earlier })]);
+    expect(activeDoc.value!.claims).toEqual({ [`day:${DAY}`]: earlier });
+    expect(hintCount(activeDoc.value!)).toBe(before);
   });
 });

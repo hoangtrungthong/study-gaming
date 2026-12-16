@@ -102,8 +102,8 @@ export const DEFAULT_DAILY_GOAL = 40;
 
 /** Điểm của một lượt, theo loại lượt (mã màn) và việc màn đã xong trước đó chưa. */
 export function xpForRun(input: LevelRecordInput, firstTime: boolean): number;
-export function dayXp(doc, day): number;           // Σ theo máy
-export function weekXp(doc, monday): number;       // 7 ngày từ thứ Hai
+export function dayXp(doc, day, exists?): number;  // Σ theo máy + thưởng nhiệm vụ (exists: learning-loop LL-Q19)
+export function weekXp(doc, monday, exists?): number; // 7 ngày từ thứ Hai
 export function goalOf(settings): DailyGoal;       // kẹp vào DAILY_GOALS
 ```
 
@@ -111,6 +111,9 @@ export function goalOf(settings): DailyGoal;       // kẹp vào DAILY_GOALS
   5, `typing-speed` → 5; `-free` → 2; thử thách tuần → `XP.theme`; kiểm tra vượt vùng → 0 (không "cày").
 - `recordLevel` cộng `xpForRun` vào `byDevice[máy].xp[today]` và `xpTotal`; cắt ngày cũ hơn 30 ngày.
 - Nhiệm vụ ngày xong lần đầu trong ngày (chỗ `markMissions` làm task cuối thành xong) cộng `XP.mission` một lần: kiểm trước / sau.
+  **Bản đã làm:** thưởng suy từ gói đã gộp trong `dayXp` (không ghi vào bộ đếm): rương ngày `claims['day:<ngày>']` đã nhận, hoặc
+  `missionComplete(mission, exists)` với `exists` của app (`missionTaskOpens`, như thẻ nhiệm vụ và rương; learning-loop LL-Q19,
+  2026-12-15). Mỗi máy có thể tính lệch khi bản app khác nhau; khoá rương gộp giữ thưởng đã hiện, không trả hai lần.
 - Mục tiêu đạt = `dayXp(today) ≥ goalOf(settings)`. Lời chúc mừng phát ở lớp Vue khi chuyển từ chưa đạt sang đạt (nhớ theo ngày
   trong bộ nhớ, không cần lưu).
 

@@ -12,6 +12,7 @@ export function resetMissionPraise(): void {
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   isLittle,
+  dayClaimKey,
   dayKey,
   findPlayableLevel,
   makeMission,
@@ -33,13 +34,15 @@ import { gameInfo, games } from '../games/registry';
 import { now } from '../progress/clock';
 import { energyBlocks } from '../progress/energy';
 import { missionTaskOpens, reviewPlan } from '../progress/map';
-import { activeDoc, progress, updateActiveDoc } from '../progress/store';
+import { activeDoc, claimActiveRewards, progress, updateActiveDoc } from '../progress/store';
 import { settings } from '../settings';
+import { chestSeen, chestSegments } from './chest';
 import { readLabel } from './readLabel';
 
 /**
  * `big`: trang chủ của Mầm (UI-7) chỉ có một nút "Chơi" lớn mở việc tiếp theo của nhiệm vụ hôm nay, không có danh sách chữ;
- * xong hết thì nút thành dấu 🎉. Luật nhiệm vụ, lời đọc khi mở và lời khen giữ như thẻ thường.
+ * xong hết thì nút thành hộp quà 🎁 đã mở (chạm thì Tomo đọc lại quà hôm nay, learning-loop design §5.4), chưa có rương thì
+ * dấu 🎉. Luật nhiệm vụ, lời đọc khi mở và lời khen giữ như thẻ thường.
  */
 withDefaults(defineProps<{ big?: boolean }>(), { big: false });
 const emit = defineEmits<{
@@ -69,8 +72,9 @@ const tasks = computed(() => mission.value?.tasks ?? []);
 const isGone = (task: MissionTask) => !missionTaskOpens(task);
 const isDone = (task: MissionTask) => mission.value!.done.includes(task.id) || isGone(task);
 /**
- * Việc màn bị Đèn Năng Lượng chặn lúc này (Cây hết đèn, engagement EN-Q10 (a)): vẫn tính là chưa xong (đèn hồi trong ngày),
- * nhưng "Chơi" mở việc không bị chặn trước — ôn tập nạp đầy đèn, Chơi tự do / Luyện gõ không tính đèn (**đề xuất**).
+ * Việc màn bị Đèn Năng Lượng chặn lúc này (Cây hết đèn, engagement EN-Q10 (a)): vẫn tính là chưa xong (đèn hồi trong ngày,
+ * rương chờ tới khi làm thật), nhưng "Chơi" mở việc không bị chặn trước — ôn tập nạp đầy đèn, Chơi tự do / Luyện gõ không
+ * tính đèn (learning-loop LL-Q20, chốt 2026-12-15).
  */
 const blockedNow = (task: MissionTask) =>
   (task.kind === 'level' || task.kind === 'stars') && energyBlocks(task.levelId);
@@ -83,6 +87,13 @@ const left = computed(() => tasks.value.filter((t) => !isDone(t)).length);
 /** Thẻ gọn trên trang chủ (audit việc 9): chỉ hiện "đã xong / tổng", bấm tiêu đề mới mở danh sách việc. */
 const open = ref(false);
 const allDone = computed(() => mission.value !== null && missionComplete(mission.value, missionTaskOpens));
+/** Rương ngày hôm nay đã nhận (Hạt không có, LL-Q15). */
+const chest = computed(() => (settings.ageGroup === 'hat' ? undefined : activeDoc.value?.claims?.[dayClaimKey(today)]));
+
+/** Mầm chạm hộp quà: Tomo đọc lại phần quà hôm nay. */
+function readGift(): void {
+  void speaker.say(chestSegments(chest.value!.hints));
+}
 
 interface TaskView {
   icon: string;
@@ -211,18 +222,23 @@ function opening(): SpeechSegment[] {
     if (praised.has(key)) return [];
     praised.add(key);
     celebrate.value = true;
-    return [viSegment(phrases.missionAllDone)];
+    // Rương chưa mở trên máy này: lời tặng quà của `ChestReveal` thay lời khen (design §5.4, không đọc hai lần)
+    const unseen = chest.value && !chestSeen(doc.profileId, dayClaimKey(today));
+    return unseen ? [] : [viSegment(phrases.missionAllDone)];
   }
   return isLittle(settings.ageGroup) && settings.autoRead ? readSegments() : [];
 }
 
-// Nhiệm vụ tạo một lần khi mở hồ sơ lần đầu trong ngày, không đổi trong ngày (Yêu cầu 6.2).
+// Nhiệm vụ tạo một lần khi mở hồ sơ lần đầu trong ngày, không đổi trong ngày (Yêu cầu 6.2). Rồi nhận rương đủ điều kiện mà
+// chưa nhận (nhiệm vụ đủ nhờ gộp hai máy, learning-loop design §5.2) trước khi trang chủ gom lời đọc.
 onMounted(() => {
   const created = newMission();
-  if (!created || activeDoc.value!.missions[today]) return;
-  void updateActiveDoc((doc) =>
-    doc.missions[today] ? doc : { ...doc, missions: { ...doc.missions, [today]: created } },
-  );
+  if (created && !activeDoc.value!.missions[today]) {
+    void updateActiveDoc((doc) =>
+      doc.missions[today] ? doc : { ...doc, missions: { ...doc.missions, [today]: created } },
+    );
+  }
+  claimActiveRewards();
 });
 
 defineExpose({ opening });
@@ -230,7 +246,17 @@ defineExpose({ opening });
 
 <template>
   <div v-if="mission && big" class="mission-big" :class="{ celebrate }" data-testid="mission">
-    <p v-if="allDone" class="big-done" data-testid="mission-finished">
+    <button
+      v-if="allDone && chest"
+      type="button"
+      class="big-done big-gift"
+      data-testid="mission-finished"
+      :aria-label="`Đã xong hôm nay. ${phrases.chestTitle}`"
+      @click="readGift"
+    >
+      <span aria-hidden="true">🎁</span>
+    </button>
+    <p v-else-if="allDone" class="big-done" data-testid="mission-finished">
       <span aria-hidden="true">🎉</span><span class="sr-only">Đã xong hôm nay</span>
     </p>
     <button v-else type="button" class="big-play" data-testid="mission-play" @click="play">
@@ -427,6 +453,13 @@ h2 {
   border-radius: var(--radius-panel);
   background: var(--leaf-soft);
   font-size: var(--text-3xl);
+}
+.big-gift {
+  width: 100%;
+  border: none;
+  font: inherit;
+  font-size: var(--text-3xl);
+  cursor: pointer;
 }
 .celebrate {
   animation: pop 0.6s ease;

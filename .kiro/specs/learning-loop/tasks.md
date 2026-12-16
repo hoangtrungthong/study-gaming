@@ -11,8 +11,9 @@ Mỗi việc kèm test; file code bị đổi đạt 100% dòng (`pnpm -r test:c
 Ký hiệu nơi làm: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm trên workflow; **chờ chủ sản phẩm** khi cần duyệt âm
 thanh / chữ.
 
-LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), không còn việc nào bị chặn vì câu hỏi. Câu tương ứng của từng phần:
-1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7), 6–7 (LL-Q8…LL-Q10, LL-Q15, LL-Q17), 8–9 (LL-Q11…LL-Q14, LL-Q16).
+LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), LL-Q19, LL-Q20 ngày 2026-12-15; không còn việc nào bị chặn vì câu
+hỏi. Câu tương ứng của từng phần: 1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7, LL-Q20), 6–7 (LL-Q8…LL-Q10, LL-Q15,
+LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
 
 - [x] 0. Hỏi chủ sản phẩm LL-Q1…LL-Q18 (`requirements.md`); ghi câu trả lời vào `docs/game-design.md` mục 12.1, chuyển điểm đã
       chốt sang "Quyết định đã thống nhất" của spec, sửa `design.md` theo câu đã chốt. **Xong 2026-12-14:** chủ sản phẩm chốt
@@ -95,17 +96,23 @@ LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), không
 
 ## Phần D — Rương ngày (nhánh `feat/loop-chest`)
 
-- [ ] 6. Luật rương (design §5.1–§5.3) — **[dev]**, sau việc 4, LL-Q8, LL-Q9, LL-Q15, LL-Q17
-  - [ ] 6.1 `rewards.ts`: `DAY_CHEST_HINTS`, khoá, `claimRewards` (phần ngày). Test: đủ / thiếu việc, Hạt không, ngày tương lai
-        không, nhận một lần, hai máy cùng nhận → gộp một
-  - [ ] 6.2 `hints.ts` cộng `claims[*].hints`. Test `hints.test.ts`: kho sau rương, sau gộp hai máy, chặn 0
-  - [ ] 6.3 `store.ts`: `claimRewards` trong `recordLevelResult` (cùng lần lưu) và sau `receiveSyncedDocs`; `MissionCard` gọi khi
-        gắn. Test `store.test.ts`, `storeSync.test.ts` với `memoryDb()`
-- [ ] 7. Màn mở rương (design §5.4) — **[dev]**, sau việc 6, LL-Q10
-  - [ ] 7.1 `components/ChestReveal.vue` + `HomeView.vue`: rương chưa xem của hôm nay, đọc lời, đóng ghi đã xem (`localStorage`
-        theo hồ sơ), giảm chuyển động, vùng chạm Mầm. Test `ChestReveal.test.ts`; không gọi `adService`
-  - [ ] 7.2 Mầm `big`: 🎁 thay 🎉, chạm đọc lại quà; lời khen cũ gộp vào lời rương. Test `MissionCard.test.ts`
-  - [ ] 7.3 Xem ảnh chụp khổ điện thoại và máy tính
+- [x] 6. Luật rương (design §5.1–§5.3) — **[dev]**, sau việc 4, LL-Q8, LL-Q9, LL-Q15, LL-Q17, LL-Q19, LL-Q20. **Xong
+      2026-12-15** (nhánh `feat/loop-chest`, DoD `docs/dod/learning-loop-chest_2026-12-15.md`)
+  - [x] 6.1 `rewards.ts`: `DAY_CHEST_HINTS`, khoá, `claimRewards` (phần ngày). Test: đủ / thiếu việc, Hạt không, ngày tương lai
+        không, nhận một lần, hai máy cùng nhận → gộp một. **2026-12-15:** `ClaimContext.exists` (LL-Q19), kiểu `TaskCheck`;
+        `dayXp` / `weekXp` nhận `exists`, thưởng nhiệm vụ tính cả rương đã nhận (không mất thưởng đã hiện khi bản app khác thấy
+        việc chưa xong; test `xp.test.ts`)
+  - [x] 6.2 `hints.ts` cộng `claims[*].hints`. Test `hints.test.ts`: kho sau rương, sau gộp hai máy, chặn 0
+  - [x] 6.3 `store.ts`: `claimRewards` trong `recordLevelResult` (cùng lần lưu) và sau `receiveSyncedDocs`; `MissionCard` gọi khi
+        gắn. Test `store.test.ts`, `storeSync.test.ts` với `memoryDb()`. **2026-12-15:** `withRewards` dùng `taskOpensFor(gói,
+        nhóm tuổi)` (`progress/missionTask.ts`, tách từ `missionTaskOpens` của `map.ts`); `claimActiveRewards()` cho thẻ gắn;
+        `GoalRing`, `ParentCornerView` truyền `missionTaskOpens` cho `dayXp` / `weekXp`
+- [x] 7. Màn mở rương (design §5.4) — **[dev]**, sau việc 6, LL-Q10. **Xong 2026-12-15**
+  - [x] 7.1 `components/ChestReveal.vue` + `HomeView.vue`: rương chưa xem của hôm nay, đọc lời, đóng ghi đã xem (`localStorage`
+        theo hồ sơ), giảm chuyển động, vùng chạm Mầm. Test `ChestReveal.test.ts`; không gọi `adService`. **2026-12-15:**
+        `components/chest.ts` (đã xem, lời tặng quà); câu nháp `chestOpen`, `chestHints`, `chestTitle`, `chestThanks` (việc 10)
+  - [x] 7.2 Mầm `big`: 🎁 thay 🎉, chạm đọc lại quà; lời khen cũ gộp vào lời rương. Test `MissionCard.test.ts`
+  - [x] 7.3 Xem ảnh chụp khổ điện thoại và máy tính. **2026-12-15:** E2E `progress.spec.ts` "rương ngày" (kết quả ở DoD)
 
 ## Phần E — Nhiệm vụ tuần (nhánh `feat/loop-week`)
 

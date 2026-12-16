@@ -4,7 +4,7 @@ import { mergeProgress } from './merge';
 import { emptyCounters, recordLevel, type RecordContext } from './record';
 import { XP_DAY_MAX, XP_TOTAL_MAX, type Mission, type ProgressDoc } from './types';
 import { DEFAULT_DAILY_GOAL, XP, addXp, dayXp, goalOf, goalView, mondayOf, totalXp, weekXp, xpForRun } from './xp';
-import { missionComplete } from './rewards';
+import { claimRewards, missionComplete } from './rewards';
 
 const base = (): ProgressDoc =>
   emptyProgress({
@@ -194,6 +194,24 @@ describe('recordLevel cộng Hạt Sáng (engagement design §3)', () => {
     expect(bonus(doc)).toBe(XP.mission);
     const other = recordLevel(doc, play('typing-l1', 3), ctx(at(1, 13), 'dev-b'));
     expect(bonus(mergeProgress(doc, other))).toBe(XP.mission);
+  });
+
+  it('thưởng nhiệm vụ theo `exists` của app (LL-Q19): cùng hàm với thẻ nhiệm vụ / rương; rương đã nhận giữ thưởng', () => {
+    const free = { id: 'free:en-match', kind: 'free' as const, subject: 'en' as const, game: 'match' as const };
+    const m: Mission = { createdAt: '', tasks: [mission(['en-r1-l1']).tasks[0]!, free], done: ['level:en-r1-l1'] };
+    const doc = { ...base(), missions: { '2026-12-01': m } };
+    const notHere = (t: { kind: string }) => t.kind !== 'free';
+    // Nội dung: Chơi tự do luôn mở → chưa xong; bản app chưa có trò đó → "Đã đổi bài" → xong
+    expect(dayXp(doc, '2026-12-01')).toBe(0);
+    expect(dayXp(doc, '2026-12-01', notHere)).toBe(XP.mission);
+    expect(weekXp(doc, '2026-11-30', notHere)).toBe(XP.mission);
+    // Máy cũ nhận rương; máy mới (thấy việc chưa xong) gộp lại vẫn có thưởng đã hiện, và chỉ một lần
+    const claimed = claimRewards(doc, { today: '2026-12-01', now: at(1), ageGroup: 'choi', exists: notHere });
+    expect(dayXp(claimed, '2026-12-01')).toBe(XP.mission);
+    const other = claimRewards(doc, { today: '2026-12-01', now: at(1, 11), ageGroup: 'choi', exists: notHere });
+    const merged = mergeProgress(mergeProgress(claimed, doc), other);
+    expect(dayXp(merged, '2026-12-01')).toBe(XP.mission);
+    expect(weekXp(merged, '2026-11-30')).toBe(XP.mission);
   });
 
   it('"Chơi lại" phần 1 của lượt ôn (cùng mã) và Thử thách tuần chơi lại không cộng thêm', () => {
