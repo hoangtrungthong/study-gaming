@@ -35,6 +35,8 @@ const schema = z.object({
   ADMIN_SESSION_HOURS: int(12),
   GOOGLE_WEB_CLIENT_ID: optional,
   AUTH_GOOGLE_FAKE: flag,
+  /** `aud` hợp lệ của identity token Apple: bundle ID của app iOS (phase-2 §9.3). Bỏ trống = tắt đăng nhập Apple. */
+  APPLE_CLIENT_IDS: list(),
   MAIL_DRIVER: z.enum(['resend', 'mailpit', 'memory']).default('resend'),
   RESEND_API_KEY: optional,
   MAIL_FROM: z.string().default('Tomo <no-reply@example.invalid>'),

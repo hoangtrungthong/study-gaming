@@ -88,18 +88,24 @@
 ## NestJS + Drizzle (apps/server)
 
 - NestJS 12 (Express), ESM (`"type": "module"`, import tương đối có đuôi `.js`). DI cần `emitDecoratorMetadata`: tham số
-  constructor phải import **giá trị** (không `import type`) hoặc dùng `@Inject(TOKEN)` (`common/tokens.ts`: `DB`, `ENV`, `MAIL_DRIVER`).
+  constructor phải import **giá trị** (không `import type`) hoặc dùng `@Inject(TOKEN)` (`common/tokens.ts`: `DB`, `ENV`, `MAIL_DRIVER`, `GOOGLE_VERIFIER`, `APPLE_VERIFIER`).
 - Vitest dịch decorator bằng oxc của Vite 8 (`oxc.decorator: { legacy: true, emitDecoratorMetadata: true }` trong
   `apps/server/vitest.config.ts`), không cần SWC. Hai project: `unit` (`src/**/*.test.ts`, `pnpm test`) và `e2e`
   (`test/**/*.e2e.test.ts`, `pnpm test:api`, chạy lần lượt từng file trên một DB).
-- `AppModule.forRoot(options)` nhận bản giả (đồng hồ, thư, Google) cho test thay cho `@nestjs/testing`.
+- `AppModule.forRoot(options)` nhận bản giả (đồng hồ, thư, Google Play, khoá Apple `appleKeys`) cho test thay cho `@nestjs/testing`.
+- Đăng nhập: `POST /auth/google` (`google-auth-library`, `GOOGLE_VERIFIER`), `POST /auth/apple` (`APPLE_VERIFIER`,
+  `auth/apple.verifier.ts`: JWT RS256 kiểm bằng `node:crypto` với JWKS của Apple giữ trong bộ nhớ, `iss` / `aud` thuộc
+  `APPLE_CLIENT_IDS` / `exp` / `iat` lệch ±60 giây, email đã xác minh), email OTP. Mọi cách đều qua `AuthService.signIn`: cùng
+  email thì gắn vào một tài khoản (CC-10), `auth_identities` chỉ lưu `provider` + `sub` (hoặc email). Test Apple ký token bằng
+  khoá RSA tự sinh (`test/apple-helpers.ts`), truyền JWKS qua `startApp(env, { appleKeys })`.
 - Drizzle + `pg`: giao dịch `db.transaction(async (tx) => …)`; hàm dùng được cả trong lẫn ngoài giao dịch nhận `Executor`
   (`db/db.ts`). Khoá dòng `.for('update')` theo thứ tự cố định để tránh deadlock (đồng bộ nhiều hồ sơ).
 - Hai người dùng DB: `tomo_owner` chạy migration (`DATABASE_URL_MIGRATE`), `tomo_app` chỉ DML (`DATABASE_URL`), `audit_logs`
   chỉ INSERT / SELECT.
 - Phiên: web dùng cookie `tomo_sid` (`HttpOnly; Secure; SameSite=Strict; Path=/api`) + `OriginGuard` chống CSRF; app Android
   dùng `Authorization: Bearer` (không cần Origin). Mã phiên chỉ lưu dạng băm.
-- Log pino JSON có `redact` (cookie, authorization, email, code); test API kiểm `t.logs` không chứa email / mã.
+- Log pino JSON có `redact` (cookie, authorization, email, code, `idToken`, `identityToken`); test API kiểm `t.logs` không chứa
+  email / mã / token.
 
 ## Python (tools/tts)
 

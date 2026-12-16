@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import jaExamples from '../data/examples/ja.json' with { type: 'json' };
-import { credits, searchCredits, tatoebaUrl, visibleCredits, type CreditSentence } from './credits';
+import { SRS_CREDIT, credits, searchCredits, tatoebaUrl, visibleCredits, type CreditSentence } from './credits';
 import { decks, subjects } from './decks';
 import { TATOEBA_LICENSES } from './types';
 
@@ -40,6 +40,16 @@ describe('credits.json', () => {
       expect(item.exampleVi).toBe(e.vi);
       if (e.viTatoebaId) expect(byId.get(e.viTatoebaId)?.author).toBe(e.viAuthor);
     }
+  });
+});
+
+describe('SRS_CREDIT', () => {
+  it('ghi đúng câu bản quyền SuperMemo World cho SM-2 (SR-Q1), có link, không trùng tên nguồn của credits.json', () => {
+    expect(SRS_CREDIT.attribution).toContain(
+      'Algorithm SM-2, (C) Copyright SuperMemo World, 1991. https://www.supermemo.com https://www.supermemo.eu',
+    );
+    expect(SRS_CREDIT.licenseUrl).toMatch(/^https:\/\//);
+    expect(credits.sources.map((s) => s.name)).not.toContain(SRS_CREDIT.name);
   });
 });
 

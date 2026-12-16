@@ -9,7 +9,7 @@ import type { Database, Tx } from '../db/db.js';
 import { authIdentities, users } from '../db/schema.js';
 import { SessionService, type CreatedSession, type SessionClient } from './session.service.js';
 
-export type Provider = 'google' | 'email';
+export type Provider = 'google' | 'apple' | 'email';
 
 /** Ô đồng ý của người lớn (CC-12): `{ version: CONSENT_VERSION, adult: true }`. */
 export interface Consent {
@@ -19,7 +19,7 @@ export interface Consent {
 
 export interface SignInIdentity {
   provider: Provider;
-  /** `sub` của Google, hoặc email đã chuẩn hoá. */
+  /** `sub` của Google / Apple, hoặc email đã chuẩn hoá. */
   subject: string;
   email: string;
 }
