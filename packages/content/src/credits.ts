@@ -29,6 +29,21 @@ export interface CreditsFile {
 
 export const credits = data as CreditsFile;
 
+/**
+ * Ghi chú bản quyền của thuật toán lịch ôn (learning-loop LL-Q1, review-srs SR-Q1): SuperMemo World cho dùng SM-2 trong phần
+ * mềm khác nếu kèm câu này. Luật nằm ở `progress/srs.ts` (`applyOutcome`), không phải dữ liệu của `content-sources` nên không
+ * nằm trong `credits.json`; màn Nguồn dữ liệu nối thêm.
+ */
+export const SRS_CREDIT: CreditSource = {
+  name: 'supermemo-sm2',
+  title: 'Thuật toán SM-2 (lịch ôn tập)',
+  license: 'Algorithm SM-2, (C) Copyright SuperMemo World, 1991',
+  licenseUrl: 'https://super-memory.com/english/ol/sm2.htm',
+  attribution:
+    'Lịch ôn tập dùng một biến thể rút gọn của thuật toán SM-2. ' +
+    'Algorithm SM-2, (C) Copyright SuperMemo World, 1991. https://www.supermemo.com https://www.supermemo.eu',
+};
+
 /** Trang của một câu trên Tatoeba (link qua cổng phụ huynh). */
 export function tatoebaUrl(id: number): string {
   return `https://tatoeba.org/sentences/show/${id}`;

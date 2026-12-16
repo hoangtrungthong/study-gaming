@@ -33,6 +33,9 @@ có `items` như trận ôn hiện nay (`App.vue:208-212`). Không thêm thư vi
 
 ## 2. Luật lịch ôn (`srs.ts`) — theo SR-Q1, SR-Q7
 
+> **Thay bởi learning-loop LL-Q1 (2026-12-14):** `applyOutcome` nay theo lịch thích ứng ở
+> `.kiro/specs/learning-loop/design.md` §2.1; thang `SRS_INTERVALS` dưới đây chỉ còn để chuyển thẻ gói 2…4 (`LEGACY_INTERVALS`).
+
 ```ts
 /** Khoảng ngày của từng bậc; bậc cuối lặp lại (theo SR-Q1: kịch bản 1, 3, 7, 14 + bậc 30). */
 export const SRS_INTERVALS = [1, 3, 7, 14, 30] as const;

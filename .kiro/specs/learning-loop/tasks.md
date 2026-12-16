@@ -50,17 +50,25 @@ LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), không
 
 ## Phần B — Ôn tập thích ứng (nhánh `feat/loop-srs`)
 
-- [ ] 2. Luật lịch thích ứng `srs.ts` (design §2) — **[dev]**, sau việc 1, LL-Q1…LL-Q3
-  - [ ] 2.1 `applyOutcome` theo bảng §2.1 (chỉ số nguyên), comment ghi chú bản quyền SuperMemo (SR-Q1). Test `srs.test.ts`:
+- [x] 2. Luật lịch thích ứng `srs.ts` (design §2) — **[dev]**, sau việc 1, LL-Q1…LL-Q3. **Xong 2026-12-14** (nhánh
+      `feat/loop-srs`, DoD `docs/dod/learning-loop-srs_2026-12-14.md`)
+  - [x] 2.1 `applyOutcome` theo bảng §2.1 (chỉ số nguyên), comment ghi chú bản quyền SuperMemo (SR-Q1). Test `srs.test.ts`:
         bảng §2.1, chuỗi §2.2, trễ ≤ / > `ivl`, sàn / trần ease, trần `ivl`, chưa đến hạn không đổi, giữ `kind`, cuối tháng /
-        năm nhuận, mọi trường là số nguyên sau chuỗi dài tất định
+        năm nhuận, mọi trường là số nguyên sau chuỗi dài tất định. **2026-12-14:** bỏ `legacyStep` (luật tạm của 1.2); thêm
+        test vét cạn mọi `ivl` 1…60 × `ease` 130…300 × trễ 0…`ivl` so với phép chia `BigInt` (phép chia số thực cho đúng kết
+        quả nguyên trên mọi máy); chuỗi 2.000 lần ôn ngẫu nhiên tất định (LCG số nguyên)
   - [x] 2.2 ~~`fuzz` FNV-1a số nguyên + test phân bố và tất định~~ — **bỏ** (2026-12-14): LL-Q3 chốt (a), không rải ngày đến
         hạn
-- [ ] 3. Nối vào app và màn Nguồn dữ liệu — **[dev]**, sau việc 2
-  - [ ] 3.1 `record.ts` dùng `applyOutcome` mới (không đổi luồng `updateCards`, `record.ts:96-106`); test `record.test.ts`: màn thật,
-        Chơi tự do, lượt ôn phần 1 / 2 cập nhật thẻ đúng bảng
-  - [ ] 3.2 Màn Nguồn dữ liệu (`views/CreditsView.vue`, `credits.ts`): dòng ghi chú SM-2 (SR-Q1). Test hiện dòng
-  - [ ] 3.3 `review.spec.ts` (E2E) chạy lại với thẻ mới: ôn đúng → thẻ thưa ra, sai → mai đến hạn (đồng hồ giả)
+- [x] 3. Nối vào app và màn Nguồn dữ liệu — **[dev]**, sau việc 2. **Xong 2026-12-14**
+  - [x] 3.1 `record.ts` dùng `applyOutcome` mới (không đổi luồng `updateCards`, `record.ts:96-106`); test `record.test.ts`: màn thật,
+        Chơi tự do, lượt ôn phần 1 / 2 cập nhật thẻ đúng bảng. **2026-12-14:** `record.ts` không phải sửa (đã gọi
+        `applyOutcome` cùng chữ ký), chỉ đổi `record.test.ts` (thêm ca ôn trễ và ca phần 1 / phần 2 cùng ngày)
+  - [x] 3.2 Màn Nguồn dữ liệu (`views/CreditsView.vue`, `credits.ts`): dòng ghi chú SM-2 (SR-Q1). Test hiện dòng.
+        **2026-12-14:** hằng `SRS_CREDIT` ở `packages/content/src/credits.ts` (không nằm trong `credits.json` sinh tự động),
+        nối trước `SFX_CREDIT`; test `credits.test.ts`, `CreditsView.test.ts`, `offline.spec.ts` (mất mạng vẫn thấy dòng)
+  - [x] 3.3 `review.spec.ts` (E2E) chạy lại với thẻ mới: ôn đúng → thẻ thưa ra, sai → mai đến hạn (đồng hồ giả).
+        **2026-12-14:** khoảng 1 → 2 → 5 ngày (lượt ôn thứ hai vào ngày 03-05 thay 03-06), gõ sai một từ ở phần 2 → thẻ đó
+        đến hạn hôm sau, nút "Ôn" hôm sau chỉ đếm thẻ đến hạn; `offline.spec.ts` đổi hạn tương ứng
 
 ## Phần C — Nhiệm vụ đa dạng (nhánh `feat/loop-missions`)
 
@@ -124,7 +132,9 @@ LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), không
         quãng" (`:82`), thêm dòng rương / tuần
   - [ ] 12.3 `docs/ai/00-overview.md`: `MissionCard` (`:41`), lượt ôn (`:63`), các file mới `rewards.ts`, `week.ts`,
         `ChestReveal.vue`, `WeekStrip.vue`
-  - [ ] 12.4 `.kiro/specs/review-srs/requirements.md`: ghi ở SR-Q1 "thay bởi learning-loop LL-Q1" (không sửa nội dung đã chốt)
+  - [x] 12.4 `.kiro/specs/review-srs/requirements.md`: ghi ở SR-Q1 "thay bởi learning-loop LL-Q1" (không sửa nội dung đã chốt).
+        **2026-12-14** (cùng PR việc 2–3). Phần SRS của 12.1 (dòng "Ôn tập thông minh"), 12.2 (dòng `:82`), 12.3 (lượt ôn) cũng
+        đã sửa ở PR này
   - [ ] 12.5 `docs/ads.md`: rương / tuần không có quảng cáo (LL-Q10); `docs/deploy.md` (việc 1.7)
 - [ ] 13. DoD — skill `dod-report` cho mỗi phần khi xong: `docs/dod/learning-loop-schema5_<ngày>.md`,
       `learning-loop-srs_<ngày>.md`, `learning-loop-missions_<ngày>.md`, `learning-loop-chest_<ngày>.md`,

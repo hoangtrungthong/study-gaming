@@ -620,7 +620,7 @@
       "pos": "noun",
       "example": "What color is it?",
       "exampleVi": "Nó màu gì?",
-      "explainVi": "Người Anh viết colour, có thêm chữ u, người Mỹ viết color. Hai cách đọc giống nhau.",
+      "explainVi": "Color là màu sắc, như đỏ, vàng hay xanh. Người Anh viết colour, có thêm chữ u. Hai cách đọc giống nhau.",
       "accept": ["colour"]
     },
     {
@@ -741,7 +741,7 @@
       "pos": "adjective",
       "example": "Elephants are gray.",
       "exampleVi": "Voi có màu xám.",
-      "explainVi": "Người Anh viết grey, người Mỹ viết gray. Hai cách đọc giống nhau.",
+      "explainVi": "Gray là màu xám, như màu con voi. Người Anh viết grey. Hai cách đọc giống nhau.",
       "accept": ["grey"]
     },
     {
@@ -1201,7 +1201,7 @@
       "pos": "noun",
       "example": "Mrs. Mai is kind.",
       "exampleVi": "Cô Mai rất tốt bụng.",
-      "explainVi": "Mrs đứng trước tên một người phụ nữ đã có chồng. Đọc là mi-sợt.",
+      "explainVi": "Mrs đứng trước tên một người phụ nữ đã có chồng để gọi cho lịch sự, như bà hay cô.",
       "accept": ["mrs"]
     },
     {

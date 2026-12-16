@@ -151,6 +151,9 @@ Chủ sản phẩm chốt cả 13 câu theo phương án đã đề xuất, ngà
 - Lý do: đúng con số kịch bản; trò chỉ biết đúng / sai nên không cần chấm nhiều mức như SM-2 / FSRS; trẻ không tự chấm được
   "khó / dễ"; không thêm thư viện, không vướng Node 24 hay ghi chú bản quyền; trạng thái một thẻ nhỏ nên gộp đơn giản;
   phụ huynh dễ hiểu ("ôn lại sau 3 ngày"). Thêm bậc 30 để từ đã thuộc vẫn được nhắc thưa.
+- **Thay bởi learning-loop LL-Q1 (2026-12-14):** lịch ôn đổi sang lịch thích ứng (biến thể SM-2 rút gọn, chỉ số nguyên,
+  `.kiro/specs/learning-loop/design.md` §2); thang trên chỉ còn để chuyển thẻ cũ. Ghi chú bản quyền SuperMemo nằm trong
+  comment `progress/srs.ts` và màn Nguồn dữ liệu (`SRS_CREDIT`). Nội dung đã chốt ở trên giữ nguyên để biết lịch sử.
 - Việc liên quan: 1, 2.
 
 **SR-Q2. Ôn ở đâu.**

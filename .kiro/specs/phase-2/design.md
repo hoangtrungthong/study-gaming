@@ -494,6 +494,11 @@ dùng `noop` như Android tới khi có provider. Đường lùi: build `ADS_ENA
 - Máy chủ: `POST /auth/apple` (theo `auth.controller.ts:58` `google`): kiểm `identityToken` bằng khoá công khai JWKS của Apple qua
   `node:crypto` (`createPublicKey({ format: 'jwk' })`, kiểm `iss`, `aud`, `exp`), không thêm thư viện. `auth_identities.provider`
   thêm `'apple'` (migration, `schema.ts:57`).
+- **Đã làm phần máy chủ (2026-12-15):** `auth/apple.verifier.ts` (`AppleKeyStore` giữ JWKS 24 giờ, `kid` lạ tải lại tối đa
+  mỗi phút, tải lỗi mà chưa có khoá → 503 `apple_login_unavailable`; `AppleIdTokenVerifier` kiểm RS256, `iss`, `aud` thuộc
+  `APPLE_CLIENT_IDS`, `exp` / `iat` lệch ±60 giây, `email` + `email_verified`), `POST /auth/apple`
+  `{ identityToken, client: 'web' | 'android', consent? }` trả như `/auth/google`; migration `0002_apple_sign_in`. Các điểm
+  **đề xuất** chờ chốt: F-2…F-5 ở §12. Phần app (`account/appleNative.ts`) chờ máy Mac.
 
 ### 9.4. Mua bỏ quảng cáo qua App Store (P2-Q36)
 
@@ -553,6 +558,15 @@ Các điểm dưới là đề xuất kỹ thuật cho chỗ requirements để 
 | D-1 | Mỗi vùng 3 đồ (vùng, trùm, thưởng nhân đôi) → 45 đồ cho 15 vùng, nhiều hơn "khoảng 15 đồ" ở P2-Q27; Mầm không có quảng cáo thì nhận đồ thưởng thế nào | Mầm nhận đồ thưởng luôn khi xong vùng; hoạ sĩ vẽ 45 đồ (tạm Twemoji) | việc 19.1 |
 | E-1 | Giới hạn giờ đặt trong `settings` của gói (đồng bộ mọi máy) | Như §8.3 | — |
 | F-1 | `appAccountToken` suy từ `purchaseAccountId` | Như §9.4, kiểm plugin lúc làm | việc 20.5 |
+
+**Chờ chốt** (thêm 2026-12-15 khi làm phần máy chủ việc 20.4; code đang theo **đề xuất**, `docs/game-design.md` 12.2 mục P2-F1):
+
+| Mã | Điểm | Đề xuất | Chặn |
+|---|---|---|---|
+| F-2 | `aud` nhận những ID nào | Chỉ bundle ID app iOS (`APPLE_CLIENT_IDS`); web chưa có đăng nhập Apple | — |
+| F-3 | Có kiểm `nonce` không | Chưa (như Google); nếu cần chống dùng lại token thì máy chủ cấp `nonce`, làm cùng phần app | phần app 20.4 |
+| F-4 | Email ẩn của Apple (`privaterelay`) | Dùng như email thường (tài khoản riêng); khai tên miền gửi với Apple nếu muốn gửi OTP tới đó | — |
+| F-5 | Token không có email | Từ chối 401, kể cả `sub` đã gắn; cùng email thật thì gắn tài khoản (CC-10); quản trị không dùng Apple | — |
 
 ## 13. Tài liệu cần sửa (cùng commit với code)
 

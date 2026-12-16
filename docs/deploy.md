@@ -115,6 +115,7 @@ Khoá của `.env.prod` (mẫu và chú thích: `.env.prod.example`; ý nghĩa: 
 | CSDL             | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DB_APP_PASSWORD` (compose ghép `DATABASE_URL*`)   |
 | Phiên            | `SESSION_IDLE_DAYS`, `SESSION_ABSOLUTE_DAYS`, `SESSION_MAX_PER_USER`, `ADMIN_SESSION_HOURS`             |
 | Google           | `GOOGLE_WEB_CLIENT_ID` (cũng là `VITE_GOOGLE_WEB_CLIENT_ID` khi build web)                               |
+| Apple            | `APPLE_CLIENT_IDS` (bundle ID app iOS, cách nhau dấu phẩy; bỏ trống = tắt đăng nhập Apple, mục 8)         |
 | Thư OTP          | `MAIL_DRIVER=resend`, `RESEND_API_KEY`, `MAIL_FROM`, `OTP_PEPPER`, `OTP_*`                               |
 | Đồng bộ, đồng ý  | `SYNC_*`, `CONSENT_VERSION`, `ADMIN_EMAILS`, `LOG_LEVEL`                                                 |
 | Sao lưu          | `BACKUP_AGE_RECIPIENT`, `RCLONE_REMOTE`, `BACKUP_KEEP`, `BACKUP_EVERY_HOURS`                             |
@@ -300,6 +301,14 @@ cổng 4175 (`playwright.config.ts`).
   application"**: Authorized JavaScript origins `https://<tên-miền>` (và `http://localhost:5173` cho dev) → client ID vào
   `GOOGLE_WEB_CLIENT_ID`. App Android: tạo thêm **OAuth client "Android"** với package name và SHA-1 của khoá ký (chứng chỉ
   ký ứng dụng của Google Play + khoá upload) — app vẫn gửi ID token có `aud` = Web client ID (spec mvp-android).
+- **Đăng nhập với Apple** (phase-2 việc 20.4): trên Apple Developer bật capability "Sign in with Apple" cho App ID
+  `com.trungthong.tomo` (P2-Q39); đặt `APPLE_CLIENT_IDS=<bundle ID>` (identity token của app iOS có `aud` = bundle ID). Máy chủ
+  tải khoá công khai ở `https://appleid.apple.com/auth/keys` (giữ 24 giờ, `kid` lạ thì tải lại tối đa mỗi phút): máy ảo phải
+  gọi ra được tên miền này; tải lỗi mà chưa có khoá thì `POST /api/auth/apple` trả 503. Không có khoá bí mật nào (không dùng
+  client secret / khoá `.p8` vì máy chủ chỉ kiểm identity token). Khi có bản iOS: thêm origin của Capacitor iOS
+  (`capacitor://localhost`, trừ khi đổi `iosScheme`) vào `CORS_ORIGINS`. Người dùng chọn ẩn email thì tài khoản mang email
+  `…@privaterelay.appleid.com`; thư OTP gửi tới địa chỉ này chỉ tới nơi khi tên miền gửi của Resend được khai ở "Sign in with
+  Apple for Email Communication" (**đề xuất**, chờ chốt, `docs/dod/apple-signin-server_2026-12-15.md`).
 - **Resend**: thêm tên miền gửi, tạo các bản ghi DNS SPF / DKIM (và DMARC) theo trang Domains của Resend, chờ "Verified"; tạo
   API key chỉ quyền gửi → `RESEND_API_KEY`; `MAIL_FROM=Tomo <no-reply@<tên-miền>>`.
 - Trang yêu cầu xoá tài khoản cho Google Play Data safety: `https://<tên-miền>/delete-account.html`.

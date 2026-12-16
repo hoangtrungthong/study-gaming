@@ -25,6 +25,7 @@ describe('loadEnv', () => {
       MAIL_DRIVER: 'resend',
       AUTH_GOOGLE_FAKE: false,
       ADMIN_EMAILS: [],
+      APPLE_CLIENT_IDS: [],
     });
     expect(env.GOOGLE_WEB_CLIENT_ID).toBeUndefined();
   });
@@ -34,6 +35,9 @@ describe('loadEnv', () => {
     expect(env.ADMIN_EMAILS).toEqual(['boss@x.vn', 'b@y.vn']);
     expect(env.CORS_ORIGINS).toEqual(['a', 'b']);
     expect(env.AUTH_GOOGLE_FAKE).toBe(true);
+    expect(loadEnv({ ...base, APPLE_CLIENT_IDS: 'com.trungthong.tomo, ' }).APPLE_CLIENT_IDS).toEqual([
+      'com.trungthong.tomo',
+    ]);
   });
 
   it('thiếu / sai biến bắt buộc: dừng, nêu tên biến, không in giá trị', () => {
