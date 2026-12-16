@@ -263,6 +263,15 @@ describe('gói tiến độ', () => {
     expect(await readProgressRows(db, ctx)).toEqual([{ id: 'p1', kind: 'ok', doc: full }]);
   });
 
+  it('dấu sửa ở tương lai (máy từng chạy giờ trước) kẹp về giờ đọc', async () => {
+    const db = await memoryDb();
+    const base = doc('p1');
+    const ahead = { updatedAt: '2027-06-01T00:00:00.000Z', updatedBy: 'dev-2' };
+    await saveProgress(db, { ...base, settings: { ...base.settings, ...ahead } }, NOW);
+    const [row] = await readProgressRows(db, ctx);
+    expect(row!.kind === 'ok' && row!.doc.settings).toMatchObject({ updatedAt: NOW.toISOString(), updatedBy: 'dev-2' });
+  });
+
   it('ghi rồi đọc lại; ghi lần hai thì cập nhật dòng cũ; xoá được', async () => {
     const db = await memoryDb();
     const first = doc('p1');

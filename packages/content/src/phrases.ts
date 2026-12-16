@@ -224,6 +224,8 @@ export const phrases = {
   accountSaved: 'Đã lưu tiến độ vào tài khoản.',
   accountReauth: 'Đăng nhập lại để đồng bộ tiến độ nhé.',
   accountUpdateGame: 'Cập nhật game để đồng bộ tiến độ nhé.',
+  // Chỉ ở Góc phụ huynh và màn Tài khoản (chủ sản phẩm chốt 2026-12-16), trẻ không thấy
+  accountTooLarge: 'Dữ liệu quá lớn, chưa đồng bộ được.',
   accountSignedOut: 'Đã đăng xuất. Tiến độ vẫn còn trên máy này.',
   accountDeleted: 'Đã xoá tài khoản.',
   accountDeletedElsewhere: 'Hồ sơ này đã bị xoá ở máy khác. Bố mẹ chọn xoá hay giữ trên máy này nhé.',
