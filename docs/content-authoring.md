@@ -1,10 +1,15 @@
 # Soạn nội dung bài học
 
 Bộ bài nằm ở `packages/content/data/`: `en.json` (Đảo Chữ Cái), `ja.json` (Đảo Hoa Anh Đào), `it.json` (Đảo Mạch Điện).
-Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), mê cung (`mazes.json`, mục 8), bản đồ
+Ngoài từ còn có vùng và màn (`regions/`, mục 6), câu cho Xếp Câu (`sentences/`, mục 7), truyện (`stories/en.json`, mục 7a), mê cung (`mazes.json`, mục 8), bản đồ
 mạng (`networks/`, mục 8a), hình máy cho Phòng Lắp Máy (`assembly/`, mục 8b), nét kana (`kana-strokes.json`, mục 9), chữ cái và
 nét chữ cái (`alphabet/`, `letter-strokes.json`, mục 9a), đoạn code Săn Bọ (`bugs/it.json`, mục 9b), bảng ghép kanji
-(`kanji-parts/ja.json`, mục 9c), lời thoại Ai Nói Gì (`dialogues/`, mục 9d), thực đơn Tiệm Bánh (`bakery/`, mục 9e). Kiểu dữ liệu: `packages/content/src/types.ts`.
+(`kanji-parts/ja.json`, mục 9c), lời thoại Ai Nói Gì (`dialogues/`, mục 9d), thực đơn Tiệm Bánh (`bakery/`, mục 9e), đồ trang trí
+(`decor.json`, mục 9f). Kiểu dữ liệu: `packages/content/src/types.ts`.
+
+Các file nội dung của trò mới (phase-2 P2-B: truyện, bản đồ mạng, hình máy, đoạn code, bảng ghép kanji, lời thoại, thực đơn)
+đều có `status` như vùng (`draft` | `reviewed`, thiếu = `reviewed`) và **hiện đều là `draft`**. Chưa vùng nào có màn của các trò
+này (2026-12-15).
 
 ## 1. Một từ (LearnItem)
 
@@ -129,7 +134,8 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `tier` | Không bắt buộc. Tầng của đảo, phải có trong `TIERS` (`packages/content/src/regions.ts`: hiện `A1` / `N5` / `kids`); thiếu = tầng đầu |
 | `status` | Không bắt buộc. `draft` hoặc `reviewed`; thiếu = `reviewed`. Vùng `draft` chờ chủ sản phẩm duyệt (spec `content-sources`) |
 | `id` màn | Bắt đầu bằng `<id vùng>-l` (`en-r1-l1`), không trùng trong cả đảo |
-| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT), `bakery` (chỉ tiếng Nhật, mục 9e), `story` (chỉ tiếng Anh, mục 7a), `dialog` (mục 9d), `network` (chỉ IT, mục 8a), `assemble` (chỉ IT, mục 8b), `bug` (chỉ IT, mục 9b) |
+| `game` | `match`, `rain`, `star`, `listen`, `memory`, `write`, `sentence` (không dùng cho IT), `kana` (chỉ tiếng Nhật), `maze` (chỉ IT). Trò phase-2: `truefalse`, `blank` (không dùng cho IT, cần `sentences`), `library` (chỉ tiếng Anh), `sort` (chỉ IT), `binary` (chỉ IT, không cần nội dung), `kanji` (chỉ tiếng Nhật, mục 9c), `bakery` (chỉ tiếng Nhật, mục 9e), `story` (chỉ tiếng Anh, mục 7a), `dialog` (mục 9d), `network` (chỉ IT, mục 8a), `assemble` (chỉ IT, mục 8b), `bug` (chỉ IT, mục 9b), `boss` (màn trùm, dưới). Trò nào dùng cho môn nào: `gameAllowed` (`packages/content/src/regions.ts:189`) |
+| `kind` | Chỉ `boss`, đi cùng `game: "boss"` (màn trùm, dưới) |
 | `items` | Id từ dùng trong màn (trò từ vựng) |
 | `newWords` | Từ mới của màn, tối đa 5. Có từ mới thì xong trò chính sẽ có nút "Tiếp: Viết Lại Từ" để gõ lại các từ đó (CC-5, CK-6) |
 | `sentences` | Id câu, cho màn `sentence` |
@@ -140,6 +146,7 @@ tầng. Một vùng gồm các màn; mỗi màn là một trò chơi với nội
 | `snippets` | Id đoạn code, cho màn `bug` (Săn Bọ, mục 9b) |
 | `dialogues` | Id lời thoại, cho màn `dialog` (Ai Nói Gì, mục 9d) |
 | `story` | Id truyện, cho màn `story` (mục 7a) |
+| `kanjiSet` | Chữ kanji của màn, cho màn `kanji` (Ghép Bộ Kanji, mục 9c) |
 
 Mỗi vùng có thể có `tier` (tầng, theo `TIERS` trong `packages/content/src/regions.ts`; thiếu = tầng đầu) và `status`
 (`draft` | `reviewed`; thiếu = `reviewed`). Vùng `draft` không hiện cho người chơi. **Không đổi `id` của màn đã phát hành**
@@ -149,8 +156,12 @@ Id màn mới **chỉ thêm vào cuối** `released-level-ids.json`, không sắ
 để màn thêm sau không khoá lại vùng đã mở (`packages/content/src/progress/unlock.ts`).
 
 `validateRegions` kiểm mọi id trỏ tới nội dung có thật, trò được dùng cho môn đó, và màn có đủ nội dung cho trò của nó
-(bảng `LEVEL_CONTENT` theo trò: Xếp Câu cần `sentences`, Vẽ Kana `kana`, Đưa Bit `maze`, Gửi Thư Qua Mạng `network`, Săn Bọ `snippets`, Ai Nói Gì `dialogues`, Tiệm Bánh không cần (đơn sinh từ thực đơn), trò khác cần `items`; màn trùm không cần nội dung riêng; trò mới của
-phase-2 thêm một dòng).
+(bảng `LEVEL_CONTENT`, `packages/content/src/validate.ts:230`, theo trò: Xếp Câu và Điền Chỗ Trống cần `sentences`, Vẽ Kana
+`kana`, Đưa Bit `maze`, Gửi Thư Qua Mạng `network`, Săn Bọ `snippets`, Ghép Bộ Kanji `kanjiSet`, Phòng Lắp Máy `board`, Ai Nói Gì
+`dialogues`, Truyện `story`; Tiệm Bánh (đơn sinh từ thực đơn), Đèn Nhị Phân (số sinh trong luật) và màn trùm không cần nội dung
+riêng; trò khác, kể cả Đúng / Sai, Thư Viện Bay, Dọn Kho, cần `items`; trò mới thêm một dòng).
+Thư Viện Bay và Dọn Kho còn cần từ của ít nhất 2 nhóm `topic` (`LIBRARY_MIN_TOPICS`, `SORT_MIN_TOPICS`, `regions.ts`), không
+thì trò khoá ở Chơi tự do.
 Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vùng sau (CK-10).
 
 `validateRegionShape` kiểm hình dạng (số vùng không giới hạn, tuỳ số từ của tầng, CS-Q10):
@@ -159,7 +170,10 @@ Từ có trong bộ từ nhưng chưa vào màn nào được giữ cho các vù
 - **màn trùm** (phase-2 P2-Q18, không bắt buộc): có thì là màn thứ 7 `{ "id": "<vùng>-l7", "game": "boss", "kind": "boss" }`,
   tối đa một màn mỗi vùng, không có `items` / `newWords` / `sentences` / `kana` / `maze` / `letters` (nội dung lấy từ 6 màn của
   vùng lúc chạy); `game: "boss"` và `kind: "boss"` luôn đi cùng nhau (`validateRegions`). Vùng 6 màn không có trùm vẫn hợp lệ
-  như trước;
+  như trước. Màn trùm dùng các trò của 6 màn có trong `WAVE_GAMES` (`apps/game/src/games/boss/BossGame.ts`: `match`, `star`,
+  `listen`, `memory`, `truefalse`, `sentence`, `blank`) làm đợt, cộng một đợt Mưa Chữ với từ của vùng; vùng có ít trò này thì ít
+  đợt. Mã `<vùng>-l7` nối cuối `released-level-ids.json` khi vùng có trùm được phát hành, như mã màn thường. **Chưa vùng nào có
+  màn trùm** (phase-2 việc 15.4, chờ chủ sản phẩm chơi thử);
 - mỗi từ chỉ là **từ mới một lần** trong cả đảo (kể cả qua các tầng);
 - Viết Lại Từ chỉ hỏi từ đã là từ mới ở màn đó hoặc trước đó;
 - **Xếp Câu tiếng Anh** chỉ dùng từ của bộ bài đã dạy ở màn đó hoặc trước đó (tách từ bằng `englishItemsInText`,
@@ -615,7 +629,8 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
    - **Trò mới (P2-Q23, phase-2 việc 14.8):** mỗi vùng `draft` nhận **tối đa 1 trò mới** thay một trò từ vựng ở màn dạy (màn
      có từ mới), cả vùng mới dựng lẫn vùng `draft` đã có trong file tầng. Danh sách theo môn ở `NEW_GAMES` (hiện `truefalse`
      cho cả ba đảo); `newGamesFor` chỉ giữ trò hợp môn (`gameAllowed`) và chỉ cần `items` của màn (không có dòng trong
-     `LEVEL_CONTENT`), nên trò cần nội dung riêng (`blank` cần câu, `dialog`, `story`…) chưa vào được. Xoay: vùng số `order`
+     `LEVEL_CONTENT`), nên trò cần nội dung riêng (`blank` cần câu, `dialog`, `story`…) chưa vào được; `binary` cũng không (có
+     dòng `() => true` trong bảng đó). Xoay: vùng số `order`
      nhận trò thứ `order % số trò`, màn dạy bị thay xoay theo `order`; không đặt vào màn đầu khi trùng màn cuối vùng trước.
      Chỉ đổi `game` của màn: mã màn, `items`, `newWords` giữ nguyên. Vùng `reviewed` và vùng có mã màn trong
      `released-level-ids.json` không đổi byte nào (test chạy trên dữ liệu thật ở `buildTiers.test.ts`); vùng đã có trò mới
@@ -650,7 +665,9 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
      các dòng của lô. Trước khi ghi, lệnh kiểm: vùng có và còn `draft`; không còn vùng `draft` nào đứng trước vùng cuối của lô
      (phát hành theo thứ tự); mã màn chưa có trong `released-level-ids.json`; nội dung của lô hợp lệ (`validateRegions`,
      `validateRegionShape`, từng thẻ và câu dùng trong lô). Có lỗi thì in `! …`, mã 1 và **không ghi file nào**; lỗi ở vùng
-     ngoài lô không chặn. Kiểm này chưa gồm luật "câu chỉ dùng từ đã dạy" (chỉ có ở test của `@study/content`). Ghi xong thì
+     ngoài lô không chặn. Lệnh chặn lô dùng file còn `draft` của lời thoại, bảng ghép kanji, thực đơn Tiệm Bánh, hình máy và
+     đoạn code. Kiểm này chưa gồm luật "câu chỉ dùng từ đã dạy", bản đồ mạng (`validateNetworkLevels`) và truyện
+     (`validateStoryFile`, `validateStoryLevels`): các luật này chỉ có ở test của `@study/content`. Ghi xong thì
      chạy `pnpm twemoji` (mục 4a), `pnpm --filter @study/content test` (`released.test.ts`), `pnpm content-check`, rồi âm thanh
      vùng mới (`pnpm speech-list`, mục 4). Lệnh không lùi được: lỡ phát hành nhầm thì sửa tay bằng git trước khi
      commit (mã màn đã ra bản phát hành thì không được xoá).

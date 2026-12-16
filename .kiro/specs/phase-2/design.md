@@ -341,6 +341,70 @@ Level.story?: string; Level.dialogues?: string[]; Level.board?: string; Level.sn
   một trò từ vựng ở màn dạy; giữ luật khác trò (`gameOrderErrors`) và Viết Lại Từ ở màn 5–6.
 - Vùng đã duyệt không đổi trò, mã màn (test: chạy `build-tiers` lại trên dữ liệu thật thì vùng `reviewed` không đổi byte).
 
+### 4.5. Đã làm, lệch so với thiết kế (2026-12-15, `main` `6bebc7f`)
+
+Việc 11–14 đã merge (PR #59, #62, #63, #65, #66, #68, #70, #72, #73, #76, #77, #78, #79, #80, #88). Báo cáo từng phần ở
+`docs/dod/` (danh sách trong `docs/dod/phase-2-games_2026-12-15.md`). Phần dưới chỉ ghi chỗ code khác hoặc chi tiết hơn
+§4.1–§4.4. Số dòng `file:dòng` ở §4.1 là của lúc viết thiết kế, không còn đúng.
+
+**Hiện trạng chung.** 12 trò đều có luật, màn, cấu hình tuổi (`*_CONFIG`, `apps/game/src/games/ageConfig.ts:205-355`) và có
+trong `registry.ts`. **Chưa vùng nào có màn của trò mới**: `data/regions/*/*.json` chỉ có `match`, `rain`, `star`, `listen`,
+`memory`, `write`, `sentence`, `kana`, `maze`. Ba trò từ vựng chơi được ở Chơi tự do (`truefalse` cả ba đảo, `library` en,
+`sort` it) cùng `binary` (it). Tám trò còn lại (`blank`, `bakery`, `assemble`, `dialog`, `network`, `bug`, `story`, `kanji`)
+không hiện ở đâu với người chơi, kể cả bản xem trước (B-4: không có màn nào nên `freePlayHasContent` trả `false`).
+
+**Khung (§4.1, việc 11).**
+
+- Bảng `need` thành `LEVEL_CONTENT` + `levelHasContent` (`packages/content/src/validate.ts:230-256`). Trò không có dòng thì cần
+  `items`. Trò sinh nội dung trong luật (`binary`) hay lấy từ file riêng (`bakery`) có dòng `() => true`.
+- B-4: `freePlayHasContent` (`packages/content/src/regions.ts:375`) cho `gamesFor` (`apps/game/src/games/registry.ts:230`).
+  `GameKind` của mỗi trò thêm ở PR của trò đó, không khai báo trước.
+- Bảng duyệt: loại nội dung mới thêm vào `REVIEW_KINDS` (`tools/content-sources/src/reviewSheet.ts:37`): `mạng`, `đoạn code`,
+  `ghép kanji`, `hình máy`, `lời thoại`, `truyện`, `lựa chọn`, `tiệm bánh`. Mỗi loại nằm ở một bảng của `REVIEW_TABLES`.
+- **Mọi file nội dung mới có `status`** (`draft` | `reviewed`, thiếu = `reviewed`), như vùng. File `draft` thì người chơi không
+  thấy (trừ bản xem trước) và vùng đã duyệt không được dùng. Mọi file hiện có đều `draft`.
+
+**Từng trò (§4.2).**
+
+- **I2 `binary`:** chơi được ở Chơi tự do đảo IT dù không có màn nào, nhờ một nhánh riêng trong `freePlayLevel`
+  (`regions.ts:365`). Vì có dòng trong `LEVEL_CONTENT`, `build-tiers` không xoay được trò này vào vùng (`newGamesFor`).
+- **G7 `truefalse`:** trò từ vựng (`ITEM_GAMES`, `regions.ts:242`), Chơi tự do cả ba đảo; là trò duy nhất trong `NEW_GAMES`.
+- **G8 `blank`:** chọn khối bằng chạm, không kéo (kịch bản G8 ghi "kéo"). Cần `sentences` nên không ở Chơi tự do và không vào
+  `NEW_GAMES`.
+- **E1 `library`, I5 `sort`:** trò từ vựng; chỉ chơi được khi từ đã mở thuộc ít nhất 2 nhóm (`LIBRARY_MIN_TOPICS`,
+  `SORT_MIN_TOPICS`, `regions.ts:255`, `:263`). Thư Viện Bay bỏ nhóm `function` (`LIBRARY_SKIP`, `regions.ts:266`).
+- **`topic` (§4.3, việc 13):** 23 mã `TOPICS` (`packages/content/src/types.ts:318`). Không có `body`, `clothes` như đề xuất (chưa
+  có từ); thêm `nature`, `people`, `number`, `greeting`, `household`, `school`, `vehicle`, `play`, `time`, `action`, `describe`,
+  `function` và IT `coding`, `safety`. 278 từ vùng 1–5 đã gắn (AI nháp).
+- **J2 `bakery`:** `BakeryFile` thêm `status`. Thực đơn 6 món × 9 số đếm: bộ từ chưa có thẻ とお nên Cây tới 9, không tới 10.
+  Màn Tiệm Bánh chỉ đặt ở vùng có số đếm (`validateBakeryLevels`).
+- **I4 `assemble`:** `AssemblyBoard` thêm `titleVi`, `emoji` (`types.ts:388`); file là `{ status, boards }`. Ô có cỡ cố định
+  (`ASSEMBLY_SLOT`), `validateAssembly` kiểm ô trong khung, không chồng nhau.
+- **G6 `dialog`:** `Dialogue` thêm `reading` (tiếng Nhật có kanji), nhân vật trong `DIALOGUE_SPEAKERS`; file theo môn
+  `{ status, subject, dialogues }`. Chưa có lời thoại IT. Lời nhân vật đọc bằng giọng chung của ngôn ngữ.
+- **I6 `network`, I3 `bug`:** chỉ có file mẫu (`it-net-sample-*`, `it-bug-sample-*`), nội dung thật chờ tầng IT sau (P2-Q17).
+  Săn Bọ giới hạn 10 dòng, 32 ký tự / dòng, giải thích 200 ký tự (`packages/content/src/bugs.ts:11-15`).
+- **E3 `story`:** `Story` thêm `title`, `titleVi`; `StoryNode` thêm `askVi` (câu Tomo hỏi ở chỗ rẽ). Mỗi chỗ rẽ đúng 2 lựa
+  chọn. Kiểm "chỉ dùng từ đã học" có danh sách từ tự do `STORY_FREE_WORDS` (`packages/content/src/stories.ts:27`, đề xuất).
+- **J3 `kanji`:** file là `{ status, names, kanji }` (`KanjiPartsFile`, `types.ts:374`); mỗi chữ thêm `emoji`, `on`, `kun`,
+  `explainVi`. 21 chữ, đều thuộc 79 kanji N5, nên hai ví dụ của P2-Q16 (林, 明) không có.
+
+**Kiểm và phát hành.** Kiểm từng file chạy trong `pnpm --filter @study/content test` (git hook, CI), kể cả trên dữ liệu thật.
+Lệnh `content-sources release` chặn lô dùng file `draft` của lời thoại, bảng ghép kanji, thực đơn, hình máy, đoạn code
+(`tools/content-sources/src/release.ts:91-105`). Lệnh chưa kiểm bản đồ mạng và truyện; hai loại này chỉ bị test chặn.
+
+**Trò mới vào vùng (§4.4, việc 14.8).** Làm đúng §4.4. `NEW_GAMES` chỉ có `truefalse` (`buildTiers.ts:45`). Trò cần nội dung
+riêng chưa vào được. Chưa chạy lên dữ liệu thật: lô `r3…r5` đang duyệt. Nếu chạy thì 86 màn `draft` đổi sang `truefalse`
+(`docs/dod/tiers-new-games_2026-12-13.md`).
+
+**Màn trùm dùng trò mới.** Chỉ `truefalse` và `blank` làm được đợt (`WAVE_GAMES`, `apps/game/src/games/boss/BossGame.ts:20-29`).
+Trò khác muốn làm đợt phải nhận prop `wave`.
+
+**Giọng đọc.** Câu mới của mọi trò (`phrases.*`, tên trò, tên nhóm, câu khách, lời thoại, câu truyện, bảng ghép) đã nằm trong
+`pnpm speech-list`. Chưa chạy `tools/tts`, nên các câu này dùng giọng của máy.
+
+**Câu hỏi còn chờ chủ sản phẩm:** ghi ở báo cáo của từng trò, tóm tắt ở `docs/dod/phase-2-games_2026-12-15.md` mục "Còn lại".
+
 ## 5. Màn trùm (P2-Q18…P2-Q20)
 
 ### 5.1. Dữ liệu
@@ -382,6 +446,28 @@ Safari đang chờ hiện sau cảnh. Lượt đó cũng cho đồ màn trùm (�
 "Nhận đồ mới" và "Về đảo" đều mở cảnh (`openDecorReward` gọi `playPendingIslandEnd`), xong cảnh (`closeIslandEnd`) mới sang màn
 nhận đồ. Thua không ghi gì nên lần thắng sau vẫn là lần đầu. Không mở được kho tiến độ (không có gói)
 thì không phát.
+
+### 5.5. Đã làm, lệch so với thiết kế (2026-12-16, `main` `ac03061`)
+
+Việc 15.1, 15.2, 15.3 và 15.5 đã merge (PR #75, #81, #84, #82, #102). Báo cáo: `docs/dod/boss-validate_2026-12-13.md`,
+`boss-unlock_2026-12-13.md`, `boss-game_2026-12-13.md`, `island-end_2026-12-13.md`.
+
+- **Dữ liệu (§5.1, 15.1):** như §5.1. Màn trùm cũng không được có `letters` (`BOSS_FREE_FIELDS`, `validate.ts:264`); `kind` chỉ
+  nhận `boss`. Màn trùm không bắt buộc: vùng 6 màn vẫn hợp lệ. **Chưa vùng nào có `-l7`** (15.4 chờ chủ sản phẩm chơi thử).
+- **Mở khoá (§5.3, 15.2):** như §5.3, cộng thêm: `levelAfter` ("Màn tiếp" ở bảng kết quả) cũng bỏ qua trùm. `LevelStateInfo.boss`
+  có sẵn cho nút trùm, nhưng bản đồ chưa dùng: chưa có nút trùm riêng (15.4).
+- **Trận (§5.2, 15.3):**
+  - Giới hạn Đèn Pin của trận là `hintLimit` (`apps/game/src/games/hints.ts:19`), không phải `BossGame.hintsLeft`.
+  - Đợt lấy từ trò của vùng có trong `WAVE_GAMES` (`match`, `star`, `listen`, `memory`, `truefalse`, `sentence`, `blank`). Mỗi
+    trò làm đợt nhận prop `wave` (`games/wave.ts`).
+  - Bóng Quên che hình (B-2) ở mọi đợt có hình. Tắt tiếng Việt thì vẫn hiện hình. Mưa Chữ luôn chế độ từ gốc.
+  - Thua: "Chơi lại" chỉ chơi lại đợt mưa, không về đợt 1. Đợt mưa không mời hồi chậu hoa bằng quảng cáo.
+  - Số đợt / lượt / giây (`BOSS_CONFIG`, `ageConfig.ts:292`) là đề xuất.
+- **Lời mời trùm (B-3):** màn nhận đồ cuối vùng mời trùm khi vùng có `-l7` chơi được mà chưa thắng (`decorBoss`,
+  `apps/game/src/App.vue:751`, làm ở P2-D việc 19.2). Chưa có dữ liệu `-l7` nên lời mời chưa hiện.
+- **Cảnh kết đảo (§5.4, 15.5):** luật `islandEndDue` (`packages/content/src/progress/islandEnd.ts:34`) và màn `IslandEndView.vue`
+  đã có, đã nối vào lúc rời bảng kết quả màn trùm (PR #102, nơi phát ở §5.4).
+- **Chưa làm:** 15.4 (dữ liệu `-l7`, nút trùm), 15.6 (E2E `boss.spec.ts`, ca mất mạng).
 
 ## 6. P2-C — Vùng mới (P2-Q21…P2-Q23)
 
@@ -619,6 +705,18 @@ Phần Luyện gõ (P2-A), xong 2026-12-13 (việc 8):
 - `docs/deploy.md` (máy chủ trước app cho gói 4).
 - Đã làm khác thiết kế: §2.7.
 - Khi xong việc 6 (giọng) và 7 (E2E) thì sửa lại dòng P2-A của `feature-checklist.md` và báo cáo nhóm.
+
+Phần khuôn trò mới và màn trùm (P2-B), tài liệu làm 2026-12-15 (việc 17):
+
+- Đã làm khác thiết kế: §4.5 (trò mới), §5.5 (màn trùm).
+- `docs/feature-checklist.md`: dòng G6–G8, E1, E3, J2, J3, I2–I6, màn trùm, cảnh kết đảo, nhóm chủ đề; mỗi dòng trỏ tới báo cáo DoD.
+- `docs/content-authoring.md`: mục 6 (trò, trường `kind` / `kanjiSet`, `LEVEL_CONTENT`), mục 10 (`release` chưa kiểm mạng và
+  truyện, `NEW_GAMES`). Các mục 7a, 8a, 8b, 9b–9e, `topic`, màn trùm đã có từ PR của từng trò; đã so lại với code.
+- `docs/ai/00-overview.md`, `docs/ai/40-conventions.md`: đã sửa ở PR của từng trò, đã so với code (`registry.ts`), không sửa.
+- `docs/game-design.md` mục 5: chưa sửa. Mục 12.2 chưa có câu hỏi của P2-B: các câu đang nằm ở báo cáo từng trò.
+- Báo cáo nhóm: `docs/dod/phase-2-games_2026-12-15.md`.
+- Khi xong 15.4, 15.6, các trò có màn vùng và chủ sản phẩm duyệt nội dung: sửa lại các dòng trên của `feature-checklist.md`
+  và báo cáo nhóm.
 
 ## 14. Rủi ro
 
