@@ -169,7 +169,11 @@ Hiện nay nội dung đóng gói trong app, tầng mới đi theo bản app m�
 ### Yêu cầu 6 — Gói nội dung tải về (EN-Q25, EN-Q26)
 
 Làm sau Yêu cầu 1–5: thiết kế riêng (ký số, kích thước, tải khi có Wi-Fi, chơi offline, đường duyệt `draft` → `reviewed` như nay,
-nhịp mỗi tháng). Chi tiết ở `design.md` §7, là việc cuối của `tasks.md`.
+nhịp mỗi tháng). Chi tiết ở `design.md` §8, là việc cuối của `tasks.md`. Chốt thêm 2026-12-16 (CP-Q1…CP-Q12): phát từ máy ảo cùng tên miền;
+khoá riêng ở máy chủ sản phẩm, app mang 2 khoá công khai; âm thanh mọi giọng đang có; trần 100 MB mỗi gói, đợt lớn tách nhiều
+gói; tự tải khi biết là Wi-Fi, còn lại bố mẹ bấm ở Góc phụ huynh; lưu ở Cache Storage; id chỉ thêm, thu hồi giữ sao và lịch ôn;
+không đăng nhập, không gửi định danh; đợt đầu chỉ vùng thường theo chủ đề; trích chính sách cửa hàng trước khi code; Tomo báo một
+câu + Góc phụ huynh hiện nội dung mới.
 
 ### Yêu cầu 7 — Chung (EN-Q27…Q29)
 

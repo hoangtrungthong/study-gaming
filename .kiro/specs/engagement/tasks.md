@@ -47,8 +47,15 @@ test sạch, không cảnh báo. Không thêm thư viện. Xong mỗi phần ch�
 
 ## Phần 6 — Gói nội dung tải về (sau phần 1–5)
 
-- [ ] 6.1 Viết design §8 chi tiết, hỏi chủ sản phẩm các điểm chưa chốt (nơi đặt máy chủ phát gói, khoá ký)
-- [ ] 6.2 Làm theo design §8
+- [x] 6.1 Viết design §8 chi tiết, hỏi chủ sản phẩm các điểm chưa chốt (nơi đặt máy chủ phát gói, khoá ký). **Xong
+      2026-12-16:** chủ sản phẩm chốt CP-Q1…CP-Q13 (`docs/requirements/engagement-content-packs-questions.md`, design §8.10)
+- [ ] 6.2a **Chặn 6.2** (CP-Q11): đọc và trích nguyên văn chính sách Google Play (Device and Network Abuse, Families) và App
+      Store Review Guidelines (2.5.2, 4.7) về nội dung tải về vào design §8; chỗ không rõ hỏi người có chuyên môn pháp lý; chủ sản
+      phẩm xác nhận. Chưa xong thì không code 6.2
+- [ ] 6.2 Làm theo design §8 (sau 6.2a; phát gói thật cần máy ảo và tên miền, CC-21 / CC-22). Thêm `@capacitor/network`
+      (CP-Q6). Gồm: `packs/` + `installPacks` trong `packages/content`, lệnh `pack` / `pack-voice` / `pack-sign` /
+      `catalog-sign`, tải và cài gói trong app, lời Tomo `newContent`, mục nội dung mới ở Góc phụ huynh, `/packs/` trên Caddy,
+      `docs/deploy.md`, `.env.example`, `README`; E2E và DoD
 
 ## Phần 7 — Bảng bạn bè / công khai, giải đấu (chờ ý kiến pháp lý, EN-Q13 (a))
 
