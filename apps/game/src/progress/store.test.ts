@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { Capacitor } from '@capacitor/core';
-import { emptyCounters, hintCount, recordLevel } from '@study/content';
+import { emptyCounters, emptyProgress, hintCount, recordLevel } from '@study/content';
 import { SAVE_DELAY_MS, useDatabase, type Db } from '../db';
 import { migrate } from '../db/schema';
 import { openSqlJs } from '../db/sqljs';
 import { assignSettings, defaultSettings, settings } from '../settings';
 import { channelHub, fakeDevice, memoryDb, memoryStorage, quotaError } from '../test/progress';
 import { ageAnswers } from './ageAnswer';
-import { setClock } from './clock';
+import { now, setClock } from './clock';
 import {
   DEVICE_STATE_BACKUP_ID,
   LEGACY_SETTINGS_KEY,
@@ -31,12 +31,15 @@ import {
   MAX_PROFILES,
   RESULT_SAVE_WAIT_MS,
   SAVE_TIMEOUT_MS,
+  CLOCK_OFFSET_MAX_MS,
   activeDoc,
   addAdHintsToActive,
+  clockOffset,
   createProfile,
   deleteProfile,
   forgetDeletedProfiles,
   disposeProgress,
+  docsForSync,
   flushProgress,
   grantActiveBonusDecor,
   grantPlayExtra,
@@ -44,10 +47,13 @@ import {
   initProgress,
   initProgressWithin,
   markSafariSaveShown,
+  markSkipTry,
   placeActiveDecor,
   playExtraToday,
   progress,
+  receiveSyncedDocs,
   recordLevelResult,
+  recordSkipResult,
   saveLessonTime,
   saveTypingBest,
   selectProfile,
@@ -63,6 +69,18 @@ type Store = typeof import('./store');
 
 const NOW = new Date('2026-11-19T08:00:00Z');
 const ctx = { deviceId: 'dev-x', now: NOW };
+const HOUR = 60 * 60_000;
+/** Giờ của một máy chạy trước giờ thật (giờ máy chủ = NOW) 300 ngày, thêm `ms`. */
+const OFFSET = 300 * 24 * HOUR;
+const fast = (ms = 0) => new Date(NOW.getTime() + OFFSET + ms);
+/** Giờ máy chủ (NOW) cộng `ms`, dạng ISO. */
+const real = (ms = 0) => new Date(NOW.getTime() + ms).toISOString();
+/** Bản máy chủ lưu của gói gửi lên: dấu sửa ở tương lai đã kẹp về giờ máy chủ (NOW). */
+const serverCopy = (doc: GameDoc): GameDoc => ({
+  ...doc,
+  profile: { ...doc.profile, updatedAt: NOW.toISOString() },
+  settings: { ...doc.settings, updatedAt: NOW.toISOString() },
+});
 const level = (levelId: string, stars = 3) => ({ levelId, stars, firstTry: ['ja-mizu'], wrong: [] });
 
 /** Phụ thuộc giả mặc định của một lần mở store; `extra` ghi đè từng phụ thuộc. */
@@ -94,8 +112,9 @@ async function reopen(db: Db, extra: ProgressDeps = {}) {
   return start({ db, newId: () => 'không-dùng', ...extra });
 }
 
+/** Gói đang lưu, đọc theo giờ hiện tại của store (dấu sửa muộn hơn giờ đọc bị kẹp). */
 async function storedDoc(db: Db, id: string): Promise<GameDoc> {
-  const rows = await readProgressRows(db, ctx);
+  const rows = await readProgressRows(db, { ...ctx, now: now() });
   const row = rows.find((r) => r.id === id)!;
   if (row.kind === 'invalid') throw new Error('hỏng');
   return row.doc;
@@ -727,6 +746,126 @@ describe('Nhà của Tomo (phase-2 design §7)', () => {
   });
 });
 
+describe('Thử vượt vùng (engagement design §5)', () => {
+  it('ghi lần thử lúc bắt đầu, lần đạt lúc xong, lưu xuống máy; chưa có hồ sơ thì thôi', async () => {
+    const { db } = await start();
+    markSkipTry('en-r1');
+    await recordSkipResult('en-r1', { asked: [], firstTry: [], wrong: [] });
+    expect(activeDoc.value).toBeNull();
+    const id = await createProfile({ ageGroup: 'choi', avatar: 'cat' });
+    markSkipTry('en-r1');
+    const deviceId = Object.keys(activeDoc.value!.byDevice)[0]!;
+    expect(activeDoc.value!.byDevice[deviceId]!.skipTries).toEqual({ '2026-11-19': ['en-r1'] });
+    const asked = Array.from({ length: 10 }, (_, i) => `w${i}`);
+    await recordSkipResult('en-r1', { asked, firstTry: asked, wrong: [] });
+    const stored = await storedDoc(db, id);
+    expect(stored.byDevice[deviceId]!.skipTries).toEqual({ '2026-11-19': ['en-r1'] });
+    expect(stored.skips).toEqual({ 'en-r1': { at: NOW.toISOString(), score: 10 } });
+  });
+});
+
+describe('máy chạy giờ trước giờ máy chủ (engagement design §2.1, cách (a))', () => {
+  it('bản sửa lúc chờ phản hồi không mất; độ lệch và gói đã dời được lưu (mở lại DB); phản hồi sau bị mất vẫn không gửi mốc tương lai', async () => {
+    setClock(() => fast());
+    const { db } = await start();
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    const sent = docsForSync()[0]!;
+    const sentAt = fast();
+    // Sửa trong lúc chờ phản hồi
+    setClock(() => fast(60_000));
+    await updateProfile(id, { avatar: 'dog' });
+    await receiveSyncedDocs([serverCopy(sent)], { serverNow: NOW.toISOString(), sentAt });
+    expect(activeDoc.value!.profile).toMatchObject({ avatar: 'dog', updatedAt: real(60_000) });
+    expect(activeDoc.value!.settings.updatedAt).toBe(real());
+    // Nhận lại với cùng độ lệch: không dời thêm (luỹ đẳng)
+    await receiveSyncedDocs([serverCopy(sent)], { serverNow: NOW.toISOString(), sentAt });
+    expect(activeDoc.value!.profile.updatedAt).toBe(real(60_000));
+    expect(activeDoc.value!.settings.updatedAt).toBe(real());
+
+    // Mở lại app trên cùng DB: gói đã dời, độ lệch và mốc còn nguyên
+    await reopen(db);
+    expect(activeDoc.value!.profile).toMatchObject({ avatar: 'dog', updatedAt: real(60_000) });
+    // Sửa tiếp theo giờ máy; phản hồi của lần đồng bộ đó bị mất: gói gửi lần sau vẫn dời theo độ lệch đã lưu
+    setClock(() => fast(2 * HOUR));
+    await updateProfile(id, { avatar: 'fox' });
+    expect(activeDoc.value!.profile.updatedAt).toBe(fast(2 * HOUR).toISOString());
+    expect(docsForSync()[0]!.profile).toMatchObject({ avatar: 'fox', updatedAt: real(2 * HOUR) });
+
+    // `serverNow` hỏng hoặc lệch quá một năm: giữ độ lệch cũ
+    await receiveSyncedDocs([], { serverNow: 'x', sentAt: fast(2 * HOUR) });
+    await receiveSyncedDocs([], { serverNow: '2020-01-01T00:00:00.000Z', sentAt: fast(2 * HOUR) });
+    expect(docsForSync()[0]!.profile.updatedAt).toBe(real(2 * HOUR));
+    // Máy chủ cho thấy máy đã đúng giờ: bỏ độ lệch, gói gửi lên không dời nữa
+    await receiveSyncedDocs([], { serverNow: fast(3 * HOUR).toISOString(), sentAt: fast(3 * HOUR) });
+    expect(docsForSync()[0]!.profile.updatedAt).toBe(fast(2 * HOUR).toISOString());
+  });
+
+  it('dời mọi dấu của máy này chưa dời, cả bản sửa cũ hơn giờ máy chủ (chơi offline); dấu của máy khác không dời', async () => {
+    const offset = 2 * HOUR;
+    // Máy chạy trước 2 giờ, sửa lúc 3 giờ trước (giờ máy = giờ máy chủ − 1 giờ)
+    setClock(() => new Date(NOW.getTime() - HOUR));
+    await start();
+    await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    const theirs = emptyProgress({
+      profileId: 'remote',
+      deviceId: 'other',
+      now: new Date(NOW.getTime() - HOUR),
+      ageGroup: 'cay',
+      avatar: 'tomo',
+      settings: {},
+    });
+    await receiveSyncedDocs([theirs]);
+    setClock(() => new Date(NOW.getTime() + offset));
+    await receiveSyncedDocs([], { serverNow: NOW.toISOString(), sentAt: new Date(NOW.getTime() + offset) });
+    const [mine, remote] = docsForSync();
+    expect(mine!.profile.updatedAt).toBe(real(-3 * HOUR));
+    expect(remote!.profile.updatedAt).toBe(real(-HOUR));
+  });
+
+  it('đồng hồ được chỉnh lại: bỏ độ lệch, mốc đã dời không lùi, bản sửa sau đó không bị dời', async () => {
+    setClock(() => fast());
+    await start();
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await receiveSyncedDocs([], { serverNow: NOW.toISOString(), sentAt: fast() });
+    expect(docsForSync()[0]!.profile.updatedAt).toBe(real());
+    setClock(() => new Date(NOW.getTime() + 10 * 60_000));
+    await receiveSyncedDocs([], { serverNow: real(10 * 60_000), sentAt: new Date(NOW.getTime() + 10 * 60_000) });
+    await updateProfile(id, { avatar: 'dog' });
+    expect(docsForSync()[0]!.profile).toMatchObject({ avatar: 'dog', updatedAt: real(10 * 60_000) });
+  });
+
+  it('gói từ máy chủ kẹp dấu tương lai theo serverNow, không theo giờ máy', async () => {
+    setClock(() => fast());
+    await start();
+    await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    const ahead = new Date(NOW.getTime() + 24 * HOUR);
+    const theirs = emptyProgress({
+      profileId: 'remote',
+      deviceId: 'other',
+      now: ahead,
+      ageGroup: 'cay',
+      avatar: 'tomo',
+      settings: {},
+    });
+    await receiveSyncedDocs([theirs], { serverNow: NOW.toISOString(), sentAt: fast() });
+    expect(docsForSync().find((d) => d.profileId === 'remote')!.profile.updatedAt).toBe(real());
+  });
+
+  it('clockOffset: serverNow thiếu / không phải giờ ISO / lệch quá một năm → null; máy không chạy trước quá 5 phút → 0', () => {
+    const sentAt = fast();
+    for (const bad of [undefined, null, 0, '0', 'NaN', '', '2026-11-20', '2026-13-45T00:00:00.000Z', 'x'.repeat(30)]) {
+      expect(clockOffset(bad, sentAt)).toBeNull();
+    }
+    expect(clockOffset(NOW.toISOString(), new Date(NOW.getTime() + 5 * 60_000))).toBe(0);
+    expect(clockOffset(NOW.toISOString(), new Date(NOW.getTime() - HOUR))).toBe(0);
+    expect(clockOffset(NOW.toISOString(), sentAt)).toBe(OFFSET);
+    expect(clockOffset(NOW.toISOString(), new Date(NOW.getTime() + CLOCK_OFFSET_MAX_MS))).toBe(CLOCK_OFFSET_MAX_MS);
+    expect(clockOffset(NOW.toISOString(), new Date(NOW.getTime() + CLOCK_OFFSET_MAX_MS + 1))).toBeNull();
+    expect(clockOffset(NOW.toISOString(), new Date(NOW.getTime() - CLOCK_OFFSET_MAX_MS - 1))).toBeNull();
+    expect(clockOffset('1970-01-01T00:00:00.000Z', sentAt)).toBeNull();
+  });
+});
+
 describe('Đèn Pin (Yêu cầu 12)', () => {
   it('dùng thì trừ kho của hồ sơ và lưu; mở lại vẫn đúng; hết thì false; quảng cáo cộng 3 và lưu ngay', async () => {
     const { db } = await start();
@@ -1023,6 +1162,80 @@ describe('hai tab (Yêu cầu 8.4)', () => {
     return { db, open: async () => openSqlJs({ data: exportFile() }) };
   }
 
+  it('máy chạy giờ trước: bản sửa ở tab khác trong lúc chờ phản hồi đồng bộ không mất', async () => {
+    const other = await otherTab();
+    setClock(() => fast());
+    const { db } = await start({ openSavedFile: other.open });
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await flushProgress();
+    const sent = docsForSync()[0]!;
+    const sentAt = fast();
+    // Tab kia đổi ảnh đại diện một phút sau lúc gửi (giờ máy)
+    const theirs = { ...sent, profile: { ...sent.profile, avatar: 'dog', updatedAt: fast(60_000).toISOString() } };
+    await saveProgress(other.db, theirs, NOW);
+    setClock(() => fast(2 * 60_000));
+    await receiveSyncedDocs([serverCopy(sent)], { serverNow: NOW.toISOString(), sentAt });
+    await flushProgress();
+    expect(activeDoc.value!.profile.avatar).toBe('dog');
+    expect((await storedDoc(db, id)).profile).toMatchObject({
+      avatar: 'dog',
+      updatedAt: new Date(NOW.getTime() + 60_000).toISOString(),
+    });
+  });
+
+  it('máy chạy giờ trước, tab này chưa biết lần dời của tab kia: gói và hành động chưa lưu của tab này được dời theo mốc của file', async () => {
+    const other = await otherTab();
+    setClock(() => fast());
+    const { db } = await start({ openSavedFile: other.open });
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    await flushProgress();
+    const deviceId = activeDoc.value!.profile.updatedBy;
+    // Tab kia đã nhận gói (dời tới fast(1 phút)) và lưu file; tab này đổi ảnh lúc fast(30 giây), chưa lưu
+    const mine = activeDoc.value!;
+    const shiftedDoc = {
+      ...mine,
+      profile: { ...mine.profile, updatedAt: real() },
+      settings: { ...mine.settings, updatedAt: real() },
+    };
+    await saveProgress(other.db, shiftedDoc, NOW);
+    await saveDeviceState(other.db, {
+      ...emptyDeviceState(deviceId),
+      profileIds: [id],
+      clockOffsetMs: OFFSET,
+      clockShiftedTo: fast(60_000).toISOString(),
+    });
+    setClock(() => fast(30_000));
+    await updateProfile(id, { avatar: 'dog' });
+    setClock(() => fast(2 * 60_000));
+    await flushProgress();
+    expect(activeDoc.value!.profile).toMatchObject({ avatar: 'dog', updatedAt: real(30_000) });
+    expect(activeDoc.value!.settings.updatedAt).toBe(real());
+    expect((await storedDoc(db, id)).profile.updatedAt).toBe(real(30_000));
+  });
+
+  it('máy chạy giờ trước, tab kia lưu sau bằng trạng thái máy cũ: dấu chưa dời của nó được dời theo mốc của tab này', async () => {
+    const hub = channelHub();
+    const other = await otherTab();
+    setClock(() => fast());
+    await start({ channel: hub.open(), openSavedFile: other.open });
+    const id = await createProfile({ ageGroup: 'cay', avatar: 'cat' });
+    const sent = docsForSync()[0]!;
+    setClock(() => fast(60_000));
+    await receiveSyncedDocs([serverCopy(sent)], { serverNow: NOW.toISOString(), sentAt: fast() });
+    await flushProgress();
+    expect(activeDoc.value!.profile.updatedAt).toBe(real());
+    // Tab kia (chưa biết lần dời) lưu ảnh đổi lúc fast(30 giây), dấu chưa dời, trạng thái máy không có mốc
+    const deviceId = sent.profile.updatedBy;
+    const theirs = { ...sent, profile: { ...sent.profile, avatar: 'dog', updatedAt: fast(30_000).toISOString() } };
+    await saveProgress(other.db, theirs, NOW);
+    await saveDeviceState(other.db, { ...emptyDeviceState(deviceId), profileIds: [id] });
+    hub.emit({ type: 'saved', deleted: [] });
+    await flushProgress();
+    expect(activeDoc.value!.profile).toMatchObject({ avatar: 'dog', updatedAt: real(30_000) });
+    // Gửi lên không còn dấu tương lai, mốc của tab này được giữ
+    expect(docsForSync()[0]!.profile.updatedAt).toBe(real(30_000));
+  });
+
   it('lưu xong thì báo tab khác', async () => {
     const hub = channelHub();
     const channel = hub.open();
@@ -1059,6 +1272,8 @@ describe('hai tab (Yêu cầu 8.4)', () => {
       playExtra: { [id]: { day: '2026-11-19', minutes: 20 } },
     });
 
+    // Tab kia sửa lúc 10:00 nên giờ máy đã qua 10:00 (dấu sửa muộn hơn giờ đọc bị kẹp)
+    setClock(() => new Date(later.updatedAt));
     hub.emit({ type: 'saved', deleted: [] });
     await flushProgress();
 

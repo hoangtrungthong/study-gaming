@@ -383,6 +383,7 @@ onBeforeUnmount(() => {
       <p data-testid="account-sync-status">
         <template v-if="account.syncing">Đang đồng bộ…</template>
         <template v-else-if="account.syncError === 'newer'">{{ phrases.accountUpdateGame }}</template>
+        <template v-else-if="account.syncError === 'too_large'">{{ phrases.accountTooLarge }}</template>
         <template v-else-if="lastSync">Đã đồng bộ lúc {{ lastSync }}</template>
         <template v-else>Chưa đồng bộ</template>
       </p>

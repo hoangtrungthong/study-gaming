@@ -848,7 +848,7 @@ describe('IslandView: Đèn Năng Lượng (engagement Yêu cầu 4)', () => {
     const w = mountMap();
     expect(w.get('[data-testid="energy-empty"]').text()).toContain(phrases.energyEmpty);
     await w.get('[data-testid="level-en-r1-l2"]').trigger('click');
-    expect(lastText()).toEqual([phrases.energyEmpty]);
+    expect(lastText()).toEqual([phrases.energyEmptyTap]);
     expect(w.get('[data-testid="tomo-says"]').text()).toBe('');
     expect(w.emitted('play')).toBeUndefined();
     await w.get('[data-testid="level-en-r1-l1"]').trigger('click');

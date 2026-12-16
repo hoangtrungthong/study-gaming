@@ -167,6 +167,9 @@ describe('SettingsView — tài khoản', () => {
     account.syncError = 'newer';
     await flushPromises();
     expect(box().text()).toContain(phrases.accountUpdateGame);
+    account.syncError = 'too_large';
+    await flushPromises();
+    expect(box().text()).toContain(phrases.accountTooLarge);
     await w.get('[data-testid="settings-open-account"]').trigger('click');
     expect(w.emitted('account')).toHaveLength(2);
   });

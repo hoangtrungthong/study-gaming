@@ -58,8 +58,8 @@ test('Cây: sai ở màn mới thì hết đèn, màn chưa xong tạm khoá, ô
   await openIsland(page, 'en');
   await expect(page.getByTestId('energy-empty')).toBeVisible();
   await page.getByTestId('level-en-r1-l2').click();
-  // Tomo đọc lời nhắc (chắc chắn đã xử lý lượt chạm) và vẫn ở bản đồ
-  await expect.poll(async () => (await currentSpeech(page)).map((s) => s.text)).toEqual([phrases.energyEmpty]);
+  // Tomo đọc câu ngắn khi chạm (chắc chắn đã xử lý lượt chạm) và vẫn ở bản đồ
+  await expect.poll(async () => (await currentSpeech(page)).map((s) => s.text)).toEqual([phrases.energyEmptyTap]);
   await expect(page.getByTestId('tomo-says')).toHaveText('');
   await expect(page.getByTestId('game-hud')).toHaveCount(0);
   await expectNoHorizontalScroll(page);

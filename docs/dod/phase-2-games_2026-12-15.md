@@ -101,7 +101,7 @@ Tài liệu của việc 17:
 
 - 15.4: thêm `<vùng>-l7` cho các vùng đã duyệt, nối mã vào `released-level-ids.json`, nút trùm trên bản đồ (chờ chủ sản phẩm
   chơi thử).
-- 15.5: phần nối cảnh kết đảo vào kết quả màn trùm (PR #102 đang mở).
+- 15.5: phần nối cảnh kết đảo vào kết quả màn trùm đã merge (PR #102, 2026-12-16).
 - 15.6: E2E `boss.spec.ts` + ca mất mạng.
 - 14.8: chạy `build-tiers` lên dữ liệu thật sau khi lô `r3…r5` duyệt xong (86 màn `draft` sẽ đổi sang `truefalse`).
 - Đưa từng trò cần nội dung riêng vào vùng, rồi viết E2E + ảnh chụp cho trò đó.
