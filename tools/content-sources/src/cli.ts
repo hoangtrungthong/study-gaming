@@ -8,8 +8,10 @@ import {
   type Deck,
   type KanaStrokes,
   type MazeLevel,
+  type NetworkFile,
   type Region,
   type SentenceDeck,
+  type StoryFile,
   type Subject,
 } from '@study/content';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -205,6 +207,8 @@ function releaseCommand(args: string[], deps: CliDeps): number {
   const sentencePath = join(data, 'sentences', `${subject}.json`);
   const assemblyPath = join(data, 'assembly', `${subject}.json`);
   const bugPath = join(data, 'bugs', 'it.json');
+  const networkPath = join(data, 'networks', 'it.json');
+  const storiesPath = join(data, 'stories', 'en.json');
   const plan = planRelease({
     subject,
     numbers,
@@ -216,6 +220,8 @@ function releaseCommand(args: string[], deps: CliDeps): number {
     kanaChars: new Set(readJson<{ kana: KanaStrokes[] }>(join(data, 'kana-strokes.json')).kana.map((k) => k.char)),
     ...(existsSync(assemblyPath) ? { assembly: readJson<AssemblyFile>(assemblyPath) } : {}),
     ...(existsSync(bugPath) ? { bugs: readJson<BugFile>(bugPath) } : {}),
+    ...(existsSync(networkPath) ? { networks: readJson<NetworkFile>(networkPath) } : {}),
+    ...(existsSync(storiesPath) ? { stories: readJson<StoryFile>(storiesPath) } : {}),
   });
   if (plan.errors.length) {
     for (const line of plan.errors) deps.log(`  ! ${line}`);
