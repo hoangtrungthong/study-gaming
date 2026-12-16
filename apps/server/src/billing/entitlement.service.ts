@@ -9,7 +9,7 @@ import { entitlementGrants } from '../db/schema.js';
 import type { BillingConfig } from './config.js';
 import { BILLING_CONFIG } from './tokens.js';
 
-export type GrantSource = 'web_transfer' | 'google_play' | 'admin';
+export type GrantSource = 'web_transfer' | 'google_play' | 'app_store' | 'admin';
 
 export interface GrantInput {
   userId: string | null;
@@ -23,8 +23,24 @@ export interface Entitlements {
   sources: { kind: GrantSource; grantedAt: string }[];
   /** `obfuscatedAccountId` app truyền vào luồng mua Google Play; `null` khi Google Play tắt. */
   purchaseAccountId: string | null;
+  /** `applicationUsername` (UUID) app truyền vào luồng mua App Store, thành `appAccountToken`; `null` khi App Store tắt. */
+  appAccountToken: string | null;
   checkedAt: string;
 }
+
+/**
+ * `appAccountToken` suy từ `purchaseAccountId` (phase-2 F-1, §9.4): 32 ký tự hex đầu của HMAC, đặt bit phiên bản 8 và biến thể
+ * RFC 9562 cho thành UUID hợp lệ (StoreKit 2 chỉ nhận UUID, chuỗi khác bị bỏ qua). Chữ thường, như Apple trả về.
+ */
+export function appAccountTokenOf(purchaseAccountId: string): string {
+  const hex = purchaseAccountId.slice(0, 32).toLowerCase().split('');
+  hex[12] = '8';
+  hex[16] = ((parseInt(hex[16]!, 16) & 0x3) | 0x8).toString(16);
+  const h = hex.join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
+}
+
+const hmacHex = (key: string, userId: string) => createHmac('sha256', key).update(userId).digest('hex');
 
 /**
  * Nơi duy nhất cấp / thu hồi quyền bỏ quảng cáo (Yêu cầu 1.3), luôn kèm một dòng audit trong cùng giao dịch. Cấp theo đơn /
@@ -108,7 +124,13 @@ export class EntitlementService {
   /** `obfuscatedAccountId` (Yêu cầu 4.3): HMAC-SHA256 của `users.id`, hex 64 ký tự (giới hạn của Google). */
   purchaseAccountId(userId: string): string | null {
     const google = this.config.google;
-    return google ? createHmac('sha256', google.hmacKey).update(userId).digest('hex') : null;
+    return google ? hmacHex(google.hmacKey, userId) : null;
+  }
+
+  /** `appAccountToken` của tài khoản (F-1); cùng khoá `PURCHASE_ACCOUNT_HMAC_KEY` nên khớp `purchaseAccountId`. */
+  appAccountToken(userId: string): string | null {
+    const apple = this.config.appStore;
+    return apple ? appAccountTokenOf(hmacHex(apple.hmacKey, userId)) : null;
   }
 
   /** `GET /me/entitlements` (Yêu cầu 1.2): không có số tiền, mã giao dịch, token. */
@@ -122,6 +144,7 @@ export class EntitlementService {
       noAds: rows.length > 0,
       sources: rows.map((r) => ({ kind: r.kind as GrantSource, grantedAt: r.grantedAt.toISOString() })),
       purchaseAccountId: this.purchaseAccountId(userId),
+      appAccountToken: this.appAccountToken(userId),
       checkedAt: this.clock.now().toISOString(),
     };
   }

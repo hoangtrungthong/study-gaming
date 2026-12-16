@@ -2,8 +2,10 @@ import { reactive, ref, shallowRef, watch } from 'vue';
 import {
   START_HINTS,
   addAdHints,
+  FUTURE_STAMP_SLACK_MS,
   claimRewards,
   dayKey,
+  shiftOwnStamps,
   grantBonusDecor,
   hintCount,
   mergeProgress,
@@ -22,6 +24,7 @@ import {
   type SlotId,
   type Subject,
   type TypingBest,
+  type StampRange,
 } from '@study/content';
 import { isNativeApp } from '../platform';
 import { SAVE_DELAY_MS, database, flushDatabase, loadDbEngine, type Db, type SqlValue } from '../db';
@@ -362,6 +365,23 @@ async function mergeFile(s: Session, file: Db): Promise<View> {
     device = { ...theirs, activeProfileId: mine.activeProfileId, ...mergeDeleted(theirs, mine) };
   }
   const docs = new Map(s.base.docs);
+  // Mốc "đã dời tới đâu" (engagement design §2.1): bên nào cũ hơn thì dời phần dấu của máy này nằm giữa hai mốc trước khi gộp,
+  // để hai bên cùng một mốc; mốc mới hơn được giữ
+  let fromFile = (doc: GameDoc) => doc;
+  if (theirs && afterStamp(theirs.clockShiftedTo, mine.clockShiftedTo) && theirs.clockOffsetMs) {
+    const range = { after: mine.clockShiftedTo, upTo: theirs.clockShiftedTo };
+    shiftDocs(docs, s, mine.deviceId, range, theirs.clockOffsetMs);
+  }
+  if (theirs && afterStamp(mine.clockShiftedTo, theirs.clockShiftedTo)) {
+    device = { ...device, clockShiftedTo: mine.clockShiftedTo };
+    delete device.clockOffsetMs;
+    const offset = mine.clockOffsetMs;
+    if (offset) {
+      device.clockOffsetMs = offset;
+      const range = { after: theirs.clockShiftedTo, upTo: mine.clockShiftedTo };
+      fromFile = (doc) => shiftOwnStamps(doc, mine.deviceId, range, offset);
+    }
+  }
   for (const row of rows) {
     if (Object.hasOwn(device.deleted, row.id)) continue;
     if (row.kind === 'invalid') {
@@ -377,9 +397,24 @@ async function mergeFile(s: Session, file: Db): Promise<View> {
     }
     if (s.readOnly.has(row.id)) continue;
     const have = docs.get(row.id);
-    docs.set(row.id, have ? mergeProgress(have, row.doc) : row.doc);
+    const doc = fromFile(row.doc);
+    docs.set(row.id, have ? mergeProgress(have, doc) : doc);
   }
   return { docs, device };
+}
+
+/**
+ * File mang mốc "đã dời tới đâu" mới hơn mốc tab này biết (`shiftedTo`: tab khác vừa nhận gói từ máy chủ): dấu sửa do các hành
+ * động chưa lưu của tab này ghi trước mốc đó chưa được dời, dời chúng theo độ lệch (engagement design §2.1). Chỉ dời khoảng
+ * (mốc − độ lệch, mốc]: dấu đã dời luôn nằm trước khoảng này, nên không dời hai lần; hành động chưa lưu lâu hơn độ lệch (trên 5
+ * phút) thì không được dời.
+ */
+function shiftReplayed(s: Session, view: View, shiftedTo: string | undefined): void {
+  const { deviceId, clockShiftedTo: to, clockOffsetMs: offset } = view.device;
+  if (!offset || !afterStamp(to, shiftedTo)) return;
+  const floor = new Date(Date.parse(to!) - offset).toISOString();
+  const after = afterStamp(shiftedTo, floor) ? shiftedTo : floor;
+  shiftDocs(view.docs, s, deviceId, { after, upTo: to }, offset);
 }
 
 /**
@@ -392,6 +427,7 @@ async function pull(
   live: () => boolean = () => true,
 ): Promise<{ snapshot: View; replayed: number }> {
   let base = s.base;
+  const shiftedTo = base.device.clockShiftedTo;
   const file = await s.openSavedFile();
   // Lần lưu đã quá giờ (`SAVE_TIMEOUT_MS`) và nhả khoá: file đọc muộn không được đụng phiên nữa
   if (file && !live()) file.close();
@@ -412,6 +448,7 @@ async function pull(
   s.base = merged;
   const snapshot = cloneView(merged);
   for (const op of s.ops) op(snapshot);
+  shiftReplayed(s, snapshot, shiftedTo);
   settle(s, snapshot);
   const before = activeDoc.value;
   s.view = cloneView(snapshot);
@@ -1091,37 +1128,101 @@ export function accountDb(): Db | null {
   return session?.db ?? null;
 }
 
-/** Các gói gửi lên máy chủ: mọi hồ sơ trên máy, trừ gói của bản game mới hơn (chỉ đọc). Không có biệt danh (CC-3). */
+/**
+ * Các gói gửi lên máy chủ: mọi hồ sơ trên máy, trừ gói của bản game mới hơn (chỉ đọc). Không có biệt danh (CC-3). Máy chạy
+ * trước giờ máy chủ (`clockOffsetMs` đã lưu) thì dấu sửa của máy này ghi sau mốc đã dời (`clockShiftedTo`) dời theo độ lệch
+ * (engagement design §2.1), kể cả khi phản hồi của lần trước bị mất.
+ */
 export function docsForSync(): GameDoc[] {
   if (!session) return [];
   const s = session;
-  return [...s.view.docs.values()].filter((doc) => !s.readOnly.has(doc.profileId));
+  const docs = [...s.view.docs.values()].filter((doc) => !s.readOnly.has(doc.profileId));
+  const { deviceId, clockOffsetMs: offset, clockShiftedTo: after } = s.view.device;
+  if (!offset) return docs;
+  return docs.map((doc) => shiftOwnStamps(doc, deviceId, { after }, offset));
+}
+
+/** Chuỗi giờ dạng `toISOString()` của máy chủ. */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+/** Độ lệch giờ lớn hơn chừng này (cả hai chiều) thì coi `serverNow` sai, không dời (chủ sản phẩm chốt 2026-12-16). */
+export const CLOCK_OFFSET_MAX_MS = 365 * 24 * 60 * 60_000;
+
+/** Giờ máy chủ trong `serverNow` nếu đọc được: đúng dạng `toISOString()`, là ngày có thật. */
+function serverTime(serverNow: unknown): number | null {
+  if (typeof serverNow !== 'string' || !ISO_INSTANT.test(serverNow)) return null;
+  const server = Date.parse(serverNow);
+  return Number.isFinite(server) ? server : null;
+}
+
+/**
+ * Giờ máy chạy trước giờ máy chủ bao nhiêu ms, đo theo lúc gửi yêu cầu (`sentAt`, giờ máy) và `serverNow` (giờ máy chủ lúc xử
+ * lý): đo lúc gửi thì mọi bản sửa làm sau lúc gửi (chờ phản hồi, tab khác) dời ra sau bản máy chủ vừa lưu, không bị mất.
+ * `serverNow` thiếu, không phải giờ ISO, hoặc lệch quá `CLOCK_OFFSET_MAX_MS` thì `null` (giữ độ lệch cũ); máy không chạy trước
+ * quá `FUTURE_STAMP_SLACK_MS` thì 0.
+ */
+export function clockOffset(serverNow: unknown, sentAt: Date): number | null {
+  const server = serverTime(serverNow);
+  if (server === null) return null;
+  const offset = sentAt.getTime() - server;
+  if (Math.abs(offset) > CLOCK_OFFSET_MAX_MS) return null;
+  return offset > FUTURE_STAMP_SLACK_MS ? offset : 0;
+}
+
+/** `a` muộn hơn `b` (thiếu = sớm nhất). */
+const afterStamp = (a: string | undefined, b: string | undefined) =>
+  a !== undefined && (b === undefined || Date.parse(a) > Date.parse(b));
+
+/** Dời dấu sửa của máy này trong mọi gói (trừ gói chỉ đọc) của `docs`. */
+function shiftDocs(docs: Map<string, GameDoc>, s: Session, deviceId: string, range: StampRange, offset: number): void {
+  for (const [id, doc] of docs) {
+    if (!s.readOnly.has(id)) docs.set(id, shiftOwnStamps(doc, deviceId, range, offset));
+  }
 }
 
 /**
  * Nhận gói đã gộp từ máy chủ (Yêu cầu 8.2): hồ sơ đã có thì gộp bằng `mergeProgress`, hồ sơ mới (từ máy khác) thì thêm vào
  * máy nếu còn chỗ (`MAX_PROFILES`), không đổi hồ sơ đang chơi. Hồ sơ đã xoá trên máy này, gói chỉ đọc thì bỏ qua. Trả
- * `newer` khi có gói của bản game mới hơn (cần cập nhật game).
+ * `newer` khi có gói của bản game mới hơn (cần cập nhật game). Có `clock` (giờ máy chủ, lúc gửi) thì lưu độ lệch giờ
+ * (`clockOffset`) và, khi máy chạy trước, dời mọi dấu sửa do máy này ghi mà chưa dời (sau `clockShiftedTo`) trong mọi gói trên
+ * máy (trừ gói chỉ đọc) theo độ lệch trước khi gộp (engagement design §2.1, cách (a)). Máy chủ cũ không gửi `serverNow` thì
+ * giữ như cũ.
  */
-export async function receiveSyncedDocs(docs: readonly unknown[]): Promise<{ newer: boolean }> {
+export async function receiveSyncedDocs(
+  docs: readonly unknown[],
+  clock?: { serverNow?: unknown; sentAt: Date },
+): Promise<{ newer: boolean }> {
   const s = requireSession();
   let newer = false;
   const parsed: GameDoc[] = [];
+  // Dấu sửa ở tương lai kẹp về giờ máy chủ khi đọc được và độ lệch hợp lý, không thì giờ máy (engagement design §2.1)
+  const offset = clock ? clockOffset(clock.serverNow, clock.sentAt) : null;
+  const readAt = offset === null ? now() : new Date(serverTime(clock!.serverNow)!);
+  const at = now().toISOString();
   for (const raw of docs) {
-    const doc = migrateProgress(raw);
+    const doc = migrateProgress(raw, readAt);
     if (doc === 'newer') newer = true;
     else if (doc !== 'invalid') parsed.push(toGameDoc(doc));
   }
-  const at = now();
+  const claimAt = new Date(at);
   await apply((view) => {
+    if (offset !== null) {
+      // Dời mọi dấu của máy này ghi sau mốc đã dời tới giờ này, rồi dời mốc lên; mốc không lùi (đồng hồ chỉnh lại) để không
+      // dời hai lần một dấu
+      const device = { ...view.device };
+      if (offset > 0) shiftDocs(view.docs, s, device.deviceId, { after: device.clockShiftedTo, upTo: at }, offset);
+      delete device.clockOffsetMs;
+      if (offset > 0) device.clockOffsetMs = offset;
+      if (afterStamp(at, device.clockShiftedTo)) device.clockShiftedTo = at;
+      view.device = device;
+    }
     for (const doc of parsed) {
       const id = doc.profileId;
       if (Object.hasOwn(view.device.deleted, id) || s.readOnly.has(id)) continue;
       const have = view.docs.get(id);
       // Gộp xong mới đủ nhiệm vụ (mỗi máy một nửa) thì nhận rương ngay trong lần lưu này (learning-loop design §5.2)
-      if (have) view.docs.set(id, withRewards(mergeProgress(have, doc), at));
+      if (have) view.docs.set(id, withRewards(mergeProgress(have, doc), claimAt));
       else if (view.device.profileIds.length < MAX_PROFILES) {
-        view.docs.set(id, withRewards(doc, at));
+        view.docs.set(id, withRewards(doc, claimAt));
         view.device = { ...view.device, profileIds: [...view.device.profileIds, id] };
       }
     }

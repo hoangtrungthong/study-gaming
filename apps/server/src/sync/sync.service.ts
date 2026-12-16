@@ -28,7 +28,7 @@ function srsCount(raw: unknown): number {
 
 /**
  * Đồng bộ tiến độ (hợp đồng `SyncRequestV1` / `SyncResponseV1` của mvp-progress §5, design §6). Máy chủ không biết từng
- * trường của gói: mọi gói đi qua `migrateProgress` và `mergeProgress` của `@study/content`.
+ * trường của gói: mọi gói đi qua `migrateProgress` (theo giờ máy chủ `Clock`) và `mergeProgress` của `@study/content`.
  */
 @Injectable()
 export class SyncService {
@@ -52,7 +52,8 @@ export class SyncService {
   }
 
   async sync(userId: string, body: { schema: 1; deviceId: string; docs: unknown[] }): Promise<SyncResponseV1> {
-    const wait = this.rate.take(userId, this.clock.now().getTime());
+    const now = this.clock.now();
+    const wait = this.rate.take(userId, now.getTime());
     if (wait > 0) {
       throw new AppError('sync_rate_limited', 'Đồng bộ nhiều quá. Chờ một lát.', 429, { retryAfterSeconds: wait });
     }
@@ -68,7 +69,8 @@ export class SyncService {
     // `uploadSchema`: `schema` gốc của gói gửi lên; app cũ không biết trường cài đặt mới (phase-2 P2-4, engagement §2)
     const docs: { doc: ProgressDoc; uploadSchema: number }[] = [];
     for (const raw of body.docs) {
-      const doc = migrateProgress(raw);
+      // Dấu sửa ở tương lai (máy chạy giờ trước) kẹp về giờ máy chủ trước khi gộp (chủ sản phẩm chốt 2026-12-15)
+      const doc = migrateProgress(raw, now);
       const profileId = (raw as { profileId?: unknown } | null)?.profileId;
       const id = typeof profileId === 'string' ? profileId.slice(0, 64) : null;
       if (doc === 'newer') this.logger.warn({ profileId: id }, 'Gói của bản game mới hơn máy chủ');
@@ -80,8 +82,9 @@ export class SyncService {
     docs.sort(({ doc: a }, { doc: b }) => (a.profileId < b.profileId ? -1 : a.profileId > b.profileId ? 1 : 0));
     return this.db.transaction(async (tx) => {
       await this.lockUser(tx, userId);
-      for (const { doc, uploadSchema } of docs) await this.store(tx, userId, doc, uploadSchema);
-      return this.snapshot(tx, userId);
+      // Một giờ cho cả yêu cầu: gói gửi lên, dòng đang lưu và gói trả về kẹp theo cùng một mốc
+      for (const { doc, uploadSchema } of docs) await this.store(tx, userId, doc, uploadSchema, now);
+      return this.snapshot(tx, userId, now);
     });
   }
 
@@ -102,8 +105,7 @@ export class SyncService {
     return row;
   }
 
-  private async store(tx: Tx, userId: string, doc: ProgressDoc, uploadSchema: number): Promise<void> {
-    const now = this.clock.now();
+  private async store(tx: Tx, userId: string, doc: ProgressDoc, uploadSchema: number, now: Date): Promise<void> {
     let row = await this.lockRow(tx, userId, doc.profileId);
     if (!row) {
       const [live] = await tx
@@ -131,7 +133,9 @@ export class SyncService {
       row = await this.lockRow(tx, userId, doc.profileId);
     }
     if (row!.deletedAt) return;
-    const stored = migrateProgress(row!.doc);
+    // Dòng đang lưu mang dấu tương lai (ghi trước bản sửa dấu tương lai): coi như cũ hơn mọi bản gửi lên, không kẹp về bây giờ
+    // (chủ sản phẩm chốt 2026-12-16)
+    const stored = migrateProgress(row!.doc, now, 'missing');
     // Dòng mang gói của bản game mới hơn máy chủ này (vd. gói Hạt schema 3 sau khi hạ bản máy chủ): giữ nguyên, không ghi
     // đè bằng gói cũ hơn (alphabet design §3.4)
     if (stored === 'newer') {
@@ -144,14 +148,26 @@ export class SyncService {
     const merged = typeof stored === 'object' ? mergeProgress(stored, upload) : upload;
     const json = JSON.stringify(merged);
     if (json === JSON.stringify(row!.doc)) return;
+    // Gói sau gộp cũng phải dưới trần (hai gói nhỏ có thể gộp thành gói quá lớn); lỗi thì cả giao dịch không ghi gì
+    this.checkSize(json, merged);
     await tx
       .update(progressDocs)
       .set({ doc: merged, schema: merged.schema, docBytes: Buffer.byteLength(json), updatedAt: now })
       .where(and(eq(progressDocs.userId, userId), eq(progressDocs.profileId, doc.profileId)));
   }
 
+  /** Gói quá trần byte (`SYNC_MAX_DOC_BYTES`) hoặc quá số thẻ ôn (`SYNC_MAX_SRS_CARDS`) → 413 `doc_too_large`. */
+  private checkSize(json: string, doc: ProgressDoc): void {
+    if (
+      Buffer.byteLength(json) > this.env.SYNC_MAX_DOC_BYTES ||
+      Object.keys(doc.srs).length > this.env.SYNC_MAX_SRS_CARDS
+    ) {
+      throw new AppError('doc_too_large', 'Một hồ sơ quá lớn để đồng bộ.', 413);
+    }
+  }
+
   /** Mọi hồ sơ chưa xoá của tài khoản (đã nâng lên schema mới nhất) và mã các hồ sơ đã xoá (CC-13). */
-  private async snapshot(tx: Tx, userId: string): Promise<SyncResponseV1> {
+  private async snapshot(tx: Tx, userId: string, now: Date): Promise<SyncResponseV1> {
     const rows = await tx
       .select({ profileId: progressDocs.profileId, doc: progressDocs.doc, deletedAt: progressDocs.deletedAt })
       .from(progressDocs)
@@ -159,10 +175,11 @@ export class SyncService {
       .orderBy(progressDocs.profileId);
     const docs = rows
       .filter((row) => !row.deletedAt)
-      .map((row) => migrateProgress(row.doc))
+      .map((row) => migrateProgress(row.doc, now, 'missing'))
       .filter((doc): doc is ProgressDoc => typeof doc === 'object');
     const deletedProfileIds = rows.filter((row) => row.deletedAt).map((row) => row.profileId);
-    return { schema: 1, docs, deletedProfileIds };
+    // Giờ máy chủ: máy kẹp dấu sửa của gói trên máy theo giờ này (engagement design §2.1)
+    return { schema: 1, docs, deletedProfileIds, serverNow: now.toISOString() };
   }
 
   /** Xoá hồ sơ đã đồng bộ (Yêu cầu 9): bỏ gói, giữ bản ghi xoá để gói gửi lên sau không làm hồ sơ sống lại. */

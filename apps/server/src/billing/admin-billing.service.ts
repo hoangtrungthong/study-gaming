@@ -335,6 +335,7 @@ export class AdminBillingService {
       .from(storePurchases)
       .where(
         and(
+          eq(storePurchases.store, 'google_play'),
           inArray(storePurchases.state, ['purchased', 'voided']),
           gte(storePurchases.purchaseTime, from),
           lt(storePurchases.purchaseTime, to),

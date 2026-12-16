@@ -374,6 +374,15 @@ Level.story?: string; Level.dialogues?: string[]; Level.board?: string; Level.sn
 `views/IslandEndView.vue` (lớp phủ như `IntroView`, có nút Bỏ qua): phát sau lần đầu thắng màn trùm của vùng cuối trong phạm vi giai
 đoạn 2 của đảo (vùng 5). Lưu "đã xem" bằng chính `levels[<vùng 5>-l7]` (không cần trường mới). Câu thoại vào `phrases.ts`.
 
+Nơi phát (`App.vue`): `complete` tính `islandEndDue(levelId, gói trước khi ghi)` (trước khi chờ ghi, vì bảng kết quả màn trùm
+hiện ngay). Cảnh phát khi rời màn trò, bằng mọi đường: "Về đảo" của bảng kết quả, nút Back, đóng màn Tài khoản / màn mua mở
+từ màn trò, "Màn tiếp" (**đề xuất**: cảnh thay cho màn sau, không quảng cáo toàn màn hình trước cảnh, xong cảnh về đảo; chờ
+chốt ở kịch bản 12.2 P2-E1 (f)). "Chơi lại" giữ cảnh chờ tới lúc rời trò (thắng lại thì không còn là lần đầu). Hộp nhắc
+Safari đang chờ hiện sau cảnh. Lượt đó cũng cho đồ màn trùm (§7) thì cảnh trước, màn nhận đồ sau (**đề xuất**, P2-E1 (f)):
+"Nhận đồ mới" và "Về đảo" đều mở cảnh (`openDecorReward` gọi `playPendingIslandEnd`), xong cảnh (`closeIslandEnd`) mới sang màn
+nhận đồ. Thua không ghi gì nên lần thắng sau vẫn là lần đầu. Không mở được kho tiến độ (không có gói)
+thì không phát.
+
 ## 6. P2-C — Vùng mới (P2-Q21…P2-Q23)
 
 - Vùng: `en-r3…r5`, `ja-r3…r5`, `it-r3…r5` (đã có trong `data/regions/<môn>/*.json`, `status: draft`; IT `kids` có 6 vùng thì
@@ -511,6 +520,28 @@ dùng `noop` như Android tới khi có provider. Đường lùi: build `ADS_ENA
   `POST /billing/apple/notifications` nhận App Store Server Notifications V2 (`REFUND`, `REVOKE`) → thu hồi như Voided Purchases.
   Test bằng `FakeAppStore` truyền qua `startApp(env, { appStore })` như `FakeGooglePlay`.
 - `pnpm store:check` chạy cả bản iOS (không có chữ chuyển khoản, CC-17).
+
+**Đã làm phần máy chủ (2026-12-15, việc 20.5).** Phần app (`apps/game/src/billing/appStore.ts`, thử plugin trên máy Mac) còn chờ.
+
+- Thư viện `@apple/app-store-server-library` 3.1.0 (chủ sản phẩm đồng ý 2026-12-15, X-1). Lớp mỏng
+  `billing/app-store.client.ts` quanh `SignedDataVerifier` (bật OCSP); chứng chỉ gốc Apple Root CA - G3 đóng trong repo
+  (`apps/server/certs/apple/`, README ghi nguồn và dấu vân tay). Luồng ở `billing/app-store.service.ts`, theo Google Play.
+- `POST /billing/apple/verify` `{ signedTransaction }` (= `jwsRepresentation` của StoreKit 2; plugin
+  `capacitor-plugin-cdv-purchase` 13.20 dùng StoreKit 2 và chuyển `applicationUsername` dạng UUID thành `appAccountToken`, đã
+  đọc mã nguồn plugin) → `{ status: 'granted' | 'owned_by_other', noAds, maskedEmail? }` như Google. Lỗi: 400
+  `invalid_transaction` / `wrong_product` / `not_purchased` (lý do kiểm chữ ký chỉ ghi log), 429, 503 `app_store_unavailable`
+  (OCSP lỗi mạng, lỗi lạ của thư viện).
+- `POST /billing/apple/notifications` `{ signedPayload }` (thân tới 64 KB): `REFUND`, `REVOKE` → giao dịch `voided`, thu hồi
+  nguồn `app_store` (lý do `apple_refund:<revocationReason>`); loại khác chỉ ghi `webhook_events`. Chữ ký sai 400, OCSP lỗi
+  mạng 503 (Apple gửi lại), App Store tắt 404; 60 lần / phút / IP. Thông báo hoàn tiền chạy song song với lần xác minh đầu vẫn
+  thu hồi (đọc lại dòng vừa tạo).
+- F-1: `appAccountToken` = UUID phiên bản 8 từ 32 ký tự hex đầu của `purchaseAccountId` (HMAC cùng khoá
+  `PURCHASE_ACCOUNT_HMAC_KEY`), máy chủ trả sẵn ở `GET /me/entitlements` (`appAccountToken`, `null` khi App Store tắt).
+- Migration `0003_app_store`: check `store_purchases.store in ('google_play', 'app_store')`, khoá chống trùng đổi thành
+  `(store, purchase_token)` (`purchase_token` = `originalTransactionId`), cột `environment`, check nguồn quyền thêm `'app_store'`.
+  Truy vấn Google Play và báo cáo doanh thu Google lọc `store = 'google_play'`.
+- Điểm làm theo đề xuất, chờ chủ sản phẩm: `game-design.md` mục 12.2 số 12 (P2-F1: sandbox trên máy chủ thật, loại thông báo,
+  chia sẻ gia đình, doanh thu App Store, chữ "Google Play" trên iOS).
 
 ## 10. Không cần mạng
 
