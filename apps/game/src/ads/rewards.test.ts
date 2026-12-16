@@ -18,21 +18,37 @@ function memoryStorage(initial: Record<string, string> = {}) {
 afterEach(() => resetAdActivity());
 
 describe('rewards.grant', () => {
-  it('+3 Đèn Pin vào kho của hồ sơ; hồi chậu hoa / nhân đôi đồ trang trí không cộng gì ở đây', async () => {
+  it('+3 Đèn Pin vào kho của hồ sơ; hồi chậu hoa không cộng gì ở đây; nhân đôi ghi đồ thưởng của vùng', async () => {
     const addHints = vi.fn(async () => {});
-    const r = createRewards({ storage: memoryStorage(), addHints });
+    const addRegionBonus = vi.fn(async () => {});
+    const r = createRewards({ storage: memoryStorage(), addHints, addRegionBonus });
     expect(await r.grant('hint', 'a')).toBe(true);
     expect(addHints).toHaveBeenCalledWith(AD_HINT_REWARD);
-    expect(await r.grant('revive', 'b')).toBe(true);
-    expect(await r.grant('doubleDecor', 'c')).toBe(true);
+    expect(await r.grant('revive', 'b', 'm1')).toBe(true);
+    expect(addRegionBonus).not.toHaveBeenCalled();
+    expect(await r.grant('doubleDecor', 'c', 'en-r1')).toBe(true);
+    expect(addRegionBonus).toHaveBeenCalledWith('en-r1');
     expect(addHints).toHaveBeenCalledTimes(1);
+  });
+
+  it('nhân đôi thiếu mã vùng hoặc ghi đồ lỗi: ném lỗi, mã lượt chưa bị dùng, thử lại cùng mã vẫn cộng', async () => {
+    const storage = memoryStorage();
+    const addRegionBonus = vi.fn(async () => {});
+    addRegionBonus.mockRejectedValueOnce(new Error('db'));
+    const r = createRewards({ storage, addHints: async () => {}, addRegionBonus });
+    await expect(r.grant('doubleDecor', 'd')).rejects.toThrow('Thiếu mã vùng');
+    await expect(r.grant('doubleDecor', 'd', 'en-r1')).rejects.toThrow('db');
+    expect(storage.data.get(GRANTS_KEY)).toBeUndefined();
+    expect(await r.grant('doubleDecor', 'd', 'en-r1')).toBe(true);
+    expect(await r.grant('doubleDecor', 'd', 'en-r1')).toBe(false);
+    expect(addRegionBonus).toHaveBeenCalledTimes(2);
   });
 
   it('cộng Đèn Pin lỗi thì mã lượt chưa bị dùng: thử lại cùng mã vẫn cộng; hai lần cùng lúc chỉ cộng một', async () => {
     const storage = memoryStorage();
     const addHints = vi.fn(async () => {});
     addHints.mockRejectedValueOnce(new Error('db'));
-    const r = createRewards({ storage, addHints });
+    const r = createRewards({ storage, addHints, addRegionBonus: async () => {} });
     await expect(r.grant('hint', 'x')).rejects.toThrow('db');
     expect(storage.data.get(GRANTS_KEY)).toBeUndefined();
     const [a, b] = await Promise.all([r.grant('hint', 'x'), r.grant('hint', 'x')]);
@@ -44,10 +60,10 @@ describe('rewards.grant', () => {
   it('cùng mã lượt chỉ cộng một lần, kể cả sau khi mở lại app; chỉ giữ 50 mã gần nhất', async () => {
     const storage = memoryStorage();
     const addHints = vi.fn(async () => {});
-    const r = createRewards({ storage, addHints });
+    const r = createRewards({ storage, addHints, addRegionBonus: async () => {} });
     expect(await r.grant('hint', 'x')).toBe(true);
     expect(await r.grant('hint', 'x')).toBe(false);
-    expect(await createRewards({ storage, addHints }).grant('hint', 'x')).toBe(false);
+    expect(await createRewards({ storage, addHints, addRegionBonus: async () => {} }).grant('hint', 'x')).toBe(false);
     for (let i = 0; i < MAX_GRANT_IDS; i++) await r.grant('revive', `n${i}`);
     const ids = JSON.parse(storage.data.get(GRANTS_KEY)!) as string[];
     expect(ids).toHaveLength(MAX_GRANT_IDS);
@@ -61,18 +77,24 @@ describe('rewards.grant', () => {
         throw new Error('full');
       },
     };
-    const r = createRewards({ storage: broken, addHints: async () => {} });
+    const r = createRewards({ storage: broken, addHints: async () => {}, addRegionBonus: async () => {} });
     expect(await r.grant('revive', 'a')).toBe(true);
     expect(await r.grant('revive', 'a')).toBe(false);
-    const odd = createRewards({ storage: memoryStorage({ [GRANTS_KEY]: '{"a":1}' }), addHints: async () => {} });
+    const odd = createRewards({
+      storage: memoryStorage({ [GRANTS_KEY]: '{"a":1}' }),
+      addHints: async () => {},
+      addRegionBonus: async () => {},
+    });
     expect(await odd.grant('revive', 'a')).toBe(true);
-    const none = createRewards({ storage: null, addHints: async () => {} });
+    const none = createRewards({ storage: null, addHints: async () => {}, addRegionBonus: async () => {} });
     expect(await none.grant('revive', 'a')).toBe(true);
     expect(await none.grant('revive', 'a')).toBe(false);
   });
 
   it('bản mặc định cộng vào kho tiến độ (chưa có hồ sơ thì bỏ qua)', async () => {
     expect(await rewards.grant('hint', crypto.randomUUID())).toBe(true);
+    // Chưa có hồ sơ: không ghi được đồ thưởng, lượt không bị tính
+    await expect(rewards.grant('doubleDecor', crypto.randomUUID(), 'en-r1')).rejects.toThrow('Không ghi được');
   });
 });
 

@@ -397,7 +397,7 @@ describe('quảng cáo có thưởng', () => {
     expect(h.stopSpeech).toHaveBeenCalled();
     expect(events).toEqual(['pause', 'show', 'resume']);
     expect(document.activeElement).toBe(button);
-    expect(h.grant).toHaveBeenCalledWith('revive', 'g1');
+    expect(h.grant).toHaveBeenCalledWith('revive', 'g1', 'm1');
     expect(h.service.state.counters).toMatchObject({ reviveUsedMatchId: 'm1', rewardsToday: { revive: 1 } });
     expect(JSON.parse(h.storage.data.get(COUNTERS_KEY)!)).toMatchObject({ reviveUsedMatchId: 'm1' });
     // Mỗi trận 1 lần
@@ -417,6 +417,25 @@ describe('quảng cáo có thưởng', () => {
     expect(await h.service.showRewarded('revive', 'result', 'd')).toBe('unavailable');
     expect(h.grant).not.toHaveBeenCalled();
     expect(h.service.state.counters.rewardsToday.revive).toBe(0);
+  });
+
+  it('nhân đôi đồ (phase-2 việc 19.3): chỉ ở màn nhận đồ; mã vùng đi tới bộ cộng; người đã mua nhận ngay, cả khi offline', async () => {
+    const h = await ready();
+    expect(h.service.rewardOffer('doubleDecor', 'result', 'en-r1')).toBe('none');
+    expect(h.service.rewardOffer('doubleDecor', 'region-reward', 'en-r1')).toBe('watch');
+    expect(await h.service.showRewarded('doubleDecor', 'region-reward', 'en-r1')).toBe('granted');
+    expect(h.grant).toHaveBeenCalledWith('doubleDecor', 'g1', 'en-r1');
+    expect(h.service.state.counters.rewardsToday.doubleDecor).toBe(1);
+    window.dispatchEvent(new Event('offline'));
+    expect(h.service.rewardOffer('doubleDecor', 'region-reward', 'en-r2')).toBe('none');
+    h.noAds.value = true;
+    expect(h.service.rewardOffer('doubleDecor', 'region-reward', 'en-r2')).toBe('free');
+    expect(await h.service.claimFree('doubleDecor', 'region-reward', 'en-r2')).toBe('granted');
+    expect(h.grant).toHaveBeenLastCalledWith('doubleDecor', 'g2', 'en-r2');
+    // Mầm (D-1 đã nhận luôn) không bao giờ được mời, kể cả người đã mua
+    h.age.value = 'mam';
+    expect(h.service.rewardOffer('doubleDecor', 'region-reward', 'en-r3')).toBe('none');
+    expect(await h.service.claimFree('doubleDecor', 'region-reward', 'en-r3')).toBe('unavailable');
   });
 
   it('bấm hai lần trong lúc đang xem chỉ chạy một lượt', async () => {
@@ -439,7 +458,7 @@ describe('quảng cáo có thưởng', () => {
     expect(await h.service.showRewarded('revive', 'result', 'm1')).toBe('unavailable');
     h.noAds.value = true;
     expect(await h.service.claimFree('revive', 'result', 'm1')).toBe('granted');
-    expect(h.grant).toHaveBeenCalledWith('revive', 'g1');
+    expect(h.grant).toHaveBeenCalledWith('revive', 'g1', 'm1');
     expect(await h.service.claimFree('revive', 'result', 'm1')).toBe('unavailable');
     expect(h.provider.showRewarded).not.toHaveBeenCalled();
   });
@@ -477,7 +496,7 @@ describe('quảng cáo có thưởng', () => {
     });
     expect(await h.service.showRewarded('hint', 'result')).toBe('granted');
     expect(order).toEqual(['id', 'show']);
-    expect(h.grant).toHaveBeenCalledWith('hint', 'lượt1');
+    expect(h.grant).toHaveBeenCalledWith('hint', 'lượt1', undefined);
     // Bộ cộng báo mã đã cộng (sự kiện trùng): không đếm thêm lượt
     h.grant.mockResolvedValueOnce(false);
     expect(await h.service.showRewarded('hint', 'result')).toBe('granted');

@@ -67,6 +67,8 @@ const { openAdFreeOffer } = await import('./billing/offer');
 const { default: AccountView } = await import('./views/AccountView.vue');
 const { default: BuyAdFree } = await import('./billing/BuyAdFree.vue');
 const { playingLamps } = await import('./progress/energy');
+const { adService } = await import('./ads/adService');
+const { rewards } = await import('./ads/rewards');
 
 interface AppVm {
   lastResult: { levelId?: string; stars: number; wrong: string[]; usedHint: boolean } | null;
@@ -2163,6 +2165,8 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
   const firstFive = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`en-r1-l${n}`, 3 as const]));
   const rewardIds = (w: VueWrapper) =>
     (w.getComponent(DecorRewardView).props('items') as { id: string }[]).map((i) => i.id);
+  const offerIds = (w: VueWrapper) =>
+    (w.getComponent(DecorRewardView).props('bonusOffer') as { id: string }[]).map((i) => i.id);
 
   /** Thêm màn trùm `en-r1-l7` vào dữ liệu trong lúc chạy `run` (như test màn trùm ở trên). */
   async function withBoss(run: () => Promise<void>) {
@@ -2211,6 +2215,7 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
     vm.nextStep!.go();
     await settle();
     expect(rewardIds(w)).toEqual(['en-r1-region']);
+    expect(offerIds(w)).toEqual(['en-r1-bonus']);
     expect(w.getComponent(DecorRewardView).props('bossLevelId')).toBeNull();
     expect(adActivity.base).toBe('region-reward');
     expect(handleBack()).toBe(true);
@@ -2226,6 +2231,36 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
     expect(w.findComponent(IslandView).exists()).toBe(true);
   });
 
+  it('Chồi nhân đôi (việc 19.3): xem quảng cáo → ghi đồ thưởng → đồ hiện thêm ở màn nhận đồ, đọc tên, hết lời mời', async () => {
+    await profile('choi', firstFive);
+    const offer = vi.spyOn(adService, 'rewardOffer').mockReturnValue('watch');
+    // Như quảng cáo thật: bộ cộng ghi đồ vào gói (bảng `App.vue` đổi ngay) rồi lời mời mới báo `granted`
+    const show = vi
+      .spyOn(adService, 'showRewarded')
+      .mockImplementation(async (kind, _screen, matchId) =>
+        (await rewards.grant(kind, crypto.randomUUID(), matchId)) ? 'granted' : 'unavailable',
+      );
+    try {
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l6');
+      await settle();
+      await finish(w, result('write'));
+      gameView(w).vm.$emit('exit');
+      await settle();
+      expect(offer).toHaveBeenCalledWith('doubleDecor', 'region-reward', 'en-r1');
+      await w.get('[data-testid="reward-watch"]').trigger('click');
+      await settle();
+      expect(show).toHaveBeenCalledWith('doubleDecor', 'region-reward', 'en-r1');
+      expect(Object.keys(activeDoc.value!.decor!.bonus)).toEqual(['en-r1-bonus']);
+      expect(rewardIds(w)).toEqual(['en-r1-region', 'en-r1-bonus']);
+      expect(offerIds(w)).toEqual([]);
+      expect(w.find('[data-testid="reward-offer"]').exists()).toBe(false);
+      expect(audio.mock!.said.at(-1)!.map((x) => x.text)).toEqual([phrases.adRewardDecor, 'Vỏ sò']);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it('Mầm xong vùng: nhận luôn đồ thưởng (D-1); rời bảng kết quả qua màn nhận đồ; "Bày ngay" mở Nhà ở ô của đồ', async () => {
     await profile('mam', firstFive);
     const w = mountApp();
@@ -2236,6 +2271,8 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
     gameView(w).vm.$emit('exit');
     await settle();
     expect(rewardIds(w)).toEqual(['en-r1-region', 'en-r1-bonus']);
+    // Đã nhận luôn: không mời nhân đôi (không nhận hai lần)
+    expect(offerIds(w)).toEqual([]);
     w.getComponent(DecorRewardView).vm.$emit('place', 'wall-left');
     await settle();
     expect(w.getComponent(TomoHouseView).props('focusSlot')).toBe('wall-left');
@@ -2285,6 +2322,8 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
       vm.nextStep!.go();
       await settle();
       expect(rewardIds(w)).toEqual(['en-r1-boss']);
+      // Đồ thưởng chỉ mời ngay sau khi xong vùng (đề xuất P2-D2 (b)), không mời lại ở màn nhận đồ trùm
+      expect(offerIds(w)).toEqual([]);
       expect(w.getComponent(DecorRewardView).props('bossLevelId')).toBeNull();
       w.getComponent(DecorRewardView).vm.$emit('done');
       await settle();

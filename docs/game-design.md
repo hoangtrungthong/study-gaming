@@ -727,3 +727,16 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     (g) **Màn hình iOS nói tới Google Play:** bản iOS dùng chung mã với Android; `pnpm store:check --ios` chỉ kiểm chữ chuyển
     khoản. Apple có thể từ chối app nhắc tới nền tảng khác (guideline 2.3.10); có muốn thêm "Google Play" vào danh sách chữ bị
     cấm của bản iOS (cần tách chữ theo nền tảng ở app) không?
+14. **P2-D2 Nhân đôi đồ (phase-2 việc 19.3, design §7.3):** đã làm theo cách tạm, chờ chủ sản phẩm xác nhận:
+    (a) 3 câu Tomo `phrases.adOfferDecor` / `adOfferDecorFree` / `adRewardDecor` và nút "+1 🎁" là bản nháp; (b) **đề xuất:**
+    chỉ mời ở màn nhận đồ ngay sau khi xong vùng (đồ `region` đang hiện), mỗi lần mở màn tối đa một lời mời; "Thôi" / rời màn
+    thì không mời lại (màn nhận đồ của màn trùm, Nhà của Tomo không mời). Chồi / Cây đã từ chối thì không còn cách nhận đồ
+    thưởng, Nhà vẫn hiện bóng mờ "Quà thêm của vùng …". Cách khác: mời lại ở màn nhận đồ trùm, hoặc nút mời trong Nhà (thêm
+    chỗ `region-reward` ở Nhà, trái với P2-D1 (d)); (c) **trần:** nhân đôi không có trần riêng, chỉ tính vào trần chung 10 lượt
+    có thưởng mỗi ngày (`DAILY_CAPS.total`, `apps/game/src/ads/rules.ts:19`); mỗi vùng chỉ có một đồ thưởng nên tự giới hạn;
+    (d) **Mầm** không thấy lời mời: đã nhận luôn theo D-1 (`freshDecor` trong `App.vue`), bộ luật cũng chặn trẻ nhỏ; người đã
+    mua gói bỏ quảng cáo (Chồi / Cây) thấy "Nhận ngay", nhận được cả khi mất mạng (CC-15); (e) **không có quảng cáo có
+    thưởng thì không có đồ thưởng:** bản build tắt quảng cáo (mặc định, `ADS_ENABLED` không đặt) không mời ai, kể cả người đã
+    mua (`canGrantWithoutAd` cần tầng 1 bật, `rules.ts:155`); quảng cáo có thưởng chỉ có trên Android (web chưa có ở MVP, iOS
+    còn `noop`). Chồi / Cây ở các bản đó không bao giờ có đồ thưởng (15 / 45 đồ). Đề xuất để chủ sản phẩm chọn: giữ như vậy,
+    hay khi không có quảng cáo có thưởng thì nhận luôn như Mầm.

@@ -23,6 +23,7 @@ import {
   partLevel,
   phrases,
   regionBonusDue,
+  regionDecor,
   reviewSubject,
   SKIP_PART_WORDS,
   skipPlan,
@@ -777,7 +778,7 @@ function freshDecor(before: Set<string> | null): DecorItem[] {
   if (settings.ageGroup === 'mam') {
     const done = decorFile.items.filter((i) => i.source === 'region' && fresh.includes(i.id)).map((i) => i.regionId);
     const bonus = regionBonusDue(doc, done);
-    grantActiveBonusDecor(bonus);
+    void grantActiveBonusDecor(bonus);
     fresh.push(...bonus);
   }
   return decorFile.items.filter((i) => fresh.includes(i.id));
@@ -798,6 +799,30 @@ function openDecorReward() {
 function leaveDecorReward() {
   screen.value = 'island';
   showSafariIfDue();
+}
+
+/**
+ * Đồ thưởng mời nhân đôi ở màn nhận đồ (việc 19.3, design §7.3): đồ `bonus` còn thiếu của vùng **vừa xong** (đồ `region` đang
+ * hiện), vùng đầu tiên nếu có nhiều. Trẻ nhỏ không có (Mầm đã nhận luôn theo D-1, không mời để không nhận hai lần); nhóm khác
+ * thì bộ luật quyết có mời hay không. **Đề xuất, chờ chủ sản phẩm** (`docs/game-design.md` 12.2, P2-D2 (b)): chỉ mời ở màn
+ * nhận đồ ngay sau khi xong vùng; "Thôi" thì không mời lại ở lần sau.
+ */
+const decorBonusOffer = computed<DecorItem[]>(() => {
+  const doc = activeDoc.value;
+  if (!doc || isLittle(settings.ageGroup)) return [];
+  const shown = new Set(decorShown.value.map((i) => i.id));
+  const owned = new Set(ownedDecor(doc));
+  for (const item of decorShown.value) {
+    if (item.source !== 'region') continue;
+    const due = regionDecor(item.regionId).filter((i) => i.source === 'bonus' && !owned.has(i.id) && !shown.has(i.id));
+    if (due.length > 0) return due;
+  }
+  return [];
+});
+
+/** Nhận được đồ nhân đôi (quảng cáo / người đã mua): hiện thêm đồ ở màn nhận đồ. Đồ đã ghi vào gói ở `ads/rewards.ts`. */
+function decorDoubled(items: DecorItem[]) {
+  decorShown.value = [...decorShown.value, ...items];
 }
 
 /** Lời mời màn trùm ở màn nhận đồ (§5.3): vùng vừa xong có màn trùm chơi được mà chưa thắng. */
@@ -822,7 +847,7 @@ const RETRO_LITTLE_BONUS = true;
 function openHouse(slot?: string) {
   if (settings.ageGroup === 'hat') return;
   if (RETRO_LITTLE_BONUS && settings.ageGroup === 'mam' && activeDoc.value)
-    grantActiveBonusDecor(regionBonusDue(activeDoc.value));
+    void grantActiveBonusDecor(regionBonusDue(activeDoc.value));
   houseSlot.value = slot;
   screen.value = 'house';
 }
@@ -1166,9 +1191,11 @@ onBeforeUnmount(() => {
       v-else-if="screen === 'decorReward'"
       :items="decorShown"
       :boss-level-id="decorBoss"
+      :bonus-offer="decorBonusOffer"
       @place="openHouse"
       @boss="playLevel"
       @done="leaveDecorReward"
+      @doubled="decorDoubled"
     />
     <IslandView
       v-else-if="screen === 'island'"
