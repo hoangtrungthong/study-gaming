@@ -57,10 +57,12 @@ test sạch, không cảnh báo. Không thêm thư viện. Xong mỗi phần ch�
       phẩm xác nhận. **Xong 2026-12-16:** design §8.11; chủ sản phẩm chấp nhận cách hiểu "chỉ dữ liệu" (SP-1), hiện cỡ gói ở nút
       tải (SP-3); xem lại Play Console khi phát bản có gói (SP-2, việc của người giữ tài khoản). 5.1.4 của Apple còn phải đối
       chiếu nguyên văn trước khi nộp bản iOS
-- [ ] 6.2 Làm theo design §8 (6.2a xong; phát gói thật cần máy ảo và tên miền, CC-21 / CC-22). Thêm `@capacitor/network`
+- [x] 6.2 Làm theo design §8 (6.2a xong; phát gói thật cần máy ảo và tên miền, CC-21 / CC-22). Thêm `@capacitor/network`
       (CP-Q6). Gồm: `packs/` + `installPacks` trong `packages/content`, lệnh `pack` / `pack-voice` / `pack-sign` /
       `catalog-sign`, tải và cài gói trong app, lời Tomo `newContent`, mục nội dung mới ở Góc phụ huynh, `/packs/` trên Caddy,
-      `docs/deploy.md`, `.env.example`, `README`; E2E và DoD
+      `docs/deploy.md`, `.env.example`, `README`; E2E và DoD. **Code + test xong 2026-12-17** (DoD
+      `docs/dod/engage-content-packs_2026-12-16.md`): `PACK_KEYS` còn rỗng (chủ sản phẩm tạo khoá, `docs/deploy.md` mục 7b) nên app
+      chưa nhận gói; câu `newContent` chờ duyệt; chưa thử máy Android thật; review vòng 1 đã sửa, 4 điểm chủ sản phẩm chốt 2026-12-17 ghi ở design §8.12
 
 ## Phần 7 — Bảng bạn bè / công khai, giải đấu (chờ ý kiến pháp lý, EN-Q13 (a))
 

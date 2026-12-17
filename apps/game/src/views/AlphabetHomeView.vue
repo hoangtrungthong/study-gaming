@@ -13,6 +13,7 @@ import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
 import GoalRing from '../components/GoalRing.vue';
 import { readLabel } from '../components/readLabel';
+import { newContentSegments, onHomeShown } from '../packs/manager';
 import { activeDoc, progress } from '../progress/store';
 
 /**
@@ -73,9 +74,11 @@ function tapLetter(l: AlphabetLetter) {
 
 const goal = ref<InstanceType<typeof GoalRing> | null>(null);
 
-// Vừa đạt mục tiêu ngày thì Tomo chúc mừng khi về góc chữ cái (engagement Yêu cầu 1.5).
+// Vừa đạt mục tiêu ngày thì Tomo chúc mừng khi về góc chữ cái (engagement Yêu cầu 1.5). Góc chữ cái là trang chủ của Hạt:
+// kiểm gói nội dung mỗi ngày và Tomo báo vùng mới một lần mỗi gói như trang chủ thường (chủ sản phẩm chốt 2026-12-17).
 onMounted(() => {
-  const segments = goal.value?.opening() ?? [];
+  onHomeShown();
+  const segments = [...(goal.value?.opening() ?? []), ...newContentSegments()];
   if (segments.length > 0) void speaker.say(segments);
 });
 

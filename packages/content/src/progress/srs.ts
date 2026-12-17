@@ -1,4 +1,5 @@
-import { decks, subjects } from '../decks.js';
+import { contentOverlay } from '../contentOverlay.js';
+import { deckOf, subjects } from '../decks.js';
 import { addDays, diffDays } from './day.js';
 import type { DayKey, Iso, LevelRecordInput, SrsCard, SrsCardV4 } from './types.js';
 
@@ -54,11 +55,18 @@ export interface SrsContext {
   deviceId: string;
 }
 
-const learnItemIds = new Set(subjects.flatMap((s) => decks[s].items.map((i) => i.id)));
+/** Mã mục học của nội dung hiệu lực, tính lại khi cài / gỡ gói nội dung (đổi `contentOverlay`). */
+let learnItemIds: { of: unknown; ids: Set<string> } | null = null;
 
-/** Id là một mục học (`LearnItem`) của nội dung hiện có (SR-Q6): id câu, chữ kana, mê cung không có thẻ ôn. */
+/**
+ * Id là một mục học (`LearnItem`) của nội dung hiện có, kể cả từ của gói nội dung đã cài (SR-Q6): id câu, chữ kana, mê cung
+ * không có thẻ ôn.
+ */
 export function isLearnItemId(id: string): boolean {
-  return learnItemIds.has(id);
+  const of = contentOverlay();
+  if (learnItemIds?.of !== of)
+    learnItemIds = { of, ids: new Set(subjects.flatMap((s) => deckOf(s).items.map((i) => i.id))) };
+  return learnItemIds.ids.has(id);
 }
 
 /** Thẻ đến hạn: ngày đến hạn ≤ hôm nay (so chuỗi `YYYY-MM-DD`). */

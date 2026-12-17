@@ -323,6 +323,9 @@ interface PackContent {
   ở dạng mã hoá. Không vào git, không lên máy ảo (máy ảo chỉ chứa tệp đã ký).
 - **Đổi khoá** (CP-Q3), chỉ khi lộ hoặc mất khoá: ký gói mới bằng khoá dự phòng; `catalog.json` (ký bằng khoá dự phòng) ghi
   `retiredKeys: [keyId cũ]` để app thôi tin khoá cũ; bản app kế tiếp bỏ khoá cũ, thêm một khoá dự phòng mới. Không đổi định kỳ.
+  Thứ tự trong `PACK_KEYS` là thứ tự đổi khoá: khoá đang dùng trước, khoá dự phòng sau. Danh mục chỉ được cho thôi dùng khoá
+  đứng **trước** khoá ký nó, không bao giờ chính khoá ký; sai thì app bỏ cả danh mục (khoá đang dùng bị lộ không khoá được khoá
+  dự phòng).
 
 ### 8.5 Xuất gói và tách gói (`tools/content-sources`)
 
@@ -405,7 +408,7 @@ chữ chỉ qua bản app hoặc gói thay thế giữ nguyên id. Gói bị thu
 |---|---|
 | Chữ ký sai, SHA-256 sai, thiếu tệp, `validate*` báo lỗi | Bỏ gói lúc cài (bước 2–5), giữ nguyên các gói đang dùng; thử lại ở lần kiểm sau |
 | Tải dở, hết chỗ, mất mạng | Tệp tạm không có tác dụng; lần sau tải tiếp; hết chỗ thì dừng, không xoá gì của người chơi |
-| Gói đã cài làm app lỗi lúc khởi động | Đặt cờ `tomo.packs.booting = <seq>` trước khi gộp, xoá sau khi trang chủ hiện; lần mở sau còn cờ thì tắt gói `seq` mới nhất (và gói `requires` nó), mở lại bằng dữ liệu đóng gói + gói cũ hơn |
+| Gói đã cài làm app lỗi lúc khởi động | Đặt cờ `tomo.packs.booting = <seq>` trước khi gộp, xoá sau khi màn đầu tiên hiện (kể cả màn chọn hồ sơ, chốt 2026-12-17, §8.12); lần mở sau còn cờ thì tắt gói `seq` mới nhất (và gói `requires` nó), mở lại bằng dữ liệu đóng gói + gói cũ hơn |
 | Nội dung sai phát hiện sau khi phát | Thêm id gói vào `catalog.revoked` (đã ký); app tắt gói ở lần kiểm sau, sao và lịch ôn giữ nguyên (CP-Q8); sửa thì phát gói thay thế (id mới, `seq` mới, cùng id vùng / màn / từ) |
 | Gói cần trò / tầng app chưa có | Không nhận (`games`, `minContent`); app mới thì nhận |
 | Lộ / mất khoá riêng | 8.4 "Đổi khoá" |
@@ -555,11 +558,67 @@ khi không có gói, nên không áp.
 - **SP-3 Báo cỡ trước khi tải.** Không bắt buộc (4.2.3 (ii) không áp). **Chốt: có** — nút tải ở Góc phụ huynh ghi cỡ, vd.
   "Tải (35 MB)", cỡ lấy từ `catalog.json` (tổng các gói chưa có).
 
+### 8.12 Ghi chú khi làm (việc 6.2, 2026-12-17) và điểm chủ sản phẩm chốt
+
+Cách hiểu đã dùng khi spec chưa ghi rõ (chủ sản phẩm xem lại):
+
+- `minContent` là số mã màn đã phát hành (chuỗi số thập phân) trước lô; app nhận gói khi số này ≤ số mã màn hiệu lực trên máy
+  (dữ liệu đóng gói + gói đang bật).
+- "Không nhận `seq` cũ": danh mục mang `issuedAt`, app bỏ danh mục cũ hơn danh mục đã nhận (chống phát lại để gỡ thu hồi); `id` /
+  `seq` / `subject` / `size` của `pack.json` phải khớp dòng của danh mục.
+- Âm thanh của gói phát bằng URL `blob:` đọc từ Cache Storage (web và app); service worker không bắt `/packs/`, bước dọn âm thanh
+  của app không xoá âm thanh gói.
+- Gói đã có trong bản app (app cập nhật đóng gói vùng đó) thì xoá tệp của gói, kể cả âm thanh giọng chỉ gói có.
+- Thứ tự tải (sau review vòng 1): `pack.json` + chữ ký → gói có hợp với bản app không (`requires`, `minContent`, trò; chưa tải tệp
+  nào) → `content.json` + kiểm nội dung (gộp thử như `installPacks`: dữ liệu đóng gói + gói đang bật + gói này) → âm thanh (4 tệp
+  cùng lúc). Gói bị từ chối (không hợp, ký sai, tệp sai, nội dung sai) được nhớ trong `tomo.packs.v1` theo `id` + `seq` + `size`
+  + dấu bản app (`appContentKey`): không tải lại, không tính vào nút "Tải (N MB)", tới khi danh mục đổi dòng đó hoặc bản app
+  đổi. Sửa gói = xuất gói **mã mới** (đợt mới, lệnh `pack` không cho dùng lại mã đợt); gói chờ tải `requires` gói bị từ chối
+  cũng bỏ khỏi danh sách chờ.
+- Trần byte đọc từ mạng: `catalog.json` 256 KB, `pack.json` 1 MB, chữ ký 256 B, mỗi tệp đúng cỡ ghi trong chỉ mục; trần số vùng /
+  màn / từ / câu / giọng / đoạn âm thanh trong `content.json` (`packages/content/src/packs/constants.ts`).
+- Thu hồi một gói gỡ luôn gói `requires` nó, ngay trong lần chạy đó (như lúc khởi động).
+- Sau review vòng 2:
+  - Lượt tự động gặp mất mạng giữa lúc tải một gói thì không thử lại gói đó trong ngày (`tried`); bố mẹ bấm "Tải" thì thử ngay.
+  - Hàm kiểm dữ liệu ném lỗi với dữ liệu lạ: từ chối gói (không coi là mất mạng). Chỉ đọc các trường đã biết của nội dung gói.
+  - Gói `requires` một gói chưa bật lần này (Cache Storage lỗi tạm lúc khởi động) thì chưa tải, không từ chối.
+  - Bật gói lỗi ngay lúc khởi động: tắt gói mới nhất (và gói `requires` nó) ngay trong lần đó. Cờ quay lui chỉ xoá khi màn đầu
+    dựng mà không component nào báo lỗi (`app.config.errorHandler`).
+  - Danh mục ghi `issuedAt` muộn hơn giờ máy quá 1 ngày thì bỏ; danh mục ký bằng khoá khác và cho khoá của danh mục đã nhận thôi
+    dùng thì nhận dù cũ hơn (gỡ được danh mục mà khoá lộ đã ký). Yêu cầu tải không theo chuyển hướng (`redirect: 'error'`).
+  - Lúc khởi động kiểm âm thanh của gói bằng `match` đúng các khoá của gói (theo đợt), không liệt kê cả bộ nhớ âm thanh; xoá tệp
+    chạy sau màn đầu, lượt tải chờ việc xoá xong.
+- Sau review vòng 3:
+  - Lỗi đường truyền (chữ ký sai, chỉ mục / tệp quá cỡ, tệp sai SHA-256) không nhớ là từ chối: tính là một lần tải hỏng, lượt
+    tự động thử lại tối đa một lần mỗi ngày; chỉ dữ liệu đã ký mà không dùng được (không hợp với bản app, chỉ mục / nội dung sai)
+    mới vào `rejected`. Chữ ký `pack.json` kiểm trước khi đọc chỉ mục.
+  - Bật gói lỗi lúc đang chạy (vừa cài, hoặc bật lại sau thu hồi): tắt gói đó (hoặc gói mới nhất còn lại) như lúc khởi động.
+  - Không mở được kho tiến độ lúc khởi động cũng giữ cờ quay lui như lỗi dựng màn. Hệ quả của chốt (c) + §8.7: một lỗi ở màn
+    đầu (hay kho tiến độ) không do gói mà lặp lại mỗi lần mở thì mỗi lần mở tắt thêm một gói.
+  - Máy có giờ chậm hơn giờ thật quá 1 ngày không nhận danh mục mới, nên không nhận lệnh thu hồi tới khi giờ máy đúng lại (chấp
+    nhận đánh đổi để chặn danh mục ghi ngày tương lai).
+  - Danh mục chỉ cho thôi dùng khoá đứng trước khoá ký nó trong `PACK_KEYS` (§8.4). Kiểm phát lại làm lại ngay lúc ghi (hai thẻ
+    cùng mở).
+  - Gói chờ tải cần một gói đang bật mà lần này chưa đọc được: không tính vào nút "Tải (N MB)", lượt tải bỏ qua.
+
+Chủ sản phẩm chốt 2026-12-17 (đã làm):
+
+- **(a) Từ trùng mã.** Từ của gói **thay** từ cùng mã trong app khi chỉ vùng `draft` của app dùng từ đó (hoặc không vùng nào
+  dùng); vùng đã duyệt của app dùng thì giữ từ của app (`mergePacks`).
+- **(b) Khoá thôi dùng.** Gói đã cài ký bằng khoá sau này vào `retiredKeys` vẫn giữ; chỉ gỡ khi thu hồi (`revoked`). Khoá thôi
+  dùng chỉ chặn gói / danh mục mới ký bằng khoá đó.
+- **(c) Cờ quay lui.** `tomo.packs.booting` xoá khi màn đầu tiên hiện (kể cả màn chọn hồ sơ, `App.vue`), không chờ trang chủ.
+- **(d) Hạt.** Tomo báo "Có vùng mới…" cả ở góc chữ cái của Hạt, mỗi gói một lần như trang chủ.
+
+Lựa chọn của lệnh `pack` (gói sau của lô tách cần mọi gói trước; từ của vùng phát hành trước `minContent` coi như đã có; đoạn có
+âm thanh; `pack-voice` mặc định môn theo ngôn ngữ giọng, bỏ gói đã thu hồi; âm thanh `.m4a` tên 16 hex): ghi ở
+`docs/content-authoring.md` mục 10.
+
 ## 9. Câu đọc mới (`phrases.ts`)
 
 `goalReached`, `goalRingLabel`, `wordOfDayTitle`, `themeWeekIntro`, `themeWeekDone`, `skipIntro`, `skipPassed`, `skipFailed`,
 `skipTomorrow`, `energyEmpty`, `energyEmptyTap`, `energyRefilled`, `weekBoardName`, `weekBoardTitle`, `weekBoardMine`,
-`weekBoardLast`, `weekBoardOther`, `weekBoardCheer`; phần 6: `newContent` (§8.6). Chữ tiếng Việt, đọc bằng giọng Tomo, vào
+`weekBoardLast`, `weekBoardOther`, `weekBoardCheer`; phần 6: `newContent`, `newContentEnd` (§8.6, chữ chờ chủ sản phẩm duyệt). Chữ tiếng Việt, đọc bằng giọng Tomo, vào
 `pnpm speech-list`.
 
 ## 10. Kiểm thử

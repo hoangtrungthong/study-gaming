@@ -110,6 +110,11 @@ describe('ParentCornerView — mục tiêu ngày, Đèn Năng Lượng (engageme
 });
 
 describe('ParentCornerView (phase-2 design §8)', () => {
+  it('có thẻ "Nội dung mới" (gói nội dung tải về, CP-Q12) sau cổng phụ huynh', () => {
+    const w = mount(ParentCornerView);
+    expect(w.find('[data-testid="parent-packs"]').exists()).toBe(true);
+  });
+
   it('chưa có hồ sơ: báo cáo trống, các thẻ khác vẫn có', () => {
     const w = mount(ParentCornerView);
     expect(w.find('[data-testid="parent-report-empty"]').exists()).toBe(true);

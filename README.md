@@ -37,21 +37,22 @@ pnpm dev                              # mở http://localhost:5173
 
 ## Lệnh
 
-| Việc                                                          | Lệnh                                                                                                 |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Chạy thử                                                      | `pnpm dev`                                                                                           |
-| Lint · format                                                 | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                               |
-| Kiểm kiểu                                                     | `pnpm typecheck`                                                                                     |
-| Unit test · độ phủ                                            | `pnpm test` (không cần Docker) · `pnpm -r test:coverage` (cần `db`)                                  |
-| Máy chủ + DB + hộp thư thử (Docker)                           | `cp .env.example .env && docker compose up -d db mailpit server`                                     |
-| Test API máy chủ                                              | `pnpm test:api` (cần `db`)                                                                           |
-| Build (web + service worker)                                  | `pnpm build` → `apps/game/dist`                                                                      |
-| E2E (Playwright, máy tính + điện thoại, có kịch bản mất mạng) | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)                   |
-| Xuất danh sách câu cần đọc                                    | `pnpm speech-list`                                                                                   |
-| Tạo âm thanh                                                  | `cd tools/tts && python generate.py` — xem [docs/audio.md](docs/audio.md)                            |
-| App Android (Capacitor)                                       | `pnpm --filter @study/game build:app` — xem [docs/mobile-app.md](docs/mobile-app.md)                 |
-| Trang quản trị (dev)                                          | `pnpm --filter @study/admin dev` (http://localhost:5175/admin/, proxy `/api` tới máy chủ)            |
-| Kiểm bản cửa hàng không có mã chuyển khoản                    | `pnpm --filter @study/game exec vite build --mode capacitor --outDir dist-store && pnpm store:check` |
+| Việc                                                          | Lệnh                                                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Chạy thử                                                      | `pnpm dev`                                                                                                                |
+| Lint · format                                                 | `pnpm lint` · `pnpm format:check` (sửa: `pnpm format`)                                                                    |
+| Kiểm kiểu                                                     | `pnpm typecheck`                                                                                                          |
+| Unit test · độ phủ                                            | `pnpm test` (không cần Docker) · `pnpm -r test:coverage` (cần `db`)                                                       |
+| Máy chủ + DB + hộp thư thử (Docker)                           | `cp .env.example .env && docker compose up -d db mailpit server`                                                          |
+| Test API máy chủ                                              | `pnpm test:api` (cần `db`)                                                                                                |
+| Build (web + service worker)                                  | `pnpm build` → `apps/game/dist`                                                                                           |
+| E2E (Playwright, máy tính + điện thoại, có kịch bản mất mạng) | `pnpm e2e` (lần đầu: `pnpm --filter @study/game exec playwright install chromium`)                                        |
+| Xuất danh sách câu cần đọc                                    | `pnpm speech-list`                                                                                                        |
+| Tạo âm thanh                                                  | `cd tools/tts && python generate.py` — xem [docs/audio.md](docs/audio.md)                                                 |
+| Gói nội dung tải về (đóng gói, ký, phát)                      | `pnpm content-sources pack …` — biến `PACK_SIGNING_KEY`, `VITE_PACKS_ORIGIN`; xem [docs/deploy.md](docs/deploy.md) mục 7b |
+| App Android (Capacitor)                                       | `pnpm --filter @study/game build:app` — xem [docs/mobile-app.md](docs/mobile-app.md)                                      |
+| Trang quản trị (dev)                                          | `pnpm --filter @study/admin dev` (http://localhost:5175/admin/, proxy `/api` tới máy chủ)                                 |
+| Kiểm bản cửa hàng không có mã chuyển khoản                    | `pnpm --filter @study/game exec vite build --mode capacitor --outDir dist-store && pnpm store:check`                      |
 
 ## Cấu trúc
 
@@ -61,6 +62,7 @@ apps/game/          Game: Vue 3 + Phaser 4 + Vite, PWA
   src/billing/      Gói bỏ quảng cáo: quyền trên máy, chuyển khoản (web), Google Play (app)
   src/games/        Mỗi trò một thư mục: luật (TS thuần) + màn (Vue) + cảnh Phaser
   src/audio/        Bộ đọc: phát file tạo sẵn, dự phòng giọng của máy, bộ nhớ đệm offline
+  src/packs/        Gói nội dung tải về: kiểm danh mục, tải, kiểm chữ ký, gộp lúc mở app
   src/views/        Trang chủ, đảo, cài đặt
   e2e/              Test Playwright
 apps/server/        Máy chủ NestJS + PostgreSQL: tài khoản, đồng bộ, gói bỏ quảng cáo (docs/deploy.md)

@@ -2,7 +2,7 @@ import { AGE_GROUPS } from '../ages.js';
 import type { AgeGroup, GameKind, Subject } from '../types.js';
 import { totalCounters } from './counters.js';
 import { subjects } from '../decks.js';
-import { regions } from '../regions.js';
+import { allRegions } from '../regions.js';
 import { addDays, dayKey, isDayKey } from './day.js';
 import { weekStart } from './week.js';
 import { EASE_MAX, EASE_MIN, IVL_MAX, LEGACY_INTERVALS, easeFromLapses, fromV4, isLearnItemId } from './srs.js';
@@ -190,11 +190,10 @@ const bounded = (value: unknown, max: number) =>
 const isRegionId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 64;
 const isTriedRegionId = (value: unknown): value is string => isRegionId(value) && value.length <= SKIP_TRIES_ID_MAX_LEN;
-/** Mã mọi vùng có trong nội dung (kể cả vùng `draft`). */
-const KNOWN_REGION_IDS = new Set(Object.values(regions).flatMap((list) => list.map((region) => region.id)));
-/** Mã vùng có thật xếp trước mã lạ; cùng loại thì theo thứ tự tăng dần. */
-const knownFirst = (a: string, b: string) =>
-  Number(KNOWN_REGION_IDS.has(b)) - Number(KNOWN_REGION_IDS.has(a)) || (a < b ? -1 : a > b ? 1 : 0);
+/** Mã vùng có thật (kể cả vùng `draft` và vùng của gói nội dung đã cài) xếp trước mã lạ; cùng loại thì tăng dần. */
+function knownFirst(known: ReadonlySet<string>) {
+  return (a: string, b: string) => Number(known.has(b)) - Number(known.has(a)) || (a < b ? -1 : a > b ? 1 : 0);
+}
 
 /**
  * Lần thử vượt theo ngày (chủ sản phẩm chốt 2026-12-15): bỏ khoá ngày muộn hơn `latestDay` (ngày của máy đang đọc + 1, chừa
@@ -204,9 +203,10 @@ const knownFirst = (a: string, b: string) =>
  * không cắt khi gộp (gộp vẫn là hợp).
  */
 function readSkipTries(value: unknown, latestDay: string): Record<string, string[]> {
+  const known = new Set(Object.values(allRegions()).flatMap((list) => list.map((region) => region.id)));
   const tries = entries(value, (inner, day) => {
     if (!isDayKey(day) || day > latestDay) return undefined;
-    const ids = [...new Set(strings(inner).filter(isTriedRegionId))].sort(knownFirst);
+    const ids = [...new Set(strings(inner).filter(isTriedRegionId))].sort(knownFirst(known));
     ids.splice(SKIP_TRIES_DAY_IDS_MAX);
     ids.sort();
     return ids.length > 0 ? ids : undefined;

@@ -1,3 +1,4 @@
+import { PACK_CLIP_PREFIX } from './packClip';
 import type { AudioManifest } from './speaker';
 
 /** Tên bộ nhớ đệm âm thanh; phải trùng `runtimeCaching` trong vite.config.ts. */
@@ -27,11 +28,16 @@ export async function warmAudioCache(
   // Không chờ: Firefox hỏi người dùng và chỉ trả lời khi họ bấm, tải âm thanh không được đứng chờ.
   void requestPersistentStorage(storage);
   const cache = await cacheStorage.open(AUDIO_CACHE);
-  // Dọn file không còn trong manifest (câu đã sửa / giọng đã đổi thì tên file đổi theo).
+  // Dọn file không còn trong manifest (câu đã sửa / giọng đã đổi thì tên file đổi theo). Không đụng âm thanh của gói nội dung:
+  // gói vừa cài lúc đang dọn chưa có trong manifest này; tệp gói chỉ xoá theo danh sách gói (`packs/cacheFiles.ts`).
   const wanted = new Set(urls.map((u) => new URL(u, location.href).href));
-  for (const req of await cache.keys()) if (!wanted.has(req.url)) await cache.delete(req);
+  const packPrefix = new URL(baseUrl + PACK_CLIP_PREFIX, location.href).href;
+  for (const req of await cache.keys())
+    if (!wanted.has(req.url) && !req.url.startsWith(packPrefix)) await cache.delete(req);
+  // Âm thanh của gói nội dung tải về chỉ vào bộ nhớ đệm qua bước tải có kiểm SHA-256 (`packs/installer.ts`): giữ, không tải ở đây
   const missing: string[] = [];
-  for (const url of urls) if (!(await cache.match(url))) missing.push(url);
+  for (const url of urls)
+    if (!url.startsWith(baseUrl + PACK_CLIP_PREFIX) && !(await cache.match(url))) missing.push(url);
   let added = 0;
   for (let i = 0; i < missing.length; i += batchSize) {
     const batch = missing.slice(i, i + batchSize);

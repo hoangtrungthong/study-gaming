@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
-import { alphabet, emptyCounters, letterById, letterSegments, phrases, showDraftRegions } from '@study/content';
+import { alphabet, decks, emptyCounters, letterById, letterSegments, phrases, showDraftRegions } from '@study/content';
 import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
 import { memoryDb, memoryStorage } from '../test/progress';
@@ -19,6 +19,7 @@ const { createProfile, disposeProgress, flushProgress, initProgress, updateActiv
 const { default: AlphabetHomeView } = await import('./AlphabetHomeView.vue');
 const { resetGoalCheered } = await import('../components/GoalRing.vue');
 const { setClock } = await import('../progress/clock');
+const { usePackInstaller } = await import('../packs/manager');
 
 const vi_ = (text: string) => ({ lang: 'vi', text });
 
@@ -69,6 +70,22 @@ describe('AlphabetHomeView (góc chữ cái, AB-Q1 (a))', () => {
     w.unmount();
     mount(AlphabetHomeView);
     expect(audio.mock!.said).toHaveLength(1);
+  });
+
+  it('góc chữ cái là trang chủ của Hạt: chạy lượt kiểm gói tự động, Tomo báo vùng mới một lần (2026-12-17)', () => {
+    const fake = { check: vi.fn(async () => 'checked'), takeAnnouncement: vi.fn(() => ['en']) };
+    usePackInstaller(fake as unknown as import('../packs/installer').PackInstaller);
+    try {
+      mount(AlphabetHomeView);
+      expect(fake.check).toHaveBeenCalledWith(false);
+      expect(audio.mock!.said.at(-1)).toEqual([
+        vi_(phrases.newContent),
+        vi_(decks.en.titleVi),
+        vi_(phrases.newContentEnd),
+      ]);
+    } finally {
+      usePackInstaller(null);
+    }
   });
 
   it('tiêu đề, hồ sơ, 26 chữ (chưa sáng); Tomo chào; "Chơi" đọc tên rồi mở màn chữ cái đầu', async () => {

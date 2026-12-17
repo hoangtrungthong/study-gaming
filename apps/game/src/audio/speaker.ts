@@ -14,6 +14,11 @@ export interface VoiceInfo {
   accent?: EnglishAccent;
   /** Bản app: file của giọng này nằm sẵn trong app (giọng mặc định, CC-7); không có thì là giọng tải thêm (CC-9). */
   bundled?: boolean;
+  /**
+   * Giọng chỉ có trong gói nội dung tải về (engagement CP-Q13 (a)): âm thanh của gói dùng được, nhưng chưa hiện ở danh sách chọn
+   * giọng cho tới khi có đủ âm thanh giọng đó (CC-9).
+   */
+  packOnly?: boolean;
 }
 
 export interface AudioManifest {

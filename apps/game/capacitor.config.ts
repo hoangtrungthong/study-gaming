@@ -11,6 +11,7 @@ export const ADMOB_PLUGIN = '@capacitor-community/admob';
 export const NATIVE_PLUGINS = [
   '@capacitor-community/sqlite',
   '@capacitor/app',
+  '@capacitor/network',
   '@capacitor/splash-screen',
   '@capgo/capacitor-social-login',
   'capacitor-plugin-cdv-purchase',

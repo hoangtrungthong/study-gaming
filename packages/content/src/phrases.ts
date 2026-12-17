@@ -173,6 +173,9 @@ export const phrases = {
   weekBoardLast: 'Tuần trước bạn có',
   weekBoardOther: 'Tuần này bạn ấy có',
   weekBoardCheer: 'Thanh càng dài là càng nhiều Hạt Sáng. Chơi thêm một màn để thanh của bạn dài hơn nhé!',
+  /** Gói nội dung tải về vừa bật (engagement CP-Q12): "<newContent> <tên đảo> <newContentEnd>". Chữ chờ chủ sản phẩm duyệt. */
+  newContent: 'Có vùng mới trên đảo',
+  newContentEnd: 'rồi đấy! Bạn vào xem nhé!',
   playRemind: 'Bạn đã chơi ba mươi phút rồi. Nghỉ mắt một chút nhé, rồi chơi tiếp cũng được.',
   playRest: 'Hôm nay bạn chơi đủ rồi, mình nghỉ ngơi nhé! Muốn chơi thêm thì nhờ bố mẹ giúp.',
   safariSave: 'Để không mất sao và chuỗi ngày, nhờ bố mẹ thêm trò chơi vào màn hình chính nhé.',

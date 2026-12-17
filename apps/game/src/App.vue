@@ -41,6 +41,7 @@ import {
   type Subject,
 } from '@study/content';
 import { loadManifest, speaker } from './audio';
+import { contentVersion, onFirstScreenShown } from './packs/manager';
 import { adActivity } from './ads/activity';
 import { adService } from './ads/adService';
 import type { AdScreen } from './ads/types';
@@ -239,7 +240,11 @@ function onParentGatePass() {
   next?.();
 }
 const subject = ref<Subject>(progress.lastSubject ?? 'en');
-const deck = computed(() => playableDeck(subject.value));
+const deck = computed(() => {
+  // Gói nội dung cài lúc đang chơi: tính lại bộ từ của đảo (`contentVersion`)
+  void contentVersion.value;
+  return playableDeck(subject.value);
+});
 
 // Màn chọn / tạo hồ sơ: có nút quay lại không, xong thì về đâu.
 const pickerBack = ref(false);
@@ -1117,6 +1122,9 @@ async function closeSafariPrompt() {
 }
 
 onMounted(() => {
+  // Màn đầu tiên đã dựng (kể cả màn chọn hồ sơ) và không component nào lỗi khi dựng: lần khởi động này không lỗi, xoá cờ quay
+  // lui gói nội dung (2026-12-17); có lỗi thì giữ cờ (`trackRenderErrors`)
+  void nextTick(onFirstScreenShown);
   void loadManifest();
   if (progress.ready) void initAccount();
   // Quảng cáo khởi tạo sau khi màn đầu đã hiện, không chặn việc chơi (tầng 1 tắt thì không làm gì). Nạp quyền đã mua trên máy

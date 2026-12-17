@@ -5,7 +5,8 @@ import enSentences from '../data/sentences/en.json' with { type: 'json' };
 import jaSentences from '../data/sentences/ja.json' with { type: 'json' };
 import mazeData from '../data/mazes.json' with { type: 'json' };
 import alphabetEn from '../data/alphabet/en.json' with { type: 'json' };
-import { decks } from './decks.js';
+import { contentOverlay } from './contentOverlay.js';
+import { deckOf } from './decks.js';
 import {
   ALPHABET_GAMES,
   type AlphabetFile,
@@ -100,7 +101,7 @@ function regionShown(region: Region): boolean {
 }
 
 /** Các vùng người chơi thấy ở một tầng: bỏ vùng `draft` (thiếu `status` là `reviewed`), trừ khi `showDraftRegions(true)`. */
-export function regionsOf(subject: Subject, tier: string, list: Region[] = regions[subject]): Region[] {
+export function regionsOf(subject: Subject, tier: string, list: Region[] = regionsOfSubject(subject)): Region[] {
   return list.filter((r) => regionTier(r) === tier && regionShown(r));
 }
 
@@ -124,14 +125,31 @@ export function mergeTiers(tiers: readonly string[], files: Record<string, TierF
   return tiers.flatMap((tier) => files[tier]?.regions ?? []);
 }
 
+/** Vùng đóng gói trong app (mọi tầng). Chỗ cần thấy cả vùng của gói nội dung tải về đọc `regionsOfSubject` / `allRegions`. */
 export const regions: Record<Subject, Region[]> = {
   en: mergeTiers(TIERS.en, TIER_FILES.en),
   ja: mergeTiers(TIERS.ja, TIER_FILES.ja),
   it: mergeTiers(TIERS.it, TIER_FILES.it),
 };
 
+/** Vùng hiệu lực của đảo (kể cả `draft`): vùng đóng gói đã gộp gói nội dung tải về (engagement design §8.6). */
+export function regionsOfSubject(subject: Subject): Region[] {
+  return allRegions()[subject];
+}
+
+/** Vùng hiệu lực của mọi đảo (`regionsOfSubject`). */
+export function allRegions(): Record<Subject, Region[]> {
+  return contentOverlay()?.regions ?? regions;
+}
+
+/** Bộ câu hiệu lực của đảo: bộ câu đóng gói cộng câu của gói nội dung tải về. */
+export function sentenceDeckOf(subject: Subject): SentenceDeck | undefined {
+  const overlay = contentOverlay();
+  return overlay ? overlay.sentenceDecks[subject] : sentenceDecks[subject];
+}
+
 /** Vùng người chơi thấy của cả đảo (mọi tầng): bỏ vùng `draft` chưa duyệt (CS-11), trừ khi `showDraftRegions(true)`. */
-export function playableRegions(subject: Subject, list: Region[] = regions[subject]): Region[] {
+export function playableRegions(subject: Subject, list: Region[] = regionsOfSubject(subject)): Region[] {
   return list.filter(regionShown);
 }
 
@@ -139,7 +157,11 @@ export function playableRegions(subject: Subject, list: Region[] = regions[subje
  * Bộ từ người chơi được thấy: bỏ thẻ chỉ có ở vùng `draft` (chưa duyệt, CS-11), để các chỗ dùng cả bộ từ (chữ ví dụ của
  * Vẽ Kana, đáp án nhiễu của Nghe Chọn, màn không có từ) không đọc thẻ chưa duyệt. Thẻ chưa vào vùng nào vẫn giữ (CK-10).
  */
-export function playableDeck(subject: Subject, deck: Deck = decks[subject], list: Region[] = regions[subject]): Deck {
+export function playableDeck(
+  subject: Subject,
+  deck: Deck = deckOf(subject),
+  list: Region[] = regionsOfSubject(subject),
+): Deck {
   const ids = (rs: Region[]) =>
     new Set(rs.flatMap((r) => r.levels.flatMap((l) => [...(l.items ?? []), ...(l.newWords ?? [])])));
   const shown = ids(playableRegions(subject, list));
@@ -175,7 +197,7 @@ export function alphabetShown(file: AlphabetFile): boolean {
  * Vùng chứa màn chữ cái nếu người chơi chơi được chúng: file chữ cái và vùng `regionId` đều hiện (đã duyệt hoặc xem
  * trước); không thì `undefined`. Dùng chung cho `findPlayableLevel` và `alphabetStates` để hai nơi không lệch nhau.
  */
-export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> = regions): Region | undefined {
+export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> = allRegions()): Region | undefined {
   const region = Object.values(all)
     .flat()
     .find((r) => r.id === file.regionId);
@@ -207,7 +229,7 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
 
 export function findLevel(
   levelId: string,
-  all: Record<Subject, Region[]> = regions,
+  all: Record<Subject, Region[]> = allRegions(),
 ): { region: Region; level: Level } | undefined {
   for (const list of Object.values(all)) {
     for (const region of list) {
@@ -224,7 +246,7 @@ export function findLevel(
  */
 export function findPlayableLevel(
   levelId: string,
-  all: Record<Subject, Region[]> = regions,
+  all: Record<Subject, Region[]> = allRegions(),
   alpha: Partial<Record<Subject, AlphabetFile>> = alphabets,
 ): { region: Region; level: Level } | undefined {
   const found = findLevel(levelId, all);
@@ -279,15 +301,15 @@ const byId = <T extends { id: string }>(list: readonly T[], ids: readonly string
   (ids ?? []).map((id) => list.find((x) => x.id === id)).filter((x): x is T => x !== undefined);
 
 export function levelItems(subject: Subject, level: Level): LearnItem[] {
-  return byId(decks[subject].items, level.items);
+  return byId(deckOf(subject).items, level.items);
 }
 
 export function levelNewWords(subject: Subject, level: Level): LearnItem[] {
-  return byId(decks[subject].items, level.newWords);
+  return byId(deckOf(subject).items, level.newWords);
 }
 
 export function levelSentences(subject: Subject, level: Level): Sentence[] {
-  return byId(sentenceDecks[subject]?.sentences ?? [], level.sentences);
+  return byId(sentenceDeckOf(subject)?.sentences ?? [], level.sentences);
 }
 
 export function levelMaze(level: Level): MazeLevel | undefined {
@@ -326,7 +348,7 @@ export function islandContent(subject: Subject, game: GameKind, list: Region[] =
   const levels = list.flatMap((r) => r.levels).filter((l) => l.game === game);
   const all = mergeLevels(`${subject}-${game}${ISLAND_LEVEL_SUFFIX}`, game, levels);
   // Trò dùng từ vựng mà đảo chưa có màn nào: dùng cả bộ từ của đảo.
-  if (levels.length === 0 && ITEM_GAMES.includes(game)) all.items = decks[subject].items.map((i) => i.id);
+  if (levels.length === 0 && ITEM_GAMES.includes(game)) all.items = deckOf(subject).items.map((i) => i.id);
   return all;
 }
 

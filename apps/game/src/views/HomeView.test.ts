@@ -34,6 +34,8 @@ const { default: MissionCard, resetMissionPraise } = await import('../components
 const { resetStreakAnnounced } = await import('../components/StreakBadge.vue');
 const { resetGoalCheered } = await import('../components/GoalRing.vue');
 const { default: ThemeWeekCard } = await import('../components/ThemeWeekCard.vue');
+const { usePackInstaller } = await import('../packs/manager');
+type Installer = import('../packs/installer').PackInstaller;
 
 const DAY = '2026-11-19';
 const total = (s: Subject) =>
@@ -189,6 +191,25 @@ describe('HomeView', () => {
     ]);
     await w.get('[data-testid="chest-close"]').trigger('click');
     expect(w.find('[data-testid="chest"]').exists()).toBe(false);
+  });
+
+  it('gói nội dung vừa bật (CP-Q12): Tomo báo vùng mới một lần; trang chủ hiện thì chạy lượt kiểm tự động', async () => {
+    const fake = {
+      check: vi.fn(async () => 'checked'),
+      takeAnnouncement: vi.fn(() => ['ja']),
+    };
+    usePackInstaller(fake as unknown as Installer);
+    try {
+      mount(HomeView);
+      expect(fake.check).toHaveBeenCalledWith(false);
+      expect(audio.mock!.said.at(-1)).toEqual([
+        { lang: 'vi', text: phrases.newContent },
+        { lang: 'vi', text: decks.ja.titleVi },
+        { lang: 'vi', text: phrases.newContentEnd },
+      ]);
+    } finally {
+      usePackInstaller(null);
+    }
   });
 
   it('vòng Hạt Sáng (engagement 1.5): Chồi có số + tuần, Mầm có số; vừa đạt mục tiêu thì lời chúc đọc cùng lượt', async () => {

@@ -5,7 +5,12 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_WEB_CLIENT_ID?: string;
   /** Chỉ bản app (mvp-android): địa chỉ web thật để gọi API. */
   readonly VITE_WEB_ORIGIN?: string;
+  /** Gốc URL nơi phát gói nội dung (`/packs/`, engagement design §8.8); thiếu thì bằng `VITE_WEB_ORIGIN`. */
+  readonly VITE_PACKS_ORIGIN?: string;
 }
+
+/** Khoá thử cho E2E gói nội dung (`PACKS_E2E=1`, `src/packs/buildFlags.ts`); bản phát hành luôn `{}`. */
+declare const __PACKS_TEST_KEYS__: Readonly<Record<string, import('@study/content').PackJwk>>;
 
 declare module '*.vue' {
   import type { DefineComponent } from 'vue';
