@@ -27,6 +27,23 @@ const manifest: AudioManifest = {
 };
 
 describe('warmAudioCache', () => {
+  it('âm thanh của gói nội dung tải về: giữ (không xoá), không tự tải (chỉ qua bộ cài có kiểm SHA-256)', async () => {
+    // `/packs/q/…`: gói vừa cài lúc đang dọn, chưa có trong manifest này: vẫn giữ
+    const { storage, cache, stored } = fakeCaches(['/packs/p/audio/a/9.m4a', '/packs/q/audio/a/7.m4a']);
+    const withPack: AudioManifest = {
+      voices: [],
+      clips: { a: { 'vi|1': 'audio/a/1.m4a', 'vi|9': 'packs/p/audio/a/9.m4a', 'vi|8': 'packs/p/audio/a/8.m4a' } },
+    };
+    expect(await warmAudioCache(withPack, '/', storage)).toBe(1);
+    expect(cache.add).toHaveBeenCalledWith('/audio/a/1.m4a');
+    expect(cache.add).not.toHaveBeenCalledWith('/packs/p/audio/a/8.m4a');
+    expect([...stored].map((u) => new URL(u).pathname).sort()).toEqual([
+      '/audio/a/1.m4a',
+      '/packs/p/audio/a/9.m4a',
+      '/packs/q/audio/a/7.m4a',
+    ]);
+  });
+
   it('tải các file chưa có, không trùng, theo từng đợt; bỏ qua file đã có', async () => {
     const { storage, cache, stored } = fakeCaches(['/audio/a/2.m4a']);
     const added = await warmAudioCache(manifest, '/', storage, 1);

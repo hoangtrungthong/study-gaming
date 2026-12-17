@@ -22,5 +22,5 @@ export function createAudioMock() {
     }),
   };
   const manifest = ref<AudioManifest>(emptyManifest());
-  return { said, speaker, manifest, loadManifest: vi.fn(async () => {}) };
+  return { said, speaker, manifest, loadManifest: vi.fn(async () => {}), setPackAudio: vi.fn() };
 }

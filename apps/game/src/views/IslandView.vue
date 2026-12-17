@@ -9,7 +9,7 @@ import {
   openLevelIds as openIdsOf,
   phrases,
   regionTitleSegments,
-  regions,
+  regionsOfSubject,
   tierLabel,
   tierNameVi,
   viSegment,
@@ -66,7 +66,7 @@ const SKIP_INTRO_MAX_MS = 8000;
 
 const subject = computed(() => props.deck.subject);
 const states = computed(() => islandStates(subject.value));
-const regionById = computed(() => new Map<string, Region>(regions[subject.value].map((r) => [r.id, r])));
+const regionById = computed(() => new Map<string, Region>(regionsOfSubject(subject.value).map((r) => [r.id, r])));
 /** Vùng có nút "Thử vượt" (Chồi / Cây, vùng khoá đầu tiên, hôm nay chưa thử; engagement Yêu cầu 3.1). */
 const skipRegionId = computed(() => islandSkip(subject.value, states.value)?.id ?? null);
 const little = computed(() => isLittle(settings.ageGroup));
@@ -80,10 +80,9 @@ const path = computed(() => buildPath(states.value.tiers, here.value, abc.value)
 const levelById = computed(
   () =>
     new Map<string, Level>(
-      [...regions[subject.value].flatMap((r) => r.levels), ...(alphabets[subject.value]?.levels ?? [])].map((l) => [
-        l.id,
-        l,
-      ]),
+      [...regionsOfSubject(subject.value).flatMap((r) => r.levels), ...(alphabets[subject.value]?.levels ?? [])].map(
+        (l) => [l.id, l],
+      ),
     ),
 );
 

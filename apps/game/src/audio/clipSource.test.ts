@@ -18,6 +18,16 @@ function fakeCaches(urls: string[]) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('resolveClipUrl', () => {
+  it('âm thanh của gói nội dung (packs/…): web và app đều đọc Cache Storage, kể cả giọng bundled; chưa có thì không có file', async () => {
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:pack');
+    const packClip: Clip = { path: 'packs/p/audio/vi-a/0123456789abcdef.m4a', voice: bundled };
+    const caches = fakeCaches(['/packs/p/audio/vi-a/0123456789abcdef.m4a']);
+    expect(await resolveClipUrl(packClip, { native: false, base: '/', caches })).toBe('blob:pack');
+    expect(await resolveClipUrl(packClip, { native: true, base: '/', caches })).toBe('blob:pack');
+    expect(await resolveClipUrl(packClip, { native: false, base: '/', caches: fakeCaches([]) })).toBeNull();
+    expect(create).toHaveBeenCalledTimes(2);
+  });
+
   it('bản web: luôn là đường dẫn thường (service worker lo phần không có mạng)', async () => {
     const caches = fakeCaches([]);
     expect(await resolveClipUrl(clip(extra), { native: false, base: '/', caches })).toBe('/audio/vi-b/1.m4a');

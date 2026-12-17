@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { phrases, regions, viSegment, type Deck, type Level } from '@study/content';
+import { phrases, regionsOfSubject, viSegment, type Deck, type Level } from '@study/content';
 import GameHud from '../../components/GameHud.vue';
 import ResultPanel from '../../components/ResultPanel.vue';
 import TomoBubble from '../../components/TomoBubble.vue';
@@ -28,7 +28,7 @@ type Phase = 'intro' | 'wave' | 'between' | 'lose' | 'won' | 'empty';
 /** Vùng của màn trùm: mã màn `<vùng>-l<số>`. */
 const region = computed(() => {
   const id = props.level.id.replace(/-l\d+$/, '');
-  return regions[props.deck.subject].find((r) => r.id === id);
+  return regionsOfSubject(props.deck.subject).find((r) => r.id === id);
 });
 
 const config = computed(() => BOSS_CONFIG[settings.ageGroup]);

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { cardSegments, dayKey, decks, phrases, subjects, viSegment, wordOfDay } from '@study/content';
+import { cardSegments, dayKey, deckOf, phrases, subjects, viSegment, wordOfDay } from '@study/content';
 import EmojiIcon from './EmojiIcon.vue';
 import { speaker } from '../audio';
 import { now } from '../progress/clock';
@@ -13,7 +13,7 @@ import { settings } from '../settings';
  */
 const today = dayKey(now());
 const subject = computed(() => progress.lastSubject ?? subjects[0]!);
-const deck = computed(() => decks[subject.value]);
+const deck = computed(() => deckOf(subject.value));
 const item = computed(() => (activeDoc.value ? wordOfDay(activeDoc.value, subject.value, today) : null));
 
 /** Nút chỉ hiện khi có từ. */

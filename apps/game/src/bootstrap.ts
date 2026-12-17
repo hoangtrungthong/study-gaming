@@ -5,6 +5,10 @@ export interface BootDeps {
   native: boolean;
   /** Mở kho tiến độ (`initProgressWithin`) */
   initProgress: () => Promise<void>;
+  /** Gộp gói nội dung tải về đã cài (`bootPacks`, engagement design §8.6) */
+  loadPacks: () => Promise<void>;
+  /** Khởi động lỗi sau khi đã gộp gói (mở kho tiến độ): giữ cờ quay lui như khi màn đầu lỗi (`noteStartupError`) */
+  startupFailed: () => void;
   /** Dựng và gắn Vue */
   mount: () => void;
   /** Bản web: đăng ký service worker (chơi không cần mạng, báo bản mới) */
@@ -20,10 +24,18 @@ export interface BootDeps {
  */
 export async function bootstrap(deps: BootDeps): Promise<void> {
   setupDraftPreview();
+  // Gói nội dung gộp trước khi dựng màn. Bật gói lỗi thì `boot` đã tự tắt gói mới nhất; lỗi khác (đọc trạng thái, Cache
+  // Storage) thì chơi tiếp với những gì đã bật. Cờ `tomo.packs.booting` chỉ xoá khi màn đầu dựng không lỗi (design §8.7)
+  try {
+    await deps.loadPacks();
+  } catch (e) {
+    console.warn('[packs] Không gộp được gói nội dung.', e);
+  }
   try {
     await deps.initProgress();
   } catch (e) {
     console.warn('[progress] Không mở được kho tiến độ trên máy.', e);
+    deps.startupFailed();
   }
   deps.mount();
   if (!deps.native) {

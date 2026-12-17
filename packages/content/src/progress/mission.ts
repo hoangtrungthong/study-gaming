@@ -1,7 +1,7 @@
-import { decks, subjects } from '../decks.js';
+import { deckOf, subjects } from '../decks.js';
 import {
   FREE_PLAY_SUFFIX,
-  regions as allRegions,
+  regionsOfSubject,
   freePlayContent,
   gameAllowed,
   isCornerGame,
@@ -78,7 +78,7 @@ export interface MissionOptions {
  * ngày gặp cuối cũ trước, cuối cùng theo id cho tất định. Chưa gặp từ nào thì lấy từ của màn 1 có từ vựng của đảo.
  */
 function reviewItems<S extends object>(doc: ProgressDoc<S>, subject: Subject, count: number, list: Region[]): string[] {
-  const inDeck = new Set(decks[subject].items.map((i) => i.id));
+  const inDeck = new Set(deckOf(subject).items.map((i) => i.id));
   const seen = [...totalCounters(doc.byDevice)].filter(([id]) => inDeck.has(id));
   if (seen.length > 0) {
     seen.sort(
@@ -169,7 +169,7 @@ export function makeMission<S extends object>(
   if (existing) return existing;
 
   const order = [lastSubject, ...subjects.filter((s) => s !== lastSubject)];
-  const listOf = (s: Subject) => opts.regions?.[s] ?? allRegions[s];
+  const listOf = (s: Subject) => opts.regions?.[s] ?? regionsOfSubject(s);
   const all: LevelStateInfo[] = order.flatMap((s) => Object.values(levelStates(doc, s, listOf(s)).levels));
   // Màn đã vượt như màn mở, sau các màn mở (cùng thứ tự với "Chơi tiếp"; engagement chốt 2026-12-15)
   const open = [...all.filter((l) => l.state === 'open'), ...all.filter((l) => l.state === 'skipped')];

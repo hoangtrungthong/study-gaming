@@ -1,7 +1,7 @@
-import { alphabetHost, alphabets, draftRegionsShown, regions as allRegions, regionTier } from '../regions.js';
+import { alphabetHost, alphabets, allRegions, draftRegionsShown, regionTier } from '../regions.js';
 import type { AgeGroup, AlphabetFile, Region, Subject } from '../types.js';
 import type { ProgressDoc } from './types.js';
-import { nextLevelId, releasedLevelIds, type LevelStateInfo, type UnlockState } from './unlock.js';
+import { effectiveReleasedLevelIds, nextLevelId, type LevelStateInfo, type UnlockState } from './unlock.js';
 
 /**
  * Trạng thái các màn chữ cái (spec `alphabet` §5.2): màn đầu mở, màn `i` mở khi màn `i − 1` xong, màn có trong
@@ -11,7 +11,7 @@ import { nextLevelId, releasedLevelIds, type LevelStateInfo, type UnlockState } 
 export function alphabetStates<S extends object>(
   doc: ProgressDoc<S>,
   file: AlphabetFile = alphabets.en!,
-  all: Record<Subject, Region[]> = allRegions,
+  all: Record<Subject, Region[]> = allRegions(),
 ): LevelStateInfo[] {
   // File hoặc vùng chứa chưa hiện: không màn nào (khớp `findPlayableLevel`, nên "Chơi" không trỏ màn không mở được)
   const host = alphabetHost(file, all);
@@ -32,7 +32,7 @@ export function alphabetStates<S extends object>(
 export function nextAlphabetLevel<S extends object>(
   doc: ProgressDoc<S>,
   file: AlphabetFile = alphabets.en!,
-  all: Record<Subject, Region[]> = allRegions,
+  all: Record<Subject, Region[]> = allRegions(),
 ): string | null {
   return alphabetStates(doc, file, all).find((l) => l.state === 'open')?.levelId ?? null;
 }
@@ -46,14 +46,14 @@ export function islandNext<S extends object>(
   doc: ProgressDoc<S>,
   subject: Subject,
   age: AgeGroup,
-  list: Region[] = allRegions[subject],
+  list: Region[] = allRegions()[subject],
   file: AlphabetFile | null = alphabets[subject] ?? null,
-  released: readonly string[] = releasedLevelIds,
+  released: readonly string[] = effectiveReleasedLevelIds(),
 ): string | null {
-  if (age === 'hat') return file ? nextAlphabetLevel(doc, file, { ...allRegions, [subject]: list }) : null;
+  if (age === 'hat') return file ? nextAlphabetLevel(doc, file, { ...allRegions(), [subject]: list }) : null;
   if (file && age === 'mam') {
     const playedWords = list.some((r) => r.levels.some((l) => doc.levels[l.id]));
-    const letter = playedWords ? null : nextAlphabetLevel(doc, file, { ...allRegions, [subject]: list });
+    const letter = playedWords ? null : nextAlphabetLevel(doc, file, { ...allRegions(), [subject]: list });
     if (letter) return letter;
   }
   return nextLevelId(doc, subject, list, released);

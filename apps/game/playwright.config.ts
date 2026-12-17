@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
@@ -11,6 +12,19 @@ const ADS_SPEC = /ads\.spec\.ts$/;
  */
 const DRAFTS_PORT = 4176;
 const DRAFTS_SPEC = /(draft-preview|alphabet|second-example-draft)\.spec\.ts$/;
+/**
+ * Bản có khoá thử để nhận gói nội dung (engagement design §8.9, `e2e/packs.spec.ts`): máy phát gói giả bằng `page.route`.
+ * Cặp khoá thử tạo mỗi lượt chạy (không phải khoá thật); khoá riêng chỉ ở biến môi trường của lượt chạy, worker kế thừa.
+ * Tên biến khác `PACKS_E2E_JWK` để các bản build khác không nhận khoá (`src/packs/buildFlags.ts` từ chối khi thiếu cờ).
+ */
+const PACKS_PORT = 4177;
+const PACKS_SPEC = /packs\.spec\.ts$/;
+if (!process.env.E2E_PACKS_PRIVATE) {
+  const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const { x, y } = publicKey.export({ format: 'jwk' });
+  process.env.E2E_PACKS_PRIVATE = privateKey.export({ format: 'pem', type: 'pkcs8' }).toString();
+  process.env.E2E_PACKS_PUBLIC = JSON.stringify({ keyId: 'e2e-test', jwk: { kty: 'EC', crv: 'P-256', x, y } });
+}
 
 export default defineConfig({
   testDir: 'e2e',
@@ -25,10 +39,10 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testIgnore: [ADS_SPEC, DRAFTS_SPEC],
+      testIgnore: [ADS_SPEC, DRAFTS_SPEC, PACKS_SPEC],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
-    { name: 'phone', testIgnore: [ADS_SPEC, DRAFTS_SPEC], use: { ...devices['Pixel 7'] } },
+    { name: 'phone', testIgnore: [ADS_SPEC, DRAFTS_SPEC, PACKS_SPEC], use: { ...devices['Pixel 7'] } },
     {
       name: 'ads-desktop',
       testMatch: ADS_SPEC,
@@ -47,6 +61,20 @@ export default defineConfig({
         viewport: { width: 1280, height: 800 },
         baseURL: `http://localhost:${DRAFTS_PORT}`,
       },
+    },
+    {
+      name: 'packs-desktop',
+      testMatch: PACKS_SPEC,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        baseURL: `http://localhost:${PACKS_PORT}`,
+      },
+    },
+    {
+      name: 'packs-phone',
+      testMatch: PACKS_SPEC,
+      use: { ...devices['Pixel 7'], baseURL: `http://localhost:${PACKS_PORT}` },
     },
     {
       name: 'drafts-phone',
@@ -95,6 +123,15 @@ export default defineConfig({
       url: `http://localhost:${DRAFTS_PORT}`,
       env: { VITE_SHOW_DRAFTS: '1' },
       reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      // Bản nhận gói nội dung bằng khoá thử; gói, danh mục do test trả bằng `page.route` (cùng origin, `/packs/`).
+      command: `npx vite build --mode e2e-packs --outDir dist-e2e-packs && npx vite preview --outDir dist-e2e-packs --port ${PACKS_PORT} --strictPort`,
+      url: `http://localhost:${PACKS_PORT}`,
+      env: { PACKS_E2E: '1', PACKS_E2E_JWK: process.env.E2E_PACKS_PUBLIC!, VITE_SHOW_DRAFTS: '0' },
+      // Khoá thử đổi mỗi lượt: không dùng lại máy chủ của lượt trước
+      reuseExistingServer: false,
       timeout: 180_000,
     },
     // Trang quản trị (spec mvp-purchases, e2e/purchases.spec.ts): chỉ khi có máy chủ (`E2E_API=1`). Proxy của apps/admin đặt

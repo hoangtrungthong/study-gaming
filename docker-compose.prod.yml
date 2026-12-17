@@ -36,6 +36,7 @@ services:
       - caddy-data:/data
       - caddy-config:/config
       - ./deploy/config:/srv/config:ro
+      - ./deploy/packs:/srv/packs:ro
     networks: [edge]
     depends_on: [server]
     restart: unless-stopped

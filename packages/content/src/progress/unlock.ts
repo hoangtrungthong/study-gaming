@@ -1,5 +1,6 @@
 import releasedData from '../../data/released-level-ids.json' with { type: 'json' };
-import { regions as allRegions, draftRegionsShown, isDraftRegion, regionsOf, tiersOf } from '../regions.js';
+import { contentOverlay } from '../contentOverlay.js';
+import { regionsOfSubject, draftRegionsShown, isDraftRegion, regionsOf, tiersOf } from '../regions.js';
 import type { Level, Region, Subject } from '../types.js';
 import type { LevelProgress, ProgressDoc } from './types.js';
 
@@ -89,6 +90,14 @@ function regionState(region: Region, tier: string, reached: boolean, done: Done,
 export const releasedLevelIds: readonly string[] = releasedData.levelIds;
 
 /**
+ * Thứ tự phát hành hiệu lực: `releasedLevelIds` của app, rồi `levelIds` của từng gói nội dung đã cài theo `seq`, bỏ mã đã có
+ * (engagement design §8.6). Luật mở vùng / màn đọc danh sách này.
+ */
+export function effectiveReleasedLevelIds(): readonly string[] {
+  return contentOverlay()?.releasedLevelIds ?? releasedLevelIds;
+}
+
+/**
  * Điều kiện mở vùng / tầng sau: "màn cổng" của phần trước đã xong. Màn cổng là màn cuối (theo bản đồ) của `before` được phát
  * hành trước màn đầu `first` của vùng / tầng sau; màn nối thêm vào cuối vùng / tầng trước ở bản sau không thành cổng mới, nên
  * vùng / tầng sau đã mở không bị khoá lại (Yêu cầu 4.2). Không có màn nào như vậy (mã chưa phát hành) thì cổng là màn cuối.
@@ -122,8 +131,8 @@ function gatePassed(
 export function tierStates<S extends object>(
   doc: ProgressDoc<S>,
   subject: Subject,
-  list: Region[] = allRegions[subject],
-  released: readonly string[] = releasedLevelIds,
+  list: Region[] = regionsOfSubject(subject),
+  released: readonly string[] = effectiveReleasedLevelIds(),
 ): TierStateInfo[] {
   const done = doc.levels;
   const order = new Map(released.map((id, i) => [id, i]));
@@ -161,8 +170,8 @@ export function tierStates<S extends object>(
 export function levelStates<S extends object>(
   doc: ProgressDoc<S>,
   subject: Subject,
-  list: Region[] = allRegions[subject],
-  released: readonly string[] = releasedLevelIds,
+  list: Region[] = regionsOfSubject(subject),
+  released: readonly string[] = effectiveReleasedLevelIds(),
 ): IslandStates {
   const tiers = tierStates(doc, subject, list, released);
   const regions: Record<string, RegionStateInfo> = {};
@@ -185,8 +194,8 @@ export function levelStates<S extends object>(
 export function nextLevelId<S extends object>(
   doc: ProgressDoc<S>,
   subject: Subject,
-  list: Region[] = allRegions[subject],
-  released: readonly string[] = releasedLevelIds,
+  list: Region[] = regionsOfSubject(subject),
+  released: readonly string[] = effectiveReleasedLevelIds(),
 ): string | null {
   return levelStates(doc, subject, list, released).nextLevelId;
 }

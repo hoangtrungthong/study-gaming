@@ -1,4 +1,5 @@
 import { AUDIO_CACHE } from './offlineCache';
+import { PACK_CLIP_PREFIX } from './packClip';
 import type { Clip } from './speaker';
 
 export interface ClipSourceOptions {
@@ -14,9 +15,12 @@ export interface ClipSourceOptions {
  * - Bản web, hoặc bản app với giọng nằm sẵn trong app (`bundled`): `base + path`.
  * - Bản app, giọng tải thêm (CC-9): file nằm trong Cache Storage của WebView (không có service worker để phục vụ URL thường),
  *   phát bằng URL `blob:`; người phát thu hồi URL khi phát xong. Chưa tải thì `null`: coi như không có file.
+ * - Âm thanh của gói nội dung tải về (`packs/…`, kể cả giọng `bundled`), web và app như nhau: đọc Cache Storage, phát bằng
+ *   `blob:` (engagement design §8.6). Service worker không phục vụ đường `packs/` (`vite.config.ts`).
  */
 export function resolveClipUrl(clip: Clip, options: ClipSourceOptions): string | Promise<string | null> {
   const url = options.base + clip.path;
+  if (clip.path.startsWith(PACK_CLIP_PREFIX)) return cachedClipUrl(url, options.caches);
   if (!options.native || clip.voice?.bundled) return url;
   return cachedClipUrl(url, options.caches);
 }
