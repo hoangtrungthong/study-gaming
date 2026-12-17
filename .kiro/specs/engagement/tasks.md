@@ -22,7 +22,10 @@ test sạch, không cảnh báo. Không thêm thư viện. Xong mỗi phần ch�
 - [x] 2.2 Chơi tự do ưu tiên từ lâu chưa gặp
 - [x] 2.3 `themeWeek.ts`, nút và lượt Thử thách tuần, cộng `XP.theme`. Thưởng một lần dựa vào màn `theme-<thứ Hai>` đã có trong
       `levels` thay cho khoá `theme:` ở `claims` (kết quả như nhau, không đổi cách đọc gói 6)
-- [ ] 2.4 Kiểu `examples2`, hiện ở thẻ kiến thức khi đã thuộc, câu đọc; **chờ chủ sản phẩm** duyệt câu thứ hai do AI soạn
+- [ ] 2.4 Kiểu `examples2`, hiện ở thẻ kiến thức khi đã thuộc, câu đọc; **chờ chủ sản phẩm** duyệt câu thứ hai do AI soạn.
+      Code xong 2026-12-16 (nhánh `feat/engage-examples2`): câu ở file riêng mỗi lô vùng `data/examples2/<lô>.json` có `status`
+      (chốt 2026-12-17), gắn vào thẻ lúc hiện bằng `withSecondExample`; bản nháp câu vùng đầu mỗi đảo (`en-r1`, `ja-r1`, `it-r1`) ở
+      `docs/requirements/engagement-examples2-r1-review.md`. Q1–Q3 đã chốt 2026-12-17; còn chờ duyệt câu
 - [x] 2.5 E2E, DoD
 
 ## Phần 3 — Kiểm tra vượt vùng (nhánh `feat/engage-skip`)

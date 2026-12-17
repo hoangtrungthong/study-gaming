@@ -6,10 +6,11 @@ const ADS_PORT = 4174;
 const ADS_SPEC = /ads\.spec\.ts$/;
 /**
  * Bản xem trước bản nháp (`VITE_SHOW_DRAFTS=1`, `e2e/draft-preview.spec.ts`); 4175 là trang quản trị. `alphabet.spec.ts`
- * chạy ở đây tới khi file chữ cái được duyệt (spec alphabet việc 9): trước đó bản thường không có góc chữ cái.
+ * chạy ở đây tới khi file chữ cái được duyệt (spec alphabet việc 9): trước đó bản thường không có góc chữ cái. Tương tự
+ * `second-example-draft.spec.ts` tới khi file câu ví dụ thứ hai được duyệt (engagement Yêu cầu 2.4).
  */
 const DRAFTS_PORT = 4176;
-const DRAFTS_SPEC = /(draft-preview|alphabet)\.spec\.ts$/;
+const DRAFTS_SPEC = /(draft-preview|alphabet|second-example-draft)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',

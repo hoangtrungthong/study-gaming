@@ -1,0 +1,86 @@
+{
+  "status": "draft",
+  "subject": "it",
+  "examples": [
+    {
+      "itemId": "it-cpu",
+      "text": "Every computer has a CPU.",
+      "textVi": "Máy tính nào cũng có CPU."
+    },
+    {
+      "itemId": "it-ram",
+      "text": "This computer has a lot of RAM.",
+      "textVi": "Máy tính này có nhiều RAM."
+    },
+    {
+      "itemId": "it-keyboard",
+      "text": "I type my name on the keyboard.",
+      "textVi": "Tôi gõ tên mình trên bàn phím."
+    },
+    {
+      "itemId": "it-mouse",
+      "text": "Click the mouse to open the game.",
+      "textVi": "Bấm chuột để mở trò chơi."
+    },
+    {
+      "itemId": "it-screen",
+      "text": "The screen is very bright.",
+      "textVi": "Màn hình rất sáng."
+    },
+    {
+      "itemId": "it-file",
+      "text": "Save the file before you close it.",
+      "textVi": "Hãy lưu tệp tin trước khi đóng."
+    },
+    {
+      "itemId": "it-folder",
+      "text": "Put the photos in a folder.",
+      "textVi": "Hãy cho các bức ảnh vào một thư mục."
+    },
+    {
+      "itemId": "it-code",
+      "text": "We write code to make a game.",
+      "textVi": "Chúng ta viết mã lệnh để làm trò chơi."
+    },
+    {
+      "itemId": "it-printer",
+      "text": "I print my picture with the printer.",
+      "textVi": "Tôi in bức tranh bằng máy in."
+    },
+    {
+      "itemId": "it-speaker",
+      "text": "Music comes out of the speaker.",
+      "textVi": "Nhạc phát ra từ loa."
+    },
+    {
+      "itemId": "it-headphones",
+      "text": "I listen to songs with headphones.",
+      "textVi": "Tôi nghe bài hát bằng tai nghe."
+    },
+    {
+      "itemId": "it-microphone",
+      "text": "Sing into the microphone!",
+      "textVi": "Hãy hát vào micrô!"
+    },
+    {
+      "itemId": "it-camera",
+      "text": "Smile at the camera!",
+      "textVi": "Hãy mỉm cười trước máy ảnh!"
+    },
+    {
+      "itemId": "it-smartphone",
+      "text": "Mom calls me on her smartphone.",
+      "textVi": "Mẹ gọi cho tôi bằng điện thoại thông minh."
+    },
+    {
+      "itemId": "it-battery",
+      "text": "The battery is low.",
+      "textVi": "Pin sắp hết."
+    },
+    {
+      "itemId": "it-charger",
+      "text": "My tablet needs a charger.",
+      "textVi": "Máy tính bảng của tôi cần bộ sạc."
+    }
+  ]
+}

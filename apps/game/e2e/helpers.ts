@@ -1,7 +1,7 @@
 import { expect, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import initSqlJs, { type SqlJsStatic } from 'sql.js';
 import { toRomaji } from 'wanakana';
-import { decks, phrases, type AgeGroup, type GameKind, type LearnItem, type Subject } from '@study/content';
+import { decks, phrases, regions, type AgeGroup, type GameKind, type LearnItem, type Subject } from '@study/content';
 
 export function findItem(subject: Subject, id: string): LearnItem {
   const item = decks[subject].items.find((i) => i.id === id);
@@ -561,4 +561,33 @@ export async function typeLesson(page: Page, opts: TypingPlay = {}): Promise<voi
       expect((await result.isVisible()) || now !== done).toBe(true);
     }).toPass();
   }
+}
+
+/**
+ * Hồ sơ mới (Chồi) đã thuộc mọi từ của `en-r1` (thẻ ôn `ivl` = 30, ngưỡng `MASTERED_IVL`), rồi mở màn Ghép Đôi `en-r1-l1`
+ * (câu ví dụ thứ hai, engagement Yêu cầu 2.4). `dbName`: kho tiến độ (bản xem trước dùng `tomo-draft-preview`).
+ */
+export async function openMasteredMatch(page: Page, dbName = 'tomo'): Promise<void> {
+  await startNewProfile(page);
+  await waitSaved(page, (docs) => docs.length === 1, dbName);
+  const r1 = regions.en.find((r) => r.id === 'en-r1')!;
+  const ids = [...new Set(r1.levels.flatMap((l) => [...(l.items ?? []), ...(l.newWords ?? [])]))];
+  const card = {
+    due: '2099-01-01',
+    ivl: 30,
+    ease: 250,
+    lapses: 0,
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    updatedBy: 'e2e',
+  };
+  await editSavedDocs(
+    page,
+    (doc) => {
+      doc.srs = Object.fromEntries(ids.map((id) => [id, card]));
+    },
+    dbName,
+  );
+  await expect(homeHeading(page)).toBeVisible();
+  await openIsland(page, 'en');
+  await page.getByTestId('level-en-r1-l1').click();
 }

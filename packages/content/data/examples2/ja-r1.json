@@ -1,0 +1,126 @@
+{
+  "status": "draft",
+  "subject": "ja",
+  "examples": [
+    {
+      "itemId": "ja-neko",
+      "text": "ねこが ねて います。",
+      "reading": "ねこが ねて います。",
+      "textVi": "Con mèo đang ngủ."
+    },
+    {
+      "itemId": "ja-inu",
+      "text": "いぬが はしって います。",
+      "reading": "いぬが はしって います。",
+      "textVi": "Con chó đang chạy."
+    },
+    {
+      "itemId": "ja-sakana",
+      "text": "さかなが およいで います。",
+      "reading": "さかなが およいで います。",
+      "textVi": "Con cá đang bơi."
+    },
+    {
+      "itemId": "ja-tori",
+      "text": "とりが ないて います。",
+      "reading": "とりが ないて います。",
+      "textVi": "Con chim đang hót."
+    },
+    {
+      "itemId": "ja-usagi",
+      "text": "うさぎが にんじんを たべます。",
+      "reading": "うさぎが にんじんを たべます。",
+      "textVi": "Con thỏ ăn cà rốt."
+    },
+    {
+      "itemId": "ja-ringo",
+      "text": "りんごは あかいです。",
+      "reading": "りんごは あかいです。",
+      "textVi": "Quả táo màu đỏ."
+    },
+    {
+      "itemId": "ja-ichigo",
+      "text": "いちごは あまいです。",
+      "reading": "いちごは あまいです。",
+      "textVi": "Dâu tây ngọt."
+    },
+    {
+      "itemId": "ja-mikan",
+      "text": "みかんは まるいです。",
+      "reading": "みかんは まるいです。",
+      "textVi": "Quả quýt tròn."
+    },
+    {
+      "itemId": "ja-mizu",
+      "text": "水は つめたいです。",
+      "reading": "みずは つめたいです。",
+      "textVi": "Nước lạnh."
+    },
+    {
+      "itemId": "ja-yama",
+      "text": "山に のぼります。",
+      "reading": "やまに のぼります。",
+      "textVi": "Tôi leo núi."
+    },
+    {
+      "itemId": "ja-ki",
+      "text": "木に とりが います。",
+      "reading": "きに とりが います。",
+      "textVi": "Trên cây có con chim."
+    },
+    {
+      "itemId": "ja-hon",
+      "text": "これは わたしの 本です。",
+      "reading": "これは わたしの ほんです。",
+      "textVi": "Đây là quyển sách của tôi."
+    },
+    {
+      "itemId": "ja-sakura",
+      "text": "はるに さくらが さきます。",
+      "reading": "はるに さくらが さきます。",
+      "textVi": "Hoa anh đào nở vào mùa xuân."
+    },
+    {
+      "itemId": "ja-sensei",
+      "text": "先生、おはようございます。",
+      "reading": "せんせい、おはようございます。",
+      "textVi": "Chào buổi sáng, thầy ạ."
+    },
+    {
+      "itemId": "ja-taberu",
+      "text": "あさごはんを 食べます。",
+      "reading": "あさごはんを たべます。",
+      "textVi": "Tôi ăn sáng."
+    },
+    {
+      "itemId": "ja-konnichiwa",
+      "text": "みなさん、こんにちは。",
+      "reading": "みなさん、こんにちは。",
+      "textVi": "Chào mọi người."
+    },
+    {
+      "itemId": "ja-arigatou",
+      "text": "おかあさん、ありがとう。",
+      "reading": "おかあさん、ありがとう。",
+      "textVi": "Con cảm ơn mẹ."
+    },
+    {
+      "itemId": "ja-hitotsu",
+      "text": "りんごを ひとつ たべます。",
+      "reading": "りんごを ひとつ たべます。",
+      "textVi": "Tôi ăn một quả táo."
+    },
+    {
+      "itemId": "ja-futatsu",
+      "text": "いちごが ふたつ あります。",
+      "reading": "いちごが ふたつ あります。",
+      "textVi": "Có hai quả dâu tây."
+    },
+    {
+      "itemId": "ja-tomodachi",
+      "text": "友達と こうえんに いきます。",
+      "reading": "ともだちと こうえんに いきます。",
+      "textVi": "Tôi đi công viên với bạn."
+    }
+  ]
+}

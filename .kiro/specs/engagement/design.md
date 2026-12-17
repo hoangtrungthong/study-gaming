@@ -131,9 +131,15 @@ mục tiêu với Chồi / Cây (EN-Q4).
   lâu nhất), lấy đủ số cần, xáo trong nhóm cùng ngày.
 - **Thử thách tuần** (`themeWeek.ts`): chủ đề = `TOPICS` theo số tuần từ mốc cố định, chỉ chủ đề có ≥ 10 từ đã có thẻ; lượt 10 từ, mã
   `theme-<thứ Hai>`; xong thì `claims['theme:<thứ Hai>']` (khoá mới, `isClaimKey` nhận) và cộng `XP.theme` một lần.
-- **Câu ví dụ thứ hai:** `LearnItem.examples2?: { text, reading?, textVi }` trong dữ liệu đảo, `status` theo file như các file khác
-  (bản nháp AI soạn, chủ sản phẩm duyệt; chỉ hiện khi file / vùng đã duyệt). Thẻ kiến thức hiện câu thứ hai khi thẻ ôn
-  `ivl ≥ MASTERED_IVL`. Câu đọc vào `pnpm speech-list`.
+- **Câu ví dụ thứ hai** (`examples2.ts`, làm 2026-12-16, chốt Q1–Q3 2026-12-17): câu **không** nằm trong file bộ từ
+  (`validateDeck` báo lỗi nếu có `examples2`) mà ở file riêng **mỗi lô vùng một file** `data/examples2/<lô>.json` (`en-r1`,
+  `ja-r1`, `it-r1`; lô sau là file mới, vd. `en-r2-r5`), dạng `{ status, subject, examples: [{ itemId, text, reading?, textVi }] }`.
+  Mỗi file có `status` riêng (bản nháp AI soạn, chủ sản phẩm duyệt từng file); một từ chỉ có câu ở một file
+  (`validateExamples2Files`). `LearnItem.examples2?: { text, reading?, textVi }` chỉ được gắn lúc hiện bằng `withSecondExample`:
+  file chứa câu đã duyệt (hoặc bản xem trước `VITE_SHOW_DRAFTS=1`), từ thuộc vùng người chơi thấy (`playableDeck`), thẻ ôn
+  `ivl ≥ MASTERED_IVL` (đọc một lần mỗi từ khi thẻ hiện). Thẻ kiến thức đọc câu sau câu thứ nhất, trước giải thích; tiếng Nhật
+  đọc theo `reading` (bắt buộc, cả câu かな/カナ). Câu đảo IT bằng tiếng Anh ngắn + dịch (Q1); từ chưa có câu thứ nhất vẫn chỉ hiện câu
+  này khi đã thuộc (Q2). `pnpm speech-list` gom câu của mọi file, kể cả `draft`.
 
 ## 5. Kiểm tra vượt vùng (`progress/skipTest.ts`)
 

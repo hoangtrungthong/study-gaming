@@ -566,6 +566,36 @@ Spec `.kiro/specs/phase-2/` (design §7.1, P2-Q24…P2-Q27, D-1). File `packages
   test `emoji.test.ts` báo thiếu SVG, chạy `pnpm twemoji` (mục 4a). Tên ô và tên đồ (cả vùng còn `draft`, để nghe duyệt) nằm
   trong `pnpm speech-list`.
 
+## 9g. Câu ví dụ thứ hai
+
+`packages/content/data/examples2/<lô>.json` (spec `engagement` Yêu cầu 2.4, design §4): **mỗi lô vùng một file** (chủ sản phẩm
+chốt 2026-12-17), tên lô bắt đầu bằng môn (`en-r1.json`, `ja-r1.json`, `it-r1.json`; lô sau là file mới, vd. `en-r2-r5.json`, rồi
+thêm một dòng vào `examples2Files` ở `packages/content/src/examples2.ts`). Câu thứ hai của một từ, hiện ở thẻ kiến thức khi từ
+đã thuộc (thẻ ôn `ivl` ≥ `MASTERED_IVL` = 30 ngày). **Ba file hiện có do AI soạn, `"status": "draft"`, chờ chủ sản phẩm duyệt**
+(bảng duyệt `docs/requirements/engagement-examples2-r1-review.md`): người chơi không thấy (trừ bản xem trước
+`VITE_SHOW_DRAFTS=1`). Duyệt xong file nào thì đổi `status` của file đó thành `reviewed`. Không ghi `examples2` vào file bộ từ
+(`data/<môn>.json`): `validateDeck` báo lỗi, vì ở đó câu lọt qua mọi cửa duyệt.
+
+```json
+{
+  "status": "draft",
+  "subject": "ja",
+  "examples": [{ "itemId": "ja-mizu", "text": "水は つめたいです。", "reading": "みずは つめたいです。", "textVi": "Nước lạnh." }]
+}
+```
+
+| Trường | Ý nghĩa |
+|---|---|
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`), riêng cho từng file lô. Từ chỉ có ở vùng còn `draft` thì câu cũng chưa hiện |
+| `subject` | Môn của file, trùng đầu tên lô |
+| `itemId` | Mã thẻ có trong bộ của môn. Mỗi thẻ chỉ có câu ở **một** file (`validateExamples2Files` báo lỗi khi trùng giữa các lô) |
+| `text` | Câu bằng ngôn ngữ đang học (đảo IT: tiếng Anh ngắn), tối đa 60 ký tự, phải dùng từ đang học, khác câu `example`. Tự soạn: không chép đề thi, không lấy câu có bản quyền. Từ chưa có câu `example` vẫn chỉ có câu này, hiện khi đã thuộc |
+| `reading` | Chỉ tiếng Nhật, bắt buộc: cả câu bằng かな/カナ (giọng máy đọc theo dòng này). Câu toàn かな thì `reading` trùng `text`, thẻ không lặp dòng cách đọc |
+| `textVi` | Dịch tiếng Việt (dòng dịch: tắt tiếng Việt thì không đọc, không hiện) |
+
+Kiểm: `validateExamples2Files` (`packages/content/src/examples2.ts`, chạy trong `content.test.ts` và git hook). Âm thanh:
+`pnpm speech-list` gom câu (tiếng Nhật theo `reading`) và dòng dịch của mọi file, kể cả file còn `draft` (để nghe khi duyệt).
+
 ## 10. Đối chiếu với nguồn mở (spec `content-sources`)
 
 Công cụ ở `tools/content-sources/` (Node 22 + tsx), chạy tay trên máy nhóm, không chạy lúc chơi, không chạy trong CI.
