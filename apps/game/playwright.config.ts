@@ -127,7 +127,7 @@ export default defineConfig({
     },
     {
       // Bản nhận gói nội dung bằng khoá thử; gói, danh mục do test trả bằng `page.route` (cùng origin, `/packs/`).
-      command: `npx vite build --mode e2e-packs --outDir dist-e2e-packs && npx vite preview --outDir dist-e2e-packs --port ${PACKS_PORT} --strictPort`,
+      command: `npx vite build --mode e2e-packs --outDir dist-e2e-packs && npx vite preview --mode e2e-packs --outDir dist-e2e-packs --port ${PACKS_PORT} --strictPort`,
       url: `http://localhost:${PACKS_PORT}`,
       env: { PACKS_E2E: '1', PACKS_E2E_JWK: process.env.E2E_PACKS_PUBLIC!, VITE_SHOW_DRAFTS: '0' },
       // Khoá thử đổi mỗi lượt: không dùng lại máy chủ của lượt trước
