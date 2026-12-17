@@ -91,7 +91,9 @@ export function playerEmoji(src: EmojiSources = defaultSources): string[] {
   const shownRegions = new Set(
     subjects.flatMap((s) => src.regions[s].filter((r) => r.status !== 'draft').map((r) => r.id)),
   );
-  for (const item of src.decor?.items ?? []) if (shownRegions.has(item.regionId)) out.add(item.emoji);
+  // Đồ của tuần (learning-loop việc 9.2) không thuộc vùng nào: hồ sơ nào đạt mục tiêu tuần cũng có thể nhận
+  for (const item of src.decor?.items ?? [])
+    if (item.regionId === undefined || shownRegions.has(item.regionId)) out.add(item.emoji);
   return [...out].sort();
 }
 

@@ -91,3 +91,10 @@ Giữ, ghi lại:
   2. Rương tuần trước nhận bù (sau đồng bộ vào thứ Hai) có cần màn mở rương + lời Tomo không? Hiện chỉ cộng vào kho.
   3. Mầm xong nhiệm vụ ngày thấy hai hộp quà 🎁 (quà hôm nay, quà tuần) cạnh nhau: giữ, hay đổi hình hộp tuần?
   4. Câu đọc nháp của tuần (`weekChestOpen`, `weekChestTitle` "Quà cả tuần", `weekProgress*`, `weekDone`) — duyệt cùng việc 10.
+
+## Sửa 2026-12-17
+
+Chủ sản phẩm trả lời câu 1 (LL-Q21, cùng LL-W1…LL-W5) và câu 3 (giữ cả hai hộp quà, LL-W4) ngày 2026-12-17. Việc 9.2, đồ
+của tuần trong Nhà, "Bày ngay" của rương tuần, E2E `mission.spec.ts` / mất mạng / quảng cáo làm ở nhánh
+`feat/loop-week-decor`; DoD riêng `docs/dod/learning-loop-week-decor_2026-12-17.md`. Câu 2 vẫn như design §5.4 (rương tuần
+trước nhận bù chỉ vào kho); câu 4 vẫn chờ duyệt cùng việc 10.

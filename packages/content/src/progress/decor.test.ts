@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import type { DecorFile, DecorItem, Level, Region } from '../types';
-import { grantBonusDecor, ownedDecor, placeDecor, placedDecor, regionBonusDue, regionDecor } from './decor';
+import type { DecorFile, DecorItem, Level, Region, RegionDecorItem } from '../types';
+import {
+  grantBonusDecor,
+  nextWeekDecor,
+  ownedDecor,
+  placeDecor,
+  placedDecor,
+  regionBonusDue,
+  regionDecor,
+  weekDecorByClaim,
+  weekDecorGiven,
+  weekDecorItems,
+} from './decor';
 import { mergeProgress } from './merge';
-import type { LevelProgress, ProgressDoc } from './types';
+import type { LevelProgress, ProgressDoc, RewardClaim } from './types';
 
 const T0 = '2026-11-01T00:00:00.000Z';
 const T1 = '2026-11-02T00:00:00.000Z';
@@ -46,7 +57,7 @@ const regionList: Region[] = [
   region('en-r2', [...range('en-r2', 1, 2).map((id) => level(id)), level('en-r2-l7', 'boss')]),
   region('en-r3', []),
 ];
-const item = (regionId: string, source: DecorItem['source'], slot: string): DecorItem => ({
+const item = (regionId: string, source: RegionDecorItem['source'], slot: string): RegionDecorItem => ({
   id: `${regionId}-${source}`,
   regionId,
   source,
@@ -273,5 +284,155 @@ describe('regionBonusDue (D-1)', () => {
   it('chỉ thắng màn trùm (chưa xong vùng) thì chưa có đồ thưởng; mặc định đọc file thật', () => {
     expect(regionBonusDue(doc({ levels: levelsDone('en-r2-l7') }), undefined, file, regionList)).toEqual([]);
     expect(regionBonusDue(doc())).toEqual([]);
+  });
+});
+
+describe('đồ của tuần (learning-loop LL-Q12, việc 9.2)', () => {
+  const weekItem = (n: number, slot: string): DecorItem => ({
+    id: `week-${n}`,
+    source: 'week',
+    emoji: `w${n}`,
+    nameVi: `tuần ${n}`,
+    slot,
+  });
+  const withWeek: DecorFile = {
+    ...file,
+    items: [...file.items, weekItem(1, 'wall'), weekItem(2, 'floor'), weekItem(3, 'shelf')],
+  };
+  const weekClaim = (at: string, decor?: string[]): RewardClaim => ({ at, hints: 3, ...(decor && { decor }) });
+  const claims = (entries: Record<string, RewardClaim>) => doc({ claims: entries });
+  const ownedWeek = (d: ProgressDoc) => ownedDecor(d, withWeek, regionList);
+
+  it('danh sách đồ của tuần theo thứ tự trong file', () => {
+    expect(weekDecorItems(withWeek).map((i) => i.id)).toEqual(['week-1', 'week-2', 'week-3']);
+    expect(weekDecorItems(file)).toEqual([]);
+  });
+
+  it('đồ ghi trong rương tuần là đã có; rương ngày, rương tuần không có đồ thì không cho đồ', () => {
+    expect(ownedWeek(doc())).toEqual([]);
+    const d = claims({
+      'week:2026-11-02': weekClaim(T1, ['week-2']),
+      'week:2026-11-09': weekClaim(T1),
+      'day:2026-11-02': { at: T1, hints: 1, decor: ['week-3'] },
+    });
+    // Một rương tuần có đồ = món đầu danh sách (mã ghi chỉ cho biết rương có đồ)
+    expect(ownedWeek(d)).toEqual(['week-1']);
+    expect(nextWeekDecor(d, withWeek)).toBe('week-2');
+  });
+
+  it('hai máy ghi cùng một món cho hai tuần khác nhau: gộp xong vẫn đủ hai món (bù theo thứ tự)', () => {
+    const a = claims({ 'week:2026-11-02': weekClaim(T1, ['week-1']) });
+    const b = claims({ 'week:2026-11-09': weekClaim(T2, ['week-1']) });
+    const ab = mergeProgress(a, b);
+    expect(ownedWeek(ab)).toEqual(['week-1', 'week-2']);
+    expect(ownedWeek(mergeProgress(b, a))).toEqual(ownedWeek(ab));
+    expect(nextWeekDecor(ab, withWeek)).toBe('week-3');
+  });
+
+  it('mã không còn trong file vẫn được bù món khác; hết danh sách thì không còn món kế', () => {
+    expect(ownedWeek(claims({ 'week:2026-11-02': weekClaim(T1, ['week-99']) }))).toEqual(['week-1']);
+    const all = claims({
+      'week:2026-11-02': weekClaim(T1, ['week-1']),
+      'week:2026-11-09': weekClaim(T1, ['week-2']),
+      'week:2026-11-16': weekClaim(T1, ['week-3']),
+    });
+    expect(nextWeekDecor(all, withWeek)).toBeUndefined();
+  });
+
+  it('weekDecorByClaim: rương tuần có đồ thứ k (theo khoá tăng dần) cho món thứ k trong file, mã ghi không đổi kết quả', () => {
+    expect(weekDecorByClaim(doc(), withWeek)).toEqual(new Map());
+    const d = claims({
+      'week:2026-11-16': weekClaim(T1, ['week-1']),
+      'week:2026-11-02': weekClaim(T2, ['week-1']),
+      'week:2026-11-09': weekClaim(T1, ['week-99']),
+      'week:2026-11-23': weekClaim(T1),
+      'day:2026-11-02': { at: T1, hints: 1, decor: ['week-3'] },
+    });
+    expect([...weekDecorByClaim(d, withWeek)].sort()).toEqual([
+      ['week:2026-11-02', 'week-1'],
+      ['week:2026-11-09', 'week-2'],
+      ['week:2026-11-16', 'week-3'],
+    ]);
+    // Hết danh sách: rương thứ tư (tuần muộn nhất) không cho món nào
+    const over = claims({ ...d.claims, 'week:2026-11-30': weekClaim(T1, ['week-2']) });
+    expect([...weekDecorByClaim(over, withWeek)].sort()).toEqual([
+      ['week:2026-11-02', 'week-1'],
+      ['week:2026-11-09', 'week-2'],
+      ['week:2026-11-16', 'week-3'],
+    ]);
+    expect(ownedWeek(over)).toEqual(['week-1', 'week-2', 'week-3']);
+    // Mặc định dùng `data/decor.json`: rương đầu cho món đầu (`week-1`) dù mã ghi là `week-2`
+    expect(weekDecorByClaim(claims({ 'week:2026-11-02': weekClaim(T1, ['week-2']) })).get('week:2026-11-02')).toBe(
+      'week-1',
+    );
+  });
+
+  it('gộp không làm mất đồ của tuần: ownedDecor(gộp a, b) chứa mọi đồ của a và của b, và như nhau ở hai thứ tự (ca sinh ra)', () => {
+    // Bộ sinh số giả cố định (tất định); lấy bit cao (bit thấp của LCG lặp chu kỳ ngắn)
+    let seed = 7;
+    const rand = (n: number) => {
+      seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+      return (seed >>> 16) % n;
+    };
+    const weeks = ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2027-01-04'];
+    const ats = ['2026-11-05T00:00:00Z', '2026-11-05T00:00:00+07:00', '2026-11-20T10:00:00Z', '2027-01-05T00:00:00Z'];
+    const picks: (string[] | undefined)[] = [undefined, [], ['week-1'], ['week-2'], ['week-3'], ['week-99']];
+    const gen = (): ProgressDoc => {
+      const entries: Record<string, RewardClaim> = {};
+      for (const w of weeks) {
+        if (rand(3) === 0) continue;
+        const decor = picks[rand(picks.length)];
+        entries[`week:${w}`] = { at: ats[rand(ats.length)]!, hints: rand(4), ...(decor && { decor }) };
+        // Rương ngày (có cả `decor` lạ) không cho đồ của tuần
+        if (rand(2))
+          entries[`day:${w}`] = { at: ats[rand(ats.length)]!, hints: 1, ...(rand(2) && { decor: ['week-1'] }) };
+      }
+      return claims(entries);
+    };
+    for (let i = 0; i < 500; i++) {
+      const a = gen();
+      const b = gen();
+      const ab = ownedWeek(mergeProgress(a, b));
+      expect(ownedWeek(mergeProgress(b, a))).toEqual(ab);
+      const owned = new Set(ab);
+      for (const id of [...ownedWeek(a), ...ownedWeek(b)]) expect(owned.has(id)).toBe(true);
+    }
+  });
+
+  it('weekDecorGiven: món rương vừa thêm (món thứ n), cả khi đã có khoá tuần muộn hơn; rương ngày / không có đồ / hết danh sách thì không', () => {
+    const later = claims({
+      'week:2027-01-04': weekClaim(T1, ['week-1']),
+      'week:2026-11-02': weekClaim(T2, ['week-2']),
+    });
+    // Món thứ k theo khoá của 2026-11-02 là week-1 (đã có từ rương "tương lai"); món rương này vừa thêm là week-2
+    expect(weekDecorByClaim(later, withWeek).get('week:2026-11-02')).toBe('week-1');
+    expect(weekDecorGiven(later, 'week:2026-11-02', withWeek)).toBe('week-2');
+    const d = claims({
+      ...later.claims,
+      'week:2026-11-09': weekClaim(T1),
+      'day:2026-11-02': { at: T1, hints: 1, decor: ['week-3'] },
+    });
+    expect(weekDecorGiven(d, 'week:2026-11-09', withWeek)).toBeUndefined();
+    expect(weekDecorGiven(d, 'day:2026-11-02', withWeek)).toBeUndefined();
+    expect(weekDecorGiven(d, 'week:2026-11-16', withWeek)).toBeUndefined();
+    const full = claims({
+      ...later.claims,
+      'week:2026-11-16': weekClaim(T1, ['week-3']),
+      'week:2026-11-23': weekClaim(T1, ['week-3']),
+    });
+    expect(weekDecorGiven(full, 'week:2026-11-23', withWeek)).toBeUndefined();
+    // Mặc định dùng `data/decor.json`
+    expect(weekDecorGiven(claims({ 'week:2026-11-02': weekClaim(T1, ['week-1']) }), 'week:2026-11-02')).toBe('week-1');
+  });
+
+  it('đồ của tuần đã có thì bày được vào đúng ô; chưa có thì không', () => {
+    const d = claims({ 'week:2026-11-02': weekClaim(T1, ['week-1']) });
+    const placed = placeDecor(d, 'wall', 'week-1', edit(T2), withWeek, regionList);
+    expect(placedDecor(placed, withWeek, regionList).wall?.id).toBe('week-1');
+    expect(placeDecor(d, 'floor', 'week-2', edit(T2), withWeek, regionList)).toBe(d);
+  });
+
+  it('mặc định đọc data/decor.json', () => {
+    expect(nextWeekDecor(doc())).toBe('week-1');
   });
 });

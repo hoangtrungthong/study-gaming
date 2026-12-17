@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { phrases, type AgeGroup, type RewardClaim } from '@study/content';
+import { decorFile, phrases, type AgeGroup, type RewardClaim } from '@study/content';
 import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
 import { memoryDb, memoryStorage } from '../test/progress';
@@ -229,6 +229,124 @@ describe('ChestReveal: rương tuần (learning-loop design §6)', () => {
     expect(w.find('[data-testid="chest"]').exists()).toBe(false);
   });
 
+  it('rương tuần có đồ của tuần: hình + tên, Tomo đọc tên; "Bày ngay" ghi đã xem và báo ô của đồ (LL-W5)', async () => {
+    const item = decorFile.items.find((i) => i.id === 'week-1')!;
+    const ads = adSpies();
+    await start('choi', { [WEEK]: { ...claim, hints: 3, decor: ['week-1'] } });
+    const w = mount(ChestReveal, { attachTo: document.body });
+    expect(texts(w)).toEqual([...weekGift, phrases.weekChestDecor, item.nameVi]);
+    expect(w.get('[data-testid="chest-decor-name"]').text()).toBe(item.nameVi);
+    expect(w.get('[data-testid="chest-decor-name"]').classes()).not.toContain('sr-only');
+    // "Bày ngay" là nút chính, đứng trước và có tiêu điểm; "Cảm ơn Tomo" là nút chữ
+    expect(w.get('[data-testid="chest-close"]').classes()).toContain('ghost');
+    const buttons = w.findAll('button').map((b) => b.attributes('data-testid'));
+    expect(buttons.indexOf('chest-place')).toBeLessThan(buttons.indexOf('chest-close'));
+    await nextTick();
+    expect(document.activeElement).toBe(w.get('[data-testid="chest-place"]').element);
+    await w.get('[data-testid="chest-place"]').trigger('click');
+    expect(w.emitted('place')).toEqual([[item.slot]]);
+    expect(chestSeen(activeDoc.value!.profileId, WEEK)).toBe(true);
+    expect(w.find('[data-testid="chest"]').exists()).toBe(false);
+    for (const spy of ads) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('rương ngày, rương tuần không có đồ (hết danh sách): không có "Bày ngay", nút cảm ơn là nút chính', async () => {
+    await start('choi', { [`day:${DAY}`]: { ...claim, decor: ['week-1'] }, [WEEK]: { ...claim, hints: 3 } });
+    const w = mount(ChestReveal);
+    expect(w.find('[data-testid="chest-place"]').exists()).toBe(false);
+    expect(w.find('[data-testid="chest-decor"]').exists()).toBe(false);
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    expect(w.get('[data-testid="chest"]').attributes('data-chest')).toBe('week');
+    expect(w.find('[data-testid="chest-place"]').exists()).toBe(false);
+    expect(w.get('[data-testid="chest-close"]').classes()).not.toContain('ghost');
+    expect(w.get('[data-testid="chest-close"]').classes()).toContain('primary');
+  });
+
+  it('Mầm: tên đồ chỉ cho trình đọc màn hình; "Bày ngay" đọc tên nút rồi mới mở Nhà, chạm lại lúc đang đọc bỏ qua', async () => {
+    const item = decorFile.items.find((i) => i.id === 'week-1')!;
+    await start('mam', { [WEEK]: { ...claim, hints: 3, decor: ['week-1'] } });
+    const w = mount(ChestReveal);
+    texts(w);
+    expect(w.get('[data-testid="chest-decor-name"]').classes()).toContain('sr-only');
+    let finish: () => void = () => {};
+    audio.mock!.speaker.say.mockImplementationOnce(async (segments) => {
+      audio.mock!.speaker.turn++;
+      audio.mock!.said.push(segments);
+      await new Promise<void>((resolve) => (finish = resolve));
+    });
+    await w.get('[data-testid="chest-place"]').trigger('click');
+    await w.get('[data-testid="chest-place"]').trigger('click');
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    expect(said()).toEqual([[phrases.decorRewardPlace]]);
+    expect(w.emitted('place')).toBeUndefined();
+    finish();
+    await flushPromises();
+    expect(w.emitted('place')).toEqual([[item.slot]]);
+  });
+
+  it('Mầm: gỡ thẻ trong lúc đọc tên "Bày ngay" thì không mở Nhà, không ghi đã xem', async () => {
+    await start('mam', { [WEEK]: { ...claim, hints: 3, decor: ['week-1'] } });
+    const w = mount(ChestReveal);
+    let finish: () => void = () => {};
+    audio.mock!.speaker.say.mockImplementationOnce(async (segments) => {
+      audio.mock!.speaker.turn++;
+      audio.mock!.said.push(segments);
+      await new Promise<void>((resolve) => (finish = resolve));
+    });
+    await w.get('[data-testid="chest-place"]').trigger('click');
+    const id = activeDoc.value!.profileId;
+    w.unmount();
+    finish();
+    await flushPromises();
+    expect(w.emitted('place')).toBeUndefined();
+    expect(chestSeen(id, WEEK)).toBe(false);
+  });
+
+  it('đồ hiện là món rương vừa thêm: hai máy cùng ghi một món cho hai tuần thì rương sau hiện món bù (weekDecorGiven)', async () => {
+    const second = decorFile.items.find((i) => i.id === 'week-2')!;
+    await start('choi', {
+      'week:2026-11-09': { ...claim, hints: 3, decor: ['week-1'] },
+      [WEEK]: { ...claim, hints: 3, decor: ['week-1'] },
+    });
+    const w = mount(ChestReveal);
+    expect(texts(w)).toEqual([...weekGift, phrases.weekChestDecor, second.nameVi]);
+    expect(w.get('[data-testid="chest-decor-name"]').text()).toBe(second.nameVi);
+    await w.get('[data-testid="chest-place"]').trigger('click');
+    expect(w.emitted('place')).toEqual([[second.slot]]);
+  });
+
+  it('đã có rương tuần "tương lai" (đồng hồ từng chỉnh tới) có week-1: hộp rương tuần này hiện và "Bày ngay" món mới week-2', async () => {
+    const second = decorFile.items.find((i) => i.id === 'week-2')!;
+    await start('choi', {
+      'week:2027-01-04': { ...claim, hints: 3, decor: ['week-1'] },
+      [WEEK]: { ...claim, hints: 3, decor: ['week-2'] },
+    });
+    const w = mount(ChestReveal);
+    expect(texts(w)).toEqual([...weekGift, phrases.weekChestDecor, second.nameVi]);
+    await w.get('[data-testid="chest-place"]').trigger('click');
+    expect(w.emitted('place')).toEqual([[second.slot]]);
+  });
+
+  it('chạm hai lần liền (chưa vẽ lại): "Bày ngay" / "Cảm ơn Tomo" lần hai không làm gì', async () => {
+    await start('choi', { [WEEK]: { ...claim, hints: 3, decor: ['week-1'] } });
+    const w = mount(ChestReveal);
+    const place = w.get('[data-testid="chest-place"]').element as HTMLButtonElement;
+    place.click();
+    place.click();
+    await flushPromises();
+    expect(w.emitted('place')).toHaveLength(1);
+    expect(w.find('[data-testid="chest"]').exists()).toBe(false);
+    w.unmount();
+    localStorage.clear();
+    const day = mount(ChestReveal);
+    const close = day.get('[data-testid="chest-close"]').element as HTMLButtonElement;
+    close.click();
+    close.click();
+    await flushPromises();
+    expect(day.find('[data-testid="chest"]').exists()).toBe(false);
+    expect(JSON.parse(localStorage.getItem(CHEST_SEEN_KEY)!)).toEqual({ [activeDoc.value!.profileId]: [WEEK] });
+  });
+
   it('chỉ có rương tuần trước thì không hiện', async () => {
     await start('cay', { 'week:2026-11-09': claim });
     const w = mount(ChestReveal);
@@ -247,6 +365,13 @@ describe('chest.ts', () => {
 
   it('lời rương tuần và lời tiến độ tuần', () => {
     expect(weekChestSegments(3).map((s) => s.text)).toEqual([phrases.weekChestOpen, '3', phrases.chestHints]);
+    expect(weekChestSegments(3, 'Đèn trăng').map((s) => s.text)).toEqual([
+      phrases.weekChestOpen,
+      '3',
+      phrases.chestHints,
+      phrases.weekChestDecor,
+      'Đèn trăng',
+    ]);
     const week = { monday: '2026-11-16', days: [], done: 1, goal: 3, claimed: false };
     expect(weekSegments(week).map((s) => s.text)).toEqual([
       phrases.weekProgress,

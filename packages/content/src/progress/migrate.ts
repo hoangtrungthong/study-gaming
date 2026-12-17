@@ -1,12 +1,13 @@
 import { AGE_GROUPS } from '../ages.js';
-import type { AgeGroup, GameKind, Subject } from '../types.js';
+import { WEEK_DECOR_ID, type AgeGroup, type GameKind, type Subject } from '../types.js';
 import { totalCounters } from './counters.js';
 import { subjects } from '../decks.js';
 import { allRegions } from '../regions.js';
 import { addDays, dayKey, isDayKey } from './day.js';
-import { weekStart } from './week.js';
+import { isWeekClaimKey, weekStart } from './week.js';
 import { EASE_MAX, EASE_MIN, IVL_MAX, LEGACY_INTERVALS, easeFromLapses, fromV4, isLearnItemId } from './srs.js';
 import {
+  CLAIM_DECOR_ID_MAX,
   CLAIM_HINTS_MAX,
   ENERGY_MAX,
   PROGRESS_SCHEMA,
@@ -320,13 +321,22 @@ function isClaimKey(key: string): boolean {
   return match[1] === 'day' || weekStart(match[2]) === match[2];
 }
 
-/** Một rương đã nhận; `hints` phải là số nguyên 0…`CLAIM_HINTS_MAX` (gói giả không làm kho phình), không thì bỏ rương. */
+/**
+ * Một rương đã nhận; `hints` phải là số nguyên 0…`CLAIM_HINTS_MAX` (gói giả không làm kho phình), không thì bỏ rương. `decor`
+ * chỉ giữ ở rương tuần và chỉ khi có đúng 1 mã dạng `week-<n>` dài tối đa `CLAIM_DECOR_ID_MAX` (rương ngày không có đồ;
+ * gói giả không chèn đồ vùng, nhiều món hay mã rất dài vào được). Khoá ngày "tương lai" vẫn giữ (LL-Q14 (a), design §6.3).
+ */
 function readClaim(value: unknown, key: string): RewardClaim | undefined {
   if (!isClaimKey(key) || !isObj(value) || !isIso(value.at)) return undefined;
   const { hints } = value;
   if (typeof hints !== 'number' || !Number.isInteger(hints) || hints < 0 || hints > CLAIM_HINTS_MAX) return undefined;
   const claim: RewardClaim = { at: value.at, hints };
-  if (Array.isArray(value.decor)) claim.decor = strings(value.decor);
+  // Kiểm độ dài mảng gốc trước (không duyệt mảng dài của gói giả); phần tử phải là chuỗi `week-<n>`
+  const { decor } = value;
+  if (isWeekClaimKey(key) && Array.isArray(decor) && decor.length === 1) {
+    const [id] = decor as unknown[];
+    if (typeof id === 'string' && id.length <= CLAIM_DECOR_ID_MAX && WEEK_DECOR_ID.test(id)) claim.decor = [id];
+  }
   return claim;
 }
 

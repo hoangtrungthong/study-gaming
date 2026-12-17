@@ -116,6 +116,8 @@ export const phrases = {
   // Nhiệm vụ tuần (learning-loop §6.4, §9): câu nháp (việc 10). Rương tuần: `weekChestOpen` + số + `chestHints`; tiến độ:
   // `weekProgress` + số + `weekProgressDays` + số + `weekProgressLeft`
   weekChestOpen: 'Cả tuần bạn chăm quá! Rương tuần có',
+  // Rương tuần có đồ của tuần (việc 9.2, 2026-12-17): `weekChestDecor` + tên đồ; câu nháp, chờ chủ sản phẩm duyệt (việc 10)
+  weekChestDecor: 'Thêm một món đồ mới cho Nhà của Tomo:',
   weekChestTitle: 'Quà cả tuần',
   weekProgress: 'Tuần này bạn đã xong',
   weekProgressDays: 'ngày. Còn',
@@ -233,6 +235,8 @@ export const phrases = {
   houseLockedBoss: 'Thắng màn trùm của vùng',
   houseLockedBonus: 'Quà thêm của vùng',
   houseLockedTail: 'để nhận món này nhé.',
+  // Đồ của tuần chưa có (learning-loop LL-W3, 2026-12-17): câu nháp, chờ chủ sản phẩm duyệt chữ và nghe (việc 10)
+  houseLockedWeek: 'Đủ ngày học trong tuần để mở rương tuần và nhận món này nhé!',
   housePutAway: 'Cất đi',
   decorRewardNew: 'Bạn nhận được đồ mới cho nhà của Tomo!',
   decorRewardPlace: 'Bày ngay',

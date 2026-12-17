@@ -401,8 +401,8 @@ thẻ mà chưa có thưởng.
 
 ## Chờ chốt
 
-LL-Q1…LL-Q18 đã chốt ngày 2026-12-14, LL-Q19…LL-Q20 ngày 2026-12-15 (các mục "Điểm chốt" ở trên). Còn một câu, mở khi làm
-việc 8–9 (2026-12-16); chỉ chặn việc 9.2, rương tuần vẫn chạy với 3 Đèn Pin.
+LL-Q1…LL-Q18 đã chốt ngày 2026-12-14, LL-Q19…LL-Q20 ngày 2026-12-15 (các mục "Điểm chốt" ở trên). LL-Q21 (dưới) đã chốt
+ngày 2026-12-17; không còn câu chờ chốt.
 
 **LL-Q21. Đồ trang trí "của tuần" là những món nào.** LL-Q12 (a) đã chốt "thêm 1 đồ trang trí 'của tuần' lấy theo thứ tự cố
 định trong danh sách đồ riêng cho rương tuần" khi Nhà của Tomo có dữ liệu đồ. Hiện trạng: phase-2 việc 19.1 đã có
@@ -419,6 +419,9 @@ việc 8–9 (2026-12-16); chỉ chặn việc 9.2, rương tuần vẫn chạy 
 - (c) Bỏ đồ tuần, chỉ 3 Đèn Pin (đổi LL-Q12 sang (b)).
 - Câu phụ: Mầm (không có quảng cáo) và Chồi / Cây nhận cùng danh sách không; màn mở rương tuần hiện đồ thế nào (hình đồ + "Bày
   ngay" như màn nhận đồ của vùng, hay chỉ hình).
+- **Đã chốt (2026-12-17):** (a), chi tiết ở `docs/game-design.md` 12.1 (LL-W1…LL-W5): 8 món `week-1`…`week-8` theo thứ tự,
+  đã phát hành thì không đổi mã / thứ tự; hết danh sách chỉ Đèn Pin; mọi nhóm tuổi cùng danh sách; Nhà hiện đồ tuần chưa có ở
+  dạng khoá; hộp mở rương tuần có hình + tên đồ và nút "Bày ngay".
 - Việc: 9.2.
 
 ## Thuật ngữ

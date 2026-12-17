@@ -4,6 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { SRS_CREDIT, credits, decorFile, playableDeck, subjects, visibleCredits } from '@study/content';
 import {
   LEVEL_NEXT,
+  STATIC_PAGE,
+  editSavedDocs,
   fillProfileForm,
   finishWithWrite,
   goOffline,
@@ -237,4 +239,41 @@ test('Mất mạng: thẻ ôn đến hạn hôm sau ôn được, tải lại v�
   await expect(homeHeading(page)).toBeVisible();
   await openIsland(page, 'en');
   await expect(page.getByTestId('island-review')).toHaveAttribute('data-state', 'none');
+});
+
+test('Mất mạng: rương ngày và rương tuần nhận được, mở được, đồ của tuần có hình (learning-loop 11.2)', async ({
+  page,
+  context,
+}) => {
+  // 2026-03-05 là thứ Năm: đã có rương ngày thứ Hai, thứ Ba, thứ Tư; nhiệm vụ hôm nay xong (vd. nhờ gộp lúc còn mạng)
+  await page.clock.setFixedTime(new Date('2026-03-05T12:00:00'));
+  await goOffline(page, context);
+  await createProfileOffline(page);
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-05'] !== undefined);
+  await editSavedDocs(
+    page,
+    (doc) => {
+      const claim = { at: '2026-03-02T03:00:00.000Z', hints: 1 };
+      doc.claims = { 'day:2026-03-02': claim, 'day:2026-03-03': claim, 'day:2026-03-04': claim };
+      const mission = (doc.missions as Record<string, { tasks: { id: string }[]; done: string[] }>)['2026-03-05']!;
+      mission.done = mission.tasks.map((t) => t.id);
+    },
+    'tomo',
+    STATIC_PAGE,
+  );
+  const chest = page.getByTestId('chest');
+  await expect(chest).toHaveAttribute('data-chest', 'day');
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveAttribute('data-chest', 'week');
+  // Hình đồ của tuần là SVG đóng gói, có trong precache
+  const img = page.getByTestId('chest-decor').locator('img');
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveCount(0);
+  await waitSaved(page, ([doc]) => {
+    const claims = (doc as unknown as { claims?: Record<string, { hints: number }> }).claims ?? {};
+    return claims['day:2026-03-05']?.hints === 1 && claims['week:2026-03-02']?.hints === 3;
+  });
+  await expect(page.getByTestId('week-goal')).toHaveText('🎁 Đã mở');
 });

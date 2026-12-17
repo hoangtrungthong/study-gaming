@@ -1,6 +1,16 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type { AgeGroup } from '@study/content';
-import { LEVEL_NEXT, finishWithWrite, muteSpeech, openIsland, playMatch, shot, startNewProfile } from './helpers';
+import {
+  LEVEL_NEXT,
+  editSavedDocs,
+  finishWithWrite,
+  muteSpeech,
+  openIsland,
+  playMatch,
+  shot,
+  startNewProfile,
+  waitSaved,
+} from './helpers';
 
 // Bản build ADS_ENABLED=true ADS_PROVIDER=fake (playwright.config.ts, cổng 4174; spec mvp-ads Yêu cầu 8.3). Nhà cung cấp
 // giả vẽ lớp phủ `ad-fake-*` thay cho quảng cáo thật. "App" = `window.__adsFakePlatform = 'android'` (chỉ bản fake đọc,
@@ -306,5 +316,54 @@ for (const [name, config] of [
   test(`Cây, ${name}: không có quảng cáo`, async ({ page }) => {
     await open(page, { age: 'cay', config });
     await mapWithoutBanner(page);
+  });
+}
+
+const AGE_NAME = { mam: 'Mầm', choi: 'Chồi', cay: 'Cây' } as const;
+
+for (const age of ['mam', 'choi', 'cay'] as const) {
+  test(`${AGE_NAME[age]} (app): rương ngày, rương tuần, "Bày ngay", dải tuần không có quảng cáo nào (learning-loop LL-Q10)`, async ({
+    page,
+  }, info) => {
+    // 2026-03-05 là thứ Năm: đã có rương ngày thứ Hai → thứ Tư, nhiệm vụ hôm nay xong → rương ngày + rương tuần
+    await page.clock.setFixedTime(new Date('2026-03-05T12:00:00'));
+    await open(page, { age });
+    await waitSaved(page, ([doc]) => doc?.missions['2026-03-05'] !== undefined);
+    await editSavedDocs(page, (doc) => {
+      const claim = { at: '2026-03-02T03:00:00.000Z', hints: 1 };
+      doc.claims = { 'day:2026-03-02': claim, 'day:2026-03-03': claim, 'day:2026-03-04': claim };
+      const mission = (doc.missions as Record<string, { tasks: { id: string }[]; done: string[] }>)['2026-03-05']!;
+      mission.done = mission.tasks.map((t) => t.id);
+    });
+    const chest = page.getByTestId('chest');
+    await expect(chest).toHaveAttribute('data-chest', 'day');
+    await page.waitForTimeout(300);
+    await expect(anyAd(page)).toHaveCount(0);
+    await page.getByTestId('chest-close').click();
+    await expect(chest).toHaveAttribute('data-chest', 'week');
+    await page.waitForTimeout(300);
+    await expect(anyAd(page)).toHaveCount(0);
+    await expect(chest.getByRole('link')).toHaveCount(0);
+    if (age === 'cay') {
+      await shot(page, info, 'ads-week-chest');
+      // "Bày ngay" của đồ của tuần (LL-W5) mở Nhà: cũng không quảng cáo
+      await page.getByTestId('chest-place').click();
+      await expect(page.getByTestId('house-tray')).toBeVisible();
+      await page.waitForTimeout(300);
+      await expect(anyAd(page)).toHaveCount(0);
+      await page.getByTestId('house-back').click();
+    } else {
+      await page.getByTestId('chest-close').click();
+      // Mầm nghe tên nút rồi rương mới đóng
+      await expect(chest).toBeHidden();
+    }
+    await expect(page.getByTestId('week-strip')).toBeVisible();
+    await expect(anyAd(page)).toHaveCount(0);
+    expect(await shownAds(page)).toEqual([]);
+    // Bản này vẫn bật quảng cáo: Cây có banner ở bản đồ (rương không phải vì quảng cáo tắt)
+    if (age === 'cay') {
+      await openIsland(page, 'en');
+      await expect(banner(page)).toBeVisible();
+    }
   });
 }

@@ -244,6 +244,19 @@ describe('rương ngày sau đồng bộ (learning-loop việc 6.3)', () => {
     expect(Object.keys(other.claims!)).toEqual([`day:${DAY}`]);
   });
 
+  it('nhiệm vụ tuần: mỗi máy nhận rương ngày của hai ngày, gộp đủ 4 ngày thì Chồi nhận một rương tuần (learning-loop 8.2)', async () => {
+    await open();
+    const mine = await createProfile({ ageGroup: 'choi', avatar: 'cat' });
+    const day = { at: '2026-11-16T07:00:00.000Z', hints: 1 };
+    await receiveSyncedDocs([{ ...serverDoc(mine), claims: { 'day:2026-11-16': day, 'day:2026-11-17': day } }]);
+    expect(Object.keys(activeDoc.value!.claims!)).toEqual(['day:2026-11-16', 'day:2026-11-17']);
+    await receiveSyncedDocs([{ ...serverDoc(mine), claims: { 'day:2026-11-18': day, 'day:2026-11-19': day } }]);
+    const { 'week:2026-11-16': week, ...days } = activeDoc.value!.claims!;
+    expect(week).toEqual({ at: NOW.toISOString(), hints: 3, decor: ['week-1'] });
+    expect(Object.keys(days)).toHaveLength(4);
+    expect(hintCount(activeDoc.value!)).toBe(hintCount({ ...activeDoc.value!, claims: days }) + 3);
+  });
+
   it('hai máy cùng nhận rương khi chưa đồng bộ: gộp còn một (lần nhận sớm hơn), kho chỉ +1', async () => {
     await open();
     const mine = await createProfile({ ageGroup: 'choi', avatar: 'cat' });

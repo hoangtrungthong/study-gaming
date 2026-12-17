@@ -135,11 +135,31 @@ const mergeDecor = (a: DecorState, b: DecorState): DecorState => ({
 });
 
 /**
- * Cùng một rương nhận ở hai máy (cùng khoá): giữ lần nhận sớm hơn; cùng lúc thì so nội dung. Chọn phần tử nhỏ nhất theo một
- * thứ tự toàn phần nên giao hoán, kết hợp, chạy lại không đổi, và kho Đèn Pin chỉ cộng một lần (learning-loop design §3.2).
+ * Cùng một rương nhận ở hai máy (cùng khoá): giữ lần nhận sớm hơn (`at`, `hints`); cùng lúc thì ít Đèn Pin hơn. Chọn phần tử nhỏ
+ * nhất theo một thứ tự toàn phần nên giao hoán, kết hợp, chạy lại không đổi, và kho Đèn Pin chỉ cộng một lần (learning-loop
+ * design §3.2).
+ *
+ * `decor` (đồ của tuần, việc 9.2) tính riêng: mã nhỏ nhất (so chuỗi) trong các bản có đồ. Như vậy bản sớm hơn mà không có đồ
+ * (vd. app bản #119 chưa có đồ của tuần) không làm mất đồ máy kia đã nhận và đã bày. Không lấy "đồ của bản sớm hơn" vì sau một
+ * lần gộp không còn biết đồ thuộc lần nhận nào, gộp ba máy theo thứ tự khác sẽ ra khác (không kết hợp); "nhỏ nhất trong các
+ * bản có đồ" thì giao hoán, kết hợp, chạy lại không đổi. Lấy mã nhỏ nhất chỉ để kết quả tất định: đồ đã có chỉ phụ thuộc
+ * việc rương có đồ hay không (`weekDecorByClaim`), nên đừng "sửa" để ưu tiên một mã có nghĩa hơn.
  */
-const firstClaim = (a: RewardClaim, b: RewardClaim): RewardClaim =>
-  (compareIso(a.at, b.at) || compareText(canonical(a), canonical(b))) <= 0 ? a : b;
+function firstClaim(a: RewardClaim, b: RewardClaim): RewardClaim {
+  // Chọn bản giữ chỉ theo `at`, `hints` (không theo `decor`: `decor` của bản đã gộp có thể là của bản khác, so theo nó thì gộp
+  // ba máy cùng `at` theo thứ tự khác sẽ ra khác). `at` bằng nhau theo chuỗi và `hints` bằng nhau thì hai bản như nhau ngoài
+  // `decor`, chọn bản nào cũng được.
+  const first = (compareIso(a.at, b.at) || a.hints - b.hints) <= 0 ? a : b;
+  const decor = [a.decor, b.decor]
+    .filter((d): d is string[] => d !== undefined && d.length > 0)
+    .sort((x, y) => compareText(canonical(x), canonical(y)))[0];
+  if (decor === first.decor || (decor === undefined && first.decor === undefined)) return first;
+  if (decor !== undefined) return { ...first, decor };
+  // Bản giữ có `decor` rỗng (gói cũ), không bản nào có đồ: bỏ trường `decor`
+  const rest = { ...first };
+  delete rest.decor;
+  return rest;
+}
 
 const mergeClaims = (a: Record<string, RewardClaim>, b: Record<string, RewardClaim>) => mergeRecord(a, b, firstClaim);
 

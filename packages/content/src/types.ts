@@ -520,11 +520,15 @@ export interface BakeryFile {
 }
 
 /**
- * Nguồn của một đồ trang trí (phase-2 P2-Q25, D-1): `region` xong vùng, `boss` thắng màn trùm, `bonus` thưởng nhân đôi
- * (quảng cáo có thưởng, người đã mua, Mầm nhận luôn).
+ * Nguồn của một đồ trang trí theo vùng (phase-2 P2-Q25, D-1): `region` xong vùng, `boss` thắng màn trùm, `bonus` thưởng nhân
+ * đôi (quảng cáo có thưởng, người đã mua, Mầm nhận luôn).
  */
 export const DECOR_SOURCES = ['region', 'boss', 'bonus'] as const;
 export type DecorSource = (typeof DECOR_SOURCES)[number];
+/** Nguồn của đồ "của tuần" (learning-loop LL-Q12): nhận ở rương tuần theo thứ tự trong file, không thuộc vùng nào. */
+export const WEEK_DECOR_SOURCE = 'week';
+/** Mã đồ của tuần (learning-loop việc 9.2): `week-<n>`, n từ 1. */
+export const WEEK_DECOR_ID = /^week-[1-9]\d*$/;
 
 /** Một ô cố định trong phòng của Tomo (P2-Q26). `id` là `SlotId` lưu trong `decor.room` của gói tiến độ. */
 export interface DecorSlot {
@@ -532,11 +536,8 @@ export interface DecorSlot {
   nameVi: string;
 }
 
-/** Một đồ trang trí (phase-2 design §7.1). Mã `<vùng>-<nguồn>`, không đổi sau khi phát hành (lưu trong gói tiến độ). */
-export interface DecorItem {
+interface DecorItemBase {
   id: string;
-  regionId: string;
-  source: DecorSource;
   /** Hình tạm (Twemoji đóng gói, P2-Q27) tới khi có `art`. */
   emoji: string;
   nameVi: string;
@@ -546,7 +547,25 @@ export interface DecorItem {
   art?: string;
 }
 
-/** `data/decor.json`: các ô của phòng và đồ của từng vùng. */
+/** Đồ của một vùng (phase-2 design §7.1). Mã `<vùng>-<nguồn>`, không đổi sau khi phát hành (lưu trong gói tiến độ). */
+export interface RegionDecorItem extends DecorItemBase {
+  regionId: string;
+  source: DecorSource;
+}
+
+/**
+ * Đồ "của tuần" (learning-loop LL-Q12, việc 9.2): mã `week-<n>`, không đổi sau khi phát hành (ghi trong `claims[week:…].decor`
+ * của gói tiến độ). Rương tuần cho đồ kế tiếp chưa có theo thứ tự trong file.
+ */
+export interface WeekDecorItem extends DecorItemBase {
+  source: typeof WEEK_DECOR_SOURCE;
+  regionId?: undefined;
+}
+
+/** Một đồ trang trí: của vùng hoặc của tuần. */
+export type DecorItem = RegionDecorItem | WeekDecorItem;
+
+/** `data/decor.json`: các ô của phòng, đồ của từng vùng và đồ của tuần. */
 export interface DecorFile {
   slots: DecorSlot[];
   items: DecorItem[];

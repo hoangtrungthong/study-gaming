@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   decorFile,
+  WEEK_DECOR_SOURCE,
   ownedDecor,
   phrases,
   placedDecor,
@@ -64,12 +65,17 @@ const shownRegions = computed(() => new Set(subjects.flatMap((s) => playableRegi
 const slotOf = (id: string | undefined) => decorFile.slots.find((s) => s.id === id) ?? null;
 const chosen = ref<DecorSlot | null>(slotOf(props.focusSlot));
 
-/** Đồ của ô: đồ của vùng người chơi thấy, cộng đồ đã có (vùng bị ẩn lại vẫn giữ đồ). Đồ đã có đứng trước. */
+/**
+ * Đồ của ô: đồ của vùng người chơi thấy, đồ của tuần (learning-loop việc 9.2, LL-W3: chưa có thì hiện khoá), cộng đồ đã có
+ * (vùng bị ẩn lại vẫn giữ đồ). Đồ đã có đứng trước.
+ */
 const trayItems = computed(() => {
   const slot = chosen.value;
   if (!slot) return [];
   const fits = decorFile.items.filter(
-    (i) => i.slot === slot.id && (owned.value.has(i.id) || shownRegions.value.has(i.regionId)),
+    (i) =>
+      i.slot === slot.id &&
+      (owned.value.has(i.id) || i.source === WEEK_DECOR_SOURCE || shownRegions.value.has(i.regionId)),
   );
   return [...fits.filter((i) => owned.value.has(i.id)), ...fits.filter((i) => !owned.value.has(i.id))];
 });
@@ -103,8 +109,12 @@ function chooseSlot(slot: DecorSlot) {
   void speaker.say(segments);
 }
 
-/** Lời Tomo nói cách nhận đồ chưa có: tên vùng nối giữa câu đầu và câu đuôi (cả hai đã có âm thanh tạo sẵn). */
+/**
+ * Lời Tomo nói cách nhận đồ chưa có: tên vùng nối giữa câu đầu và câu đuôi (cả hai đã có âm thanh tạo sẵn); đồ của tuần nhận ở
+ * rương tuần (LL-W3), mọi nhóm cùng một câu.
+ */
 function lockedSegments(item: DecorItem): SpeechSegment[] {
+  if (item.source === WEEK_DECOR_SOURCE) return [viSegment(phrases.houseLockedWeek)];
   const title = allRegions.find((r) => r.id === item.regionId)?.titleVi ?? '';
   // Mầm nhận đồ thưởng cùng lúc với đồ vùng (D-1); nhóm khác nhận ở lời mời nhân đôi (việc 19.3)
   if (item.source === 'bonus' && !little.value) return [viSegment(phrases.houseLockedBonus), viSegment(title)];

@@ -14,6 +14,8 @@ import {
 import {
   CEFR_LEVELS,
   DECOR_SOURCES,
+  WEEK_DECOR_ID,
+  WEEK_DECOR_SOURCE,
   IT_LEVELS,
   JLPT_LEVELS,
   PARTS_OF_SPEECH,
@@ -543,7 +545,8 @@ const DECOR_SLUG = /^[a-z][a-z0-9-]*$/;
 /**
  * Kiểm `data/decor.json` (phase-2 design §7.1): 6–9 ô, mã ô dạng slug không trùng, có tên; mỗi đồ có mã `<vùng>-<nguồn>`
  * không trùng, vùng có thật (`regionIds`), nguồn `region` / `boss` / `bonus`, emoji không trùng đồ khác, tên, ô có thật; mỗi
- * vùng có đồ thì đủ ba nguồn (D-1); ô nào cũng có ít nhất một đồ.
+ * vùng có đồ thì đủ ba nguồn (D-1); ô nào cũng có ít nhất một đồ. Đồ của tuần (learning-loop LL-Q12) mã `week-<n>`, không
+ * có vùng.
  */
 export function validateDecor(file: DecorFile, regionIds: ReadonlySet<string>): string[] {
   const errors: string[] = [];
@@ -564,12 +567,19 @@ export function validateDecor(file: DecorFile, regionIds: ReadonlySet<string>): 
   const sourcesOf = new Map<string, Set<string>>();
   for (const item of file.items) {
     const where = `decor/${item.id}`;
-    if (item.id !== `${item.regionId}-${item.source}`) errors.push(`${where}: mã đồ phải là "<vùng>-<nguồn>"`);
+    const week = item.source === WEEK_DECOR_SOURCE;
+    if (week ? !WEEK_DECOR_ID.test(item.id) : item.id !== `${item.regionId}-${item.source}`)
+      errors.push(week ? `${where}: mã đồ của tuần phải là "week-<số>"` : `${where}: mã đồ phải là "<vùng>-<nguồn>"`);
     if (ids.has(item.id)) errors.push(`${where}: trùng mã đồ`);
     ids.add(item.id);
-    if (!regionIds.has(item.regionId)) errors.push(`${where}: không có vùng ${item.regionId}`);
-    if (!(DECOR_SOURCES as readonly string[]).includes(item.source))
-      errors.push(`${where}: nguồn phải là region, boss hoặc bonus`);
+    if (week) {
+      if (item.regionId !== undefined) errors.push(`${where}: đồ của tuần không thuộc vùng nào`);
+    } else {
+      if (!regionIds.has(item.regionId)) errors.push(`${where}: không có vùng ${item.regionId}`);
+      if (!(DECOR_SOURCES as readonly string[]).includes(item.source))
+        errors.push(`${where}: nguồn phải là region, boss, bonus hoặc week`);
+      sourcesOf.set(item.regionId, (sourcesOf.get(item.regionId) ?? new Set()).add(item.source));
+    }
     // So không kể U+FE0F: `🖼️` và `🖼` là một hình
     const bare = item.emoji?.replace(/\uFE0F/g, '').trim();
     if (!bare) errors.push(`${where}: thiếu emoji`);
@@ -579,7 +589,6 @@ export function validateDecor(file: DecorFile, regionIds: ReadonlySet<string>): 
     if (!slots.has(item.slot)) errors.push(`${where}: không có ô ${item.slot}`);
     used.add(item.slot);
     if (item.art !== undefined && !item.art.trim()) errors.push(`${where}: art rỗng`);
-    sourcesOf.set(item.regionId, (sourcesOf.get(item.regionId) ?? new Set()).add(item.source));
   }
   for (const [regionId, sources] of sourcesOf) {
     const missing = DECOR_SOURCES.filter((s) => !sources.has(s));

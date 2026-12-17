@@ -112,6 +112,12 @@ hồ sơ (tối đa 3 lần/ngày), mời ở màn tổng kết khi kho còn ≤
 cổng phụ huynh (CK-4). Tổng tối đa 10 lượt có thưởng mỗi ngày. Bộ đếm lưu ở
 `localStorage` khoá `tomo.ads.counters.v1`.
 
+**Rương nhiệm vụ, nhiệm vụ tuần, đồ của tuần** (learning-loop LL-Q10, LL-W5): rương ngày, rương tuần
+(`components/ChestReveal.vue`, cả hình + tên đồ của tuần và nút "Bày ngay" mở Nhà), dải tuần (`components/WeekStrip.vue`) và
+thẻ nhiệm vụ không có quảng cáo, không lời mời thưởng, không liên kết mua, ở mọi nhóm kể cả Cây; không gọi `adService` (test
+`ChestReveal.test.ts`, `WeekStrip.test.ts`; E2E `ads.spec.ts` Chồi / Cây với bản bật quảng cáo, Cây bấm "Bày ngay"). Rương và
+đồ của tuần không nhân đôi bằng quảng cáo (nhân đôi chỉ cho đồ `bonus` của vùng). Luật `ads/rules.ts` không đổi.
+
 ### Nhân đôi đồ trang trí (Nhà của Tomo)
 
 Phase-2 việc 19.3, design §7.3. Viết lại 2026-12-16 (việc 19.6) theo code trên `main` `5389a86`. Đường dẫn dưới đây tính

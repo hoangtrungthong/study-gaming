@@ -5,6 +5,7 @@ import {
   alphabetHost,
   dayKey,
   decorFile,
+  WEEK_DECOR_SOURCE,
   energyLevel,
   findLevel,
   isAlphabetGame,
@@ -34,6 +35,7 @@ import {
   typingStates,
   viSegment,
   type DecorItem,
+  type RegionDecorItem,
   type GameKind,
   type Level,
   type ReviewPlan,
@@ -790,12 +792,15 @@ function freshDecor(before: Set<string> | null): DecorItem[] {
   if (!before || !doc || settings.ageGroup === 'hat') return [];
   const fresh = ownedDecor(doc).filter((id) => !before.has(id));
   if (settings.ageGroup === 'mam') {
-    const done = decorFile.items.filter((i) => i.source === 'region' && fresh.includes(i.id)).map((i) => i.regionId);
+    const done = decorFile.items
+      .filter((i): i is RegionDecorItem => i.source === 'region' && fresh.includes(i.id))
+      .map((i) => i.regionId);
     const bonus = regionBonusDue(doc, done);
     void grantActiveBonusDecor(bonus);
     fresh.push(...bonus);
   }
-  return decorFile.items.filter((i) => fresh.includes(i.id));
+  // Đồ của tuần đến cùng rương tuần: hộp mở rương ở trang chủ báo (learning-loop design §5.4), màn nhận đồ không báo lại
+  return decorFile.items.filter((i) => fresh.includes(i.id) && i.source !== WEEK_DECOR_SOURCE);
 }
 
 /** Mở màn nhận đồ với đồ đang chờ; "Để sau" / Back về đảo, cuộn tới màn vừa chơi. */
@@ -1187,7 +1192,7 @@ onBeforeUnmount(() => {
       @play-free="playFreeIn"
       @play-typing="playTyping"
       @typing="openTyping"
-      @house="openHouse()"
+      @house="openHouse"
       @theme="playTheme"
       @week-board="screen = 'weekBoard'"
     />

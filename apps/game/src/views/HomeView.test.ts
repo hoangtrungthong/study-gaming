@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import {
   alphabet,
   decks,
+  decorFile,
   emptyCounters,
   gameNamesVi,
   phrases,
@@ -191,6 +192,20 @@ describe('HomeView', () => {
     ]);
     await w.get('[data-testid="chest-close"]').trigger('click');
     expect(w.find('[data-testid="chest"]').exists()).toBe(false);
+  });
+
+  it('"Bày ngay" của rương tuần có đồ: báo `house` kèm ô của đồ (learning-loop LL-W5)', async () => {
+    await start();
+    await createProfile({ ageGroup: 'choi', avatar: 'dog' });
+    // 2026-11-19 thứ Năm, tuần 2026-11-16
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      claims: { 'week:2026-11-16': { at: '2026-11-19T02:00:00.000Z', hints: 3, decor: ['week-1'] } },
+    }));
+    const w = mount(HomeView);
+    await w.vm.$nextTick();
+    await w.get('[data-testid="chest-place"]').trigger('click');
+    expect(w.emitted('house')).toEqual([[decorFile.items.find((i) => i.id === 'week-1')!.slot]]);
   });
 
   it('gói nội dung vừa bật (CP-Q12): Tomo báo vùng mới một lần; trang chủ hiện thì chạy lượt kiểm tự động', async () => {

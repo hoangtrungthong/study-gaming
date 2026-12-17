@@ -1,9 +1,17 @@
 import decorData from '../../data/decor.json' with { type: 'json' };
 import { regions as allRegions } from '../regions.js';
-import type { DecorFile, DecorItem, Region } from '../types.js';
+import {
+  WEEK_DECOR_SOURCE,
+  type DecorFile,
+  type DecorItem,
+  type Region,
+  type RegionDecorItem,
+  type WeekDecorItem,
+} from '../types.js';
 import { REGION_SHAPE } from '../validate.js';
 import type { DecorState, EditStamp, Iso, ProgressDoc, SlotId } from './types.js';
 import { MISSING_STAMP_AT } from './migrate.js';
+import { isWeekClaimKey } from './week.js';
 
 /** Ô của phòng và đồ của từng vùng (`data/decor.json`, phase-2 design §7.1). */
 export const decorFile: DecorFile = decorData as DecorFile;
@@ -27,10 +35,66 @@ function regionDone(region: Region, levels: ProgressDoc<object>['levels']): bool
   return normal.length > 0 && normal.every((l) => levels[l.id] !== undefined);
 }
 
+/** Đồ của tuần theo thứ tự trong file (learning-loop LL-Q12): rương tuần cho đồ kế tiếp chưa có. */
+export function weekDecorItems(file: DecorFile = decorFile): WeekDecorItem[] {
+  return file.items.filter((item): item is WeekDecorItem => item.source === WEEK_DECOR_SOURCE);
+}
+
+/**
+ * Gán món đồ của tuần cho các rương tuần có đồ (learning-loop việc 9.2): khoá `week:<thứ Hai>` → mã đồ, rương có đồ (`decor`
+ * không rỗng) xếp theo khoá tăng dần nhận lần lượt các món trong file. Dùng để biết hồ sơ có những món nào: đồ đã có luôn là
+ * n món đầu danh sách, n = số rương tuần có đồ. Chỉ việc rương có đồ hay không là quan trọng; mã ghi trong rương không dùng,
+ * nên hai máy chưa đồng bộ (mỗi máy ghi một món cho cùng một tuần, hay cùng món cho hai tuần) gộp xong vẫn giữ mọi đồ đã có, vì
+ * gộp chỉ làm n tăng (`mergeProgress` giữ `decor` khi một bản có đồ). Hết danh sách thì rương thừa không có trong kết quả.
+ * Đây không phải "món rương này vừa thêm" khi có khoá tuần muộn hơn (đồng hồ chỉnh tới, LL-Q14 (a), hay máy khác): hộp mở
+ * rương dùng `weekDecorGiven`.
+ */
+export function weekDecorByClaim<S extends object>(
+  doc: ProgressDoc<S>,
+  file: DecorFile = decorFile,
+): Map<string, string> {
+  const list = weekDecorItems(file).map((item) => item.id);
+  const claims = doc.claims ?? {};
+  const keys = Object.keys(claims)
+    .filter((key) => isWeekClaimKey(key) && (claims[key]!.decor?.length ?? 0) > 0)
+    .sort();
+  return new Map(keys.slice(0, list.length).map((key, i) => [key, list[i]!]));
+}
+
+/** Đồ của tuần hồ sơ đã có: các món rương tuần cho (`weekDecorByClaim`). */
+const ownedWeekDecor = (doc: ProgressDoc<object>, file: DecorFile): Set<string> =>
+  new Set(weekDecorByClaim(doc, file).values());
+
+/**
+ * Món đồ của tuần mà rương `key` vừa thêm vào Nhà (hộp mở rương, "Bày ngay", LL-W5): món có với rương này mà không có nếu bỏ
+ * rương này đi, tức món thứ n (n = số rương tuần có đồ). Đúng cả khi đã có khoá tuần muộn hơn (rương "tương lai" do đồng hồ
+ * từng chỉnh tới vẫn giữ, LL-Q14 (a)) và khi rương tuần trước, tuần này cùng nhận một lần (hộp chỉ hiện rương tuần này, nhận
+ * sau). Rương không có đồ, không phải rương tuần hay hết danh sách thì `undefined`.
+ */
+export function weekDecorGiven<S extends object>(
+  doc: ProgressDoc<S>,
+  key: string,
+  file: DecorFile = decorFile,
+): string | undefined {
+  const claims = doc.claims ?? {};
+  if (!isWeekClaimKey(key) || !claims[key]?.decor?.length) return undefined;
+  const without = { ...claims };
+  delete without[key];
+  const before = ownedWeekDecor({ ...doc, claims: without }, file);
+  return [...ownedWeekDecor(doc, file)].find((id) => !before.has(id));
+}
+
+/** Đồ của tuần kế tiếp cho rương tuần mới: món đầu tiên trong file mà hồ sơ chưa có; hết danh sách thì `undefined`. */
+export function nextWeekDecor<S extends object>(doc: ProgressDoc<S>, file: DecorFile = decorFile): string | undefined {
+  const owned = ownedWeekDecor(doc, file);
+  return weekDecorItems(file).find((item) => !owned.has(item.id))?.id;
+}
+
 /**
  * Mã các đồ hồ sơ đã có, theo thứ tự trong file (phase-2 design §7.1, P2-Q25). Đồ vùng / trùm không lưu "đã có": đồ `region`
- * khi xong mọi màn thường của vùng, đồ `boss` khi có `levels[<vùng>-l7]`; đồ `bonus` khi có trong `decor.bonus`. Vì suy
- * từ `levels` (gộp theo max) và `decor.bonus` (gộp bằng hợp), gộp gói không bao giờ làm mất đồ (Yêu cầu 8.3).
+ * khi xong mọi màn thường của vùng, đồ `boss` khi có `levels[<vùng>-l7]`; đồ `bonus` khi có trong `decor.bonus`; đồ của tuần
+ * theo rương tuần (`ownedWeekDecor`). Vì suy từ `levels` (gộp theo max), `decor.bonus` và `claims` (gộp bằng hợp), gộp gói
+ * không bao giờ làm mất đồ (Yêu cầu 8.3).
  */
 export function ownedDecor<S extends object>(
   doc: ProgressDoc<S>,
@@ -39,8 +103,10 @@ export function ownedDecor<S extends object>(
 ): string[] {
   const byId = new Map(regionList.map((r) => [r.id, r]));
   const bonus = doc.decor?.bonus ?? {};
+  const week = ownedWeekDecor(doc, file);
   return file.items
     .filter((item) => {
+      if (item.source === WEEK_DECOR_SOURCE) return week.has(item.id);
       if (item.source === 'bonus') return bonus[item.id] !== undefined;
       if (item.source === 'boss') return doc.levels[bossLevelOf(item.regionId)] !== undefined;
       const region = byId.get(item.regionId);
@@ -144,7 +210,8 @@ export function regionBonusDue<S extends object>(
     file.items.filter((i) => i.source === 'region' && owned.has(i.id)).map((i) => i.regionId),
   );
   return file.items
-    .filter((i) => i.source === 'bonus' && !owned.has(i.id) && doneRegions.has(i.regionId))
+    .filter((i): i is RegionDecorItem => i.source === 'bonus')
+    .filter((i) => !owned.has(i.id) && doneRegions.has(i.regionId))
     .filter((i) => regionIds === undefined || regionIds.includes(i.regionId))
     .map((i) => i.id);
 }

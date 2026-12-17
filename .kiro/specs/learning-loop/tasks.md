@@ -12,7 +12,7 @@ Ký hiệu nơi làm: **[dev]** làm được trên máy dev (Docker); **[CI]** 
 thanh / chữ.
 
 LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), LL-Q19, LL-Q20 ngày 2026-12-15. LL-Q21 (đồ "của tuần", mở
-2026-12-16) còn chờ chốt và chỉ chặn việc 9.2. Câu tương ứng của từng phần: 1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7, LL-Q20), 6–7 (LL-Q8…LL-Q10, LL-Q15,
+2026-12-16) đã chốt 2026-12-17 (LL-W1…LL-W5). Câu tương ứng của từng phần: 1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7, LL-Q20), 6–7 (LL-Q8…LL-Q10, LL-Q15,
 LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
 
 - [x] 0. Hỏi chủ sản phẩm LL-Q1…LL-Q18 (`requirements.md`); ghi câu trả lời vào `docs/game-design.md` mục 12.1, chuyển điểm đã
@@ -125,17 +125,20 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
         không tính, nhận một lần, nhóm tuổi đổi giữa tuần. **2026-12-16:** đặt ở `rewards.ts` cùng `WEEK_CHEST_HINTS`,
         `weekClaimKey` (để `week.ts` chỉ là lịch, không vòng import); `weekProgress` nhận thêm `monday` tuỳ chọn; rương tuần xét
         sau rương ngày trong cùng lần gọi (ngày thứ đủ mục tiêu nhận cả hai rương cùng lần lưu)
-- [ ] 9. Dải tuần (design §6.4) — **[dev]**, sau việc 8, LL-Q16. 9.1, 9.3 xong 2026-12-16; 9.2 mở (LL-Q21)
+- [x] 9. Dải tuần (design §6.4) — **[dev]**, sau việc 8, LL-Q16. 9.1, 9.3 xong 2026-12-16; 9.2 xong 2026-12-17
   - [x] 9.1 `components/WeekStrip.vue` trong `MissionCard.vue` (Chồi / Cây) và hộp quà Mầm; `ChestReveal` cho rương tuần. Test
         `WeekStrip.test.ts` (ô, `aria-label`, đọc), không quảng cáo. **2026-12-16:** dải là một nút (chạm thì Tomo đọc tiến độ,
         cả Chồi / Cây); Mầm tự nghe tiến độ tuần sau lời nhiệm vụ (Yêu cầu 9.2); `ChestReveal` hiện lần lượt rương ngày rồi
         rương tuần chưa mở, danh sách đã xem giữ khoá hôm nay + tuần này (`markChestSeen(…, current)`); câu nháp
         `weekChestOpen`, `weekChestTitle`, `weekProgress*`, `weekDone` (việc 10)
-  - [ ] 9.2 Khi phase-2 việc 19.1 đã xong (LL-Q12 (a)): danh sách đồ "của tuần" trong `data/decor.json`, `claims[...].decor`,
+  - [x] 9.2 Khi phase-2 việc 19.1 đã xong (LL-Q12 (a)): danh sách đồ "của tuần" trong `data/decor.json`, `claims[...].decor`,
         `ownedDecor` tính cả đồ tuần. Test gộp không mất đồ. Không thì để việc này mở. **2026-12-16:** 19.1 đã có trên `main`
         nhưng `data/decor.json` chỉ có đồ của vùng (`region` / `boss` / `bonus`), chưa có đồ nào "của tuần"; chọn đồ (số
         lượng, tên, emoji, ô, thứ tự, hết danh sách thì sao) là quyết định của chủ sản phẩm → **LL-Q21** ("Chờ chốt" của
-        `requirements.md`); việc này mở tới khi chốt
+        `requirements.md`); việc này mở tới khi chốt. **2026-12-17 (nhánh `feat/loop-week-decor`, DoD
+        `docs/dod/learning-loop-week-decor_2026-12-17.md`):** LL-Q21 chốt (LL-W1…LL-W5); 8 món `week-1…8`, `nextWeekDecor`,
+        `ownedDecor` bù đồ khi gộp, `validateDecor` kiểm nguồn `week`, Nhà hiện đồ tuần khoá (`houseLockedWeek`), hộp mở rương
+        tuần có hình + tên đồ và "Bày ngay"; `readClaim` chỉ giữ `decor` đúng 1 mã `week-<n>` ở khoá `week:`
   - [x] 9.3 Xem ảnh chụp khổ điện thoại và máy tính. **2026-12-16:** E2E `progress.spec.ts` "Nhiệm vụ tuần" (Chồi: dải 2/4,
         rương ngày rồi rương tuần, "🎁 Đã mở"; Mầm: hộp quà có chấm), ảnh `home-week-*` (kết quả ở DoD)
 

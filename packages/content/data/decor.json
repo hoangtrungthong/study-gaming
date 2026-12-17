@@ -389,6 +389,62 @@
       "emoji": "🍿",
       "nameVi": "Bỏng ngô",
       "slot": "table"
+    },
+    {
+      "id": "week-1",
+      "source": "week",
+      "emoji": "🌙",
+      "nameVi": "Đèn trăng",
+      "slot": "ceiling"
+    },
+    {
+      "id": "week-2",
+      "source": "week",
+      "emoji": "🐳",
+      "nameVi": "Cá voi bông",
+      "slot": "shelf"
+    },
+    {
+      "id": "week-3",
+      "source": "week",
+      "emoji": "🎸",
+      "nameVi": "Đàn ghi-ta",
+      "slot": "wall-right"
+    },
+    {
+      "id": "week-4",
+      "source": "week",
+      "emoji": "🌷",
+      "nameVi": "Hoa tulip",
+      "slot": "window"
+    },
+    {
+      "id": "week-5",
+      "source": "week",
+      "emoji": "⚽",
+      "nameVi": "Quả bóng",
+      "slot": "floor"
+    },
+    {
+      "id": "week-6",
+      "source": "week",
+      "emoji": "🪀",
+      "nameVi": "Con yo-yo",
+      "slot": "table"
+    },
+    {
+      "id": "week-7",
+      "source": "week",
+      "emoji": "📷",
+      "nameVi": "Máy ảnh",
+      "slot": "shelf"
+    },
+    {
+      "id": "week-8",
+      "source": "week",
+      "emoji": "☂️",
+      "nameVi": "Chiếc ô",
+      "slot": "wall-left"
     }
   ]
 }
