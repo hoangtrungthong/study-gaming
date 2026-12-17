@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { decks } from './decks';
 import { phrases, transferPhrases } from './phrases';
+import { decorFile } from './progress/decor';
+import { DAY_CHEST_HINTS, WEEK_CHEST_HINTS, WEEK_GOAL } from './progress/rewards';
 import { TIERS, mazes, regions, sentenceDecks } from './regions';
 import {
+  SPOKEN_NUMBER_MAX,
   chunkSegment,
   collectSpeech,
   introGreetings,
@@ -94,6 +97,39 @@ describe('câu đọc của các trò mới', () => {
     }
     expect(phrases.missionIntro).toContain('một lượt ôn tập');
     expect(phrases.missionIntro).not.toContain('Mưa Chữ');
+  });
+
+  it('mọi câu của thẻ nhiệm vụ, rương và dải tuần có trong danh sách đọc (learning-loop việc 10.1)', () => {
+    const keys = collectSpeech([decks.en], { decor: decorFile }).map(speechKey);
+    // Lời thẻ nhiệm vụ (`MissionCard.readSegments`), nút "Bày ngay" của hộp rương tuần có đồ
+    for (const text of [
+      phrases.missionIntro,
+      phrases.missionGift,
+      phrases.missionLeft,
+      phrases.missionPlay,
+      phrases.missionAllDone,
+      phrases.missionDoneToday,
+      phrases.decorRewardPlace,
+    ]) {
+      expect(keys).toContain(`vi|${text}`);
+    }
+    // Lời hứa quà tách khỏi `missionIntro` (Hạt không có rương nên không nghe câu này, design §9)
+    expect(phrases.missionGift).toContain('tặng quà');
+    expect(phrases.missionIntro).not.toContain('tặng quà');
+    // Tên đồ của tuần (LL-W1) đọc sau `weekChestDecor`
+    const weekItems = decorFile.items.filter((item) => item.source === 'week');
+    expect(weekItems.length).toBeGreaterThan(0);
+    for (const item of weekItems) expect(keys).toContain(`vi|${item.nameVi}`);
+    // Số Đèn Pin của rương, số ngày của dải tuần đọc bằng `numberSegments`: mọi số đều có âm thanh sẵn
+    const numbers = [
+      ...Object.values(DAY_CHEST_HINTS),
+      ...Object.values(WEEK_CHEST_HINTS),
+      ...Object.values(WEEK_GOAL),
+    ];
+    for (const n of numbers) {
+      expect(n).toBeLessThanOrEqual(SPOKEN_NUMBER_MAX);
+      expect(keys).toContain(`vi|${n}`);
+    }
   });
 
   it('không có nội dung thêm thì chỉ gom bộ từ và câu cố định', () => {

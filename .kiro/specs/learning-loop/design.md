@@ -444,7 +444,13 @@ Câu mới trong `phrases.ts` (đọc bằng `viSegment`, tạo âm thanh theo `
 | `weekChestTitle` (2026-12-16) | "Quà cả tuần" (tiêu đề màn mở rương tuần) |
 | `taskGone` | "Màn này đã đổi, Tomo tính là xong cho bạn." |
 
-Số đọc bằng `numberSegments` như hiện nay (`MissionCard.vue:126`).
+Số đọc bằng `numberSegments` như hiện nay (`MissionCard.vue:214`).
+
+Câu trong code khác đề xuất (việc 10.1, 2026-12-17; vẫn là bản nháp chờ duyệt): `missionIntro` giữ "có cả một lượt ôn
+tập" của review-srs; câu hứa quà tách thành `missionGift` "Làm xong hết thì Tomo tặng quà nhé.", đọc sau `missionIntro`
+chỉ khi `DAY_CHEST_HINTS` của nhóm > 0 (Hạt ở trang chủ thường cũng nghe thẻ nhiệm vụ nhưng không có rương); `missionFree` là "Chơi tự do một lượt trò này nhé." (việc
+đã chọn sẵn trò). Câu thêm sau bảng: `chestHints`, `chestTitle`, `chestThanks`, `weekProgressDays`, `weekProgressLeft`,
+`weekChestDecor`, `houseLockedWeek` (`packages/content/src/phrases.ts:101-128`, `:241-242`).
 
 ## 10. Offline và đồng bộ
 
