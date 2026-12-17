@@ -52,9 +52,17 @@ export function chestSegments(hints: number): SpeechSegment[] {
   return [viSegment(phrases.chestOpen), ...numberSegments(hints), viSegment(phrases.chestHints)];
 }
 
-/** Lời rương tuần: "Cả tuần bạn chăm quá! Rương tuần có <n> Đèn Pin." (design §9). */
-export function weekChestSegments(hints: number): SpeechSegment[] {
-  return [viSegment(phrases.weekChestOpen), ...numberSegments(hints), viSegment(phrases.chestHints)];
+/**
+ * Lời rương tuần: "Cả tuần bạn chăm quá! Rương tuần có <n> Đèn Pin." rồi "Thêm một món đồ mới cho Nhà của Tomo: <tên>" nếu
+ * rương có đồ của tuần (design §9, việc 9.2).
+ */
+export function weekChestSegments(hints: number, decorName?: string): SpeechSegment[] {
+  return [
+    viSegment(phrases.weekChestOpen),
+    ...numberSegments(hints),
+    viSegment(phrases.chestHints),
+    ...(decorName ? [viSegment(phrases.weekChestDecor), viSegment(decorName)] : []),
+  ];
 }
 
 /**

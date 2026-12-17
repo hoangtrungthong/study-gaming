@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { addDays } from './day';
-import { weekDays, weekStart } from './week';
+import { isWeekClaimKey, weekDays, weekStart } from './week';
 
 const originalTz = process.env.TZ;
 afterEach(() => {
@@ -32,6 +32,8 @@ describe('weekStart (LL-Q13)', () => {
 
   it('giờ mùa hè không làm lệch ngày (TZ America/New_York)', () => {
     process.env.TZ = 'America/New_York';
+    // TZ thật sự có hiệu lực: 07:30Z ngày nhảy giờ là 03:30 EDT (không thì test này không kiểm gì)
+    expect(new Date('2026-03-08T07:30:00Z').getHours()).toBe(3);
     // 2026-03-08 (Chủ nhật, ngày 23 giờ) và 2026-11-01 (Chủ nhật, ngày 25 giờ)
     expect(weekStart('2026-03-08')).toBe('2026-03-02');
     expect(weekStart('2026-03-09')).toBe('2026-03-09');
@@ -54,5 +56,11 @@ describe('weekDays', () => {
       '2027-01-03',
     ]);
     expect(weekDays('2028-02-28')[1]).toBe('2028-02-29');
+  });
+
+  it('isWeekClaimKey: chỉ khoá `week:` (khoá ngày, khoá lạ không phải)', () => {
+    expect(isWeekClaimKey('week:2026-12-14')).toBe(true);
+    expect(isWeekClaimKey('day:2026-12-14')).toBe(false);
+    expect(isWeekClaimKey('weekly:2026-12-14')).toBe(false);
   });
 });

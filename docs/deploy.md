@@ -187,6 +187,11 @@ merge); trên máy chủ thật thì kiểm `/api/health` và một lần đồn
   đọc gói 5 trong máy là "bản mới hơn", chỉ đọc (`repo.ts` `readNewer`): trẻ chơi được nhưng tiến độ trong khoảng hạ bản không
   được lưu, tải lại là mất.
 
+**Đồ của tuần (learning-loop việc 9.2, nhánh `feat/loop-week-decor`):** gói không đổi `schema`, nhưng luật gộp `claims` đổi:
+cùng khoá tuần thì giữ `decor` của bản có đồ (`merge.ts` `firstClaim`). App bản #119 (chưa có đồ của tuần) gộp trên máy theo
+luật cũ nên có thể bỏ `decor` của rương tuần máy khác đã nhận; máy chủ bản mới gộp lại thì có lại `decor`. Vì vậy deploy máy
+chủ (và bản web) **trước** khi phát hành app cửa hàng có đồ của tuần, như mọi lần đổi luật gộp; không cần migration.
+
 ## 7. Sao lưu, khôi phục và giám sát
 
 **Sao lưu (CC-23, `docker/backup/backup.sh`):** mỗi 24 giờ `pg_dump -Fc` → kiểm `pg_restore --list` đọc được → mã hoá bằng `age`

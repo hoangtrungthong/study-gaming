@@ -18,6 +18,8 @@ import {
   weekProgress,
 } from './rewards';
 import { CLAIM_HINTS_MAX, type Mission, type MissionTask, type ProgressDoc, type RewardClaim } from './types';
+import type { DecorFile } from '../types';
+import { weekDecorGiven } from './decor';
 import { addDays } from './day';
 import { AGE_GROUPS } from '../ages';
 
@@ -194,7 +196,7 @@ describe('nhiệm vụ tuần (design §6.2, LL-Q11…LL-Q14)', () => {
     const doc = withDays([MON, addDays(MON, 1)], { [wed]: doneMission() });
     const out = run(doc);
     expect(out.claims?.[dayClaimKey(wed)]).toBeDefined();
-    expect(out.claims?.[weekClaimKey(MON)]).toEqual({ at: at(10).toISOString(), hints: 3 });
+    expect(out.claims?.[weekClaimKey(MON)]).toEqual({ at: at(10).toISOString(), hints: 3, decor: ['week-1'] });
     expect(hintCount(out)).toBe(hintCount(doc) + 1 + 3);
     // Chủ nhật tuần trước và thứ Năm (sau hôm nay, đồng hồ từng chỉnh tới) không tính: 2 ngày, chưa đủ
     const short = withDays([MON, '2026-12-13', addDays(MON, 3)], { [wed]: doneMission() });
@@ -208,7 +210,11 @@ describe('nhiệm vụ tuần (design §6.2, LL-Q11…LL-Q14)', () => {
       claimRewards(doc, { today, now: new Date(2026, 11, 17, hour), ageGroup });
     const doc = withDays(days);
     const mam = run(doc, 'mam');
-    expect(mam.claims?.[weekClaimKey(MON)]).toEqual({ at: new Date(2026, 11, 17, 10).toISOString(), hints: 3 });
+    expect(mam.claims?.[weekClaimKey(MON)]).toEqual({
+      at: new Date(2026, 11, 17, 10).toISOString(),
+      hints: 3,
+      decor: ['week-1'],
+    });
     expect(hintCount(mam)).toBe(hintCount(doc) + 3);
     // Gọi lại không đổi gói
     expect(run(mam, 'mam', 12)).toBe(mam);
@@ -245,11 +251,41 @@ describe('nhiệm vụ tuần (design §6.2, LL-Q11…LL-Q14)', () => {
     expect(a.claims?.[weekClaimKey(MON)]).toBeUndefined();
     const ab = mergeProgress(a, b);
     expect(ab).toEqual(mergeProgress(b, a));
-    expect(ab.claims?.[weekClaimKey(MON)]).toEqual({ at: at(11).toISOString(), hints: 3 });
+    expect(ab.claims?.[weekClaimKey(MON)]).toEqual({ at: at(11).toISOString(), hints: 3, decor: ['week-1'] });
     expect(hintCount(ab)).toBe(hintCount(doc) + 1 + 3);
     // Hai máy cùng nhận rương tuần: gộp giữ lần sớm hơn
     const c = claimRewards(doc, { today: wed, now: at(9), ageGroup: 'mam' });
-    expect(mergeProgress(ab, c).claims?.[weekClaimKey(MON)]).toEqual({ at: at(9).toISOString(), hints: 3 });
+    expect(mergeProgress(ab, c).claims?.[weekClaimKey(MON)]).toEqual({
+      at: at(9).toISOString(),
+      hints: 3,
+      decor: ['week-1'],
+    });
     expect(hintCount(mergeProgress(ab, c))).toBe(hintCount(ab));
+  });
+
+  it('đồ của tuần (việc 9.2): tuần trước món 1, tuần này món 2; hết danh sách thì chỉ 3 Đèn Pin (LL-W2)', () => {
+    const last = addDays(MON, -7);
+    const doc = withDays([last, addDays(last, 1), addDays(last, 2), MON, addDays(MON, 1), addDays(MON, 2)]);
+    const real = claimRewards(doc, { today: addDays(MON, 2), now: at(10), ageGroup: 'mam' });
+    expect(real.claims?.[weekClaimKey(last)]?.decor).toEqual(['week-1']);
+    expect(real.claims?.[weekClaimKey(MON)]?.decor).toEqual(['week-2']);
+    const one: DecorFile = {
+      slots: [{ id: 'wall', nameVi: 'Tường' }],
+      items: [{ id: 'week-1', source: 'week', emoji: '🌙', nameVi: 'Trăng', slot: 'wall' }],
+    };
+    const short = claimRewards(doc, { today: addDays(MON, 2), now: at(10), ageGroup: 'mam', decor: one });
+    expect(short.claims?.[weekClaimKey(last)]?.decor).toEqual(['week-1']);
+    expect(short.claims?.[weekClaimKey(MON)]).toEqual({ at: at(10).toISOString(), hints: 3 });
+  });
+
+  it('đã có rương tuần "tương lai" (đồng hồ từng chỉnh tới, LL-Q14 (a)) có week-1: rương tuần hôm nay ghi week-2, hộp hiện week-2', () => {
+    const doc = withDays([MON, addDays(MON, 1), addDays(MON, 2)]);
+    const future: ProgressDoc = {
+      ...doc,
+      claims: { ...doc.claims, 'week:2027-01-04': { at: '2027-01-05T00:00:00.000Z', hints: 3, decor: ['week-1'] } },
+    };
+    const out = claimRewards(future, { today: '2026-12-17', now: at(10), ageGroup: 'mam' });
+    expect(out.claims?.[weekClaimKey(MON)]?.decor).toEqual(['week-2']);
+    expect(weekDecorGiven(out, weekClaimKey(MON))).toBe('week-2');
   });
 });

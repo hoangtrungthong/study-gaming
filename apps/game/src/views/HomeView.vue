@@ -37,7 +37,8 @@ const emit = defineEmits<{
   playFree: [subject: Subject, game: GameKind];
   playTyping: [lessonId: string];
   typing: [];
-  house: [];
+  /** `slot`: "Bày ngay" của rương tuần mở Nhà ở ô của đồ (learning-loop LL-W5). */
+  house: [slot?: string];
   theme: [subject: Subject, level: Level];
   weekBoard: [];
 }>();
@@ -268,7 +269,7 @@ onBeforeUnmount(() => {
     />
 
     <!-- Rương ngày chưa mở trên máy này (learning-loop design §5.4): sau thẻ nhiệm vụ để rương nhận lúc thẻ gắn đã có -->
-    <ChestReveal v-if="activeDoc" ref="chest" />
+    <ChestReveal v-if="activeDoc" ref="chest" @place="(slot: string) => emit('house', slot)" />
   </main>
 </template>
 

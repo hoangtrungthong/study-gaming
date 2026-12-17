@@ -196,6 +196,48 @@ describe('mergeProgress — từng trường', () => {
     expect(mergeProgress(x, y).claims).toEqual(mergeProgress(y, x).claims);
   });
 
+  it('claims cùng khoá tuần: bản sớm không có đồ thì vẫn giữ đồ của bản kia; giao hoán, kết hợp, chạy lại không đổi (việc 9.2)', () => {
+    const W = 'week:2026-11-02';
+    const sides = [
+      // Bản #119 (chưa có đồ của tuần) nhận sớm nhất
+      doc({ claims: { [W]: claim('2026-11-05T00:00:00Z', 3) } }),
+      doc({ claims: { [W]: claim('2026-11-05T02:00:00Z', 3, ['week-2']) } }),
+      doc({ claims: { [W]: claim('2026-11-05T01:00:00Z', 3, ['week-1']) } }),
+      doc({ claims: { [W]: claim('2026-11-05T03:00:00Z', 3) } }),
+      // Cùng `at` với bản sớm nhất: khác `hints`, có / không có đồ (gộp ba bản cùng `at` vẫn kết hợp)
+      doc({ claims: { [W]: claim('2026-11-05T00:00:00Z', 2, ['week-3']) } }),
+      doc({ claims: { [W]: claim('2026-11-05T00:00:00Z', 4) } }),
+      doc({ claims: { [W]: claim('2026-11-05T00:00:00Z', 3, ['week-4']) } }),
+    ];
+    const [early, b, c] = sides as [ProgressDoc, ProgressDoc, ProgressDoc];
+    expect(mergeProgress(early, b).claims![W]).toEqual(claim('2026-11-05T00:00:00Z', 3, ['week-2']));
+    expect(mergeProgress(b, early).claims![W]).toEqual(claim('2026-11-05T00:00:00Z', 3, ['week-2']));
+    // Mọi cặp, mọi bộ ba theo mọi cách nhóm: cùng kết quả; gộp với chính nó không đổi
+    const all = sides.reduce((x, y) => mergeProgress(x, y));
+    // Giữ bản cùng lúc sớm nhất, ít Đèn Pin nhất (2); đồ là mã nhỏ nhất trong mọi bản có đồ
+    expect(all.claims![W]).toEqual(claim('2026-11-05T00:00:00Z', 2, ['week-1']));
+    expect(sides.slice(0, 4).reduce((x, y) => mergeProgress(x, y)).claims![W]).toEqual(
+      claim('2026-11-05T00:00:00Z', 3, ['week-1']),
+    );
+    for (const x of sides) {
+      expect(mergeProgress(x, x).claims).toEqual(x.claims);
+      for (const y of sides) {
+        expect(mergeProgress(x, y).claims).toEqual(mergeProgress(y, x).claims);
+        for (const z of sides) {
+          expect(mergeProgress(mergeProgress(x, y), z).claims).toEqual(mergeProgress(x, mergeProgress(y, z)).claims);
+        }
+      }
+    }
+    expect(mergeProgress(all, all).claims).toEqual(all.claims);
+    // Không bản nào có đồ: không có trường `decor`
+    expect(mergeProgress(early, sides[3]!).claims![W]).toEqual(claim('2026-11-05T00:00:00Z', 3));
+    expect(mergeProgress(early, sides[3]!).claims![W]).not.toHaveProperty('decor');
+    // Bản sớm có `decor` rỗng (gói cũ), bản kia không có đồ: bỏ `decor` rỗng
+    const empty = doc({ claims: { [W]: { ...claim('2026-11-04T00:00:00Z', 3), decor: [] } } });
+    expect(mergeProgress(empty, sides[3]!).claims![W]).toEqual(claim('2026-11-04T00:00:00Z', 3));
+    expect(c.claims![W]!.decor).toEqual(['week-1']);
+  });
+
   it('claims thiếu ở cả hai bên thì gói gộp không có trường claims; thiếu một bên thì lấy bên kia', () => {
     expect(mergeProgress(doc(), doc())).not.toHaveProperty('claims');
     const one = doc({ claims: { 'day:2026-11-03': claim(T0) } });

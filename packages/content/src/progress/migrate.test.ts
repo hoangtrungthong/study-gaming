@@ -113,7 +113,7 @@ describe('migrateProgress', () => {
       },
       claims: {
         'day:2026-11-19': { at: '2026-11-19T03:00:00.000Z', hints: 1 },
-        'week:2026-11-16': { at: '2026-11-19T03:00:00.000Z', hints: 3, decor: ['en-r1-week'] },
+        'week:2026-11-16': { at: '2026-11-19T03:00:00.000Z', hints: 3, decor: ['week-1'] },
       },
     };
     expect(migrateProgress(JSON.parse(JSON.stringify(full)))).toEqual(full);
@@ -555,7 +555,7 @@ describe('migrateProgress — gói 5 (learning-loop design §3.3)', () => {
     const claims = {
       'day:2026-12-10': { at, hints: 1, extra: true },
       'day:2028-02-29': { at, hints: 0 },
-      'week:2026-12-07': { at, hints: 3, decor: ['a', 5, 'b'] },
+      'week:2026-12-07': { at, hints: 3, decor: ['week-2'] },
       // 2026-12-28 → 2027-01-03 là một tuần bình thường; 2025-12-29 cũng là thứ Hai (trước mốc tính thứ)
       'week:2026-12-28': { at, hints: 10, decor: 'x' },
       'week:2025-12-29': { at, hints: 2 },
@@ -576,10 +576,54 @@ describe('migrateProgress — gói 5 (learning-loop design §3.3)', () => {
     expect(doc.claims).toEqual({
       'day:2026-12-10': { at, hints: 1 },
       'day:2028-02-29': { at, hints: 0 },
-      'week:2026-12-07': { at, hints: 3, decor: ['a', 'b'] },
+      'week:2026-12-07': { at, hints: 3, decor: ['week-2'] },
       'week:2026-12-28': { at, hints: 10 },
       'week:2025-12-29': { at, hints: 2 },
     });
+  });
+
+  it('claims: decor chỉ giữ ở rương tuần, đúng 1 mã week-<n>; rương ngày có decor thì bỏ decor, giữ rương', () => {
+    const claims = {
+      'day:2026-12-10': { at, hints: 1, decor: ['week-1'] },
+      'week:2026-11-02': { at, hints: 3, decor: ['week-1'] },
+      'week:2026-11-09': { at, hints: 3, decor: ['week-1', 'week-2'] },
+      'week:2025-11-03': { at, hints: 3, decor: ['week-1', 5] },
+      'week:2025-11-10': { at, hints: 3, decor: ['week-1', null] },
+      'week:2025-11-17': { at, hints: 3, decor: [null] },
+      // 12 ký tự giữ, 13 ký tự bỏ (CLAIM_DECOR_ID_MAX)
+      'week:2025-11-24': { at, hints: 3, decor: ['week-9999999'] },
+      'week:2025-12-01': { at, hints: 3, decor: ['week-12345678'] },
+      'week:2026-11-16': { at, hints: 3, decor: ['fr-1-region'] },
+      'week:2026-11-23': { at, hints: 3, decor: ['week-0'] },
+      'week:2026-11-30': { at, hints: 3, decor: ['week-01'] },
+      'week:2026-12-07': { at, hints: 3, decor: [5] },
+      'week:2026-12-14': { at, hints: 3, decor: [] },
+    };
+    expect(read(raw(5, {}, { claims })).claims).toEqual({
+      'day:2026-12-10': { at, hints: 1 },
+      'week:2026-11-02': { at, hints: 3, decor: ['week-1'] },
+      'week:2026-11-09': { at, hints: 3 },
+      'week:2025-11-03': { at, hints: 3 },
+      'week:2025-11-10': { at, hints: 3 },
+      'week:2025-11-17': { at, hints: 3 },
+      'week:2025-11-24': { at, hints: 3, decor: ['week-9999999'] },
+      'week:2025-12-01': { at, hints: 3 },
+      'week:2026-11-16': { at, hints: 3 },
+      'week:2026-11-23': { at, hints: 3 },
+      'week:2026-11-30': { at, hints: 3 },
+      'week:2026-12-07': { at, hints: 3 },
+      'week:2026-12-14': { at, hints: 3 },
+    });
+  });
+
+  it('claims: khoá ngày "tương lai" so với giờ đọc vẫn giữ (LL-Q14 (a), design §6.3: Đèn Pin đã cộng, gói không xoá)', () => {
+    const claims = {
+      'day:2026-12-17': { at, hints: 1 },
+      'day:2026-12-25': { at, hints: 1 },
+      'week:2026-12-28': { at, hints: 3, decor: ['week-1'] },
+    };
+    const doc = migrateProgress(raw(5, {}, { claims }), new Date('2026-12-17T12:00:00.000Z')) as ProgressDoc;
+    expect(doc.claims).toEqual(claims);
   });
 
   it('claims thiếu, rỗng, hỏng hết hoặc không phải bản ghi thì gói không có trường claims', () => {

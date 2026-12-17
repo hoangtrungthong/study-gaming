@@ -1618,6 +1618,25 @@ describe('rương ngày (learning-loop việc 6.3)', () => {
     expect(hintsLeft.value).toBe(before + 1);
   });
 
+  it('việc cuối của ngày thứ 3 trong tuần (Mầm): rương ngày và rương tuần vào gói cùng lần lưu, kho +4 (learning-loop 8.2)', async () => {
+    const { db } = await start();
+    const id = await createProfile({ ageGroup: 'mam', avatar: 'cat' });
+    const old = { at: NOW.toISOString(), hints: 1 };
+    await updateActiveDoc((d) => ({ ...d, claims: { 'day:2026-11-16': old, 'day:2026-11-17': old } }));
+    await setMission(mission([`level:${l1}`]));
+    // Lượt đầu trong ngày đã nhận quà Đèn Pin của ngày, để chỉ đếm phần của rương
+    await recordLevelResult(level(l1!));
+    const before = hintsLeft.value;
+    await recordLevelResult(level(l2!));
+    expect((await storedDoc(db, id)).claims).toEqual({
+      'day:2026-11-16': old,
+      'day:2026-11-17': old,
+      [`day:${DAY}`]: { at: NOW.toISOString(), hints: 1 },
+      'week:2026-11-16': { at: NOW.toISOString(), hints: 3, decor: ['week-1'] },
+    });
+    expect(hintsLeft.value).toBe(before + 4);
+  });
+
   it('Hạt không nhận rương', async () => {
     await start();
     await createProfile({ ageGroup: 'hat', avatar: 'cat' });

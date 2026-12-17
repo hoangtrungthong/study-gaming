@@ -75,7 +75,7 @@ function read(): void {
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--touch);
   padding: 4px 6px;
   border: none;
   border-radius: 14px;

@@ -382,8 +382,30 @@ export function weekProgress<S extends object>(
   chưa lưu). Chồi / Cây: dải ngay dưới tiêu đề thẻ, hiện cả khi danh sách việc gập. Mầm: hộp quà cạnh nút "Chơi" lớn (cột
   `auto` của `.mission-big`, cao ≥ 80 px), chấm theo `goal`, đã mở thì mọi chấm tô và nền `--leaf-soft`; Tomo đọc tiến độ
   tuần sau lời nhiệm vụ khi tự đọc / bấm nghe (Yêu cầu 9.2). Hạt (`WEEK_GOAL` 0) không hiện gì.
-- **Đồ "của tuần" (LL-Q12, việc 9.2):** chưa làm. `data/decor.json` chỉ có đồ của vùng; danh sách đồ tuần chờ chủ sản phẩm
-  chọn (LL-Q21, `requirements.md` "Chờ chốt"). Rương tuần hiện chỉ có Đèn Pin; `RewardClaim.decor` đã đọc / gộp được.
+- **Đồ "của tuần" (LL-Q12, LL-Q21, việc 9.2; bản đã làm 2026-12-17, nhánh `feat/loop-week-decor`):** nguồn `week`
+  (`WEEK_DECOR_SOURCE`, `WeekDecorItem`, mã `week-<n>` = `WEEK_DECOR_ID`, không `regionId`; `DecorItem` thành hợp
+  `RegionDecorItem | WeekDecorItem`), 8 món trong `data/decor.json` (LL-W1; đã phát hành thì không đổi mã / thứ tự).
+  `claimRewards` ghi `decor: [nextWeekDecor(...)]` vào rương tuần (món đầu tiên chưa có theo thứ tự file), hết danh sách thì
+  chỉ Đèn Pin (LL-W2). `weekDecorByClaim`: rương tuần có đồ thứ k (khoá tăng dần) cho món thứ k trong file; `ownedDecor` là
+  các món đó, tức n món đầu danh sách với n = số rương tuần có đồ. Mã ghi trong rương chỉ cho biết rương có đồ (trên một máy
+  trùng với món thứ k), nên hai máy chưa đồng bộ ghi trùng hay khác món vẫn không mất đồ khi gộp (n chỉ tăng; test tính chất ở
+  `decor.test.ts`). Gộp hai bản cùng khoá tuần: chọn bản giữ theo `at` rồi `hints` (giữ `at` / `hints` của lần nhận sớm),
+  `decor` là mã nhỏ nhất trong các bản có đồ (bản sớm không có đồ, vd. app #119, không làm mất đồ đã bày; giao hoán, kết hợp).
+  Mã nhỏ nhất chỉ để kết quả tất định: chỉ việc có đồ hay không là quan trọng, đừng "sửa" để ưu tiên một mã có nghĩa hơn. Đọc gói (`migrate.ts` `readClaim`): `decor` chỉ giữ ở khoá `week:`
+  và chỉ khi có đúng 1 mã `week-<n>`; khác thì bỏ `decor`, giữ rương. Khoá ngày "tương lai" vẫn giữ như §6.3.
+- **Hộp mở rương tuần (LL-W5):** `ChestReveal` hiện hình + tên đồ (Mầm chỉ hình, tên cho trình đọc màn hình), Tomo đọc thêm
+  `weekChestDecor` + tên đồ; nút "Bày ngay" (`decorRewardPlace`, Mầm nghe tên nút trước) ghi đã xem rồi báo `place(slot)`,
+  `HomeView` phát `house(slot)`, `App.vue` `openHouse(slot)` mở Nhà ở ô của đồ như "Bày ngay" của màn nhận đồ; có "Bày ngay"
+  thì "Cảm ơn Tomo" là nút chữ (`UiButton` `ghost`, vẫn cao `--touch`), "Bày ngay" đứng trước và có tiêu điểm. Món hiện là món
+  rương đó vừa thêm vào Nhà (`weekDecorGiven`: món có với rương này mà không có nếu bỏ rương này, tức món thứ n), không phải
+  mã ghi trong rương và không phải món thứ k theo khoá: khi đã có khoá tuần muộn hơn (rương "tương lai" do đồng hồ từng chỉnh
+  tới, LL-Q14 (a), hay của máy khác) thì món thứ k theo khoá là món đã có, hộp vẫn hiện món mới (vd. đã có `week:2027-01-04`
+  với `week-1`, hôm nay 2026-12-17 nhận rương tuần → hộp hiện `week-2`). Rương không có đồ (hết danh sách) giữ như cũ.
+  Rương tuần trước nhận bù muộn (§5.4: chỉ vào kho, không có hộp mở rương) thì đồ của tuần đó cũng chỉ hiện trong Nhà, không
+  được báo, như Đèn Pin của rương đó.
+- **Nhà của Tomo (LL-W3):** `TomoHouseView` hiện mọi đồ của tuần trong dải đồ của ô; chưa có thì khoá, chạm thì Tomo đọc
+  `houseLockedWeek` (theo cách `lockedSegments` của đồ vùng). Đồ của tuần không qua màn nhận đồ sau lượt chơi (`App.vue`
+  `freshDecor` bỏ nguồn `week`, LL-W4).
 
 ## 7. Nhóm tuổi
 
@@ -469,4 +491,4 @@ tuần chỉ ở Góc phụ huynh, phát hành từng phần) đã bỏ khỏi t
 | LL-Q18 | (a) | §3.4: merge dần, cửa hàng phát hành một bản |
 | LL-Q19 (2026-12-15) | (a) | §4.4, §5.2: `taskOpensFor` / `missionTaskOpens` cho thẻ, rương, `dayXp` |
 | LL-Q20 (2026-12-15) | (a) | §4.4: việc bị Đèn Năng Lượng chặn vẫn chưa xong, rương chờ |
-| LL-Q21 (2026-12-16) | **chờ chốt** | §6.4: đồ "của tuần" (việc 9.2); rương tuần tạm chỉ Đèn Pin |
+| LL-Q21 (2026-12-17) | (a) + LL-W1…LL-W5 | §6.4: đồ "của tuần" (việc 9.2), "Bày ngay" trong hộp mở rương tuần |

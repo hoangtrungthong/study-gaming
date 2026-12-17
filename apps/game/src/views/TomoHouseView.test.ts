@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { flushPromises, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { decorFile, phrases } from '@study/content';
 import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
@@ -65,6 +65,8 @@ afterEach(async () => {
   disposeProgress();
   useDatabase(null);
 });
+// Đăng ký sau nên chạy trước afterEach ở trên: mọi thẻ được gỡ trước khi kho tiến độ đóng (cả thẻ của ca quên `unmount`)
+enableAutoUnmount(afterEach);
 
 describe('TomoHouseView (phase-2 design §7.2)', () => {
   it('chưa có đồ: Tomo chào; đủ ô; chạm ô thì đọc tên ô và lời "chưa có đồ"; đồ chưa có mờ, chạm thì nói cách nhận', async () => {
@@ -183,6 +185,30 @@ describe('TomoHouseView (phase-2 design §7.2)', () => {
     const other = mount(TomoHouseView, { props: { focusSlot: 'roof' } });
     expect(other.find('[data-testid="house-tray"]').exists()).toBe(false);
     other.unmount();
+  });
+
+  it('đồ của tuần (learning-loop 9.2, LL-W3): chưa có thì hiện khoá, chạm thì Tomo nói cách nhận; nhận ở rương tuần thì bày được', async () => {
+    await withProfile();
+    const none = mount(TomoHouseView, { props: { focusSlot: 'ceiling' } });
+    expect(item(none, 'week-1').attributes('data-state')).toBe('locked');
+    expect(item(none, 'week-1').attributes('aria-label')).toBe('Đèn trăng, chưa có');
+    await item(none, 'week-1').trigger('click');
+    expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.houseLockedWeek)]);
+    expect(activeDoc.value!.decor?.room ?? {}).not.toHaveProperty('ceiling');
+    none.unmount();
+    await updateActiveDoc((doc) => ({ ...doc, claims: { 'week:2026-12-14': { at, hints: 3, decor: ['week-1'] } } }));
+    const w = mount(TomoHouseView, { props: { focusSlot: 'ceiling' } });
+    expect(item(w, 'week-1').attributes('data-state')).toBe('owned');
+    await item(w, 'week-1').trigger('click');
+    expect(activeDoc.value!.decor?.room).toMatchObject({ ceiling: 'week-1' });
+  });
+
+  it('Mầm: đồ của tuần chưa có cũng hiện khoá, cùng một câu nói cách nhận', async () => {
+    settings.ageGroup = 'mam';
+    await withProfile();
+    const w = mount(TomoHouseView, { props: { focusSlot: 'shelf' } });
+    await item(w, 'week-2').trigger('click');
+    expect(audio.mock!.said.at(-1)).toEqual([vi_(phrases.houseLockedWeek)]);
   });
 
   it('Mầm: chỉ hình và giọng (không chữ tên); đồ thưởng nói "Xong vùng"; nghe "Quay lại" rồi mới rời', async () => {

@@ -274,7 +274,8 @@ test('Nhiệm vụ tuần (learning-loop §6): Chồi thấy dải 7 ô; ngày t
   await page.getByTestId('chest-close').click();
   await expect(chest.getByRole('dialog', { name: phrases.weekChestTitle })).toBeVisible();
   await expect(page.getByTestId('chest-hints')).toHaveText('🔦 +3 Đèn Pin');
-  await expect(page.getByTestId('chest-close')).toBeFocused();
+  // Rương tuần có đồ của tuần (việc 9.2): tiêu điểm ở "Bày ngay" (nút chính), "Cảm ơn Tomo" sau nó
+  await expect(page.getByTestId('chest-place')).toBeFocused();
   await expect(chest.getByRole('link')).toHaveCount(0);
   await expect(chest.getByRole('dialog')).toHaveCSS('opacity', '1');
   await shot(page, info, 'home-week-chest');

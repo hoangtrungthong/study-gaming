@@ -418,19 +418,25 @@ export async function savedDocs(page: Page, dbName = 'tomo'): Promise<SavedDoc[]
   }
 }
 
+/** Trang tĩnh cùng origin, không script, có trong precache của service worker: dùng cho `editSavedDocs` khi mất mạng. */
+export const STATIC_PAGE = '/privacy.html';
+
 /**
  * Sửa gói tiến độ đã lưu như dữ liệu có sẵn trên máy (vd. hồ sơ đã xong một bài chưa có màn để chơi tới). Rời app sang một
- * trang trống cùng origin trước để app không ghi đè file, sửa mọi gói (mọi hồ sơ) bằng `edit`, rồi mở lại app ở `/`.
+ * trang trống cùng origin trước để app không ghi đè file, sửa mọi gói (mọi hồ sơ) bằng `edit`, rồi mở lại app ở `/`. Có
+ * service worker (test mất mạng) thì `via = STATIC_PAGE`: trang trống giả bị service worker trả `index.html` (app chạy lên).
  */
 export async function editSavedDocs(
   page: Page,
   edit: (doc: Record<string, unknown>) => void,
   dbName = 'tomo',
+  via?: string,
 ): Promise<void> {
-  const blank = '/e2e-blank.html';
-  await page.route(`**${blank}`, (route) =>
-    route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>blank</title>' }),
-  );
+  const blank = via ?? '/e2e-blank.html';
+  if (!via)
+    await page.route(`**${blank}`, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>blank</title>' }),
+    );
   await page.goto(blank);
   const bytes = await page.evaluate(async (name) => {
     // Chưa có DB thì không mở: mở sẽ tạo DB rỗng và làm hỏng lần mở của app (như `savedDocs`)
@@ -476,7 +482,7 @@ export async function editSavedDocs(
     },
     { name: dbName, data: out },
   );
-  await page.unroute(`**${blank}`);
+  if (!via) await page.unroute(`**${blank}`);
   await page.goto('/');
 }
 

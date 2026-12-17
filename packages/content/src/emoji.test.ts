@@ -111,6 +111,14 @@ describe('playerEmoji', () => {
     expect(playerEmoji({ ...src, decor })).not.toContain('🌻');
   });
 
+  it('đồ của tuần (learning-loop việc 9.2) không thuộc vùng nào: luôn lấy', () => {
+    const decor = {
+      slots: [{ id: 'wall', nameVi: 'Tường' }],
+      items: [{ id: 'week-1', source: 'week' as const, emoji: '🌙', nameVi: 'a', slot: 'wall' }],
+    };
+    expect(playerEmoji({ ...src, decor })).toContain('🌙');
+  });
+
   it('mặc định đọc dữ liệu thật của gói', () => {
     const list = playerEmoji();
     expect(list.length).toBeGreaterThan(50);

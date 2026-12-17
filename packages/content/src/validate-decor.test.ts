@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { decorFile } from './progress/decor';
+import { decorFile, weekDecorItems } from './progress/decor';
 import { regions } from './regions';
 import { collectSpeech, speechKey } from './speech';
-import type { DecorFile, DecorItem } from './types';
+import type { DecorFile, DecorItem, RegionDecorItem, WeekDecorItem } from './types';
 import { validateDecor } from './validate';
 
 const SLOTS = ['ceiling', 'wall-left', 'window', 'wall-right', 'shelf', 'table'];
-const item = (regionId: string, source: DecorItem['source'], emoji: string, slot: string): DecorItem => ({
+const item = (regionId: string, source: RegionDecorItem['source'], emoji: string, slot: string): RegionDecorItem => ({
   id: `${regionId}-${source}`,
   regionId,
   source,
@@ -56,7 +56,14 @@ describe('validateDecor', () => {
   });
 
   it('mã đồ sai dạng / trùng, vùng lạ, nguồn lạ, emoji thiếu / trùng, thiếu tên, ô lạ, art rỗng, vùng thiếu nguồn', () => {
-    const [a, b, c, d, e, g] = file().items as [DecorItem, DecorItem, DecorItem, DecorItem, DecorItem, DecorItem];
+    const [a, b, c, d, e, g] = file().items as [
+      RegionDecorItem,
+      RegionDecorItem,
+      RegionDecorItem,
+      RegionDecorItem,
+      RegionDecorItem,
+      RegionDecorItem,
+    ];
     const f = file({
       items: [
         { ...a, id: 'anchor' },
@@ -75,12 +82,45 @@ describe('validateDecor', () => {
       'decor/en-r1-bonus: thiếu emoji',
       'decor/en-r1-bonus: thiếu tên tiếng Việt',
       'decor/en-r9-region: không có vùng en-r9',
-      'decor/en-r2-gift: nguồn phải là region, boss hoặc bonus',
+      'decor/en-r2-gift: nguồn phải là region, boss, bonus hoặc week',
       'decor/en-r2-gift: không có ô roof',
       'decor/en-r2-bonus: art rỗng',
       'decor/en-r9: thiếu đồ boss, bonus',
       'decor/en-r2: thiếu đồ region, boss',
       'decor/ô shelf: chưa có đồ nào',
+    ]);
+  });
+});
+
+describe('validateDecor: đồ của tuần (learning-loop LL-Q12)', () => {
+  const week = (over: Partial<WeekDecorItem> = {}): DecorItem => ({
+    id: 'week-1',
+    source: 'week',
+    emoji: '🌙',
+    nameVi: 'Đèn trăng',
+    slot: 'table',
+    ...over,
+  });
+
+  it('đồ của tuần hợp lệ không cần vùng, không tính vào "vùng đủ ba nguồn"', () => {
+    expect(validateDecor(file({ items: [...file().items, week()] }), known)).toEqual([]);
+  });
+
+  it('mã không phải week-<số>, có vùng, trùng mã / emoji, ô lạ thì báo', () => {
+    const items = [
+      ...file().items,
+      week({ id: 'week-0' }),
+      week({ id: 'weekly', emoji: '🎸' }),
+      { ...week({ id: 'week-2', emoji: '🌷' }), regionId: 'en-r1' } as unknown as DecorItem,
+      week({ id: 'week-2', emoji: '⚓', slot: 'roof' }),
+    ];
+    expect(validateDecor(file({ items }), known)).toEqual([
+      'decor/week-0: mã đồ của tuần phải là "week-<số>"',
+      'decor/weekly: mã đồ của tuần phải là "week-<số>"',
+      'decor/week-2: đồ của tuần không thuộc vùng nào',
+      'decor/week-2: trùng mã đồ',
+      'decor/week-2: emoji ⚓ trùng đồ khác',
+      'decor/week-2: không có ô roof',
     ]);
   });
 });
@@ -94,8 +134,16 @@ describe('data/decor.json', () => {
 
   it('đủ 3 đồ cho 15 vùng của giai đoạn 2: vùng 1–5 mỗi đảo (P2-Q21, D-1)', () => {
     const expected = ['en', 'ja', 'it'].flatMap((s) => [1, 2, 3, 4, 5].map((n) => `${s}-r${n}`));
-    expect(decorFile.items).toHaveLength(45);
-    expect([...new Set(decorFile.items.map((i) => i.regionId))].sort()).toEqual(expected.sort());
+    const regionItems = decorFile.items.filter((i) => i.source !== 'week');
+    expect(regionItems).toHaveLength(45);
+    expect([...new Set(regionItems.map((i) => i.regionId))].sort()).toEqual(expected.sort());
+  });
+
+  it('đồ của tuần (learning-loop việc 9.2): mã week-1… theo thứ tự, không thuộc vùng nào', () => {
+    const week = weekDecorItems();
+    expect(week.length).toBeGreaterThan(0);
+    expect(week.map((i) => i.id)).toEqual(week.map((_, n) => `week-${n + 1}`));
+    for (const item of week) expect(item.regionId).toBeUndefined();
   });
 
   it('tên ô và tên đồ vào danh sách âm thanh tạo sẵn (Tomo đọc khi chạm, phase-2 design §7.2)', () => {

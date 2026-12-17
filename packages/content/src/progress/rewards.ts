@@ -1,9 +1,10 @@
 import { findPlayableLevel } from '../regions.js';
-import type { AgeGroup } from '../types.js';
+import type { AgeGroup, DecorFile } from '../types.js';
 import { typingLesson } from '../typing.js';
 import { addDays } from './day.js';
+import { decorFile, nextWeekDecor } from './decor.js';
 import type { DayKey, Mission, MissionTask, ProgressDoc, RewardClaim } from './types.js';
-import { weekDays, weekStart } from './week.js';
+import { WEEK_CLAIM_PREFIX, weekDays, weekStart } from './week.js';
 
 /** Việc nhiệm vụ mở được không: mặc định `taskExists` của nội dung; app truyền `missionTaskOpens` (LL-Q19). */
 export type TaskCheck = (task: MissionTask) => boolean;
@@ -62,7 +63,7 @@ export const WEEK_CHEST_HINTS: Record<AgeGroup, number> = { hat: 0, mam: 3, choi
 export const WEEK_GOAL: Record<AgeGroup, number> = { hat: 0, mam: 3, choi: 4, cay: 4 };
 
 /** Khoá rương tuần trong `claims` (design §3.1): `week:<DayKey thứ Hai>` (LL-Q13). */
-export const weekClaimKey = (monday: DayKey) => `week:${monday}`;
+export const weekClaimKey = (monday: DayKey) => `${WEEK_CLAIM_PREFIX}${monday}`;
 
 /** Tiến độ một tuần (design §6.2). */
 export interface WeekProgress {
@@ -102,6 +103,8 @@ export interface ClaimContext {
   ageGroup: AgeGroup;
   /** Việc mở được không; app truyền `missionTaskOpens` như thẻ nhiệm vụ (LL-Q19). */
   exists?: TaskCheck;
+  /** Danh sách đồ (đồ của tuần, việc 9.2); thiếu thì `data/decor.json`. */
+  decor?: DecorFile;
 }
 
 /**
@@ -112,7 +115,8 @@ export interface ClaimContext {
  *   (`missionComplete`) và chưa có khoá `day:<ngày>`; chỉ `CLAIM_DAYS` ngày gần nhất. Việc bị Đèn Năng Lượng chặn (Cây hết
  *   đèn) chưa có trong `done` nên rương chờ tới khi làm thật (LL-Q20).
  * - Rương tuần (sau rương ngày, để ngày vừa nhận được tính): tuần này và tuần trước (tuần trước đủ nhờ gộp gói của máy khác
- *   sau thứ Hai vẫn nhận bù), đủ `WEEK_GOAL` ngày và chưa có khoá `week:<thứ Hai>` (LL-Q11, LL-Q12).
+ *   sau thứ Hai vẫn nhận bù), đủ `WEEK_GOAL` ngày và chưa có khoá `week:<thứ Hai>` (LL-Q11, LL-Q12). Rương tuần có thêm món
+ *   đồ của tuần kế tiếp chưa có (`nextWeekDecor`, việc 9.2); hết danh sách thì chỉ Đèn Pin (LL-W2).
  */
 export function claimRewards<S extends object>(doc: ProgressDoc<S>, ctx: ClaimContext): ProgressDoc<S> {
   if (DAY_CHEST_HINTS[ctx.ageGroup] === 0) return doc;
@@ -128,7 +132,10 @@ export function claimRewards<S extends object>(doc: ProgressDoc<S>, ctx: ClaimCo
   for (const monday of [addDays(thisWeek, -7), thisWeek]) {
     const week = weekProgress({ claims }, ctx.today, ctx.ageGroup, monday);
     if (week.claimed || week.done < week.goal) continue;
-    claims = { ...claims, [weekClaimKey(monday)]: { at, hints: WEEK_CHEST_HINTS[ctx.ageGroup] } };
+    const claim: RewardClaim = { at, hints: WEEK_CHEST_HINTS[ctx.ageGroup] };
+    const item = nextWeekDecor({ ...doc, claims }, ctx.decor ?? decorFile);
+    if (item) claim.decor = [item];
+    claims = { ...claims, [weekClaimKey(monday)]: claim };
   }
   return claims === doc.claims ? doc : { ...doc, claims };
 }

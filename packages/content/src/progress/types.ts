@@ -218,6 +218,8 @@ export interface ProgressDocV4<S extends object = Record<string, unknown>> exten
 
 /** Trần Đèn Pin của một rương khi đọc gói (learning-loop design §3.3): lớn hơn là gói hỏng / giả, bỏ rương đó. */
 export const CLAIM_HINTS_MAX = 10;
+/** Độ dài tối đa của mã đồ trong rương tuần khi đọc gói (`week-<n>`; 12 ký tự đủ tới `week-9999999`). */
+export const CLAIM_DECOR_ID_MAX = 12;
 
 /**
  * Một rương đã nhận (learning-loop design §5.1). Số thưởng ghi lúc nhận: đổi bảng thưởng sau này không đổi kho cũ.

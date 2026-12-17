@@ -75,6 +75,23 @@ describe('câu đọc của các trò mới', () => {
     ]) {
       expect(keys).toContain(`vi|${text}`);
     }
+    // Rương ngày, nhiệm vụ tuần, đồ của tuần (learning-loop §5.4, §6.4, §9, việc 9.2, LL-W3)
+    for (const text of [
+      phrases.chestOpen,
+      phrases.chestHints,
+      phrases.chestTitle,
+      phrases.chestThanks,
+      phrases.weekChestOpen,
+      phrases.weekChestDecor,
+      phrases.weekChestTitle,
+      phrases.weekProgress,
+      phrases.weekProgressDays,
+      phrases.weekProgressLeft,
+      phrases.weekDone,
+      phrases.houseLockedWeek,
+    ]) {
+      expect(keys).toContain(`vi|${text}`);
+    }
     expect(phrases.missionIntro).toContain('một lượt ôn tập');
     expect(phrases.missionIntro).not.toContain('Mưa Chữ');
   });

@@ -69,6 +69,7 @@ const { default: AccountView } = await import('./views/AccountView.vue');
 const { default: BuyAdFree } = await import('./billing/BuyAdFree.vue');
 const { playingLamps } = await import('./progress/energy');
 const { adService } = await import('./ads/adService');
+const { setClock } = await import('./progress/clock');
 const { rewards } = await import('./ads/rewards');
 
 interface AppVm {
@@ -2294,6 +2295,35 @@ describe('App — Nhà của Tomo (phase-2 design §7.2)', () => {
     w.getComponent(TomoHouseView).vm.$emit('back');
     await settle();
     expect(w.findComponent(HomeView).exists()).toBe(true);
+  });
+
+  it('đồ của tuần đến cùng rương tuần (learning-loop 9.2): không qua màn nhận đồ sau lượt chơi (hộp mở rương ở trang chủ báo)', async () => {
+    setClock(() => new Date(2026, 10, 19, 9, 0));
+    try {
+      await profile('choi');
+      const day = { at: '2026-11-16T02:00:00.000Z', hints: 1 };
+      const task = { id: 'level:en-r1-l1', kind: 'level' as const, levelId: 'en-r1-l1' };
+      await updateActiveDoc((doc) => ({
+        ...doc,
+        claims: { 'day:2026-11-16': day, 'day:2026-11-17': day, 'day:2026-11-18': day },
+        missions: { '2026-11-19': { createdAt: '', tasks: [task], done: [] } },
+      }));
+      const w = mountApp();
+      w.getComponent(HomeView).vm.$emit('playLevel', 'en-r1-l1');
+      await settle();
+      await finish(w, result(findLevel('en-r1-l1')!.level.game));
+      // Màn có từ mới nối Viết Lại Từ: lượt xong khi phần viết xong
+      vmOf(w).nextStep!.go();
+      await settle();
+      await finish(w, result('write'));
+      expect(activeDoc.value!.claims!['week:2026-11-16']).toMatchObject({ hints: 3, decor: ['week-1'] });
+      expect(vmOf(w).nextStep?.label).not.toBe('Nhận đồ mới');
+      gameView(w).vm.$emit('exit');
+      await settle();
+      expect(w.findComponent(DecorRewardView).exists()).toBe(false);
+    } finally {
+      setClock(null);
+    }
   });
 
   it('Chồi xong vùng lần đầu: "Nhận đồ mới" → màn nhận đồ (chỗ region-reward); Back về đảo; chơi lại không nhận lại', async () => {
