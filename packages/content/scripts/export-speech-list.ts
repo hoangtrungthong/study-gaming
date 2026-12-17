@@ -12,6 +12,7 @@ import {
   decks,
   decorFile,
   dialogueFiles,
+  examples2Speech,
   kanjiSpeech,
   mazes,
   regions,
@@ -55,6 +56,8 @@ const segments = collectSpeech(
     kanji: kanjiSpeech(),
     // Nhà của Tomo: tên ô, tên đồ (gom cả đồ của vùng còn `draft`, như chữ cái)
     decor: decorFile,
+    // Câu ví dụ thứ hai (engagement Yêu cầu 2.4): gom cả file còn `draft`, như chữ cái, để chủ sản phẩm nghe khi duyệt
+    examples2: examples2Speech(),
   },
 );
 writeFileSync(out, `${JSON.stringify({ segments }, null, 2)}\n`, 'utf8');

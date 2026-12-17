@@ -208,7 +208,9 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
 
 ## 5. Giọng đọc
 
-- Câu cần đọc: `cardSegments` (`packages/content/src/speech.ts:23`) theo thứ tự từ → nghĩa → Hán Việt → ví dụ → dịch → giải thích;
+- Câu cần đọc: `cardSegments` (`packages/content/src/speech.ts:55`) theo thứ tự từ → nghĩa → Hán Việt → ví dụ → dịch → ví dụ thứ
+  hai → dịch → giải thích (câu thứ hai chỉ khi `KnowledgeCard` gắn `examples2` qua `withSecondExample` của `examples2.ts`: từ có
+  thẻ ôn `ivl` ≥ `MASTERED_IVL`, file lô `data/examples2/<lô>.json` (`en-r1`…) đã duyệt hoặc đang xem trước, từ thuộc vùng người chơi thấy);
   câu cố định của Tomo ở `phrases.ts`; chữ cái: `letterSegments` / `letterIntroSegments` ("B … ball", "B is for ball").
   `collectSpeech` gom tất cả cho công cụ tạo âm thanh (`extra.alphabet` gom chữ cái; đoạn tên chữ mang `say`, chữ đọc thay
   theo giọng UK / US mà `tools/tts/generate.py` đưa cho bộ đọc).

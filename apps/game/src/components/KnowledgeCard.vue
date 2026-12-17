@@ -1,24 +1,43 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { cardSegments, type Deck, type LearnItem, type SpeechSegment } from '@study/content';
+import { cardSegments, withSecondExample, type Deck, type LearnItem, type SpeechSegment } from '@study/content';
 import { toRomaji } from 'wanakana';
 import EmojiIcon from './EmojiIcon.vue';
 import UiCard from './UiCard.vue';
 import { speaker } from '../audio';
+import { activeDoc } from '../progress/store';
 import { settings } from '../settings';
 
 /** `tail`: câu đọc thêm sau thẻ, ví dụ lời khen khi xong màn. */
 const props = defineProps<{ deck: Deck; item: LearnItem; tail?: SpeechSegment[] }>();
 
+/**
+ * Khoảng ôn của từ lúc thẻ hiện. Đọc một lần mỗi từ: lịch ôn đổi khi màn vừa ghi kết quả thì thẻ đang mở không tự thêm / bớt
+ * câu ví dụ thứ hai giữa chừng.
+ */
+const ivl = ref<number>();
+watch(
+  () => props.item.id,
+  (id) => (ivl.value = activeDoc.value?.srs[id]?.ivl),
+  { immediate: true },
+);
+/**
+ * Thẻ đang hiện: từ đã thuộc (thẻ ôn `ivl` ≥ `MASTERED_IVL`) và câu ví dụ thứ hai đã duyệt thì thêm `examples2` (engagement
+ * Yêu cầu 2.4).
+ */
+const card = computed(() => withSecondExample(props.deck.subject, props.item, ivl.value));
 /** Chỉ số đoạn đang đọc trong cardSegments, để tô sáng phụ đề. */
 const speaking = ref(-1);
-const segments = computed(() => cardSegments(props.deck, props.item));
+const segments = computed(() => cardSegments(props.deck, card.value));
 
 const romaji = computed(() => (props.deck.subject === 'ja' ? toRomaji(props.item.reading ?? props.item.term) : ''));
 
 function indexOf(text: string | undefined): number {
   return text ? segments.value.findIndex((s) => s.text === text || s.text.endsWith(text.toLocaleLowerCase('vi'))) : -1;
 }
+/** Câu ví dụ thứ hai tiếng Nhật được đọc theo かな (`reading`), nên tô sáng theo dòng đọc. */
+const second = computed(() => card.value.examples2);
+const secondSpoken = computed(() => second.value && (second.value.reading ?? second.value.text));
 
 let playId = 0;
 function play() {
@@ -63,6 +82,12 @@ const lit = (text: string | undefined) => speaking.value >= 0 && speaking.value 
     <div v-if="item.example" class="example">
       <p :class="{ lit: lit(item.example) }" :lang="deck.termLang">{{ item.example }}</p>
       <p v-if="settings.showVietnamese" class="vi" :class="{ lit: lit(item.exampleVi) }">{{ item.exampleVi }}</p>
+    </div>
+
+    <div v-if="second" class="example" data-testid="second-example">
+      <p :class="{ lit: lit(secondSpoken) }" :lang="deck.termLang">{{ second.text }}</p>
+      <p v-if="second.reading && second.reading !== second.text" class="reading" lang="ja">{{ second.reading }}</p>
+      <p v-if="settings.showVietnamese" class="vi" :class="{ lit: lit(second.textVi) }">{{ second.textVi }}</p>
     </div>
 
     <p v-if="item.explainVi && settings.showVietnamese" class="explain" :class="{ lit: lit(item.explainVi) }">

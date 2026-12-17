@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 import { nextStepKey, resultShowStarsKey } from './nextStep';
 import { playingLamps } from '../progress/energy';
-import { decks } from '@study/content';
+import { decks, examples2Files, MASTERED_IVL, showDraftRegions } from '@study/content';
+import { activeDoc } from '../progress/store';
 import { settings, defaultSettings } from '../settings';
 
 const audio = vi.hoisted(() => ({
@@ -27,6 +28,11 @@ const { FEEDBACK_MS, useFeedback } = await import('../games/feedback');
 
 const mizu = decks.ja.items.find((i) => i.id === 'ja-mizu')!;
 const apple = decks.en.items.find((i) => i.id === 'en-apple')!;
+/** Hồ sơ giả chỉ có lịch ôn: `ivl` theo mã thẻ. */
+const docWithIvl = (ivl: Record<string, number>) =>
+  ({ srs: Object.fromEntries(Object.entries(ivl).map(([id, v]) => [id, { ivl: v }])) }) as unknown as NonNullable<
+    typeof activeDoc.value
+  >;
 
 beforeEach(() => {
   Object.assign(settings, defaultSettings());
@@ -88,6 +94,108 @@ describe('KnowledgeCard', () => {
     audio.mock!.speaker.say.mockImplementation(async (segments, onSegment) => {
       audio.mock!.said.push(segments);
       segments.forEach((_, i) => onSegment?.(i));
+    });
+  });
+
+  describe('câu ví dụ thứ hai (engagement Yêu cầu 2.4)', () => {
+    const mizu2 = examples2Files['ja-r1']!.examples.find((e) => e.itemId === 'ja-mizu')!;
+    const apple2 = examples2Files['en-r1']!.examples.find((e) => e.itemId === 'en-apple')!;
+
+    const reset = () => {
+      activeDoc.value = null;
+      showDraftRegions(false);
+    };
+    beforeEach(reset);
+    afterEach(reset);
+
+    it('từ đã thuộc, file xem được: hiện câu, cách đọc, dịch; đọc câu theo かな; tô sáng câu đang đọc', async () => {
+      showDraftRegions(true);
+      activeDoc.value = docWithIvl({ 'ja-mizu': MASTERED_IVL });
+      let report: ((i: number) => void) | undefined;
+      audio.mock!.speaker.say.mockImplementationOnce(async (_s, cb) => void (report = cb));
+      const w = mount(KnowledgeCard, { props: { deck: decks.ja, item: mizu } });
+      const box = w.get('[data-testid="second-example"]');
+      expect(box.text()).toContain(mizu2.text);
+      expect(box.text()).toContain(mizu2.reading);
+      expect(box.text()).toContain(mizu2.textVi);
+      const spoken = audio.mock!.speaker.say.mock.calls[0]![0].map((s) => s.text);
+      expect(spoken).toContain(mizu2.reading);
+      report!(spoken.indexOf(mizu2.reading!));
+      await w.vm.$nextTick();
+      expect(box.findAll('p')[0]!.classes()).toContain('lit');
+      report!(spoken.indexOf(mizu2.textVi));
+      await w.vm.$nextTick();
+      expect(box.find('.vi').classes()).toContain('lit');
+    });
+
+    it('lịch ôn đổi khi thẻ đang mở thì giữ nguyên; sang từ khác thì đọc lại khoảng ôn của từ đó', async () => {
+      showDraftRegions(true);
+      activeDoc.value = docWithIvl({ 'en-apple': 60, 'en-cat': 1 });
+      const w = mount(KnowledgeCard, { props: { deck: decks.en, item: apple } });
+      expect(w.find('[data-testid="second-example"]').exists()).toBe(true);
+      activeDoc.value = docWithIvl({ 'en-apple': 1, 'en-cat': 1 });
+      await w.vm.$nextTick();
+      expect(w.find('[data-testid="second-example"]').exists()).toBe(true);
+      await w.setProps({ item: decks.en.items.find((i) => i.id === 'en-cat')! });
+      expect(w.find('[data-testid="second-example"]').exists()).toBe(false);
+    });
+
+    it('câu tiếng Nhật toàn かな (reading trùng câu): không lặp dòng cách đọc', () => {
+      showDraftRegions(true);
+      const neko = decks.ja.items.find((i) => i.id === 'ja-neko')!;
+      const neko2 = examples2Files['ja-r1']!.examples.find((e) => e.itemId === 'ja-neko')!;
+      expect(neko2.reading).toBe(neko2.text);
+      activeDoc.value = docWithIvl({ 'ja-neko': MASTERED_IVL });
+      const box = mount(KnowledgeCard, { props: { deck: decks.ja, item: neko } }).get('[data-testid="second-example"]');
+      expect(box.text()).toContain(neko2.text);
+      expect(box.find('.reading').exists()).toBe(false);
+    });
+
+    it('file đã duyệt, bản thường (không xem trước): từ đã thuộc thấy câu', () => {
+      const file = examples2Files['en-r1']!;
+      const status = file.status;
+      file.status = 'reviewed';
+      try {
+        activeDoc.value = docWithIvl({ 'en-apple': MASTERED_IVL });
+        const box = mount(KnowledgeCard, { props: { deck: decks.en, item: apple } }).get(
+          '[data-testid="second-example"]',
+        );
+        expect(box.text()).toContain(apple2.text);
+      } finally {
+        file.status = status;
+      }
+    });
+
+    it('tiếng Anh không có dòng cách đọc; tắt tiếng Việt thì ẩn dòng dịch', () => {
+      showDraftRegions(true);
+      settings.showVietnamese = false;
+      activeDoc.value = docWithIvl({ 'en-apple': 60 });
+      const box = mount(KnowledgeCard, { props: { deck: decks.en, item: apple } }).get(
+        '[data-testid="second-example"]',
+      );
+      expect(box.text()).toBe(apple2.text);
+      expect(box.find('.reading').exists()).toBe(false);
+    });
+
+    it('chưa thuộc, chưa có hồ sơ, hoặc file còn draft (bản thường) thì không hiện', () => {
+      showDraftRegions(true);
+      activeDoc.value = docWithIvl({ 'en-apple': MASTERED_IVL - 1 });
+      expect(
+        mount(KnowledgeCard, { props: { deck: decks.en, item: apple } })
+          .find('[data-testid="second-example"]')
+          .exists(),
+      ).toBe(false);
+      activeDoc.value = null;
+      expect(
+        mount(KnowledgeCard, { props: { deck: decks.en, item: apple } })
+          .find('[data-testid="second-example"]')
+          .exists(),
+      ).toBe(false);
+      showDraftRegions(false);
+      activeDoc.value = docWithIvl({ 'en-apple': 60 });
+      const w = mount(KnowledgeCard, { props: { deck: decks.en, item: apple } });
+      expect(w.find('[data-testid="second-example"]').exists()).toBe(false);
+      expect(audio.mock!.said.at(-1)!.map((s) => s.text)).not.toContain(apple2.text);
     });
   });
 

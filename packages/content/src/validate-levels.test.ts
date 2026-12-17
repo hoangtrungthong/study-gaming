@@ -33,6 +33,12 @@ describe('trường cấp, từ loại và nguồn câu ví dụ (cefr, jlpt, it
     expect([CEFR_LEVELS.length, JLPT_LEVELS.length, IT_LEVELS.length]).toEqual([4, 3, 4]);
   });
 
+  it('examples2 ghi thẳng vào file bộ từ bị báo lỗi (câu nháp không được lọt qua cửa duyệt)', () => {
+    expect(validateDeck(deckWith('en', { examples2: { text: 'w0 is here.', textVi: 'Câu.' } }))).toEqual([
+      'en/en-w0: examples2 không được ghi trong file bộ từ (dùng data/examples2)',
+    ]);
+  });
+
   it('cấp của môn khác bị báo lỗi', () => {
     expect(validateDeck(deckWith('ja', { cefr: 'A1', itLevel: 'pro' }))).toEqual([
       'ja/ja-w0: cefr chỉ dùng cho môn en',

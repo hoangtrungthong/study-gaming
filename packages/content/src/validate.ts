@@ -59,6 +59,9 @@ export function validateDeck(deck: Deck): string[] {
     if (Boolean(item.example) !== Boolean(item.exampleVi)) {
       errors.push(`${where}: example và exampleVi phải đi cùng nhau`);
     }
+    // Câu ví dụ thứ hai chỉ ở `data/examples2/<lô>.json` (có `status`); ghi vào bộ từ sẽ lọt qua mọi cửa duyệt
+    if (item.examples2 !== undefined)
+      errors.push(`${where}: examples2 không được ghi trong file bộ từ (dùng data/examples2)`);
 
     if (deck.subject === 'ja') {
       const hasKanji = KANJI.test(item.term);

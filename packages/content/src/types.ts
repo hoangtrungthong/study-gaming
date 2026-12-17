@@ -78,6 +78,35 @@ export interface LearnItem {
   exampleSource?: ExampleSource;
   /** Nhóm chủ đề (P2-Q13), mã trong `TOPICS`; cho trò chia nhóm (E1 Thư Viện Bay, I5 Dọn Kho). AI gắn, chủ sản phẩm duyệt. */
   topic?: Topic;
+  /**
+   * Câu ví dụ thứ hai (engagement Yêu cầu 2.4). Không ghi trong file bộ từ (`validateDeck` báo lỗi): câu nằm ở
+   * `data/examples2/<lô>.json` (mỗi lô vùng một file có `status`) và chỉ được gắn vào thẻ lúc hiện, khi từ đã thuộc và file đã
+   * duyệt (`withSecondExample`).
+   */
+  examples2?: Example2;
+}
+
+/** Câu ví dụ thứ hai của một từ: câu bằng ngôn ngữ đang học, cách đọc かな (tiếng Nhật), dịch tiếng Việt. */
+export interface Example2 {
+  text: string;
+  /** Tiếng Nhật: cách đọc かな của cả câu (giọng máy đọc theo dòng này, không đọc sai kanji). */
+  reading?: string;
+  textVi: string;
+}
+
+/** Một dòng của file câu ví dụ thứ hai: câu của thẻ `itemId`. */
+export interface Example2Entry extends Example2 {
+  itemId: string;
+}
+
+/**
+ * File câu ví dụ thứ hai của một lô vùng (`data/examples2/<lô>.json`, vd. `en-r1`, `en-r2-r5`). AI soạn, chủ sản phẩm duyệt
+ * từng file. Thiếu `status` = `reviewed`; `draft` thì người chơi không thấy (trừ bản xem trước `VITE_SHOW_DRAFTS=1`).
+ */
+export interface Examples2File {
+  status?: RegionStatus;
+  subject: Subject;
+  examples: Example2Entry[];
 }
 
 export interface Deck {

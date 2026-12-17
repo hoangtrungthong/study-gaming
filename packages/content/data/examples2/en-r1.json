@@ -1,0 +1,96 @@
+{
+  "status": "draft",
+  "subject": "en",
+  "examples": [
+    {
+      "itemId": "en-apple",
+      "text": "The apple is red.",
+      "textVi": "Quả táo màu đỏ."
+    },
+    {
+      "itemId": "en-cat",
+      "text": "My cat has a long tail.",
+      "textVi": "Con mèo của tôi có cái đuôi dài."
+    },
+    {
+      "itemId": "en-dog",
+      "text": "The dog is in the garden.",
+      "textVi": "Con chó ở trong vườn."
+    },
+    {
+      "itemId": "en-fish",
+      "text": "I can see a small fish.",
+      "textVi": "Tôi nhìn thấy một con cá nhỏ."
+    },
+    {
+      "itemId": "en-bird",
+      "text": "The bird is singing.",
+      "textVi": "Con chim đang hót."
+    },
+    {
+      "itemId": "en-sun",
+      "text": "The sun is up in the sky.",
+      "textVi": "Mặt trời ở trên bầu trời."
+    },
+    {
+      "itemId": "en-hello",
+      "text": "Say hello to Grandma.",
+      "textVi": "Hãy chào bà đi."
+    },
+    {
+      "itemId": "en-friend",
+      "text": "My friend and I play ball.",
+      "textVi": "Tôi và bạn tôi chơi bóng."
+    },
+    {
+      "itemId": "en-boat",
+      "text": "We sit in a little boat.",
+      "textVi": "Chúng tôi ngồi trên một con thuyền nhỏ."
+    },
+    {
+      "itemId": "en-sea",
+      "text": "I swim in the sea.",
+      "textVi": "Tôi bơi ở biển."
+    },
+    {
+      "itemId": "en-crab",
+      "text": "Look, a little crab!",
+      "textVi": "Nhìn kìa, một con cua nhỏ!"
+    },
+    {
+      "itemId": "en-duck",
+      "text": "The duck says quack.",
+      "textVi": "Con vịt kêu cạp cạp."
+    },
+    {
+      "itemId": "en-egg",
+      "text": "The egg is white.",
+      "textVi": "Quả trứng màu trắng."
+    },
+    {
+      "itemId": "en-one",
+      "text": "One bird sits in the tree.",
+      "textVi": "Một con chim đậu trên cây."
+    },
+    {
+      "itemId": "en-two",
+      "text": "I have two hands.",
+      "textVi": "Tôi có hai bàn tay."
+    },
+    {
+      "itemId": "en-three",
+      "text": "Three ducks swim in the pond.",
+      "textVi": "Ba con vịt bơi trong ao."
+    },
+    {
+      "itemId": "en-four",
+      "text": "There are four apples on the table.",
+      "textVi": "Có bốn quả táo ở trên bàn."
+    },
+    {
+      "itemId": "en-five",
+      "text": "I am five years old.",
+      "textVi": "Tôi năm tuổi."
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import type {
   Deck,
   DecorFile,
   Dialogue,
+  Example2,
   GameKind,
   KanaStrokes,
   LearnItem,
@@ -42,12 +43,21 @@ export function hanVietText(hanViet: string): string {
   return `${phrases.hanVietPrefix} ${hanViet.toLocaleLowerCase('vi')}`;
 }
 
-/** Thứ tự Tomo đọc một thẻ kiến thức: từ → nghĩa → Hán Việt → ví dụ → dịch ví dụ → giải thích. */
+/** Câu ví dụ thứ hai (engagement Yêu cầu 2.4): câu (tiếng Nhật đọc theo かな của cả câu), rồi dòng dịch tiếng Việt. */
+export function example2Segments(deck: Deck, example: Example2): SpeechSegment[] {
+  return [{ lang: deck.termLang, text: example.reading ?? example.text }, translationSegment(example.textVi)];
+}
+
+/**
+ * Thứ tự Tomo đọc một thẻ kiến thức: từ → nghĩa → Hán Việt → ví dụ → dịch ví dụ → ví dụ thứ hai → dịch → giải thích. Câu ví dụ
+ * thứ hai chỉ có khi thẻ đã được gắn `examples2` (`withSecondExample`: từ đã thuộc, file đã duyệt).
+ */
 export function cardSegments(deck: Deck, item: LearnItem): SpeechSegment[] {
   const out: SpeechSegment[] = [termSegment(deck, item), translationSegment(item.meaningVi)];
   if (item.hanViet) out.push(translationSegment(hanVietText(item.hanViet)));
   if (item.example) out.push({ lang: deck.termLang, text: item.example });
   if (item.exampleVi) out.push(translationSegment(item.exampleVi));
+  if (item.examples2) out.push(...example2Segments(deck, item.examples2));
   if (item.explainVi) out.push(translationSegment(item.explainVi));
   return out;
 }
@@ -243,6 +253,8 @@ export interface ExtraSpeech {
   bakery?: SpeechSegment[];
   /** Nhà của Tomo (phase-2 design §7.2): tên ô và tên đồ Tomo đọc khi chạm (gom cả đồ của vùng còn `draft` để nghe duyệt). */
   decor?: DecorFile;
+  /** Câu ví dụ thứ hai (engagement Yêu cầu 2.4, `examples2Speech`): câu và dòng dịch, gom cả file còn `draft` để nghe duyệt. */
+  examples2?: SpeechSegment[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -306,6 +318,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   (extra.bakery ?? []).forEach(add);
   for (const slot of extra.decor?.slots ?? []) add(viSegment(slot.nameVi));
   for (const item of extra.decor?.items ?? []) add(viSegment(item.nameVi));
+  (extra.examples2 ?? []).forEach(add);
   return [...seen.values()];
 }
 
