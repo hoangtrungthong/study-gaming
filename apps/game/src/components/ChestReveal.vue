@@ -1,45 +1,60 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import { dayClaimKey, dayKey, isLittle, phrases, viSegment, type SpeechSegment } from '@study/content';
+import {
+  dayClaimKey,
+  dayKey,
+  isLittle,
+  phrases,
+  viSegment,
+  weekClaimKey,
+  weekStart,
+  type SpeechSegment,
+} from '@study/content';
 import { speaker } from '../audio';
 import { now } from '../progress/clock';
 import { activeDoc } from '../progress/store';
 import { settings } from '../settings';
-import { chestSeen, chestSegments, markChestSeen } from './chest';
+import { chestSeen, chestSegments, markChestSeen, weekChestSegments } from './chest';
 import { readLabel } from './readLabel';
 
 /**
- * Màn mở rương ngày (learning-loop design §5.4): trang chủ hiện rương của hôm nay mà máy này chưa mở (rương tự vào kho lúc
- * việc cuối xong, LL-Q9), Tomo đọc phần quà, một nút "Cảm ơn Tomo" đóng và ghi đã xem. Không quảng cáo, không liên kết mua
- * (LL-Q10): không dùng `adService`. Hạt không có rương (LL-Q15).
+ * Màn mở rương (learning-loop design §5.4, §6.4): trang chủ hiện rương của hôm nay rồi rương của tuần này mà máy này chưa mở
+ * (rương tự vào kho lúc việc cuối xong, LL-Q9), mỗi lần một rương; Tomo đọc phần quà, một nút "Cảm ơn Tomo" đóng và ghi đã
+ * xem. Không quảng cáo, không liên kết mua (LL-Q10): không dùng `adService`. Hạt không có rương (LL-Q15).
  */
 const today = dayKey(now());
-const key = dayClaimKey(today);
+const dayKeyOfChest = dayClaimKey(today);
+/** Rương còn hiện được, theo thứ tự hiện: ngày trước, tuần sau (việc cuối của ngày đủ tuần thì có cả hai). */
+const keys = [dayKeyOfChest, weekClaimKey(weekStart(today))];
 const little = computed(() => isLittle(settings.ageGroup));
 
-/** Vừa đóng trong lần hiện này (`localStorage` không báo đổi cho `computed`). */
-const closed = ref<string | null>(null);
-const claim = computed(() => (settings.ageGroup === 'hat' ? undefined : activeDoc.value?.claims?.[key]));
-const visible = computed(() => {
-  const id = activeDoc.value?.profileId;
-  if (!id || !claim.value || closed.value === `${id}|${key}`) return false;
-  return !chestSeen(id, key);
+/** Đã đóng trong lần hiện này, `<hồ sơ>|<khoá>` (`localStorage` không báo đổi cho `computed`). */
+const closed = ref<string[]>([]);
+/** Rương đang hiện: rương đầu tiên đã nhận mà chưa mở trên máy này. */
+const current = computed(() => {
+  const doc = activeDoc.value;
+  if (settings.ageGroup === 'hat' || !doc) return null;
+  for (const key of keys) {
+    const claim = doc.claims?.[key];
+    if (!claim || closed.value.includes(`${doc.profileId}|${key}`) || chestSeen(doc.profileId, key)) continue;
+    return { key, id: `${doc.profileId}|${key}`, hints: claim.hints, week: key !== dayKeyOfChest };
+  }
+  return null;
 });
-const hints = computed(() => claim.value?.hints ?? 0);
 const thanks = ref<HTMLButtonElement | null>(null);
-/** Rương đã được báo bằng lời trong lần hiện này (hồ sơ|khoá): lời của trang chủ và của `watch` chỉ đọc một trong hai. */
+/** Rương đã được báo bằng lời (hồ sơ|khoá): lời của trang chủ và của `watch` chỉ đọc một trong hai. */
 let announced: string | null = null;
 
-/** Lần đầu báo rương này thì `true` và ghi nhớ; đã báo thì `false`. */
+/** Lần đầu báo rương đang hiện thì `true` và ghi nhớ; đã báo thì `false`. */
 function firstAnnounce(): boolean {
-  const id = `${activeDoc.value?.profileId}|${key}`;
-  if (announced === id) return false;
-  announced = id;
+  if (announced === current.value!.id) return false;
+  announced = current.value!.id;
   return true;
 }
 
 function segments(): SpeechSegment[] {
-  return chestSegments(hints.value);
+  const { hints, week } = current.value!;
+  return week ? weekChestSegments(hints) : chestSegments(hints);
 }
 
 function read(): void {
@@ -48,43 +63,57 @@ function read(): void {
 
 /** Mầm nghe tên nút rồi mới đóng (Yêu cầu 11.2), chờ tối đa chừng này để giọng hỏng không giữ bé. */
 const LITTLE_LABEL_MAX_MS = 1500;
+/** Mầm: rương sau (rương tuần) hiện ngay chỗ nút vừa bấm; bỏ chạm cho tới khi Tomo đọc xong quà, tối đa chừng này. */
+const LITTLE_GIFT_MAX_MS = 6000;
 let closing = false;
+/** Mầm: đang đọc lời quà của rương vừa hiện sau khi đóng rương trước (chạm lần nữa không đóng mất rương chưa nghe). */
+let announcing = false;
 let alive = true;
 
-function shut(id: string): void {
-  markChestSeen(id, key, today);
-  closed.value = `${id}|${key}`;
+function shut(profileId: string, key: string): void {
+  markChestSeen(profileId, key, keys);
+  closed.value = [...closed.value, `${profileId}|${key}`];
 }
 
 async function close(): Promise<void> {
-  // Lấy hồ sơ trước khi chờ đọc: đổi hồ sơ trong lúc đó không ghi nhầm rương của hồ sơ mới
-  const id = activeDoc.value!.profileId;
+  // Lấy hồ sơ, rương trước khi chờ đọc: đổi hồ sơ trong lúc đó không ghi nhầm rương của hồ sơ mới
+  const profileId = activeDoc.value!.profileId;
+  const { key } = current.value!;
   if (!little.value) {
-    shut(id);
+    shut(profileId, key);
     return;
   }
-  if (closing) return;
+  if (closing || announcing) return;
   closing = true;
   await readLabel(() => speaker.say([viSegment(phrases.chestThanks)]), LITTLE_LABEL_MAX_MS);
   closing = false;
-  if (alive) shut(id);
+  if (alive) shut(profileId, key);
 }
 
-// Rương xuất hiện khi trang chủ đang mở (nhận sau đồng bộ): Tomo đọc ngay. Lúc trang chủ mới hiện (rương nhận khi thẻ nhiệm
-// vụ gắn) thì `HomeView` gom lời qua `opening()`; `watch` chạy sau nên không đọc lại.
+// Rương xuất hiện khi trang chủ đang mở (nhận sau đồng bộ, hoặc rương tuần sau khi đóng rương ngày): Tomo đọc ngay. Lúc
+// trang chủ mới hiện (rương nhận khi thẻ nhiệm vụ gắn) thì `HomeView` gom lời qua `opening()`; `watch` chạy sau nên không
+// đọc lại.
 watch(
-  visible,
-  (shown) => {
-    if (!shown) return;
-    if (firstAnnounce()) read();
+  () => current.value?.id,
+  (id) => {
+    if (!id) return;
     thanks.value?.focus();
+    if (!firstAnnounce()) return;
+    if (!little.value) {
+      read();
+      return;
+    }
+    announcing = true;
+    void readLabel(() => speaker.say(segments()), LITTLE_GIFT_MAX_MS).then(() => {
+      announcing = false;
+    });
   },
   { flush: 'post' },
 );
 
 /** Lời khi trang chủ hiện: rương chưa mở thì lời tặng quà (thay lời khen xong nhiệm vụ của `MissionCard`). */
 function opening(): SpeechSegment[] {
-  if (!visible.value || !firstAnnounce()) return [];
+  if (!current.value || !firstAnnounce()) return [];
   void nextTick(() => thanks.value?.focus());
   return segments();
 }
@@ -97,10 +126,10 @@ defineExpose({ opening });
 </script>
 
 <template>
-  <div v-if="visible" class="backdrop" data-testid="chest">
+  <div v-if="current" class="backdrop" data-testid="chest" :data-chest="current.week ? 'week' : 'day'">
     <section
       class="chest"
-      :class="{ little }"
+      :class="{ little, week: current.week }"
       role="dialog"
       aria-modal="true"
       aria-labelledby="chest-title"
@@ -109,16 +138,16 @@ defineExpose({ opening });
       <button
         type="button"
         class="gift"
-        :aria-label="`Nghe lại: ${phrases.chestTitle}`"
+        :aria-label="`Nghe lại: ${current.week ? phrases.weekChestTitle : phrases.chestTitle}`"
         data-testid="chest-read"
         @click="read"
       >
         <span class="lid" aria-hidden="true">🎀</span>
         <span class="box" aria-hidden="true">🎁</span>
       </button>
-      <h2 id="chest-title">{{ phrases.chestTitle }}</h2>
+      <h2 id="chest-title">{{ current.week ? phrases.weekChestTitle : phrases.chestTitle }}</h2>
       <p class="reward" data-testid="chest-hints">
-        <span aria-hidden="true">🔦</span> +{{ hints }} <span class="unit">Đèn Pin</span>
+        <span aria-hidden="true">🔦</span> +{{ current.hints }} <span class="unit">Đèn Pin</span>
       </p>
       <button ref="thanks" type="button" class="primary thanks" data-testid="chest-close" @click="close">
         {{ phrases.chestThanks }}
@@ -159,6 +188,10 @@ defineExpose({ opening });
   border-radius: 50%;
   background: var(--sun-soft);
   cursor: pointer;
+}
+/* Rương tuần: nền hộp quà khác màu để bé thấy đây là quà to hơn */
+.week .gift {
+  background: var(--leaf-soft);
 }
 .box {
   font-size: 4rem;

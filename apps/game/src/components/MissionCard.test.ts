@@ -101,6 +101,23 @@ describe('MissionCard', () => {
     expect(w.emitted('playReview')).toEqual([[review.kind === 'review' ? review.itemIds : [], DAY]]);
   });
 
+  it('dải tuần (learning-loop design §6.4): Chồi / Cây dưới tiêu đề, Mầm hộp quà cạnh nút lớn, Hạt không có', async () => {
+    await start('choi');
+    settings.ageGroup = 'choi';
+    const card = mount(MissionCard);
+    await flushProgress();
+    expect(card.get('[data-testid="mission"] > [data-testid="week-strip"]').classes()).toContain('week');
+    card.unmount();
+    settings.ageGroup = 'mam';
+    const big = mount(MissionCard, { props: { big: true } });
+    expect(big.get('.mission-big [data-testid="week-strip"]').classes()).toContain('week-little');
+    big.unmount();
+    settings.ageGroup = 'hat';
+    const hat = mount(MissionCard, { props: { big: true } });
+    expect(hat.find('[data-testid="week-strip"]').exists()).toBe(false);
+    hat.unmount();
+  });
+
   it('nhiệm vụ đã có trong ngày thì giữ nguyên; ưu tiên đảo chơi gần nhất khi tạo', async () => {
     await start();
     await setLastSubject('ja');
@@ -318,7 +335,18 @@ describe('MissionCard', () => {
     expect(w.get('[data-testid="mission"]').classes()).toContain('celebrate');
     // Mở lại app (rương đã mở trên máy này): không còn lời tặng quà nên Tomo khen như cũ
     resetMissionPraise();
-    markChestSeen(activeDoc.value!.profileId, `day:${DAY}`, DAY);
+    markChestSeen(activeDoc.value!.profileId, `day:${DAY}`, [`day:${DAY}`]);
+    expect(texts(mount(MissionCard))).toEqual([phrases.missionAllDone]);
+    // Rương tuần này chưa mở (đủ ngày nhờ đồng bộ): lời rương tuần thay lời khen
+    resetMissionPraise();
+    await updateActiveDoc((doc) => ({
+      ...doc,
+      claims: { ...doc.claims, 'week:2026-11-16': { at: '2026-11-19T02:00:00.000Z', hints: 3 } },
+    }));
+    expect(texts(mount(MissionCard))).toEqual([]);
+    // Hạt (gói còn rương của nhóm cũ): không có màn mở rương nên vẫn khen
+    resetMissionPraise();
+    settings.ageGroup = 'hat';
     expect(texts(mount(MissionCard))).toEqual([phrases.missionAllDone]);
     localStorage.clear();
   });
@@ -329,6 +357,7 @@ describe('MissionCard', () => {
     const w = mount(MissionCard);
     await flushProgress();
     const count = String((activeDoc.value!.missions[DAY]!.tasks[3] as { itemIds: string[] }).itemIds.length);
+    // Mầm nghe thêm tiến độ tuần (Yêu cầu 9.2)
     expect(texts(w)).toEqual([
       phrases.missionIntro,
       phrases.missionLeft,
@@ -336,6 +365,11 @@ describe('MissionCard', () => {
       phrases.reviewCount,
       count,
       phrases.missionPlay,
+      phrases.weekProgress,
+      '0',
+      phrases.weekProgressDays,
+      '3',
+      phrases.weekProgressLeft,
     ]);
     settings.autoRead = false;
     expect(texts(w)).toEqual([]);

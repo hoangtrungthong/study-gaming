@@ -401,7 +401,25 @@ thẻ mà chưa có thưởng.
 
 ## Chờ chốt
 
-Không còn câu nào: LL-Q1…LL-Q18 đã chốt ngày 2026-12-14, LL-Q19…LL-Q20 ngày 2026-12-15 (các mục "Điểm chốt" ở trên).
+LL-Q1…LL-Q18 đã chốt ngày 2026-12-14, LL-Q19…LL-Q20 ngày 2026-12-15 (các mục "Điểm chốt" ở trên). Còn một câu, mở khi làm
+việc 8–9 (2026-12-16); chỉ chặn việc 9.2, rương tuần vẫn chạy với 3 Đèn Pin.
+
+**LL-Q21. Đồ trang trí "của tuần" là những món nào.** LL-Q12 (a) đã chốt "thêm 1 đồ trang trí 'của tuần' lấy theo thứ tự cố
+định trong danh sách đồ riêng cho rương tuần" khi Nhà của Tomo có dữ liệu đồ. Hiện trạng: phase-2 việc 19.1 đã có
+`packages/content/data/decor.json` (7 ô, 45 đồ) nhưng mọi đồ gắn với một vùng (`source` ∈ `region` / `boss` / `bonus`,
+`DECOR_SOURCES` ở `packages/content/src/types.ts:497`; `DecorItem.regionId` bắt buộc), chưa có đồ nào "của tuần"; danh sách 45
+đồ cũng còn là bản nháp chờ duyệt (`docs/game-design.md` mục 12.2, P2-D1 (b)). Chỗ ghi đồ trong rương đã có
+(`RewardClaim.decor`, đọc / gộp được từ việc 1). Cần chủ sản phẩm chọn:
+
+- (a) **Đề xuất:** thêm nguồn `week` vào `DECOR_SOURCES` và một danh sách riêng trong `decor.json` (không `regionId`), ví dụ 12
+  đồ (khoảng 3 tháng chơi đều), mỗi đồ có tên, emoji Twemoji đóng gói, ô; rương tuần thứ n của hồ sơ nhận đồ thứ n chưa có
+  (thứ tự cố định, tất định); hết danh sách thì rương tuần chỉ còn Đèn Pin. Cần chủ sản phẩm duyệt: số đồ, tên / emoji / ô của
+  từng đồ, có lặp lại từ đầu khi hết không.
+- (b) Lấy đồ tuần từ đồ `bonus` của các vùng (không thêm đồ mới) — trái với LL-Q12 ("không lẫn với `decor.bonus`").
+- (c) Bỏ đồ tuần, chỉ 3 Đèn Pin (đổi LL-Q12 sang (b)).
+- Câu phụ: Mầm (không có quảng cáo) và Chồi / Cây nhận cùng danh sách không; màn mở rương tuần hiện đồ thế nào (hình đồ + "Bày
+  ngay" như màn nhận đồ của vùng, hay chỉ hình).
+- Việc: 9.2.
 
 ## Thuật ngữ
 

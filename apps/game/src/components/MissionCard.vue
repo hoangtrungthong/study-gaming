@@ -23,6 +23,9 @@ import {
   reviewSubject,
   subjects,
   viSegment,
+  weekClaimKey,
+  weekProgress,
+  weekStart,
   type GameKind,
   type Mission,
   type MissionTask,
@@ -36,8 +39,9 @@ import { energyBlocks } from '../progress/energy';
 import { missionTaskOpens, reviewPlan } from '../progress/map';
 import { activeDoc, claimActiveRewards, progress, updateActiveDoc } from '../progress/store';
 import { settings } from '../settings';
-import { chestSeen, chestSegments } from './chest';
+import { chestSeen, chestSegments, weekSegments } from './chest';
 import { readLabel } from './readLabel';
+import WeekStrip from './WeekStrip.vue';
 
 /**
  * `big`: trang chủ của Mầm (UI-7) chỉ có một nút "Chơi" lớn mở việc tiếp theo của nhiệm vụ hôm nay, không có danh sách chữ;
@@ -192,6 +196,11 @@ function nextSegments(): SpeechSegment[] {
   return text ? [viSegment(text)] : [];
 }
 
+/** Mầm: Tomo đọc thêm tiến độ tuần (Yêu cầu 9.2); Chồi / Cây chạm dải tuần để nghe. */
+function weekRead(): SpeechSegment[] {
+  return settings.ageGroup === 'mam' ? weekSegments(weekProgress(activeDoc.value!, today, 'mam')) : [];
+}
+
 function readSegments(): SpeechSegment[] {
   if (allDone.value) return [viSegment(phrases.missionDoneToday)];
   return [
@@ -203,6 +212,7 @@ function readSegments(): SpeechSegment[] {
     ...reviewSegments(),
     ...nextSegments(),
     viSegment(phrases.missionPlay),
+    ...weekRead(),
   ];
 }
 
@@ -222,8 +232,12 @@ function opening(): SpeechSegment[] {
     if (praised.has(key)) return [];
     praised.add(key);
     celebrate.value = true;
-    // Rương chưa mở trên máy này: lời tặng quà của `ChestReveal` thay lời khen (design §5.4, không đọc hai lần)
-    const unseen = chest.value && !chestSeen(doc.profileId, dayClaimKey(today));
+    // Rương (ngày hoặc tuần này) chưa mở trên máy này: lời tặng quà của `ChestReveal` thay lời khen (design §5.4, không đọc
+    // hai lần)
+    const week = weekClaimKey(weekStart(today));
+    const unseen =
+      (chest.value && !chestSeen(doc.profileId, dayClaimKey(today))) ||
+      (settings.ageGroup !== 'hat' && doc.claims?.[week] && !chestSeen(doc.profileId, week));
     return unseen ? [] : [viSegment(phrases.missionAllDone)];
   }
   return isLittle(settings.ageGroup) && settings.autoRead ? readSegments() : [];
@@ -262,6 +276,8 @@ defineExpose({ opening });
     <button v-else type="button" class="big-play" data-testid="mission-play" @click="play">
       <span class="triangle" aria-hidden="true">▶</span> {{ phrases.buttonPlay }}
     </button>
+    <!-- Hộp quà tuần cạnh nút "Chơi" lớn (learning-loop design §6.4); Hạt không có -->
+    <WeekStrip little />
   </div>
   <section
     v-else-if="mission"
@@ -298,6 +314,8 @@ defineExpose({ opening });
         {{ phrases.buttonPlay }}
       </button>
     </header>
+    <!-- Dải tuần dưới tiêu đề (learning-loop design §6.4), hiện cả khi danh sách việc đang gập; Hạt không có -->
+    <WeekStrip />
     <ul v-show="open" id="mission-tasks" class="tasks">
       <li
         v-for="task in tasks"
@@ -417,7 +435,13 @@ h2 {
 }
 .mission-big {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
   border-radius: var(--radius-panel);
+}
+/* Hạt không có hộp quà tuần: nút một mình chiếm cả hàng */
+.mission-big > :only-child {
+  grid-column: 1 / -1;
 }
 .big-play {
   display: flex;

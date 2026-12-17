@@ -3,7 +3,8 @@ import type { AgeGroup, GameKind, Subject } from '../types.js';
 import { totalCounters } from './counters.js';
 import { subjects } from '../decks.js';
 import { regions } from '../regions.js';
-import { addDays, dayKey, diffDays, isDayKey } from './day.js';
+import { addDays, dayKey, isDayKey } from './day.js';
+import { weekStart } from './week.js';
 import { EASE_MAX, EASE_MIN, IVL_MAX, LEGACY_INTERVALS, easeFromLapses, fromV4, isLearnItemId } from './srs.js';
 import {
   CLAIM_HINTS_MAX,
@@ -308,17 +309,15 @@ function readCards(
 }
 
 const CLAIM_KEY = /^(day|week):(.+)$/;
-/** Một thứ Hai cố định: tuần bắt đầu từ thứ Hai (LL-Q13). */
-const MONDAY = '2026-01-05';
 
 /**
- * Khoá rương hợp lệ (learning-loop design §3.3): `day:<ngày thật>` hoặc `week:<thứ Hai>`. Tính thứ bằng số ngày tới một thứ
- * Hai cố định (`diffDays` theo UTC), nên không lệch múi giờ.
+ * Khoá rương hợp lệ (learning-loop design §3.3): `day:<ngày thật>` hoặc `week:<thứ Hai>` (`weekStart` tính thứ theo UTC của
+ * ngày, nên không lệch múi giờ).
  */
 function isClaimKey(key: string): boolean {
   const match = CLAIM_KEY.exec(key);
   if (!match || !isDayKey(match[2])) return false;
-  return match[1] === 'day' || ((diffDays(match[2], MONDAY) % 7) + 7) % 7 === 0;
+  return match[1] === 'day' || weekStart(match[2]) === match[2];
 }
 
 /** Một rương đã nhận; `hints` phải là số nguyên 0…`CLAIM_HINTS_MAX` (gói giả không làm kho phình), không thì bỏ rương. */

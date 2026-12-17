@@ -113,6 +113,14 @@ export const phrases = {
   chestHints: 'Đèn Pin.',
   chestTitle: 'Quà nhiệm vụ hôm nay',
   chestThanks: 'Cảm ơn Tomo',
+  // Nhiệm vụ tuần (learning-loop §6.4, §9): câu nháp (việc 10). Rương tuần: `weekChestOpen` + số + `chestHints`; tiến độ:
+  // `weekProgress` + số + `weekProgressDays` + số + `weekProgressLeft`
+  weekChestOpen: 'Cả tuần bạn chăm quá! Rương tuần có',
+  weekChestTitle: 'Quà cả tuần',
+  weekProgress: 'Tuần này bạn đã xong',
+  weekProgressDays: 'ngày. Còn',
+  weekProgressLeft: 'ngày nữa là mở rương tuần.',
+  weekDone: 'Bạn đã mở rương tuần rồi. Giỏi lắm!',
   reviewButton: 'Ôn tập',
   reviewIntro: 'Mình cùng ôn lại những từ sắp quên nhé!',
   reviewCount: 'Số từ cần ôn là',

@@ -11,8 +11,8 @@ Mỗi việc kèm test; file code bị đổi đạt 100% dòng (`pnpm -r test:c
 Ký hiệu nơi làm: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm trên workflow; **chờ chủ sản phẩm** khi cần duyệt âm
 thanh / chữ.
 
-LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), LL-Q19, LL-Q20 ngày 2026-12-15; không còn việc nào bị chặn vì câu
-hỏi. Câu tương ứng của từng phần: 1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7, LL-Q20), 6–7 (LL-Q8…LL-Q10, LL-Q15,
+LL-Q1…LL-Q18 đã chốt theo đề xuất ngày 2026-12-14 (việc 0), LL-Q19, LL-Q20 ngày 2026-12-15. LL-Q21 (đồ "của tuần", mở
+2026-12-16) còn chờ chốt và chỉ chặn việc 9.2. Câu tương ứng của từng phần: 1 (LL-Q4, LL-Q5), 2–3 (LL-Q1…LL-Q3), 4–5 (LL-Q6, LL-Q7, LL-Q20), 6–7 (LL-Q8…LL-Q10, LL-Q15,
 LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
 
 - [x] 0. Hỏi chủ sản phẩm LL-Q1…LL-Q18 (`requirements.md`); ghi câu trả lời vào `docs/game-design.md` mục 12.1, chuyển điểm đã
@@ -116,16 +116,28 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
 
 ## Phần E — Nhiệm vụ tuần (nhánh `feat/loop-week`)
 
-- [ ] 8. Luật tuần (design §6.1–§6.3) — **[dev]**, sau việc 6, LL-Q11…LL-Q14
-  - [ ] 8.1 `week.ts`: `weekStart`, `weekDays`. Test mọi thứ trong tuần, qua năm 2026 → 2027, năm nhuận, giờ mùa hè (đặt `TZ`)
-  - [ ] 8.2 `WEEK_GOAL`, `weekProgress`, phần tuần của `claimRewards` (tuần này + tuần trước). Test đủ / thiếu, ngày tương lai
-        không tính, nhận một lần, nhóm tuổi đổi giữa tuần
-- [ ] 9. Dải tuần (design §6.4) — **[dev]**, sau việc 8, LL-Q16
-  - [ ] 9.1 `components/WeekStrip.vue` trong `MissionCard.vue` (Chồi / Cây) và hộp quà Mầm; `ChestReveal` cho rương tuần. Test
-        `WeekStrip.test.ts` (ô, `aria-label`, đọc), không quảng cáo
+- [x] 8. Luật tuần (design §6.1–§6.3) — **[dev]**, sau việc 6, LL-Q11…LL-Q14. **Xong 2026-12-16** (nhánh `feat/loop-week`,
+      DoD `docs/dod/learning-loop-week_2026-12-16.md`)
+  - [x] 8.1 `week.ts`: `weekStart`, `weekDays`. Test mọi thứ trong tuần, qua năm 2026 → 2027, năm nhuận, giờ mùa hè (đặt `TZ`).
+        **2026-12-16:** `mondayOf` của `xp.ts` (vòng Hạt Sáng tuần, Thử thách tuần) và kiểm khoá `week:` của `migrate.ts` dùng
+        lại `weekStart` (bỏ hai bản tính riêng theo thứ Hai mốc)
+  - [x] 8.2 `WEEK_GOAL`, `weekProgress`, phần tuần của `claimRewards` (tuần này + tuần trước). Test đủ / thiếu, ngày tương lai
+        không tính, nhận một lần, nhóm tuổi đổi giữa tuần. **2026-12-16:** đặt ở `rewards.ts` cùng `WEEK_CHEST_HINTS`,
+        `weekClaimKey` (để `week.ts` chỉ là lịch, không vòng import); `weekProgress` nhận thêm `monday` tuỳ chọn; rương tuần xét
+        sau rương ngày trong cùng lần gọi (ngày thứ đủ mục tiêu nhận cả hai rương cùng lần lưu)
+- [ ] 9. Dải tuần (design §6.4) — **[dev]**, sau việc 8, LL-Q16. 9.1, 9.3 xong 2026-12-16; 9.2 mở (LL-Q21)
+  - [x] 9.1 `components/WeekStrip.vue` trong `MissionCard.vue` (Chồi / Cây) và hộp quà Mầm; `ChestReveal` cho rương tuần. Test
+        `WeekStrip.test.ts` (ô, `aria-label`, đọc), không quảng cáo. **2026-12-16:** dải là một nút (chạm thì Tomo đọc tiến độ,
+        cả Chồi / Cây); Mầm tự nghe tiến độ tuần sau lời nhiệm vụ (Yêu cầu 9.2); `ChestReveal` hiện lần lượt rương ngày rồi
+        rương tuần chưa mở, danh sách đã xem giữ khoá hôm nay + tuần này (`markChestSeen(…, current)`); câu nháp
+        `weekChestOpen`, `weekChestTitle`, `weekProgress*`, `weekDone` (việc 10)
   - [ ] 9.2 Khi phase-2 việc 19.1 đã xong (LL-Q12 (a)): danh sách đồ "của tuần" trong `data/decor.json`, `claims[...].decor`,
-        `ownedDecor` tính cả đồ tuần. Test gộp không mất đồ. Không thì để việc này mở
-  - [ ] 9.3 Xem ảnh chụp khổ điện thoại và máy tính
+        `ownedDecor` tính cả đồ tuần. Test gộp không mất đồ. Không thì để việc này mở. **2026-12-16:** 19.1 đã có trên `main`
+        nhưng `data/decor.json` chỉ có đồ của vùng (`region` / `boss` / `bonus`), chưa có đồ nào "của tuần"; chọn đồ (số
+        lượng, tên, emoji, ô, thứ tự, hết danh sách thì sao) là quyết định của chủ sản phẩm → **LL-Q21** ("Chờ chốt" của
+        `requirements.md`); việc này mở tới khi chốt
+  - [x] 9.3 Xem ảnh chụp khổ điện thoại và máy tính. **2026-12-16:** E2E `progress.spec.ts` "Nhiệm vụ tuần" (Chồi: dải 2/4,
+        rương ngày rồi rương tuần, "🎁 Đã mở"; Mầm: hộp quà có chấm), ảnh `home-week-*` (kết quả ở DoD)
 
 ## Kết thúc
 

@@ -6,7 +6,7 @@ import { useDatabase } from '../db';
 import { defaultSettings, settings } from '../settings';
 import { memoryDb, memoryStorage } from '../test/progress';
 import { setClock } from '../progress/clock';
-import { CHEST_SEEN_KEY, chestSeen, chestSegments, markChestSeen } from './chest';
+import { CHEST_SEEN_KEY, chestSeen, chestSegments, markChestSeen, weekChestSegments, weekSegments } from './chest';
 
 const audio = vi.hoisted(() => ({
   mock: null as null | ReturnType<typeof import('../test/audioMock').createAudioMock>,
@@ -163,6 +163,79 @@ describe('ChestReveal', () => {
   });
 });
 
+describe('ChestReveal: rương tuần (learning-loop design §6)', () => {
+  // 2026-11-19 là thứ Năm, tuần bắt đầu 2026-11-16
+  const WEEK = 'week:2026-11-16';
+  const weekGift = [phrases.weekChestOpen, '3', phrases.chestHints];
+
+  it('có cả rương ngày và rương tuần: ngày trước, đóng thì tuần hiện và Tomo đọc ngay; đóng tiếp thì hết', async () => {
+    const ads = adSpies();
+    await start('choi', { [`day:${DAY}`]: claim, [WEEK]: { ...claim, hints: 3 } });
+    const w = mount(ChestReveal, { attachTo: document.body });
+    expect(w.get('[data-testid="chest"]').attributes('data-chest')).toBe('day');
+    expect(texts(w)).toEqual(gift);
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    await nextTick();
+    expect(w.get('[data-testid="chest"]').attributes('data-chest')).toBe('week');
+    expect(w.get('#chest-title').text()).toBe(phrases.weekChestTitle);
+    expect(w.get('.chest').classes()).toContain('week');
+    expect(w.get('[data-testid="chest-hints"]').text()).toBe('🔦 +3 Đèn Pin');
+    expect(w.get('[data-testid="chest-read"]').attributes('aria-label')).toBe(`Nghe lại: ${phrases.weekChestTitle}`);
+    expect(said()).toEqual([weekGift]);
+    expect(document.activeElement).toBe(w.get('[data-testid="chest-close"]').element);
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    expect(w.find('[data-testid="chest"]').exists()).toBe(false);
+    const id = activeDoc.value!.profileId;
+    expect(JSON.parse(localStorage.getItem(CHEST_SEEN_KEY)!)).toEqual({ [id]: [`day:${DAY}`, WEEK] });
+    for (const spy of ads) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('rương ngày đã mở trên máy này, rương tuần chưa: trang chủ đọc lời rương tuần; rương tuần trước không hiện', async () => {
+    await start('mam', { [`day:${DAY}`]: claim, [WEEK]: { ...claim, hints: 3 }, 'week:2026-11-09': claim });
+    markChestSeen(activeDoc.value!.profileId, `day:${DAY}`, [`day:${DAY}`, WEEK]);
+    const w = mount(ChestReveal);
+    expect(texts(w)).toEqual(weekGift);
+    expect(texts(w)).toEqual([]);
+  });
+
+  it('Mầm có cả hai rương: đóng rương ngày thì rương tuần hiện; chạm trong lúc Tomo đọc quà tuần không đóng', async () => {
+    await start('mam', { [`day:${DAY}`]: claim, [WEEK]: { ...claim, hints: 3 } });
+    const w = mount(ChestReveal, { attachTo: document.body });
+    expect(texts(w)).toEqual(gift);
+    let finish: () => void = () => {};
+    audio
+      .mock!.speaker.say.mockImplementationOnce(async (segments) => {
+        audio.mock!.speaker.turn++;
+        audio.mock!.said.push(segments);
+      })
+      .mockImplementationOnce(async (segments) => {
+        audio.mock!.speaker.turn++;
+        audio.mock!.said.push(segments);
+        await new Promise<void>((resolve) => (finish = resolve));
+      });
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    await flushPromises();
+    expect(w.get('[data-testid="chest"]').attributes('data-chest')).toBe('week');
+    expect(said().at(-1)).toEqual(weekGift);
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    await flushPromises();
+    expect(w.find('[data-testid="chest"]').exists()).toBe(true);
+    expect(said().at(-1)).toEqual(weekGift);
+    finish();
+    await flushPromises();
+    await w.get('[data-testid="chest-close"]').trigger('click');
+    await flushPromises();
+    expect(said().at(-1)).toEqual([phrases.chestThanks]);
+    expect(w.find('[data-testid="chest"]').exists()).toBe(false);
+  });
+
+  it('chỉ có rương tuần trước thì không hiện', async () => {
+    await start('cay', { 'week:2026-11-09': claim });
+    const w = mount(ChestReveal);
+    expect(w.find('[data-testid="chest"]').exists()).toBe(false);
+  });
+});
+
 describe('chest.ts', () => {
   it('lời tặng quà đọc số bằng `numberSegments`', () => {
     expect(chestSegments(3).map((s) => s.text)).toEqual([
@@ -172,31 +245,52 @@ describe('chest.ts', () => {
     ]);
   });
 
-  it('chỉ giữ rương của hôm nay; mỗi hồ sơ một danh sách', () => {
-    markChestSeen('a', 'day:2026-11-18', '2026-11-18');
-    markChestSeen('b', 'day:2026-11-18', '2026-11-18');
-    markChestSeen('a', 'day:2026-11-19', '2026-11-19');
-    markChestSeen('a', 'day:2026-11-19', '2026-11-19');
+  it('lời rương tuần và lời tiến độ tuần', () => {
+    expect(weekChestSegments(3).map((s) => s.text)).toEqual([phrases.weekChestOpen, '3', phrases.chestHints]);
+    const week = { monday: '2026-11-16', days: [], done: 1, goal: 3, claimed: false };
+    expect(weekSegments(week).map((s) => s.text)).toEqual([
+      phrases.weekProgress,
+      '1',
+      phrases.weekProgressDays,
+      '2',
+      phrases.weekProgressLeft,
+    ]);
+    // Đủ mà chưa nhận (rương đang chờ lưu): còn 0, không âm
+    expect(weekSegments({ ...week, done: 5 }).map((s) => s.text)[3]).toBe('0');
+    expect(weekSegments({ ...week, claimed: true }).map((s) => s.text)).toEqual([phrases.weekDone]);
+  });
+
+  it('chỉ giữ rương hôm nay và tuần này; mỗi hồ sơ một danh sách', () => {
+    const day18 = ['day:2026-11-18', 'week:2026-11-16'];
+    const day19 = ['day:2026-11-19', 'week:2026-11-16'];
+    markChestSeen('a', 'day:2026-11-18', day18);
+    markChestSeen('a', 'week:2026-11-16', day18);
+    markChestSeen('b', 'day:2026-11-18', day18);
+    markChestSeen('a', 'day:2026-11-19', day19);
+    markChestSeen('a', 'day:2026-11-19', day19);
+    // Rương hôm qua bỏ, rương tuần này giữ
     expect(JSON.parse(localStorage.getItem(CHEST_SEEN_KEY)!)).toEqual({
-      a: ['day:2026-11-19'],
+      a: ['week:2026-11-16', 'day:2026-11-19'],
       b: ['day:2026-11-18'],
     });
+    markChestSeen('a', 'day:2026-11-23', ['day:2026-11-23', 'week:2026-11-23']);
+    expect(JSON.parse(localStorage.getItem(CHEST_SEEN_KEY)!)).toMatchObject({ a: ['day:2026-11-23'] });
   });
 
   it('dữ liệu hỏng / lạ thì coi như chưa xem; không có bộ nhớ hoặc ghi lỗi thì bỏ qua', () => {
-    for (const raw of ['{hỏng', '[]', 'null', '{"a":"x","b":["day:1",2]}']) {
+    for (const raw of ['{hỏng', '[]', 'null', '{"a":"x","b":["day:1",2],"__proto__":["day:1"]}']) {
       localStorage.setItem(CHEST_SEEN_KEY, raw);
       expect(chestSeen('a', 'day:1')).toBe(false);
     }
     expect(chestSeen('b', 'day:1')).toBe(true);
     expect(chestSeen('a', 'day:1', null)).toBe(false);
-    expect(() => markChestSeen('a', 'day:1', '1', null)).not.toThrow();
+    expect(() => markChestSeen('a', 'day:1', ['day:1'], null)).not.toThrow();
     const full = {
       getItem: () => null,
       setItem: () => {
         throw new Error('QuotaExceededError');
       },
     } as unknown as Storage;
-    expect(() => markChestSeen('a', 'day:1', '1', full)).not.toThrow();
+    expect(() => markChestSeen('a', 'day:1', ['day:1'], full)).not.toThrow();
   });
 });
