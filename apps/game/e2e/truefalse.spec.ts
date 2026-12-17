@@ -16,7 +16,10 @@ async function truth(page: Page): Promise<boolean> {
   return decks.en.items.some((i) => i.term === term && i.meaningVi === claim);
 }
 
-/** Vuốt thẻ ngang bằng chuột (sự kiện con trỏ như ngón tay). */
+/**
+ * Vuốt thẻ ngang bằng chuột (sự kiện con trỏ như ngón tay). Lúc đang giữ, thẻ kéo ra ngoài mép màn không được làm trang
+ * rộng ra: ở khổ điện thoại, trang tràn ngang thì trình duyệt thu nhỏ trang, nút "Tiếp" sau đó lệch chỗ bấm.
+ */
 async function swipe(page: Page, right: boolean): Promise<void> {
   const box = (await page.getByTestId('truefalse-card').boundingBox())!;
   const y = box.y + box.height / 2;
@@ -24,6 +27,9 @@ async function swipe(page: Page, right: boolean): Promise<void> {
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + (right ? 120 : -120), y, { steps: 6 });
+  const width = page.viewportSize()!.width;
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth, 'thẻ đang kéo làm trang tràn ngang').toBeLessThanOrEqual(width);
   await page.mouse.up();
 }
 
