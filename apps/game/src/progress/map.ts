@@ -8,7 +8,7 @@ import {
   levelStates,
   mapAlphabetStates,
   planReview,
-  regions,
+  regionsOfSubject,
   skipAllowed,
   skipTarget,
   subjects,
@@ -96,7 +96,7 @@ export function dueToday(): number {
 export function islandSkip(subject: Subject, states: IslandStates = islandStates(subject)): Region | null {
   const current = activeDoc.value;
   if (!current || !skipAllowed(settings.ageGroup)) return null;
-  const target = skipTarget(states, regions[subject]);
+  const target = skipTarget(states, regionsOfSubject(subject));
   return target && canTrySkip(current, target.id, dayKey(now())) ? target : null;
 }
 

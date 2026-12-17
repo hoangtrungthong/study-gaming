@@ -1,5 +1,5 @@
 import { isLittle } from '../ages.js';
-import { decks, subjects } from '../decks.js';
+import { deckOf, subjects } from '../decks.js';
 import { gameAllowed } from '../regions.js';
 import type { AgeGroup, GameKind, Level, Subject } from '../types.js';
 import { isDue } from './srs.js';
@@ -57,7 +57,7 @@ export function partLevel(plan: ReviewPlan, index: number): Level {
 
 /** Đảo của các thẻ ôn (lượt ôn chơi một bộ từ, một giọng đọc): đảo có thẻ đầu tiên. */
 export function reviewSubject(itemIds: readonly string[]): Subject | undefined {
-  return subjects.find((s) => decks[s].items.some((i) => i.id === itemIds[0]));
+  return subjects.find((s) => deckOf(s).items.some((i) => i.id === itemIds[0]));
 }
 
 /** Tổng số lượt ôn của hồ sơ, cộng qua mọi máy. */
@@ -76,7 +76,7 @@ export function dailyLeft<S extends object>(doc: ProgressDoc<S>, today: DayKey, 
  * bỏ qua nhưng thẻ vẫn giữ trong gói (Yêu cầu 1.5).
  */
 export function dueCards<S extends object>(doc: ProgressDoc<S>, subject: Subject, today: DayKey): string[] {
-  const inDeck = new Set(decks[subject].items.map((i) => i.id));
+  const inDeck = new Set(deckOf(subject).items.map((i) => i.id));
   return Object.entries(doc.srs)
     .filter(([id, card]) => inDeck.has(id) && isDue(card, today))
     .sort(([a, x], [b, y]) => (x.due < y.due ? -1 : x.due > y.due ? 1 : x.ivl - y.ivl || (a < b ? -1 : a > b ? 1 : 0)))
@@ -112,7 +112,7 @@ export function planReview<S extends object>(
 ): ReviewPlan {
   const run = reviewRuns(doc);
   const plan: ReviewPlan = { subject, day: opts.day ?? today, run, parts: [] };
-  const inDeck = new Set(decks[subject].items.map((i) => i.id));
+  const inDeck = new Set(deckOf(subject).items.map((i) => i.id));
   const itemIds = opts.itemIds
     ? [...new Set(opts.itemIds)].filter((id) => inDeck.has(id))
     : dueCards(doc, subject, today).slice(0, Math.min(REVIEW_PART_SIZE[ageGroup], dailyLeft(doc, today, ageGroup)));

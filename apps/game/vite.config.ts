@@ -6,6 +6,7 @@ import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
 import { adsDefines } from './src/ads/buildFlags.ts';
 import { dropClips, pickBundledVoices } from './src/audio/bundle.ts';
+import { packsDefines } from './src/packs/buildFlags.ts';
 import { draftBuild, draftDefines } from './src/preview/buildFlags.ts';
 import { COLOR } from './src/theme/tokens.ts';
 // Nguồn TS thuần, không phụ thuộc: đọc thẳng để biết câu nào của luồng chuyển khoản phải bỏ khỏi bản app
@@ -87,6 +88,8 @@ export default defineConfig(({ mode }) => ({
     // Xem trước vùng `draft` (`VITE_SHOW_DRAFTS=1`, docs/content-authoring.md mục 10): đọc cả biến môi trường lẫn
     // `apps/game/.env*.local`. Không đặt = tắt, Rollup bỏ hẳn mã xem trước. Bản cửa hàng bật cờ thì build lỗi.
     ...draftDefines({ ...process.env, ...loadEnv(mode, process.cwd(), 'VITE_SHOW_DRAFTS') }, mode),
+    // Khoá thử của E2E gói nội dung (`PACKS_E2E=1`); không đặt = `{}` (src/packs/buildFlags.ts).
+    ...packsDefines(process.env, mode),
   },
   plugins: [
     vue(),
@@ -118,7 +121,10 @@ export default defineConfig(({ mode }) => ({
         // Phục vụ bằng CacheFirst có rangeRequests; src/audio/offlineCache.ts tải sẵn khi có mạng.
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\/audio\/.+\.(m4a|ogg|mp3|wav)$/.test(url.pathname),
+            // Âm thanh của gói nội dung tải về (`/packs/…`) không qua đây: bộ cài tải, kiểm SHA-256 rồi tự ghi vào
+            // `tomo-audio-v1`, khi phát thì đọc thẳng Cache Storage (src/audio/clipSource.ts, engagement design §8.6).
+            urlPattern: ({ url }) =>
+              /\/audio\/.+\.(m4a|ogg|mp3|wav)$/.test(url.pathname) && !url.pathname.startsWith('/packs/'),
             handler: 'CacheFirst',
             options: { cacheName: 'tomo-audio-v1', rangeRequests: true },
           },
@@ -132,7 +138,7 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         // API và trang quản trị cùng tên miền (mvp-accounts CC-20): không trả index.html của game cho các đường này.
-        navigateFallbackDenylist: [/^\/api\//, /^\/admin\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/admin\//, /^\/packs\//],
         // Lần cài đầu nắm quyền trang ngay để chơi offline được luôn; bản cập nhật vẫn chờ người chơi đồng ý (không skipWaiting).
         clientsClaim: true,
       },

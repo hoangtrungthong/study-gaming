@@ -1,5 +1,5 @@
-import { decks } from '../decks.js';
-import { playableDeck, playableRegions, regions } from '../regions.js';
+import { deckOf } from '../decks.js';
+import { playableDeck, playableRegions, regionsOfSubject } from '../regions.js';
 import type { LearnItem, Region, Subject } from '../types.js';
 import type { DayKey, ProgressDoc } from './types.js';
 
@@ -35,9 +35,9 @@ export function wordOfDay(
   doc: Pick<ProgressDoc<object>, 'profileId' | 'srs'>,
   subject: Subject,
   today: DayKey,
-  list: Region[] = regions[subject],
+  list: Region[] = regionsOfSubject(subject),
 ): LearnItem | null {
-  const items = playableDeck(subject, decks[subject], list).items;
+  const items = playableDeck(subject, deckOf(subject), list).items;
   const seen = items.filter((i) => Object.hasOwn(doc.srs, i.id)).map((i) => i.id);
   const [picked] = pickStable(seen, `${doc.profileId}|${today}`, 1);
   if (picked !== undefined) return items.find((i) => i.id === picked)!;

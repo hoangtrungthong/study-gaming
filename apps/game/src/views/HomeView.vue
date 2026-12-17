@@ -24,6 +24,7 @@ import StreakBadge from '../components/StreakBadge.vue';
 import ThemeWeekCard from '../components/ThemeWeekCard.vue';
 import WordOfDay from '../components/WordOfDay.vue';
 import { readLabel } from '../components/readLabel';
+import { contentVersion, newContentSegments, onHomeShown } from '../packs/manager';
 import { energyOn, lampsEmpty } from '../progress/energy';
 import { activeDoc, progress } from '../progress/store';
 import { settings } from '../settings';
@@ -63,6 +64,7 @@ const profile = computed(() => {
  * màn chữ cái khi nhóm thấy chúng trên bản đồ (Mầm, alphabet AB-Q9 (a)).
  */
 const stars = computed(() => {
+  void contentVersion.value;
   const levels = activeDoc.value?.levels ?? {};
   return Object.fromEntries(
     subjects.map((s) => {
@@ -114,12 +116,15 @@ const openWeekBoard = () => readThen(phrases.weekBoardName, () => emit('weekBoar
 
 // Lời báo chuỗi, lời chúc đạt mục tiêu, lời của thẻ nhiệm vụ và lời tặng quà của rương (thay lời khen xong nhiệm vụ,
 // learning-loop design §5.4) đọc một lượt để câu sau không cắt câu trước.
+// Gói nội dung vừa bật (engagement CP-Q12): Tomo báo vùng mới, cùng lượt đọc.
 onMounted(() => {
+  onHomeShown();
   const segments = [
     ...(streak.value?.opening() ?? []),
     ...(goal.value?.opening() ?? []),
     ...(mission.value?.opening() ?? []),
     ...(chest.value?.opening() ?? []),
+    ...newContentSegments(),
   ];
   if (segments.length > 0) void speaker.say(segments);
 });

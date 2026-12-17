@@ -24,6 +24,7 @@ import type { Runner } from './decompress';
 import { fetchSources, httpFetcher, type Fetcher } from './fetch';
 import { formatJson } from './json';
 import { loadCheckSources } from './load';
+import { PACK_COMMANDS, packCommand, type PackCommand } from './packCli';
 import { parseLock, serializeLock } from './lock';
 import { readSource } from './read';
 import { planRelease, type TierFile } from './release';
@@ -52,6 +53,10 @@ export interface CliDeps {
   log: (line: string) => void;
   content?: CheckContent;
   run?: Runner;
+  /** Biến môi trường (lệnh ký gói đọc `PACK_SIGNING_KEY`). */
+  env?: Record<string, string | undefined>;
+  /** Đồng hồ (giờ ghi vào gói / danh mục); thiếu thì giờ máy. */
+  now?: () => Date;
 }
 
 const HELP = `Dùng:
@@ -62,6 +67,11 @@ const HELP = `Dùng:
   pnpm content-check                                             đối chiếu → docs/content-review/<ngày>.md
   pnpm content-sources review-sheet [en|ja|it ...] [--regions 3-5]  bảng duyệt vùng draft → docs/content-review/draft-<môn>.md, .csv
   pnpm content-sources release <môn> <vùng ...>                  phát hành lô đã duyệt: status reviewed + nối released-level-ids.json
+  pnpm content-sources pack <môn> <vùng ...> --id <mã đợt> [--audio <thư mục>]  xuất gói nội dung → dist-packs/, nối data/packs.json
+  pnpm content-sources pack-voice <giọng> --id <mã đợt> [--subject <môn>]  gói âm thanh của giọng bật thêm cho các gói đã phát
+  pnpm content-sources pack-keygen <tệp khoá riêng> <tệp khoá công khai>  tạo cặp khoá ký gói (ghi ngoài repo)
+  PACK_SIGNING_KEY=<tệp> pnpm content-sources pack-sign <mã gói>  ký dist-packs/<mã gói>/pack.json
+  PACK_SIGNING_KEY=<tệp> pnpm content-sources catalog-sign       dựng và ký dist-packs/catalog.json từ data/packs.json
 Nhóm: check, examples, it, frequency. Nguồn: ${SOURCES.map((s) => s.name).join(', ')}`;
 
 /** Điểm vào của lệnh; trả về mã thoát. */
@@ -75,6 +85,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (command === 'examples') return examplesCommand(args, deps);
     if (command === 'review-sheet') return reviewSheetCommand(args, deps);
     if (command === 'release') return releaseCommand(args, deps);
+    if ((PACK_COMMANDS as readonly string[]).includes(command!)) return packCommand(command as PackCommand, args, deps);
   } catch (error) {
     deps.log((error as Error).message);
     return 1;
@@ -438,6 +449,7 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(
     fetcher: httpFetcher,
     today: new Date().toLocaleDateString('sv-SE'),
     log: (line) => console.log(line),
+    env: process.env,
   }).then((code) => process.exit(code));
 }
 /* v8 ignore stop */

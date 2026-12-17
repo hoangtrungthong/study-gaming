@@ -36,6 +36,29 @@
 		file_server
 	}
 
+	# Gói nội dung tải về (engagement design §8.8, CP-Q1): tệp tĩnh trong deploy/packs, chỉ GET. Thư mục gói đặt tên theo id và
+	# không bao giờ ghi đè nên lưu đệm 1 năm; catalog.json (+ .sig) đổi khi phát gói / thu hồi nên luôn hỏi lại. Bản app gọi từ
+	# origin https://localhost (Capacitor androidScheme https) nên trả CORS cho đúng origin đó; web cùng origin không cần.
+	handle /packs/* {
+		root * /srv
+		# Chỉ đúng các dạng đường của gói (PACK_ID_PATTERN, PACK_AUDIO_PATTERN trong packages/content/src/packs/constants.ts);
+		# đường khác (liệt kê thư mục, tệp lạ chép nhầm vào deploy/packs) trả 404. Không dùng `{n}` trong regexp (Caddyfile đọc
+		# `{…}` là placeholder); độ dài mã / băm do app kiểm. X-Content-Type-Options nosniff đã đặt cho cả site ở trên.
+		@unknown not path_regexp ^/packs/(catalog\.json(\.sig)?|[a-z0-9][a-z0-9-]+/(pack\.json(\.sig)?|content\.json|audio/[a-z0-9][a-z0-9-]+/[0-9a-f]+\.m4a))$
+		respond @unknown 404
+		@catalog path /packs/catalog.json /packs/catalog.json.sig
+		header @catalog Cache-Control "no-cache"
+		@files not path /packs/catalog.json /packs/catalog.json.sig
+		header @files Cache-Control "public, max-age=31536000, immutable"
+		@app header Origin https://localhost
+		header @app Access-Control-Allow-Origin https://localhost
+		# Luôn gửi Vary Origin: bộ đệm giữa đường không trả bản có / không có CORS nhầm origin
+		header Vary Origin
+		@notget not method GET HEAD
+		respond @notget 405
+		file_server
+	}
+
 	# Trang quản trị (mvp-purchases CC-18, apps/admin build với base '/admin/'); quyền kiểm ở máy chủ (AdminGuard)
 	handle_path /admin/* {
 		root * /srv/admin

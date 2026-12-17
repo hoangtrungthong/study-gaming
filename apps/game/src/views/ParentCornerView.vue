@@ -8,6 +8,7 @@ import {
   addDays,
   dayKey,
   dayXp,
+  deckOf,
   decks,
   isLittle,
   parentReport,
@@ -21,6 +22,7 @@ import {
 import { speaker } from '../audio';
 import { avatarOf } from '../components/avatars';
 import UiCard from '../components/UiCard.vue';
+import PacksCard from '../packs/PacksCard.vue';
 import { entitlement } from '../billing/entitlement';
 import { now } from '../progress/clock';
 import { missionTaskOpens } from '../progress/map';
@@ -52,13 +54,13 @@ const week = computed(() => {
 const hardest = computed(() =>
   report.value!.srs.hardest.flatMap((id) => {
     const subject = subjects.find((s) => id.startsWith(`${s}-`))!;
-    const item = decks[subject].items.find((i) => i.id === id);
+    const item = deckOf(subject).items.find((i) => i.id === id);
     return item ? [{ subject, item }] : [];
   }),
 );
 
 function listen(subject: Subject, item: LearnItem) {
-  void speaker.say([termSegment(decks[subject], item)]);
+  void speaker.say([termSegment(deckOf(subject), item)]);
 }
 
 // Thời gian chơi (P2-Q31): ô chọn ghi thẳng vào cài đặt của hồ sơ (lưu vào gói, đồng bộ mọi máy). 'default' = bỏ trường
@@ -197,6 +199,8 @@ const extraValue = computed({
         </section>
       </template>
     </UiCard>
+
+    <PacksCard />
 
     <UiCard data-testid="parent-time">
       <h3>⏰ Thời gian chơi</h3>

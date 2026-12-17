@@ -1,4 +1,4 @@
-import { decks } from '../decks.js';
+import { deckOf } from '../decks.js';
 import { isDraftRegion } from '../regions.js';
 import { addDays, dayKey, diffDays } from './day.js';
 import { EASE_START, applyOutcome, isLearnItemId } from './srs.js';
@@ -26,7 +26,7 @@ export const skipAllowed = (age: AgeGroup): boolean => age === 'choi' || age ===
 
 /** Từ của vùng (mục học của các màn thường, không trùng), chỉ những từ còn trong bộ từ của đảo. */
 export function regionWords(region: Region, subject: Subject): string[] {
-  const known = new Set(decks[subject].items.map((i) => i.id));
+  const known = new Set(deckOf(subject).items.map((i) => i.id));
   const ids = region.levels
     .filter((l) => l.kind !== 'boss')
     .flatMap((l) => [...(l.items ?? []), ...(l.newWords ?? [])]);

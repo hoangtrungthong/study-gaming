@@ -110,10 +110,12 @@ const langName: Record<SpeechLang, string> = { vi: 'Tiếng Việt', en: 'Tiến
 // phẩm chốt 2026-12-01).
 const accentName: Record<EnglishAccent, string> = { uk: 'Giọng Anh (UK)', us: 'Giọng Mỹ (US)' };
 
-const hasVoices = (lang: SpeechLang) => manifest.value.voices.some((v) => v.lang === lang);
+// Giọng chỉ có trong gói nội dung tải về chưa hiện ở đây (engagement CP-Q13 (a)); ghi công giọng vẫn gồm giọng đó.
+const pickable = () => manifest.value.voices.filter((v) => !v.packOnly);
+const hasVoices = (lang: SpeechLang) => pickable().some((v) => v.lang === lang);
 // Tiếng Anh chỉ liệt kê giọng đúng accent đang chọn; giọng chưa xếp loại (VieNeu) chỉ là dự phòng, không hiện ở đây.
 const voicesFor = (lang: SpeechLang) =>
-  manifest.value.voices.filter((v) => v.lang === lang && (lang !== 'en' || v.accent === settings.englishAccent));
+  pickable().filter((v) => v.lang === lang && (lang !== 'en' || v.accent === settings.englishAccent));
 const credits = computed(() => [...new Set(manifest.value.voices.map((v) => v.credit).filter(Boolean))]);
 
 // Đổi nhóm tuổi phải qua cổng phụ huynh (CC-27): nhóm tuổi quyết định giới hạn giờ chơi, bé tự đổi thì vượt được giới hạn.

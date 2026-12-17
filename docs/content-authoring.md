@@ -704,6 +704,24 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
      chạy `pnpm twemoji` (mục 4a), `pnpm --filter @study/content test` (`released.test.ts`), `pnpm content-check`, rồi âm thanh
      vùng mới (`pnpm speech-list`, mục 4). Lệnh không lùi được: lỡ phát hành nhầm thì sửa tay bằng git trước khi
      commit (mã màn đã ra bản phát hành thì không được xoá).
+   - **Gói nội dung tải về** (engagement design §8.5, chỉ sau khi đã `release`): lô vùng đã phát hành tới người chơi không cần
+     cập nhật app. Ba bước, chạy trên máy của chủ sản phẩm:
+     1. `pnpm content-sources pack <môn> <vùng ...> --id <mã đợt>` (vd. `pack en 3-5 --id 2027-01-en`, `src/pack.ts`,
+        `src/packCli.ts`). Chỉ nhận vùng đã `reviewed` có đủ mã màn trong `released-level-ids.json`; kiểm nội dung như
+        `release`; chép vùng, từ mới (từ chưa dùng ở vùng nào phát hành trước lô), câu, mã màn và âm thanh của **mọi giọng
+        `enabled`** trong `tools/tts/voices.json` (đọc `apps/game/public/audio/manifest.json`, hoặc `--audio <thư mục>`; thiếu
+        một đoạn của một giọng thì lỗi). Lô quá 100 MB thì tự chia theo vùng liền nhau thành `<mã đợt>-1`, `-2`… (gói sau cần
+        gói trước; một vùng riêng đã quá 100 MB thì lỗi). Ghi `dist-packs/<mã gói>/` ở gốc repo (không commit) và nối
+        `packages/content/data/packs.json` (commit file này; test kiểm mã gói không trùng, `seq` tăng, mã màn liên tục). Có
+        lỗi thì không ghi gì.
+     2. `PACK_SIGNING_KEY=<tệp khoá riêng> pnpm content-sources pack-sign <mã gói>` cho từng gói: ghi `keyId`, kiểm tệp khớp
+        `pack.json`, ký → `pack.json.sig`.
+     3. `PACK_SIGNING_KEY=<tệp khoá riêng> pnpm content-sources catalog-sign`: dựng và ký `dist-packs/catalog.json` từ
+        `packs.json` (gói đang phát, `revoked`, `retiredKeys`).
+
+     Giọng bật thêm sau khi gói đã phát: `pnpm content-sources pack-voice <giọng> --id <mã đợt> [--subject <môn>]` (gói chỉ có
+     âm thanh giọng đó cho các gói đã phát của môn; môn mặc định theo ngôn ngữ giọng, giọng tiếng Việt phải ghi `--subject`),
+     rồi ký như trên. Tạo khoá (`pack-keygen`), giữ khoá, thu hồi gói và chép `dist-packs/` lên máy ảo: `docs/deploy.md`.
 
 #### Chơi thử vùng `draft` trước khi duyệt (bản xem trước)
 

@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settings } from '../settings';
 import { Capacitor } from '@capacitor/core';
-import { loadManifest, manifest, speaker } from './index';
+import { loadManifest, manifest, setPackAudio, speaker } from './index';
 import { emptyManifest } from './speaker';
 
 afterEach(() => {
+  setPackAudio([]);
   vi.unstubAllGlobals();
   settings.englishAccent = 'uk';
   vi.restoreAllMocks();
@@ -17,6 +18,32 @@ const withClip = {
 };
 
 describe('audio/index', () => {
+  it('âm thanh của gói nội dung gộp vào manifest, giữ cả sau khi nạp lại manifest đóng gói', async () => {
+    const pack = {
+      regions: [],
+      items: [],
+      levelIds: [],
+      voices: [{ id: 'v2', lang: 'vi' as const, engine: 'vieneu', label: 'V2', credit: 'Ghi công' }],
+      clips: { v: { 'vi|mới': 'packs/p/audio/v/0123456789abcdef.m4a' } },
+    };
+    setPackAudio([pack]);
+    expect(manifest.value.clips.v).toEqual({ 'vi|mới': 'packs/p/audio/v/0123456789abcdef.m4a' });
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(withClip), { status: 200 })),
+    );
+    await loadManifest();
+    expect(manifest.value.clips.v).toEqual({
+      'vi|xin chào': 'audio/v/1.m4a',
+      'vi|mới': 'packs/p/audio/v/0123456789abcdef.m4a',
+    });
+    expect(manifest.value.voices.map((v) => [v.id, v.packOnly])).toEqual([
+      ['v', undefined],
+      ['v2', true],
+    ]);
+  });
+
   it('nạp manifest âm thanh tạo sẵn', async () => {
     const data = { voices: [{ id: 'v', lang: 'vi', engine: 'vieneu', label: 'V' }], clips: { v: {} } };
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(data), { status: 200 }));

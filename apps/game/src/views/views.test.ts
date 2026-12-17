@@ -80,6 +80,17 @@ describe('SettingsView', () => {
 
     await w.get('#voice-ja').setValue('ja-metan');
     expect(settings.voices.ja).toBe('ja-metan');
+    // Giọng chỉ có trong gói nội dung tải về (CP-Q13 (a)): chưa có ở danh sách chọn, ghi công vẫn hiện
+    audio.mock!.manifest.value = {
+      ...audio.mock!.manifest.value,
+      voices: [
+        ...audio.mock!.manifest.value.voices,
+        { id: 'ja-pack', lang: 'ja', engine: 'voicevox', label: 'Gói', credit: 'VOICEVOX:gói', packOnly: true },
+      ],
+    };
+    await w.vm.$nextTick();
+    expect(w.findAll('#voice-ja option').map((o) => o.attributes('value'))).not.toContain('ja-pack');
+    expect(w.text()).toContain('VOICEVOX:gói');
     await w.get('#voice-ja').setValue('');
     expect(settings.voices.ja).toBeUndefined();
   });

@@ -15,6 +15,7 @@
 | Sao lưu PostgreSQL                                                                         | Image `docker/backup/Dockerfile` (pg_dump + age + rclone)                | Máy ảo + chép ra Cloudflare R2 (CC-23)        |
 | Trang quản trị (`apps/admin`, spec `mvp-purchases`)                                        | File tĩnh trong image web                                                | Cùng tên miền, `/admin/` (CC-20)              |
 | Cấu hình quảng cáo từ xa (`ads-config.json`, spec `mvp-ads`)                               | `deploy/config/ads-config.json` gắn vào Caddy (sửa không cần build lại) | Cùng tên miền                                 |
+| Gói nội dung tải về (spec `engagement` §8)                                                 | `deploy/packs/` gắn vào Caddy ở `/packs/` (mục 7b)                       | Cùng tên miền                                 |
 | Âm thanh tạo sẵn                                                                           | Tạo trên máy nhóm bằng `tools/tts`, đóng gói vào `apps/game/dist`        | Cùng game                                     |
 
 Game vẫn chơi được khi máy chủ không chạy (offline-first); máy chủ chỉ cần cho đăng nhập, mua, đồng bộ.
@@ -321,6 +322,68 @@ bị thu hồi, ghi nhật ký. Google Play: theo chính sách của Google, quy
 (`apps/game/e2e/purchases.spec.ts`, `E2E_API=1`) cần máy chủ có `SEPAY_ENABLED=true`, `SEPAY_API_KEY` trùng `E2E_SEPAY_KEY`,
 `ADMIN_EMAILS` có `boss@example.com`, đã build `apps/server/dist` (lệnh `admin:grant` chạy từ máy) — trang quản trị chạy ở
 cổng 4175 (`playwright.config.ts`).
+
+## 7b. Gói nội dung tải về (spec `engagement` §8, việc 6.2)
+
+Vùng đã duyệt và đã `release` tới người chơi dưới dạng gói tải về, không cần cập nhật app. Gói chỉ là dữ liệu (JSON + âm
+thanh), ký ECDSA P-256; app chỉ nhận gói ký bằng khoá công khai có trong `PACK_KEYS`
+(`packages/content/src/packs/keys.ts`). Còn chờ tên miền và máy ảo (CC-21, CC-22): chưa có thì chưa phát gói thật.
+
+**Việc của chủ sản phẩm trước gói đầu tiên (khoá, CP-Q2, CP-Q3).** Repo **không có khoá thật nào**: `PACK_KEYS` đang rỗng, nên
+app hiện **không nhận gói nào** (Góc phụ huynh ghi "Bản này chưa nhận nội dung mới.").
+
+1. Trên máy của chủ sản phẩm, tạo **hai** cặp khoá (đang dùng + dự phòng), ghi ra **ngoài repo** (lệnh từ chối đường trong repo
+   và không ghi đè tệp có sẵn):
+   ```bash
+   pnpm content-sources pack-keygen ~/tomo-keys/pack-a.pem ~/tomo-keys/pack-a.pub.json
+   pnpm content-sources pack-keygen ~/tomo-keys/pack-b.pem ~/tomo-keys/pack-b.pub.json
+   ```
+2. Mỗi lệnh in một dòng `'<keyId>': {…JWK…},`: chép **cả hai** dòng vào `PACK_KEYS`, **khoá đang dùng trước, khoá dự phòng
+   sau** (app chỉ nhận danh mục cho thôi dùng khoá đứng trước khoá ký nó), commit, phát hành bản app / web có khoá.
+   Chỉ khoá công khai vào repo.
+3. Cất khoá riêng: mã hoá bằng `age` (`age -p -o pack-a.pem.age pack-a.pem`, tương tự cho `pack-b`) và để bản mã hoá ở nơi
+   ngoài máy (ổ ngoài / két mật khẩu). Mất cả hai khoá riêng thì phải phát bản app mới với khoá mới.
+4. Trên Windows, quyền `0600` lệnh đặt cho tệp khoá riêng không có tác dụng: đặt thư mục khoá ở trong hồ sơ người dùng (vd.
+   `C:\Users\<tên>\tomo-keys`), bỏ quyền thừa kế và chỉ cho tài khoản của mình đọc
+   (`icacls C:\Users\<tên>\tomo-keys /inheritance:r /grant:r "%USERNAME%":F`), hoặc chỉ giữ bản `age` trên máy.
+
+**Phát một lô gói** (sau `release`; chi tiết lệnh: [content-authoring.md](content-authoring.md) mục 10):
+
+```bash
+pnpm content-sources pack en 3-5 --id 2027-01-en          # ghi dist-packs/<mã gói>/ + nối packages/content/data/packs.json
+export PACK_SIGNING_KEY=~/tomo-keys/pack-a.pem             # khoá đang dùng
+pnpm content-sources pack-sign 2027-01-en                  # mỗi gói một lần
+pnpm content-sources catalog-sign                          # dist-packs/catalog.json + .sig
+# Chép thư mục gói TRƯỚC, danh mục SAU CÙNG: app thấy gói trong danh mục thì tệp của gói đã có sẵn
+rsync -a --exclude 'catalog.json*' dist-packs/ <máy ảo>:~/study-gaming/deploy/packs/  # chỉ thêm, không xoá thư mục gói cũ
+rsync -a dist-packs/catalog.json dist-packs/catalog.json.sig <máy ảo>:~/study-gaming/deploy/packs/
+```
+
+Commit `packages/content/data/packs.json` cùng lúc. Caddy phục vụ `deploy/packs/` ở `https://<tên-miền>/packs/`
+(`docker/caddy/Caddyfile`, gắn trong `docker-compose.prod.yml`): thư mục gói lưu đệm 1 năm (`immutable`, tên theo mã gói, không
+bao giờ ghi đè: sửa gói = gói mới), `catalog.json` / `.sig` là `no-cache`; trả CORS cho origin `https://localhost` của bản app.
+Biến build `VITE_PACKS_ORIGIN` (`apps/game/.env.example`): gốc nơi phát cho bản app; để trống thì dùng `VITE_WEB_ORIGIN`, web
+để trống = cùng tên miền. App kiểm `catalog.json` mỗi ngày một lần khi mở trang chủ, chỉ tự tải khi Wi-Fi; mạng khác thì bố mẹ
+bấm "Tải (N MB)" ở Góc phụ huynh. Yêu cầu tải không kèm cookie hay mã máy / mã hồ sơ.
+
+**Thu hồi gói.** Thêm mã gói vào `revoked` của `packages/content/data/packs.json`, chạy lại `catalog-sign`, chép `catalog.json`
++ `.sig` lên máy ảo. Lần kiểm sau, app gỡ vùng của gói và gói `requires` nó; sao và lịch ôn đã có của bé giữ nguyên. Danh mục
+cũ hơn danh mục app đã nhận (`issuedAt`) bị bỏ, nên không phát lại được để gỡ lệnh thu hồi. Sau khi đã chép danh mục mới, xoá
+thư mục của gói bị thu hồi trên máy ảo (`rm -r ~/study-gaming/deploy/packs/<mã gói>`) để không ai tải được nữa.
+
+**Gói bị máy từ chối.** App nhớ gói không qua kiểm (không hợp với bản app, ký sai, tệp sai) và không tải lại tới khi dòng của gói
+trong danh mục đổi hoặc bản app đổi. Sửa gói = xuất gói mới bằng `pack` với **mã đợt mới** (mã gói mới, `seq` mới; lệnh `pack`
+không cho dùng lại mã đợt), không chép đè thư mục gói cũ; gói cũ bỏ khỏi `packs.json` hoặc thu hồi.
+
+**Đổi khoá.** Lộ / nghi lộ khoá đang dùng: ký bằng khoá dự phòng từ đây, thêm `keyId` khoá cũ vào `retiredKeys` của
+`packs.json`, ký lại các gói đang phát và `catalog-sign`; app thôi tin khoá cũ ngay khi nhận danh mục mới. Tạo khoá dự phòng
+mới và đưa vào **cuối** `PACK_KEYS` ở bản app sau. Ngoại lệ của luật "thư mục gói không ghi đè": ký lại thì `pack.json` / `pack.json.sig`
+đổi ở cùng đường mà Caddy cho lưu đệm `immutable` 1 năm, nên trình duyệt / proxy đã giữ bản cũ có thể không thấy bản mới. Khi
+đổi khoá, xuất lại các gói đang phát thành **gói mới** (mã gói + `seq` mới) thay vì ký đè, rồi thu hồi gói cũ. Gói đã cài trên
+máy ký bằng khoá cũ vẫn giữ, chỉ gỡ khi thu hồi (chủ sản phẩm chốt 2026-12-17).
+
+**Cửa hàng (SP-2).** Khi phát bản app đầu tiên biết tải gói, người giữ tài khoản Google Play xem lại câu trả lời Data safety và
+xếp hạng nội dung (engagement design §8.11.4). Bản iOS sau này: đối chiếu nguyên văn Apple 5.1.4 trước khi nộp (§8.11.3).
 
 ## 8. Liên kết ngoài
 

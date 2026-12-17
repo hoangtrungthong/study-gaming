@@ -5,6 +5,7 @@ import './style.css';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.vue';
 import { bootstrap } from './bootstrap';
+import { bootPacks, noteStartupError, trackRenderErrors } from './packs/manager';
 import { isNativeApp } from './platform';
 import { setupPwa } from './pwa';
 import { initProgressWithin } from './progress/store';
@@ -19,7 +20,13 @@ syncAgeDensity(settings);
 void bootstrap({
   native: isNativeApp(),
   initProgress: () => initProgressWithin(),
-  mount: () => createApp(App).mount('#app'),
+  loadPacks: () => bootPacks(),
+  startupFailed: () => noteStartupError(),
+  mount: () => {
+    const app = createApp(App);
+    trackRenderErrors(app);
+    app.mount('#app');
+  },
   setupPwa: () => setupPwa(registerSW),
   setupNative: async () => (await import('./native')).setupNative(),
 });

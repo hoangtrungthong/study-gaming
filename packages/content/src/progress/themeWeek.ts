@@ -1,5 +1,5 @@
-import { decks } from '../decks.js';
-import { playableDeck, regions } from '../regions.js';
+import { deckOf } from '../decks.js';
+import { playableDeck, regionsOfSubject } from '../regions.js';
 import { TOPICS, type GameKind, type Level, type Region, type Subject, type Topic } from '../types.js';
 import { diffDays } from './day.js';
 import type { DayKey, ProgressDoc } from './types.js';
@@ -33,11 +33,13 @@ export function themeWeek(
   doc: Pick<ProgressDoc<object>, 'profileId' | 'srs' | 'levels'>,
   subject: Subject,
   today: DayKey,
-  list: Region[] = regions[subject],
+  list: Region[] = regionsOfSubject(subject),
 ): ThemeWeek | null {
   const monday = mondayOf(today);
   const week = Math.floor(diffDays(monday, MONDAY) / 7);
-  const seen = playableDeck(subject, decks[subject], list).items.filter((i) => i.topic && Object.hasOwn(doc.srs, i.id));
+  const seen = playableDeck(subject, deckOf(subject), list).items.filter(
+    (i) => i.topic && Object.hasOwn(doc.srs, i.id),
+  );
   const all = Object.keys(TOPICS) as Topic[];
   const start = ((week % all.length) + all.length) % all.length;
   const topic = [...all.slice(start), ...all.slice(0, start)].find(

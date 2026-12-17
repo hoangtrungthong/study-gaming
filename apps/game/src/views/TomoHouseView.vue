@@ -7,7 +7,7 @@ import {
   phrases,
   placedDecor,
   playableRegions,
-  regions,
+  allRegions as contentRegions,
   subjects,
   viSegment,
   type DecorItem,
@@ -58,7 +58,7 @@ const doc = computed(() => activeDoc.value);
 const owned = computed(() => new Set(doc.value ? ownedDecor(doc.value) : []));
 const placed = computed<Record<string, DecorItem>>(() => (doc.value ? placedDecor(doc.value) : {}));
 
-const allRegions = Object.values(regions).flat();
+const allRegions = Object.values(contentRegions()).flat();
 /** Vùng người chơi thấy (vùng `draft` chỉ ở bản xem trước): đồ của vùng khác không hiện, kể cả bóng mờ. */
 const shownRegions = computed(() => new Set(subjects.flatMap((s) => playableRegions(s).map((r) => r.id))));
 
