@@ -8,15 +8,23 @@ import {
   validateDeck,
   validateDialogueLevels,
   validateKanjiLevels,
+  validateNetworkFile,
+  validateNetworkLevels,
   validateRegions,
   validateRegionShape,
   validateSentence,
+  validateStoryFile,
+  validateStoryLevels,
+  networkFile,
+  storyFile,
   type AssemblyFile,
   type BugFile,
   type Deck,
   type MazeLevel,
+  type NetworkFile,
   type Region,
   type SentenceDeck,
+  type StoryFile,
   type Subject,
 } from '@study/content';
 
@@ -41,6 +49,10 @@ export interface ReleaseInput {
   assembly?: AssemblyFile;
   /** File đoạn code Săn Bọ: vùng của lô không được dùng đoạn của file còn `draft` (đoạn mẫu, P2-Q17). */
   bugs?: BugFile;
+  /** File bản đồ mạng (`data/networks/it.json`); thiếu thì dùng file đóng gói của `@study/content`. */
+  networks?: NetworkFile;
+  /** File truyện (`data/stories/en.json`); thiếu thì dùng file đóng gói của `@study/content`. */
+  stories?: StoryFile;
 }
 
 export interface ReleasePlan {
@@ -54,6 +66,18 @@ export interface ReleasePlan {
 
 /** Mã (vùng hoặc màn) của một dòng lỗi dạng `<môn>/<mã>: …`; không đúng dạng thì chuỗi rỗng. */
 const idOfError = (error: string) => /^[a-z]+\/([^:\s]+):/.exec(error)?.[1] ?? '';
+
+/**
+ * Lỗi của file dữ liệu (bản đồ mạng, truyện) mà lô dùng: dòng chung của file (`<file>: …`, vd. `stories: …`) và dòng của mục
+ * có mã trong `ids` (`<kind>/<mã>: …`, `<kind>/<mã>/…`). Lô không dùng mục nào của file thì lỗi của file không chặn lô.
+ */
+function usedFileErrors(errors: string[], file: string, kind: string, ids: ReadonlySet<string>): string[] {
+  if (!ids.size) return [];
+  const prefix = `${kind}/`;
+  return errors.filter(
+    (e) => e.startsWith(`${file}: `) || (e.startsWith(prefix) && ids.has(e.slice(prefix.length).split(/[/:]/)[0]!)),
+  );
+}
 
 /** Lên kế hoạch phát hành; không đụng file. */
 export function planRelease(input: ReleaseInput): ReleasePlan {
@@ -103,6 +127,10 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
     ...validateKanjiLevels(subject, after),
     // Tiệm Bánh (phase-2 J2): thực đơn còn `draft` thì lô có màn Tiệm Bánh không phát hành được
     ...validateBakeryLevels(subject, after),
+    // Gửi Thư Qua Mạng (phase-2 I6): bản đồ còn `draft` (file mẫu, P2-Q17) hoặc không có thì lô có màn mạng không phát hành được
+    ...validateNetworkLevels(subject, after, input.networks),
+    // Truyện (phase-2 E3): truyện còn `draft`, không có hoặc của vùng khác thì lô có màn truyện không phát hành được
+    ...validateStoryLevels(subject, after, input.stories),
   ];
   // Lỗi thuộc lô: theo mã vùng, mã màn kiểu `<vùng>-l<số>`, hoặc mã màn nằm trong vùng của lô (kể cả màn đặt sai mã)
   const batchLevels = new Set(batch.flatMap((r) => r.levels.map((l) => l.id)));
@@ -115,6 +143,21 @@ export function planRelease(input: ReleaseInput): ReleasePlan {
 
   const used = (pick: (l: Region['levels'][number]) => string[] | undefined) =>
     new Set(batch.flatMap((r) => r.levels.flatMap((l) => pick(l) ?? [])));
+  // Nội dung của bản đồ / truyện mà lô dùng (nút, đường đi, đoạn, từ đã dạy tới vùng của truyện); mục lô không dùng thì bỏ qua
+  errors.push(
+    ...usedFileErrors(
+      validateNetworkFile(input.networks ?? networkFile, input.deck),
+      'networks',
+      'network',
+      used((l) => (l.network ? [l.network] : undefined)),
+    ),
+    ...usedFileErrors(
+      validateStoryFile(input.stories ?? storyFile, input.deck, after),
+      'stories',
+      'story',
+      used((l) => (l.story ? [l.story] : undefined)),
+    ),
+  );
   const itemIds = used((l) => [...(l.items ?? []), ...(l.newWords ?? [])]);
   const cards = input.deck.items.filter((i) => itemIds.has(i.id));
   // Bỏ lỗi "bộ quá ít từ" (dạng `<môn>: …`): chỉ xét từng thẻ của lô

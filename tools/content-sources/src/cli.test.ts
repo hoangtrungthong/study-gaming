@@ -354,6 +354,22 @@ describe('lệnh release', () => {
     expect(snapshot()).toEqual(before);
   });
 
+  it('đọc file bản đồ mạng và file truyện của repo để kiểm màn mạng / truyện của lô (phase-2 I6, E3)', async () => {
+    const r2 = region(2, 'draft');
+    r2.levels[1] = { id: 'en-r2-l2', game: 'network', network: 'it-net-x' } as unknown as (typeof r2.levels)[number];
+    r2.levels[2] = { id: 'en-r2-l3', game: 'story', story: 'en-story-x' } as unknown as (typeof r2.levels)[number];
+    write('regions/en/A1.json', { regions: [region(1), r2] });
+    // File của repo đã duyệt nhưng không có bản đồ / truyện của lô (file đóng gói thì còn draft)
+    write('networks/it.json', { status: 'reviewed', networks: [] });
+    write('stories/en.json', { status: 'reviewed', stories: [] });
+    const before = snapshot();
+    expect(await main(['release', 'en', '2'], deps)).toBe(1);
+    expect(lines).toContain('  ! en/en-r2-l2: bản đồ mạng "it-net-x" không tồn tại');
+    expect(lines).toContain('  ! en/en-r2-l3: truyện "en-story-x" không tồn tại');
+    expect(lines.filter((l) => l.includes('còn draft'))).toEqual([]);
+    expect(snapshot()).toEqual(before);
+  });
+
   it('đảo chưa có file tầng thì báo vùng không có', async () => {
     expect(await main(['release', 'ja', '1'], deps)).toBe(1);
     expect(lines).toContain('  ! ja-r1: không có vùng này');

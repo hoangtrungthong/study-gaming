@@ -137,8 +137,8 @@ Tài liệu của việc 17:
 
 **Lệch tài liệu / code chưa sửa (cần sửa code, không thuộc việc 17):**
 
-- `content-sources release` chưa gọi `validateNetworkLevels`, `validateStoryFile`, `validateStoryLevels`
-  (`tools/content-sources/src/release.ts:91-105`): lô có màn `network` / `story` dùng file `draft` chỉ bị test chặn.
+- ~~`content-sources release` chưa gọi `validateNetworkLevels`, `validateStoryFile`, `validateStoryLevels`~~: đã sửa
+  2026-12-16 (nhánh `fix/release-validators`, `docs/dod/release-validators_2026-12-16.md`).
 - `LevelStateInfo.boss` (`packages/content/src/progress/unlock.ts`) chưa được bản đồ dùng; thêm `-l7` lúc này thì màn trùm hiện
   như một nút màn thường (15.4 phải làm nút riêng cùng lúc).
 - `network.test.ts:51` và `stories.test.ts:69` khẳng định chưa vùng nào có màn `network` / `story`: đặt màn đầu tiên thì phải sửa

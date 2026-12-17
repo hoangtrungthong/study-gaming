@@ -253,7 +253,7 @@ chốt), nên trò chưa hiện ở Chơi tự do (B-4). Truyện tự soạn, k
 
 | Trường | Ý nghĩa |
 |---|---|
-| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì người chơi không thấy truyện (trừ bản xem trước `VITE_SHOW_DRAFTS=1`), vùng đã duyệt không được dùng truyện của nó (`validateStoryLevels`) |
+| `status` | `draft` hoặc `reviewed` (thiếu = `reviewed`). File còn `draft` thì người chơi không thấy truyện (trừ bản xem trước `VITE_SHOW_DRAFTS=1`), vùng đã duyệt không được dùng truyện của nó (`validateStoryLevels`; lệnh `content-sources release` cũng chặn lô, mục 10) |
 | `id` | `en-story-<slug>`, không trùng |
 | `regionId` | Vùng của truyện: có thật ở đảo tiếng Anh, từ vùng 3, mỗi vùng tối đa một truyện |
 | `title`, `titleVi` | Tên truyện; `title` cũng chỉ dùng từ đã học |
@@ -343,7 +343,8 @@ Màn `network` trỏ tới bản đồ bằng `"network": "<id>"`. Nhóm tuổi 
 (`NETWORK_CONFIG`, `apps/game/src/games/ageConfig.ts`). Nút đọc thuật ngữ + `explainVi` của thẻ (thiếu thì `meaningVi`)
 khi thư tới, nên thẻ của nút nên có `explainVi`. Kiểm: `validateNetworkFile`, `validateNetworkLevels`
 (`packages/content/src/network.ts`, test `network.test.ts`). Bảng duyệt có bảng riêng cho loại `mạng` (Màn, Trò, Mã bản đồ,
-Đường thư đi, Nghĩa, Nút khác). Phát hành: duyệt xong thì đổi `status` sang `reviewed`.
+Đường thư đi, Nghĩa, Nút khác). Phát hành: duyệt xong thì đổi `status` sang `reviewed`; lô có màn `network` dùng bản đồ còn
+`draft`, không có hoặc sai thì lệnh `content-sources release` chặn lô (mục 10).
 
 ## 8b. Hình máy (Phòng Lắp Máy)
 
@@ -664,10 +665,12 @@ thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src
      màn) vào cuối `data/released-level-ids.json`. Lệnh **không đọc bảng duyệt**: chỉ chạy khi chủ sản phẩm đã ghi "ok" hết
      các dòng của lô. Trước khi ghi, lệnh kiểm: vùng có và còn `draft`; không còn vùng `draft` nào đứng trước vùng cuối của lô
      (phát hành theo thứ tự); mã màn chưa có trong `released-level-ids.json`; nội dung của lô hợp lệ (`validateRegions`,
-     `validateRegionShape`, từng thẻ và câu dùng trong lô). Có lỗi thì in `! …`, mã 1 và **không ghi file nào**; lỗi ở vùng
-     ngoài lô không chặn. Lệnh chặn lô dùng file còn `draft` của lời thoại, bảng ghép kanji, thực đơn Tiệm Bánh, hình máy và
-     đoạn code. Kiểm này chưa gồm luật "câu chỉ dùng từ đã dạy", bản đồ mạng (`validateNetworkLevels`) và truyện
-     (`validateStoryFile`, `validateStoryLevels`): các luật này chỉ có ở test của `@study/content`. Ghi xong thì
+     `validateRegionShape`, từng thẻ và câu dùng trong lô; lời thoại, bảng ghép kanji, thực đơn Tiệm Bánh, hình máy và đoạn code
+     không còn `draft`; màn Gửi Thư Qua Mạng và màn Truyện: `validateNetworkLevels`, `validateStoryLevels`, cùng
+     `validateNetworkFile` / `validateStoryFile` cho bản đồ và truyện mà lô dùng, đọc `data/networks/it.json`,
+     `data/stories/en.json`). Có lỗi thì in `! …`, mã 1 và **không ghi file nào**; lỗi ở vùng ngoài lô (và ở bản đồ / truyện lô
+     không dùng) không chặn. Kiểm này chưa gồm luật "câu chỉ dùng từ đã dạy" của Xếp Câu (chỉ có ở test của `@study/content`);
+     với truyện thì có (`validateStoryFile`). Ghi xong thì
      chạy `pnpm twemoji` (mục 4a), `pnpm --filter @study/content test` (`released.test.ts`), `pnpm content-check`, rồi âm thanh
      vùng mới (`pnpm speech-list`, mục 4). Lệnh không lùi được: lỡ phát hành nhầm thì sửa tay bằng git trước khi
      commit (mã màn đã ra bản phát hành thì không được xoá).

@@ -167,7 +167,7 @@ còn lại `'letters'` (`VirtualKeyboard.vue`).
   không được dùng đoạn của file còn `draft`, `validateRegions` khi có `bugs`, lệnh `release`); lời thoại Ai Nói Gì: `data/dialogues/{en,ja}.json`
   (`status: draft`, nạp và kiểm ở `src/dialogue.ts`: `dialogueFiles`, `levelDialogues` rỗng khi file `draft` trừ bản xem trước,
   `validateDialogueFile`, `validateDialogueLevels` chặn vùng đã duyệt dùng file `draft`, cả ở lệnh `release`); truyện: `data/stories/en.json` (`status: draft`, nạp và kiểm ở
-  `src/stories.ts`: `storyFile`, `levelStory`, `validateStoryFile` gồm kiểm "chỉ dùng từ đã học tới vùng", `validateStoryLevels`); thực đơn Tiệm Bánh (`draft`):
+  `src/stories.ts`: `storyFile`, `levelStory`, `validateStoryFile` gồm kiểm "chỉ dùng từ đã học tới vùng", `validateStoryLevels`; lệnh `release` chạy `validateStoryLevels` / `validateStoryFile` / `validateNetworkLevels` / `validateNetworkFile` cho lô); thực đơn Tiệm Bánh (`draft`):
   `data/bakery/ja.json` (`src/bakery.ts`); tra cứu ở `packages/content/src/regions.ts`
   (`findLevel`, `findPlayableLevel` bỏ vùng `draft`, `playableRegions`, `levelItems`, `levelSentences`, `levelMaze`,
   `islandContent`, `gameAllowed`). Khuôn vùng và quy tắc "mỗi màn một trò khác": `validateRegionShape` / `gameOrderErrors`
