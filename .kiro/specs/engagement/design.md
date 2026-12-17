@@ -476,6 +476,85 @@ Phát sinh khi ghi CP-Q4, chốt 2026-12-16:
   dòng "giọng này mới có ở nội dung mới".
   Đề xuất cũ: (a) — chủ sản phẩm chọn đúng đề xuất.
 
+### 8.11 Chính sách cửa hàng (CP-Q11, việc 6.2a)
+
+> Đọc ngày 2026-12-16 từ trang chính thức; các trang không ghi ngày cập nhật trong phần chữ đọc được. Trích nguyên văn tiếng Anh;
+> câu dài của Google Play được trích thành các đoạn liền nhau (mỗi đoạn vẫn nguyên văn). Phần "Cách hiểu" là của người viết, **không
+> phải ý kiến pháp lý**. Chủ sản phẩm xác nhận ở 8.11.4.
+
+#### 8.11.1 Google Play — Device and Network Abuse
+
+Nguồn: <https://support.google.com/googleplay/android-developer/answer/9888379>
+
+- "An app distributed via Google Play may not modify, replace, or update itself using any method other than Google Play's update
+  mechanism."
+- "Likewise, an app may not download executable code (such as dex, JAR, .so files) from a source other than Google Play."
+- "This restriction does not apply to code that runs in a virtual machine or an interpreter" … "where either provides indirect
+  access to Android APIs (such as JavaScript in a webview or browser)."
+- "Apps or third-party code, like SDKs, with interpreted languages (JavaScript, Python, Lua, etc.) loaded at run time" … "(for
+  example, not packaged with the app) must not allow potential violations of Google Play policies."
+- Ví dụ vi phạm: "containing a webview with added JavaScript Interface that loads untrusted web content (for example, http:// URL)".
+
+Cách hiểu: gói chỉ có JSON và `.m4a` (8.3), không có tệp thực thi hay mã thông dịch, nên không thuộc danh sách "executable code".
+Điểm cần giữ: (1) không bao giờ đưa JS / HTML / SVG chạy được vào gói, và app không "chạy" chữ trong gói (không `eval`, không
+`v-html`, không biểu thức); (2) gói chỉ thêm **nội dung** (vùng, câu, âm thanh) của trò đã có trong app, không thêm hay đổi chức
+năng (8.3: không trò mới, tầng mới), để không bị coi là "update itself"; (3) tải qua HTTPS, kiểm chữ ký trước khi dùng (8.4).
+
+#### 8.11.2 Google Play — Families
+
+Nguồn: <https://support.google.com/googleplay/android-developer/answer/9893335>. Trang không nhắc riêng nội dung tải về; các luật
+chung áp vào gói:
+
+- "App content: Your app's content that is accessible to children must be appropriate for children."
+- "You must disclose the collection of any personal and sensitive information from children in your app," … "including through
+  APIs and SDKs called or used in your app."
+- "Apps that solely target children must not transmit Android advertising identifier (AAID), SIM Serial, Build Serial," …
+  "BSSID, MAC, SSID, IMEI, and/or IMSI."
+- "Apps that solely target children must not contain any APIs or SDKs that are not approved for use" … "in primarily
+  child-directed services."
+- "You must accurately answer the questions in the Play Console regarding your app and update those answers" … "to accurately
+  reflect any changes to your app."
+
+Cách hiểu: nội dung gói qua duyệt `draft` → `reviewed` như nội dung đóng gói (8.1), nên giữ được luật "appropriate for children".
+Tải gói không đăng nhập, không gửi định danh (CP-Q9): yêu cầu là `GET` trơn, không kèm mã máy, không thêm SDK. `@capacitor/network`
+(CP-Q6) chỉ đọc loại mạng trên máy (Wi-Fi hay di động), không gửi đi đâu, không đọc SSID / BSSID / MAC. Câu trả lời ở Play Console
+(Data safety, xếp hạng nội dung) cần xem lại khi phát bản có gói (8.11.4 SP-2).
+
+#### 8.11.3 App Store Review Guidelines (cho bản iOS sau này)
+
+Nguồn: <https://developer.apple.com/app-store/review/guidelines/>
+
+- 2.5.2: "Apps should be self-contained in their bundles, and may not read or write data outside the designated container area,
+  nor may they download, install, or execute code which introduces or changes features or functionality of the app, including
+  other apps."
+- 4.7: "Apps may offer certain software that is not embedded in the binary, specifically HTML5 and JavaScript mini apps and mini
+  games, streaming games, chatbots, and plug-ins." (kèm 4.7.1–4.7.5: lọc nội dung, chỉ mục phần mềm, kiểm tuổi…)
+- 1.3: "Kids Category apps may not send personally identifiable information or device information to third parties. Apps in the
+  Kids Category should not include third-party analytics or third-party advertising."
+- 1.3: "Keep in mind that once customers expect your app to follow the Kids Category requirements, it will need to continue to
+  meet these guidelines in subsequent updates, even if you decide to deselect the category."
+- 3.1.1: "If you want to unlock features or functionality within your app, (by way of example: subscriptions, in-game currencies,
+  game levels, access to premium content, or unlocking a full version), you must use in-app purchase."
+- 4.2.3 (ii): "If your app needs to download additional resources in order to function on initial launch, disclose the size of the
+  download and prompt users before doing so."
+- 5.1.4 (Kids): **chưa trích được nguyên văn** (công cụ đọc trả bản tóm tắt); phải đối chiếu trên trang trước khi nộp bản iOS.
+
+Cách hiểu: 2.5.2 cấm tải **mã** thêm hay đổi chức năng; gói chỉ là dữ liệu cho trò đã có nên ngoài phạm vi, nhưng Apple không định
+nghĩa "code" nên giữ đúng các điểm ở 8.11.1. 4.7 nói về phần mềm HTML5 / JS, gói không có. Gói **miễn phí**; nếu sau này bán gói thì
+phải qua mua trong app (3.1.1), không dùng chữ ký gói làm "khoá mở". 4.2.3 (ii) chỉ áp khi app cần tải để chạy lần đầu; app chạy đủ
+khi không có gói, nên không áp.
+
+#### 8.11.4 Chỗ chưa rõ — chủ sản phẩm đã chốt 2026-12-16
+
+- **SP-1 Cách hiểu "chỉ dữ liệu là được".** Hai câu không định nghĩa rõ ranh giới: Google "update itself using any method other than
+  Google Play's update mechanism", Apple "code which introduces or changes features or functionality". Cách hiểu ở 8.11.1 / 8.11.3
+  (gói chỉ thêm nội dung cho trò đã có) là phổ biến với game tải màn chơi, nhưng không phải ý kiến pháp lý. **Chốt: chủ sản phẩm
+  chấp nhận cách hiểu này, không chờ ý kiến luật sư; làm 6.2.** Các điểm phải giữ ở 8.11.1 thành luật của 6.2 (review và test).
+- **SP-2 Play Console.** Khi phát bản app đầu tiên biết tải gói, chủ sản phẩm xem lại câu trả lời Data safety và xếp hạng nội dung
+  (Families "update those answers"). Việc của người giữ tài khoản cửa hàng, không phải code.
+- **SP-3 Báo cỡ trước khi tải.** Không bắt buộc (4.2.3 (ii) không áp). **Chốt: có** — nút tải ở Góc phụ huynh ghi cỡ, vd.
+  "Tải (35 MB)", cỡ lấy từ `catalog.json` (tổng các gói chưa có).
+
 ## 9. Câu đọc mới (`phrases.ts`)
 
 `goalReached`, `goalRingLabel`, `wordOfDayTitle`, `themeWeekIntro`, `themeWeekDone`, `skipIntro`, `skipPassed`, `skipFailed`,
