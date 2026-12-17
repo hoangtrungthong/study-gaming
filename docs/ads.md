@@ -2,7 +2,8 @@
 
 > Spec: [.kiro/specs/mvp-ads/](../.kiro/specs/mvp-ads/). Kịch bản mục 10.5, quyết định Q-11, Q-12, Q-16, Q-22.
 > Viết ngày 2026-12-01. Cập nhật 2026-12-11: app Android dùng AdMob (`@capacitor-community/admob`, task 7.1–7.3, mục 7);
-> chưa thử trên máy thật (task 7.4). Web dùng AdSense. Cập nhật 2026-12-15: nhân đôi đồ trang trí (mục 4).
+> chưa thử trên máy thật (task 7.4). Web dùng AdSense. Cập nhật 2026-12-15: nhân đôi đồ trang trí (mục 4). Cập nhật 2026-12-16:
+> viết lại phần nhân đôi theo code, có `file:dòng` và chỗ lệch với spec (phase-2 việc 19.6).
 
 ## 1. Hai tầng công tắc
 
@@ -111,14 +112,55 @@ hồ sơ (tối đa 3 lần/ngày), mời ở màn tổng kết khi kho còn ≤
 cổng phụ huynh (CK-4). Tổng tối đa 10 lượt có thưởng mỗi ngày. Bộ đếm lưu ở
 `localStorage` khoá `tomo.ads.counters.v1`.
 
-**Nhân đôi đồ trang trí** (phase-2 việc 19.3, design §7.3, cập nhật 2026-12-15): màn nhận đồ cuối vùng
-(`views/DecorRewardView.vue`, màn quảng cáo `region-reward`) mời "+1 🎁" khi vừa xong một vùng mà đồ thưởng (`bonus`) của
-vùng đó chưa có. Lời mời hiện sau khi Tomo đọc xong lời nhận đồ, qua `RewardOffer kind="doubleDecor"` với `matchId` là mã
-vùng; xem đủ (hoặc người đã mua bấm "Nhận ngay") thì `ads/rewards.ts` ghi đồ thưởng vào `decor.bonus` của hồ sơ
-(`grantActiveRegionBonus` ở `progress/store.ts`), màn hiện thêm đồ và Tomo đọc lời báo. Ghi lỗi thì lượt không bị tính (như
-Đèn Pin). Không có trần riêng, tính vào trần chung 10 lượt/ngày. Mầm không được mời vì đã nhận luôn khi xong vùng (D-1);
-Hạt không có Nhà. Mỗi lần mở màn mời tối đa một lần, "Thôi" thì không mời lại (đề xuất chờ chốt,
-[game-design.md](game-design.md) 12.2 mục P2-D2).
+### Nhân đôi đồ trang trí (Nhà của Tomo)
+
+Phase-2 việc 19.3, design §7.3. Viết lại 2026-12-16 (việc 19.6) theo code trên `main` `5389a86`. Đường dẫn dưới đây tính
+từ `apps/game/src/` nếu không ghi khác. Các điểm "đề xuất" còn chờ chủ sản phẩm chốt ở
+[game-design.md](game-design.md) 12.2 mục 14 (P2-D2); tài liệu này chỉ tả code, không chốt thay.
+
+**Mỗi vùng có một đồ thưởng.** Đồ `bonus` của vùng nằm trong `packages/content/data/decor.json` (mã `<vùng>-bonus`). Đồ
+thưởng chỉ "có" khi mã của nó nằm trong `decor.bonus` của gói tiến độ (`packages/content/src/progress/decor.ts:44`). Ghi
+vào đó bằng `grantBonusDecor` (`decor.ts:117`): đã có thì giữ lúc nhận cũ.
+
+**Ai được mời, ở đâu.**
+
+- Chỉ màn nhận đồ cuối vùng (màn `decorReward`, báo cho bộ luật là màn `region-reward`, `App.vue:891`). Màn Nhà là `home`
+  (`App.vue:889`), bộ luật không có vị trí nào ở đó, nên trong Nhà không có quảng cáo và không có lời mời.
+- Đồ được mời: đồ `bonus` còn thiếu của vùng **vừa xong**, tức vùng có đồ `region` đang hiện ở màn (`decorBonusOffer`,
+  `App.vue:819-830`). Màn nhận đồ của màn trùm không mời.
+- Hạt và Mầm không được mời: `decorBonusOffer` trả rỗng khi `isLittle` (`App.vue:821`), và `decide()` cũng từ chối vì tuổi
+  (`ads/rules.ts:122`). Mầm đã nhận luôn đồ thưởng khi xong vùng (D-1, `freshDecor`, `App.vue:787-792`).
+- Quảng cáo có thưởng chỉ cho Chồi / Cây trên Android / iOS (`ads/rules.ts:39`). Web chưa có quảng cáo có thưởng. iOS
+  chưa có nhà cung cấp thật, vẫn là `noop` (`ads/providers/index.ts:14`).
+- Lời mời chờ Tomo đọc xong lời nhận đồ mới hiện (`views/DecorRewardView.vue:56-58`). Mỗi lần mở màn mời tối đa một lần;
+  "Thôi" thì ẩn (`DecorRewardView.vue:88-95`). Đồ mời được chụp lại lúc mở màn (`DecorRewardView.vue:53`).
+
+**Xem quảng cáo.** `RewardOffer kind="doubleDecor"` với `matchId` là mã vùng (`DecorRewardView.vue:88-93`) hỏi
+`adService.rewardOffer` một lần khi mở (`components/RewardOffer.vue:27`). Bộ luật từ chối khi đang chơi / gõ / nghe
+(`ads/rules.ts:125`), khi mất mạng (`rules.ts:126`), khi cấu hình tắt `rewards.doubleDecor`, hoặc khi hết trần ngày
+(`rules.ts:92-100`); từ chối thì lời mời tự ẩn (`RewardOffer.vue:57-61`). Xem đủ thì `adService` gọi
+`rewards.grant('doubleDecor', grantId, matchId)` (`ads/adService.ts:262-272`).
+
+**Người đã mua gói bỏ quảng cáo** thấy "Nhận ngay" thay "Xem quảng cáo" (`adService.ts:242`, `claimFree` ở
+`adService.ts:296-299`). Điều kiện ở `canGrantWithoutAd` (`ads/rules.ts:155-161`): Chồi / Cây, đúng màn `region-reward`, chưa
+hết trần. Không xét mạng, nên nhận được cả khi mất mạng.
+
+**Cộng đồ.** `ads/rewards.ts:57-61`: thiếu mã vùng thì ném lỗi; có thì gọi `grantActiveRegionBonus`
+(`progress/store.ts:1098-1104`), ghi đồ `bonus` của vùng vào `decor.bonus` và lưu ngay. Chưa có hồ sơ hoặc vùng không có đồ
+thưởng thì cũng ném lỗi. Ném lỗi thì lượt không bị tính, người chơi được báo chưa cộng được quà (`adService.ts:262-271`). Mã
+lượt chống cộng hai lần như Đèn Pin (`rewards.ts:52-53`). Nhận xong, màn hiện thêm đồ (`App.vue:833-835`) và Tomo đọc
+`phrases.adRewardDecor` kèm tên đồ (`DecorRewardView.vue:61-64`).
+
+**Trần.** Không có trần riêng. Mỗi lượt tính vào trần chung 10 lượt có thưởng mỗi ngày (`DAILY_CAPS.total`,
+`ads/rules.ts:19`). Mỗi vùng chỉ có một đồ thưởng nên tự giới hạn.
+
+**Lệch giữa spec và code** (ghi lại, không chọn bên nào):
+
+- Design §7.3 viết "Người đã mua nhận ngay (CC-15)". Code chỉ làm vậy khi bản build bật quảng cáo: `rewardOffer` trả `'none'`
+  khi `ADS_ENABLED` không đặt (`adService.ts:241`), `canGrantWithoutAd` cũng cần tầng 1 bật (`rules.ts:157`). Ở bản mặc định
+  không ai nhận được đồ thưởng, kể cả người đã mua. Ở bản bật quảng cáo, Chồi / Cây chưa mua trên web (không có vị trí có
+  thưởng) và iOS (`noop`) cũng không có cách nhận. Đây là câu (e) của P2-D2, chờ chốt.
+- Design §7.3 trỏ `createRewards` ở `ads/rewards.ts:19`; trên `main` hàm ở `rewards.ts:24` (dòng 18–23 là chú thích).
 
 ## 5. Kiểm
 

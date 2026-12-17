@@ -242,6 +242,11 @@ merge, hoặc rebase theo chúng.
         đi"; "Để sau" về đảo; đồ khoá + lời Tomo; nút trang chủ ẩn với Hạt, có với Mầm / Chồi / Cây; mất mạng: Nhà mở được, hình
         mọi món đồ của vùng đang chơi trong precache (`docs/dod/house-e2e_2026-12-15.md`)
   - [ ] 19.6 Tài liệu + DoD: `docs/ads.md` (nhân đôi), `docs/feature-checklist.md`; `docs/dod/phase-2-house_<ngày>.md`
+        Làm 2026-12-16 (chưa đánh dấu xong): `docs/ads.md` mục 4 viết lại phần nhân đôi theo code, có `file:dòng`, ghi chỗ lệch
+        với design §7.3 (bản build không bật quảng cáo thì người đã mua cũng không nhận được đồ thưởng); dòng Nhà của Tomo ở
+        `docs/feature-checklist.md` sang ⚠️; sửa lời đồ chưa có ở `docs/ai/00-overview.md`; báo cáo nhóm
+        `docs/dod/phase-2-house_2026-12-16.md`. Giữ `[ ]` vì báo cáo nhóm còn dòng Chưa đạt và phải sửa lại sau 19.4 (hình hoạ
+        sĩ) và sau khi chủ sản phẩm chốt P2-D2 (`docs/game-design.md` 12.2 mục 14)
 
 ## P2-F — Bản iOS (song song khi có tài khoản Apple và Android đã lên Google Play; chờ Q-5 trước khi nộp)
 
