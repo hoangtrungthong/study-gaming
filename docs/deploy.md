@@ -50,7 +50,7 @@ Chạy ngoài Docker (Node 22 trên máy, `AGENTS.md` mục 4): `.env` trỏ `DA
 | Unit test (không cần Docker)           | `pnpm test`                                                                                           |
 | Test API máy chủ (cần `db`)            | `pnpm test:api` — dùng DB `tomo_test` (`DATABASE_URL_TEST`), xoá sạch trước mỗi test                 |
 | Độ phủ cả hai (cần `db`)               | `pnpm -r test:coverage && pnpm coverage:changed`                                                      |
-| E2E tài khoản (cần `db mailpit server`)| `APP_ORIGIN=http://localhost:4173 docker compose up -d server` rồi `E2E_API=1 pnpm --filter @study/game exec playwright test e2e/account.spec.ts e2e/mission-sync.spec.ts` (đồng bộ rương hai máy cần `SYNC_PER_10_MIN` ≥ 60 trong `.env`; đổi cổng thì thêm `VITE_API_PROXY=http://localhost:<SERVER_PORT>` `MAILPIT_PORT=<cổng>`) |
+| E2E tài khoản (cần `db mailpit server`)| `APP_ORIGIN=http://localhost:4173 docker compose up -d server` rồi `E2E_API=1 pnpm --filter @study/game exec playwright test e2e/account.spec.ts`; đồng bộ rương hai máy `e2e/mission-sync.spec.ts` chạy riêng sau `docker compose restart server` (giới hạn đăng nhập Google 30 / 10 phút theo IP) và cần `SYNC_PER_10_MIN` ≥ 60 trong `.env` (đổi cổng thì thêm `VITE_API_PROXY=http://localhost:<SERVER_PORT>` `MAILPIT_PORT=<cổng>`) |
 | Migration                              | `pnpm --filter @study/server db:migrate` (sinh migration mới từ `src/db/schema.ts`: `pnpm --filter @study/server db:generate`) |
 | Cấp / bỏ / xem quản trị viên           | `pnpm --filter @study/server cli admin:grant <email>` · `admin:revoke <email>` · `admin:list`         |
 

@@ -168,7 +168,7 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
         (**[CI]** nếu cần compose). **2026-12-18 (nhánh `test/loop-sync-e2e`):** spec mới `e2e/mission-sync.spec.ts` (hai
         context cùng tài khoản Google giả, cùng hồ sơ Cây; mỗi máy đánh dấu một nửa nhiệm vụ hôm nay khi bị chặn đồng bộ; máy
         chủ, hai máy đều chỉ một khoá `day:<hôm nay>` 1 Đèn Pin, giữ bản nhận sớm; rương hiện một lần mỗi máy), thêm vào job
-        `account-e2e` (`SYNC_PER_10_MIN=120` cho job). Máy dev không có Docker: chỉ kiểm lint / kiểu / bỏ qua khi thiếu
+        `account-e2e` (bước riêng sau khi khởi động lại máy chủ vì giới hạn đăng nhập Google theo IP; `SYNC_PER_10_MIN=120` cho job). Máy dev không có Docker: chỉ kiểm lint / kiểu / bỏ qua khi thiếu
         `E2E_API`; đánh dấu khi job `account-e2e` xanh
 - [ ] 12. Tài liệu — cùng PR với phần tương ứng, rà lại ở PR cuối
   - [x] 12.1 `docs/game-design.md` mục 9 (dòng "Ôn tập thông minh" theo lịch thích ứng; thêm "Rương nhiệm vụ", "Nhiệm vụ tuần"),
