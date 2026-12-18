@@ -148,6 +148,7 @@ describe('MissionCard', () => {
     await w.get('[data-testid="mission-read"]').trigger('click');
     expect(lastSaid()).toEqual([
       phrases.missionIntro,
+      phrases.missionGift,
       phrases.missionLeft,
       '1',
       phrases.reviewCount,
@@ -158,12 +159,24 @@ describe('MissionCard', () => {
     await setMission({ createdAt: '', tasks: [{ ...review, itemIds: [] }], done: [] });
     expect(label()).toContain('Ôn tập · 0 từ');
     await w.get('[data-testid="mission-read"]').trigger('click');
-    expect(lastSaid()).toEqual([phrases.missionIntro, phrases.missionLeft, '1', phrases.missionPlay]);
+    expect(lastSaid()).toEqual([
+      phrases.missionIntro,
+      phrases.missionGift,
+      phrases.missionLeft,
+      '1',
+      phrases.missionPlay,
+    ]);
 
     const level = { id: `level:${enL1.id}`, kind: 'level' as const, levelId: enL1.id };
     await setMission({ createdAt: '', tasks: [level, review], done: [review.id] });
     await w.get('[data-testid="mission-read"]').trigger('click');
-    expect(lastSaid()).toEqual([phrases.missionIntro, phrases.missionLeft, '1', phrases.missionPlay]);
+    expect(lastSaid()).toEqual([
+      phrases.missionIntro,
+      phrases.missionGift,
+      phrases.missionLeft,
+      '1',
+      phrases.missionPlay,
+    ]);
   });
 
   it('việc đã đổi bài (màn bị gỡ): mờ, "Đã đổi bài", tính là xong, "Chơi" bỏ qua; Tomo báo một câu', async () => {
@@ -182,6 +195,7 @@ describe('MissionCard', () => {
     await w.get('[data-testid="mission-read"]').trigger('click');
     expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([
       phrases.missionIntro,
+      phrases.missionGift,
       phrases.taskGone,
       phrases.missionLeft,
       '1',
@@ -351,6 +365,17 @@ describe('MissionCard', () => {
     localStorage.clear();
   });
 
+  it('Hạt (trang chủ thường, không có rương): Tomo đọc nhiệm vụ không hứa quà (việc 10.1)', async () => {
+    await start('hat');
+    settings.ageGroup = 'hat';
+    const w = mount(MissionCard);
+    await flushProgress();
+    const said = texts(w);
+    expect(said[0]).toBe(phrases.missionIntro);
+    expect(said).not.toContain(phrases.missionGift);
+    w.unmount();
+  });
+
   it('nhóm Mầm: Tomo tự đọc nhiệm vụ khi mở; Chồi chỉ đọc khi bấm nghe', async () => {
     await start('mam');
     settings.ageGroup = 'mam';
@@ -360,6 +385,7 @@ describe('MissionCard', () => {
     // Mầm nghe thêm tiến độ tuần (Yêu cầu 9.2)
     expect(texts(w)).toEqual([
       phrases.missionIntro,
+      phrases.missionGift,
       phrases.missionLeft,
       '4',
       phrases.reviewCount,
@@ -379,6 +405,7 @@ describe('MissionCard', () => {
     await w.get('[data-testid="mission-read"]').trigger('click');
     expect(audio.mock!.said.at(-1)!.map((s) => s.text)).toEqual([
       phrases.missionIntro,
+      phrases.missionGift,
       phrases.missionLeft,
       '4',
       phrases.reviewCount,

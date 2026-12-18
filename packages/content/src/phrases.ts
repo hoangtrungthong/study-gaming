@@ -100,6 +100,9 @@ export const phrases = {
   blockRepeat: 'lặp lại',
   // Nhiệm vụ đa dạng, rương ngày (learning-loop §4.5, §5.4, §9): câu nháp, chờ chủ sản phẩm nghe duyệt (việc 10).
   missionIntro: 'Đây là nhiệm vụ hôm nay: làm các việc trong danh sách, có cả một lượt ôn tập.',
+  // Câu hứa quà sau `missionIntro` (design §9, việc 10.1, 2026-12-17): chỉ nhóm có rương ngày (`DAY_CHEST_HINTS` > 0), Hạt
+  // ở trang chủ thường cũng nghe lời thẻ nhiệm vụ nhưng không có rương
+  missionGift: 'Làm xong hết thì Tomo tặng quà nhé.',
   missionStars: 'Lấy đủ ba sao ở màn này.',
   missionFree: 'Chơi tự do một lượt trò này nhé.',
   missionTyping: 'Học một bài gõ phím.',

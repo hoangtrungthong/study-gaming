@@ -145,7 +145,11 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
 ## Kết thúc
 
 - [ ] 10. Câu đọc và âm thanh (design §9) — **[dev]**, sau việc 5, 7, 9
-  - [ ] 10.1 `phrases.ts` thêm / sửa câu; test câu có trong danh sách đọc (`speech-mvp.test.ts` hoặc test tương ứng)
+  - [x] 10.1 `phrases.ts` thêm / sửa câu; test câu có trong danh sách đọc (`speech-mvp.test.ts` hoặc test tương ứng)
+        **Xong 2026-12-17** (nhánh `docs/loop-finish`, DoD `docs/dod/learning-loop-finish_2026-12-17.md`): câu của §9 đã có
+        từ việc 5, 7, 9 (cả `weekChestDecor`, `houseLockedWeek` của 9.2); thêm `missionGift` "Làm xong hết thì Tomo tặng quà nhé."
+        (`MissionCard.vue` đọc sau `missionIntro`, chỉ nhóm có rương ngày; Hạt không nghe, test `MissionCard.test.ts`). Test thêm: lời thẻ nhiệm vụ, "Bày ngay", tên 8 đồ tuần, số Đèn Pin / số ngày ≤ 100
+        có trong danh sách đọc. Mọi câu vẫn là bản nháp (kịch bản 12.2 mục 15, 16)
   - [ ] 10.2 `pnpm speech-list`, `cd tools/tts && python generate.py`; nghe duyệt **chờ chủ sản phẩm**; file mới nằm trong
         precache (`apps/game/vite.config.ts`)
 - [ ] 11. E2E — **[dev]**, sau việc 10
@@ -155,12 +159,16 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
   - [ ] 11.3 Đồng bộ hai máy (`E2E_API=1`, `account.spec.ts` hoặc spec mới): mỗi máy nửa nhiệm vụ → sau đồng bộ một rương
         (**[CI]** nếu cần compose)
 - [ ] 12. Tài liệu — cùng PR với phần tương ứng, rà lại ở PR cuối
-  - [ ] 12.1 `docs/game-design.md` mục 9 (dòng "Ôn tập thông minh" theo lịch thích ứng; thêm "Rương nhiệm vụ", "Nhiệm vụ tuần"),
-        mục 12.1 / 12.2 (LL-Q)
-  - [ ] 12.2 `docs/feature-checklist.md`: dòng "Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay" (`:78`), "Ôn tập lặp lại ngắt
-        quãng" (`:82`), thêm dòng rương / tuần
-  - [ ] 12.3 `docs/ai/00-overview.md`: `MissionCard` (`:41`), lượt ôn (`:63`), các file mới `rewards.ts`, `week.ts`,
-        `ChestReveal.vue`, `WeekStrip.vue`
+  - [x] 12.1 `docs/game-design.md` mục 9 (dòng "Ôn tập thông minh" theo lịch thích ứng; thêm "Rương nhiệm vụ", "Nhiệm vụ tuần"),
+        mục 12.1 / 12.2 (LL-Q). **Xong 2026-12-17:** mục 9, 12.1 đã đúng code (sửa ở PR từng phần); thêm 12.2 mục 16 (câu đọc
+        nháp của vòng lặp học)
+  - [x] 12.2 `docs/feature-checklist.md`: dòng "Lưu sao, chuỗi ngày + vé nghỉ, nhiệm vụ hôm nay" (`:78`), "Ôn tập lặp lại ngắt
+        quãng" (`:82`), thêm dòng rương / tuần. **Xong 2026-12-17:** tách dòng "Rương nhiệm vụ và nhiệm vụ tuần"; dòng ôn sửa
+        máy chủ (gói 1…6) và Góc phụ huynh (`srsSummary` đã dùng)
+  - [x] 12.3 `docs/ai/00-overview.md`: `MissionCard` (`:41`), lượt ôn (`:63`), các file mới `rewards.ts`, `week.ts`,
+        `ChestReveal.vue`, `WeekStrip.vue`. **Xong 2026-12-17:** các file đã có trong bản đồ; thêm `file:dòng` theo code hiện tại
+        (`MissionCard.vue`, `ChestReveal`, `WeekStrip`, `rewards.ts`, `week.ts`, `missionTask.ts`, lượt ôn), "Bày ngay" của
+        rương tuần
   - [x] 12.4 `.kiro/specs/review-srs/requirements.md`: ghi ở SR-Q1 "thay bởi learning-loop LL-Q1" (không sửa nội dung đã chốt).
         **2026-12-14** (cùng PR việc 2–3). Phần SRS của 12.1 (dòng "Ôn tập thông minh"), 12.2 (dòng `:82`), 12.3 (lượt ôn) cũng
         đã sửa ở PR này

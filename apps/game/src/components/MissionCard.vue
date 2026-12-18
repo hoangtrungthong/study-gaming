@@ -11,6 +11,7 @@ export function resetMissionPraise(): void {
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
+  DAY_CHEST_HINTS,
   isLittle,
   dayClaimKey,
   dayKey,
@@ -205,6 +206,8 @@ function readSegments(): SpeechSegment[] {
   if (allDone.value) return [viSegment(phrases.missionDoneToday)];
   return [
     viSegment(phrases.missionIntro),
+    // Hứa quà chỉ khi nhóm tuổi có rương ngày (Hạt không có, LL-Q15)
+    ...(DAY_CHEST_HINTS[settings.ageGroup] > 0 ? [viSegment(phrases.missionGift)] : []),
     // Chỉ báo việc đổi bài chưa làm (việc đã làm xong trước lúc gỡ thì không nhắc lại)
     ...(tasks.value.some((t) => isGone(t) && !mission.value!.done.includes(t.id)) ? [viSegment(phrases.taskGone)] : []),
     viSegment(phrases.missionLeft),

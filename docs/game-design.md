@@ -750,3 +750,9 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
 15. ~~**LL-Q21 Đồ trang trí "của tuần"**~~ — đã chốt 2026-12-17 (LL-W1…LL-W5, mục 12.1). Câu đọc nháp của tuần
     (`weekChestOpen`, `weekChestDecor`, `weekChestTitle`, `weekProgress…`, `weekDone`, `houseLockedWeek`) chờ chủ sản phẩm
     duyệt chữ và nghe (learning-loop việc 10).
+16. **Câu đọc của vòng lặp học (learning-loop việc 10, design §9):** mọi câu đã có trong `phrases.ts` và trong danh
+    sách đọc (`pnpm speech-list`, test `speech-mvp.test.ts`), đều là **bản nháp**, chờ chủ sản phẩm duyệt chữ và nghe trước
+    khi tạo âm thanh (việc 10.2): thẻ nhiệm vụ `missionIntro` (giữ "một lượt ôn tập" của review-srs), `missionGift` (2026-12-17:
+    "Làm xong hết thì Tomo tặng quà nhé.", đọc sau `missionIntro`, chỉ nhóm có rương ngày, Hạt không nghe), `missionStars`, `missionFree` ("Chơi tự do một lượt trò này nhé.", khác đề xuất
+    "một trò bạn thích" vì việc đã chọn sẵn trò), `missionTyping`, `taskGone`; rương ngày `chestOpen`, `chestHints`,
+    `chestTitle`, `chestThanks`; tuần ở mục 15. Số Đèn Pin, số ngày đọc bằng âm thanh số có sẵn (0…100).
