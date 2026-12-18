@@ -2,9 +2,12 @@ import {
   PROGRESS_SCHEMA,
   emptyProgress,
   isDayKey,
+  isIslandId,
+  isSubject,
   migrateProgress,
   type AgeGroup,
   type DayKey,
+  type IslandId,
   type ProgressDoc,
   type Subject,
 } from '@study/content';
@@ -26,8 +29,16 @@ export interface DeviceStateV1 {
   /** Biệt danh chỉ lưu trên máy, không vào gói đồng bộ (CC-3). */
   nicknames: Record<string, string>;
   hints: { safariSaveShown: boolean };
-  /** Đảo chơi gần nhất của từng hồ sơ (CC-13). */
+  /**
+   * Đảo bộ từ chơi gần nhất của từng hồ sơ (CC-13): Từ của ngày, Thử thách tuần, mặc định "Tên quân" đọc trường này. Không
+   * gồm đảo cờ (spec `chess` design §2.2).
+   */
   lastSubject: Record<string, Subject>;
+  /**
+   * Đảo chơi gần nhất kể cả đảo cờ, theo hồ sơ (spec `chess` CH-Q42 câu 2): nút "Chơi" / "Tiếp tục" ở trang chủ, việc "màn"
+   * của nhiệm vụ. Chỉ trên máy. Bản lưu trước khi có trường này: trống.
+   */
+  lastIsland: Record<string, IslandId>;
   /** Phút Mầm được chơi thêm sau cổng phụ huynh, theo hồ sơ, chỉ còn trong ngày ghi (CC-26). Chỉ trên máy. */
   playExtra: Record<string, PlayExtra>;
   /** Đồng hồ Luyện gõ của Chồi theo hồ sơ (phase-2 design §2.5, A-3): công tắc và kỷ lục giờ từng bài. Chỉ trên máy. */
@@ -92,8 +103,6 @@ export const CHANNEL_NAME = 'tomo-progress';
 /** Tên khoá Web Locks: mọi lần lưu file tiến độ của mọi tab chạy lần lượt dưới khoá này. */
 export const LOCK_NAME = 'tomo-progress';
 
-const SUBJECTS: readonly Subject[] = ['en', 'ja', 'it'];
-
 type Obj = Record<string, unknown>;
 const isObj = (value: unknown): value is Obj => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -121,6 +130,7 @@ export function emptyDeviceState(deviceId: string): DeviceStateV1 {
     nicknames: {},
     hints: { safariSaveShown: false },
     lastSubject: {},
+    lastIsland: {},
     playExtra: {},
     typingClock: {},
     deleted: {},
@@ -148,8 +158,11 @@ export function parseDeviceState(raw: unknown): DeviceStateV1 | null {
   state.hints.safariSaveShown = isObj(raw.hints) && raw.hints.safariSaveShown === true;
   if (isObj(raw.lastSubject)) {
     for (const [id, subject] of Object.entries(raw.lastSubject)) {
-      if (SUBJECTS.includes(subject as Subject)) state.lastSubject[id] = subject as Subject;
+      if (isSubject(subject)) state.lastSubject[id] = subject;
     }
+  }
+  if (isObj(raw.lastIsland)) {
+    for (const [id, island] of Object.entries(raw.lastIsland)) if (isIslandId(island)) state.lastIsland[id] = island;
   }
   // Bản lưu trước CC-26 không có `playExtra`: coi như chưa mở thêm phút nào.
   if (isObj(raw.playExtra)) {

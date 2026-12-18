@@ -11,6 +11,8 @@ import {
   deckOf,
   decks,
   isLittle,
+  isSubject,
+  islandOfLevel,
   parentReport,
   phrases,
   subjects,
@@ -53,7 +55,8 @@ const week = computed(() => {
 /** Từ hay sai (tối đa 10) kèm hình, nghĩa và nút nghe; từ không còn trong nội dung thì bỏ. */
 const hardest = computed(() =>
   report.value!.srs.hardest.flatMap((id) => {
-    const subject = subjects.find((s) => id.startsWith(`${s}-`))!;
+    const subject = islandOfLevel(id);
+    if (!isSubject(subject)) return [];
     const item = deckOf(subject).items.find((i) => i.id === id);
     return item ? [{ subject, item }] : [];
   }),
@@ -156,7 +159,7 @@ const extraValue = computed({
             <dt>Sao</dt>
             <dd data-testid="parent-stars">
               <span v-for="s in subjects" :key="s" class="island">
-                {{ decks[s].titleVi }}: ★ {{ report.starsBySubject[s] }}
+                {{ decks[s].titleVi }}: ★ {{ report.starsByIsland[s] }}
               </span>
             </dd>
           </div>

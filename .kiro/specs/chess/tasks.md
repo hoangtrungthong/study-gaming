@@ -25,15 +25,22 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
 
 ## Phần A — Khung đảo (nhánh `feat/board-islands-types`)
 
-- [ ] 1. Kiểu đảo (design §2) — **[dev]**, không phụ thuộc
-  - [ ] 1.1 `types.ts`: `BoardIsland`, `IslandId`, `BoardGame` (vào `GameKind`), trường `lesson` / `drills` / `puzzles` / `duel` của
-        `Level`, `BoardRegion`, `AnyRegion`; kiểu dữ liệu cờ §3.3 ở `packages/content/src/board/types.ts`
-  - [ ] 1.2 `islands.ts`: `ISLANDS`, `BOARD_ISLANDS`, `isBoardIsland`, `islandOfLevel`, `regionsOfIsland`, `islandOf`; thay các
-        chỗ tách tiền tố viết tay (`report.ts:55`, `ParentCornerView.vue:56`, `review.ts:59`, `install.ts:115`). Test
-  - [ ] 1.3 `unlock.ts`, `regions.ts` (`findLevel`, `findPlayableLevel`), `islandEnd.ts`, `report.ts` (`starsByIsland`) nhận
+- [x] 1. Kiểu đảo (design §2) — **[dev]**, không phụ thuộc. **Xong 2026-12-18** (nhánh `feat/board-islands-types`, DoD
+      `docs/dod/board-islands-types_2026-12-18.md`)
+  - [x] 1.1 `types.ts`: `BoardIsland`, `IslandId`, `BoardGame` (vào `GameKind`), trường `lesson` / `drills` / `puzzles` / `duel` của
+        `Level`, `BoardRegion`, `AnyRegion`; kiểu dữ liệu cờ §3.3 ở `packages/content/src/board/types.ts`. **Xong 2026-12-18:**
+        thêm `BOARD_GAMES`, tên đọc 5 trò cờ trong `gameNamesVi`; `BoardSize`, `PieceCode`, `AiLevel` tự đặt ở `board/types.ts`
+  - [x] 1.2 `islands.ts`: `ISLANDS`, `BOARD_ISLANDS`, `isBoardIsland`, `islandOfLevel`, `regionsOfIsland`, `islandOf`; thay các
+        chỗ tách tiền tố viết tay (`report.ts:55`, `ParentCornerView.vue:56`, `review.ts:59`, `install.ts:115`). Test. **Xong
+        2026-12-18:** thêm `SUBJECTS`, `isSubject`, `isIslandId`, `isBoardRegion`, `islandTiers`; `review.ts:59` không phải chỗ
+        tách tiền tố (tra thẻ trong bộ từ) nên giữ nguyên; `islands.test.ts`
+  - [x] 1.3 `unlock.ts`, `regions.ts` (`findLevel`, `findPlayableLevel`), `islandEnd.ts`, `report.ts` (`starsByIsland`) nhận
         `AnyRegion` / `IslandId`; dữ liệu cờ rỗng (`regions: []`) để app chạy như cũ. Test `unlock`, `report`, `islandEnd`
-        với vùng cờ mẫu trong test
-  - [ ] 1.4 `apps/game/src/progress/repo.ts`: `lastIsland` trên máy (cạnh `lastSubject`). Test `repo.test.ts`
+        với vùng cờ mẫu trong test. **Xong 2026-12-18:** vùng cờ rỗng ở `boardRegions` (`regions.ts`, việc 5.1 nạp thật),
+        `allIslandRegions`, `BOARD_TIER = 'base'`, `visibleRegions`, `gameAllowed` chặn trò cờ ở đảo bộ từ; App chưa mở màn cờ
+        và chưa phát cảnh kết đảo cờ (việc 7, 8.2)
+  - [x] 1.4 `apps/game/src/progress/repo.ts`: `lastIsland` trên máy (cạnh `lastSubject`). Test `repo.test.ts`. **Xong
+        2026-12-18:** chỉ đọc / ghi trường; hàm ghi trong `store.ts` và giữ / chuyển theo hồ sơ (`keep`, `move`) làm ở việc 8.1
 
 ## Phần B — Luật (nhánh `feat/board-rules`)
 

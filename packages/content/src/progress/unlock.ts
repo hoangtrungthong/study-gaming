@@ -1,7 +1,8 @@
 import releasedData from '../../data/released-level-ids.json' with { type: 'json' };
 import { contentOverlay } from '../contentOverlay.js';
-import { regionsOfSubject, draftRegionsShown, isDraftRegion, regionsOf, tiersOf } from '../regions.js';
-import type { Level, Region, Subject } from '../types.js';
+import { islandTiers, regionsOfIsland } from '../islands.js';
+import { draftRegionsShown, isDraftRegion, visibleRegions } from '../regions.js';
+import type { AnyRegion, IslandId, Level, Subject } from '../types.js';
 import type { LevelProgress, ProgressDoc } from './types.js';
 
 /**
@@ -36,8 +37,13 @@ export interface TierStateInfo {
   regions: RegionStateInfo[];
 }
 
-export interface IslandStates {
-  subject: Subject;
+/**
+ * Trạng thái bản đồ của một đảo. `I` là kiểu mã đảo: mặc định `Subject` cho chỗ chỉ dành cho bộ từ (Thử vượt, bản đồ đảo bộ
+ * từ); `levelStates` của đảo cờ trả `IslandStates<BoardIsland>` (spec `chess` design §2.2).
+ */
+export interface IslandStates<I extends IslandId = Subject> {
+  /** Mã đảo (môn bộ từ hoặc đảo cờ). */
+  subject: I;
   tiers: TierStateInfo[];
   /** levelId → trạng thái, chỉ gồm màn của vùng người chơi thấy. */
   levels: Record<string, LevelStateInfo>;
@@ -59,7 +65,7 @@ type Cleared = Readonly<Record<string, unknown>>;
  */
 export const isBossLevel = (level: Pick<Level, 'kind'>): boolean => level.kind === 'boss';
 
-function regionState(region: Region, tier: string, reached: boolean, done: Done, skipped: boolean): RegionStateInfo {
+function regionState(region: AnyRegion, tier: string, reached: boolean, done: Done, skipped: boolean): RegionStateInfo {
   // Xem trước bản nháp (`showDraftRegions`): mọi màn của vùng `draft` mở sẵn để chủ sản phẩm duyệt màn bất kỳ.
   const preview = draftRegionsShown() && isDraftRegion(region);
   // Vùng có màn đã xong luôn hiện mở: nội dung chèn vùng mới phía trước không được khoá lại tiến độ cũ (Yêu cầu 4.2).
@@ -130,20 +136,20 @@ function gatePassed(
  */
 export function tierStates<S extends object>(
   doc: ProgressDoc<S>,
-  subject: Subject,
-  list: Region[] = regionsOfSubject(subject),
+  island: IslandId,
+  list: readonly AnyRegion[] = regionsOfIsland(island),
   released: readonly string[] = effectiveReleasedLevelIds(),
 ): TierStateInfo[] {
   const done = doc.levels;
   const order = new Map(released.map((id, i) => [id, i]));
   // Vùng đã vượt (engagement design §5): vùng `draft` không vượt được, nên chỉ tính vùng đã duyệt.
-  const skipped = (r: Region) => !isDraftRegion(r) && doc.skips !== undefined && Object.hasOwn(doc.skips, r.id);
+  const skipped = (r: AnyRegion) => !isDraftRegion(r) && doc.skips !== undefined && Object.hasOwn(doc.skips, r.id);
   const cleared: Record<string, unknown> = { ...done };
   for (const r of list.filter(skipped)) for (const l of r.levels) if (!isBossLevel(l)) cleared[l.id] ??= true;
   // Màn của tầng có vùng gần nhất phía trước (tầng đầu luôn tới được); tầng rỗng cho đi qua, không chặn tầng sau.
   let prevTier: Level[] | null = null;
-  return tiersOf(subject).map((tier): TierStateInfo => {
-    const visible = [...regionsOf(subject, tier, list)]
+  return islandTiers(island).map((tier): TierStateInfo => {
+    const visible = visibleRegions(list, tier)
       .filter((r) => r.levels.length > 0)
       .sort((a, b) => a.order - b.order);
     // Cổng chỉ tính vùng đã duyệt: vùng `draft` (chỉ thấy ở bản xem trước) không khoá / mở vùng, tầng khác, nên bản xem
@@ -166,14 +172,14 @@ export function tierStates<S extends object>(
   });
 }
 
-/** Trạng thái từng màn, vùng, tầng của một đảo và màn nên chơi tiếp (design §4.3). */
-export function levelStates<S extends object>(
+/** Trạng thái từng màn, vùng, tầng của một đảo (bộ từ hoặc cờ) và màn nên chơi tiếp (design §4.3). */
+export function levelStates<S extends object, I extends IslandId>(
   doc: ProgressDoc<S>,
-  subject: Subject,
-  list: Region[] = regionsOfSubject(subject),
+  island: I,
+  list: readonly AnyRegion[] = regionsOfIsland(island),
   released: readonly string[] = effectiveReleasedLevelIds(),
-): IslandStates {
-  const tiers = tierStates(doc, subject, list, released);
+): IslandStates<I> {
+  const tiers = tierStates(doc, island, list, released);
   const regions: Record<string, RegionStateInfo> = {};
   const levels: Record<string, LevelStateInfo> = {};
   let next: string | null = null;
@@ -187,21 +193,21 @@ export function levelStates<S extends object>(
     }
   }
   // Hết màn mở chưa xong thì tới màn đã vượt đầu tiên (chủ sản phẩm chốt 2026-12-15), để còn nhận đồ, rương của vùng đó.
-  return { subject, tiers, levels, regions, nextLevelId: next ?? jumped };
+  return { subject: island, tiers, levels, regions, nextLevelId: next ?? jumped };
 }
 
 /** Màn mở đầu tiên chưa xong của đảo, bỏ qua màn trùm (B-3); hết màn thì `null`. */
 export function nextLevelId<S extends object>(
   doc: ProgressDoc<S>,
-  subject: Subject,
-  list: Region[] = regionsOfSubject(subject),
+  island: IslandId,
+  list: readonly AnyRegion[] = regionsOfIsland(island),
   released: readonly string[] = effectiveReleasedLevelIds(),
 ): string | null {
-  return levelStates(doc, subject, list, released).nextLevelId;
+  return levelStates(doc, island, list, released).nextLevelId;
 }
 
 /** Mã các màn đã mở hoặc đã xong (nội dung Chơi tự do, CC-22). */
-export function openLevelIds(states: IslandStates): string[] {
+export function openLevelIds(states: IslandStates<IslandId>): string[] {
   return Object.values(states.levels)
     .filter((l) => l.state !== 'locked')
     .map((l) => l.levelId);
@@ -212,7 +218,7 @@ export function openLevelIds(states: IslandStates): string[] {
  * (Yêu cầu 5.2). Bỏ qua màn trùm (B-3: trùm chỉ mời ở màn nhận đồ cuối vùng và nút riêng trên bản đồ), nên màn 6 và màn trùm
  * đều đi tiếp sang màn đầu vùng sau. Màn cuối, màn sau còn khoá, hoặc `levelId` không có trên bản đồ thì `null`.
  */
-export function levelAfter(states: IslandStates, levelId: string): string | null {
+export function levelAfter(states: IslandStates<IslandId>, levelId: string): string | null {
   const order = Object.values(states.levels);
   const i = order.findIndex((l) => l.levelId === levelId);
   const next = i < 0 ? undefined : order.slice(i + 1).find((l) => !l.boss);

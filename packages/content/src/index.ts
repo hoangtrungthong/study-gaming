@@ -6,6 +6,7 @@ export * from './phrases.js';
 export * from './speech.js';
 export * from './validate.js';
 export * from './regions.js';
+export * from './islands.js';
 export * from './sentenceWords.js';
 export * from './credits.js';
 export * from './maze.js';

@@ -12,6 +12,7 @@ import {
   skipAllowed,
   skipTarget,
   subjects,
+  type IslandId,
   type IslandStates,
   type MissionTask,
   type LevelStateInfo,
@@ -37,9 +38,9 @@ const NO_PROGRESS = emptyProgress({
 
 const doc = () => activeDoc.value ?? NO_PROGRESS;
 
-/** Trạng thái bản đồ một đảo của hồ sơ đang chơi (đọc `activeDoc`, dùng được trong `computed`). */
-export function islandStates(subject: Subject): IslandStates {
-  return levelStates(doc(), subject);
+/** Trạng thái bản đồ một đảo (bộ từ hoặc cờ) của hồ sơ đang chơi (đọc `activeDoc`, dùng được trong `computed`). */
+export function islandStates<I extends IslandId>(island: I): IslandStates<I> {
+  return levelStates(doc(), island);
 }
 
 /** Màn chữ cái trên bản đồ đảo của hồ sơ đang chơi: nhóm "ABC" chỉ Mầm thấy (alphabet AB-Q9 (a)). */

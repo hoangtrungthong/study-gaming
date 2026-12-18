@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { decks } from './decks';
 import {
+  BOARD_TIER,
+  allIslandRegions,
+  allRegions,
+  alphabetHost,
+  boardRegions,
+  isBoardGame,
+  visibleRegions,
   FREE_PLAY_SUFFIX,
   findLevel,
   findPlayableLevel,
@@ -40,7 +47,8 @@ import {
   tierNameVi,
   tiersOf,
 } from './regions';
-import type { Region } from './types';
+import { BOARD_GAMES, type BoardRegion, type Region } from './types';
+import { alphabet } from './alphabet';
 import { validateRegions } from './validate';
 import { loadKanaStrokes } from './kana';
 import { subjects } from './decks';
@@ -486,5 +494,65 @@ describe('xem trước bản nháp (showDraftRegions)', () => {
   it('isDraftRegion: chỉ status draft; thiếu status là đã duyệt', () => {
     expect(list.map(isDraftRegion)).toEqual([false, true]);
     expect(isDraftRegion({ ...list[0]!, status: 'reviewed' })).toBe(false);
+  });
+});
+
+describe('vùng đảo cờ (spec `chess` design §2.2)', () => {
+  afterEach(() => showDraftRegions(false));
+  const level = { id: 'chess-r1-l1', game: 'puzzle' as const, puzzles: ['p1'] };
+  const chess: BoardRegion[] = [
+    { id: 'chess-r1', island: 'chess', order: 1, titleVi: 'Quân Xe', levels: [level] },
+    {
+      id: 'chess-r2',
+      island: 'chess',
+      order: 2,
+      titleVi: 'Quân Mã',
+      status: 'draft',
+      levels: [{ ...level, id: 'chess-r2-l1' }],
+    },
+  ];
+
+  it('dữ liệu cờ còn rỗng: mọi đảo có danh sách vùng, đảo bộ từ như `allRegions`', () => {
+    expect(boardRegions).toEqual({ chess: [], xiangqi: [] });
+    const all = allIslandRegions();
+    expect(Object.keys(all)).toEqual(['en', 'ja', 'it', 'chess', 'xiangqi']);
+    for (const s of subjects) expect(all[s]).toBe(allRegions()[s]);
+    expect(findLevel('chess-r1-l1')).toBeUndefined();
+  });
+
+  it('findLevel / findPlayableLevel tìm cả vùng cờ; vùng cờ `draft` không mở được, trừ xem trước', () => {
+    const all = { ...allRegions(), chess };
+    expect(findLevel('chess-r1-l1', all)).toEqual({ region: chess[0], level });
+    expect(findPlayableLevel('chess-r1-l1', all)?.region.id).toBe('chess-r1');
+    expect(findLevel('chess-r2-l1', all)?.region.id).toBe('chess-r2');
+    expect(findPlayableLevel('chess-r2-l1', all)).toBeUndefined();
+    showDraftRegions(true);
+    expect(findPlayableLevel('chess-r2-l1', all)?.region.id).toBe('chess-r2');
+  });
+
+  it('vùng cờ một tầng `base`; `visibleRegions` lọc theo tầng và trạng thái như `regionsOf`', () => {
+    expect(BOARD_TIER).toBe('base');
+    expect(regionTier(chess[0]!)).toBe('base');
+    expect(isDraftRegion(chess[1]!)).toBe(true);
+    expect(visibleRegions(chess, 'base')).toEqual([chess[0]]);
+    expect(visibleRegions(chess, 'A1')).toEqual([]);
+    expect(visibleRegions(regions.en, 'A1')).toEqual(regionsOf('en', 'A1'));
+  });
+
+  it('trò cờ không dùng ở đảo bộ từ, không phải trò góc, không phải trò từ vựng', () => {
+    for (const game of BOARD_GAMES) {
+      expect(isBoardGame(game)).toBe(true);
+      for (const s of subjects) expect(gameAllowed(game, s)).toBe(false);
+      expect(isCornerGame(game)).toBe(false);
+      expect(ITEM_GAMES).not.toContain(game);
+    }
+    expect(isBoardGame('match')).toBe(false);
+    expect(isBoardGame('boss')).toBe(false);
+  });
+
+  it('alphabetHost nhận vùng của mọi đảo, vẫn chỉ tìm vùng của file chữ cái', () => {
+    const file = { ...alphabet, status: 'reviewed' as const };
+    expect(alphabetHost(file, { ...allIslandRegions(), chess })?.id).toBe(file.regionId);
+    expect(alphabetHost(file, { chess })).toBeUndefined();
   });
 });

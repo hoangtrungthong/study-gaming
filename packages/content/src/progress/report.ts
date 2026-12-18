@@ -1,6 +1,7 @@
 import { alphabet } from '../alphabet.js';
 import { TYPING_LESSONS } from '../typing.js';
-import type { AlphabetFile, Subject } from '../types.js';
+import { ISLANDS, islandOfLevel } from '../islands.js';
+import type { AlphabetFile, IslandId } from '../types.js';
 import { alphabetStates } from './alphabet.js';
 import { addDays } from './day.js';
 import { MINUTES_KEEP_DAYS } from './record.js';
@@ -10,9 +11,6 @@ import type { DayKey, ProgressDoc, TypingBest } from './types.js';
 
 /** Số ngày của biểu đồ phút chơi ngắn trong báo cáo. */
 export const REPORT_WEEK_DAYS = 7;
-
-/** Các đảo theo thứ tự hiện trong báo cáo; mã màn của đảo bắt đầu bằng `<môn>-` (`validate.ts`). */
-const SUBJECTS: readonly Subject[] = ['en', 'ja', 'it'];
 
 /** Báo cáo cho phụ huynh của một hồ sơ (phase-2 P2-Q30, design §8.2). */
 export interface ParentReport {
@@ -26,8 +24,8 @@ export interface ParentReport {
   streak: StreakState;
   /** Từ đang học / đã thuộc / đến hạn và 10 từ hay sai. */
   srs: SrsSummary;
-  /** Tổng sao tốt nhất của các màn đã xong trên mỗi đảo (kể cả màn chữ cái). */
-  starsBySubject: Record<Subject, number>;
+  /** Tổng sao tốt nhất của các màn đã xong trên mỗi đảo, theo thứ tự `ISLANDS` (kể cả màn chữ cái, màn cờ; CH-Q26). */
+  starsByIsland: Record<IslandId, number>;
   /** Số bài Luyện gõ (`typing-l*`) đã có sao. */
   typingDone: number;
   /** Kỷ lục Thử thách tốc độ (Cây), nếu có. */
@@ -50,10 +48,10 @@ export function parentReport<S extends object>(
   const lastDays = (n: number) => Array.from({ length: n }, (_, i) => addDays(today, i - n + 1));
   const month = lastDays(MINUTES_KEEP_DAYS);
 
-  const starsBySubject = Object.fromEntries(SUBJECTS.map((s) => [s, 0])) as Record<Subject, number>;
+  const starsByIsland = Object.fromEntries(ISLANDS.map((s) => [s, 0])) as Record<IslandId, number>;
   for (const [levelId, level] of Object.entries(doc.levels)) {
-    const subject = SUBJECTS.find((s) => levelId.startsWith(`${s}-`));
-    if (subject) starsBySubject[subject] += level.bestStars;
+    const island = islandOfLevel(levelId);
+    if (island) starsByIsland[island] += level.bestStars;
   }
 
   const report: ParentReport = {
@@ -62,7 +60,7 @@ export function parentReport<S extends object>(
     activeDays: doc.activeDays.filter((day) => day >= month[0]! && day <= today).length,
     streak: computeStreak(doc.activeDays, today),
     srs: srsSummary(doc, today),
-    starsBySubject,
+    starsByIsland,
     typingDone: TYPING_LESSONS.filter((lesson) => doc.levels[lesson.id] !== undefined).length,
   };
   if (doc.typingBest) report.typingBest = doc.typingBest;

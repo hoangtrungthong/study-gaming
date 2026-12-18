@@ -9,9 +9,14 @@ import { contentOverlay } from './contentOverlay.js';
 import { deckOf } from './decks.js';
 import {
   ALPHABET_GAMES,
+  BOARD_GAMES,
   type AlphabetFile,
+  type AnyRegion,
+  type BoardIsland,
+  type BoardRegion,
   type Deck,
   type GameKind,
+  type IslandId,
   type LearnItem,
   type Level,
   type MazeLevel,
@@ -68,8 +73,12 @@ export function tiersOf(subject: Subject): string[] {
   return TIERS[subject];
 }
 
-/** Tầng của vùng; thiếu `tier` là tầng đầu của đảo. */
-export function regionTier(region: Region): string {
+/** Tầng duy nhất của đảo cờ (spec `chess` design §2.2): đảo cờ không chia tầng. */
+export const BOARD_TIER = 'base';
+
+/** Tầng của vùng; thiếu `tier` là tầng đầu của đảo. Vùng cờ luôn ở `BOARD_TIER`. */
+export function regionTier(region: AnyRegion): string {
+  if ('island' in region) return BOARD_TIER;
   return region.tier ?? TIERS[region.subject][0]!;
 }
 
@@ -90,18 +99,23 @@ export function draftRegionsShown(): boolean {
 }
 
 /** Vùng chưa duyệt (`status: 'draft'`, CC-23). */
-export function isDraftRegion(region: Region): boolean {
+export function isDraftRegion(region: AnyRegion): boolean {
   return region.status === 'draft';
 }
 
 /** Người chơi thấy vùng này: đã duyệt (thiếu `status` là `reviewed`), hoặc đang xem trước bản nháp. */
-function regionShown(region: Region): boolean {
+function regionShown(region: AnyRegion): boolean {
   // So với `reviewed` (không phải "khác draft"): `status` gõ sai thì vùng vẫn ẩn
   return draftsShown || (region.status ?? 'reviewed') === 'reviewed';
 }
 
 /** Các vùng người chơi thấy ở một tầng: bỏ vùng `draft` (thiếu `status` là `reviewed`), trừ khi `showDraftRegions(true)`. */
 export function regionsOf(subject: Subject, tier: string, list: Region[] = regionsOfSubject(subject)): Region[] {
+  return visibleRegions(list, tier);
+}
+
+/** Vùng người chơi thấy của một tầng trong `list` (như `regionsOf`), cho vùng của đảo bất kỳ, kể cả đảo cờ. */
+export function visibleRegions<R extends AnyRegion>(list: readonly R[], tier: string): R[] {
   return list.filter((r) => regionTier(r) === tier && regionShown(r));
 }
 
@@ -142,6 +156,17 @@ export function allRegions(): Record<Subject, Region[]> {
   return contentOverlay()?.regions ?? regions;
 }
 
+/**
+ * Vùng của hai đảo cờ (spec `chess` design §3). Còn rỗng: việc 5.1 nạp từ `data/board/<đảo>/regions.json`. Đảo cờ không vào
+ * gói nội dung tải về (CH-Q22), nên không đi qua `contentOverlay`.
+ */
+export const boardRegions: Readonly<Record<BoardIsland, BoardRegion[]>> = { chess: [], xiangqi: [] };
+
+/** Vùng hiệu lực của mọi đảo, cả đảo bộ từ (`allRegions`) và đảo cờ (`boardRegions`). */
+export function allIslandRegions(): Record<IslandId, AnyRegion[]> {
+  return { ...allRegions(), ...boardRegions };
+}
+
 /** Bộ câu hiệu lực của đảo: bộ câu đóng gói cộng câu của gói nội dung tải về. */
 export function sentenceDeckOf(subject: Subject): SentenceDeck | undefined {
   const overlay = contentOverlay();
@@ -177,6 +202,11 @@ export function isAlphabetGame(game: GameKind): boolean {
   return (ALPHABET_GAMES as readonly GameKind[]).includes(game);
 }
 
+/** Trò cờ (`BOARD_GAMES`): chỉ ở màn của đảo cờ. */
+export function isBoardGame(game: GameKind): boolean {
+  return (BOARD_GAMES as readonly GameKind[]).includes(game);
+}
+
 /**
  * Trò của một góc riêng (phase-2 design §2.2): ba trò chữ cái (góc chữ cái) và Luyện gõ (góc Luyện Gõ). Không ở màn vùng,
  * không ở Chơi tự do.
@@ -197,7 +227,10 @@ export function alphabetShown(file: AlphabetFile): boolean {
  * Vùng chứa màn chữ cái nếu người chơi chơi được chúng: file chữ cái và vùng `regionId` đều hiện (đã duyệt hoặc xem
  * trước); không thì `undefined`. Dùng chung cho `findPlayableLevel` và `alphabetStates` để hai nơi không lệch nhau.
  */
-export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> = allRegions()): Region | undefined {
+export function alphabetHost(
+  file: AlphabetFile,
+  all: Partial<Record<IslandId, readonly AnyRegion[]>> = allRegions(),
+): AnyRegion | undefined {
   const region = Object.values(all)
     .flat()
     .find((r) => r.id === file.regionId);
@@ -209,6 +242,8 @@ export function alphabetHost(file: AlphabetFile, all: Record<Subject, Region[]> 
  * Xếp Câu không có ở IT, trò chữ cái chỉ tiếng Anh).
  */
 export function gameAllowed(game: GameKind, subject: Subject): boolean {
+  // Trò cờ chỉ có ở đảo cờ (spec `chess` design §7.1)
+  if (isBoardGame(game)) return false;
   if (isAlphabetGame(game)) return subject === 'en';
   if (game === 'kana') return subject === 'ja';
   if (game === 'maze' || game === 'binary' || game === 'assemble') return subject === 'it';
@@ -227,10 +262,17 @@ export function gameAllowed(game: GameKind, subject: Subject): boolean {
   return true;
 }
 
+/** Màn tìm được và vùng chứa nó (vùng bộ từ hoặc vùng cờ). */
+export interface FoundLevel {
+  region: AnyRegion;
+  level: Level;
+}
+
+/** Tìm màn theo mã trong vùng của mọi đảo, kể cả đảo cờ (spec `chess` design §2.2). */
 export function findLevel(
   levelId: string,
-  all: Record<Subject, Region[]> = allRegions(),
-): { region: Region; level: Level } | undefined {
+  all: Partial<Record<IslandId, readonly AnyRegion[]>> = allIslandRegions(),
+): FoundLevel | undefined {
   for (const list of Object.values(all)) {
     for (const region of list) {
       const level = region.levels.find((l) => l.id === levelId);
@@ -246,9 +288,9 @@ export function findLevel(
  */
 export function findPlayableLevel(
   levelId: string,
-  all: Record<Subject, Region[]> = allRegions(),
+  all: Partial<Record<IslandId, readonly AnyRegion[]>> = allIslandRegions(),
   alpha: Partial<Record<Subject, AlphabetFile>> = alphabets,
-): { region: Region; level: Level } | undefined {
+): FoundLevel | undefined {
   const found = findLevel(levelId, all);
   if (found) return regionShown(found.region) ? found : undefined;
   // Màn chữ cái: thuộc vùng `regionId` của file chữ cái; file hoặc vùng `draft` thì không mở được (trừ xem trước)

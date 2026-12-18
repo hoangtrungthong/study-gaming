@@ -65,12 +65,12 @@ describe('parentReport (design §8.2)', () => {
       activeDays: 0,
       streak: computeStreak([], today),
       srs: { learning: 0, mastered: 0, dueToday: 0, overdue: 0, hardest: [] },
-      starsBySubject: { en: 0, ja: 0, it: 0 },
+      starsByIsland: { en: 0, ja: 0, it: 0, chess: 0, xiangqi: 0 },
       typingDone: 0,
     });
   });
 
-  it('sao mỗi đảo theo tiền tố mã màn (kể cả màn chữ cái); bài Luyện gõ đã xong; kỷ lục gõ', () => {
+  it('sao mỗi đảo theo tiền tố mã màn (kể cả màn chữ cái, màn cờ); bài Luyện gõ đã xong; kỷ lục gõ', () => {
     const doc: ProgressDoc = {
       ...base('cay'),
       levels: {
@@ -78,6 +78,9 @@ describe('parentReport (design §8.2)', () => {
         'en-r1-abc1': stars(2),
         'ja-r1-l1': stars(1),
         'it-r2-l3': stars(3),
+        'chess-r1-l1': stars(2),
+        'chess-r1-l2': stars(1),
+        'xiangqi-hat-l1': stars(3),
         'typing-l1': stars(2),
         'typing-l17': stars(1),
         'typing-l99': stars(3), // mã lạ: không phải bài
@@ -85,7 +88,9 @@ describe('parentReport (design §8.2)', () => {
       typingBest: { wpm: 24, accuracy: 0.9, at: 'x' },
     };
     const report = parentReport(doc, today);
-    expect(report.starsBySubject).toEqual({ en: 5, ja: 1, it: 3 });
+    // Báo cáo phụ huynh có 5 đảo (spec `chess` CH-Q26), theo thứ tự `ISLANDS`
+    expect(report.starsByIsland).toEqual({ en: 5, ja: 1, it: 3, chess: 3, xiangqi: 3 });
+    expect(Object.keys(report.starsByIsland)).toEqual(['en', 'ja', 'it', 'chess', 'xiangqi']);
     expect(report.typingDone).toBe(2);
     expect(report.typingBest).toEqual({ wpm: 24, accuracy: 0.9, at: 'x' });
     expect(report.letters).toBeUndefined();
