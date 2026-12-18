@@ -152,12 +152,24 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
         có trong danh sách đọc. Mọi câu vẫn là bản nháp (kịch bản 12.2 mục 15, 16)
   - [ ] 10.2 `pnpm speech-list`, `cd tools/tts && python generate.py`; nghe duyệt **chờ chủ sản phẩm**; file mới nằm trong
         precache (`apps/game/vite.config.ts`)
-- [ ] 11. E2E — **[dev]**, sau việc 10
-  - [ ] 11.1 `apps/game/e2e/mission.spec.ts` (mới): đồng hồ giả, đủ 4 việc → rương, kho +1, tải lại không hiện lại; Mầm 3 ngày
-        → rương tuần; Chồi thấy dải tuần; Hạt không có rương
-  - [ ] 11.2 `offline.spec.ts`: rương khi mất mạng; `ads-off.spec.ts` / `ads.spec.ts`: không quảng cáo ở rương, Cây cũng không
+- [ ] 11. E2E — **[dev]**, sau việc 10. 11.1, 11.2 xong (nhánh `feat/loop-chest`, `feat/loop-week`, `feat/loop-week-decor`);
+      11.3 viết xong 2026-12-18, chờ CI (DoD `docs/dod/learning-loop-sync-e2e_2026-12-18.md`)
+  - [x] 11.1 `apps/game/e2e/mission.spec.ts` (mới): đồng hồ giả, đủ 4 việc → rương, kho +1, tải lại không hiện lại; Mầm 3 ngày
+        → rương tuần; Chồi thấy dải tuần; Hạt không có rương. **Xong** (rà 2026-12-18): xong việc cuối → rương, kho 3 + 1, tải
+        lại không hiện ở `progress.spec.ts` "Rương ngày (learning-loop §5)"; Mầm 2 ngày đã nhận + hôm nay (3/3) → rương tuần ở
+        `mission.spec.ts` "Mầm: rương tuần có đồ"; Chồi thấy dải 7 ô ở `progress.spec.ts` "Nhiệm vụ tuần"; Hạt không rương,
+        không dải ở `mission.spec.ts` "Hạt (…)"; rương tuần không hiện lại sau tải lại ở `mission.spec.ts` "Chồi: chơi xong việc
+        cuối của ngày thứ 4" (DoD `learning-loop-chest_2026-12-15.md`, `learning-loop-week_2026-12-16.md`,
+        `learning-loop-week-decor_2026-12-17.md`)
+  - [x] 11.2 `offline.spec.ts`: rương khi mất mạng; `ads-off.spec.ts` / `ads.spec.ts`: không quảng cáo ở rương, Cây cũng không.
+        **Xong** (rà 2026-12-18): `offline.spec.ts` "Mất mạng: rương ngày và rương tuần"; `ads.spec.ts` "Mầm / Chồi / Cây (app):
+        rương ngày, rương tuần, "Bày ngay", dải tuần không có quảng cáo nào" (bản bật quảng cáo, Cây vẫn có banner ở bản đồ)
   - [ ] 11.3 Đồng bộ hai máy (`E2E_API=1`, `account.spec.ts` hoặc spec mới): mỗi máy nửa nhiệm vụ → sau đồng bộ một rương
-        (**[CI]** nếu cần compose)
+        (**[CI]** nếu cần compose). **2026-12-18 (nhánh `test/loop-sync-e2e`):** spec mới `e2e/mission-sync.spec.ts` (hai
+        context cùng tài khoản Google giả, cùng hồ sơ Cây; mỗi máy đánh dấu một nửa nhiệm vụ hôm nay khi bị chặn đồng bộ; máy
+        chủ, hai máy đều chỉ một khoá `day:<hôm nay>` 1 Đèn Pin, giữ bản nhận sớm; rương hiện một lần mỗi máy), thêm vào job
+        `account-e2e` (`SYNC_PER_10_MIN=120` cho job). Máy dev không có Docker: chỉ kiểm lint / kiểu / bỏ qua khi thiếu
+        `E2E_API`; đánh dấu khi job `account-e2e` xanh
 - [ ] 12. Tài liệu — cùng PR với phần tương ứng, rà lại ở PR cuối
   - [x] 12.1 `docs/game-design.md` mục 9 (dòng "Ôn tập thông minh" theo lịch thích ứng; thêm "Rương nhiệm vụ", "Nhiệm vụ tuần"),
         mục 12.1 / 12.2 (LL-Q). **Xong 2026-12-17:** mục 9, 12.1 đã đúng code (sửa ở PR từng phần); thêm 12.2 mục 16 (câu đọc
@@ -172,7 +184,13 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
   - [x] 12.4 `.kiro/specs/review-srs/requirements.md`: ghi ở SR-Q1 "thay bởi learning-loop LL-Q1" (không sửa nội dung đã chốt).
         **2026-12-14** (cùng PR việc 2–3). Phần SRS của 12.1 (dòng "Ôn tập thông minh"), 12.2 (dòng `:82`), 12.3 (lượt ôn) cũng
         đã sửa ở PR này
-  - [ ] 12.5 `docs/ads.md`: rương / tuần không có quảng cáo (LL-Q10); `docs/deploy.md` (việc 1.7)
-- [ ] 13. DoD — skill `dod-report` cho mỗi phần khi xong: `docs/dod/learning-loop-schema5_<ngày>.md`,
+  - [x] 12.5 `docs/ads.md`: rương / tuần không có quảng cáo (LL-Q10); `docs/deploy.md` (việc 1.7). **Xong** (rà 2026-12-18):
+        `docs/ads.md` đoạn "Rương nhiệm vụ, nhiệm vụ tuần, đồ của tuần" (LL-Q10, LL-W5); `docs/deploy.md` mục gói tiến độ đổi
+        `schema` có "Gói 5" (việc 1.7) và "Đồ của tuần" (luật gộp `claims`)
+- [x] 13. DoD — skill `dod-report` cho mỗi phần khi xong: `docs/dod/learning-loop-schema5_<ngày>.md`,
       `learning-loop-srs_<ngày>.md`, `learning-loop-missions_<ngày>.md`, `learning-loop-chest_<ngày>.md`,
-      `learning-loop-week_<ngày>.md`; đánh dấu `- [x]` trong file này; mở PR vào `main` khi người dùng bảo
+      `learning-loop-week_<ngày>.md`; đánh dấu `- [x]` trong file này; mở PR vào `main` khi người dùng bảo. **Xong** (rà
+      2026-12-18): đủ DoD của năm phần (`learning-loop-schema5_2026-12-14.md`, `-srs_2026-12-14.md`, `-missions_2026-12-14.md`,
+      `-chest_2026-12-15.md`, `-week_2026-12-16.md`), thêm `-week-decor_2026-12-17.md` (9.2), `-finish_2026-12-17.md` (10.1,
+      12.1–12.3), `-sync-e2e_2026-12-18.md` (11.3). Còn mở: 10.2 (âm thanh, **chờ chủ sản phẩm** nghe duyệt), 11.3 (chờ job
+      `account-e2e` của CI)
