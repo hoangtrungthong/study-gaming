@@ -52,16 +52,20 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
   - [x] 2.2 `rules/small.ts` (bàn nhỏ, quân cờ vua). Test từng quân trên 4 × 4…6 × 6. **Xong 2026-12-18:** `parseSmallFen` /
         `smallFen` / `smallMoves` / `playSmall`; Tốt chỉ đi một ô, quân khác bên trên bàn là quân để ăn
 - [ ] 3. Luật cờ tướng — **[dev]**
-  - [ ] 3.1 Chép xiangqi.js (lengyanyu258, BSD-2) ở một commit cố định vào `packages/content/vendor/xiangqi/` (CH-Q33): giữ
+  - [x] 3.1 Chép xiangqi.js (lengyanyu258, BSD-2) ở một commit cố định vào `packages/content/vendor/xiangqi/` (CH-Q33): giữ
         `LICENSE`, `VENDOR.md` ghi URL + commit + ngày; lint / coverage bỏ qua `vendor/`; test perft + luật đi chạy trên mã chép
-        về — **[dev]**, song song ngay
+        về — **[dev]**, song song ngay. **Xong 2026-12-18:** commit `f9019ac`, sửa một chỗ (`export` ES
+        module) ghi ở `VENDOR.md`; `perft()` của thư viện đếm sai nên test đếm bằng `moves()` (11 thế mẫu, độ sâu 1–3, khớp số
+        công bố); test `src/board/rules/xiangqiVendor.test.ts`
   - [ ] 3.2 `rules/xiangqi.ts` bọc thư viện, tắt lặp thế / số nước của thư viện. Test perft, cản mã, ngòi pháo, sông, cung, lộ mặt
         tướng, hết nước = thua — sau 2.1 (giao diện), 3.1
   - [ ] 3.3 `rules/small.ts` thêm quân cờ tướng và bàn mảnh (sông, cung) — sau 2.2
-  - [ ] 3.4 Lấy bản luật AXF chính thức, chép **mọi ví dụ** (chiếu dai, đuổi dai, lặp thế, ngoại lệ "bắt") thành ca test
+  - [x] 3.4 Lấy bản luật AXF chính thức, chép **mọi ví dụ** (chiếu dai, đuổi dai, lặp thế, ngoại lệ "bắt") thành ca test
         `axf.cases.ts` (FEN + chuỗi nước + kết luận); ví dụ nào không rõ thì ghi câu hỏi mới vào `requirements.md` — **[dev]**,
-        song song ngay
-  - [ ] 3.5 `rules/axf.ts` (design §4.4): gắn nhãn nước, xét chu kỳ, bảng xử; nối vào `xiangqi.ts` (`moves()` bỏ nước phạm luật cho
+        song song ngay. **Xong 2026-12-18:** sách AXF tiếng Anh 1996, 104 hình + 3 hình
+        bổ sung = 107 ca ở `src/board/rules/axf.cases.ts` (test `axf.cases.test.ts`: thế hợp lệ, nước đi được); câu mới
+        CH-Q45…CH-Q48 (chờ chốt, chặn 3.5)
+  - [ ] 3.5 `rules/axf.ts` (design §4.4, cần chốt CH-Q45…CH-Q48 trước): gắn nhãn nước, xét chu kỳ, bảng xử; nối vào `xiangqi.ts` (`moves()` bỏ nước phạm luật cho
         máy). Nước phạm luật của người chơi **không chặn**, `end()` trả `axf-loss` (CH-Q40) — sau 3.2, 3.4
 
 ## Phần C — Máy đối thủ (nhánh `feat/board-ai`)

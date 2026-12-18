@@ -272,6 +272,8 @@ Thư viện cờ tướng không có chiếu dai / đuổi dai. `axf.ts` là hà
 3. Nguồn: bản luật AXF chính thức (tiếng Trung / tiếng Anh) kèm các ví dụ có sơ đồ. Việc 3.4 chép **từng ví dụ** của bản luật
    thành ca test (FEN + chuỗi nước + kết luận) trước khi viết code; ca nào bản luật không nói rõ thì ghi vào câu hỏi, không tự
    suy.
+   **Đã chép (2026-12-18):** sách AXF tiếng Anh 1996 (https://asianxiangqi.org/English/AXF_rules_Eng.pdf), 104 hình + 3 hình
+   bổ sung = 107 ca ở `packages/content/src/board/rules/axf.cases.ts`; chỗ chưa rõ là CH-Q45…CH-Q48 (`requirements.md`, "Chờ chốt").
 4. Kết quả dùng hai chỗ: `moves()` của `xiangqi.ts` bỏ nước sẽ thành nước phạm luật cho **máy** (máy không bao giờ phạm); với
    **người chơi** thì **không chặn nước** (CH-Q40, mọi nhóm): khi nước của bé làm thành lặp thế phạm luật theo AXF, `end()` trả
    `axf-loss` (thua), màn kết quả có nhân vật giải thích "chiếu dai / đuổi dai" kèm chiếu lại chu kỳ nước trên bàn. Thua vì
@@ -669,4 +671,4 @@ em), thêm riêng cho cờ:
 | CH-Q43 | (b) chỉ tính khi đủ `FREE_GAME_RESIGN_MIN_MOVES` (10) nước | §9.3 |
 | CH-Q44 | (a) không đi lại sau khi ván kết thúc | §7.4 |
 
-Không còn câu chưa chốt.
+CH-Q45…CH-Q48 (phát sinh khi chép ví dụ AXF, việc 3.4) còn chờ chốt, chặn việc 3.5 (§4.4).

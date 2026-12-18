@@ -16,6 +16,8 @@ export default defineConfigWithVueTs(
       // Project Android sinh bởi Capacitor: bản build web chép vào assets/public, thư mục build của Gradle
       'apps/game/android/**',
       'tools/tts/.venv/**',
+      // Mã thư viện chép về nguyên bản (packages/content/vendor/xiangqi/VENDOR.md), không sửa theo quy ước của repo
+      'packages/content/vendor/xiangqi/xiangqi.js',
       '.agents/**',
       '.claude/**',
       '.cursor/**',
