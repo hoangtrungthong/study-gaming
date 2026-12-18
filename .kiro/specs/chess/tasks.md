@@ -67,8 +67,12 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
 ## Phần C — Máy đối thủ (nhánh `feat/board-ai`)
 
 - [ ] 4. AI (design §5) — **[dev]**
-  - [ ] 4.1 `ai/search.ts` (negamax alpha-beta, đào sâu dần, tìm yên tĩnh, sắp nước, đồng hồ truyền vào), `ai/levels.ts` (bảng mức,
-        PRNG có hạt giống). Test với `BoardRules` giả lập (thế nhỏ) — song song ngay (chỉ cần giao diện của 2.1)
+  - [x] 4.1 `ai/search.ts` (negamax alpha-beta, đào sâu dần, tìm yên tĩnh, sắp nước, đồng hồ truyền vào), `ai/levels.ts` (bảng mức,
+        PRNG có hạt giống). Test với `BoardRules` giả lập (thế nhỏ) — song song ngay (chỉ cần giao diện của 2.1). **Xong
+        2026-12-18:** `search()` (tìm thuần, không ngẫu nhiên) và `think()` (áp mức: sơ ý, nhiễu ở gốc); `Evaluate` trả điểm
+        theo bên tới lượt (quy ước cho 4.2); hạt giống của ván trộn với FEN để mỗi nước rút số khác nhau mà vẫn tất định; sắp
+        nước "chiếu" chỉ khi nước mang gợi ý `check` (`MoveHint`, lớp bọc hiện chưa gắn — đề xuất ở
+        `docs/dod/board-ai-search_2026-12-18.md`)
   - [ ] 4.2 `ai/evalChess.ts`, `ai/evalXiangqi.ts` (giá quân + PST tự soạn). Test thấy chiếu hết 1 / 2 nước, ăn quân treo — sau 2.1,
         3.2
   - [ ] 4.3 `ai/solve.ts` (giải câu đố, kiểm lời giải duy nhất). Test — sau 2.1
