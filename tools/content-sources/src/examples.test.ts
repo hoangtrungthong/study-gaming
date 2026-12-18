@@ -177,7 +177,13 @@ describe('buildCredits', () => {
       SOURCES.filter((s) => s.name !== 'cefrj'),
       [],
     );
-    expect(credits.sources.map((s) => s.name)).toEqual(['waller-n5-vocab', 'gdpt-informatics', 'kanjivg', 'twemoji']);
+    expect(credits.sources.map((s) => s.name)).toEqual([
+      'waller-n5-vocab',
+      'gdpt-informatics',
+      'lichess-puzzles',
+      'kanjivg',
+      'twemoji',
+    ]);
     expect(credits.tatoeba).toEqual([]);
   });
 });

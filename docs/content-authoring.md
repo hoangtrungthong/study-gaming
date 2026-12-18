@@ -613,6 +613,7 @@ phiên bản / ngày tải, giấy phép, sha256 từng nguồn.
 | NGSL 1.2 | Tần suất (tham khảo khi từ không có trong CEFR-J) | CC BY-SA 4.0 |
 | Wikipedia "Glossary of computer science" | Thuật ngữ IT có trong glossary | CC BY-SA 4.0 |
 | Chương trình GDPT 2018 môn Tin học (`tools/content-sources/data/gdpt-2018-informatics.csv`, chép tay từ PDF) | Thuật ngữ IT theo lớp (đợt 2) | Văn bản quy phạm pháp luật, không được bảo hộ quyền tác giả; không lấy SGK |
+| Kho câu đố Lichess (`lichess_db_puzzle.csv.zst`, ≈ 250 MB nén, nhóm `board`) | Câu đố đảo Cờ Vua (`pnpm content-sources lichess-puzzles`) | CC0 |
 
 Chỉ **đối chiếu** với nguồn BY-SA để sửa lỗi; không chép mục từ nguồn BY-SA vào `{en,ja,it}.json` (xem spec, CS-1).
 
@@ -633,6 +634,21 @@ Quy trình khi thêm hoặc sửa từ:
 Mỗi bản phát hành chạy lại `pnpm content-sources fetch check --update` rồi `pnpm content-check` (JMdict / KANJIDIC2 cập nhật
 thường xuyên). Thêm nguồn mới: khai báo ở `tools/content-sources/src/sources.ts` (chỉ nguồn dùng được thương mại), viết bộ
 đọc ở `src/parse/` kèm file mẫu nhỏ tự viết trong `fixtures/` (test không tải mạng).
+
+### Câu đố cờ vua từ Lichess (spec `chess` việc 10.1)
+
+1. `pnpm content-sources fetch lichess-puzzles` — tải kho câu đố (≈ 250 MB nén; Lichess ra bản mới mỗi tháng nên khi tải lại
+   lệnh báo `changed`, chạy với `--update` để nhận bản mới). Hoặc tự tải rồi đưa đường dẫn file (tính từ `tools/content-sources/`).
+2. `pnpm content-sources lichess-puzzles [<csv.zst>] [--region chess-r7] [--per-region 40]`
+   (`tools/content-sources/src/board/lichess.ts`): đọc file theo luồng bằng `zlib.createZstdDecompress` (Node 22, không giải
+   nén ra đĩa), lấy câu `Popularity ≥ 80`, `NbPlays ≥ 500`, 1–4 nước của bé, `Rating` và chủ đề theo vùng (`REGION_THEMES`:
+   vùng 1–6 học quân thì mọi nước của bé do quân đó đi; vùng 7 `mateIn1` / `mateIn2`; vùng 8 `castling` / `equality`; vùng 9
+   `fork` / `pin` / `skewer`; vùng 10 các chủ đề tàn cuộc). Lấy cả câu Trắng giải và Đen giải (app xoay bàn, CH-Q36). Một câu
+   khớp nhiều vùng thì vào vùng đứng trước. Nối câu mới vào `data/board/chess/puzzles.json` (mã `<vùng>-lichess-<PuzzleId>`,
+   `explainVi` rỗng, `source` ghi mã câu, `Rating`, chủ đề), không đổi câu có sẵn; `--per-region` là số câu Lichess mỗi vùng
+   cần có, tính cả câu đã có, nên chạy lại không thêm trùng. Lệnh sinh lại `credits.json` (nguồn `lichess-puzzles`).
+3. Điền `explainVi` (việc 10.2), rồi bảng duyệt có sơ đồ (việc 10.4). Khoảng `Rating`, chủ đề vùng 4 và 8, cách suy `goal` từ
+   chủ đề là đề xuất, chờ chủ sản phẩm duyệt cùng bảng duyệt.
 
 ### Soạn một tầng (spec `content-sources` đợt 2)
 

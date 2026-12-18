@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { zstdDecompressSync } from 'node:zlib';
 import { sha256 } from './lock';
 import { bunzip2, gunzip, runCommand, unzipEntry, type Runner } from './decompress';
 import type { SourceDef } from './sources';
@@ -10,6 +11,8 @@ export function decodeSource(def: SourceDef, data: Uint8Array, run: Runner = run
   let raw = data;
   if (format === 'gz') raw = gunzip(data);
   else if (format === 'bz2') raw = bunzip2(data, run);
+  // Giải nén cả file một lần: chỉ hợp file nhỏ; kho Lichess đọc theo luồng (`board/lichess.ts`)
+  else if (format === 'zst') raw = zstdDecompressSync(data);
   else if (typeof format === 'object') raw = unzipEntry(data, format.zip);
   return Buffer.from(raw).toString('utf8');
 }

@@ -176,7 +176,7 @@ export function applyExamples(deck: Deck, chosen: readonly ChosenExample[]): { d
 }
 
 /** Nguồn có dữ liệu trong app ở tầng đầu (Yêu cầu 5.2); nguồn chỉ dùng đối chiếu ghi ở docs/content-authoring.md (CS-9). */
-export const IN_APP_SOURCES = ['cefrj', 'waller-n5-vocab', 'gdpt-informatics'];
+export const IN_APP_SOURCES = ['cefrj', 'waller-n5-vocab', 'gdpt-informatics', 'lichess-puzzles'];
 
 /** Tên / lời ghi công hiện trong app khác bản ghi trong `sources.lock.json` (dễ hiểu hơn cho phụ huynh). */
 const IN_APP_TEXT: Record<string, Partial<CreditSource>> = {
@@ -192,6 +192,7 @@ const IN_APP_TEXT: Record<string, Partial<CreditSource>> = {
       'Thuật ngữ theo Chương trình GDPT 2018 (TT 32/2018/TT-BGDĐT và các thông tư sửa đổi). Bộ Giáo dục và Đào tạo ' +
       'không bảo trợ ứng dụng này.',
   },
+  'lichess-puzzles': { title: 'Kho câu đố Lichess (câu đố cờ vua)' },
 };
 
 export const KANJIVG_CREDIT: CreditSource = {

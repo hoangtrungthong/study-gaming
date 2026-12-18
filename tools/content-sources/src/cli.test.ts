@@ -545,3 +545,74 @@ describe('lệnh examples', () => {
     expect(lines.at(-1)).toBe('ja: 0 câu Tatoeba mới, 1 câu trong examples/ja.json; đã ghi credits.json.');
   });
 });
+
+describe('lệnh lichess-puzzles', () => {
+  const dataDir = () => join(root, 'packages', 'content', 'data');
+  const puzzlesPath = () => join(dataDir(), 'board', 'chess', 'puzzles.json');
+  const readPuzzles = () => JSON.parse(readFileSync(puzzlesPath(), 'utf8'));
+  const zst = join(FIXTURES, 'lichess-puzzles.csv.zst');
+
+  it('tham số sai hoặc thiếu file thì báo lỗi, không ghi gì', async () => {
+    expect(await main(['lichess-puzzles', zst, '--region', 'chess-r11'], deps)).toBe(1);
+    expect(lines.at(-1)).toContain('Vùng lạ: chess-r11 (có: chess-r1, chess-r2');
+    expect(await main(['lichess-puzzles', zst, '--regions', 'chess-r7'], deps)).toBe(1);
+    expect(lines.at(-1)).toBe('Tham số lạ: --regions (có: --region <vùng>, --per-region <số>)');
+    expect(await main(['lichess-puzzles', zst, '--per-region', '0'], deps)).toBe(1);
+    expect(await main(['lichess-puzzles', zst, '--per-region'], deps)).toBe(1);
+    expect(lines.at(-1)).toBe('--per-region phải là số nguyên dương');
+    expect(await main(['lichess-puzzles'], deps)).toBe(1);
+    expect(lines.at(-1)).toBe(
+      `Không có ${cache('lichess_db_puzzle.csv.zst')}: chạy pnpm content-sources fetch lichess-puzzles trước, ` +
+        'hoặc ghi đường dẫn file .csv.zst.',
+    );
+    expect(existsSync(puzzlesPath())).toBe(false);
+  });
+
+  it('đọc file đã tải trong cache, ghi puzzles.json và credits.json có Lichess; chạy lại không thêm câu trùng', async () => {
+    mkdirSync(join(baseDir(), '.cache'), { recursive: true });
+    copyFileSync(zst, cache('lichess_db_puzzle.csv.zst'));
+    expect(await main(['lichess-puzzles', '--per-region', '2'], deps)).toBe(0);
+    expect(readPuzzles().status).toBe('draft');
+    const puzzles = readPuzzles().puzzles;
+    expect(puzzles.map((p: { id: string }) => p.id)).toContain('chess-r1-lichess-00a01');
+    expect(puzzles).toHaveLength(9);
+    expect(lines).toContain('Đã đọc 15 dòng (2 dòng hỏng bị bỏ).');
+    expect(lines).toContain('  chess-r1 Xe: thêm 2, có 2/2');
+    expect(lines).toContain('  chess-r2 Tượng: thêm 0, có 0/2');
+    const credits = JSON.parse(readFileSync(join(dataDir(), 'credits.json'), 'utf8'));
+    expect(credits.sources.find((s: { name: string }) => s.name === 'lichess-puzzles')).toMatchObject({
+      license: 'CC0',
+      licenseUrl: 'https://database.lichess.org/#puzzles',
+    });
+
+    expect(await main(['lichess-puzzles', '--per-region', '2'], deps)).toBe(0);
+    expect(readPuzzles().puzzles).toEqual(puzzles);
+    expect(lines).toContain('  chess-r1 Xe: thêm 0, có 2/2');
+  });
+
+  it('--region: chỉ một vùng, giữ câu và khoá có sẵn của file, giữ ghi công Tatoeba', async () => {
+    mkdirSync(join(puzzlesPath(), '..'), { recursive: true });
+    const old = { id: 'chess-r7-self-1', source: { kind: 'self', author: 'nhóm' } };
+    writeFileSync(puzzlesPath(), JSON.stringify({ status: 'draft', puzzles: [old] }));
+    mkdirSync(join(dataDir(), 'examples'), { recursive: true });
+    writeFileSync(
+      join(dataDir(), 'examples', 'ja.json'),
+      JSON.stringify({
+        subject: 'ja',
+        examples: [{ itemId: 'ja-mizu', tatoebaId: 20, text: '水', vi: 'nước', author: 'ken', license: 'CC0' }],
+      }),
+    );
+    expect(await main(['lichess-puzzles', '--region', 'chess-r7', zst], deps)).toBe(0);
+    const file = readPuzzles();
+    expect(file.status).toBe('draft');
+    expect(file.puzzles.map((p: { id: string }) => p.id)).toEqual([
+      'chess-r7-self-1',
+      'chess-r7-lichess-00a01',
+      'chess-r7-lichess-00a02',
+      'chess-r7-lichess-00a12',
+    ]);
+    expect(lines).toContain('  chess-r7 Chiếu hết: thêm 3, có 3/40');
+    const credits = JSON.parse(readFileSync(join(dataDir(), 'credits.json'), 'utf8'));
+    expect(credits.tatoeba.map((t: { id: number }) => t.id)).toEqual([20]);
+  });
+});

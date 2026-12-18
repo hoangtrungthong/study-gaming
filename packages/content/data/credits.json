@@ -23,6 +23,13 @@
       "attribution": "Thuật ngữ theo Chương trình GDPT 2018 (TT 32/2018/TT-BGDĐT và các thông tư sửa đổi). Bộ Giáo dục và Đào tạo không bảo trợ ứng dụng này."
     },
     {
+      "name": "lichess-puzzles",
+      "title": "Kho câu đố Lichess (câu đố cờ vua)",
+      "license": "CC0",
+      "licenseUrl": "https://database.lichess.org/#puzzles",
+      "attribution": "Câu đố cờ vua lấy từ kho câu đố của Lichess (https://database.lichess.org), CC0"
+    },
+    {
       "name": "kanjivg",
       "title": "KanjiVG (nét chữ kana)",
       "license": "CC BY-SA 3.0",
