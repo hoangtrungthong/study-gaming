@@ -98,12 +98,17 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
 ## Phần E — Bàn cờ (nhánh `feat/board-view`)
 
 - [ ] 6. `BoardView` (design §6) — **[dev]**
-  - [ ] 6.1 `geometry.ts`, `BoardView.vue` vẽ cờ vua / cờ tướng / bàn nhỏ, lật bàn, cỡ theo khổ màn (ngoại lệ UI-7). Phông tạm:
-        phông hệ thống trong test; phông thật ở 6.4 — sau 1.1
-  - [ ] 6.2 Thao tác chạm / kéo thả, ô sáng có hình, nước vừa đi, bị chiếu; bảng phong cấp 4 quân lớn cho mọi nhóm, Tomo đọc tên
+  - [x] 6.1 `geometry.ts`, `BoardView.vue` vẽ cờ vua / cờ tướng / bàn nhỏ, lật bàn, cỡ theo khổ màn (ngoại lệ UI-7). Phông tạm:
+        phông hệ thống trong test; phông thật ở 6.4 — sau 1.1. **Xong 2026-12-18:** `geometry.ts` (đọc phần xếp quân của FEN,
+        ô ↔ vị trí, lật bàn, `cellSize`, `puzzleSide`), `glyphs.ts`; `font-family` đứng đầu là "Noto Sans Symbols 2" / "Tomo
+        Xiangqi" (tên của 6.4) rồi phông máy. Kiểu `Side`, `BoardMove`… đặt tạm ở `geometry.ts` tới khi 2.1 merge; bàn mảnh cờ
+        tướng chờ định dạng của 3.3
+  - [x] 6.2 Thao tác chạm / kéo thả, ô sáng có hình, nước vừa đi, bị chiếu; bảng phong cấp 4 quân lớn cho mọi nhóm, Tomo đọc tên
         (CH-Q38); xoay bàn theo bên của bé (CH-Q36).
-        Test `BoardView.test.ts`
-  - [ ] 6.3 Trợ năng: `boardA11y.ts`, `boardKeys.ts`, `aria-live` (design §6.3). Test nhãn, phím
+        Test `BoardView.test.ts`. **Xong 2026-12-18:** nước hợp lệ truyền qua prop `moves`, bàn phát `move` / `tap`;
+        `PromotionPicker.vue`; câu nháp `boardPromote` trong `phrases.ts`; tên quân đọc qua prop `pieceSpeech` (mặc định tên Việt)
+  - [x] 6.3 Trợ năng: `boardA11y.ts`, `boardKeys.ts`, `aria-live` (design §6.3). Test nhãn, phím. **Xong 2026-12-18:** câu
+        `aria-live` tự suy từ thế cũ / mới + `lastMove`; màu bàn chọn từ token (`BOARD_TOKENS`), test tương phản ≥ 3:1
   - [x] 6.4 Phông (design §12): thêm `@fontsource/noto-sans-symbols-2`, nhập phần `symbols` (382 KB, CH-Q34); cắt Noto Sans TC
         thành `public/fonts/tomo-xiangqi.woff2` (18 chữ: bộ truyền thống + 楚 河 漢 界) + `OFL-NotoSansTC.txt` (CH-Q32), ghi lệnh
         cắt + bản phông gốc; `theme/fonts.ts`, `fonts.test.ts` (đủ 18 chữ trong `cmap`); `check-app-size.mjs` ngưỡng mới — **[dev]**. **Xong 2026-12-18:** file cắt 4.300 byte (Noto Sans TC Bold 2.004,

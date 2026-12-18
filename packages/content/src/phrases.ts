@@ -342,6 +342,8 @@ export const phrases = {
   bakeryWrongCount: 'Đúng món rồi, nhưng chưa đúng số. Khách muốn',
   bakeryEmptyTray: 'Khay còn trống. Chạm bánh để đặt lên khay nhé.',
   bakeryThanks: 'Ông Haru cảm ơn bạn đó!',
+  // Bàn cờ (spec chess design §11, câu nháp chờ chủ sản phẩm duyệt trước khi tạo âm thanh)
+  boardPromote: 'Bạn muốn Tốt thành quân nào?',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;
