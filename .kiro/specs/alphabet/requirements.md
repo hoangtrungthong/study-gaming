@@ -2,6 +2,8 @@
 
 > Viết ngày 2026-12-10. Chưa code. Chủ sản phẩm chốt AB-1…AB-5 ngày 2026-12-10 (mục "Quyết định đã thống nhất").
 > AB-Q1…AB-Q15 chốt cùng ngày: mọi câu chọn phương án (a) (bảng dưới mục "Quyết định đã thống nhất").
+> **Sửa 2026-12-18 (spec `chess` CH-Q10):** AB-2 đổi thành "Hạt có góc chữ cái **và góc cờ** (cờ vua + cờ tướng), vẫn không
+> bản đồ". Phần chữ cái của spec này không đổi; trang của Hạt và góc cờ ở `.kiro/specs/chess/design.md` §8.
 
 ## Giới thiệu
 
@@ -140,7 +142,7 @@ emoji đàn xylophone. Xem AB-Q8.
 | Mã | Chủ đề | Quyết định |
 |---|---|---|
 | AB-1 | Bảng chữ cái | Tiếng Anh A–Z, đặt ở vùng "Bến Cảng ABC" (`en-r1`) của Đảo Chữ Cái, như kịch bản mục 7.1 |
-| AB-2 | Nhóm tuổi Hạt 🌰 | Nhóm mới cho trẻ khoảng 3–4 tuổi. **Không chơi bản đồ**, chỉ có một góc chữ cái đơn giản: không cần biết đọc, không quảng cáo, không giới hạn thời gian. Mầm giữ khoảng 5–8 tuổi. **Sửa UI-11** của `ui-redesign` ("giữ nhóm tuổi"): từ nay có bốn nhóm |
+| AB-2 | Nhóm tuổi Hạt 🌰 | Nhóm mới cho trẻ khoảng 3–4 tuổi. **Không chơi bản đồ**, chỉ có một góc chữ cái đơn giản: không cần biết đọc, không quảng cáo, không giới hạn thời gian. Mầm giữ khoảng 5–8 tuổi. **Sửa UI-11** của `ui-redesign` ("giữ nhóm tuổi"): từ nay có bốn nhóm. *Sửa 2026-12-18 (chess CH-Q10): Hạt có góc chữ cái và góc cờ, vẫn không bản đồ* |
 | AB-3 | Ba trò ngắn | Mỗi trò 1–2 phút, chỉ chạm hoặc tô, mọi lời hướng dẫn đều đọc: (1) **Tô Chữ**: tô chữ hoa rồi chữ thường, dùng lại code tô của Vẽ Kana, nét 52 chữ tự soạn (không lấy nguồn ngoài); (2) **Tìm Chữ**: nghe "Find B!", chạm đúng chữ trong 2–3 chữ; (3) **Chữ và Hình**: "A is for apple 🍎", ghép chữ với hình |
 | AB-4 | Đọc một chữ | Tên chữ trước, rồi âm qua từ ví dụ: "B… /b/… ball". Âm đơn lẻ đọc bằng giọng máy không đáng tin, nên lúc đầu âm được mang bởi từ ví dụ; âm đơn lẻ chờ giọng thu thật |
 | AB-5 | Chỗ đặt | Màn chữ cái **thêm vào đầu** vùng `en-r1`; 6 màn từ đang có giữ nguyên mã màn và tiến độ (không ai mất sao). Hạt vào thẳng các màn chữ cái |
