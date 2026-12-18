@@ -44,6 +44,8 @@ async function typeAll(w: VueWrapper) {
     await key(w, target(w)).trigger('click');
     await flushPromises();
   }
+  // Hết vòng mà chưa có bảng kết quả thì báo ngay ở đây, không để lỗi lạ ở bước sau
+  expect(w.find('[data-testid="result"]').exists()).toBe(true);
 }
 
 beforeEach(() => {
@@ -137,7 +139,8 @@ describe('TypingView — bài phím (phase-2 design §2.4)', () => {
       .trigger('click');
     await flushPromises();
     expect(w.find('[data-testid="result"]').exists()).toBe(false);
-    expect(said()[0]![0]).toEqual(vi_(phrases.typingIntro));
+    // Đúng một lời sau khi bấm (hướng dẫn + lượt đầu); đỏ thì in cả danh sách lời để biết lời nào chen vào
+    expect(said().map((s) => s[0])).toEqual([vi_(phrases.typingIntro)]);
     expect(w.get('[data-testid="game-back"]').text()).toBe('← Luyện Gõ');
     await w.get('[data-testid="game-back"]').trigger('click');
     expect(w.emitted('exit')).toHaveLength(1);
