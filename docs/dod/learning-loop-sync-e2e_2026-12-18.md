@@ -1,3 +1,5 @@
+Sửa 2026-12-18 (CI lần 1 đỏ, mục "Đã làm" 3, mục 15).
+
 # Vòng lặp học — E2E đồng bộ hai máy và rà việc cuối (learning-loop việc 11, 12.5, 13)
 
 Ngày 2026-12-18. Test + tài liệu, spec `learning-loop` (tasks 11.1, 11.2, 11.3, 12.5, 13). Nhánh `test/loop-sync-e2e` từ
@@ -19,8 +21,13 @@ Ngày 2026-12-18. Test + tài liệu, spec `learning-loop` (tasks 11.1, 11.2, 11
    `/api/sync/**` (chặn tới lần mở lại app); máy một gửi nửa của mình (máy chủ chưa đủ việc, chưa rương); máy hai nhận gói gộp
    → rương ngày hiện một lần; máy một nhận gói gộp → rương hiện một lần trên máy đó; sau thêm một vòng, máy chủ và hai máy đều
    chỉ có khoá `day:<hôm nay>`, 1 Đèn Pin, đúng bản ghi máy hai nhận trước (gộp giữ lần nhận sớm), không rương nào hiện lại.
-3. **CI:** job `account-e2e` chạy thêm `e2e/mission-sync.spec.ts`; `.env` của job đặt `SYNC_PER_10_MIN=120` (spec dùng khoảng 25
-   lượt đồng bộ / tài khoản, sát mức 30 / 10 phút mặc định), có `grep -q` báo lỗi nếu dòng không đổi được. Tên job giữ nguyên.
+3. **CI:** job `account-e2e` có `.env` đặt `SYNC_PER_10_MIN=120` (spec dùng khoảng 25 lượt đồng bộ / tài khoản, sát mức 30 /
+   10 phút mặc định), có `grep -q` báo lỗi nếu dòng không đổi được; tên job giữ nguyên. **Lần push đầu (PR #125) job đỏ cả hai
+   run** ở `purchases.spec.ts` "quản trị…" khổ điện thoại (ca chạy cuối): đăng nhập Google bị 429 ("Chờ một lát rồi gửi lại
+   mã"), còn `mission-sync.spec.ts` xanh cả hai khổ. Nguyên nhân: `POST /api/auth/google` giới hạn 30 lần / 10 phút theo IP
+   (`auth.controller.ts`, đếm trong bộ nhớ); tài khoản mới tốn 2 lần gọi (lần hai kèm đồng ý), account + purchases đã gần hết
+   mức, spec mới thêm 3 lần / khổ là vượt. Sửa: `mission-sync.spec.ts` chạy ở bước riêng sau bước account + purchases, trước
+   đó `docker compose restart server` (đếm lại từ đầu) và chờ `/api/health`; không nới giới hạn trong code.
 4. **Tài liệu:** `tasks.md` 11.1, 11.2, 12.5, 13 `[x]` kèm chỗ có test / file DoD; 11.3 ghi đã viết, chờ CI. `docs/deploy.md`
    dòng E2E tài khoản thêm lệnh chạy spec mới.
 
@@ -44,7 +51,7 @@ Ngày 2026-12-18. Test + tài liệu, spec `learning-loop` (tasks 11.1, 11.2, 11
 | 12 | Self review | Đạt | 3 chỗ tự sửa: chờ đồng bộ bằng `expect.poll` kết quả thay vì chờ một phản hồi (lượt `keepalive` của trang cũ cũng khớp), bỏ khẳng định "máy một nhận" phụ thuộc thứ tự, giữ tên job CI (đổi tên làm lệch check bắt buộc) |
 | 13 | Review + phản biện | Đạt | 2 vòng (bảng dưới), không còn Critical / High mở |
 | 14 | Bảo mật | Đạt | Chiều bảo mật ở vòng 2: 0 finding |
-| 15 | CI xanh | Chưa đạt | Chưa push — chờ CI (nhất là job `account-e2e` chạy spec mới) |
+| 15 | CI xanh | Chưa đạt | PR #125 lần 1: mọi job xanh trừ `account-e2e` (429 đăng nhập Google, mục "Đã làm" 3); chờ CI của bản sửa |
 
 ## Review
 
