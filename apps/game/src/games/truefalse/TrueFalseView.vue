@@ -252,6 +252,9 @@ function stateOf(said: boolean): 'out' | 'right' | null {
   padding: var(--space-3) var(--space-4) var(--space-6);
   max-width: 880px;
   margin: 0 auto;
+  /* Thẻ đang vuốt đi quá mép màn: cắt ở đây để trang không tràn ngang (điện thoại sẽ thu nhỏ cả trang). `clip` không tạo
+     khung cuộn, chiều dọc vẫn như cũ. */
+  overflow-x: clip;
 }
 .statement {
   display: grid;
