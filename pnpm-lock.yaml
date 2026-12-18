@@ -102,6 +102,9 @@ importers:
       '@fontsource/m-plus-rounded-1c':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource/noto-sans-symbols-2':
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/nunito':
         specifier: 5.3.1
         version: 5.3.1
@@ -1419,6 +1422,9 @@ packages:
 
   '@fontsource/m-plus-rounded-1c@5.3.1':
     resolution: {integrity: sha512-G6Ta2plpcS/OD2h2djA3kpxeuyhd36b8WEdNpb1poyhKF7PMTFC2jTuWGb250Ds6QeIZm7hB0ztlVITgZ5E/Pw==}
+
+  '@fontsource/noto-sans-symbols-2@5.3.1':
+    resolution: {integrity: sha512-KoVuzgu5nrWo1wE/iSZF7UNABx9V9TNZnkvHc90xGnE++n65VMYQyCrW9VKjv14hMu13JnyCie9lNhT+c7vsmg==}
 
   '@fontsource/nunito@5.3.1':
     resolution: {integrity: sha512-3/rJbalkzyF1Hj6lXnS15AJc+B8fLWLmSGtseDLYFKaNyamJXz6fMNUMbvpnkAQShRaLiS+su5t7oap4UpvlIA==}
@@ -6336,6 +6342,8 @@ snapshots:
   '@fontsource/baloo-2@5.3.1': {}
 
   '@fontsource/m-plus-rounded-1c@5.3.1': {}
+
+  '@fontsource/noto-sans-symbols-2@5.3.1': {}
 
   '@fontsource/nunito@5.3.1': {}
 

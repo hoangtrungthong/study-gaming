@@ -105,11 +105,11 @@ describe('CreditsView', () => {
     w.unmount();
   });
 
-  it('ghi công bốn phông đóng gói (OFL), link giấy phép qua cổng phụ huynh', async () => {
+  it('ghi công sáu phông đóng gói (OFL), link giấy phép qua cổng phụ huynh', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     const w = mount(CreditsView, { props: { data }, attachTo: document.body });
     const fonts = w.get('[data-testid="credits-fonts"]');
-    for (const family of ['Nunito', 'Baloo 2', 'Andika', 'M PLUS Rounded 1c']) {
+    for (const family of ['Nunito', 'Baloo 2', 'Andika', 'M PLUS Rounded 1c', 'Noto Sans Symbols 2', 'Noto Sans TC']) {
       expect(fonts.get(`[data-testid="font-${family}"]`).text()).toContain('SIL Open Font License 1.1');
     }
     await fonts.get('[data-testid="font-Nunito"] a').trigger('click');

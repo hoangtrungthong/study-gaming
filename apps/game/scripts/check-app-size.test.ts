@@ -4,10 +4,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  BOARD_LIMIT_MB,
   DEFAULT_LIMIT_MB,
   INSTALL_TIME_LIMIT_MB,
   PACK_LIMIT_MB,
   checkAppSize,
+  isBoardFile,
   readZipEntries,
 } from './check-app-size.mjs';
 
@@ -207,6 +209,33 @@ describe('checkAppSize', () => {
     const audio = checkAppSize([aab([...good(), ['base/assets/public/audio/vi/1.m4a', 10]])]);
     expect(audio.code).toBe(1);
     expect(audio.message).toContain('base còn 1 file âm thanh (vd. base/assets/public/audio/vi/1.m4a)');
+  });
+
+  it('phần cờ trong base: cộng phông cờ, in dòng riêng, vượt 2 MB thì báo lỗi', () => {
+    expect(BOARD_LIMIT_MB).toBe(2);
+    for (const name of [
+      'base/assets/public/fonts/tomo-xiangqi.woff2',
+      'base/assets/public/fonts/OFL-NotoSansTC.txt',
+      'base/assets/public/assets/noto-sans-symbols-2-symbols-400-normal-B1x2c3.woff2',
+      'base/assets/public/assets/noto-sans-symbols-2-symbols-400-normal-D4e5f6.woff',
+    ]) {
+      expect(isBoardFile(name), name).toBe(true);
+    }
+    expect(isBoardFile('base/assets/public/assets/nunito-latin-600-normal-x.woff2')).toBe(false);
+    expect(isBoardFile('audio_bundled/assets/public/fonts/tomo-xiangqi.woff2')).toBe(false);
+    expect(checkAppSize([aab(good())]).message).toContain('| phần cờ (trong base) | | 0.0 |');
+
+    const fonts: Entry[] = [
+      ['base/assets/public/fonts/tomo-xiangqi.woff2', 4300],
+      ['base/assets/public/assets/noto-sans-symbols-2-symbols-400-normal-B1x2c3.woff2', 0.4 * MB],
+    ];
+    const ok = checkAppSize([aab([...good(), ...fonts])]);
+    expect(ok.code).toBe(0);
+    expect(ok.message).toContain('| phần cờ (trong base) | | 0.4 |');
+    expect(ok.message).toContain('phần cờ ≤ 2 MB');
+    const heavy = checkAppSize([aab([...good(), ...fonts, ['base/assets/public/fonts/tomo-xiangqi-2.woff2', 2 * MB]])]);
+    expect(heavy.code).toBe(1);
+    expect(heavy.message).toContain('phần cờ trong base 2.4 MB vượt 2 MB');
   });
 
   it('thiếu file, file không đọc được, không phải AAB, ngưỡng sai: lỗi đầu vào', () => {

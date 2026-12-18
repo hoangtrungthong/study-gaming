@@ -213,7 +213,11 @@ không đếm giờ trong trò.
 
 ## Chờ chốt
 
-Không còn câu chờ chốt: CH-Q5…CH-Q44 đã chốt hết ngày 2026-12-18.
+CH-Q5…CH-Q44 đã chốt hết ngày 2026-12-18. Phát sinh khi làm việc 6.4 (chưa đánh số, chờ hỏi chủ sản phẩm):
+
+- **Ngưỡng dung lượng phần cờ trong base** (`apps/game/scripts/check-app-size.mjs`, `BOARD_LIMIT_MB`). Design §12 chỉ ghi
+  "thêm ngưỡng", không ghi số. Hiện tại: hai phông cờ chừng 0,65 MB (woff2 382 KB + woff dự phòng 291 KB + file cắt 4 KB).
+  **Đề xuất** 2 MB (còn chỗ cho code luật + AI + dữ liệu cờ); đang đặt tạm 2 MB, vượt thì `app:size` báo lỗi.
 
 ## Thuật ngữ
 
