@@ -275,6 +275,9 @@ importers:
 
   packages/content:
     dependencies:
+      chess.js:
+        specifier: 1.4.0
+        version: 1.4.0
       wanakana:
         specifier: ^5.3.1
         version: 5.3.1
@@ -2733,6 +2736,9 @@ packages:
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
+
+  chess.js@1.4.0:
+    resolution: {integrity: sha512-BBJgrrtKQOzFLonR0l+k64A98NLemPwNsCskwb+29bRwobUa4iTm51E1kwGPbWXAcfdDa18nad6vpPPKPWarqw==}
 
   chevrotain@7.1.1:
     resolution: {integrity: sha512-wy3mC1x4ye+O+QkEinVJkPf5u2vsrDIYW9G7ZuwFl6v/Yu0LwUuT2POsb+NUWApebyxfkQq6+yDfRExbnI5rcw==}
@@ -7631,6 +7637,8 @@ snapshots:
       '@capacitor/core': 8.6.3
 
   chai@6.3.0: {}
+
+  chess.js@1.4.0: {}
 
   chevrotain@7.1.1:
     dependencies:

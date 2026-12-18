@@ -44,10 +44,13 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
 
 ## Phần B — Luật (nhánh `feat/board-rules`)
 
-- [ ] 2. Luật cờ vua — **[dev]**, không phụ thuộc
-  - [ ] 2.1 Thêm `chess.js` 1.4.0 vào `packages/content`; `board/rules/types.ts` (`BoardRules`, `GameEnd`), `rules/chess.ts`. Test
-        perft, nhập thành, qua đường, phong cấp, 4 kiểu hoà, chiếu hết
-  - [ ] 2.2 `rules/small.ts` (bàn nhỏ, quân cờ vua). Test từng quân trên 4 × 4…6 × 6
+- [x] 2. Luật cờ vua — **[dev]**, không phụ thuộc. **Xong 2026-12-18**
+  - [x] 2.1 Thêm `chess.js` 1.4.0 vào `packages/content`; `board/rules/types.ts` (`BoardRules`, `GameEnd`), `rules/chess.ts`. Test
+        perft, nhập thành, qua đường, phong cấp, 4 kiểu hoà, chiếu hết. **Xong 2026-12-18:** thêm `rules/uci.ts` (đổi UCI ↔
+        `BoardMove`); `Side`, `PieceCode`, `BoardSize`, `Piece`, `MoveInfo` tạm khai báo ở `rules/types.ts`, chuyển sang
+        `board/types.ts` khi việc 1.1 merge; `createRules` chưa có (chỉ `createChessRules`), gộp ở việc 3.2
+  - [x] 2.2 `rules/small.ts` (bàn nhỏ, quân cờ vua). Test từng quân trên 4 × 4…6 × 6. **Xong 2026-12-18:** `parseSmallFen` /
+        `smallFen` / `smallMoves` / `playSmall`; Tốt chỉ đi một ô, quân khác bên trên bàn là quân để ăn
 - [ ] 3. Luật cờ tướng — **[dev]**
   - [ ] 3.1 Chép xiangqi.js (lengyanyu258, BSD-2) ở một commit cố định vào `packages/content/vendor/xiangqi/` (CH-Q33): giữ
         `LICENSE`, `VENDOR.md` ghi URL + commit + ngày; lint / coverage bỏ qua `vendor/`; test perft + luật đi chạy trên mã chép
