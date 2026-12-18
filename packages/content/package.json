@@ -21,6 +21,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "chess.js": "1.4.0",
     "wanakana": "^5.3.1"
   },
   "devDependencies": {
