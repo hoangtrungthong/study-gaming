@@ -85,9 +85,11 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
         (CH-Q38); xoay bàn theo bên của bé (CH-Q36).
         Test `BoardView.test.ts`
   - [ ] 6.3 Trợ năng: `boardA11y.ts`, `boardKeys.ts`, `aria-live` (design §6.3). Test nhãn, phím
-  - [ ] 6.4 Phông (design §12): thêm `@fontsource/noto-sans-symbols-2`, nhập phần `symbols` (382 KB, CH-Q34); cắt Noto Sans TC
+  - [x] 6.4 Phông (design §12): thêm `@fontsource/noto-sans-symbols-2`, nhập phần `symbols` (382 KB, CH-Q34); cắt Noto Sans TC
         thành `public/fonts/tomo-xiangqi.woff2` (18 chữ: bộ truyền thống + 楚 河 漢 界) + `OFL-NotoSansTC.txt` (CH-Q32), ghi lệnh
-        cắt + bản phông gốc; `theme/fonts.ts`, `fonts.test.ts` (đủ 18 chữ trong `cmap`); `check-app-size.mjs` ngưỡng mới — **[dev]**
+        cắt + bản phông gốc; `theme/fonts.ts`, `fonts.test.ts` (đủ 18 chữ trong `cmap`); `check-app-size.mjs` ngưỡng mới — **[dev]**. **Xong 2026-12-18:** file cắt 4.300 byte (Noto Sans TC Bold 2.004,
+        `pyftsubset`), cách cắt + nguồn ở `docs/ui-ux/board-fonts.md`; test đọc `cmap` WOFF2 bằng `zlib` Brotli của Node (không thêm
+        thư viện); dòng "phần cờ (trong base)" ≤ 2 MB (đề xuất, chờ chốt)
 
 ## Phần F — Trò (mỗi trò một nhánh `feat/board-game-<kind>`)
 

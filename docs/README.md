@@ -14,6 +14,7 @@
 | [mobile-app.md](mobile-app.md) | Dev, chủ sản phẩm | App Android: build, chạy máy thật, khoá ký, CI, Google Play, checklist máy thật |
 | [deploy.md](deploy.md) | Dev, vận hành | Máy ảo Ubuntu + Docker Compose, HTTPS, cập nhật, sao lưu |
 | [workflow.md](workflow.md) | Dev | Nhánh, commit, PR, review, git hook, CI |
+| [ui-ux/board-fonts.md](ui-ux/board-fonts.md) | Dev | Phông bàn cờ: ký hiệu cờ vua, file cắt chữ Hán cờ tướng (nguồn, lệnh cắt, giấy phép) |
 | [ai/00-overview.md](ai/00-overview.md) | Dev, công cụ AI | Bản đồ code: cấu trúc, luồng màn, dữ liệu, giọng đọc, offline |
 | [ai/40-conventions.md](ai/40-conventions.md) | Dev, công cụ AI | Quy ước viết code, file mẫu để copy |
 | [ai/50-stack-patterns.md](ai/50-stack-patterns.md) | Dev, công cụ AI | Cách dùng Phaser, wanakana, Workbox, Vitest, Playwright trong dự án |

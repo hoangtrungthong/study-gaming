@@ -230,6 +230,10 @@ thư mục đầu (`base/`, `audio_bundled/`), in bảng module / kiểu giao / 
 trong AAB, gần với số Google tính nhưng không trùng (Google tính trên APK sinh cho từng máy): CI in thêm
 `bundletool get-size total`; số chính thức xem ở Play Console → App bundle explorer.
 
+Dòng **phần cờ (trong base)** cộng riêng file của cờ vua / cờ tướng (spec `chess` design §12): hiện là phông chữ Hán
+`fonts/tomo-xiangqi.woff2` + giấy phép và phông ký hiệu `assets/noto-sans-symbols-2-…` (mẫu tên ở `BOARD_FILE`). Vượt
+**2 MB** (đề xuất, chờ chốt) thì báo lỗi. Code luật, AI, dữ liệu cờ thêm mẫu tên của mình vào `BOARD_FILE` khi có.
+
 ## 10. Checklist thử máy thật
 
 Chạy trên: Android 7 (hoặc giả lập API 24), 13, 15, 16; một máy tính bảng hoặc giả lập ≥ 600 dp. Ghi kết quả vào báo cáo

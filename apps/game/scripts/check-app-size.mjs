@@ -1,5 +1,6 @@
 // Kiểm dung lượng AAB theo từng module (spec play-asset-delivery, design mục 4, PAD-Q6; trước đó mvp-android Yêu cầu 2.5).
 // Google Play giới hạn: base ≤ 150 MB (nén, tải về), mỗi asset pack ≤ 1,5 GB, base + mọi pack install-time ≤ 4 GB.
+// Thêm ngưỡng riêng cho phần cờ nằm trong base (spec chess design §12).
 // Đọc central directory của file ZIP (AAB là ZIP) bằng Node thuần, kể cả ZIP64; không giải nén, không đọc dữ liệu file.
 // Số đo là kích thước nén trong AAB: gần với con số Google tính nhưng không trùng hẳn (Google tính trên APK sinh cho từng
 // máy). Số chính thức: Play Console → App bundle explorer; CI in thêm `bundletool get-size total` để so.
@@ -14,10 +15,24 @@ import { ASSET_PACKS, isAudioFile } from './asset-packs.mjs';
 export const DEFAULT_LIMIT_MB = 150;
 export const PACK_LIMIT_MB = 1536;
 export const INSTALL_TIME_LIMIT_MB = 4096;
+/**
+ * Ngưỡng phần cờ trong base (spec chess design §12): đo riêng để biết cờ vua / cờ tướng làm app nặng thêm bao nhiêu.
+ * 2 MB là đề xuất (chờ chủ sản phẩm chốt): hai phông hiện chừng 0,65 MB, còn chỗ cho code luật + AI + dữ liệu cờ.
+ */
+export const BOARD_LIMIT_MB = 2;
 const MB = 1024 * 1024;
 
 /** Mục không thuộc module nào: cấu hình và chữ ký của bundle. */
 const NOT_MODULE = new Set(['BundleConfig.pb', 'BUNDLE-METADATA', 'META-INF']);
+
+/**
+ * File của phần cờ trong base: phông chữ Hán cờ tướng (`public/fonts/`) và phông ký hiệu cờ vua (Vite đặt tên
+ * `assets/noto-sans-symbols-2-…`). Code luật, AI, dữ liệu cờ thêm mẫu tên của mình vào đây khi có.
+ */
+const BOARD_FILE = /^base\/assets\/public\/(fonts\/(tomo-xiangqi|OFL-NotoSansTC)|assets\/noto-sans-symbols-2-)/;
+
+/** @param {string} name tên mục trong AAB */
+export const isBoardFile = (name) => BOARD_FILE.test(name);
 
 const EOCD = 0x06054b50;
 const ZIP64_LOCATOR = 0x07064b50;
@@ -133,11 +148,13 @@ export function checkAppSize(args, listEntries = listZipFile) {
   /** @type {Map<string, number>} */
   const modules = new Map();
   const audioInBase = [];
+  let board = 0;
   for (const { name, compressed } of entries) {
     const top = name.split('/')[0];
     if (!name.includes('/') || NOT_MODULE.has(top)) continue;
     modules.set(top, (modules.get(top) ?? 0) + compressed);
     if (name.startsWith('base/assets/public/audio/') && isAudioFile(name)) audioInBase.push(name);
+    if (isBoardFile(name)) board += compressed;
   }
   if (!modules.has('base')) return { code: 2, message: `${file}: không có module base/ — không phải file AAB.` };
 
@@ -166,6 +183,7 @@ export function checkAppSize(args, listEntries = listZipFile) {
   if (installTime > INSTALL_TIME_LIMIT_MB * MB) {
     problems.push(`base + pack install-time ${mb(installTime)} MB vượt ${INSTALL_TIME_LIMIT_MB} MB`);
   }
+  if (board > BOARD_LIMIT_MB * MB) problems.push(`phần cờ trong base ${mb(board)} MB vượt ${BOARD_LIMIT_MB} MB`);
   if (audioInBase.length > 0) {
     problems.push(`base còn ${audioInBase.length} file âm thanh (vd. ${audioInBase[0]}): build:app chưa tách vào pack`);
   }
@@ -175,6 +193,7 @@ export function checkAppSize(args, listEntries = listZipFile) {
     '|---|---|---|',
     ...rows.map(([name, delivery, size]) => `| ${name} | ${delivery} | ${mb(size)} |`),
     `| base + install-time | | ${mb(installTime)} |`,
+    `| phần cờ (trong base) | | ${mb(board)} |`,
   ].join('\n');
   if (problems.length > 0) {
     return {
@@ -184,7 +203,7 @@ export function checkAppSize(args, listEntries = listZipFile) {
   }
   return {
     code: 0,
-    message: `${file}:\n${table}\n\nĐạt (base ≤ ${limitMb} MB, pack ≤ ${PACK_LIMIT_MB} MB, tổng ≤ ${INSTALL_TIME_LIMIT_MB} MB).`,
+    message: `${file}:\n${table}\n\nĐạt (base ≤ ${limitMb} MB, pack ≤ ${PACK_LIMIT_MB} MB, tổng ≤ ${INSTALL_TIME_LIMIT_MB} MB, phần cờ ≤ ${BOARD_LIMIT_MB} MB).`,
   };
 }
 
