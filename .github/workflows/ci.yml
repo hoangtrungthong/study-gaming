@@ -110,6 +110,9 @@ jobs:
           # Mua hàng (mvp-purchases, e2e/purchases.spec.ts): SePay bật với khoá thử ngẫu nhiên, quản trị thử
           sed -i "s/^SEPAY_ENABLED=.*/SEPAY_ENABLED=true/; s/^SEPAY_API_KEY=.*/SEPAY_API_KEY=$(openssl rand -hex 16)/" .env
           sed -i "s/^ADMIN_EMAILS=.*/ADMIN_EMAILS=boss@example.com/" .env
+          # Đồng bộ hai máy (e2e/mission-sync.spec.ts): ~25 lượt đồng bộ / tài khoản trong vài phút, sát mức 30 / 10 phút mặc định
+          sed -i "s/^SYNC_PER_10_MIN=.*/SYNC_PER_10_MIN=120/" .env
+          grep -q "^SYNC_PER_10_MIN=120$" .env
       - name: Dựng db + mailpit + server
         run: |
           APP_ORIGIN=http://localhost:4173 docker compose up -d --build db mailpit server
@@ -121,7 +124,8 @@ jobs:
       # `node --watch` khởi động lại máy chủ. Lệnh `admin:grant` của E2E mua hàng chạy thẳng `apps/server/dist/cli.js` đó.
       - name: Kiểm dist do container build
         run: test -f packages/content/dist/src/index.js && test -f apps/server/dist/cli.js
-      - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts e2e/purchases.spec.ts
+      # Đồng bộ hai máy, rương ngày (learning-loop 11.3, e2e/mission-sync.spec.ts): cùng máy chủ compose, Google giả
+      - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts e2e/purchases.spec.ts e2e/mission-sync.spec.ts
         env:
           E2E_API: '1'
       - if: failure()
