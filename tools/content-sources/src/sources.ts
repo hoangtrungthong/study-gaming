@@ -1,8 +1,8 @@
 /** Cách giải nén file nguồn trước khi đọc. */
-export type SourceFormat = 'text' | 'gz' | 'bz2' | { zip: string };
+export type SourceFormat = 'text' | 'gz' | 'bz2' | 'zst' | { zip: string };
 
-/** Nhóm nguồn để tải theo việc: `check` là các nguồn `pnpm content-check` cần. */
-export type SourceGroup = 'check' | 'examples' | 'it' | 'frequency';
+/** Nhóm nguồn để tải theo việc: `check` là các nguồn `pnpm content-check` cần, `board` là nguồn của đảo cờ. */
+export type SourceGroup = 'check' | 'examples' | 'it' | 'frequency' | 'board';
 
 export interface SourceDef {
   /** Khoá ngắn, dùng trong lệnh `fetch <tên>` và trong `sources.lock.json`. */
@@ -186,6 +186,18 @@ export const SOURCES: SourceDef[] = [
     attribution:
       'Chương trình giáo dục phổ thông môn Tin học, ban hành kèm Thông tư 32/2018/TT-BGDĐT của Bộ Giáo dục và Đào tạo',
     groups: ['it'],
+  },
+  {
+    // Lớn (≈ 250 MB nén, gần 1 GB giải nén) và đổi mỗi tháng: lệnh `lichess-puzzles` đọc theo luồng, không qua `readSource`.
+    name: 'lichess-puzzles',
+    title: 'Lichess puzzle database',
+    url: 'https://database.lichess.org/lichess_db_puzzle.csv.zst',
+    file: 'lichess_db_puzzle.csv.zst',
+    format: 'zst',
+    license: 'CC0',
+    licenseUrl: 'https://database.lichess.org/#puzzles',
+    attribution: 'Câu đố cờ vua lấy từ kho câu đố của Lichess (https://database.lichess.org), CC0',
+    groups: ['board'],
   },
 ];
 

@@ -11,3 +11,4 @@
 *.mp3 binary
 *.wav binary
 *.cer binary
+*.zst binary

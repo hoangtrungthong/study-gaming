@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, zstdCompressSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { sha256 } from './lock';
 import { decodeSource, readSource } from './read';
@@ -20,6 +20,7 @@ describe('decodeSource', () => {
     expect(decodeSource(def('text'), Buffer.from('chữ'))).toBe('chữ');
     expect(decodeSource(def('gz'), gzipSync('水'))).toBe('水');
     expect(decodeSource(def('bz2'), Buffer.from('x'), () => Buffer.from('đã giải'))).toBe('đã giải');
+    expect(decodeSource(def('zst'), zstdCompressSync('♞ Mã'))).toBe('♞ Mã');
     const zip = makeZip([{ name: 'Unihan_Readings.txt', data: 'U+6C34', method: 8 }]);
     expect(decodeSource(def({ zip: 'Unihan_Readings.txt' }), zip)).toBe('U+6C34');
   });

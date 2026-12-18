@@ -131,9 +131,12 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
 ## Phần I — Công cụ nội dung (nhánh `feat/board-content-tools`)
 
 - [ ] 10. `tools/content-sources/src/board/` (design §10) — **[dev]**
-  - [ ] 10.1 `lichess.ts` (luồng `.zst` bằng `zlib`, lọc, `REGION_THEMES`), lệnh `lichess-puzzles`, nguồn `lichess-puzzles` trong
+  - [x] 10.1 `lichess.ts` (luồng `.zst` bằng `zlib`, lọc, `REGION_THEMES`), lệnh `lichess-puzzles`, nguồn `lichess-puzzles` trong
         `credits.json`. Lấy cả câu Trắng và Đen giải (app xoay bàn, CH-Q36). Test với file `.zst` nhỏ — song song ngay
-        (dùng kiểu của 1.1)
+        (dùng kiểu của 1.1). **Xong 2026-12-18:** `tools/content-sources/src/board/lichess.ts` (kiểu `BoardPuzzle` chép tạm
+        trong file, `TODO` đổi sang kiểu của `@study/content` khi việc 1.1 merge), file mẫu
+        `tools/content-sources/fixtures/lichess-puzzles.csv(.zst)`; khoảng `Rating`, chủ đề vùng 4 / 8 và cách suy `goal` là
+        đề xuất (DoD `docs/dod/board-lichess_2026-12-18.md`)
   - [ ] 10.2 `explain.ts` (AI viết `explainVi` từ nước + chủ đề, luồng như soạn ví dụ hiện có). Test phần dựng lời nhắc / đọc kết
         quả — sau 10.1
   - [ ] 10.3 `xiangqiVerify.ts`, lệnh `board-verify` — sau 3.5, 4.3

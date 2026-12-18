@@ -1,0 +1,16 @@
+PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags
+00a01,r5k1/5ppp/8/8/8/8/5PPP/2B3K1 w - - 0 1,c1d2 a8a1,650,80,95,1200,backRankMate endgame mate mateIn1 oneMove,,
+00a02,2b3k1/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1,c8d7 a1a8,700,80,92,900,backRankMate endgame mate mateIn1 oneMove,,
+00a03,r5k1/5ppp/8/8/8/8/5PPP/2B3K1 w - - 0 1,c1d2 a8a1,650,80,50,1200,backRankMate endgame mate mateIn1 oneMove,,
+00a04,2b3k1/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1,c8d7 a1a8,700,80,92,100,backRankMate endgame mate mateIn1 oneMove,,
+00a05,7k/8/8/8/8/8/8/R5K1 b - - 0 1,h8g8 a1a8 g8h7 a8a7,1100,80,85,700,equality rookEndgame short,,
+00a06,4k3/r7/8/8/1N6/8/8/4K3 b - - 0 1,e8e7 b4c6 e7e6 c6a7,1100,80,90,2000,advantage endgame fork short,,
+00a07,8/P5k1/8/8/8/8/8/4K3 b - - 0 1,g7f6 a7a8q,500,80,88,3000,crushing endgame oneMove promotion,,
+00a08,8/8/8/8/1p6/8/P7/4K2k w - - 0 1,a2a4 b4a3 e1d2 a3a2,800,80,81,600,advancedPawn enPassant endgame short,,
+00a09,3k4/8/8/8/8/8/8/R3K2R b KQ - 0 1,d8c7 e1g1 c7b6 f1f6,1150,80,83,800,castling short,,
+00a10,r3k3/8/8/8/8/8/8/4K3 w q - 0 1,e1f2 e8c8 f2e2 d8d2,1000,80,83,800,castling short,,
+00a11,8/8/8/8/8/2k5/8/K7 b - - 0 1,c3b3 a1b1,700,80,90,1500,defensiveMove endgame oneMove,,
+00a12,4r1k1/5ppp/8/8/8/8/5PPP/3Q2K1 b - - 0 1,e8e7 d1d8 e7e8 d8e8,1050,80,96,5000,backRankMate mate mateIn2 short,,
+00a13,6k1/8/8/8/8/8/8/R5K1 b - - 0 1,g8h8 a1a2 h8g8 a2a3 g8h8 a3a4 h8g8 a4a5 g8h8 a5a6,600,80,90,900,long rookEndgame,,
+00a14,8/8/8/8/8/8/8/K6k b - - 0 1,e2e4 a1a2,600,80,90,900,endgame,,
+00a15,6k1/8/8/8/8/8/8/R5K1 b - - 0 1,g8h8 a1a8,x,80,90,900,endgame mate mateIn1,,"Ô có ""ngoặc"", phẩy"

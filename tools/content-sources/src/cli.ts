@@ -17,6 +17,14 @@ import {
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_PER_REGION,
+  REGION_THEMES,
+  mergePuzzles,
+  pickPuzzles,
+  readLichessCsv,
+  type PuzzleFile,
+} from './board/lichess';
 import { buildTier, parseTopics, type TierSources } from './buildTiers';
 import { renderReport, runChecks, type CheckContent } from './check';
 import { applyExamples, buildCredits, chooseExamples, type ExampleFile } from './examples';
@@ -67,12 +75,13 @@ const HELP = `Dùng:
   pnpm content-check                                             đối chiếu → docs/content-review/<ngày>.md
   pnpm content-sources review-sheet [en|ja|it ...] [--regions 3-5]  bảng duyệt vùng draft → docs/content-review/draft-<môn>.md, .csv
   pnpm content-sources release <môn> <vùng ...>                  phát hành lô đã duyệt: status reviewed + nối released-level-ids.json
+  pnpm content-sources lichess-puzzles [<csv.zst>] [--region chess-r7] [--per-region 40]  lọc câu đố Lichess → data/board/chess/puzzles.json
   pnpm content-sources pack <môn> <vùng ...> --id <mã đợt> [--audio <thư mục>]  xuất gói nội dung → dist-packs/, nối data/packs.json
   pnpm content-sources pack-voice <giọng> --id <mã đợt> [--subject <môn>]  gói âm thanh của giọng bật thêm cho các gói đã phát
   pnpm content-sources pack-keygen <tệp khoá riêng> <tệp khoá công khai>  tạo cặp khoá ký gói (ghi ngoài repo)
   PACK_SIGNING_KEY=<tệp> pnpm content-sources pack-sign <mã gói>  ký dist-packs/<mã gói>/pack.json
   PACK_SIGNING_KEY=<tệp> pnpm content-sources catalog-sign       dựng và ký dist-packs/catalog.json từ data/packs.json
-Nhóm: check, examples, it, frequency. Nguồn: ${SOURCES.map((s) => s.name).join(', ')}`;
+Nhóm: check, examples, it, frequency, board. Nguồn: ${SOURCES.map((s) => s.name).join(', ')}`;
 
 /** Điểm vào của lệnh; trả về mã thoát. */
 export async function main(argv: string[], deps: CliDeps): Promise<number> {
@@ -85,6 +94,7 @@ export async function main(argv: string[], deps: CliDeps): Promise<number> {
     if (command === 'examples') return examplesCommand(args, deps);
     if (command === 'review-sheet') return reviewSheetCommand(args, deps);
     if (command === 'release') return releaseCommand(args, deps);
+    if (command === 'lichess-puzzles') return await lichessPuzzlesCommand(args, deps);
     if ((PACK_COMMANDS as readonly string[]).includes(command!)) return packCommand(command as PackCommand, args, deps);
   } catch (error) {
     deps.log((error as Error).message);
@@ -428,14 +438,75 @@ function examplesCommand(args: string[], deps: CliDeps): number {
   mkdirSync(join(data, 'examples'), { recursive: true });
   writeFileSync(examplePath(subject), formatJson({ subject, examples }));
 
-  const files = (['en', 'ja'] as Subject[]).flatMap((s) =>
-    s === subject ? [{ subject, examples }] : existsSync(examplePath(s)) ? [readJson<ExampleFile>(examplePath(s))] : [],
-  );
-  writeFileSync(join(data, 'credits.json'), formatJson(buildCredits(SOURCES, files)));
+  writeCredits(data, { subject, examples });
   deps.log(
     `${subject}: ${applied.length} câu Tatoeba mới, ${examples.length} câu trong examples/${subject}.json; đã ghi credits.json.`,
   );
   for (const e of applied) deps.log(`  + ${e.itemId}: ${e.text} — ${e.vi} (#${e.tatoebaId}, ${e.author})`);
+  return 0;
+}
+
+/** Sinh lại `credits.json` từ `SOURCES` và các file `examples/<môn>.json` (`current` thay bản trên đĩa của môn đó). */
+function writeCredits(data: string, current?: ExampleFile): void {
+  const examplePath = (s: Subject) => join(data, 'examples', `${s}.json`);
+  const files = (['en', 'ja'] as Subject[]).flatMap((s) =>
+    s === current?.subject ? [current] : existsSync(examplePath(s)) ? [readJson<ExampleFile>(examplePath(s))] : [],
+  );
+  writeFileSync(join(data, 'credits.json'), formatJson(buildCredits(SOURCES, files)));
+}
+
+/**
+ * `lichess-puzzles [<csv.zst>] [--region chess-r7] [--per-region 40]` (spec `chess` việc 10.1): lọc kho câu đố Lichess cho
+ * các vùng đảo Cờ Vua, nối câu mới (`explainVi` rỗng) vào `data/board/chess/puzzles.json` và sinh lại `credits.json`. Thiếu
+ * đường dẫn thì đọc file đã tải bằng `pnpm content-sources fetch lichess-puzzles`.
+ */
+async function lichessPuzzlesCommand(args: string[], deps: CliDeps): Promise<number> {
+  const option = (name: string) => {
+    const at = args.indexOf(name);
+    return at >= 0 ? (args[at + 1] ?? '') : undefined;
+  };
+  const unknown = args.filter((a) => a.startsWith('--') && a !== '--region' && a !== '--per-region');
+  if (unknown.length) {
+    deps.log(`Tham số lạ: ${unknown.join(', ')} (có: --region <vùng>, --per-region <số>)`);
+    return 1;
+  }
+  const region = option('--region');
+  const perRegion = Number(option('--per-region') ?? DEFAULT_PER_REGION);
+  const known = Object.keys(REGION_THEMES);
+  if (region !== undefined && !known.includes(region)) {
+    deps.log(`Vùng lạ: ${region} (có: ${known.join(', ')})`);
+    return 1;
+  }
+  if (!(Number.isInteger(perRegion) && perRegion > 0)) {
+    deps.log('--per-region phải là số nguyên dương');
+    return 1;
+  }
+  const def = SOURCES.find((s) => s.name === 'lichess-puzzles')!;
+  const input = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
+  const path = input ? resolve(input) : join(cacheDir(deps), def.file);
+  if (!existsSync(path)) {
+    deps.log(
+      `Không có ${path}: chạy pnpm content-sources fetch lichess-puzzles trước, hoặc ghi đường dẫn file .csv.zst.`,
+    );
+    return 1;
+  }
+
+  const data = join(deps.repoRoot, 'packages', 'content', 'data');
+  const outPath = join(data, 'board', 'chess', 'puzzles.json');
+  const file = existsSync(outPath) ? readJson<PuzzleFile>(outPath) : { status: 'draft', puzzles: [] };
+  const regions = region ? [region] : known;
+  const result = await pickPuzzles(readLichessCsv(path), { regions, perRegion, existing: file.puzzles });
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, formatJson(mergePuzzles(file, result.added)));
+  writeCredits(data);
+
+  deps.log(`Đã đọc ${result.read} dòng (${result.skipped} dòng hỏng bị bỏ).`);
+  for (const r of regions) {
+    const added = result.added[r]!;
+    const total = file.puzzles.filter((p) => p.id.startsWith(`${r}-lichess-`)).length + added.length;
+    deps.log(`  ${r} ${REGION_THEMES[r]!.titleVi}: thêm ${added.length}, có ${total}/${perRegion}`);
+  }
+  deps.log('Đã ghi data/board/chess/puzzles.json và credits.json. Tiếp theo: viết explainVi (việc 10.2), bảng duyệt.');
   return 0;
 }
 
