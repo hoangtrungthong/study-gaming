@@ -100,7 +100,8 @@ describe('trạng thái máy', () => {
       activeProfileId: 'b',
       nicknames: { a: 'Na', b: 5 },
       hints: { safariSaveShown: true },
-      lastSubject: { a: 'ja', b: 'xx' },
+      lastSubject: { a: 'ja', b: 'xx', c: 'chess' },
+      lastIsland: { a: 'chess', b: 'xiangqi', c: 'it', d: 'xx', e: 3 },
       playExtra: {
         a: { day: '2026-11-19', minutes: 20 },
         b: { day: '2026-13-01', minutes: 20 },
@@ -122,7 +123,9 @@ describe('trạng thái máy', () => {
       activeProfileId: 'b',
       nicknames: { a: 'Na' },
       hints: { safariSaveShown: true },
+      // `lastSubject` chỉ giữ đảo bộ từ; `lastIsland` giữ cả đảo cờ (spec `chess` CH-Q42 câu 2)
       lastSubject: { a: 'ja' },
+      lastIsland: { a: 'chess', b: 'xiangqi', c: 'it' },
       playExtra: { a: { day: '2026-11-19', minutes: 20 } },
       typingClock: { a: { on: true, best: { 'typing-l1': 41_500 } }, b: { on: false, best: {} } },
       deleted: { gone: '2026-11-19T08:00:00.000Z' },
@@ -139,7 +142,9 @@ describe('trạng thái máy', () => {
 
   it('bản lưu trước CC-26 (chưa có playExtra, dấu xoá) đọc ra trống', () => {
     const old = { schema: 1, deviceId: 'd', profileIds: [], activeProfileId: null, nicknames: {}, lastSubject: {} };
-    expect(parseDeviceState(old)).toMatchObject({ playExtra: {}, typingClock: {}, deleted: {} });
+    expect(parseDeviceState(old)).toMatchObject({ playExtra: {}, typingClock: {}, deleted: {}, lastIsland: {} });
+    // `lastIsland` hỏng (không phải object) cũng đọc ra trống
+    expect(parseDeviceState({ ...old, lastIsland: ['chess'] })!.lastIsland).toEqual({});
   });
 
   it('phút chơi thêm chỉ tính trong ngày ghi', () => {

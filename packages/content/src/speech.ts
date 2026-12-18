@@ -176,6 +176,12 @@ export const gameNamesVi: Record<GameKind, string> = {
   story: 'Truyện Nghe Chọn Nhánh',
   bakery: 'Tiệm Bánh Ông Haru',
   library: 'Thư Viện Bay',
+  // Trò cờ (spec `chess` design §7.1)
+  pieces: 'Nhận Mặt Quân',
+  moves: 'Tập Đi Quân',
+  puzzle: 'Câu Đố Cờ',
+  duel: 'Ván Với Máy',
+  boardboss: 'Trùm Cờ',
 };
 
 /** Số đọc bằng một file tạo sẵn: 0…100 (số màn, sao, việc còn lại, vé nghỉ, chuỗi ngày thường gặp). */

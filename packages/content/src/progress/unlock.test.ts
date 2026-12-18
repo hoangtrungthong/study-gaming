@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { TIERS, regions as realRegions, showDraftRegions } from '../regions';
-import type { Level, Region } from '../types';
+import type { BoardRegion, Level, Region } from '../types';
 import { emptyProgress } from './migrate';
 import type { ProgressDoc } from './types';
 import { isBossLevel, levelAfter, levelStates, nextLevelId, openLevelIds, tierStates } from './unlock';
@@ -370,5 +370,62 @@ describe('vùng đã vượt (engagement design §5, chốt 2026-12-15)', () => 
     showDraftRegions(true);
     const draft = [region('r1', 1, ['a1']), region('r2', 2, ['b1'], { status: 'draft' })];
     expect(stateOf(skip(base(), 'r2'), draft).b1).toBe('open');
+  });
+});
+
+describe('đảo cờ (spec `chess` design §2.2): vùng cờ mẫu, một tầng', () => {
+  const boardLv = (id: string, kind?: 'boss'): Level =>
+    kind ? { id, game: 'boardboss', kind, puzzles: ['p1'], duel: 'd1' } : { id, game: 'puzzle', puzzles: ['p1'] };
+  const boardRegion = (n: number, extra: Partial<BoardRegion> = {}): BoardRegion => ({
+    id: `chess-r${n}`,
+    island: 'chess',
+    order: n,
+    titleVi: `Vùng ${n}`,
+    levels: [boardLv(`chess-r${n}-l1`), boardLv(`chess-r${n}-l2`), boardLv(`chess-r${n}-l7`, 'boss')],
+    ...extra,
+  });
+  const board = [boardRegion(2), boardRegion(1)];
+  const chessStates = (doc: ProgressDoc, list: BoardRegion[] = board) => levelStates(doc, 'chess', list, []);
+
+  it('hồ sơ mới: một tầng `base`, vùng theo `order`, chỉ màn đầu vùng đầu mở', () => {
+    const s = chessStates(base());
+    expect(s.subject).toBe('chess');
+    expect(s.tiers.map((t) => t.tier)).toEqual(['base']);
+    expect(s.tiers[0]!.regions.map((r) => r.regionId)).toEqual(['chess-r1', 'chess-r2']);
+    expect(s.levels['chess-r1-l1']).toEqual({
+      levelId: 'chess-r1-l1',
+      regionId: 'chess-r1',
+      tier: 'base',
+      state: 'open',
+    });
+    expect(s.levels['chess-r1-l2']!.state).toBe('locked');
+    expect(s.regions['chess-r2']!.state).toBe('locked');
+    expect(s.nextLevelId).toBe('chess-r1-l1');
+  });
+
+  it('xong màn thường của vùng thì vùng done, vùng sau mở; màn trùm không chặn, "Chơi tiếp" bỏ qua trùm', () => {
+    const doc = withDone(base(), { 'chess-r1-l1': 3, 'chess-r1-l2': 2 });
+    const s = chessStates(doc);
+    expect(s.regions['chess-r1']!.state).toBe('done');
+    expect(s.levels['chess-r1-l7']).toMatchObject({ state: 'open', boss: true });
+    expect(s.levels['chess-r2-l1']!.state).toBe('open');
+    expect(nextLevelId(doc, 'chess', board, [])).toBe('chess-r2-l1');
+    expect(levelAfter(s, 'chess-r1-l2')).toBe('chess-r2-l1');
+    expect(openLevelIds(s)).toEqual(['chess-r1-l1', 'chess-r1-l2', 'chess-r1-l7', 'chess-r2-l1']);
+    expect(tierStates(doc, 'chess', board, [])[0]!.state).toBe('open');
+  });
+
+  it('vùng cờ `draft` ẩn với người chơi, hiện và mở hết khi xem trước', () => {
+    const list = [boardRegion(1), boardRegion(2, { status: 'draft' })];
+    expect(Object.keys(chessStates(base(), list).regions)).toEqual(['chess-r1']);
+    showDraftRegions(true);
+    expect(chessStates(base(), list).levels['chess-r2-l2']!.state).toBe('open');
+  });
+
+  it('mặc định đọc vùng của đảo (`regionsOfIsland`): dữ liệu cờ còn rỗng thì không có màn, tầng `base` mở', () => {
+    const s = levelStates(base(), 'xiangqi');
+    expect(s.levels).toEqual({});
+    expect(s.tiers).toEqual([{ tier: 'base', state: 'open', regions: [] }]);
+    expect(s.nextLevelId).toBeNull();
   });
 });

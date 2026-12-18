@@ -12,7 +12,9 @@ import {
   isLittle,
   nextAlphabetLevel,
   findPlayableLevel,
+  isBoardRegion,
   isDraftRegion,
+  isSubject,
   lampsNow,
   playableDeck,
   freePlayContent,
@@ -532,8 +534,9 @@ function start(s: Subject, next: Level, kind: PlayMode) {
 /** Chơi một màn trên bản đồ (bấm nút màn, nhiệm vụ hôm nay, "Màn tiếp"). */
 function playLevel(levelId: string) {
   const found = findPlayableLevel(levelId);
-  // Trò chưa có màn chơi (trò chữ cái trước alphabet việc 4) thì không mở, kể cả ở bản xem trước
-  if (!found || !games.some((g) => g.kind === found.level.game)) return;
+  // Trò chưa có màn chơi (trò chữ cái trước alphabet việc 4) thì không mở, kể cả ở bản xem trước. Màn đảo cờ chưa mở ở đây
+  // (trò cờ, bản đồ đảo cờ: spec `chess` việc 7, 8)
+  if (!found || isBoardRegion(found.region) || !games.some((g) => g.kind === found.level.game)) return;
   // Hạt chỉ chơi màn chữ cái (AB-2): mã màn khác (lối tắt, nhiệm vụ cũ) thì ở lại góc chữ cái
   if (hatCorner.value && !isAlphabetGame(found.level.game)) return;
   // Cây hết Đèn Năng Lượng: màn chưa xong tạm khoá, Tomo nhắc ôn để nạp đầy (nhiệm vụ hôm nay, "Màn tiếp", màn trùm)
@@ -708,7 +711,9 @@ async function complete(result: LevelResult) {
   const lampsBefore = lampsNow(activeDoc.value?.energy, now());
   // Xét trên gói trước khi ghi (lần thắng đầu). Đặt trước khi chờ ghi: bảng kết quả màn trùm hiện ngay, bé có thể về đảo
   // trong lúc đang ghi. Thắng lại sau "Chơi lại" thì không còn là lần đầu nhưng cảnh của lần trước vẫn chờ.
-  islandEndPending.value = islandEndDue(id, activeDoc.value) ?? islandEndPending.value;
+  // Cảnh kết đảo cờ chưa có (spec `chess` việc 8.2): chỉ phát cho đảo bộ từ
+  const endIsland = islandEndDue(id, activeDoc.value);
+  islandEndPending.value = (isSubject(endIsland) ? endIsland : null) ?? islandEndPending.value;
   await recordLevelResult(final);
   const lampsAfter = lampsNow(activeDoc.value?.energy, now());
   levelDone();

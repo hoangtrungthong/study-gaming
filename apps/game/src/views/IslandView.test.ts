@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import {
+  BOARD_GAMES,
   TIERS,
   decks,
   emptyProgress,
@@ -887,6 +888,8 @@ describe('IslandView: Đèn Năng Lượng (engagement Yêu cầu 4)', () => {
 describe('tên trò trong registry khớp danh sách đọc tạo sẵn', () => {
   it('nameVi của mọi trò bằng gameNamesVi (collectSpeech)', () => {
     for (const g of games) expect(g.nameVi).toBe(gameNamesVi[g.kind]);
-    expect(games).toHaveLength(Object.keys(gameNamesVi).length);
+    // Trò cờ có tên đọc từ spec `chess` việc 1, vào registry ở việc 7: trò cờ chưa đăng ký thì chưa tính
+    const pendingBoard = BOARD_GAMES.filter((kind) => !games.some((g) => g.kind === kind));
+    expect(games).toHaveLength(Object.keys(gameNamesVi).length - pendingBoard.length);
   });
 });

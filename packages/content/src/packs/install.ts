@@ -1,5 +1,6 @@
 import { contentOverlay, setContentOverlay, type ContentOverlay } from '../contentOverlay.js';
-import { decks, subjects } from '../decks.js';
+import { decks } from '../decks.js';
+import { islandOfLevel, isSubject } from '../islands.js';
 import { TIERS, isDraftRegion, regionTier, regions, sentenceDecks } from '../regions.js';
 import { releasedLevelIds } from '../progress/unlock.js';
 import type { Deck, Region, SentenceDeck, Subject } from '../types.js';
@@ -111,9 +112,10 @@ function replaceable(base: ContentBase, subject: Subject, id: string): boolean {
   return !used.has(id);
 }
 
-/** Môn của một id nội dung (`en-…`, `ja-…`, `it-…`); không có tiền tố môn thì `undefined`. */
+/** Môn của một id nội dung (`en-…`, `ja-…`, `it-…`); không có tiền tố môn (kể cả tiền tố đảo cờ) thì `undefined`. */
 export function subjectOf(id: string): Subject | undefined {
-  return subjects.find((s) => id.startsWith(`${s}-`));
+  const island = islandOfLevel(id);
+  return isSubject(island) ? island : undefined;
 }
 
 let installed: readonly PackContent[] = [];

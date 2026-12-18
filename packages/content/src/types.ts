@@ -1,5 +1,11 @@
-/** Môn học: tiếng Anh, tiếng Nhật, IT. */
+/** Môn học: tiếng Anh, tiếng Nhật, IT. Chỉ đảo có bộ từ; đảo cờ là `BoardIsland` (spec `chess` CH-Q7 (b)). */
 export type Subject = 'en' | 'ja' | 'it';
+
+/** Đảo cờ (spec `chess` design §2): không có bộ từ, mã màn `chess-r1-l1`, `xiangqi-r1-l1`. */
+export type BoardIsland = 'chess' | 'xiangqi';
+
+/** Mã đảo cho chỗ chung (bản đồ, mở khoá, sao, trang chủ, báo cáo, đảo gần nhất); chỗ chỉ dành cho bộ từ giữ `Subject`. */
+export type IslandId = Subject | BoardIsland;
 
 /** Ngôn ngữ của một đoạn được đọc to. */
 export type SpeechLang = 'vi' | 'en' | 'ja';
@@ -138,6 +144,10 @@ export type SpokenAs = Partial<Record<'uk' | 'us', string>>;
 export const ALPHABET_GAMES = ['trace', 'find', 'picture'] as const;
 export type AlphabetGame = (typeof ALPHABET_GAMES)[number];
 
+/** Bốn trò cờ và màn trùm cờ (spec `chess` CH-Q11 (a)): chỉ có ở đảo cờ, `gameAllowed` không cho ở đảo bộ từ. */
+export const BOARD_GAMES = ['pieces', 'moves', 'puzzle', 'duel', 'boardboss'] as const;
+export type BoardGame = (typeof BOARD_GAMES)[number];
+
 /**
  * Các trò chơi (kịch bản mục 5). `match` = Ghép Đôi (G1), `rain` = Mưa Chữ (W2). `typing` = Luyện gõ (phase-2 P2-A): chỉ ở
  * góc Luyện Gõ, không ở màn vùng. `truefalse` = Đúng / Sai Siêu Tốc (phase-2 G7). `binary` = Đèn Nhị Phân (I2, phase-2
@@ -169,7 +179,8 @@ export type GameKind =
   | 'sort'
   | 'story'
   | 'bakery'
-  | 'library';
+  | 'library'
+  | BoardGame;
 
 /** Một vùng (chương) của đảo, mã `<môn>-r<số>`. */
 export interface Region {
@@ -222,7 +233,26 @@ export interface Level {
   dialogues?: string[];
   /** Id `Story` (Truyện Nghe Chọn Nhánh, phase-2 E3). */
   story?: string;
+  /** Đảo cờ: id bài học (`lessons.json`) của màn 1. Không dùng `board` (đã là id `AssemblyBoard`). */
+  lesson?: string;
+  /** Đảo cờ: id các bài tập đi (`drills.json`) của Nhận Mặt Quân, Tập Đi Quân. */
+  drills?: string[];
+  /** Đảo cờ: id câu đố (`puzzles.json`) của Câu Đố Cờ, màn trùm cờ. */
+  puzzles?: string[];
+  /** Đảo cờ: id thế cờ đánh với máy (`duels.json`) của Ván Với Máy, thế cuối của màn trùm cờ. */
+  duel?: string;
 }
+
+/**
+ * Vùng của đảo cờ (spec `chess` design §2.1): không có `subject`, `titleTarget` (tên ngoại ngữ suy từ cài đặt "Tên quân"),
+ * `tier` (đảo cờ một tầng, `BOARD_TIER`).
+ */
+export interface BoardRegion extends Omit<Region, 'subject' | 'titleTarget' | 'tier'> {
+  island: BoardIsland;
+}
+
+/** Vùng của đảo bất kỳ: đảo bộ từ (`Region`) hoặc đảo cờ (`BoardRegion`). */
+export type AnyRegion = Region | BoardRegion;
 
 /** Một câu cho Xếp Câu, chia thành các khối. */
 export interface Sentence {

@@ -4,6 +4,7 @@ import {
   energyActive,
   energyLevel,
   findLevel,
+  islandOf,
   lampsNow,
   minutesToNextLamp,
   numberSegments,
@@ -58,7 +59,7 @@ export const lampsEmpty = computed(() => energyOn.value && lampsLeft() === 0);
 export function energyBlocks(levelId: string): boolean {
   if (!energyOn.value || !energyLevel(levelId) || lampsLeft() > 0) return false;
   const { region } = findLevel(levelId)!;
-  return islandStates(region.subject).levels[levelId]?.state !== 'done';
+  return islandStates(islandOf(region)).levels[levelId]?.state !== 'done';
 }
 
 /** Lời Tomo khi chạm đèn: còn mấy đèn, bao lâu nữa có đèn mới, cách nạp đầy. */

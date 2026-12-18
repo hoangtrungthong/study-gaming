@@ -479,6 +479,8 @@ describe('installPacks và mergePacks', () => {
   it('subjectOf đọc tiền tố môn', () => {
     expect(subjectOf('ja-mizu')).toBe('ja');
     expect(subjectOf('mizu')).toBeUndefined();
+    // Đảo cờ không có bộ từ (spec `chess` CH-Q8)
+    expect(subjectOf('chess-r1-l1')).toBeUndefined();
   });
 
   it('packBundled: mọi vùng đã duyệt trong dữ liệu đóng gói thì xoá được tệp gói', () => {

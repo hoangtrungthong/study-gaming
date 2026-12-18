@@ -1,4 +1,4 @@
-import type { Subject } from '../types.js';
+import type { IslandId } from '../types.js';
 import type { ProgressDoc } from './types.js';
 
 /**
@@ -6,24 +6,31 @@ import type { ProgressDoc } from './types.js';
  * §5.4 "vùng 5"). Không suy từ dữ liệu: vùng `reviewed` cuối sẽ đổi khi phát hành lô sau, còn cảnh chỉ phát một lần. IT
  * `kids` có 6 vùng, có thể duyệt cả tầng (P2-Q22): khi đó chủ sản phẩm chốt lại vùng cuối của IT.
  */
-export const ISLAND_END_REGION: Readonly<Record<Subject, string>> = { en: 'en-r5', ja: 'ja-r5', it: 'it-r5' };
+export const ISLAND_END_REGION: Readonly<Record<IslandId, string>> = {
+  en: 'en-r5',
+  ja: 'ja-r5',
+  it: 'it-r5',
+  // Đảo cờ: vùng 10 (spec `chess` design §9.5)
+  chess: 'chess-r10',
+  xiangqi: 'xiangqi-r10',
+};
 
 /** Mã màn trùm của vùng cuối (`<vùng>-l7`, design §5.1). */
-export function islandEndLevelId(subject: Subject): string {
-  return `${ISLAND_END_REGION[subject]}-l7`;
+export function islandEndLevelId(island: IslandId): string {
+  return `${ISLAND_END_REGION[island]}-l7`;
 }
 
 /** Đảo có cảnh kết đảo ứng với mã màn này; mã khác thì `null`. */
-export function islandEndSubject(levelId: string): Subject | null {
-  return (Object.keys(ISLAND_END_REGION) as Subject[]).find((s) => islandEndLevelId(s) === levelId) ?? null;
+export function islandEndSubject(levelId: string): IslandId | null {
+  return (Object.keys(ISLAND_END_REGION) as IslandId[]).find((s) => islandEndLevelId(s) === levelId) ?? null;
 }
 
 /**
  * Đã xem cảnh kết đảo chưa: lưu bằng chính `levels[<vùng 5>-l7]` (design §5.4, không thêm trường vào gói). Màn trùm chỉ ghi
  * khi thắng (thua không ghi, §5.2) nên có bản ghi nghĩa là đã thắng, và cảnh đã phát lúc thắng lần đầu.
  */
-export function islandEndSeen<S extends object>(doc: ProgressDoc<S>, subject: Subject): boolean {
-  return doc.levels[islandEndLevelId(subject)] !== undefined;
+export function islandEndSeen<S extends object>(doc: ProgressDoc<S>, island: IslandId): boolean {
+  return doc.levels[islandEndLevelId(island)] !== undefined;
 }
 
 /**
@@ -31,8 +38,8 @@ export function islandEndSeen<S extends object>(doc: ProgressDoc<S>, subject: Su
  * kết quả chưa có màn này (lần thắng đầu). Trả đảo cần phát, không thì `null`. Thắng lại, hoặc gói gộp từ máy khác đã có
  * màn này, thì không phát nữa.
  */
-export function islandEndDue<S extends object>(levelId: string, before: ProgressDoc<S> | null): Subject | null {
-  const subject = islandEndSubject(levelId);
-  if (!subject || !before || islandEndSeen(before, subject)) return null;
-  return subject;
+export function islandEndDue<S extends object>(levelId: string, before: ProgressDoc<S> | null): IslandId | null {
+  const island = islandEndSubject(levelId);
+  if (!island || !before || islandEndSeen(before, island)) return null;
+  return island;
 }
