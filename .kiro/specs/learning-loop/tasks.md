@@ -164,6 +164,9 @@ LL-Q17, LL-Q19, LL-Q20), 8–9 (LL-Q11…LL-Q14, LL-Q16).
   - [x] 11.2 `offline.spec.ts`: rương khi mất mạng; `ads-off.spec.ts` / `ads.spec.ts`: không quảng cáo ở rương, Cây cũng không.
         **Xong** (rà 2026-12-18): `offline.spec.ts` "Mất mạng: rương ngày và rương tuần"; `ads.spec.ts` "Mầm / Chồi / Cây (app):
         rương ngày, rương tuần, "Bày ngay", dải tuần không có quảng cáo nào" (bản bật quảng cáo, Cây vẫn có banner ở bản đồ)
+        Thêm 2026-12-18 (nhánh `test/loop-e2e`, DoD `docs/dod/learning-loop-e2e_2026-12-17.md`): ca chơi thật việc cuối thay
+        vì ghi sẵn: `mission.spec.ts` "Chồi làm thật đủ 4 việc", "Mầm ba ngày liền"; `offline.spec.ts`, `ads-off.spec.ts`
+        (Mầm / Chồi / Cây bản mặc định), `ads.spec.ts` (Cây app) chơi xong việc cuối → rương, không quảng cáo
   - [ ] 11.3 Đồng bộ hai máy (`E2E_API=1`, `account.spec.ts` hoặc spec mới): mỗi máy nửa nhiệm vụ → sau đồng bộ một rương
         (**[CI]** nếu cần compose). **2026-12-18 (nhánh `test/loop-sync-e2e`):** spec mới `e2e/mission-sync.spec.ts` (hai
         context cùng tài khoản Google giả, cùng hồ sơ Cây; mỗi máy đánh dấu một nửa nhiệm vụ hôm nay khi bị chặn đồng bộ; máy

@@ -8,6 +8,7 @@ import {
   homeHeading,
   muteSpeech,
   openIsland,
+  playListen,
   playMatch,
   savedDocs,
   shot,
@@ -17,7 +18,8 @@ import {
 
 // Đồ của tuần (learning-loop việc 9.2, 11.1, LL-W3, LL-W5): rương tuần tự vào kho cùng lần lưu kết quả màn, có Đèn Pin + đồ
 // của tuần; hộp mở rương có "Bày ngay" mở Nhà ở ô của đồ; Nhà hiện đồ của tuần chưa có ở dạng khoá; Hạt không có rương. Dải
-// tuần, hộp quà Mầm, rương ngày → rương tuần khi sửa gói đã có ở progress.spec.ts (không lặp lại ở đây).
+// tuần, hộp quà Mầm, rương ngày → rương tuần khi sửa gói đã có ở progress.spec.ts (không lặp lại ở đây). Cuối file: nhiệm vụ
+// làm thật (Chồi chơi đủ 4 việc → rương ngày; Mầm ba ngày theo đồng hồ giả → rương tuần).
 
 test.use({ serviceWorkers: 'block' });
 
@@ -168,4 +170,146 @@ test('Hạt (trang chủ thường khi góc chữ cái còn nháp): nhiệm vụ
   await page.waitForTimeout(300);
   const [saved] = await savedDocs(page);
   expect(Object.keys(claimsOf(saved)).sort()).toEqual(['day:2026-03-02', 'day:2026-03-03', 'day:2026-03-04']);
+});
+
+// ---------- Nhiệm vụ làm thật (learning-loop việc 11.1) ----------
+
+/** Bảng kết quả → về đảo → về trang chủ. */
+async function backHome(page: Page): Promise<void> {
+  await page.getByTestId('result').getByRole('button', { name: 'Về đảo' }).click();
+  await page.getByRole('button', { name: '← Bản đồ' }).click();
+  await expect(homeHeading(page)).toBeVisible();
+}
+
+/** Trang chủ: bấm "Chơi" của thẻ nhiệm vụ, chờ đúng trò `game` mở. */
+async function playNext(page: Page, game: 'Ghép Đôi' | 'Nghe Chọn'): Promise<void> {
+  await page.getByTestId('mission-play').click();
+  await expect(page.getByRole('heading', { name: game })).toBeVisible();
+}
+
+test('Chồi: làm thật đủ 4 việc (2 màn, Chơi tự do, ôn) → rương ngày vào kho +1, tải lại không hiện lại, dải tuần 1/4', async ({
+  page,
+}, info) => {
+  // Bốn trò chơi trọn (hai màn có Viết Lại Từ, Ghép Đôi, Nghe Chọn 8 đề): dài hơn 30 giây mặc định
+  test.setTimeout(150_000);
+  // 2026-03-03 (thứ Ba), hồ sơ mới của Chồi: 2 màn đầu đảo Anh / Nhật, Chơi tự do Ghép Đôi đảo Anh, ôn từ của màn 1
+  const day = '2026-03-03';
+  const ids = ['level:en-r1-l1', 'level:ja-r1-l1', 'free:en-match', `review:${day}`];
+  await page.clock.setFixedTime(new Date(`${day}T12:00:00`));
+  await startNewProfile(page);
+  await waitSaved(page, ([doc]) => doc?.missions[day] !== undefined);
+  await page.getByTestId('mission-toggle').click();
+  await expect(page.getByTestId('mission').locator('[data-testid^="mission-task-"]')).toHaveCount(4);
+  for (const id of ids) await expect(page.getByTestId(`mission-task-${id}`)).toBeVisible();
+  await expect(page.getByTestId('week-goal')).toHaveText('🎁 0/4');
+
+  // "Chơi" mở lần lượt việc chưa xong đầu tiên
+  await playNext(page, 'Ghép Đôi');
+  await playMatch(page);
+  await finishWithWrite(page, 'en');
+  await backHome(page);
+  await playNext(page, 'Ghép Đôi');
+  await playMatch(page);
+  await finishWithWrite(page, 'ja');
+  await backHome(page);
+  await playNext(page, 'Ghép Đôi');
+  await playMatch(page);
+  await expect(page.getByTestId('result')).toBeVisible();
+  await backHome(page);
+  await expect(page.getByTestId('mission-progress')).toHaveText('3/4');
+  // Chưa đủ việc thì chưa có rương
+  await expect(page.getByTestId('chest')).toHaveCount(0);
+  expect(claimsOf((await savedDocs(page))[0])).toEqual({});
+
+  // Việc cuối: lượt ôn (phần 1 là Nghe Chọn); rương vào gói cùng lần lưu kết quả
+  await playNext(page, 'Nghe Chọn');
+  await playListen(page, 'en');
+  await waitSaved(page, ([doc]) => claimsOf(doc)[`day:${day}`]?.hints === 1);
+  await backHome(page);
+
+  const chest = page.getByTestId('chest');
+  await expect(chest).toHaveAttribute('data-chest', 'day');
+  await expect(page.getByTestId('chest-hints')).toHaveText('🔦 +1 Đèn Pin');
+  await expect(chest.getByRole('dialog')).toHaveCSS('opacity', '1');
+  await shot(page, info, 'mission-real-chest');
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveCount(0);
+  await expect(page.getByTestId('mission-finished')).toContainText('Đã xong hôm nay');
+  await expect(page.getByTestId('week-goal')).toHaveText('🎁 1/4');
+  const [saved] = await savedDocs(page);
+  expect(saved!.missions[day]!.done.sort()).toEqual([...ids].sort());
+  expect(Object.keys(claimsOf(saved))).toEqual([`day:${day}`]);
+
+  // Tải lại: rương đã mở trên máy này không hiện lại; kho Đèn Pin 3 + 1 (không dùng Đèn Pin nào)
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('mission')).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(chest).toHaveCount(0);
+  await openIsland(page, 'en');
+  await page.getByTestId('level-en-r1-l2').click();
+  await expect(page.getByRole('button', { name: 'Đèn Pin, còn 4' })).toBeVisible();
+});
+
+test('Mầm: ba ngày liền xong nhiệm vụ (đồng hồ sang ngày) → ngày thứ ba có rương ngày rồi rương tuần; nút lớn thành 🎁', async ({
+  page,
+}, info) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const days = ['2026-03-02', '2026-03-03', '2026-03-04'] as const;
+  const chest = page.getByTestId('chest');
+  const strip = page.getByTestId('week-strip');
+  /** Nhiệm vụ hôm nay `day` xong mọi việc trừ `keep` (như đã chơi ở ngày đó). */
+  const finish =
+    (day: string, keep: string[] = []) =>
+    (doc: Record<string, unknown>) => {
+      const mission = (doc.missions as Record<string, { tasks: { id: string }[]; done: string[] }>)[day]!;
+      mission.done = mission.tasks.map((t) => t.id).filter((id) => !keep.includes(id));
+    };
+
+  await page.clock.setFixedTime(new Date(`${days[0]}T12:00:00`));
+  await startNewProfile(page, { age: 'mam' });
+  for (const [i, day] of days.entries()) {
+    if (i > 0) {
+      // Sang ngày mới: mở lại app, thẻ nhiệm vụ tạo nhiệm vụ của ngày đó
+      await page.clock.setFixedTime(new Date(`${day}T12:00:00`));
+      await page.reload();
+      await expect(homeHeading(page)).toBeVisible();
+    }
+    await waitSaved(page, ([doc]) => doc?.missions[day] !== undefined);
+    await expect(strip).toHaveAccessibleName(`Tuần này đã xong ${i} trên 3 ngày`);
+    if (i === days.length - 1) break;
+    // Hai ngày đầu: xong nhiệm vụ → thẻ nhiệm vụ nhận rương ngày khi gắn, mở rương, chưa có rương tuần
+    await editSavedDocs(page, finish(day));
+    await expect(chest).toHaveAttribute('data-chest', 'day');
+    await page.getByTestId('chest-close').click();
+    await expect(chest).toBeHidden();
+    await waitSaved(page, ([doc]) => claimsOf(doc)[`day:${day}`]?.hints === 1);
+    expect(claimsOf((await savedDocs(page))[0])[WEEK]).toBeUndefined();
+  }
+
+  // Ngày thứ ba: còn việc Chơi tự do (Ghép Đôi đảo Anh); Mầm bấm nút "Chơi" lớn, chơi thật
+  const last = days[2];
+  await editSavedDocs(page, finish(last, ['free:en-match']));
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(chest).toHaveCount(0);
+  await playNext(page, 'Ghép Đôi');
+  await playMatch(page, { pairs: 3 });
+  await expect(page.getByTestId('result')).toBeVisible();
+  await waitSaved(page, ([doc]) => claimsOf(doc)[`day:${last}`]?.hints === 1 && claimsOf(doc)[WEEK]?.hints === 3);
+  await backHome(page);
+
+  await expect(chest).toHaveAttribute('data-chest', 'day');
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveAttribute('data-chest', 'week');
+  await expect(page.getByTestId('chest-hints')).toHaveText('🔦 +3 Đèn Pin');
+  await shot(page, info, 'mission-mam-week-chest');
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toBeHidden();
+  await expect(page.getByTestId('mission-finished')).toHaveText('🎁');
+  await expect(page.getByTestId('mission-play')).toHaveCount(0);
+  await expect(strip.locator('.dot.got')).toHaveCount(3);
+  await shot(page, info, 'mission-mam-gift');
+  const claims = claimsOf((await savedDocs(page))[0]);
+  expect(Object.keys(claims).sort()).toEqual([...days.map((d) => `day:${d}`), WEEK].sort());
 });

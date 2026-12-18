@@ -367,3 +367,41 @@ for (const age of ['mam', 'choi', 'cay'] as const) {
     }
   });
 }
+
+test('Cây (app): chơi xong việc cuối của nhiệm vụ → về trang chủ mở rương ngày: không quảng cáo nào, bản đồ vẫn có banner (learning-loop LL-Q10)', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(new Date('2026-03-03T12:00:00'));
+  await open(page, { age: 'cay' });
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-03'] !== undefined);
+  // Còn đúng một việc: màn 1 đảo Anh (rương nhận trong cùng lần lưu kết quả màn)
+  await editSavedDocs(page, (doc) => {
+    const mission = (doc.missions as Record<string, { tasks: { id: string }[]; done: string[] }>)['2026-03-03']!;
+    mission.done = mission.tasks.map((t) => t.id).filter((id) => id !== 'level:en-r1-l1');
+  });
+  await openIsland(page, 'en');
+  await expect(banner(page)).toBeVisible();
+  await page.getByTestId('level-en-r1-l1').click();
+  await playMatch(page, { pairs: PAIRS.cay });
+  const result = await finishWithWrite(page, 'en');
+  await waitSaved(page, ([doc]) => {
+    const claims = (doc as unknown as { claims?: Record<string, { hints: number }> } | undefined)?.claims ?? {};
+    return claims['day:2026-03-03']?.hints === 1;
+  });
+  await result.getByRole('button', { name: 'Về đảo' }).click();
+  await page.getByRole('button', { name: '← Bản đồ' }).click();
+  const chest = page.getByTestId('chest');
+  await expect(chest).toHaveAttribute('data-chest', 'day');
+  await page.waitForTimeout(300);
+  await expect(anyAd(page)).toHaveCount(0);
+  await expect(chest.getByRole('link')).toHaveCount(0);
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveCount(0);
+  await expect(anyAd(page)).toHaveCount(0);
+  expect(await adLog(page)).not.toContain('interstitial');
+  expect(await adLog(page)).not.toContain('rewarded');
+  // Bản này vẫn bật quảng cáo: bản đồ vẫn có banner (rương không có quảng cáo không phải vì quảng cáo tắt)
+  await openIsland(page, 'en');
+  await expect(banner(page)).toBeVisible();
+});

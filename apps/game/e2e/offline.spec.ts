@@ -277,3 +277,50 @@ test('Mất mạng: rương ngày và rương tuần nhận được, mở đư�
   });
   await expect(page.getByTestId('week-goal')).toHaveText('🎁 Đã mở');
 });
+
+test('Mất mạng: chơi xong việc cuối thì rương ngày vào kho cùng lần lưu kết quả, tải lại không hiện lại, kho +1 (learning-loop 11.2)', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(90_000);
+  await page.clock.setFixedTime(new Date('2026-03-03T12:00:00'));
+  await goOffline(page, context);
+  await createProfileOffline(page);
+  await waitSaved(page, ([doc]) => doc?.missions['2026-03-03'] !== undefined);
+  // Còn đúng một việc: màn 1 đảo Anh
+  await editSavedDocs(
+    page,
+    (doc) => {
+      const mission = (doc.missions as Record<string, { tasks: { id: string }[]; done: string[] }>)['2026-03-03']!;
+      mission.done = mission.tasks.map((t) => t.id).filter((id) => id !== 'level:en-r1-l1');
+    },
+    'tomo',
+    STATIC_PAGE,
+  );
+  await expect(homeHeading(page)).toBeVisible();
+  const chest = page.getByTestId('chest');
+  await expect(chest).toHaveCount(0);
+  await openIsland(page, 'en');
+  await page.getByTestId('level-en-r1-l1').click();
+  await playMatch(page);
+  const result = await finishWithWrite(page, 'en');
+  await waitSaved(page, ([doc]) => {
+    const claims = (doc as unknown as { claims?: Record<string, { hints: number }> } | undefined)?.claims ?? {};
+    return claims['day:2026-03-03']?.hints === 1;
+  });
+  await result.getByRole('button', { name: 'Về đảo' }).click();
+  await page.getByRole('button', { name: '← Bản đồ' }).click();
+  await expect(chest).toHaveAttribute('data-chest', 'day');
+  await expect(page.getByTestId('chest-hints')).toHaveText('🔦 +1 Đèn Pin');
+  await page.getByTestId('chest-close').click();
+  await expect(chest).toHaveCount(0);
+
+  await page.reload();
+  await expect(homeHeading(page)).toBeVisible();
+  await expect(page.getByTestId('mission')).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(chest).toHaveCount(0);
+  await openIsland(page, 'en');
+  await page.getByTestId('level-en-r1-l2').click();
+  await expect(page.getByRole('button', { name: 'Đèn Pin, còn 4' })).toBeVisible();
+});

@@ -115,7 +115,10 @@ cổng phụ huynh (CK-4). Tổng tối đa 10 lượt có thưởng mỗi ngày
 **Rương nhiệm vụ, nhiệm vụ tuần, đồ của tuần** (learning-loop LL-Q10, LL-W5): rương ngày, rương tuần
 (`components/ChestReveal.vue`, cả hình + tên đồ của tuần và nút "Bày ngay" mở Nhà), dải tuần (`components/WeekStrip.vue`) và
 thẻ nhiệm vụ không có quảng cáo, không lời mời thưởng, không liên kết mua, ở mọi nhóm kể cả Cây; không gọi `adService` (test
-`ChestReveal.test.ts`, `WeekStrip.test.ts`; E2E `ads.spec.ts` Chồi / Cây với bản bật quảng cáo, Cây bấm "Bày ngay"). Rương và
+`ChestReveal.test.ts`, `WeekStrip.test.ts`; E2E `ads.spec.ts` Mầm / Chồi / Cây với bản bật quảng cáo, Cây bấm "Bày ngay", Cây
+chơi xong việc cuối rồi về trang chủ mở rương: không phần tử quảng cáo, nhật ký nhà cung cấp giả không có quảng cáo có thưởng /
+toàn màn hình, bản đồ vẫn có banner; `ads-off.spec.ts` bản
+mặc định, Mầm / Chồi / Cây chơi xong việc cuối: không phần tử quảng cáo, không yêu cầu mạng tới quảng cáo). Rương và
 đồ của tuần không nhân đôi bằng quảng cáo (nhân đôi chỉ cho đồ `bonus` của vùng). Luật `ads/rules.ts` không đổi.
 
 ### Nhân đôi đồ trang trí (Nhà của Tomo)

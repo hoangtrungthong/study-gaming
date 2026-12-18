@@ -176,8 +176,12 @@ lên **trước** khi app cửa hàng có gói 5 (LL-Q18: app cửa hàng chỉ 
 (`fromV4`: khoảng theo bậc 1 / 3 / 7 / 14 / 30 ngày, hệ số dễ suy từ số lần quên), rương đã nhận (`claims`) của dòng đang lưu
 giữ nguyên (gói 4 không có trường này). Mất mát chấp nhận được: thẻ app cũ vừa ôn thắng theo dấu sửa và mang hệ số dễ suy từ
 số lần quên, nên phần hệ số dễ thẻ đó đã học trên app mới bị mất; lần ôn sau tự chỉnh lại. Kiểm sau khi lên: `pnpm test:api`
-có ca gói 5, gói 4 của app cũ gộp vào dòng gói 5, gói 6 giữ nguyên (`apps/server/test/sync.e2e.test.ts`, chạy ở CI trước khi
-merge); trên máy chủ thật thì kiểm `/api/health` và một lần đồng bộ của tài khoản thử trả `schema: 5`.
+có ca gói 5, gói 4 của app cũ gộp vào dòng gói 5, gói mới hơn máy chủ bị bỏ (`apps/server/test/sync.e2e.test.ts`, chạy ở CI
+trước khi merge); trên máy chủ thật thì kiểm `/api/health` và một lần đồng bộ của tài khoản thử trả đúng `PROGRESS_SCHEMA`
+của bản vừa lên (`packages/content/src/progress/types.ts`). **Sửa 2026-12-17 (learning-loop việc 12.5):** từ engagement việc 1
+(`PROGRESS_SCHEMA = 6`, `types.ts:18`) `main` đã là gói 6, nên deploy `main` trả `schema: 6` chứ không phải 5; test máy chủ hiện
+kiểm "gói 7 bị bỏ, dòng gói 6 giữ nguyên" (`sync.e2e.test.ts:179`) và gói 5 của app cũ vẫn gộp được (`:166`). Hai đoạn dưới áp
+dụng như nhau cho gói 6 (thứ tự máy chủ trước app cửa hàng, không hạ bản).
 
 - **Khoảng app cũ không nhận gộp dài hơn gói 4:** `deploy-prod.sh` kéo `main`, nên lần deploy đầu tiên (vì bất kỳ lý do gì)
   sau khi PR gói 5 vào `main` là máy chủ đã lên gói 5, trong khi app cửa hàng gói 5 chỉ gửi duyệt khi đủ ba phần (LL-Q18).
