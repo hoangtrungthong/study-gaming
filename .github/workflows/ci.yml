@@ -124,8 +124,19 @@ jobs:
       # `node --watch` khởi động lại máy chủ. Lệnh `admin:grant` của E2E mua hàng chạy thẳng `apps/server/dist/cli.js` đó.
       - name: Kiểm dist do container build
         run: test -f packages/content/dist/src/index.js && test -f apps/server/dist/cli.js
-      # Đồng bộ hai máy, rương ngày (learning-loop 11.3, e2e/mission-sync.spec.ts): cùng máy chủ compose, Google giả
-      - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts e2e/purchases.spec.ts e2e/mission-sync.spec.ts
+      - run: pnpm --filter @study/game exec playwright test e2e/account.spec.ts e2e/purchases.spec.ts
+        env:
+          E2E_API: '1'
+      # Đồng bộ hai máy, rương ngày (learning-loop 11.3, e2e/mission-sync.spec.ts): chạy sau khi khởi động lại máy chủ. Giới hạn
+      # đăng nhập Google theo IP (30 / 10 phút, `auth.controller.ts`, đếm trong bộ nhớ) đã gần hết sau account + purchases (tài
+      # khoản mới tốn 2 lần gọi vì hỏi đồng ý); khởi động lại để đếm từ đầu, không nới giới hạn trong code.
+      - name: Khởi động lại máy chủ (đếm lại giới hạn tần suất)
+        run: |
+          docker compose restart server
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health && exit 0; sleep 5; done
+          docker compose logs server
+          exit 1
+      - run: pnpm --filter @study/game exec playwright test e2e/mission-sync.spec.ts
         env:
           E2E_API: '1'
       - if: failure()
