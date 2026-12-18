@@ -7,6 +7,12 @@ export type BoardIsland = 'chess' | 'xiangqi';
 /** Mã đảo cho chỗ chung (bản đồ, mở khoá, sao, trang chủ, báo cáo, đảo gần nhất); chỗ chỉ dành cho bộ từ giữ `Subject`. */
 export type IslandId = Subject | BoardIsland;
 
+/**
+ * Ngôn ngữ tên quân cờ (spec `chess` CH-Q5): cài đặt "Tên quân: English / 日本語". Đặt ở đây (không ở `board/`) vì cài đặt và
+ * tên đảo cờ (`BOARD_ISLAND_META`) dùng cả ở chỗ máy chủ nhập.
+ */
+export type PieceLang = 'en' | 'ja';
+
 /** Ngôn ngữ của một đoạn được đọc to. */
 export type SpeechLang = 'vi' | 'en' | 'ja';
 
