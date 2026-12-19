@@ -21,6 +21,7 @@ import {
   subjects,
   type KanaStrokes,
 } from '../src/index';
+import { boardSpeech } from '../src/board/speech';
 
 const out = fileURLToPath(new URL('../../../tools/tts/speech-list.json', import.meta.url));
 const kanaFile = fileURLToPath(new URL('../data/kana-strokes.json', import.meta.url));
@@ -58,6 +59,8 @@ const segments = collectSpeech(
     decor: decorFile,
     // Câu ví dụ thứ hai (engagement Yêu cầu 2.4): gom cả file còn `draft`, như chữ cái, để chủ sản phẩm nghe khi duyệt
     examples2: examples2Speech(),
+    // Đảo cờ (spec `chess` design §11): tên quân en / ja / vi và lời của dữ liệu cờ, gom cả file còn `draft` như chữ cái
+    board: boardSpeech(),
   },
 );
 writeFileSync(out, `${JSON.stringify({ segments }, null, 2)}\n`, 'utf8');
