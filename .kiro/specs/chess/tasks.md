@@ -75,7 +75,12 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
         `docs/dod/board-ai-search_2026-12-18.md`)
   - [ ] 4.2 `ai/evalChess.ts`, `ai/evalXiangqi.ts` (giá quân + PST tự soạn). Test thấy chiếu hết 1 / 2 nước, ăn quân treo — sau 2.1,
         3.2
-  - [ ] 4.3 `ai/solve.ts` (giải câu đố, kiểm lời giải duy nhất). Test — sau 2.1
+  - [x] 4.3 `ai/solve.ts` (giải câu đố, kiểm lời giải duy nhất). Test — sau 2.1. **Xong 2026-12-19:** `solve(rules, goal,
+        plies, opts?)` tìm vét cạn trên `BoardRules` (không cần hàm đánh giá: chiếu hết xét bằng `end()`, mục tiêu khác đếm
+        quân theo `GOAL_VALUE` + ăn đổi ở lá); `verifyPuzzle(rules, puzzle)` trả lỗi `illegal` / `not-reached` /
+        `not-unique` / `no-player-move` kèm các nước đạt (cho `--suggest` của việc 10.3). Nghĩa của `win-material`,
+        `promote`, `escape`, `draw` và ngưỡng 2 Tốt là **đề xuất**, ở "Chờ chốt" của `requirements.md`. Test chỉ cờ vua (cờ
+        tướng qua luật giả cho nhánh hết nước / luật cấm)
   - [ ] 4.4 `apps/game/src/board/ai.worker.ts`, `aiClient.ts` (huỷ, bỏ kết quả cũ, dự phòng cùng luồng). Test `aiClient.test.ts`;
         đo ms / nước theo mức với CPU chậm 4× (Playwright CDP), nếu mức 5–6 > 2 s thì làm bộ sinh nước 0x88 riêng (design §5.1)
         — sau 4.1, 4.2
