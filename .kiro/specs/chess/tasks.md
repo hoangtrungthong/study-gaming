@@ -78,7 +78,11 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
         nước "chiếu" chỉ khi nước mang gợi ý `check` (`MoveHint`, lớp bọc hiện chưa gắn — đề xuất ở
         `docs/dod/board-ai-search_2026-12-18.md`)
   - [ ] 4.2 `ai/evalChess.ts`, `ai/evalXiangqi.ts` (giá quân + PST tự soạn). Test thấy chiếu hết 1 / 2 nước, ăn quân treo — sau 2.1,
-        3.2
+        3.2. **Xong nửa cờ vua 2026-12-18** (nhánh `feat/board-ai-eval`, DoD `docs/dod/board-eval-chess_2026-12-18.md`):
+        `evalChess(rules: BoardRules): number`, centipawn theo phía bên tới lượt, chỉ chấm quân + PST (chiếu hết / hoà do
+        `search.ts` xử), khớp kiểu `Evaluate` của 4.1; giá quân + 7 bảng PST tự soạn (Vua trộn trung / tàn cuộc theo lượng
+        quân lớn). Test dùng negamax 1–3 nửa nước viết riêng trong file test (chiếu hết 1 và 2 nước, ăn quân treo, không ăn
+        Tốt có bảo vệ). **Còn:** `evalXiangqi.ts` — sau 3.2
   - [ ] 4.3 `ai/solve.ts` (giải câu đố, kiểm lời giải duy nhất). Test — sau 2.1
   - [ ] 4.4 `apps/game/src/board/ai.worker.ts`, `aiClient.ts` (huỷ, bỏ kết quả cũ, dự phòng cùng luồng). Test `aiClient.test.ts`;
         đo ms / nước theo mức với CPU chậm 4× (Playwright CDP), nếu mức 5–6 > 2 s thì làm bộ sinh nước 0x88 riêng (design §5.1)
