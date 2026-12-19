@@ -261,6 +261,11 @@ export interface ExtraSpeech {
   decor?: DecorFile;
   /** Câu ví dụ thứ hai (engagement Yêu cầu 2.4, `examples2Speech`): câu và dòng dịch, gom cả file còn `draft` để nghe duyệt. */
   examples2?: SpeechSegment[];
+  /**
+   * Đảo cờ (spec `chess` design §11): tên quân en / ja / vi và lời của dữ liệu cờ (`boardSpeech` ở `board/speech.ts`). Nhận
+   * đoạn đã gom vì file này không được nhập `board/` (máy chủ nhập `speech.ts`, design §1).
+   */
+  board?: SpeechSegment[];
 }
 
 /** Mọi đoạn cần tạo sẵn âm thanh, không trùng, theo thứ tự ổn định. */
@@ -325,6 +330,7 @@ export function collectSpeech(decks: Deck[], extra: ExtraSpeech = {}): SpeechSeg
   for (const slot of extra.decor?.slots ?? []) add(viSegment(slot.nameVi));
   for (const item of extra.decor?.items ?? []) add(viSegment(item.nameVi));
   (extra.examples2 ?? []).forEach(add);
+  (extra.board ?? []).forEach(add);
   return [...seen.values()];
 }
 

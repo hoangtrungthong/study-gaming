@@ -43,7 +43,11 @@ app (WebView không có giọng máy) phát file UK.
 `pnpm speech-list` gom mọi câu cần đọc (`collectSpeech`, `packages/content/src/speech.ts`): câu cố định của Tomo, thẻ từ của 3 đảo,
 câu Xếp Câu (cả câu, từng khối, khối nhiễu), lời gợi ý mê cung (`hintVi`), tên từng chữ kana và chữ cái của góc chữ cái
 (spec `alphabet` §9.4: tên chữ hoa `en|B`, từ ví dụ, nghĩa, "is for", "Find"; gom cả khi file chữ cái còn `draft`).
-Ngày 2026-12-10: 11.521 đoạn.
+Đảo cờ (spec `chess` design §11, `boardSpeech` ở `packages/content/src/board/speech.ts`, script truyền vào
+`collectSpeech` qua `ExtraSpeech.board`): tên quân hai loại cờ bằng tiếng Việt, tiếng Anh, tiếng Nhật (kana, cả tên hai bên
+như 帥 すい / 将 しょう), và lời của dữ liệu cờ (tên vùng, `sayVi`, `explainVi`, `introVi`), gom cả file còn `draft`. Câu
+`board…` mới trong `phrases.ts` là câu nháp: chủ sản phẩm duyệt lời rồi mới tạo âm thanh (việc 12.2 của spec `chess`).
+Ngày 2026-12-10: 11.521 đoạn; 2026-12-19 (thêm đảo cờ, vẫn rỗng dữ liệu): 12.356 đoạn.
 
 ```bash
 pnpm speech-list                               # ở gốc repo: xuất tools/tts/speech-list.json

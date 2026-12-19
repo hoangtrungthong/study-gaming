@@ -342,6 +342,37 @@ export const phrases = {
   bakeryWrongCount: 'Đúng món rồi, nhưng chưa đúng số. Khách muốn',
   bakeryEmptyTray: 'Khay còn trống. Chạm bánh để đặt lên khay nhé.',
   bakeryThanks: 'Ông Haru cảm ơn bạn đó!',
+  // Bàn cờ (spec chess design §11, câu nháp chờ chủ sản phẩm duyệt trước khi tạo âm thanh)
+  boardPromote: 'Bạn muốn Tốt thành quân nào?',
+  // Đảo cờ (spec chess design §11, việc 12.1): câu nháp, chờ chủ sản phẩm duyệt lời trước khi tạo âm thanh (việc 12.2).
+  // `boardThinking` chỉ có hình nên không có câu. Sau `boardComputerMove`, `boardFind`, `boardPromote` Tomo đọc tên quân
+  // (`board/speech.ts`); sau `boardDraw` đọc một câu lý do `boardDraw…`.
+  boardYourTurn: 'Đến lượt bạn.',
+  boardCheck: 'Chiếu!',
+  boardMate: 'Chiếu hết! Bạn thắng rồi.',
+  boardMateLose: 'Máy chiếu hết rồi. Mình chơi lại nhé.',
+  boardDraw: 'Ván này hoà.',
+  boardDrawStalemate: 'Không còn nước đi.',
+  boardDrawRepetition: 'Thế cờ lặp lại ba lần.',
+  boardDrawFiftyMoves: 'Năm mươi nước không ăn quân.',
+  boardDrawMaterial: 'Không đủ quân để chiếu hết.',
+  // Cờ tướng: hết nước đi là thua
+  boardNoMoves: 'Không còn nước đi, bên đó thua.',
+  // Sau ván, khi thua vì chiếu dai / đuổi dai (CH-Q40)
+  boardForbiddenLoss: 'Bạn đã chiếu dai (đuổi dai) nên thua theo luật cờ tướng. Lần sau hãy đổi nước khác nhé.',
+  boardResignAsk: 'Bạn muốn chịu thua ván này?',
+  boardResign: 'Bạn đã chịu thua. Mình chơi lại nhé.',
+  // Ván tự do (CH-Q36)
+  boardChooseSide: 'Bạn cầm quân Trắng hay quân Đen?',
+  // Hạt / Mầm
+  boardComputerMove: 'Máy đi',
+  boardPuzzleWrong: 'Chưa đúng rồi, thử lại nhé.',
+  boardPuzzleRight: 'Đúng rồi!',
+  boardLowerLevel: 'Thử với máy dễ hơn một chút nhé?',
+  boardResume: 'Bạn có ván đang chơi dở. Chơi tiếp không?',
+  // Nhãn cài đặt "Tên quân" (design §9.4)
+  boardPieceLang: 'Tên quân cờ',
+  boardFind: 'Chạm vào quân',
 } as const;
 
 export type PhraseKey = keyof typeof phrases;

@@ -174,8 +174,8 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
 ## Phần K — Giọng đọc (nhánh `feat/board-speech`)
 
 - [ ] 12. Câu đọc (design §11) — sau 5.1
-  - [ ] 12.1 `phrases.ts` câu mới, `board/speech.ts`, `export-speech-list.ts` nối lời dữ liệu + tên quân en / ja / vi. Test
-        `speech-*.test.ts` — **[dev]**
+  - [x] 12.1 `phrases.ts` câu mới, `board/speech.ts`, `export-speech-list.ts` nối lời dữ liệu + tên quân en / ja / vi. Test
+        `speech-*.test.ts` — **[dev]** Xong 2026-12-19 (`speech-board.test.ts`, DoD `docs/dod/board-speech_2026-12-19.md`)
   - [ ] 12.2 Duyệt lời câu mới, tạo âm thanh (`docs/audio.md`), nghe duyệt — **chờ chủ sản phẩm**
 
 ## Phần L — Hoàn thiện (nhánh `test/board-e2e`, `docs/board`)
