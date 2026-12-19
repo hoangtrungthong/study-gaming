@@ -22,6 +22,10 @@ packages/content/data/kana-strokes.json
 # File sinh bởi pnpm letter-strokes (mỗi chữ một dòng)
 packages/content/data/letter-strokes.json
 
+# Mã thư viện chép về nguyên bản (packages/content/vendor/xiangqi/VENDOR.md)
+packages/content/vendor/xiangqi/xiangqi.js
+packages/content/vendor/xiangqi/LICENSE
+
 # Nguồn tải về của tools/content-sources
 tools/content-sources/.cache
 # File mẫu giữ đúng định dạng gốc của nguồn

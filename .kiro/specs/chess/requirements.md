@@ -2,7 +2,8 @@
 
 > Viết ngày 2026-12-18. Chưa code. Chủ sản phẩm chốt CH-1…CH-4 và **mọi câu CH-Q5…CH-Q30** cùng ngày 2026-12-18 (mục
 > "Quyết định đã thống nhất"). Các câu phát sinh khi viết `design.md` (CH-Q31…CH-Q42) chốt cùng ngày. Hai câu phát sinh khi
-> cập nhật design (CH-Q43, CH-Q44) cũng chốt cùng ngày. Không còn câu chờ chốt.
+> cập nhật design (CH-Q43, CH-Q44) cũng chốt cùng ngày. Bốn câu phát sinh khi chép ví dụ luật AXF (việc 3.4, CH-Q45…CH-Q48)
+> đang **chờ chốt** (mục "Chờ chốt").
 
 ## Giới thiệu
 
@@ -124,7 +125,7 @@ nội dung, danh sách đọc) đang dựa vào bộ từ. Vì vậy đảo cờ
 | elephantops, xiangqiground, XQWLight, Stockfish, Fairy-Stockfish, Pikafish, chessground | GPL / AGPL → **không dùng** | — |
 | Kho câu đố Lichess (`lichess_db_puzzle.csv.zst`) | **CC0**; ≈ 6,2 triệu câu, có `FEN`, `Moves`, `Rating`, `Themes`, `Popularity`, `NbPlays`; giải nén `.zst` bằng `zlib` của Node 22 (có `createZstdDecompress` ở v22.22.2) | https://database.lichess.org/ |
 | Kho câu đố cờ tướng | chưa tìm thấy kho mở → tự soạn (CH-Q25) | tìm kiếm 2026-12-18 |
-| Luật châu Á (AXF) cho chiếu dai / đuổi dai | luật thi đấu của Liên đoàn Cờ tướng châu Á; cần bản luật gốc khi làm (design §4.4) | — |
+| Luật châu Á (AXF) cho chiếu dai / đuổi dai | Bản chính thức tiếng Anh "Rules of Xiangqi" của Liên đoàn Cờ tướng châu Á (5/12/1996), PDF ảnh quét 21 tờ; chương 4 có mục 1–40, **104 hình + 3 hình bổ sung**; đã chép thành 107 ca ở `packages/content/src/board/rules/axf.cases.ts` (việc 3.4, 2026-12-18) | https://asianxiangqi.org/English/AXF_rules_Eng.pdf |
 
 ## Quyết định đã thống nhất (ràng buộc đầu vào)
 
@@ -213,7 +214,18 @@ không đếm giờ trong trò.
 
 ## Chờ chốt
 
-CH-Q5…CH-Q44 đã chốt hết ngày 2026-12-18. Phát sinh khi làm việc 6.4 (chưa đánh số, chờ hỏi chủ sản phẩm):
+CH-Q5…CH-Q44 đã chốt hết ngày 2026-12-18. Câu mới phát sinh khi chép ví dụ luật AXF (việc 3.4, 2026-12-18), cần chốt
+trước việc 3.5 (`rules/axf.ts`). Ca nào ở đâu: trường `unclear` / `corrections` trong
+`packages/content/src/board/rules/axf.cases.ts` (mã ca `D<số hình>`, `A1`…`A3`).
+
+| Mã | Câu hỏi | Hiện trạng đã tra | Lựa chọn (đề xuất đứng đầu) |
+|---|---|---|---|
+| CH-Q45 | Lấy bản luật AXF nào làm chuẩn | Trang AXF (https://asianxiangqi.org/English/AXFrulesEng.htm) ghi luật soạn 1982, sửa 6/1989 và 3/2003; bản tiếng Anh duy nhất tải được là sách 5/12/1996 (chương 4 có hình). Không tìm thấy bản 2003 trên mạng. Bản dịch nháp của hội Hồng Kông (https://www.clubxiangqi.com/rules/asiarule.htm) có 104 hình, nhưng số hình lệch từ hình 41 và vài thế khác sách AXF | **Đề xuất (a)** dùng sách AXF 1996 (đã chép 107 ca); (b) tìm bản 2003 (tiếng Trung) rồi đối chiếu lại trước 3.5 |
+| CH-Q46 | 10 ca có chuỗi nước in ra dừng trước khi thế cờ lặp lại (D13, D24, D25, D27, D61, D65, D78, D81, D100, D101); D65 có 5 nước sau không đọc được (không có quân khớp) | Sách chỉ in vài nước rồi "....". `axf.ts` xét chu kỳ khi thế lặp lại (design §4.4), nên với chuỗi in ra thì 10 ca này chưa đủ để kiểm kết luận | **Đề xuất (a)** test 3.5 kiểm nhãn từng nước (chiếu / đuổi / không) trên chuỗi in ra, còn kết luận thì nối thêm chu kỳ khi mẫu lặp rõ (ghi ca nối là "suy ra"), ca không rõ mẫu (D65, D61, D100, D101) chỉ kiểm nhãn; (b) chỉ kiểm nhãn cho cả 10 ca; (c) bỏ 10 ca khỏi test kết luận |
+| CH-Q47 | Kết luận không có trong lời bình, hoặc lời bình nói ngược | D22, D39, D40 không có lời bình (kết luận lấy từ chữ của mục 15 / 19: "Red must change"); D46 / D47 dùng chung một lời bình "bên có Mã phải đổi" (D46 Mã của Đen → Đen thua, D47 Mã của Đỏ → Đỏ thua); D48 lời bình nói "perpetual check" nhưng chuỗi không có nước chiếu (xử hoà theo mục 22); D80 lời bình viết "This is illegal" nhưng xử hoà (mục 32 cho phép); D12 lời bình gọi C4=5 là chiếu nhưng trên thế đã chép C5=4 mới là chiếu; D51 / D52 "black chariot" rõ là "red chariot" | **Đề xuất (a)** giữ các kết luận đã ghi (theo chữ của mục luật khi lời bình thiếu hoặc mâu thuẫn); (b) bỏ các ca này khỏi test kết luận cho tới khi có bản 2003 |
+| CH-Q48 | Thế cờ / nước đi đọc từ ảnh quét chưa chắc, và các chỗ sửa lỗi in | Đã sửa lỗi in khi chỉ có một cách hợp lệ (ghi ở `corrections`, vd. D4, D11, D13, D17, D24, D28, D87, D95, D99). Chỗ còn nghi: D8 chữ 车 ở góc a0 không có viền quân (đọc là Xe Đỏ); D40 chữ 卒 trên quân trắng (đọc là Tốt Đỏ); D71 chữ 兵 trên quân đen ở i7 (đọc là Tốt Đỏ); D76 Pháo ở h0 viền trắng nhưng chữ đi là nước của Đen (đọc là Pháo Đen); D78 chữ 象 trên quân trắng ở e2 (đọc là Tượng Đỏ); D93 Pháo trắng trong cung Đen; D99 Tướng Đen trên nền trắng; D52, D79, D85 dấu nước in mờ; D61 Mã Đen ăn Sĩ ở e1 rồi lui (hợp lệ nhưng lạ); D77 có hai cách sửa nước 9 đều hợp lệ; D95, D97, D98 chuỗi in lạ nhưng hợp lệ | **Đề xuất (a)** chấp nhận cách đọc đã ghi (mọi nước đều hợp lệ và thế lặp đúng như sách); (b) nhờ người đọc được bản tiếng Trung / bản 2003 rà lại các ca trong danh sách trước 3.5 |
+
+Phát sinh khi làm việc 6.4 (chưa đánh số, chờ hỏi chủ sản phẩm):
 
 - **Ngưỡng dung lượng phần cờ trong base** (`apps/game/scripts/check-app-size.mjs`, `BOARD_LIMIT_MB`). Design §12 chỉ ghi
   "thêm ngưỡng", không ghi số. Hiện tại: hai phông cờ chừng 0,65 MB (woff2 382 KB + woff dự phòng 291 KB + file cắt 4 KB).

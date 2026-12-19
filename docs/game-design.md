@@ -760,4 +760,7 @@ Không còn câu nào chặn giai đoạn 1 (MVP). Spec `alphabet`: AB-Q1…AB-Q
     "Làm xong hết thì Tomo tặng quà nhé.", đọc sau `missionIntro`, chỉ nhóm có rương ngày, Hạt không nghe), `missionStars`, `missionFree` ("Chơi tự do một lượt trò này nhé.", khác đề xuất
     "một trò bạn thích" vì việc đã chọn sẵn trò), `missionTyping`, `taskGone`; rương ngày `chestOpen`, `chestHints`,
     `chestTitle`, `chestThanks`; tuần ở mục 15. Số Đèn Pin, số ngày đọc bằng âm thanh số có sẵn (0…100).
-17. ~~**Cờ vua và cờ tướng — CH-Q31…CH-Q44**~~ — đã chốt hết 2026-12-18 (mục 12.1); spec `chess` không còn câu chờ chốt.
+17. ~~**Cờ vua và cờ tướng — CH-Q31…CH-Q44**~~ — đã chốt hết 2026-12-18 (mục 12.1).
+18. **Cờ tướng, ví dụ luật AXF — CH-Q45…CH-Q48 (2026-12-18, việc 3.4):** bản luật nào làm chuẩn, ca có chuỗi nước dừng trước
+    khi lặp, kết luận thiếu / mâu thuẫn trong sách, chỗ đọc ảnh quét chưa chắc. Chi tiết và đề xuất: `.kiro/specs/chess/requirements.md`
+    mục "Chờ chốt". Cần chốt trước việc 3.5 (`rules/axf.ts`).
