@@ -1,5 +1,5 @@
 // Giao diện luật chung cho cờ vua và cờ tướng (spec `chess`, design §4.1). Phần phụ thuộc thư viện chỉ nằm ở lớp bọc
-// (`chess.ts`, sau này `xiangqi.ts`); AI, trò và bàn cờ chỉ nói chuyện qua `BoardRules`.
+// (`chess.ts`, `xiangqi.ts`); AI, trò và bàn cờ chỉ nói chuyện qua `BoardRules`, tạo bằng `createRules` (`index.ts`).
 
 /** Loại cờ. */
 export type Variant = 'chess' | 'xiangqi';

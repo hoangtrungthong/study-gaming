@@ -57,8 +57,11 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
         về — **[dev]**, song song ngay. **Xong 2026-12-18:** commit `f9019ac`, sửa một chỗ (`export` ES
         module) ghi ở `VENDOR.md`; `perft()` của thư viện đếm sai nên test đếm bằng `moves()` (11 thế mẫu, độ sâu 1–3, khớp số
         công bố); test `src/board/rules/xiangqiVendor.test.ts`
-  - [ ] 3.2 `rules/xiangqi.ts` bọc thư viện, tắt lặp thế / số nước của thư viện. Test perft, cản mã, ngòi pháo, sông, cung, lộ mặt
-        tướng, hết nước = thua — sau 2.1 (giao diện), 3.1
+  - [x] 3.2 `rules/xiangqi.ts` bọc thư viện, tắt lặp thế / số nước của thư viện. Test perft, cản mã, ngòi pháo, sông, cung, lộ mặt
+        tướng, hết nước = thua — sau 2.1 (giao diện), 3.1. **Xong 2026-12-19:** `createXiangqiRules`; FEN ra ghi Đỏ là `w`;
+        hết nước (bị chiếu → `mate`, không → `no-moves`) là thua; chỗ nối `axf.ts` là `repetitionEnd()` + comment ở `moves()`
+        (việc 3.5); `createRules(variant, fen?)` ở `rules/index.ts`; `build` của gói chép `vendor/xiangqi/` vào `dist/`
+        (`scripts/copy-vendor.mjs`, VENDOR.md); test `xiangqi.test.ts` (perft qua `moves()` 5 thế, UCI hàng 0)
   - [ ] 3.3 `rules/small.ts` thêm quân cờ tướng và bàn mảnh (sông, cung) — sau 2.2
   - [x] 3.4 Lấy bản luật AXF chính thức, chép **mọi ví dụ** (chiếu dai, đuổi dai, lặp thế, ngoại lệ "bắt") thành ca test
         `axf.cases.ts` (FEN + chuỗi nước + kết luận); ví dụ nào không rõ thì ghi câu hỏi mới vào `requirements.md` — **[dev]**,
