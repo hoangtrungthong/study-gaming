@@ -219,6 +219,28 @@ CH-Q5…CH-Q44 đã chốt hết ngày 2026-12-18. Phát sinh khi làm việc 6.
   "thêm ngưỡng", không ghi số. Hiện tại: hai phông cờ chừng 0,65 MB (woff2 382 KB + woff dự phòng 291 KB + file cắt 4 KB).
   **Đề xuất** 2 MB (còn chỗ cho code luật + AI + dữ liệu cờ); đang đặt tạm 2 MB, vượt thì `app:size` báo lỗi.
 
+Phát sinh khi làm việc 4.3 (`packages/content/src/board/ai/solve.ts`, chưa đánh số, chờ hỏi chủ sản phẩm). Design §3.3 chỉ
+có tên mục tiêu của câu đố, không có nghĩa; `solve` đang chạy theo các **đề xuất** dưới đây (design §5.5):
+
+- **Nghĩa của `win-material` / `promote` / `escape` / `draw`.** Hiện tại: đếm quân sau khi hai bên ăn đổi tiếp ở cuối dòng
+  (`win-material` lãi ≥ ngưỡng; `promote` thêm điều kiện đã phong cấp; `escape` không mất quân, hoà cũng tính; `draw` ván
+  kết thúc hoà trong số nửa nước). **Đề xuất** giữ cách đếm quân (không cần hàm đánh giá, kết quả tất định, giải thích được
+  cho người soạn). Hạn chế: đe doạ ngoài nước ăn ở cuối dòng không thấy; `draw` không thấy chiếu dai chưa lặp đủ ba lần.
+- **Ngưỡng lãi quân `minGain`** (`DEFAULT_MIN_GAIN`) và bảng giá `GOAL_VALUE` (cờ vua Tốt 100, Mã / Tượng 300, Xe 500, Hậu
+  900; cờ tướng Tốt 100, Sĩ / Tượng 200, Mã 400, Pháo 450, Xe 900). **Đề xuất** 200 (2 Tốt): ăn một Tốt không đủ là câu
+  "hơn quân". Nếu chọn theo từng câu thì thêm trường vào `BoardPuzzle`.
+- **Câu không phải chiếu hết, nhiều nước cùng đạt ở nước cuối.** Hiện tại: lỗi `not-unique` (chỉ `mate` được nhiều nước ở
+  nước cuối, design §7.2). Hệ quả: câu phong Hậu mà phong Xe cũng giữ được quân bị loại; câu Lichess "hơn quân" mà có hai cách
+  ăn cùng đủ ngưỡng cũng bị loại (Lichess dùng điểm engine nên coi nước kém hơn là sai). **Đề xuất** (a) giữ chặt như hiện tại
+  cho câu tự soạn (cờ tướng), và chỉ báo cảnh báo (không chặn) cho câu Lichess; (b) chọn nước lãi nhiều nhất làm đáp án duy
+  nhất, nước lãi ít hơn không tính; (c) chấp nhận mọi nước đạt ở nước cuối như `mate` (cần đổi luật chấm của `PuzzleGame`,
+  §7.2).
+- **`draw` khi bên giải có nước thắng.** Hiện tại: thắng cũng tính là đạt mọi mục tiêu, nên câu "tìm nước hoà" mà bên giải
+  thật ra thắng được sẽ bị `not-unique`. **Đề xuất** giữ (câu như vậy là câu hỏng, nên bị loại).
+- **Trần số nút `maxNodes`** khi kiểm câu đố (mặc định 200.000, vượt thì báo `too-deep`, không treo `board-verify`).
+  **Đề xuất** giữ số này tới khi đo trên câu Lichess thật (việc 10.3), rồi chỉnh; trần tính riêng cho mỗi nước của người chơi; hoặc giới hạn số nước của câu trong
+  `validate.ts` (việc 5.2).
+
 ## Thuật ngữ
 
 - **Đảo cờ**: Đảo Cờ Vua (`chess`) hoặc Đảo Cờ Tướng (`xiangqi`), kiểu `BoardIsland` (CH-Q7).

@@ -323,9 +323,29 @@ cuộc, Tốt qua sông tăng giá. Số nguyên (centipawn).
 
 ### 5.5. Giải câu đố (`ai/solve.ts`)
 
-`solve(rules, goal, plies)`: tìm vét cạn có cắt tỉa mọi nước của người chơi đạt mục tiêu trong số nửa nước còn lại, trả danh
+`solve(rules, goal, plies, opts?)`: tìm vét cạn có cắt tỉa mọi nước của người chơi đạt mục tiêu trong số nửa nước còn lại, trả danh
 sách nước đạt. Dùng cho kiểm nội dung (§3.6 điểm 4), công cụ kiểm câu cờ tướng (§10.2) và Đèn Pin của câu đố (nước của dữ liệu,
 không cần tìm). Không chạy trong app khi chơi.
+
+- Bên giải là bên tới lượt; đối phương chọn nước tệ nhất cho bên giải (mọi nước đáp đều phải bị giải được). Chỉ qua
+  `BoardRules`, nên dùng chung cho cờ vua và cờ tướng. Không cần hàm đánh giá: chiếu hết / hết nước / luật cấm xét bằng
+  `end()`; các mục tiêu khác chỉ đếm quân (`GOAL_VALUE`, giá riêng của `solve`, không phải giá của §5.2).
+- Nghĩa của mục tiêu (**đề xuất**, chờ chốt ở `requirements.md` "Chờ chốt"): mọi mục tiêu, bên giải thắng là đạt, thua là
+  không đạt. `mate`: thắng trong số nửa nước (sớm hơn cũng tính). `win-material`: hết số nửa nước, sau khi hai bên ăn đổi tiếp
+  (chỉ nước ăn / phong cấp, sâu 4, mỗi bên được dừng) bên giải lãi ≥ `minGain` (mặc định 200 = 2 Tốt); hoà giữa chừng (kể cả
+  thiếu quân) là không đạt. `promote`: như `win-material`, thêm điều kiện bên giải đã phong cấp. `escape`: không thua, lãi ≥ 0
+  (cùng cách tính), hoà cũng tính. `draw`: ván kết thúc hoà trong số nửa nước. Ở lá của ba mục tiêu đếm quân, đối phương có
+  nước chiếu hết ngay thì không đạt; nước ăn trong lúc ăn đổi làm ván kết thúc thì chấm theo `end()`.
+- `verifyPuzzle(rules, { moves, opponentFirst, goal })`: đi theo dữ liệu, ở mỗi nước của người chơi gọi `solve` với số nửa
+  nước còn lại; trả lỗi `illegal` (sai dạng / không hợp lệ, dừng), `not-reached` (nước của dữ liệu không đạt), `not-unique`
+  (còn nước khác đạt), `no-player-move`, `too-deep` (vượt trần số nút); `not-reached` / `not-unique` kèm `solutions` (UCI)
+  cho `--suggest` (§10.2). Riêng `goal: 'mate'` ở nước cuối của người chơi không đòi duy nhất (mọi nước chiếu hết đều đúng,
+  §7.2). Nước của đối phương trong dữ liệu chỉ cần hợp lệ (không kiểm là nước chống tốt nhất).
+- Trần số nút `maxNodes` (mặc định 200.000 cho mỗi lần `solve`, **đề xuất**): `solve` ném `SolveLimitError`, `verifyPuzzle` báo `too-deep` thay vì
+  treo. Chưa có bảng hoán vị: câu Lichess chiếu hết 3 nước trở lên trên thế đông quân dễ chạm trần (đo khi làm việc 10.3).
+- Cắt tỉa: nước cuối của bên giải ở cờ vua mà không chiếu và lãi lúc đó chưa đủ ngưỡng thì khỏi gọi `end()` / ăn đổi (cờ
+  tướng hết nước không chiếu cũng thua nên không cắt); nước ăn / phong cấp được thử trước. Câu 2 nước trên thế ít quân chạy
+  dưới 1 giây với chess.js.
 
 ## 6. Bàn cờ (`apps/game/src/board/BoardView.vue`)
 
