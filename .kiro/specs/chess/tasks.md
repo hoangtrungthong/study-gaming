@@ -84,8 +84,13 @@ Ký hiệu: **[dev]** làm được trên máy dev (Docker); **[CI]** kiểm tr�
 ## Phần D — Dữ liệu và kiểm nội dung (nhánh `feat/board-content-format`)
 
 - [ ] 5. Định dạng dữ liệu (design §3) — **[dev]**
-  - [ ] 5.1 `board/data.ts` (nạp 5 file mỗi đảo + `hat.json`, tra id), file mẫu rỗng `status: 'draft'`; `board/pieces.ts`, tên quân
-        §3.5 (tên cờ tướng en / ja là **nháp**), `BOARD_ISLAND_META` nháp — sau 1.1
+  - [x] 5.1 `board/data.ts` (nạp 5 file mỗi đảo + `hat.json`, tra id), file mẫu rỗng `status: 'draft'`; `board/pieces.ts`, tên quân
+        §3.5 (tên cờ tướng en / ja là **nháp**), `BOARD_ISLAND_META` nháp — sau 1.1. **Xong 2026-12-18** (DoD
+        `docs/dod/board-data_2026-12-18.md`): file gốc `{ status, lessons | drills | puzzles | duels }`, `hat.json`
+        `{ status, chess, xiangqi }` (kiểu `Board*File`, `BoardHatLevel` ở `board/types.ts`); `regions.ts` tự đọc
+        `regions.json` (`boardIslandFiles`) vì máy chủ không nhập `board/`, test chặn; `PieceLang` ở `types.ts`,
+        `BOARD_ISLAND_META` ở `islands.ts` (`status: 'draft'`); `hatLevels`, `findHatLevel`, `boardLevelContent`; emoji đảo cờ
+        chưa vào `EmojiSources` (thêm khi đảo hiện)
   - [ ] 5.2 `board/validate.ts` (8 luật §3.6), chạy trong `content.test.ts`; `released.test.ts` gồm đảo cờ — sau 5.1, 2.1, 3.2, 4.3
   - [ ] 5.3 Duyệt tên quân cờ tướng tiếng Anh / tiếng Nhật, tên đảo, tên + lời nhân vật — **chờ chủ sản phẩm** (cần người biết
         tiếng Nhật kiểm tên cờ tướng)

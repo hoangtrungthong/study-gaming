@@ -5,6 +5,9 @@ import enSentences from '../data/sentences/en.json' with { type: 'json' };
 import jaSentences from '../data/sentences/ja.json' with { type: 'json' };
 import mazeData from '../data/mazes.json' with { type: 'json' };
 import alphabetEn from '../data/alphabet/en.json' with { type: 'json' };
+import chessRegions from '../data/board/chess/regions.json' with { type: 'json' };
+import xiangqiRegions from '../data/board/xiangqi/regions.json' with { type: 'json' };
+import type { BoardIslandFile } from './board/types.js';
 import { contentOverlay } from './contentOverlay.js';
 import { deckOf } from './decks.js';
 import {
@@ -157,10 +160,30 @@ export function allRegions(): Record<Subject, Region[]> {
 }
 
 /**
- * Vùng của hai đảo cờ (spec `chess` design §3). Còn rỗng: việc 5.1 nạp từ `data/board/<đảo>/regions.json`. Đảo cờ không vào
- * gói nội dung tải về (CH-Q22), nên không đi qua `contentOverlay`.
+ * File vùng của hai đảo cờ (`data/board/<đảo>/regions.json`, spec `chess` design §3.1). Đọc ở đây chứ không qua
+ * `board/data.ts`: máy chủ nhập file này mà không được nhập `board/` (design §1); `board/data.ts` dùng lại hằng này.
  */
-export const boardRegions: Readonly<Record<BoardIsland, BoardRegion[]>> = { chess: [], xiangqi: [] };
+export const boardIslandFiles: Readonly<Record<BoardIsland, BoardIslandFile>> = {
+  chess: chessRegions as BoardIslandFile,
+  xiangqi: xiangqiRegions as BoardIslandFile,
+};
+
+/**
+ * Vùng của một file vùng cờ. Trạng thái ở gốc file cũng tính (design §3.1): file còn `draft` thì mọi vùng coi là `draft`, để
+ * vùng quên ghi `status` (thiếu là `reviewed`) không lộ ra cho người chơi.
+ */
+export function boardFileRegions(file: BoardIslandFile): BoardRegion[] {
+  return file.status === 'reviewed' ? file.regions : file.regions.map((r) => ({ ...r, status: 'draft' }));
+}
+
+/**
+ * Vùng của hai đảo cờ (kể cả `draft`), theo `boardIslandFiles`. Đảo cờ không vào gói nội dung tải về (CH-Q22), nên không đi
+ * qua `contentOverlay`.
+ */
+export const boardRegions: Readonly<Record<BoardIsland, BoardRegion[]>> = {
+  chess: boardFileRegions(boardIslandFiles.chess),
+  xiangqi: boardFileRegions(boardIslandFiles.xiangqi),
+};
 
 /** Vùng hiệu lực của mọi đảo, cả đảo bộ từ (`allRegions`) và đảo cờ (`boardRegions`). */
 export function allIslandRegions(): Record<IslandId, AnyRegion[]> {

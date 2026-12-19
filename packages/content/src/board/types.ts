@@ -1,4 +1,4 @@
-import type { BoardIsland, BoardRegion, RegionStatus } from '../types.js';
+import type { BoardIsland, BoardRegion, Level, RegionStatus } from '../types.js';
 
 /**
  * Kiểu dữ liệu nội dung của đảo cờ (spec `chess` design §3.3), đọc từ `data/board/<đảo>/*.json`. Thế cờ ghi bằng FEN, nước đi
@@ -83,4 +83,43 @@ export interface BoardIslandFile {
   island: BoardIsland;
   status: RegionStatus;
   regions: BoardRegion[];
+}
+
+/** File bài học của một đảo cờ (`data/board/<đảo>/lessons.json`). */
+export interface BoardLessonsFile {
+  status: RegionStatus;
+  lessons: BoardLesson[];
+}
+
+/** File bài tập đi của một đảo cờ (`data/board/<đảo>/drills.json`). */
+export interface BoardDrillsFile {
+  status: RegionStatus;
+  drills: BoardDrill[];
+}
+
+/** File câu đố của một đảo cờ (`data/board/<đảo>/puzzles.json`); công cụ Lichess (việc 10.1) ghi vào file của cờ vua. */
+export interface BoardPuzzlesFile {
+  status: RegionStatus;
+  puzzles: BoardPuzzle[];
+}
+
+/** File thế cờ đánh với máy của một đảo cờ (`data/board/<đảo>/duels.json`). */
+export interface BoardDuelsFile {
+  status: RegionStatus;
+  duels: BoardDuel[];
+}
+
+/**
+ * Một màn của góc cờ Hạt (design §8): mã `chess-hat-l<n>` / `xiangqi-hat-l<n>`, trò `pieces` (đợt `find`) hoặc `moves` (bàn
+ * nhỏ); `lesson`, `drills` trỏ vào file của đảo cùng loại cờ. Thiếu `status` là `reviewed`, như vùng.
+ */
+export interface BoardHatLevel extends Level {
+  status?: RegionStatus;
+}
+
+/** File góc cờ Hạt (`data/board/hat.json`): mỗi loại cờ một dải màn. */
+export interface BoardHatFile {
+  status: RegionStatus;
+  chess: BoardHatLevel[];
+  xiangqi: BoardHatLevel[];
 }

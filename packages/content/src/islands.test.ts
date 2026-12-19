@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { subjects } from './decks';
 import {
   BOARD_ISLANDS,
+  BOARD_ISLAND_META,
   ISLANDS,
   SUBJECTS,
   isBoardIsland,
@@ -84,5 +85,23 @@ describe('islands (spec `chess` design §2.1)', () => {
     // @ts-expect-error thiếu `chess`, `xiangqi`: chỗ chung phải có đủ 5 đảo
     const partial: Record<IslandId, number> = { en: 0, ja: 0, it: 0 };
     expect(Object.keys(partial)).toHaveLength(3);
+  });
+});
+
+describe('BOARD_ISLAND_META (design §3.5)', () => {
+  it('mỗi đảo cờ có tên, tên ngoại ngữ, biểu tượng, nhân vật; còn nháp chờ duyệt (CH-Q29)', () => {
+    expect(Object.keys(BOARD_ISLAND_META)).toEqual([...BOARD_ISLANDS]);
+    for (const island of BOARD_ISLANDS) {
+      const meta = BOARD_ISLAND_META[island];
+      expect(meta.status).toBe('draft');
+      expect(meta.titleVi).not.toBe('');
+      expect(meta.title.en).not.toBe('');
+      expect(meta.title.ja).not.toBe('');
+      expect(meta.icon).not.toBe('');
+      expect(meta.character.lines.length).toBeGreaterThan(0);
+    }
+    expect(BOARD_ISLAND_META.chess.titleVi).toBe('Đảo Cờ Vua');
+    expect(BOARD_ISLAND_META.xiangqi.title).toEqual({ en: 'Xiangqi Island', ja: 'シャンチーの島' });
+    expect(BOARD_ISLAND_META.chess.character.nameVi).toBe('Cú Kỳ');
   });
 });
