@@ -238,7 +238,7 @@ export interface BoardRules {
   pieceAt(sq: string): Piece | null;
   history(): MoveInfo[];
 }
-export function createRules(variant: Variant, fen?: string): BoardRules;
+export function createRules(variant: Variant, fen?: string): BoardRules; // ở rules/index.ts (types.ts chỉ có kiểu)
 ```
 
 ### 4.2. Lớp bọc thư viện

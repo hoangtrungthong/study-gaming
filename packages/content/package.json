@@ -11,7 +11,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-vendor.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "speech-list": "tsx scripts/export-speech-list.ts",

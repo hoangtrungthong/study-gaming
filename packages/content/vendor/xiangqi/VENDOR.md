@@ -39,16 +39,19 @@ So với gốc: `git diff --no-index <bản clone>/xiangqi.js xiangqi.js` chỉ 
 
 ## Bản build cho Node
 
-`tsconfig.build.json` chỉ dịch `src/` và không bật `allowJs`, nên khi một file **không phải test** nhập
-`vendor/xiangqi/xiangqi.js`, `dist/` sẽ trỏ tới `dist/vendor/xiangqi/xiangqi.js` mà không có file đó. Hiện chỉ test nhập
-thư viện nên chưa sao; việc 3.2 (`rules/xiangqi.ts`) phải xử (chép file vào `dist/` khi build, hoặc bật `allowJs` cho
-thư mục này) nếu máy chủ nhập luật cờ tướng (design §1: máy chủ không nhập `board/`).
+`tsconfig.build.json` chỉ dịch `src/` và không bật `allowJs`, nên `dist/src/board/rules/xiangqi.js` trỏ tới
+`dist/vendor/xiangqi/xiangqi.js` mà tsc không sinh ra. Lệnh `build` của gói chạy thêm `scripts/copy-vendor.mjs` sau `tsc`:
+chép nguyên văn `xiangqi.js` + `LICENSE` vào `dist/vendor/xiangqi/` (việc 3.2). Không bật `allowJs` vì tsc sẽ dịch lại mã
+chép về (bản trong `dist/` không còn nguyên văn) và phải tách `xiangqi.d.ts` tự viết khỏi bản khai báo tsc sinh ra.
+Game và Vitest đọc nguồn qua điều kiện `source` của `exports`, Vite tự gói file `.js` nên không cần bước này. Máy chủ hiện
+không nhập `board/` (design §1).
 
 ## Kiểm
 
 `xiangqi.js` và `LICENSE` không qua lint / format (`eslint.config.js`, `.prettierignore`); `vendor/` không bị đo độ phủ
 (`vitest.config.ts` chỉ đo `src/`). `VENDOR.md` và `xiangqi.d.ts` vẫn qua Prettier. Test riêng chạy trên mã chép về: `packages/content/src/board/rules/xiangqiVendor.test.ts` (perft, luật đi từng quân, chiếu,
-chiếu hết, hết nước) và `axf.cases.test.ts` (thế + nước của ví dụ AXF hợp lệ).
+chiếu hết, hết nước) và `axf.cases.test.ts` (thế + nước của ví dụ AXF hợp lệ). Lớp bọc `rules/xiangqi.ts` có test riêng
+`xiangqi.test.ts`.
 
 ## Cập nhật lên commit mới
 
